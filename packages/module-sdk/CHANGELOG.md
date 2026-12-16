@@ -1,5 +1,13 @@
 # @fundusstack/module-sdk
 
+## 0.9.0
+
+### Minor Changes
+
+- 7c99340: `createPlatform` of `/host` also takes the permissions as an object with `has`, which the platform object asks on
+  every check, so it follows a change of the user's permissions; a list is still copied. `/host` exports
+  `SDK_VERSION`, the version of the platform the host runs, for `createPluginRegistry({ platformVersion })`.
+
 ## 0.8.0
 
 ### Minor Changes

@@ -1,5 +1,29 @@
 # @fundusstack/ui
 
+## 2.0.0
+
+### Major Changes
+
+- ee40a3b: The `LoginScreen` is split into one component per step, and its types follow the names of policy 07
+  § 7.6. Breaking: `LoginStep`, `LoginAction`, `MfaSubmission` and `LoginScreenProps` are now
+  `ILoginStep`, `ILoginAction`, `IMfaSubmission` and `ILoginScreenProps`, and the prop `pending` is
+  `isPending`. The screen looks and behaves as before. The host uses the new names.
+- e616918: Every file of the kit has one export, named like the file, and names follow policy 07 § 7.6.
+  Breaking:
+
+  - Every exported interface and type starts with `I`: `ButtonProps` is `IButtonProps`, `DataTableColumn`
+    is `IDataTableColumn`, `ComboboxOption` is `IComboboxOption`, and so on.
+  - `navigationIcons` is `NAVIGATION_ICONS`.
+  - Boolean props of the kit's own start with `is`, `has` or `should`: `loading` → `isLoading` (`Button`,
+    `IconButton`, `DataTable`, `CommandMenu`), `dot` → `hasDot`, `animated` → `isAnimated`, `notched` →
+    `isNotched`, `copyable` → `isCopyable`, `clearable` → `isClearable`, `sortable` → `isSortable`,
+    `showCaption` → `isCaptionShown`, `hideClose` → `isCloseHidden`, `hideLabel` → `isLabelHidden`,
+    `autoResize` → `shouldAutoResize`, `collapsible` → `isCollapsible`, `active` → `isActive`, `live` →
+    `isLive`, `truncate` → `shouldTruncate`, `mobileNavOpen` → `isMobileNavOpen`, `decorative` of `KbdShortcut` → `isDecorative`. Props named like the
+    HTML attribute or Radix prop they pass on (`disabled`, `open`, `asChild`) keep their names.
+
+  The host uses the new names.
+
 ## 1.5.0
 
 ### Minor Changes

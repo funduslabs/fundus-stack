@@ -1,5 +1,65 @@
 # @fundusstack/module-platform
 
+## 0.8.0
+
+### Minor Changes
+
+- 2604e6d: The host loads every module of the tenant by its module configuration instead of the `./routes` of the products a
+  user may use.
+
+  - It reads the modules of the tenant (`GET /organization/modules`) and loads each `./module` in parallel from
+    `/_modules/<slug>/mf-manifest.json`. Every configuration is checked with the checks of `module-sdk/host`; a module
+    that fails a check is defective and off, one that does not arrive within 10 s or fails to load is unavailable.
+    Neither stops the host or another module; the states, reasons and problems are kept for the administration
+    instead of being logged.
+  - A full-page loading screen waits for the modules for at most 3 s; a module that arrives later adds its pages and
+    plugins then. A page of a module opened directly waits only for that module and says when it is unavailable or
+    defective.
+  - Pages, navigation, the commands of the command menu and the home widgets come from the plugins of
+    `platform.routes`, `platform.navigation.items`, `platform.command-menu.commands` and `platform.home.widgets`.
+    `PluginSlot` and the reading of navigation, commands and slot fills of the products are removed.
+  - Changed permissions run `isEnabled` again and update the navigation and the pages without loading the page again.
+    A changed list of modules shows a hint to reload; a plugin that fails to load offers to reload. Another user or
+    tenant, an ended session and signing out still load the page again.
+  - The extension points and events of the host are documented in `.docs/host-extension-points-and-events.md`.
+
+- 98ec8ba: The page of a service account shows its client ID and manages its client credentials: besides creating a client
+  secret (shown once), an admin registers a public key as a JWK for `private_key_jwt`, and revokes either. The
+  confirmations of deactivating and deleting a user no longer mention tokens.
+
+### Patch Changes
+
+- 6cccfc3: The image builds Caddy from source with the fixed versions of `golang.org/x/net` and `github.com/klauspost/compress`, on Alpine 3.25, so it has no HIGH or CRITICAL finding that has a fix.
+- ee40a3b: The `LoginScreen` is split into one component per step, and its types follow the names of policy 07
+  § 7.6. Breaking: `LoginStep`, `LoginAction`, `MfaSubmission` and `LoginScreenProps` are now
+  `ILoginStep`, `ILoginAction`, `IMfaSubmission` and `ILoginScreenProps`, and the prop `pending` is
+  `isPending`. The screen looks and behaves as before. The host uses the new names.
+- e616918: Every file of the kit has one export, named like the file, and names follow policy 07 § 7.6.
+  Breaking:
+
+  - Every exported interface and type starts with `I`: `ButtonProps` is `IButtonProps`, `DataTableColumn`
+    is `IDataTableColumn`, `ComboboxOption` is `IComboboxOption`, and so on.
+  - `navigationIcons` is `NAVIGATION_ICONS`.
+  - Boolean props of the kit's own start with `is`, `has` or `should`: `loading` → `isLoading` (`Button`,
+    `IconButton`, `DataTable`, `CommandMenu`), `dot` → `hasDot`, `animated` → `isAnimated`, `notched` →
+    `isNotched`, `copyable` → `isCopyable`, `clearable` → `isClearable`, `sortable` → `isSortable`,
+    `showCaption` → `isCaptionShown`, `hideClose` → `isCloseHidden`, `hideLabel` → `isLabelHidden`,
+    `autoResize` → `shouldAutoResize`, `collapsible` → `isCollapsible`, `active` → `isActive`, `live` →
+    `isLive`, `truncate` → `shouldTruncate`, `mobileNavOpen` → `isMobileNavOpen`, `decorative` of `KbdShortcut` → `isDecorative`. Props named like the
+    HTML attribute or Radix prop they pass on (`disabled`, `open`, `asChild`) keep their names.
+
+  The host uses the new names.
+
+- Updated dependencies [7c99340]
+- Updated dependencies [20fbdaf]
+- Updated dependencies [a37d4c1]
+- Updated dependencies [928a411]
+- Updated dependencies [ee40a3b]
+- Updated dependencies [e616918]
+  - @fundusstack/module-sdk@0.9.0
+  - @fundusstack/platform-sdk@0.8.0
+  - @fundusstack/ui@2.0.0
+
 ## 0.7.1
 
 ### Patch Changes
