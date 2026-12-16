@@ -1,5 +1,75 @@
 # @fundusstack/module-sdk
 
+## 0.7.0
+
+### Minor Changes
+
+- 23c8bda: Add the entry `@fundusstack/module-sdk/build` with `defineModuleConfig({ slug, module })`, the Rsbuild preset of every module, and `SHARED_SINGLETONS`. The preset fixes the remote name `fundus_<slug>` (customer slugs `x-…` included), the single exposed file `./module`, the entry `mf-manifest.json`, the strict shared singletons without a copy in the module, a content hash in every file name except the entry, file addresses relative to the entry (`publicPath` `auto`), so the same build loads behind the module proxy and from `http://localhost:<port>`, and CORS headers (`GET`, `HEAD`) on the development server only, for the origins in `hostOrigins`. It sets the field `platform` of the module configuration to `^<major>.<minor>` of the installed module SDK, so nobody writes it by hand; `platform` of `IModule` is optional for that reason, and the host still rejects a module without it. The build fails when a plugin changes the Module Federation options (a second exposed file among them), a shared singleton is bundled, a file other than the entry has no content hash, or the emitted `mf-manifest.json` does not match.
+
+  The module SDK is now released in one version with `@fundusstack/service-platform` (a `fixed` group of Changesets), so the version of the installed module SDK is the version of the platform a module is built for.
+
+- 20284e6: `pnpm dev` of a module starts the development host.
+
+  - `defineModuleConfig` starts it with the development server, on port 3000 or `devHost.port`; `devHost.proxy` forwards requests of `platform.fetch`, and `devHost: false` starts none. It loads the module through Module Federation from its development server, checks it as the host does, and shows its pages, navigation and plugins, with the permissions, language and theme of the test user to choose.
+  - `/testing` exports `DevHost` and `mountDevHost`, the page of the development host; `react-dom` is an optional peer dependency for it.
+  - The development server builds without React Refresh: a module has no HMR, and the calls of React Refresh failed in every host page.
+  - `ITestPlatform.register` takes the export of a module unchecked, like the host's registry.
+
+- 813e6f5: Add the event bus and the new platform object (breaking).
+
+  - Events: `defineEvent` (`direction` `emitted` or `accepted`), `serverEvent<Data>(type)`, `usePublish`, `useEvent` and `on` for the `listeners` of `defineModule`. `publish` returns an `IResult` and refuses an emitted event of another module and a server event with `forbidden`. Browser events never leave the tab; there is no replay and no answer, and a failing handler affects nobody else. Server events arrive in the small envelope `id`, `type`, `tenantId`, `occurredAt`, `data` and optional `audience`, with types `<slug>.<resource>.<event>`.
+  - The host creates one `createPlatformRuntime({ server: createEventStream(…), language, theme })` per page and renders `PlatformRuntimeProvider` with it; `createPluginRegistry({ bus })` runs the listeners of enabled modules, which load their handler on the first event and get the payload and the platform object. `createEventBus` and `createPreferencesStore` are exported on their own.
+  - The platform object has `module` (`slug`, `name`, `version`) instead of `product`, and no `i18n` and no `useEvents` any more. `useLanguage()` and `useTheme()` return the language and the theme (`light` or `dark`) and update when they change. A module brings and loads its own translations: `ModuleTranslations`, `TranslationResource`, `TranslationSource`, `createModuleI18n`, `PlatformI18n` and the `translations` of `defineRoutes` are removed, and `i18next` is no dependency any more.
+  - `createPlatform` is synchronous and takes `module` instead of `product`, `translations` and `events`.
+  - `createTestPlatform` takes `module` and `theme` instead of `product` and `translations`, and returns `runtime`, `publish`, `setLanguage`, `setTheme` and `errors`; `TestPlatformProvider` takes that test platform as `platform`. Without a `fetch` handler, requests of the test platform go to the global `fetch` (MSW).
+  - `PlatformEventHandler` moved to `/host`, typed with the small envelope.
+
+- 1e11b70: `/testing` is a fake platform for the new API, with story helpers (breaking).
+
+  - `createTestPlatform` keeps a registry of plugins with the checks of the host: `register(module)` checks a module configuration and registers its plugins and listeners; a configuration from its source, without `platform`, gets the range the build preset would set. `platformVersion` (the module SDK's by default) and `extensionPoints` (offered as if their owner were registered) are new arguments; `registry` and `platformOf(slug)` are new members.
+  - The permissions can change: `setPermissions` runs `isEnabled` of every module and plugin again, every platform object answers with the new permissions, and `TestPlatformProvider` renders its children anew. `permissions` and `subscribe` read them.
+  - The test observes the bus: `published` lists every delivered browser event with its publisher; `publish` takes an optional publisher.
+  - `TestPlatformProvider` also gives `usePlugin` the plugins of the registered modules.
+  - `ModuleRouteStory` renders a page of a module configuration below `/<slug>`, `createModulePagesRouter` returns its router for tests, and `PluginStory` renders one plugin of a module configuration for a `component` extension point.
+  - The types are renamed: `ICreateTestPlatformArgs` (was `CreateTestPlatformOptions`), `ITestPlatform` (was `TestPlatform`), `ITestEvent` (was `TestEvent`) and `ITestPlatformProviderProps` (was `TestPlatformProviderProps`).
+
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+### Patch Changes
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- Updated dependencies [a3ce32a]
+- Updated dependencies [1dcf6ff]
+- Updated dependencies [f1aff68]
+- Updated dependencies [e1d70d0]
+- Updated dependencies [bef1074]
+- Updated dependencies [1ae137e]
+  - @fundusstack/core@0.3.0
+
 ## 0.6.0
 
 ### Minor Changes

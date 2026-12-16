@@ -1,5 +1,74 @@
 # @fundusstack/authz
 
+## 0.3.0
+
+### Minor Changes
+
+- 8d201c2: Check the permission `operator` in SpiceDB and erase the credentials of removed operators.
+
+  - `@fundusstack/authz`: `composeSchema` adds the definitions `operator` and `installation`. An `operator` is a `member` of the one object `installation:installation`, which gives it the permission `operator`.
+  - The nine operations with `x-fundus-permission: operator` (`/tenants`, `/tenants/{id}`, the products of a tenant, `resend-owner-invitation`, `reset-owner-access`) now check that permission for the operator of the session and answer `403` (`permission_missing`) without it. Their documentation lists `403`; the check no longer depends on the kind of credential.
+  - At every start the platform brings SpiceDB in line with `platform.operators`, under an advisory lock so replicas that start together do it one after the other: it writes the relationship of every configured address that is new and deletes the others, through the outbox of the operator partition. `/health/ready` means that it is applied. The id of an operator is derived from its address, so SpiceDB holds no address.
+  - An address that was removed from `platform.operators` loses its sessions (`platform.session.revoked` with the reason `operator_removed`), its authenticator apps and its recovery codes at the next start. When the address is added again, the operator enrols a new app.
+
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+- 1ae137e: **Breaking:** service accounts sign in with OAuth client credentials, and personal access tokens (`fpat_`) and API
+  tokens (`fsat_`) are gone.
+
+  - A service account is an OAuth client: its `client_id` is its ID. It authenticates at `POST /auth/oauth/token` with a
+    client secret (`client_secret_basic`) or a signed assertion (`private_key_jwt`) and gets an opaque access token
+    (`fcat_…`) without a refresh token, bound to the platform or to one enabled product (`audience`). Secrets and tokens
+    are stored only as hashes.
+  - New operations `GET`/`POST /organization/service-accounts/{id}/credentials` and
+    `DELETE …/credentials/{credentialId}` (`service-account-credentials`; `platform.manage_service_accounts`) create,
+    list and revoke client secrets and public keys, at most 2 open at a time (`409` `credential_limit_reached`, which
+    `core` adds). A secret is returned once in `meta.secret`. Events: `platform.service_account_credential.created` and
+    `.revoked`.
+  - Suspending or deleting a service account, or suspending its tenant, revokes its credentials and tokens for good;
+    a suspended, expired or deleted account and a revoked credential are refused in the next request. An account that
+    expires has no event: its credentials are refused while it is expired, and work again if its expiry date is moved.
+  - Removed: `GET`/`POST …/users/{id}/tokens`, `GET`/`POST …/service-accounts/{id}/tokens` and their `DELETE`
+    operations, the table `identity_token` (migration `0023_service_account_credentials`), the permission
+    `platform.create_personal_access_token` (also removed from `authz` and from the fake platform of `testing`), the
+    settings `tokens.maxLifetime` and `durations.tokenActivity`, and the events `platform.token.created`.
+    `platform.token.revoked` stays for OAuth tokens of users.
+  - The security scheme `bearerToken` now means the access token of a service account.
+  - `platform-sdk`: `serviceAccounts.tokens` and `useServiceAccountTokens` are replaced by `serviceAccounts.credentials`
+    and `useServiceAccountCredentials`. `app-platform` shows client secrets instead of API tokens and no longer lists
+    personal access tokens of a user.
+
+### Patch Changes
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- 907cf12: The tests moved from `src/` to `test/` and import the package only by its name. The published code is
+  unchanged.
+- 228a1db: The tests mock the network with MSW. The published code is unchanged.
+
 ## 0.2.1
 
 ### Patch Changes

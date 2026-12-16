@@ -1,5 +1,103 @@
 # @fundusstack/core
 
+## 0.3.0
+
+### Minor Changes
+
+- a3ce32a: Register and manage customer services in `service-platform`. A user with `platform.manage_services` registers a service
+  with a slug that starts with `x-` and is unique in the organisation, its `https` URL and the PEM of the certificate
+  authority of its server certificate: `GET`/`POST /organization/customer-services` and
+  `GET`/`PATCH`/`DELETE /organization/customer-services/{id}` (table `registry_customer_service` with row-level security;
+  registration, change and removal are `platform.customer_service.created`, `.updated` and `.deleted`). A slug taken in the
+  organisation is `409` `customer_service_slug_taken`, which `core` adds to its error codes. `service-gateway` looks up the
+  services of a tenant with `X-Fundus-Lookup: customer-services`. The platform SDK gets `customerServices` and the hooks
+  `useCustomerServices` and `useCustomerService`.
+- f1aff68: **Breaking:** log entries follow policy 10 Observability: fixed messages, the required fields and no error text.
+
+  - `createLogger` requires `service: { name, version }`, writes them as `service.name` and `service.version` (the
+    field `service` is gone) and writes every level to stdout. A caught error goes into the field `error`; of it only
+    `name`, `code`, the stack trace without the message and the same of its causes are written.
+  - `@fundusstack/server`: request log entries carry `spanId` and, once the caller is known, `sub`, `tenantId` and `act`
+    (`RequestFields.identifyCaller`; `createProductAuthenticationMiddleware` calls it). A server error is logged once, as
+    `request failed`; a refused JWT is not logged. `handOverErrors` marks every error handled, so h3 no longer prints
+    unexpected errors with their message. `PlatformJwtVerification` of status `unavailable` carries the caught error in
+    `cause` instead of `reason`.
+  - `@fundusstack/events-server`: `startPollingWorker` takes `name` instead of `failureMessage` and logs
+    `background round failed` with the field `worker`. The failure of an outbox message's last attempt is an `error`
+    (`OutboxHandling.maxAttempts`).
+  - Operators: `msg` values changed (`start step done` and `start step failed; retrying` with the field `step`), error
+    texts (`reason`, `cause`) are now the field `error`, refused client assertions, refused JWTs and accepted invitations
+    are not logged, and a dead internal webhook delivery is an `error`.
+
+- e1d70d0: Register modules per tenant in `service-platform` and return them in one ordered list. A user with
+  `platform.manage_modules` registers a customer module with a name, a description, an `https` URL and a slug that starts
+  with `x-` and is unique in the organisation: `GET`/`POST /organization/customer-modules` and
+  `GET`/`PATCH`/`DELETE /organization/customer-modules/{id}` (table `registry_customer_module` with row-level security;
+  registration, change and removal are `platform.customer_module.created`, `.updated` and `.deleted`). A slug taken in the
+  organisation is `409` `customer_module_slug_taken`, which `core` adds to its error codes together with
+  `local_module_slug_taken`. `GET /organization/modules` returns all modules of the organisation in one list: first the
+  modules of the installation that are enabled for it, in the order of the configuration, then the active customer modules
+  in the order of registration. The address of a product's module is now `platform.products[].module.url` in the
+  configuration of the installation, not the service manifest. A user with `platform.develop_modules` keeps local modules
+  (a slug and a `localhost` or `127.0.0.1` address with a port) that only they see: `GET`/`POST /auth/local-modules` and
+  `PATCH`/`DELETE /auth/local-modules/{id}`. `service-gateway` looks up the module addresses and the active local modules
+  of the calling user with `X-Fundus-Lookup: modules`. The platform SDK gets `customerModules`, `localModules` and
+  `modules` and the hooks `useCustomerModules`, `useCustomerModule`, `useLocalModules` and `useModules`.
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+- 1ae137e: **Breaking:** service accounts sign in with OAuth client credentials, and personal access tokens (`fpat_`) and API
+  tokens (`fsat_`) are gone.
+
+  - A service account is an OAuth client: its `client_id` is its ID. It authenticates at `POST /auth/oauth/token` with a
+    client secret (`client_secret_basic`) or a signed assertion (`private_key_jwt`) and gets an opaque access token
+    (`fcat_…`) without a refresh token, bound to the platform or to one enabled product (`audience`). Secrets and tokens
+    are stored only as hashes.
+  - New operations `GET`/`POST /organization/service-accounts/{id}/credentials` and
+    `DELETE …/credentials/{credentialId}` (`service-account-credentials`; `platform.manage_service_accounts`) create,
+    list and revoke client secrets and public keys, at most 2 open at a time (`409` `credential_limit_reached`, which
+    `core` adds). A secret is returned once in `meta.secret`. Events: `platform.service_account_credential.created` and
+    `.revoked`.
+  - Suspending or deleting a service account, or suspending its tenant, revokes its credentials and tokens for good;
+    a suspended, expired or deleted account and a revoked credential are refused in the next request. An account that
+    expires has no event: its credentials are refused while it is expired, and work again if its expiry date is moved.
+  - Removed: `GET`/`POST …/users/{id}/tokens`, `GET`/`POST …/service-accounts/{id}/tokens` and their `DELETE`
+    operations, the table `identity_token` (migration `0023_service_account_credentials`), the permission
+    `platform.create_personal_access_token` (also removed from `authz` and from the fake platform of `testing`), the
+    settings `tokens.maxLifetime` and `durations.tokenActivity`, and the events `platform.token.created`.
+    `platform.token.revoked` stays for OAuth tokens of users.
+  - The security scheme `bearerToken` now means the access token of a service account.
+  - `platform-sdk`: `serviceAccounts.tokens` and `useServiceAccountTokens` are replaced by `serviceAccounts.credentials`
+    and `useServiceAccountCredentials`. `app-platform` shows client secrets instead of API tokens and no longer lists
+    personal access tokens of a user.
+
+### Patch Changes
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+
 ## 0.2.0
 
 ### Minor Changes

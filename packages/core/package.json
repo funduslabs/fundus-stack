@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Foundation of the Fundus Stack: errors, results, IDs, config, logging and the shared event envelope.",
   "license": "Apache-2.0",
   "repository": {

@@ -1,5 +1,123 @@
 # @fundusstack/testing
 
+## 0.8.0
+
+### Minor Changes
+
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+- 1ae137e: **Breaking:** service accounts sign in with OAuth client credentials, and personal access tokens (`fpat_`) and API
+  tokens (`fsat_`) are gone.
+
+  - A service account is an OAuth client: its `client_id` is its ID. It authenticates at `POST /auth/oauth/token` with a
+    client secret (`client_secret_basic`) or a signed assertion (`private_key_jwt`) and gets an opaque access token
+    (`fcat_…`) without a refresh token, bound to the platform or to one enabled product (`audience`). Secrets and tokens
+    are stored only as hashes.
+  - New operations `GET`/`POST /organization/service-accounts/{id}/credentials` and
+    `DELETE …/credentials/{credentialId}` (`service-account-credentials`; `platform.manage_service_accounts`) create,
+    list and revoke client secrets and public keys, at most 2 open at a time (`409` `credential_limit_reached`, which
+    `core` adds). A secret is returned once in `meta.secret`. Events: `platform.service_account_credential.created` and
+    `.revoked`.
+  - Suspending or deleting a service account, or suspending its tenant, revokes its credentials and tokens for good;
+    a suspended, expired or deleted account and a revoked credential are refused in the next request. An account that
+    expires has no event: its credentials are refused while it is expired, and work again if its expiry date is moved.
+  - Removed: `GET`/`POST …/users/{id}/tokens`, `GET`/`POST …/service-accounts/{id}/tokens` and their `DELETE`
+    operations, the table `identity_token` (migration `0023_service_account_credentials`), the permission
+    `platform.create_personal_access_token` (also removed from `authz` and from the fake platform of `testing`), the
+    settings `tokens.maxLifetime` and `durations.tokenActivity`, and the events `platform.token.created`.
+    `platform.token.revoked` stays for OAuth tokens of users.
+  - The security scheme `bearerToken` now means the access token of a service account.
+  - `platform-sdk`: `serviceAccounts.tokens` and `useServiceAccountTokens` are replaced by `serviceAccounts.credentials`
+    and `useServiceAccountCredentials`. `app-platform` shows client secrets instead of API tokens and no longer lists
+    personal access tokens of a user.
+
+- 8ac8d3b: **Breaking:** every service of the installation is a service account of its own, and the token endpoint accepts
+  `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693).
+
+  - `client_credentials` gives a service a JWT for itself with `sub` and `client_id` the slug of the service, not
+    `product:<slug>`. `ProductPrincipal`, `ProductCredential` and the subject `product:<slug>` are gone; the service is
+    the SpiceDB subject `service_account:<slug>`, a member of every tenant that has its product enabled.
+  - A new parameter `audience` (default `platform`) names the receiver of `client_credentials`: the platform or another
+    service that the tenant has enabled. A product that is not enabled still gets a JWT for the platform, so that it can
+    delete its data.
+  - `token-exchange` takes the JWT a service received (`aud` is that service) as `subject_token` and returns a JWT of
+    another service or of the platform. It keeps `sub` and `tenantId`, names the calling service in `act` and
+    `client_id`, and is valid 60 seconds. A `subject_token` issued to another service, an expired one, an unknown
+    receiver and an application are refused.
+  - `platform.products[]` takes `jwks`, the public keys of the service for `private_key_jwt`, next to `secret`.
+  - `grant_types_supported` lists `urn:ietf:params:oauth:grant-type:token-exchange`.
+  - `@fundusstack/testing`: the fake platform issues `sub: <slug>` instead of `product:<slug>`.
+
+- 061a552: **Breaking:** the contract features move from the package's `contract/`
+  folder into `src/contract/features/` and are exported as
+  `@fundusstack/testing/contract/<feature>.feature`. The package moves from
+  `tooling/testing` to `packages/testing` in the repository; its name stays.
+
+  Migrate a service's Cucumber configuration once, together with the move to
+  `@fundusstack`: resolve the features through the package's `exports` instead
+  of a path into `node_modules`, for example in `cucumber.mjs`:
+
+  ```js
+  import { fileURLToPath } from "node:url";
+
+  const CONTRACT_FEATURES = ["authentication", "dataIsolation", "events", "manifest", "system"];
+
+  export default {
+    paths: [
+      "features/**/*.feature",
+      ...CONTRACT_FEATURES.map((name) =>
+        fileURLToPath(import.meta.resolve(`@fundusstack/testing/contract/${name}.feature`)),
+      ),
+    ],
+  };
+  ```
+
+  A path such as `node_modules/@fundusstack/testing/contract/system.feature`
+  no longer exists.
+
+### Patch Changes
+
+- 4662410: The fake platform denies every permission on the product's own resources while the organisation has not enabled the product, as the platform does: `POST /authz/evaluations` answers `false` and `GET /authz/resources` lists none.
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- 2112f86: `startValkey` now also waits until the mapped port accepts connections, so a client that connects right after it no longer gets `ECONNREFUSED`.
+- Updated dependencies [a3ce32a]
+- Updated dependencies [1dcf6ff]
+- Updated dependencies [f1aff68]
+- Updated dependencies [e1d70d0]
+- Updated dependencies [8d201c2]
+- Updated dependencies [bef1074]
+- Updated dependencies [1ae137e]
+- Updated dependencies [907cf12]
+- Updated dependencies [2e4763c]
+- Updated dependencies [228a1db]
+  - @fundusstack/core@0.3.0
+  - @fundusstack/authz@0.3.0
+  - @fundusstack/manifest@0.5.0
+
 ## 0.7.0
 
 ### Minor Changes
