@@ -15,7 +15,7 @@ export function NotFoundPage() {
         description={i18n.t("notFound.description")}
         actions={
           <Button asChild variant="secondary">
-            <Link to="/">{i18n.t("product.backHome")}</Link>
+            <Link to="/">{i18n.t("module.backHome")}</Link>
           </Button>
         }
       />

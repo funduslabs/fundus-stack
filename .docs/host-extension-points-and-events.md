@@ -1,0 +1,59 @@
+# Extension points and events of the host
+
+What `app-platform`, the host of every Fundus module, offers modules to build on: the extension points it owns,
+the extension points it provides plugins for, and the events it emits, accepts and listens to. The API to use them
+is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
+
+## How the host loads modules
+
+1. After sign-in the host reads the modules of the tenant (`GET /api/platform/v1/organization/modules`), in the
+   order of the platform's list: first the modules of the installation, then the customer modules in the order of
+   their registration.
+2. It loads every module's `./module` in parallel from `/_modules/<slug>/mf-manifest.json` on the tenant's own
+   origin, never from the module's server.
+3. It checks each configuration (the checks of `module-sdk/host`): a module that fails a check is **defective**
+   and completely off; one that does not arrive within 10 s or fails to load is **unavailable**. Neither stops the
+   host or another module.
+4. A full-page loading screen waits for the modules for at most 3 s. A module that arrives later adds its plugins
+   when it arrives. A page of a module opened directly waits only for that module, and says when it is
+   unavailable or defective.
+5. Whether a module and each of its plugins is active for the user is decided by its `isEnabled`. The host runs it
+   again when the user's permissions change, without loading the page again.
+6. A module that is registered, changed or removed takes effect on the next page load; the host shows a hint to
+   reload. A plugin whose file is gone after an update of its module offers to reload. Signing out and another
+   user or tenant load the page again.
+
+## Extension points the host owns
+
+| ID                               | Version | Kind        | Multiple | A plugin provides                                                                   |
+| -------------------------------- | ------- | ----------- | -------- | ----------------------------------------------------------------------------------- |
+| `platform.routes`                | 1       | `value`     | yes      | `load` with `(parentRoute) => routes`: the module's pages, mounted below `/<slug>`  |
+| `platform.navigation.items`      | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry |
+| `platform.command-menu.commands` | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`           |
+| `platform.home.widgets`          | 1       | `component` | yes      | `load` with a card on the home page, without props                                  |
+
+- A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
+  under the name of its registration. Its navigation items are its sidebar group and its pages in the command
+  menu.
+- A command opens its `path`, with `?action=<action>` when it has one; the page answers it with
+  `useRequestedAction(action, onRequest)`.
+- A page of a module that is not enabled for the user is not found. An address below `/<slug>` that none of its
+  pages has is not found either.
+- A home widget that fails to load or crashes shows a message with a button to reload in its own place.
+
+The host provides no plugins for extension points of other owners.
+
+## Events
+
+The host emits and accepts no browser events yet.
+
+It listens to these server events of the realtime channel, and then checks the user's access at once:
+
+| Event type                                                                   | Then                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `platform.product.*`, `platform.customer_module.*`                           | A hint to reload when the list of modules changed |
+| `platform.permission.*assigned`, `platform.role.*`, `platform.team.member_*` | `isEnabled` runs again with the new permissions   |
+| `platform.session.revoked`                                                   | The page loads again                              |
+
+The same check also runs every minute while the page is visible, because events do not reach every user whose
+access changed.

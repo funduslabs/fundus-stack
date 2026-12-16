@@ -3,39 +3,57 @@ import {
   createEventStream,
   createPlatformRuntime,
   type IPlatformRuntime,
+  type IPluginFallbacks,
   type PlatformEventStream,
 } from "@fundusstack/module-sdk/host";
 import { createPlatformClient, moduleFetch, type PlatformClient } from "@fundusstack/platform-sdk";
 import { toast } from "@fundusstack/ui";
 import { QueryClient } from "@tanstack/react-query";
 import type { RouterHistory } from "@tanstack/react-router";
+import { PluginFailed } from "../components/PluginFailed.tsx";
+import { PluginLoading } from "../components/PluginLoading.tsx";
 import { createHostI18n, type HostI18n } from "../i18n/createHostI18n.ts";
-import { createHostRouter } from "../router/createHostRouter.tsx";
-import type { HostProduct, HostState } from "./interfaces.ts";
-import { type FederationRuntime, loadProducts } from "./loadProducts.ts";
-import { readProducts } from "./readProducts.ts";
+import { createHostRouter, mountModules } from "../router/createHostRouter.tsx";
+import { createModuleHost, type ModuleHost } from "./createModuleHost.ts";
+import type { FederationRuntime, HostModule, HostSession } from "./interfaces.ts";
+import { readModules } from "./readModules.ts";
 import { readSession } from "./readSession.ts";
+import { watchModuleRoutes } from "./watchModuleRoutes.ts";
 
 export interface BootHostInput {
   /** The platform API with the session of the page. */
   readonly fetch: PlatformFetch;
-  /** The Module Federation runtime the products' remotes load with. */
+  /** The Module Federation runtime the modules load with. */
   readonly federation: FederationRuntime;
   /** `navigator.language`, for a user without a `locale`. */
   readonly browserLanguage: string;
   /** Browser history by default; stories pass a memory history. */
   readonly history?: RouterHistory;
+  /** How long a module may take to arrive; 10 s by default. */
+  readonly moduleTimeoutMs?: number;
+}
+
+/** The user's session as it changes while the page is open: other permissions update it. */
+interface HostAccess {
+  readonly session: () => HostSession;
+  readonly subscribe: (listener: () => void) => () => void;
+  /** Takes other permissions: `isEnabled` of every module runs again, the pages see them at once. */
+  readonly setPermissions: (permissions: readonly string[]) => void;
 }
 
 /** Everything `HostConsole` renders: the state, the router and the clients of the page. */
-export interface BootedHost extends HostState {
-  /** The products the platform listed, as the access check compares them. */
-  readonly products: readonly HostProduct[];
+export interface BootedHost {
+  readonly access: HostAccess;
+  /** The modules the platform listed, as the access check compares them. */
+  readonly moduleList: readonly HostModule[];
+  /** The modules of the page and the registry of their plugins. */
+  readonly modules: ModuleHost;
+  /** The address the page was opened at: it waits only for its own module. */
+  readonly openedAt: string;
   readonly i18n: HostI18n;
   readonly fetch: PlatformFetch;
-  readonly federation: FederationRuntime;
   readonly events: PlatformEventStream;
-  /** The event bus, language and theme every product of the page shares. */
+  /** The event bus, language and theme every module of the page shares. */
   readonly runtime: IPlatformRuntime;
   readonly queryClient: QueryClient;
   readonly router: ReturnType<typeof createHostRouter>["router"];
@@ -43,44 +61,79 @@ export interface BootedHost extends HostState {
   readonly platformClient: PlatformClient;
 }
 
+/** What a plugin's place shows while it loads and after it failed. */
+const FALLBACKS: IPluginFallbacks = { Loading: PluginLoading, Failed: PluginFailed };
+
 /**
- * Reads the session and the products the user may use, loads their
- * remotes and builds the route tree once (ADR G-0011 §4.4). Throws the
- * `FundusError` of `fetch` when the platform cannot be read
- * (`unauthenticated` without a session). Stories boot the same way against
- * MSW, with a memory history and a fake runtime.
+ * Reads the session and the modules of the tenant, starts loading every
+ * module and creates the router; it does not wait for the modules, which
+ * add their pages and plugins as they arrive (`HostConsole` shows a loading
+ * screen meanwhile). Throws the `FundusError` of `fetch` when the platform
+ * cannot be read (`unauthenticated` without a session). Stories boot the
+ * same way against MSW, with a memory history and a fake federation.
  */
-export async function bootHost({
-  fetch,
-  federation,
-  browserLanguage,
-  history,
-}: BootHostInput): Promise<BootedHost> {
-  const session = await readSession(fetch, browserLanguage);
-  const products = await readProducts(fetch);
-  const i18n = createHostI18n(session.language);
-  document.documentElement.lang = session.language;
-  const events = createEventStream({ tenantId: session.tenant.id });
-  // The host has one theme so far; `runtime.preferences.set` changes it for every product.
-  const runtime = createPlatformRuntime({ server: events, language: session.language, theme: "light" });
+export async function bootHost(input: BootHostInput): Promise<BootedHost> {
+  const { fetch, federation, history } = input;
+  const [initial, moduleList] = await Promise.all([
+    readSession(fetch, input.browserLanguage),
+    readModules(fetch),
+  ]);
+  const i18n = createHostI18n(initial.language);
+  document.documentElement.lang = initial.language;
+  const events = createEventStream({ tenantId: initial.tenant.id });
+  // The host has one theme so far; `runtime.preferences.set` changes it for every module.
+  const runtime = createPlatformRuntime({ server: events, language: initial.language, theme: "light" });
   const queryClient = new QueryClient();
-  const { router, loaded, unavailable } = createHostRouter({
-    ...(await loadProducts({ session, products, federation, toast: showToast })),
-    queryClient,
-    ...(history === undefined ? {} : { history }),
+  const { router } = createHostRouter({ queryClient, ...(history === undefined ? {} : { history }) });
+  let session = initial;
+  let granted = new Set(session.permissions);
+  const listeners = new Set<() => void>();
+  const modules = createModuleHost({
+    session,
+    modules: moduleList,
+    federation,
+    permissions: { has: (permission) => granted.has(permission) },
+    toast: showToast,
+    bus: runtime.bus,
+    fallbacks: FALLBACKS,
+    ...(input.moduleTimeoutMs === undefined ? {} : { timeoutMs: input.moduleTimeoutMs }),
   });
+  // One change of the router after the other: a swap of the tree must not meet a load of the old one.
+  let changes = Promise.resolve();
+  const change = (task: () => Promise<void>) => {
+    changes = changes.then(task).catch(() => undefined);
+  };
+  watchModuleRoutes(modules, (routes) => {
+    const { refused, mounted } = mountModules(router, routes);
+    change(mounted);
+    for (const { slug, reason } of refused) modules.refuse(slug, reason);
+  });
+  const access: HostAccess = {
+    session: () => session,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    setPermissions: (permissions) => {
+      session = { ...session, permissions };
+      granted = new Set(permissions);
+      modules.registry.setContext({ principal: session.principal, tenant: session.tenant, permissions });
+      for (const listener of listeners) listener();
+      // Loaders and pages of the modules read the permissions again.
+      change(() => router.invalidate());
+    },
+  };
   const platformClient = createPlatformClient({
     platformUrl: location.origin,
     transport: moduleFetch(fetch),
   });
   return {
-    session,
-    products,
-    loaded,
-    unavailable,
+    access,
+    moduleList,
+    modules,
+    openedAt: router.latestLocation.pathname,
     i18n,
     fetch,
-    federation,
     events,
     runtime,
     queryClient,

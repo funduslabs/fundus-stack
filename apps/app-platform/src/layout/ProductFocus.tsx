@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useState } from "react";
-import type { HostProduct } from "../bootstrap/interfaces.ts";
-import { isActivePath, ORGANIZATION_PATH, useCurrentProduct } from "./useCurrentProduct.ts";
+import type { HostModule } from "../bootstrap/interfaces.ts";
+import { isActivePath, ORGANIZATION_PATH, useCurrentModule } from "./useCurrentModule.ts";
 
 interface ProductFocusValue {
   readonly focused: string | undefined;
@@ -20,7 +20,7 @@ const ProductFocusContext = createContext<ProductFocusValue>({ focused: undefine
 export function ProductFocusProvider({ children }: { children: ReactNode }) {
   const [focused, focus] = useState<string | undefined>(undefined);
   const pathname = useLocation({ select: (location) => location.pathname });
-  const current = useCurrentProduct();
+  const current = useCurrentModule();
   // Updated while rendering, so the sidebar is right on the first page outside the product.
   if (focused !== undefined && current?.slug !== focused && !isActivePath(pathname, ORGANIZATION_PATH)) {
     focus(undefined);
@@ -29,9 +29,9 @@ export function ProductFocusProvider({ children }: { children: ReactNode }) {
 }
 
 /** The product the top bar has selected, if the current page is one of its pages. */
-export function useFocusedProduct(): HostProduct | undefined {
+export function useFocusedProduct(): HostModule | undefined {
   const { focused } = useContext(ProductFocusContext);
-  const current = useCurrentProduct();
+  const current = useCurrentModule();
   return current !== undefined && current.slug === focused ? current : undefined;
 }
 

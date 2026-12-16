@@ -7,7 +7,6 @@
     "backToOverview": "Zurück zur Übersicht",
     "switchProduct": "{{area}}, Produkt wechseln",
     "products": "Produkte",
-    "unavailable": "Nicht verfügbar",
     "userMenu": "Konto von {{name}}",
     "signOut": "Abmelden",
     "organizationMenu": "{{name}}, Organisation",
@@ -47,7 +46,6 @@
     "open": "{{product}} öffnen",
     "noProducts": "Noch keine Produkte",
     "noProductsDescription": "Bitte eine Administratorin oder einen Administrator deiner Organisation um Zugriff auf ein Produkt.",
-    "unavailableDescription": "Dieses Produkt kann gerade nicht geladen werden.",
     "pages": "Seiten von {{product}}"
   },
   "orgAccess": {
@@ -202,11 +200,6 @@
       "none": "Nichts gefunden"
     }
   },
-  "product": {
-    "unavailableTitle": "{{product}} ist nicht verfügbar",
-    "unavailableDescription": "Die Plattform kann dieses Produkt gerade nicht laden. Versuche es später noch einmal oder wende dich an deine Administration.",
-    "backHome": "Zurück zum Start"
-  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Unter dieser Adresse gibt es nichts, oder du darfst es nicht sehen."
@@ -214,10 +207,8 @@
   "startup": {
     "failedTitle": "Die Konsole konnte nicht starten",
     "failedDescription": "Die Plattform ist nicht erreichbar. Versuche es gleich noch einmal.",
-    "retry": "Erneut versuchen"
-  },
-  "slot": {
-    "failed": "Dieser Teil konnte nicht angezeigt werden."
+    "retry": "Erneut versuchen",
+    "loadingTitle": "Die Konsole wird gestartet"
   },
   "common": {
     "close": "Schließen",
@@ -739,5 +730,20 @@
       "redeliverFailed": "Das Ereignis konnte nicht erneut zugestellt werden."
     },
     "never": "—"
+  },
+  "module": {
+    "loadingTitle": "{{module}} wird geladen",
+    "unavailableTitle": "{{module}} ist nicht verfügbar",
+    "unavailableDescription": "Die Plattform kann dieses Modul gerade nicht laden. Lade die Seite neu oder versuch es später noch einmal; bleibt es nicht verfügbar, frag deine Administration.",
+    "defectiveTitle": "{{module}} kann nicht angezeigt werden",
+    "defectiveDescription": "Dieses Modul hat die Prüfungen der Plattform nicht bestanden und ist deshalb ausgeschaltet. Deine Administration sieht den Grund.",
+    "reload": "Neu laden",
+    "backHome": "Zur Startseite"
+  },
+  "modules": {
+    "changed": "Die Module deiner Organisation haben sich geändert. Lade die Seite neu, um sie zu verwenden."
+  },
+  "plugin": {
+    "failed": "Dieser Teil konnte nicht angezeigt werden."
   }
 }

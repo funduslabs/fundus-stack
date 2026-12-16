@@ -1,6 +1,5 @@
 import {
   AppShellTopBarItem,
-  Badge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -10,41 +9,33 @@ import {
 } from "@fundusstack/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { Fragment } from "react";
-import type { HostProduct } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
 import { useFocusedProduct, useFocusProduct } from "./ProductFocus.tsx";
-import { isActivePath, ORGANIZATION_PATH, useUnavailableProduct } from "./useCurrentProduct.ts";
+import { isActivePath, ORGANIZATION_PATH, useOpenModules, useUnavailableModule } from "./useCurrentModule.ts";
 
 /**
  * The product switcher in the top bar, after the organization menu: the
- * product it focused (`ProductFocus.tsx`), "All products" or, in the organization's area,
+ * module it focused (`ProductFocus.tsx`), "All products" or, in the organization's area,
  * "Organization"; its menu lists "All products" (the overview) and every
- * product the user may use by name, those the host could not load marked
- * as unavailable and listed last, after a line of their own.
+ * module the user can open, by name. A module the host could not load is
+ * named while its page is open, but not listed.
  */
 export function ProductSwitcher() {
-  const { i18n, loaded, unavailable } = useHost();
-  // A product that could not be loaded is selected while its page is open; it cannot be focused.
+  const { i18n } = useHost();
+  // A module that could not be loaded is selected while its page is open; it cannot be focused.
   const focused = useFocusedProduct();
-  const unavailableHere = useUnavailableProduct();
+  const unavailableHere = useUnavailableModule();
   const current = focused ?? unavailableHere;
   const focus = useFocusProduct();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const area = useAreaName();
-  const byName = (a: { product: HostProduct }, b: { product: HostProduct }) =>
-    i18n.pick(a.product.name).localeCompare(i18n.pick(b.product.name), i18n.language);
-  // The products the user can open first; those the host could not load below, after a line of their own.
-  const groups = [
-    loaded.map(({ product }) => ({ product, available: true })).toSorted(byName),
-    unavailable.map(({ product }) => ({ product, available: false })).toSorted(byName),
-  ].filter((group) => group.length > 0);
+  const modules = useOpenModules().toSorted((a, b) => a.name.localeCompare(b.name, i18n.language));
   // Where the label's entry stands in the menu, so it turns towards it: the organization's area
-  // (from the menu left of it) above "All products", the products below in the menu's order.
-  const productIndex = groups.flat().findIndex((entry) => entry.product.slug === current?.slug);
-  const order = current ? productIndex + 1 : isOrganization ? -1 : 0;
+  // (from the menu left of it) above "All products", the modules below in the menu's order.
+  const moduleIndex = modules.findIndex((module) => module.slug === current?.slug);
+  const order = current ? moduleIndex + 1 : isOrganization ? -1 : 0;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -66,23 +57,18 @@ export function ProductSwitcher() {
         >
           {i18n.t("shell.allProducts")}
         </DropdownMenuItem>
-        {groups.map((group) => (
-          <Fragment key={group[0]?.available ? "available" : "unavailable"}>
-            <DropdownMenuSeparator />
-            {group.map(({ product, available }) => (
-              <DropdownMenuItem
-                key={product.slug}
-                onSelect={() => {
-                  if (available) focus(product.slug);
-                  void navigate({ to: `/${product.slug}` });
-                }}
-                aria-current={current?.slug === product.slug ? "page" : undefined}
-              >
-                <span className="flex-1 truncate">{i18n.pick(product.name)}</span>
-                {!available && <Badge tone="warning">{i18n.t("shell.unavailable")}</Badge>}
-              </DropdownMenuItem>
-            ))}
-          </Fragment>
+        {modules.length > 0 && <DropdownMenuSeparator />}
+        {modules.map((module) => (
+          <DropdownMenuItem
+            key={module.slug}
+            onSelect={() => {
+              focus(module.slug);
+              void navigate({ to: `/${module.slug}` });
+            }}
+            aria-current={current?.slug === module.slug ? "page" : undefined}
+          >
+            <span className="flex-1 truncate">{module.name}</span>
+          </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -93,10 +79,10 @@ export function ProductSwitcher() {
 function useAreaName(): string {
   const { i18n } = useHost();
   const focused = useFocusedProduct();
-  const unavailableHere = useUnavailableProduct();
+  const unavailableHere = useUnavailableModule();
   const current = focused ?? unavailableHere;
   const pathname = useLocation({ select: (location) => location.pathname });
-  if (current) return i18n.pick(current.name);
+  if (current) return current.name;
   return i18n.t(isActivePath(pathname, ORGANIZATION_PATH) ? "shell.organization" : "shell.allProducts");
 }
 

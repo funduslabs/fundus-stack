@@ -1,0 +1,52 @@
+import { Button, EmptyState, Page, Spinner } from "@fundusstack/ui";
+import { Link } from "@tanstack/react-router";
+import { CircleOff, TriangleAlert } from "lucide-react";
+import type { HostModule, HostModuleStatus } from "../bootstrap/interfaces.ts";
+import { useHost } from "../host/HostContext.tsx";
+
+/**
+ * What `/<slug>/…` shows for a module whose pages cannot be shown (yet):
+ * a loading state while it loads, and a page that says so when it is
+ * unavailable (it did not arrive in time, or a file of it is gone, which a
+ * reload may fix) or defective (it failed a check of the platform). The
+ * reason is for the administration, not for every user.
+ */
+export function ModuleStatusPage({ module, status }: { module: HostModule; status: HostModuleStatus }) {
+  const { i18n } = useHost();
+  if (status === "loading" || status === "ready") {
+    return (
+      <Page>
+        <h1 className="sr-only">{i18n.t("module.loadingTitle", { module: module.name })}</h1>
+        <div className="flex justify-center py-16 text-2xl text-fg-muted">
+          <Spinner label={i18n.t("common.loading")} />
+        </div>
+      </Page>
+    );
+  }
+  const isDefective = status === "defective";
+  const title = i18n.t(isDefective ? "module.defectiveTitle" : "module.unavailableTitle", {
+    module: module.name,
+  });
+  return (
+    <Page>
+      <h1 className="sr-only">{title}</h1>
+      <EmptyState
+        icon={isDefective ? <TriangleAlert /> : <CircleOff />}
+        title={title}
+        description={i18n.t(isDefective ? "module.defectiveDescription" : "module.unavailableDescription")}
+        actions={
+          <>
+            {!isDefective && (
+              <Button variant="primary" onClick={() => location.reload()}>
+                {i18n.t("module.reload")}
+              </Button>
+            )}
+            <Button asChild variant="secondary">
+              <Link to="/">{i18n.t("module.backHome")}</Link>
+            </Button>
+          </>
+        }
+      />
+    </Page>
+  );
+}

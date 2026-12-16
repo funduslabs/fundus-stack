@@ -3,13 +3,13 @@ import { defineConfig } from "@rsbuild/core";
 
 /**
  * The host `fundus_platform`: the preset provides the shared
- * singletons and registers no remotes; the host registers the products a
- * user may use at runtime. `pnpm dev` serves it on port 3100 and proxies
+ * singletons and registers no remotes; the host registers the modules of
+ * the tenant at runtime. `pnpm dev` serves it on port 3100 and proxies
  * `/api/` to a running platform (`FUNDUS_PLATFORM_URL`, default
  * `http://localhost:3000`, the compose setup in `deploy/compose/`),
  * `/_modules/<slug>/` to the dev servers of `FUNDUS_DEV_REMOTES`
- * (`mcp-gateway=http://localhost:3001,…`) and the module assets of every
- * other product to the platform, which serves them as in production.
+ * (`mcp-gateway=http://localhost:3001,…`) and the files of every other
+ * module to the platform, which serves them as in production.
  */
 const platformUrl = process.env["FUNDUS_PLATFORM_URL"] ?? "http://localhost:3000";
 const devRemotes = devRemotesOf(process.env["FUNDUS_DEV_REMOTES"]);
@@ -36,7 +36,7 @@ export default defineConfig(
       server: {
         proxy: {
           "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
-          // With the session cookie: the platform serves module assets only to a user who may use the product.
+          // With the session cookie: the platform serves module files only to a user of the tenant.
           "/_modules": {
             target: platformUrl,
             pathFilter: (path) =>

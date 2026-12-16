@@ -1,34 +1,24 @@
-import { PLATFORM_SLOTS } from "@fundusstack/module-sdk";
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  EmptyState,
-  NavigationIcon,
-  Page,
-  PageHeader,
-} from "@fundusstack/ui";
+import { platformHomeWidgets, usePlugin } from "@fundusstack/module-sdk";
+import { Card, CardContent, CardHeader, EmptyState, NavigationIcon, Page, PageHeader } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
+import { Fragment } from "react";
 import { useHost } from "../host/HostContext.tsx";
-import { PluginSlot } from "../slots/PluginSlot.tsx";
+import { useModuleNavigation, useOpenModules } from "../layout/useCurrentModule.ts";
 
 /**
- * The overview across all products: per product the user may use its
- * pages, the unavailable ones marked, and the fills of the slot
- * `platform.home.widgets`.
+ * The overview across all modules: per module the user can open its
+ * pages, and the cards of the plugins of `platform.home.widgets`.
  */
 export function HomePage() {
-  const { i18n, session, loaded, unavailable } = useHost();
-  const products = [
-    ...loaded.map(({ product }) => ({ product, available: true })),
-    ...unavailable.map(({ product }) => ({ product, available: false })),
-  ];
+  const { i18n, session } = useHost();
+  const modules = useOpenModules();
+  const navigationOf = useModuleNavigation();
+  const widgets = usePlugin(platformHomeWidgets);
   return (
     <Page>
       <PageHeader title={i18n.t("home.title", { name: session.principal.displayName })} />
-      {products.length === 0 ? (
+      {modules.length === 0 ? (
         <EmptyState
           icon={<Boxes />}
           title={i18n.t("home.noProducts")}
@@ -36,52 +26,38 @@ export function HomePage() {
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label={i18n.t("shell.products")}>
-          {products.map(({ product, available }) => {
-            const name = i18n.pick(product.name);
-            const pages = product.navigation.flatMap((entry) => [entry, ...entry.children]);
+          {modules.map((module) => {
+            const pages = navigationOf(module.slug);
             return (
-              <li key={product.slug} data-product={product.slug}>
+              <li key={module.slug} data-product={module.slug}>
                 <Card className="h-full">
                   <CardHeader
                     titleAs="h2"
                     title={
-                      available ? (
-                        <Link to={`/${product.slug}`} aria-label={i18n.t("home.open", { product: name })}>
-                          {name}
-                        </Link>
-                      ) : (
-                        name
-                      )
-                    }
-                    actions={
-                      available ? undefined : <Badge tone="warning">{i18n.t("shell.unavailable")}</Badge>
+                      <Link to={`/${module.slug}`} aria-label={i18n.t("home.open", { product: module.name })}>
+                        {module.name}
+                      </Link>
                     }
                   />
-                  {!available ? (
-                    <CardContent className="text-fg-muted">
-                      {i18n.t("home.unavailableDescription")}
+                  {pages.length > 0 && (
+                    <CardContent>
+                      <ul
+                        className="-mx-2 flex flex-col"
+                        aria-label={i18n.t("home.pages", { product: module.name })}
+                      >
+                        {pages.map((page) => (
+                          <li key={page.key}>
+                            <Link
+                              to={page.path}
+                              className="flex h-8 items-center gap-2.5 rounded-md px-2 text-fg-muted transition-[background-color,color,scale] duration-100 hover:bg-hover hover:text-fg active:scale-[0.99] active:bg-active focus-ring [&_svg]:size-4"
+                            >
+                              <NavigationIcon name={page.icon} />
+                              {i18n.pick(page.label)}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
                     </CardContent>
-                  ) : (
-                    pages.length > 0 && (
-                      <CardContent>
-                        <ul
-                          className="-mx-2 flex flex-col"
-                          aria-label={i18n.t("home.pages", { product: name })}
-                        >
-                          {pages.map((page) => (
-                            <li key={page.path}>
-                              <Link
-                                to={page.path}
-                                className="flex h-8 items-center gap-2.5 rounded-md px-2 text-fg-muted transition-[background-color,color,scale] duration-100 hover:bg-hover hover:text-fg active:scale-[0.99] active:bg-active focus-ring [&_svg]:size-4"
-                              >
-                                <NavigationIcon name={page.icon} />
-                                {i18n.pick(page.label)}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    )
                   )}
                 </Card>
               </li>
@@ -89,9 +65,15 @@ export function HomePage() {
           })}
         </ul>
       )}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <PluginSlot id={PLATFORM_SLOTS.homeWidgets} />
-      </div>
+      {widgets.length > 0 && (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2" data-extension-point={platformHomeWidgets.id}>
+          {widgets.map(({ key, Component }) => (
+            <Fragment key={key}>
+              <Component />
+            </Fragment>
+          ))}
+        </div>
+      )}
     </Page>
   );
 }

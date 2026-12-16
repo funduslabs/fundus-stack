@@ -52,7 +52,7 @@ const JSON_API = "application/vnd.api+json";
  * application must ask again.
  */
 export function MyApplicationsPage() {
-  const { i18n, session, loaded, unavailable, fetch } = useHost();
+  const { i18n, session, modules, fetch } = useHost();
   const queryClient = useQueryClient();
   const userId = session.principal.id;
   const queryKey = ["platform", "users", userId, "applications"] as const;
@@ -78,9 +78,7 @@ export function MyApplicationsPage() {
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
-  const productNames = new Map(
-    [...loaded, ...unavailable].map(({ product }) => [product.slug, i18n.pick(product.name)]),
-  );
+  const productNames = new Map(modules.map(({ module }) => [module.slug, module.name]));
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   const dateOf = (timestamp: string | null) =>
     timestamp === null ? i18n.t("myApplications.never") : dates.format(new Date(timestamp));

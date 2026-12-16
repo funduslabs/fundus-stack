@@ -293,15 +293,14 @@ async function renderConsole(input: {
   const fetch: PlatformFetch = createPlatformFetch({ send: platform.send, language: session.language });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const history = createMemoryHistory({ initialEntries: [input.path] });
-  const { router } = createHostRouter({ loaded: [], unavailable: [], queryClient, history });
+  const { router } = createHostRouter({ queryClient, history });
   const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
   await act(async () => {
     render(
       <HostProvider
         value={{
           session,
-          loaded: [],
-          unavailable: [],
+          modules: [],
           i18n: createHostI18n(session.language),
           fetch,
           signOut: vi.fn<() => void>(),

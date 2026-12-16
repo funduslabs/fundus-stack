@@ -1,16 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
 import { userEvent, within } from "storybook/test";
-import { ADMIN, MEMBER } from "./testing/platformFixtures.ts";
+import { ADMIN, MEMBER, moduleOf, modules } from "./testing/platformFixtures.ts";
 import { platformHandlers, type PlatformHandlersOptions } from "./testing/platformHandlers.ts";
 import { type RouteLoaded, routeLoader, type RouteParameter, RouteStory } from "./testing/RouteStory.tsx";
 
 /**
  * Every route of the host as a story: the console booted as `startHost`
  * boots it, at `parameters.route.path`, against the in-memory platform API
- * of `src/testing/` (MSW), with the sample product `notes` and the mock
- * products `mcp-gateway` and `connector` loaded, `legacy` unavailable and `reports` not enabled. `stories.test.tsx` renders each one and fails for
- * a route without a story. End-to-end tests open
+ * of `src/testing/` (MSW), with the modules of `sampleModules.tsx`: the
+ * sample module `notes` and the mock products `mcp-gateway` and `connector`,
+ * `legacy` unavailable, and `reports` a product not enabled. The stories of
+ * module loading add the modules of the module tests (`test/modules.spec.ts`).
+ * `stories.test.tsx` renders each one and fails for a route without a story. End-to-end tests open
  * `iframe.html?id=routes--<story>&viewMode=story` and wait for
  * `parameters.route.heading`.
  */
@@ -68,7 +70,42 @@ export const McpGatewayAuditLog = at({ path: "/mcp-gateway/audit-log", heading: 
 export const Connector = at({ path: "/connector", heading: "Sources" });
 export const ConnectorSources = at({ path: "/connector/sources", heading: "Sources" });
 export const ConnectorSyncs = at({ path: "/connector/syncs", heading: "Syncs" });
-export const UnavailableProduct = at({ path: "/legacy", heading: "Legacy is unavailable" });
+/** An address below a module that none of its pages has. */
+export const NotesAddressNotFound = at({ path: "/notes/no-such-page", heading: "Page not found" });
+export const McpGatewayAddressNotFound = at({ path: "/mcp-gateway/no-such-page", heading: "Page not found" });
+export const ConnectorAddressNotFound = at({ path: "/connector/no-such-page", heading: "Page not found" });
+/** A module that fails to load, opened by its address: the page says so. */
+export const UnavailableModule = at({ path: "/legacy", heading: "Legacy is unavailable" });
+/** A module that never answers: the console starts after 3 s without it, with every other module. */
+export const ModuleNeverAnswers = at(
+  { path: "/", heading: "Welcome, Ada" },
+  { modules: [...modules, moduleOf("x-silent", "Silent", 4)] },
+);
+/** A module that never answers, opened by its address: unavailable after 10 s. */
+export const ModuleNeverAnswersOpened = at(
+  { path: "/x-silent", heading: "Silent is unavailable" },
+  { modules: [...modules, moduleOf("x-silent", "Silent", 4)] },
+);
+/** A module that arrives after the loading screen: its card and navigation join when it arrives. */
+export const ModuleArrivesLate = at(
+  { path: "/", heading: "Welcome, Ada" },
+  { modules: [...modules, moduleOf("x-late", "Late", 4)] },
+);
+/** A module that fails a check of the host: off, and its address says so. */
+export const DefectiveModule = at(
+  { path: "/x-broken", heading: "Broken cannot be shown" },
+  { modules: [...modules, moduleOf("x-broken", "Broken", 4)] },
+);
+/** Two modules want the one banner of `notes`: the first in registration order wins. */
+export const ExtensionPointConflict = at(
+  { path: "/notes/notebooks", heading: "Notebooks" },
+  { modules: [...modules, moduleOf("x-banner-a", "Banner A", 4), moduleOf("x-banner-b", "Banner B", 5)] },
+);
+/** A module whose home widget is gone after an update: its place offers to reload. */
+export const MissingFileAfterUpdate = at(
+  { path: "/", heading: "Welcome, Ada" },
+  { modules: [...modules, moduleOf("x-stale", "Stale", 4)] },
+);
 export const NotFound = at({ path: "/no-such-page", heading: "Page not found" });
 
 export const Users = at({ path: "/organization/users", heading: "Users" });

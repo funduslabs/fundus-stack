@@ -12,7 +12,6 @@ import { authPageOf } from "./auth/authPaths.ts";
 import { createAuthFetch } from "./auth/createAuthFetch.ts";
 import { returnTargetOf, signInPathFor } from "./auth/returnTargetOf.ts";
 import type { SignInApi, SignInDocument, SignInStatus } from "./auth/signInApi.ts";
-import { loadProducts } from "./bootstrap/loadProducts.ts";
 import type { HostSession } from "./bootstrap/interfaces.ts";
 import { HostProvider } from "./host/HostContext.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
@@ -709,19 +708,13 @@ describe("my applications", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const fetch = createPlatformFetch();
     const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
-    const { router, loaded, unavailable } = createHostRouter({
-      ...(await loadProducts({
-        session,
-        products: [],
-        federation: { registerRemotes: () => {}, loadRemote: async () => undefined },
-        toast: () => {},
-      })),
+    const { router } = createHostRouter({
       queryClient,
       history: createMemoryHistory({ initialEntries: ["/account/applications"] }),
     });
     await act(async () => {
       render(
-        <HostProvider value={{ session, loaded, unavailable, i18n: en, signOut: () => {}, fetch }}>
+        <HostProvider value={{ session, modules: [], i18n: en, signOut: () => {}, fetch }}>
           <QueryClientProvider client={queryClient}>
             <PlatformClientProvider
               client={client}

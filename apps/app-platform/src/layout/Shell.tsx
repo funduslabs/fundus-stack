@@ -5,7 +5,7 @@ import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductFocusProvider } from "./ProductFocus.tsx";
 import { AreaName, ProductSwitcher } from "./ProductSwitcher.tsx";
 import { ShellSidebar } from "./ShellSidebar.tsx";
-import { useUnavailableProduct } from "./useCurrentProduct.ts";
+import { useUnavailableModule } from "./useCurrentModule.ts";
 import { UserMenu } from "./UserMenu.tsx";
 
 /**
@@ -16,8 +16,8 @@ import { UserMenu } from "./UserMenu.tsx";
  * none for a product that could not be loaded; and the page of the route.
  */
 export function Shell() {
-  // An unavailable product has no pages to navigate: its page fills the whole width.
-  const unavailable = useUnavailableProduct();
+  // An unavailable module has no pages to navigate: its page fills the whole width.
+  const unavailable = useUnavailableModule();
   return (
     <ProductFocusProvider>
       <AppShell

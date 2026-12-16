@@ -7,7 +7,6 @@
     "backToOverview": "Back to the overview",
     "switchProduct": "{{area}}, switch product",
     "products": "Products",
-    "unavailable": "Unavailable",
     "userMenu": "Account of {{name}}",
     "signOut": "Sign out",
     "organizationMenu": "{{name}}, organization",
@@ -47,7 +46,6 @@
     "open": "Open {{product}}",
     "noProducts": "No products yet",
     "noProductsDescription": "Ask an administrator of your organization for access to a product.",
-    "unavailableDescription": "This product cannot be loaded right now.",
     "pages": "Pages of {{product}}"
   },
   "orgAccess": {
@@ -202,11 +200,6 @@
       "none": "Nothing found"
     }
   },
-  "product": {
-    "unavailableTitle": "{{product}} is unavailable",
-    "unavailableDescription": "The platform cannot load this product right now. Try again later or ask your administrator.",
-    "backHome": "Back to home"
-  },
   "notFound": {
     "title": "Page not found",
     "description": "There is nothing at this address, or you may not see it."
@@ -214,10 +207,8 @@
   "startup": {
     "failedTitle": "The console could not start",
     "failedDescription": "The platform could not be reached. Try again in a moment.",
-    "retry": "Try again"
-  },
-  "slot": {
-    "failed": "This part could not be shown."
+    "retry": "Try again",
+    "loadingTitle": "Starting the console"
   },
   "common": {
     "close": "Close",
@@ -739,5 +730,20 @@
       "redeliverFailed": "The event could not be delivered again."
     },
     "never": "—"
+  },
+  "module": {
+    "loadingTitle": "Loading {{module}}",
+    "unavailableTitle": "{{module}} is unavailable",
+    "unavailableDescription": "The platform cannot load this module right now. Reload the page, or try again later and ask your administrator if it stays unavailable.",
+    "defectiveTitle": "{{module}} cannot be shown",
+    "defectiveDescription": "This module did not pass the checks of the platform, so it is switched off. Your administrator can see why.",
+    "reload": "Reload",
+    "backHome": "Back to home"
+  },
+  "modules": {
+    "changed": "The modules of your organization changed. Reload the page to use them."
+  },
+  "plugin": {
+    "failed": "This part could not be shown."
   }
 }

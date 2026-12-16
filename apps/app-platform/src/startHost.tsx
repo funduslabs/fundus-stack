@@ -9,20 +9,22 @@ import { authPageOf } from "./auth/authPaths.ts";
 import { renderAuthPage } from "./auth/renderAuthPage.tsx";
 import { signInPathFor } from "./auth/returnTargetOf.ts";
 import { bootHost } from "./bootstrap/bootHost.ts";
-import type { FederationRuntime } from "./bootstrap/loadProducts.ts";
+import type { FederationRuntime } from "./bootstrap/interfaces.ts";
 import { watchAccess } from "./bootstrap/watchAccess.ts";
 import { HostConsole } from "./host/HostConsole.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
 import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
 
 /**
- * Events after which the host checks access at once (ADR G-0016 §4.4):
- * enablement and access changes, as far as the platform delivers them to this
- * session. Admins receive them for the changes they make themselves, so the
- * page loads again only when the check sees that this user's access changed.
+ * Events after which the host checks access at once: enablement, module
+ * and access changes, as far as the platform delivers them to this
+ * session. Admins receive them for the changes they make themselves, so
+ * the console changes only when the check sees that this user's access or
+ * the tenant's modules changed.
  */
 const ACCESS_EVENTS = [
   "platform.product.*",
+  "platform.customer_module.*",
   "platform.permission.assigned",
   "platform.permission.unassigned",
   "platform.role.assigned",
@@ -43,15 +45,15 @@ const federation: FederationRuntime = {
 };
 
 /**
- * Starts the console after sign-in (ADR G-0011 §4.4): reads the session and
- * the products the user may use, registers and loads their remotes, builds
- * the route tree once and renders the layout with the router. The screens
- * before the console (sign-in, consent, invitation) start without it.
- * Without a session it shows the sign-in, which returns to the address;
- * when the platform or the route tree fails, it says so. When
- * product or access events arrive, or the periodic access check sees a
- * change, the page loads again, which discards the router, the query cache
- * and every remote's state.
+ * Starts the console after sign-in: reads the session and the modules of
+ * the tenant, loads every module's configuration in parallel and renders
+ * the layout with the router, which adds each module's pages as it
+ * arrives. The screens before the console (sign-in, consent, invitation)
+ * start without it. Without a session it shows the sign-in, which returns
+ * to the address; when the platform cannot be read, it says so. Changed
+ * permissions update the console in place; a changed list of modules shows
+ * a hint to reload; another user or tenant, an ended session and signing
+ * out load the page again.
  */
 export async function startHost(element: HTMLElement): Promise<void> {
   const root = createRoot(element);
@@ -76,12 +78,10 @@ export async function startHost(element: HTMLElement): Promise<void> {
   }
 }
 
-/** Reads the platform, loads the products and renders the console; throws when it cannot start. */
+/** Reads the platform, starts loading the modules and renders the console; throws when it cannot start. */
 async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
   const host = await bootHost({ fetch, federation, browserLanguage });
-  const { session, products, unavailable, i18n, events } = host;
-  for (const product of unavailable)
-    console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
+  const { i18n, events } = host;
   // jsdom and old browsers have no EventSource; the access check below still runs.
   const streaming = typeof EventSource === "function";
   if (streaming) {
@@ -89,9 +89,15 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   }
   watchAccess({
     fetch,
-    session,
-    products,
-    onChange: () => location.reload(),
+    session: host.access.session(),
+    modules: host.moduleList,
+    onRestart: () => location.reload(),
+    onPermissions: host.access.setPermissions,
+    onModules: () =>
+      toast.info(i18n.t("modules.changed"), {
+        duration: Number.POSITIVE_INFINITY,
+        action: { label: i18n.t("module.reload"), onClick: () => location.reload() },
+      }),
     ...(streaming
       ? { checkOn: (check: () => void) => ACCESS_EVENTS.forEach((type) => events.subscribe(type, check)) }
       : {}),

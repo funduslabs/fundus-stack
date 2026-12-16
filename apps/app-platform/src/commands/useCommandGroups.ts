@@ -1,7 +1,13 @@
+import { type IUsePluginResult, platformCommands, usePlugin } from "@fundusstack/module-sdk";
 import type { ICommandMenuGroup, ICommandMenuItem } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
-import type { HostNavigationEntry, LoadedProduct } from "../bootstrap/interfaces.ts";
+import type { HostModule } from "../bootstrap/interfaces.ts";
 import { type HostContextValue, useHost } from "../host/HostContext.tsx";
+import {
+  type ModuleNavigationEntry,
+  useModuleNavigation,
+  useOpenModules,
+} from "../layout/useCurrentModule.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import { hostActions } from "./hostActions.ts";
@@ -16,13 +22,20 @@ export interface CommandGroups {
   readonly isSearching: boolean;
 }
 
+/** The modules the user can open, their navigation and their enabled plugins of `platform.command-menu.commands`. */
+interface ModuleCommands {
+  readonly modules: readonly HostModule[];
+  readonly navigationOf: (slug: string) => ModuleNavigationEntry[];
+  readonly commands: IUsePluginResult<typeof platformCommands>;
+}
+
 /** Words of a text for the search, e.g. the translated keywords of an action. */
 const wordsOf = (text: string): string[] => text.split(/\s+/u).filter(Boolean);
 
 /**
  * The command menu's groups for what the user typed: the actions of the
- * platform and the commands of the loaded products, every page of the
- * sidebar (and the products' navigation), the account, and the objects the
+ * platform and the commands of the modules, every page of the
+ * sidebar (and the modules' navigation), the account, and the objects the
  * platform found. Only what the user's permissions show; the API decides.
  * @param search What the user typed.
  * @returns The groups, in this order, and whether a search is running.
@@ -31,13 +44,22 @@ export function useCommandGroups(search: string): CommandGroups {
   const host = useHost();
   const navigate = useNavigate();
   const { results, isSearching } = useEntitySearch(search);
+  const ofModules: ModuleCommands = {
+    modules: useOpenModules(),
+    navigationOf: useModuleNavigation(),
+    commands: usePlugin(platformCommands),
+  };
   const go: Go = (path, params) => () =>
     void navigate({ to: path, ...(params === undefined ? {} : { search: params }) });
   const { i18n } = host;
   return {
     groups: [
-      { id: "actions", heading: i18n.t("commandMenu.groups.actions"), items: actionItems(host, go) },
-      { id: "pages", heading: i18n.t("commandMenu.groups.pages"), items: pageItems(host, go) },
+      {
+        id: "actions",
+        heading: i18n.t("commandMenu.groups.actions"),
+        items: actionItems(host, ofModules, go),
+      },
+      { id: "pages", heading: i18n.t("commandMenu.groups.pages"), items: pageItems(host, ofModules, go) },
       { id: "account", heading: i18n.t("commandMenu.groups.account"), items: accountItems(host, go) },
       ...results.map((found) => resultGroup(found, i18n, go)),
     ],
@@ -45,8 +67,12 @@ export function useCommandGroups(search: string): CommandGroups {
   };
 }
 
-/** The platform's actions the user may take, then each product's commands. */
-function actionItems({ i18n, session, loaded }: HostContextValue, go: Go): ICommandMenuItem[] {
+/** The platform's actions the user may take, then the commands of the modules the user can open. */
+function actionItems(
+  { i18n, session }: HostContextValue,
+  ofModules: ModuleCommands,
+  go: Go,
+): ICommandMenuItem[] {
   const platform = hostActions
     .filter((action) => session.permissions.includes(action.permission))
     .map((action) => ({
@@ -56,21 +82,31 @@ function actionItems({ i18n, session, loaded }: HostContextValue, go: Go): IComm
       keywords: wordsOf(action.keywords(i18n)),
       onSelect: go(action.path, { action: action.action }),
     }));
-  const products = loaded.flatMap(({ product }) =>
-    product.commands.map((command) => ({
-      id: `command:${product.slug}:${command.id}`,
-      label: i18n.pick(command.label),
-      description: i18n.pick(product.name),
-      icon: command.icon,
-      keywords: command.keywords === undefined ? [] : wordsOf(i18n.pick(command.keywords)),
-      onSelect: go(command.path, command.action === undefined ? undefined : { action: command.action }),
-    })),
-  );
-  return [...platform, ...products];
+  const modules = ofModules.commands.flatMap(({ key, module, meta }) => {
+    if (!ofModules.modules.some((open) => open.slug === module.slug)) return [];
+    return [
+      {
+        id: `command:${key}`,
+        label: i18n.pick(meta.label),
+        description: module.name,
+        icon: meta.icon,
+        keywords: meta.keywords === undefined ? [] : wordsOf(i18n.pick(meta.keywords)),
+        onSelect: go(
+          `/${module.slug}${meta.path}`,
+          meta.action === undefined ? undefined : { action: meta.action },
+        ),
+      },
+    ];
+  });
+  return [...platform, ...modules];
 }
 
-/** The pages of the sidebar: the platform's main pages, the products', then the organization's. */
-function pageItems({ i18n, session, loaded }: HostContextValue, go: Go): ICommandMenuItem[] {
+/** The pages of the sidebar: the platform's main pages, the modules', then the organization's. */
+function pageItems(
+  { i18n, session }: HostContextValue,
+  ofModules: ModuleCommands,
+  go: Go,
+): ICommandMenuItem[] {
   const organization = i18n.t("shell.organization");
   const hostItems = (group: "main" | "organization") =>
     hostNavigationOf(group, session.permissions).map((entry) => ({
@@ -80,26 +116,16 @@ function pageItems({ i18n, session, loaded }: HostContextValue, go: Go): IComman
       icon: entry.icon,
       onSelect: go(entry.path),
     }));
-  return [
-    ...hostItems("main"),
-    ...loaded.flatMap((product) => productPages(product, i18n, go)),
-    ...hostItems("organization"),
-  ];
-}
-
-/** A product's navigation entries and their children, named with the product. */
-function productPages({ product }: LoadedProduct, i18n: HostI18n, go: Go): ICommandMenuItem[] {
-  const itemsOf = (entry: HostNavigationEntry): ICommandMenuItem[] => [
-    {
-      id: `page:${product.slug}:${entry.path}`,
+  const modulePages = ofModules.modules.flatMap((module) =>
+    ofModules.navigationOf(module.slug).map((entry) => ({
+      id: `page:${entry.key}`,
       label: i18n.pick(entry.label),
-      description: i18n.pick(product.name),
+      description: module.name,
       icon: entry.icon,
       onSelect: go(entry.path),
-    },
-    ...entry.children.flatMap(itemsOf),
-  ];
-  return product.navigation.flatMap(itemsOf);
+    })),
+  );
+  return [...hostItems("main"), ...modulePages, ...hostItems("organization")];
 }
 
 /** What the user menu offers: the user's applications and signing out. */

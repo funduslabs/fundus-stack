@@ -1,6 +1,6 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import { defineRoutes, type ModuleRoutes, useLanguage } from "@fundusstack/module-sdk";
+import { type ICreateModuleRoutes, useLanguage } from "@fundusstack/module-sdk";
 import {
   Badge,
   type IBadgeProps,
@@ -81,7 +81,7 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
 }
 
 /**
- * The `./routes` of a mock product: one route per page at its own path,
+ * The pages of a mock product, the value of its plugin of `platform.routes`: one route per page at its own path,
  * each a table of its rows; the product's own address (`/<slug>`) only
  * redirects to the first page. `components` replaces the page at a path
  * with one of its own.
@@ -89,8 +89,8 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
 export function mockRoutes(
   pages: readonly MockPage[],
   components: Readonly<Record<string, () => ReactNode>> = {},
-): ModuleRoutes {
-  return defineRoutes((parentRoute) => [
+): ICreateModuleRoutes {
+  return (parentRoute) => [
     createRoute({
       getParentRoute: () => parentRoute,
       path: "/",
@@ -105,7 +105,7 @@ export function mockRoutes(
         component: components[page.path] ?? (() => <MockListPage page={page} />),
       }),
     ),
-  ]);
+  ];
 }
 
 const text = (en: string, de: string): Text => ({ en, de });

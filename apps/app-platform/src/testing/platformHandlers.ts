@@ -27,6 +27,8 @@ export interface PlatformHandlersOptions {
   readonly persona?: Persona;
   /** No session: `/auth/me` and `/auth/sessions/current` answer `401`, as before the sign-in. */
   readonly signedOut?: boolean;
+  /** The modules of the tenant, in their order; `modules` of the fixtures by default. */
+  readonly modules?: typeof fixtures.modules;
 }
 
 /** A JSON:API document, with the `ETag` of a single resource. */
@@ -388,6 +390,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         request,
       );
     }),
+    http.get(`${ORGANIZATION}/modules`, ({ request }) =>
+      list(copyOf(options.modules ?? fixtures.modules), request),
+    ),
     ...collection(`${ORGANIZATION}/applications`, applications),
 
     // The directory.

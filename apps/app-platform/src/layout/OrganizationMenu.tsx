@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf, sectionsOf } from "../router/hostNavigationOf.ts";
-import { isActivePath } from "./useCurrentProduct.ts";
+import { isActivePath } from "./useCurrentModule.ts";
 
 /** The tenant's avatar and name, as the menu's button shows them and as plain text without a menu. */
 function Tenant({ name }: { name: string }) {

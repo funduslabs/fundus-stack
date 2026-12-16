@@ -122,8 +122,6 @@ async function renderPage(input: {
   const platform = fakePlatform(input.answers);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { router } = createHostRouter({
-    loaded: [],
-    unavailable: [],
     queryClient,
     history: createMemoryHistory({ initialEntries: [input.path] }),
   });
@@ -136,8 +134,7 @@ async function renderPage(input: {
       <HostProvider
         value={{
           session,
-          loaded: [],
-          unavailable: [],
+          modules: [],
           i18n: createHostI18n(session.language),
           fetch: platform.fetch,
           signOut: vi.fn<() => void>(),
