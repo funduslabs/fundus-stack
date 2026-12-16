@@ -15,7 +15,6 @@ Feature: The manifest of a product
     When the manifest of the product "notes" cannot be fetched
     And "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme" until the response value "/data/attributes/statusReason" is "the last valid manifest is in use: the manifest answered 503"
     Then the response value "/data/attributes/status" is "available"
-    And the response value "/data/attributes/module/remoteName" is "fundus_notes"
     And the response matches the documented schema
     When "bob" sends GET "/api/notes/anything" to tenant "acme"
     Then the response status is 200
@@ -50,7 +49,7 @@ Feature: The manifest of a product
     Then the response value "/data/attributes/status" is "incompatible"
     And the response value "/data/attributes/statusReason" is "the manifest is malformed JSON"
 
-  Scenario: A product that still serves the earlier path and format is read
-    When "alice" sends GET "/api/platform/v1/organization/products/wiki" to tenant "acme"
-    Then the response value "/data/attributes/status" is "available"
-    And the response value "/data/attributes/name" is "Wiki"
+  Scenario: A manifest with a member of the earlier format is refused
+    When "alice" sends GET "/api/platform/v1/organization/products/copycat" to tenant "acme"
+    Then the response value "/data/attributes/status" is "incompatible"
+    And the response value "/data/attributes/statusReason" is "the manifest is invalid: Unrecognized key: \"eventPrefix\""

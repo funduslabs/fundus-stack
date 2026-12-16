@@ -2,7 +2,7 @@ import { manifestMaxBytes, validateManifest } from "@fundusstack/manifest";
 import type { ProductConfig } from "../../../shared/products/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
-import { manifestUrlsOf } from "../mappers/manifestUrlsOf.ts";
+import { manifestUrlOf } from "../mappers/manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
 
@@ -13,8 +13,7 @@ const JSON_CONTENT_TYPE_PATTERN = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/iu
 const LISTED_PROBLEMS = 5;
 
 /**
- * Reads a product's manifest (`manifestUrlsOf`; the earlier path only when
- * the current one answers `404`): `GET` without credentials, within
+ * Reads a product's manifest (`manifestUrlOf`): `GET` without credentials, within
  * `durations.manifestTimeout`, following no redirect, and only a JSON
  * content type. `unreachable` when it cannot be fetched, redirects or is
  * not served as JSON; `incompatible` when it is larger than 256 KiB,
@@ -27,12 +26,7 @@ export async function readManifest(
 ): Promise<ManifestReading> {
   let text: string | undefined;
   try {
-    const [url, earlierUrl] = manifestUrlsOf(product);
-    let response = await request(context, url);
-    if (response.status === 404) {
-      await response.body?.cancel();
-      response = await request(context, earlierUrl);
-    }
+    const response = await request(context, manifestUrlOf(product));
     if (!response.ok) {
       await response.body?.cancel();
       return { status: "unreachable", reason: `the manifest answered ${response.status}` };

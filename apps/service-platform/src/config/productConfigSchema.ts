@@ -27,7 +27,7 @@ export const productConfigSchema = z.object({
       (slug) => !isPlatformEventNamespace(slug.replaceAll("-", "_")),
       "The slug is the namespace of platform events.",
     ),
-  /** Base URL of the product; its manifest is `<origin>/fundus-manifest.json`. */
+  /** Base URL of the product; its manifest is `<origin>/.well-known/fundus-manifest`. */
   origin: z.url(),
   /**
    * The product's module of the user interface (`Module federation.md`):

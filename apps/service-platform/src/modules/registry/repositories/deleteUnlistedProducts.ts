@@ -4,8 +4,7 @@ import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
  * Deletes what the registry stored about products no longer listed in
- * `fundus.config.yaml`, so they release their event prefix (ADR G-0016
- * §6.1.3); the products enabled for tenants stay.
+ * `fundus.config.yaml`; the products enabled for tenants stay.
  */
 export async function deleteUnlistedProducts(
   transaction: RegistryTransaction,

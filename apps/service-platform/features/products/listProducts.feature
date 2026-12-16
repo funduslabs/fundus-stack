@@ -5,17 +5,11 @@ Feature: List the products of the installation
   ask for; everybody else sees only the products they may use (enabled,
   `<slug>.use` held). The registry reads each product's manifest: `available`
   when it fits, `incompatible` when it is invalid (unknown members
-  included), malformed, larger than 256 KiB, needs another platform version, claims
-  an event prefix another product holds or its SpiceDB fragment breaks
+  included, such as the members of the earlier format), malformed, larger
+  than 256 KiB, needs another platform version or its SpiceDB fragment breaks
   the isolation rules (every permission ends with `& tenant->member`),
-  `unreachable` when it has none and it cannot be read or redirects. For a product the
-  caller may use (`available`, enabled, `<slug>.use` held) the list
-  also says
-  what the host loads: the remote and its entry on the
-  tenant origin, the navigation entries, the commands of the command menu
-  and the slot fills whose permission the caller holds; a fill needs its
-  slot offered by an available product (or the platform) in a version its
-  `targetVersion` accepts.
+  `unreachable` when it has none and it cannot be read or redirects. What the
+  host loads comes from the module configuration, not from the products.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -34,9 +28,7 @@ Feature: List the products of the installation
     And the response value "/data/8/attributes/enabled" is "false"
     And the response has no value "/data/5/attributes/manifestUrl"
     And the response value "/data/5/attributes/localizedName" is "{\"en\":\"Notes\",\"de\":\"Notizen\"}"
-    And the response value "/data/5/attributes/module" is "null"
-    And the response value "/data/5/attributes/navigation" is "[]"
-    And the response value "/data/5/attributes/slotFills" is "[]"
+    And the response has no value "/data/5/attributes/module"
     And the response has no value "/data/6/attributes/localizedName"
     And the response value "/data/8/attributes/status" is "available"
     And the response value "/data/0/attributes/status" is "incompatible"
@@ -96,7 +88,6 @@ Feature: List the products of the installation
     When "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/enabled" is "false"
-    And the response value "/data/attributes/module" is "null"
     When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists 0 resources
 
@@ -109,34 +100,14 @@ Feature: List the products of the installation
     When "gina" sends GET "/api/platform/v1/organization/products/notes" to tenant "globex"
     Then the response value "/data/attributes/enabled" is "true"
 
-  Scenario: What the host loads of a product the caller may use
-    Given the product "notes" is enabled for the organization "acme"
-    And "alice" gave the permission "notes.use" to "bob" in "acme"
-    When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
-    Then the response lists the resources "notes" in this order
-    And the response value "/data/0/attributes/module" is "{\"remoteName\":\"fundus_notes\",\"entry\":\"/_modules/notes/1.4.0/mf-manifest.json\"}"
-    And the response value "/data/0/attributes/navigation" is "[{\"id\":\"notebooks\",\"label\":{\"en\":\"Notebooks\",\"de\":\"Notizbücher\"},\"path\":\"/notes/notebooks\",\"icon\":\"book\",\"children\":[]}]"
-    And the response value "/data/0/attributes/commands" is "[{\"id\":\"create-notebook\",\"label\":{\"en\":\"Create notebook\",\"de\":\"Notizbuch anlegen\"},\"path\":\"/notes/notebooks\",\"action\":\"create\",\"icon\":\"book\"}]"
-    And the response value "/data/0/attributes/slotFills" is "[{\"slot\":\"platform.home.widgets\",\"expose\":\"./RecentNotes\",\"order\":1}]"
-    And the response matches the documented schema
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true&fields[products]=navigation,commands,slotFills" to tenant "acme"
-    Then the response value "/data/0/attributes/navigation/1/path" is "/notes/settings"
-    And the response value "/data/0/attributes/commands/1/path" is "/notes"
-    And the response value "/data/0/attributes/slotFills/1/expose" is "./NoteAdmin"
-    And the response has no value "/data/0/attributes/slotFills/2"
-
-  Scenario: An admin without the use permission sees the product but gets nothing to load
+  Scenario: An admin without the use permission sees the product as enabled
     Given the organization "acme" has the admin "adam"
     And the product "notes" is enabled for the organization "acme"
     When "adam" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/enabled" is "true"
-    And the response value "/data/attributes/module" is "null"
-    And the response value "/data/attributes/navigation" is "[]"
-    And the response value "/data/attributes/slotFills" is "[]"
-    When "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
-    Then the response value "/data/attributes/module/remoteName" is "fundus_notes"
-
+    When "adam" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    Then the response lists 0 resources
 
   Scenario: The products are paged with cursors and sorted
     When "alice" sends GET "/api/platform/v1/organization/products?page[size]=3&sort=-name&fields[products]=name" to tenant "acme"

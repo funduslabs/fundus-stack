@@ -9,7 +9,6 @@ import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.t
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
 import { registryRefreshLockKey } from "../registryRefreshLockKey.ts";
-import { claimEventPrefixes } from "./claimEventPrefixes.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
@@ -17,12 +16,11 @@ import { writeProductSchema } from "./writeProductSchema.ts";
 /**
  * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3),
  * one replica at a time under an advisory lock: forgets products no
- * longer configured (releasing their event prefixes), reads every
- * manifest, keeps the last fitting manifest of a product that is
- * unreachable (it stays in use, `registeredOutcomeOf`) or no longer fits (so its permissions, definitions and
- * event prefix stay) unless it no longer validates or its SpiceDB
- * fragment breaks the rules checked now (ADR G-0011 §7.4.6), keeps every
- * event prefix with one product (`claimEventPrefixes`), composes and
+ * longer configured, reads every manifest, keeps the last fitting
+ * manifest of a product that is unreachable (it stays in use,
+ * `registeredOutcomeOf`) or no longer fits (so its permissions and
+ * definitions stay) unless it no longer validates or its SpiceDB
+ * fragment breaks the rules checked now (ADR G-0011 §7.4.6), composes and
  * writes the SpiceDB schema, stores the outcome and makes it the registry
  * of this replica. Runs at start and every `durations.manifestRefresh`.
  */
@@ -44,14 +42,12 @@ async function refreshLockedProducts(
   const slugs = context.config.products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);
-  const claims = claimEventPrefixes({
-    slugs,
-    stored: new Map(rows.flatMap((row) => storedManifestOf(context, row))),
-    readings: await Promise.all(context.config.products.map((product) => readManifest(context, product))),
-  });
-  const stored = claims.stored;
+  const stored = new Map(rows.flatMap((row) => storedManifestOf(context, row)));
+  const readings = await Promise.all(
+    context.config.products.map((product) => readManifest(context, product)),
+  );
   const read = context.config.products.map((config, index): RegisteredProduct => {
-    const reading = claims.readings[index] ?? { status: "unreachable" as const };
+    const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
       // The reason of a failed fetch quotes the error's message, so the error is logged instead.
       context.logger.warn("a product manifest could not be used", {
