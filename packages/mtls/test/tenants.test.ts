@@ -162,25 +162,28 @@ describe("client certificates of tenants", () => {
       closers.push(() => agent.destroy());
       return agent;
     };
+    // The renewal starts at the 15th request and runs while the first 25 go
+    // out; every request from the 25th on starts only once the renewed
+    // certificate is the current one, however long its key takes.
+    const renewal = (async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15 * 5));
+      clock.hasJumped = true;
+      await vi.waitFor(async () => expect(valueOf(await renewing.current()).version).toBe(2), {
+        timeout: 30_000,
+        interval: 5,
+      });
+    })();
     const traffic = Array.from({ length: 40 }, async (_value, index) => {
+      if (index >= 25) await renewal;
       await new Promise((resolve) => setTimeout(resolve, index * 5));
-      if (index === 15) clock.hasJumped = true;
       return get(url, agentOf(valueOf(await renewing.current())));
     });
     const answers = await Promise.all(traffic);
-    // The old certificate serves until the new one exists, which on a slow machine is after the traffic above.
-    await vi.waitFor(
-      async () => {
-        const answer = await get(url, agentOf(valueOf(await renewing.current())));
-        answers.push(answer);
-        expect(answer.body).toBe("tenant-a-2");
-      },
-      { timeout: 4000, interval: 5 },
-    );
     expect(answers.every((answer) => answer.status === 200)).toBe(true);
+    expect(answers.slice(25).every((answer) => answer.body === "tenant-a-2")).toBe(true);
     expect(new Set(answers.map((answer) => answer.body))).toEqual(new Set(["tenant-a-1", "tenant-a-2"]));
     expect(issued).toBe(2);
-  });
+  }, 60_000);
 });
 
 /** Fails the test where a value must exist. */

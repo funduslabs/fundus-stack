@@ -217,32 +217,37 @@ describe("mutual TLS", () => {
     closers.push(() => server.close());
     const client = createMtlsAgent(clientIdentity);
     closers.push(() => client?.close());
+    // The files of both are replaced while the first requests run; every
+    // request from the 20th on starts only once they are written, so it must
+    // present the new client certificate, however long the keys take.
+    const rotation = (async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15 * 5));
+      await writeTlsFiles({
+        authority: internal,
+        trusted: internal,
+        commonName: "server",
+        usages: ["server"],
+        directory: directoryOf(serverFiles.certificateFile),
+      });
+      await writeTlsFiles({
+        authority: internal,
+        trusted: internal,
+        commonName: "client-2",
+        usages: ["client"],
+        directory: directoryOf(clientFiles.certificateFile),
+      });
+    })();
     const traffic = Array.from({ length: 40 }, async (_value, index) => {
-      if (index === 15) {
-        await writeTlsFiles({
-          authority: internal,
-          trusted: internal,
-          commonName: "server",
-          usages: ["server"],
-          directory: directoryOf(serverFiles.certificateFile),
-        });
-        await writeTlsFiles({
-          authority: internal,
-          trusted: internal,
-          commonName: "client-2",
-          usages: ["client"],
-          directory: directoryOf(clientFiles.certificateFile),
-        });
-      }
+      if (index >= 20) await rotation;
       await new Promise((resolve) => setTimeout(resolve, index * 5));
       return get(url, client?.current());
     });
     const answers = await Promise.all(traffic);
     expect(answers.every((answer) => answer.status === 200)).toBe(true);
-    expect(answers.at(-1)?.body).toBe("client-2");
+    expect(answers.slice(20).every((answer) => answer.body === "client-2")).toBe(true);
     expect(serverIdentity.version()).toBe(2);
     expect(clientIdentity.version()).toBe(2);
-  });
+  }, 60_000);
 });
 
 describe("TLS files", () => {
