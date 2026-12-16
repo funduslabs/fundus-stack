@@ -1,10 +1,10 @@
 import { FundusError } from "@fundusstack/core";
-import { decryptSecret } from "../decryptSecret.ts";
 import { assertClientOf } from "./assertClientOf.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
 import type { ClientAuthentication } from "./interfaces/ClientAuthentication.ts";
 import type { ClientAuthenticationInput } from "./interfaces/ClientAuthenticationInput.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
+import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * How to authenticate the client at the token or revocation endpoint,
@@ -38,8 +38,7 @@ async function clientSecretOf(context: OAuthContext, input: ClientAuthentication
     );
   }
   if ("ciphertext" in secret) {
-    return decryptSecret({
-      keyRing: context.keyRing,
+    return decryptWithKeyRings(context, {
       ciphertext: secret.ciphertext,
       associatedData: clientSecretAssociatedDataOf(
         input.tenantId,

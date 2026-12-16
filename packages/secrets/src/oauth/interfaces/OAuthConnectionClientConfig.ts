@@ -5,8 +5,19 @@ import type { SecretResolver } from "../../interfaces/SecretResolver.ts";
  * Configuration of `createOAuthConnectionClient`.
  */
 export interface OAuthConnectionClientConfig {
-  /** Encrypts tokens, client secrets from registration and the `state`. */
+  /**
+   * Encrypts tokens, client secrets and the `state`. With envelope
+   * encryption this is the tenant's data key (`dataKeys.keyRingOf(tenantId)`),
+   * so make one client per tenant; making one is cheap.
+   */
   readonly keyRing: KeyRing;
+  /**
+   * Key rings that only decrypt: those of ciphertexts stored before a move
+   * to `keyRing`, e.g. a key ring of the installation. `reEncryptGrant`
+   * and `reEncryptClientSecret` move such ciphertexts to `keyRing`; after
+   * that, drop the ring. Default none.
+   */
+  readonly previousKeyRings?: readonly KeyRing[];
   /** Resolves `clientSecret.reference` of pre-registered clients; needed only for those. */
   readonly secretResolver?: SecretResolver;
   /** Timeout of each request to the target, in milliseconds. Default 10 000. */

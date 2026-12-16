@@ -1132,3 +1132,92 @@ describe("pre-registered clients", () => {
     ).toMatchObject({ code: "secret_decryption_failed" });
   });
 });
+
+describe("moving to other keys", () => {
+  /** A key ring whose one key has id "1", as a data key's first version has. */
+  const dataKeyRing = createKeyRing({ active: "1", keys: { 1: Buffer.alloc(32, 9).toString("base64") } });
+  /** The installation's key ring before the move, with the same key id as the data key. */
+  const installationKeyRing = createKeyRing({
+    active: "1",
+    keys: { 1: Buffer.alloc(32, 8).toString("base64") },
+  });
+
+  it("reads ciphertexts of a previous key ring and moves them to the active key", async () => {
+    const stub = stubAuthorizationServer();
+    const before = await connect(stub, { keyRing: installationKeyRing });
+    const oauth = oauthClient({ keyRing: dataKeyRing, previousKeyRings: [installationKeyRing] });
+    const plain = before.oauth.accessTokenOf({ grant: before.grant, owner: OWNER, associatedData: ROW });
+    expect(oauth.accessTokenOf({ grant: before.grant, owner: OWNER, associatedData: ROW })).toBe(plain);
+
+    const grant = oauth.reEncryptGrant({ grant: before.grant, owner: OWNER, associatedData: ROW });
+    const client = oauth.reEncryptClientSecret({ client: before.client, tenantId: OWNER.tenantId });
+    expect(grant.accessToken).not.toBe(before.grant.accessToken);
+    expect(grant.refreshToken).not.toBe(before.grant.refreshToken);
+    expect(client.clientSecret).not.toEqual(before.client.clientSecret);
+    expect(oauth.reEncryptGrant({ grant, owner: OWNER, associatedData: ROW })).toBe(grant);
+    expect(oauth.reEncryptClientSecret({ client, tenantId: OWNER.tenantId })).toBe(client);
+
+    const moved = oauthClient({ keyRing: dataKeyRing });
+    expect(moved.accessTokenOf({ grant, owner: OWNER, associatedData: ROW })).toBe(plain);
+    const refreshed = await moved.refreshGrant({
+      target: before.target,
+      client,
+      grant,
+      owner: OWNER,
+      associatedData: ROW,
+    });
+    expect(refreshed.issuer).toBe(stub.base);
+    expect(
+      await errorOf(() => moved.accessTokenOf({ grant: before.grant, owner: OWNER, associatedData: ROW })),
+    ).toMatchObject({ code: "secret_decryption_failed" });
+  });
+
+  it("keeps the binding when it moves a grant", async () => {
+    const stub = stubAuthorizationServer();
+    const { grant } = await connect(stub, { keyRing: installationKeyRing });
+    const oauth = oauthClient({ keyRing: dataKeyRing, previousKeyRings: [installationKeyRing] });
+    expect(
+      await errorOf(() =>
+        oauth.reEncryptGrant({ grant, owner: OWNER, associatedData: { ...ROW, id: "con_2" } }),
+      ),
+    ).toMatchObject({ code: "secret_decryption_failed" });
+  });
+
+  it("does not read another tenant's ciphertexts with a tenant's data key", async () => {
+    const stub = stubAuthorizationServer();
+    const { grant } = await connect(stub, { keyRing: dataKeyRing });
+    const otherTenant = createKeyRing({ active: "1", keys: { 1: Buffer.alloc(32, 10).toString("base64") } });
+    expect(
+      await errorOf(() =>
+        oauthClient({ keyRing: otherTenant }).accessTokenOf({ grant, owner: OWNER, associatedData: ROW }),
+      ),
+    ).toMatchObject({ code: "secret_decryption_failed" });
+  });
+
+  it("encrypts a pre-registered client's secret, bound to its tenant, issuer and client", async () => {
+    const stub = stubAuthorizationServer();
+    stub.preRegister("gateway", "pre-registered-secret");
+    const oauth = oauthClient({ keyRing: dataKeyRing });
+    const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
+    const clientSecret = oauth.encryptClientSecret({
+      tenantId: OWNER.tenantId,
+      issuer: stub.base,
+      clientId: "gateway",
+      clientSecret: "pre-registered-secret",
+    });
+    expect(JSON.stringify(clientSecret)).not.toContain("pre-registered-secret");
+    const client: OAuthClientCredentials = {
+      issuer: stub.base,
+      clientId: "gateway",
+      tokenEndpointAuthMethod: "client_secret_post",
+      clientSecret,
+    };
+    const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
+    expect(grant.clientId).toBe("gateway");
+    expect(stub.received.at(-1)?.form.get("client_secret")).toBe("pre-registered-secret");
+    expect(oauth.reEncryptClientSecret({ client, tenantId: OWNER.tenantId })).toBe(client);
+    expect(await errorOf(() => oauth.reEncryptClientSecret({ client, tenantId: "ten_b" }))).toMatchObject({
+      code: "secret_decryption_failed",
+    });
+  });
+});

@@ -8,6 +8,8 @@ import type { SecretResolver } from "../../interfaces/SecretResolver.ts";
 export interface OAuthContext {
   /** Encrypts tokens, registered client secrets and the `state`. */
   readonly keyRing: KeyRing;
+  /** Key rings that only decrypt, tried after `keyRing`. */
+  readonly previousKeyRings: readonly KeyRing[];
   /** Resolves client secret references. */
   readonly secretResolver?: SecretResolver;
   /** Timeout of each request, in milliseconds. */

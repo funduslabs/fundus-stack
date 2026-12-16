@@ -1,10 +1,10 @@
 import { FundusError } from "@fundusstack/core";
-import { decryptSecret } from "../decryptSecret.ts";
 import { authorizationStateSchema } from "./authorizationStateSchema.ts";
 import type { AuthorizationStatePayload } from "./interfaces/AuthorizationStatePayload.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { ReadAuthorizationStateInput } from "./interfaces/ReadAuthorizationStateInput.ts";
 import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
+import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * The payload of a `state`. A state that was changed, started by another
@@ -16,8 +16,7 @@ export function openAuthorizationState(
 ): AuthorizationStatePayload {
   let text: string;
   try {
-    text = decryptSecret({
-      keyRing: context.keyRing,
+    text = decryptWithKeyRings(context, {
       ciphertext: input.state,
       associatedData: stateAssociatedDataOf(input),
     });

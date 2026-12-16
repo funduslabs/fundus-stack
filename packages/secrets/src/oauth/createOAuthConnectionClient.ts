@@ -2,10 +2,13 @@ import { FundusError } from "@fundusstack/core";
 import { accessTokenOf } from "./accessTokenOf.ts";
 import { completeAuthorization } from "./completeAuthorization.ts";
 import { discoverOAuthTarget } from "./discoverOAuthTarget.ts";
+import { encryptClientSecret } from "./encryptClientSecret.ts";
 import type { OAuthConnectionClient } from "./interfaces/OAuthConnectionClient.ts";
 import type { OAuthConnectionClientConfig } from "./interfaces/OAuthConnectionClientConfig.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import { readAuthorizationState } from "./readAuthorizationState.ts";
+import { reEncryptClientSecret } from "./reEncryptClientSecret.ts";
+import { reEncryptGrant } from "./reEncryptGrant.ts";
 import { refreshGrant } from "./refreshGrant.ts";
 import { registerClient } from "./registerClient.ts";
 import { revokeGrant } from "./revokeGrant.ts";
@@ -22,9 +25,11 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  * vendor's MCP server: discovery, client registration, the authorization
  * code flow with PKCE, refresh with rotation and revocation. Tokens come
  * back encrypted with the key ring and bound to the person and the
- * product's connection row; the product stores them.
+ * product's connection row; the product stores them. With envelope
+ * encryption, make one client per tenant with the tenant's data key.
  *
  * ```ts
+ * const keyRing = await dataKeys.keyRingOf(tenantId);
  * const oauth = createOAuthConnectionClient({ keyRing, secretResolver, isAllowedUrl: (url) => allowedHosts.has(url.host) });
  * const target = await oauth.discoverOAuthTarget({ resource: "https://mcp.vendor.example/mcp", wwwAuthenticate });
  * const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
@@ -38,6 +43,7 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
   }
   const context: OAuthContext = {
     keyRing: config.keyRing,
+    previousKeyRings: config.previousKeyRings ?? [],
     ...(config.secretResolver === undefined ? {} : { secretResolver: config.secretResolver }),
     timeout,
     authorizationTtl,
@@ -53,5 +59,8 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
     refreshGrant: (input) => refreshGrant(context, input),
     revokeGrant: (input) => revokeGrant(context, input),
     accessTokenOf: (input) => accessTokenOf(context, input),
+    encryptClientSecret: (input) => encryptClientSecret(context, input),
+    reEncryptGrant: (input) => reEncryptGrant(context, input),
+    reEncryptClientSecret: (input) => reEncryptClientSecret(context, input),
   };
 }

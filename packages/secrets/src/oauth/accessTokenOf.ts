@@ -1,7 +1,7 @@
-import { decryptSecret } from "../decryptSecret.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { AccessTokenOfInput } from "./interfaces/AccessTokenOfInput.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
+import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * The plain access token of a stored grant, for the `Authorization`
@@ -9,8 +9,7 @@ import type { OAuthContext } from "./interfaces/OAuthContext.ts";
  */
 export function accessTokenOf(context: OAuthContext, input: AccessTokenOfInput): string {
   const { grant } = input;
-  return decryptSecret({
-    keyRing: context.keyRing,
+  return decryptWithKeyRings(context, {
     ciphertext: grant.accessToken,
     associatedData: grantAssociatedDataOf({ ...grant, ...input, use: "oauth_access_token" }),
   });
