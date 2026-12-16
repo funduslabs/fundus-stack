@@ -1,24 +1,27 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { decryptSecret } from "@fundusstack/secrets";
 import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
 import type { SqlPseudonymKeysInput } from "./interfaces/SqlPseudonymKeysInput.ts";
-import { tableNamesOf } from "./tableNamesOf.ts";
+import { namesOf } from "./tableNamesOf.ts";
 import { tenantKeyAssociatedData } from "./tenantKeyAssociatedData.ts";
 
 /** The decrypted bytes of a stored tenant key, `undefined` when the version is not stored. */
 export async function findTenantKey(
   store: SqlPseudonymKeysInput,
   input: PseudonymKeyInput,
-): Promise<Uint8Array | undefined> {
+): Promise<IResult<Uint8Array | undefined, IError>> {
   const { sql, tenantId, version } = input;
   const [row] = await sql.query(
-    `select ciphertext from ${tableNamesOf(store.tables).tenantKey} where tenant_id = $1 and version = $2`,
+    `select ciphertext from ${namesOf(store.tables).tenantKey} where tenant_id = $1 and version = $2`,
     [tenantId, version],
   );
-  if (row === undefined) return undefined;
+  if (row === undefined) return ok(undefined);
+  const keyRing = await store.dataKeys.keyRingOf(tenantId);
+  if (!keyRing.isOk) return keyRing;
   const plaintext = decryptSecret({
-    keyRing: await store.dataKeys.keyRingOf(tenantId),
+    keyRing: keyRing.value,
     ciphertext: String(row["ciphertext"]),
     associatedData: tenantKeyAssociatedData(tenantId, version),
   });
-  return new Uint8Array(Buffer.from(plaintext, "base64"));
+  return plaintext.isOk ? ok(new Uint8Array(Buffer.from(plaintext.value, "base64"))) : plaintext;
 }

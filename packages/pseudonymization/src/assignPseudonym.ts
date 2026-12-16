@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "./checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
@@ -16,30 +16,45 @@ import { subjectLookups } from "./subjectLookups.ts";
  * lock, the erasure journal, an existing row under any active version, or
  * else a new random pseudonym under the current version.
  */
-export async function assignPseudonym(context: PseudonymizerContext, input: SubjectInput): Promise<string> {
+export async function assignPseudonym(
+  context: PseudonymizerContext,
+  input: SubjectInput,
+): Promise<IResult<string, IError>> {
   const { sql, tenantId, userId } = input;
-  checkSubject(tenantId, userId);
-  await checkTenantTransaction(sql, tenantId);
+  const subject = checkSubject(tenantId, userId);
+  if (!subject.isOk) return subject;
+  const transaction = await checkTenantTransaction(sql, tenantId);
+  if (!transaction.isOk) return transaction;
   const versions = await activeKeyVersions(context, sql, tenantId);
-  const lookups = await subjectLookups(context, versions, input);
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
-  if (await isErased(context, input)) {
-    throw new FundusError("pseudonym_subject_erased", "The user was deleted; no pseudonym is assigned.", {
-      status: 403,
+  if (!versions.isOk) return versions;
+  const lookups = await subjectLookups(context, versions.value, input);
+  if (!lookups.isOk) return lookups;
+  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  const erased = await isErased(context, input);
+  if (!erased.isOk) return erased;
+  if (erased.value) {
+    return err({
+      code: "pseudonym_subject_erased",
+      detail: "The user was deleted; no pseudonym is assigned.",
     });
   }
-  const placeholders = lookups.all.map((_, index) => `$${index + 2}`).join(", ");
+  const placeholders = lookups.value.all.map((_, index) => `$${index + 2}`).join(", ");
   const [existing] = await sql.query(
     `select pseudonym from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders})`,
-    [tenantId, ...lookups.all],
+    [tenantId, ...lookups.value.all],
   );
-  if (existing !== undefined) return String(existing["pseudonym"]);
+  if (existing !== undefined) return ok(String(existing["pseudonym"]));
   const pseudonym = createPseudonym();
-  const key = await storedKeyOf(context, { sql, tenantId, version: versions.current });
-  const subject = encryptSubject(key, { tenantId, pseudonym, keyVersion: versions.current }, userId);
+  const key = await storedKeyOf(context, { sql, tenantId, version: versions.value.current });
+  if (!key.isOk) return key;
+  const encrypted = encryptSubject(
+    key.value,
+    { tenantId, pseudonym, keyVersion: versions.value.current },
+    userId,
+  );
   await sql.query(
     `insert into ${context.names.mapping} (tenant_id, pseudonym, subject, lookup, key_version) values ($1, $2, $3, $4, $5)`,
-    [tenantId, pseudonym, subject, lookups.current, versions.current],
+    [tenantId, pseudonym, encrypted, lookups.value.current, versions.value.current],
   );
-  return pseudonym;
+  return ok(pseudonym);
 }

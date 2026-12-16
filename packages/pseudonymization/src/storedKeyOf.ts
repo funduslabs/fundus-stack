@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 
@@ -6,12 +6,12 @@ import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 export async function storedKeyOf(
   context: PseudonymizerContext,
   input: PseudonymKeyInput,
-): Promise<Uint8Array> {
+): Promise<IResult<Uint8Array, IError>> {
   const key = await context.keys.keyOf(input);
-  if (key !== undefined) return key;
-  throw new FundusError(
-    "pseudonym_key_missing",
-    `No pseudonymization key of version ${input.version} is stored for the tenant.`,
-    { status: 500, details: { version: input.version } },
-  );
+  if (!key.isOk) return key;
+  if (key.value !== undefined) return ok(key.value);
+  return err({
+    code: "pseudonym_key_missing",
+    detail: `No pseudonymization key of version ${input.version} is stored for the tenant.`,
+  });
 }

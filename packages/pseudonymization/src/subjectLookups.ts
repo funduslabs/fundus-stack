@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { currentKeyOf } from "./currentKeyOf.ts";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 import type { SubjectInput } from "./interfaces/SubjectInput.ts";
@@ -16,11 +17,13 @@ export async function subjectLookups(
   context: PseudonymizerContext,
   versions: KeyVersions,
   input: SubjectInput,
-): Promise<SubjectLookups> {
+): Promise<IResult<SubjectLookups, IError>> {
   const { sql, tenantId, userId } = input;
   const currentKey = await currentKeyOf(context, { sql, tenantId, version: versions.current });
-  const current = lookupOf(currentKey, tenantId, userId);
-  if (versions.previous === undefined) return { current, all: [current] };
+  if (!currentKey.isOk) return currentKey;
+  const current = lookupOf(currentKey.value, tenantId, userId);
+  if (versions.previous === undefined) return ok({ current, all: [current] });
   const previousKey = await storedKeyOf(context, { sql, tenantId, version: versions.previous });
-  return { current, all: [current, lookupOf(previousKey, tenantId, userId)] };
+  if (!previousKey.isOk) return previousKey;
+  return ok({ current, all: [current, lookupOf(previousKey.value, tenantId, userId)] });
 }

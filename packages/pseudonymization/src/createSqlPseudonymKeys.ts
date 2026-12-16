@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { generateDataKey } from "@fundusstack/secrets";
 import { checkKeyVersion } from "./checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
@@ -18,9 +18,13 @@ import { tableNamesOf } from "./tableNamesOf.ts";
  * `@fundusstack/secrets`), so a new tenant needs no configuration. A bad
  * table name is `invalid_config`.
  */
-export function createSqlPseudonymKeys(input: SqlPseudonymKeysInput): SqlPseudonymKeys {
-  const { tenantKey } = tableNamesOf(input.tables);
-  return {
+export function createSqlPseudonymKeys(
+  input: SqlPseudonymKeysInput,
+): IResult<SqlPseudonymKeys, IError<"invalid_config">> {
+  const names = tableNamesOf(input.tables);
+  if (!names.isOk) return names;
+  const { tenantKey } = names.value;
+  return ok({
     keyOf: (key) => findTenantKey(input, key),
     createKey: (key) => createTenantKey(input, key),
     versionsOf: async ({ sql, tenantId }) => {
@@ -31,23 +35,31 @@ export function createSqlPseudonymKeys(input: SqlPseudonymKeysInput): SqlPseudon
     },
     destroy: async ({ sql, tenantId }) => {
       // Row-level security would silently delete nothing in a transaction of another tenant.
-      await checkTenantTransaction(sql, tenantId);
+      const checked = await checkTenantTransaction(sql, tenantId);
+      if (!checked.isOk) return checked;
       await sql.query(`delete from ${tenantKey} where tenant_id = $1`, [tenantId]);
+      return ok(undefined);
     },
     importKey: (key) => importTenantKey(input, key),
     reEncryptKeys: (work) => reEncryptTenantKeys(input, work),
-  };
+  });
 }
 
 /** The stored key of a version, after storing a new random one when there is none. */
-async function createTenantKey(store: SqlPseudonymKeysInput, input: PseudonymKeyInput): Promise<Uint8Array> {
-  checkKeyVersion(input.version);
+async function createTenantKey(
+  store: SqlPseudonymKeysInput,
+  input: PseudonymKeyInput,
+): Promise<IResult<Uint8Array, IError>> {
+  const version = checkKeyVersion(input.version);
+  if (!version.isOk) return version;
   const existing = await findTenantKey(store, input);
-  if (existing !== undefined) return existing;
-  await insertTenantKey(store, input, generateDataKey());
+  if (!existing.isOk) return existing;
+  if (existing.value !== undefined) return ok(existing.value);
+  const inserted = await insertTenantKey(store, input, generateDataKey());
+  if (!inserted.isOk) return inserted;
   const stored = await findTenantKey(store, input);
-  if (stored === undefined) {
-    throw new FundusError("internal", "The new pseudonymization key was not stored.");
-  }
-  return stored;
+  if (!stored.isOk) return stored;
+  return stored.value === undefined
+    ? err({ code: "internal", detail: "The new pseudonymization key was not stored." })
+    : ok(stored.value);
 }

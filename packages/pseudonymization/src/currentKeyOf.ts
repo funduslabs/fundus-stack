@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
@@ -10,9 +11,10 @@ import { storedKeyOf } from "./storedKeyOf.ts";
 export async function currentKeyOf(
   context: PseudonymizerContext,
   input: PseudonymKeyInput,
-): Promise<Uint8Array> {
+): Promise<IResult<Uint8Array, IError>> {
   const key = await context.keys.keyOf(input);
-  if (key !== undefined) return key;
+  if (!key.isOk) return key;
+  if (key.value !== undefined) return ok(key.value);
   const [row] = await input.sql.query(`select 1 from ${context.names.mapping} where tenant_id = $1 limit 1`, [
     input.tenantId,
   ]);

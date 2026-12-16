@@ -1,5 +1,5 @@
 import { type ApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
-import { type Actor, FundusError } from "@fundusstack/core";
+import { type Actor, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 import { reidentificationSubjectType } from "./reidentificationSubjectType.ts";
 
@@ -24,7 +24,10 @@ interface ApprovalCheck {
  * not pseudonymous; service accounts and the system never count. The
  * product checked the permissions before.
  */
-export function checkReidentificationApproval(approval: ApprovalRequest, input: ApprovalCheck): void {
+export function checkReidentificationApproval(
+  approval: ApprovalRequest,
+  input: ApprovalCheck,
+): IResult<void, IError<"reidentification_not_approved">> {
   const { requester } = approval;
   const approvers = new Set(
     approval.decisions
@@ -48,12 +51,12 @@ export function checkReidentificationApproval(approval: ApprovalRequest, input: 
                 : !isFresh(approval.closedAt, input)
                   ? "is too old or from before a restore"
                   : undefined;
-  if (problem !== undefined) {
-    throw new FundusError("reidentification_not_approved", `The re-identification approval ${problem}.`, {
-      status: 403,
-      details: { approvalId: approval.id },
-    });
-  }
+  if (problem === undefined) return ok(undefined);
+  return err({
+    code: "reidentification_not_approved",
+    detail: `The re-identification approval ${problem}.`,
+    cause: { approvalId: approval.id },
+  });
 }
 
 /** Same principal: type and id. */

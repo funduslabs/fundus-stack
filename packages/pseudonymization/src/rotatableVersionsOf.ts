@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkNotPurged, keyVersionsOf } from "./activeKeyVersions.ts";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 
@@ -10,19 +10,23 @@ import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 export function rotatableVersionsOf(
   row: Readonly<Record<string, unknown>> | undefined,
   version: number,
-): KeyVersions {
-  checkNotPurged(row);
+): IResult<KeyVersions, IError<"tenant_purged" | "rotation_running" | "bad_request">> {
+  const notPurged = checkNotPurged(row);
+  if (!notPurged.isOk) return notPurged;
   const versions = keyVersionsOf(row);
   if (versions.previous !== undefined) {
-    throw new FundusError("rotation_running", "A key rotation is still running; finish it first.", {
-      status: 409,
-      details: { ...versions },
+    return err({
+      code: "rotation_running",
+      detail: "A key rotation is still running; finish it first.",
+      cause: versions,
     });
   }
   if (version <= versions.current) {
-    throw new FundusError("bad_request", "The new key version must be higher than the current one.", {
-      details: { current: versions.current },
+    return err({
+      code: "bad_request",
+      detail: "The new key version must be higher than the current one.",
+      cause: { current: versions.current },
     });
   }
-  return versions;
+  return ok(versions);
 }

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
@@ -12,16 +12,19 @@ import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 export async function finishTenantPurge(
   context: PseudonymizerContext,
   input: TenantWorkInput,
-): Promise<void> {
+): Promise<IResult<void, IError>> {
   const { sql, tenantId } = input;
-  await checkTenantTransaction(sql, tenantId);
+  const checked = await checkTenantTransaction(sql, tenantId);
+  if (!checked.isOk) return checked;
   const [marked] = await sql.query(
     `select 1 from ${context.names.key} where tenant_id = $1 and purged_at is not null for update`,
     [tenantId],
   );
   if (marked === undefined) {
-    throw new FundusError("bad_request", "The tenant has no purge to finish; call purgeTenant first.");
+    return err({ code: "bad_request", detail: "The tenant has no purge to finish; call purgeTenant first." });
   }
-  await context.journal.purge({ tenantId });
+  const purged = await context.journal.purge({ tenantId });
+  if (!purged.isOk) return purged;
   await sql.query(`delete from ${context.names.key} where tenant_id = $1`, [tenantId]);
+  return ok(undefined);
 }

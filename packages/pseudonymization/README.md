@@ -10,6 +10,11 @@ The product keeps the mapping in its own database; this package gives it
 the tables, the scheme and every operation on them, so products do not
 build it.
 
+Every function and every method that can fail returns an `IResult` of
+`@fundusstack/core` (a `Promise` of one when it is asynchronous) and never
+throws. A `PseudonymKeys` or `ErasureJournal` of the product's own returns
+results too, except `versionsOf`.
+
 | Export                           | Purpose                                                                                                                                                   |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createPseudonymizer`            | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge`             |
@@ -53,21 +58,29 @@ import {
 
 const tables = { schema: "mcp_gateway", prefix: "audit_pseudonym" };
 // The data keys the service encrypts its other secrets of a tenant with.
+const keyManagement = createKeyManagement(config.keyManagement);
+if (!keyManagement.isOk) return keyManagement;
 const dataKeys = createDataKeys({
-  keyManagement: createKeyManagement(config.keyManagement),
+  keyManagement: keyManagement.value,
   store: dataKeyStore, // a DataKeyStore over a table of the service's own schema
   cacheTtlMs: 60_000,
 });
 
-const pseudonymizer = createPseudonymizer({
+const keys = createSqlPseudonymKeys({ tables, dataKeys });
+if (!keys.isOk) return keys;
+const journal = createSqlErasureJournal({
+  tables: { schema: "mcp_gateway_journal" },
+  inTenantTransaction: (tenantId, work) => withJournalTenantTransaction(tenantId, work),
+});
+if (!journal.isOk) return journal;
+const created = createPseudonymizer({
   tables,
-  keys: createSqlPseudonymKeys({ tables, dataKeys }),
-  journal: createSqlErasureJournal({
-    tables: { schema: "mcp_gateway_journal" },
-    inTenantTransaction: (tenantId, work) => withJournalTenantTransaction(tenantId, work),
-  }),
+  keys: keys.value,
+  journal: journal.value,
   slug: "mcp-gateway",
 });
+if (!created.isOk) return created;
+const pseudonymizer = created.value;
 ```
 
 - **Tables.** Put `pseudonymMigrationSql({ schema, prefix, applicationRole })`
@@ -80,8 +93,8 @@ const pseudonymizer = createPseudonymizer({
 - **`sql`** is the product's tenant transaction: READ COMMITTED (the
   default), `app.tenant_id` set to the tenant, adapted to `PseudonymSql`,
   e.g. for postgres.js `{ query: (text, parameters) => transaction.unsafe(text, [...parameters]) }`.
-  Every call checks that `app.tenant_id` is the call's tenant. A thrown
-  error means: roll the transaction back.
+  Every call checks that `app.tenant_id` is the call's tenant. A failed
+  result means: roll the transaction back.
 - **One subject per transaction.** `assign`, `forget` and `reidentify` hold
   the subject lock until commit; two transactions that each lock two
   subjects in opposite order deadlock. Assign once per request.
@@ -111,12 +124,11 @@ const pseudonymizer = createPseudonymizer({
 
 ```ts
 const pseudonym = await pseudonymizer.assign({ sql, tenantId, userId: jwt.sub });
-await auditRecords.insert(sql, { tenantId, pseudonym, tool, outcome });
-await outbox.emitEvent(transaction, {
-  type: "mcp-gateway.tool.called",
-  actor: pseudonymousActor(pseudonym),
-  data,
-});
+if (!pseudonym.isOk) return pseudonym; // roll the transaction back
+const actor = pseudonymousActor(pseudonym.value);
+if (!actor.isOk) return actor;
+await auditRecords.insert(sql, { tenantId, pseudonym: pseudonym.value, tool, outcome });
+await outbox.emitEvent(transaction, { type: "mcp-gateway.tool.called", actor: actor.value, data });
 ```
 
 Store the pseudonym, never the user id, in records of pseudonymised usage.
@@ -139,13 +151,15 @@ approval is usable once, for 24 hours after it was approved
 
 ```ts
 const approval = await approvals.find(sql, { tenantId, id }); // the product's table, tenant-filtered
-const { userId, event } = await pseudonymizer.reidentify({
+const reidentified = await pseudonymizer.reidentify({
   sql,
   tenantId,
   pseudonym,
   approval,
   requester: actor,
 });
+if (!reidentified.isOk) return reidentified; // roll the transaction back
+const { userId, event } = reidentified.value;
 await outbox.add(sql, event);
 return { userId }; // shown to the requester once; never logged or stored
 ```
@@ -163,6 +177,7 @@ reason, so it cannot pair a person with a pseudonym.
 ## Erasure and tenant purge
 
 ```ts
+// Each call returns a result; the transaction rolls back when it failed and the event is retried.
 // On platform.user.deleted (signature verified, tenant from the event):
 await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.userId });
 

@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { FundusError } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult } from "@fundusstack/core";
 import { deriveKey } from "./deriveKey.ts";
 import { lengthPrefixed } from "./lengthPrefixed.ts";
 import { ciphertextVersion, schemeLabel } from "./scheme.ts";
@@ -32,7 +32,11 @@ export function encryptSubject(tenantKey: Uint8Array, row: SubjectRow, userId: s
 }
 
 /** Decrypts a `subject`; a value that does not belong to the row or key throws `pseudonym_decryption_failed`. */
-export function decryptSubject(tenantKey: Uint8Array, row: SubjectRow, subject: string): string {
+export function decryptSubject(
+  tenantKey: Uint8Array,
+  row: SubjectRow,
+  subject: string,
+): IResult<string, IError<"pseudonym_decryption_failed">> {
   const [version, nonceText, sealedText, ...rest] = subject.split(".");
   const nonce = Buffer.from(nonceText ?? "", "base64url");
   const sealed = Buffer.from(sealedText ?? "", "base64url");
@@ -42,9 +46,9 @@ export function decryptSubject(tenantKey: Uint8Array, row: SubjectRow, subject: 
     nonce.length !== NONCE_BYTES ||
     sealed.length <= TAG_BYTES
   ) {
-    throw failed();
+    return failed();
   }
-  try {
+  const userId = attemptSync(() => {
     const decipher = createDecipheriv("aes-256-gcm", rowKeyOf(tenantKey, row), nonce, {
       authTagLength: TAG_BYTES,
     });
@@ -54,9 +58,8 @@ export function decryptSubject(tenantKey: Uint8Array, row: SubjectRow, subject: 
       decipher.update(sealed.subarray(0, sealed.length - TAG_BYTES)),
       decipher.final(),
     ]).toString("utf8");
-  } catch (error) {
-    throw failed(error);
-  }
+  });
+  return userId.isOk ? userId : failed(userId.error);
 }
 
 /** The key of one row: used for this row's encryptions only. */
@@ -69,9 +72,10 @@ function associatedDataOf(row: SubjectRow): Buffer {
   return lengthPrefixed([schemeLabel, row.tenantId, row.pseudonym, String(row.keyVersion)]);
 }
 
-function failed(cause?: unknown): FundusError {
-  return new FundusError("pseudonym_decryption_failed", "The mapping row does not decrypt with its key.", {
-    status: 500,
+function failed(cause?: unknown): IResult<never, IError<"pseudonym_decryption_failed">> {
+  return err({
+    code: "pseudonym_decryption_failed",
+    detail: "The mapping row does not decrypt with its key.",
     cause,
   });
 }

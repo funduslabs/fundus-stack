@@ -1,4 +1,4 @@
-import { createUuidV7, FundusError } from "@fundusstack/core";
+import { createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkReidentificationApproval } from "./checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
@@ -23,11 +23,11 @@ import { subjectLookups } from "./subjectLookups.ts";
 export async function reidentifyPseudonym(
   context: PseudonymizerContext,
   input: ReidentifyInput,
-): Promise<Reidentification> {
+): Promise<IResult<Reidentification, IError>> {
   const { sql, tenantId, pseudonym, approval, requester } = input;
-  if (!isPseudonym(pseudonym)) throw new FundusError("bad_request", "Not a pseudonym (psn_…).");
+  if (!isPseudonym(pseudonym)) return err({ code: "bad_request", detail: "Not a pseudonym (psn_…)." });
   const now = input.now ?? new Date();
-  checkReidentificationApproval(approval, {
+  const approved = checkReidentificationApproval(approval, {
     tenantId,
     pseudonym,
     requester,
@@ -35,27 +35,11 @@ export async function reidentifyPseudonym(
     validFrom: context.approvalsValidFrom,
     maxAgeMs: context.approvalMaxAgeMs,
   });
-  await checkTenantTransaction(sql, tenantId);
-  const [row] = await sql.query(
-    `select subject, key_version from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
-    [tenantId, pseudonym],
-  );
-  if (row === undefined) throw notFound();
-  const keyVersion = Number(row["key_version"]);
-  const key = await storedKeyOf(context, { sql, tenantId, version: keyVersion });
-  const userId = decryptSubject(key, { tenantId, pseudonym, keyVersion }, String(row["subject"]));
-  // Serialised with erasure: an erasure that journalled the subject, even one
-  // whose product transaction rolled back, ends the link.
-  const versions = await activeKeyVersions(context, sql, tenantId);
-  const subject = { sql, tenantId, userId };
-  const lookups = await subjectLookups(context, versions, subject);
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
-  const [still] = await sql.query(
-    `select 1 from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
-    [tenantId, pseudonym],
-  );
-  const erased = await isErased(context, subject);
-  if (still === undefined || erased) throw notFound();
+  if (!approved.isOk) return approved;
+  const transaction = await checkTenantTransaction(sql, tenantId);
+  if (!transaction.isOk) return transaction;
+  const userId = await linkedUserOf(context, input);
+  if (!userId.isOk) return userId;
   // Claimed last, after the locks, so it cannot wait on a lock held by its own claimer.
   const used = await sql.query(
     `insert into ${context.names.reidentification} (tenant_id, approval_id) values ($1, $2)
@@ -63,14 +47,11 @@ export async function reidentifyPseudonym(
     [tenantId, approval.id],
   );
   if (used.length === 0) {
-    throw new FundusError(
-      "approval_already_used",
-      "This approval was already used for a re-identification.",
-      {
-        status: 409,
-        details: { approvalId: approval.id },
-      },
-    );
+    return err({
+      code: "approval_already_used",
+      detail: "This approval was already used for a re-identification.",
+      cause: { approvalId: approval.id },
+    });
   }
   const event = {
     id: createUuidV7(),
@@ -80,12 +61,45 @@ export async function reidentifyPseudonym(
     occurredAt: now.toISOString(),
     data: { approvalId: approval.id },
   };
-  return { userId, event };
+  return ok({ userId: userId.value, event });
+}
+
+/**
+ * The user a pseudonym is still linked to: decrypted from its row, then,
+ * serialised with erasure, checked again, so an erasure that journalled the
+ * subject, even one whose product transaction rolled back, ends the link.
+ */
+async function linkedUserOf(
+  context: PseudonymizerContext,
+  input: ReidentifyInput,
+): Promise<IResult<string, IError>> {
+  const { sql, tenantId, pseudonym } = input;
+  const [row] = await sql.query(
+    `select subject, key_version from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
+    [tenantId, pseudonym],
+  );
+  if (row === undefined) return notFound();
+  const keyVersion = Number(row["key_version"]);
+  const key = await storedKeyOf(context, { sql, tenantId, version: keyVersion });
+  if (!key.isOk) return key;
+  const userId = decryptSubject(key.value, { tenantId, pseudonym, keyVersion }, String(row["subject"]));
+  if (!userId.isOk) return userId;
+  const versions = await activeKeyVersions(context, sql, tenantId);
+  if (!versions.isOk) return versions;
+  const subject = { sql, tenantId, userId: userId.value };
+  const lookups = await subjectLookups(context, versions.value, subject);
+  if (!lookups.isOk) return lookups;
+  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  const [still] = await sql.query(
+    `select 1 from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
+    [tenantId, pseudonym],
+  );
+  const erased = await isErased(context, subject);
+  if (!erased.isOk) return erased;
+  return still === undefined || erased.value ? notFound() : userId;
 }
 
 /** No mapping row, or the subject was erased: the same answer, so it tells nothing. */
-function notFound(): FundusError {
-  return new FundusError("pseudonym_not_found", "No person is linked to this pseudonym (any more).", {
-    status: 404,
-  });
+function notFound(): IResult<never, IError<"pseudonym_not_found">> {
+  return err({ code: "pseudonym_not_found", detail: "No person is linked to this pseudonym (any more)." });
 }

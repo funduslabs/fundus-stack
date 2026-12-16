@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { PseudonymTables } from "./interfaces/PseudonymTables.ts";
 
 /** A schema, prefix or role name that is safe inside double quotes. */
@@ -16,10 +16,16 @@ export interface TableNames {
 }
 
 /** The table names for a schema and prefix; a name outside `[a-z][a-z0-9_]*` is `invalid_config`. */
-export function tableNamesOf(tables: PseudonymTables): TableNames {
+export function tableNamesOf(tables: PseudonymTables): IResult<TableNames, IError<"invalid_config">> {
+  const schema = checkName("schema", tables.schema);
+  if (!schema.isOk) return schema;
+  const prefix = checkName("prefix", tables.prefix ?? "pseudonym");
+  return prefix.isOk ? ok(namesOf(tables)) : prefix;
+}
+
+/** The table names of tables whose names `tableNamesOf` has checked. */
+export function namesOf(tables: PseudonymTables): TableNames {
   const prefix = tables.prefix ?? "pseudonym";
-  checkName("schema", tables.schema);
-  checkName("prefix", prefix);
   const nameOf = (table: string): string => `"${tables.schema}"."${prefix}_${table}"`;
   return {
     mapping: nameOf("mapping"),
@@ -32,8 +38,7 @@ export function tableNamesOf(tables: PseudonymTables): TableNames {
 }
 
 /** Throws `invalid_config` unless the name is lowercase letters, digits and `_`, starting with a letter. */
-export function checkName(field: string, name: string): void {
-  if (!NAME_PATTERN.test(name)) {
-    throw new FundusError("invalid_config", `${field} must match ${NAME_PATTERN}.`, { details: { field } });
-  }
+export function checkName(field: string, name: string): IResult<void, IError<"invalid_config">> {
+  if (NAME_PATTERN.test(name)) return ok(undefined);
+  return err({ code: "invalid_config", detail: `${field} must match ${NAME_PATTERN}.` });
 }
