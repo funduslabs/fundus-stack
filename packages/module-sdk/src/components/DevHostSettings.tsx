@@ -1,4 +1,5 @@
 import { type JSX, useState } from "react";
+import { useDevHostText } from "../hooks/useDevHostText.ts";
 import { useLanguage } from "../hooks/useLanguage.ts";
 import { useTheme } from "../hooks/useTheme.ts";
 import type { IDevHostSettings } from "../interfaces/IDevHostSettings.ts";
@@ -21,6 +22,7 @@ export function DevHostSettings({
 }): JSX.Element {
   const language = useLanguage();
   const theme = useTheme();
+  const t = useDevHostText();
   const [draft, setDraft] = useState(test.permissions.join(" "));
   const save = (changes: Partial<IDevHostSettings>) =>
     writeDevHostSettings(slug, { permissions: test.permissions, language, theme, ...changes });
@@ -35,16 +37,16 @@ export function DevHostSettings({
       }}
     >
       <label style={{ display: "grid", gap: "0.25rem", flex: "1 1 20rem" }}>
-        Permissions
+        {t("permissions")}
         <input
           value={draft}
-          placeholder="mcp-gateway.use mcp-gateway.approve_servers"
+          placeholder={t("permissionsPlaceholder")}
           onChange={(event) => setDraft(event.target.value)}
         />
       </label>
-      <button type="submit">Apply permissions</button>
+      <button type="submit">{t("applyPermissions")}</button>
       <label style={{ display: "grid", gap: "0.25rem" }}>
-        Language
+        {t("language")}
         <select
           value={language}
           onChange={(event) => {
@@ -62,7 +64,7 @@ export function DevHostSettings({
         </select>
       </label>
       <label style={{ display: "grid", gap: "0.25rem" }}>
-        Theme
+        {t("theme")}
         <select
           value={theme}
           onChange={(event) => {
@@ -71,8 +73,8 @@ export function DevHostSettings({
             test.setTheme(next);
           }}
         >
-          <option value="light">light</option>
-          <option value="dark">dark</option>
+          <option value="light">{t("themeLight")}</option>
+          <option value="dark">{t("themeDark")}</option>
         </select>
       </label>
     </form>

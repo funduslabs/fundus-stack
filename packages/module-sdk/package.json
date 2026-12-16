@@ -55,6 +55,7 @@
     "@module-federation/enhanced": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:",
+    "i18next": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

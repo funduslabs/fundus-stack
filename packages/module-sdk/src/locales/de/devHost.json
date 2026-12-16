@@ -1,0 +1,17 @@
+{
+  "title": "Entwicklungs-Host: {{slug}}",
+  "titleWithVersion": "Entwicklungs-Host: {{slug}} {{version}}",
+  "navigation": "Navigation",
+  "home": "Start",
+  "plugins": "Plugins",
+  "permissions": "Berechtigungen",
+  "permissionsPlaceholder": "mcp-gateway.use mcp-gateway.approve_servers",
+  "applyPermissions": "Berechtigungen übernehmen",
+  "language": "Sprache",
+  "theme": "Design",
+  "themeLight": "hell",
+  "themeDark": "dunkel",
+  "extensionPoint": "{{id}} (Version {{version}})",
+  "props": "Props (JSON)",
+  "noPlugin": "Kein aktiviertes Plugin."
+}

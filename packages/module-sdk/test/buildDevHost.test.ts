@@ -125,7 +125,7 @@ describe("the development host of pnpm dev", () => {
   it("runs the checks of the host: without its permission the module is off", async () => {
     const page = await open("/x-invoices/invoices", { permissions: [], language: "de", theme: "light" });
     await page.locator("nav").waitFor({ timeout: 20_000 });
-    expect(await page.locator("nav a").allTextContents()).toEqual(["Home"]);
+    expect(await page.locator("nav a").allTextContents()).toEqual(["Start"]);
     expect(await page.locator("main h2").count()).toBe(0);
     expect(await page.locator("html").getAttribute("lang")).toBe("de");
   }, 30_000);

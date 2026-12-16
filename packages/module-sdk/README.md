@@ -326,7 +326,8 @@ export default defineModuleConfig({
   modules (a `component` plugin with props entered as JSON).
 - The developer sets the permissions of the test user, the language and the
   theme (`data-theme` and `color-scheme` on `<html>`); they are kept across
-  reloads. A change of permissions runs `isEnabled` again and renders the
+  reloads. The host's own texts follow the language, through i18next
+  resources in `src/locales/<language>/devHost.json`. A change of permissions runs `isEnabled` again and renders the
   pages anew.
 - There is no HMR: reload the page after a change.
 - `platform.fetch` sends requests to the host's origin; `devHost.proxy`
