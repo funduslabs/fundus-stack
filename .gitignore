@@ -16,3 +16,5 @@ storybook-static/
 !tooling/build/
 test-results/
 playwright-report/
+# Certificates and keys of the compose setup (deploy/compose/generate-certificates.sh)
+deploy/compose/certificates/

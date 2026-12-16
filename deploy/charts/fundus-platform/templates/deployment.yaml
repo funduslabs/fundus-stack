@@ -94,22 +94,27 @@ spec:
               mountPath: /etc/fundus-master-key
               readOnly: true
             {{- end }}
+            {{- if .Values.mtls.enabled }}
+            # Not a subPath: renewed files reach the running container.
+            - name: internal-tls
+              mountPath: /etc/fundus-tls
+              readOnly: true
+            {{- end }}
             - name: tmp
               mountPath: /tmp
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
-          {{- with .Values.startupProbe }}
-          startupProbe:
-            {{- toYaml . | nindent 12 }}
+          {{- range $name := list "startupProbe" "livenessProbe" "readinessProbe" }}
+          {{- with get $.Values $name }}
+          {{- $probe := deepCopy . }}
+          {{- /* The health checks need no client certificate, only HTTPS. */}}
+          {{- if and $.Values.mtls.enabled $probe.httpGet }}
+          {{- $_ := set $probe.httpGet "scheme" "HTTPS" }}
           {{- end }}
-          {{- with .Values.livenessProbe }}
-          livenessProbe:
-            {{- toYaml . | nindent 12 }}
+          {{ $name }}:
+            {{- toYaml $probe | nindent 12 }}
           {{- end }}
-          {{- with .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- with .Values.resources }}
           resources:
@@ -126,6 +131,11 @@ spec:
             items:
               - key: master-key
                 path: master-key
+        {{- end }}
+        {{- if .Values.mtls.enabled }}
+        - name: internal-tls
+          secret:
+            secretName: {{ include "fundus-platform.fullname" . }}-internal-tls
         {{- end }}
         - name: tmp
           emptyDir: {}

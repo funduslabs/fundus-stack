@@ -251,6 +251,28 @@ client. It takes exact addresses for now; while the controller's addresses
 change, the platform counts every client as the controller, so raise
 `config.platform.rateLimits.requestsPerClient` accordingly.
 
+## Mutual TLS
+
+With `mtls.enabled` the platform connects inside the installation over mutual TLS only (note "API gateway", section
+mTLS, in the vault): it serves only HTTPS, answers no request without a client certificate of the internal authority
+but its health checks (the probes switch to `scheme: HTTPS` and need no certificate), and reaches the products over
+mutual TLS. It needs [cert-manager](https://cert-manager.io):
+
+- **The internal authority.** `mtls.issuerRef` names an Issuer or ClusterIssuer of an authority you run. Without it the
+  chart creates one: a self-signed root (ECDSA P-256, ten years) in the Secret `<fullname>-internal-authority` and the
+  Issuer `<fullname>-internal`. The authority stays the same; only the certificates it issues rotate.
+- **The platform's certificate.** A Certificate `<fullname>-internal-tls` for the Service's names, for server and client,
+  valid for `mtls.duration` (90 days) and renewed with a new key `mtls.renewBefore` (30 days) before its end: in that
+  overlap the old and the new certificate are both valid. The Secret is mounted as a folder at `/etc/fundus-tls`, so the
+  platform reads a renewal within a minute, without a restart.
+- **Not yet with the Ingress.** An Ingress controller has no certificate of the internal authority; only
+  `service-gateway` does, and this chart does not include it yet. The chart refuses `mtls.enabled` with
+  `ingress.enabled`. Run the gateway in front of the platform yourself, with `tls` and a certificate of the same
+  issuer, until the chart includes it; then mutual TLS becomes its default.
+
+Product charts get their certificate from the same issuer (`issuerRef` of the Certificate:
+`<fullname>-internal`, kind `Issuer`) and set `https://` as their origin.
+
 ## Secrets
 
 The chart never takes a secret value in its values. `fundus.config.yaml`
@@ -428,6 +450,9 @@ product repository's workflow pulls the chart and the image with
 | `ingress.tls.enabled`, `ingress.tls.secretName`  | `false`, `""`                        | One TLS Secret for every host                                                                                                  |
 | `metrics.enabled`, `metrics.port`                | `true`, `9464`                       | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                              |
 | `networkPolicy.enabled`                          | `true`                               | Only the platform (and SpiceDB, for PostgreSQL) reaches the bundled services                                                   |
+| `mtls.enabled`                                   | `false`                              | Mutual TLS inside the installation with cert-manager ([Mutual TLS](#mutual-tls)); not with `ingress.enabled`                   |
+| `mtls.issuerRef`                                 | `{}`                                 | Issuer of the internal authority (`kind`, `name`); empty: the chart creates a self-signed one                                  |
+| `mtls.duration`, `mtls.renewBefore`              | `2160h`, `720h`                      | Validity of the platform's certificate and the overlap of its renewal                                                          |
 | `metrics.serviceMonitor.enabled`                 | `false`                              | A ServiceMonitor; `interval` (`30s`) and `labels`                                                                              |
 | `podDisruptionBudget.enabled`, `.maxUnavailable` | `true`, `1`                          |                                                                                                                                |
 | `serviceAccount.create`, `.name`, `.annotations` | `true`, `""`, `{}`                   | No token is mounted                                                                                                            |

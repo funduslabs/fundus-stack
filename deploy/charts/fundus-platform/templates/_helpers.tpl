@@ -204,6 +204,9 @@ it, and `.Values.config.sections` beside it.
 {{- if .Values.metrics.enabled }}
 {{- $_ := set $platform "telemetry" (dict "prometheus" (dict "host" "0.0.0.0" "port" (int .Values.metrics.port))) }}
 {{- end }}
+{{- if .Values.mtls.enabled }}
+{{- $_ := set $platform "http" (dict "tls" (dict "certificateFile" "/etc/fundus-tls/tls.crt" "privateKeyFile" "/etc/fundus-tls/tls.key" "authorityFile" "/etc/fundus-tls/ca.crt")) }}
+{{- end }}
 {{- $platform = mergeOverwrite $platform (deepCopy .Values.config.platform) }}
 {{- $secrets := dict
   "database.url" $platform.database.url
