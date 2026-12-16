@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/storybook",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Storybook for Fundus apps and packages: every route of a module as a story, mounted as the host mounts it, with its API mocked by MSW in Storybook, Vitest and Playwright module tests.",
   "license": "Apache-2.0",
   "repository": {
@@ -69,7 +69,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@fundusstack/module-sdk": ">=0.7.0",
+    "@fundusstack/module-sdk": ">=0.8.0",
     "@tanstack/react-query": "^5.100.0",
     "@tanstack/react-router": "^1.170.0",
     "axe-core": "^4.14.0",

@@ -1,5 +1,13 @@
 # @fundusstack/storybook
 
+## 0.3.1
+
+### Patch Changes
+
+- 3b343bb: The README points modules with a module configuration to `ModuleRouteStory`, `PluginStory` and `uncoveredRoutes` of `@fundusstack/module-sdk/testing`.
+- Updated dependencies [3b343bb]
+  - @fundusstack/module-sdk@0.8.0
+
 ## 0.3.0
 
 ### Minor Changes
