@@ -1,8 +1,9 @@
-import { FundusError, type IErrorCode, isErrorCode } from "@fundusstack/core";
+import { type IErrorCode, isErrorCode } from "@fundusstack/core";
+import type { ApiError } from "../interfaces/ApiError.ts";
 import type { ErrorObject } from "../interfaces/ErrorObject.ts";
 import { readRetryAfter } from "./readRetryAfter.ts";
 
-/** Error codes for answers without a JSON:API error document, by HTTP status. */
+/** The code of an error answer without an error document, by its status. */
 const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   400: "bad_request",
   401: "unauthenticated",
@@ -13,33 +14,37 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
 };
 
 /**
- * Maps an error answer of a service to `FundusError`: the `code` and
- * `detail` of the first JSON:API error object, the HTTP status, and in
- * `details` every error (`errors`, the shape `@fundusstack/server` writes
- * back) and `Retry-After` in seconds (`retryAfter`).
+ * Turns an error answer into an `ApiError` with the `code` and `detail` of
+ * its first error object and the HTTP status; `errors` holds every error
+ * object, `retryAfter` the seconds of `Retry-After`.
+ *
+ * @param service - The name of the service.
+ * @param response - The answer.
+ * @param body - Its parsed body.
+ * @returns The error.
  */
-export function toServiceError(service: string, response: Response, body: unknown): FundusError {
+export function toServiceError(service: string, response: Response, body: unknown): ApiError {
   const errors = readErrorObjects(body);
   const first = errors[0];
   const code = isErrorCode(first?.code) ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
-  const message =
+  const detail =
     textOf(first?.detail) ??
     textOf(first?.title) ??
     `The ${service} answered ${response.status} to ${response.url}.`;
-  return new FundusError(code, message, {
+  return {
+    code,
+    detail,
     status: response.status,
-    details: {
-      errors: errors.map((error) => ({
-        ...(typeof error.code === "string" ? { code: error.code } : {}),
-        ...(textOf(error.detail) === undefined ? {} : { detail: error.detail }),
-        ...(typeof error.source === "object" && error.source !== null ? { source: error.source } : {}),
-      })),
-      ...readRetryAfter(response),
-    },
-  });
+    errors: errors.map((error) => ({
+      ...(typeof error.code === "string" ? { code: error.code } : {}),
+      ...(typeof error.detail === "string" && error.detail !== "" ? { detail: error.detail } : {}),
+      ...(typeof error.source === "object" && error.source !== null ? { source: error.source } : {}),
+    })),
+    ...readRetryAfter(response),
+  };
 }
 
-/** The error objects of a JSON:API error document; none for any other body. */
+/** The error objects of an error document; none for any other body. */
 function readErrorObjects(body: unknown): readonly ErrorObject[] {
   if (typeof body !== "object" || body === null || !("errors" in body) || !Array.isArray(body.errors))
     return [];

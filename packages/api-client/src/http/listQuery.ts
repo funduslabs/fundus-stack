@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { ApiError } from "../interfaces/ApiError.ts";
 import type { SortedListInput } from "../interfaces/SortedListInput.ts";
 import { filterQuery } from "./filterQuery.ts";
 
@@ -5,11 +7,13 @@ import { filterQuery } from "./filterQuery.ts";
 export function listQuery(
   input: SortedListInput<object> | undefined,
   after: string | undefined,
-): Record<string, string | number> {
-  return {
-    ...filterQuery(input?.filter),
+): IResult<Record<string, string | number>, ApiError> {
+  const filter = filterQuery(input?.filter);
+  if (!filter.isOk) return filter;
+  return ok({
+    ...filter.value,
     ...(input?.sort === undefined ? {} : { sort: input.sort }),
     ...(input?.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
     ...(after === undefined ? {} : { "page[after]": after }),
-  };
+  });
 }

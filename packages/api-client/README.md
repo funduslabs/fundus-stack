@@ -3,8 +3,8 @@
 The JSON:API client core every Fundus SDK builds its resources on:
 `@fundusstack/platform-sdk` and the product SDKs (`@fundusstack/mcp-gateway-sdk`, …).
 Each SDK sends its requests with `openapi-fetch` on the types generated from
-its service's OpenAPI document; this package reads the answers. Errors are
-`FundusError`s.
+its service's OpenAPI document; this package reads the answers. Every
+failure is an `ApiError` value in an `IResult` of `@fundusstack/core`; nothing throws.
 
 | Export                | Purpose                                                                                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,29 +49,33 @@ const servers = {
 };
 ```
 
-| Member             | What it does                                                                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reach`            | Wraps `fetch`: redirects refused, unreachable → `unavailable` (`503`), a `FundusError` of the `fetch` (also of another copy of `@fundusstack/core`) kept |
-| `answerOf`         | Awaits an `openapi-fetch` request; a body that is not JSON → `internal` (`502`)                                                                          |
-| `toError`          | Error answer → `FundusError` (see [Errors](#errors))                                                                                                     |
-| `readResource`     | One resource, checked by `ResourceReading` (`operation`, `type`), as its attributes and `id`, flat                                                       |
-| `readDocument`     | `data` of a JSON:API document, read with the SDK's own `toItem`                                                                                          |
-| `readResourcePage` | One page of a list: each item of `data` read with `toItem`, the `page[after]` cursor of `links.next`                                                     |
-| `readPages`        | Async iterator over every item, page by page; a repeated cursor → `internal` (`502`)                                                                     |
-| `listOperations`   | `{ list, page }` of a list on the read of one page                                                                                                       |
-| `toResource`       | A resource object of the expected `type` as its attributes and `id`                                                                                      |
-| `nextCursor`       | The `page[after]` cursor of a `links.next` URL                                                                                                           |
-| `malformedAnswer`  | The `internal` (`502`) error of a success answer with an undocumented body                                                                               |
+| Member             | What it does                                                                                                                                                                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reach`            | Wraps `fetch`: redirects refused; a request it cannot send is answered with an error document (`toErrorResponse`): `unavailable` (`503`), `client_closed_request` (`499`) once aborted, or the code and status of a coded error of the `fetch` |
+| `answerOf`         | Awaits an `openapi-fetch` request; a body that is not JSON → `internal` (`502`)                                                                                                                                                                |
+| `toError`          | Error answer → `ApiError` (see [Errors](#errors))                                                                                                                                                                                              |
+| `readResource`     | One resource, checked by `ResourceReading` (`operation`, `type`), as its attributes and `id`, flat                                                                                                                                             |
+| `readDocument`     | `data` of a JSON:API document, read with the SDK's own `toItem`                                                                                                                                                                                |
+| `readResourcePage` | One page of a list: each item of `data` read with `toItem`, the `page[after]` cursor of `links.next`                                                                                                                                           |
+| `readPages`        | Async iterator over every item, page by page; a repeated cursor → `internal` (`502`)                                                                                                                                                           |
+| `listOperations`   | `{ list, page }` of a list on the read of one page                                                                                                                                                                                             |
+| `toResource`       | A resource object of the expected `type` as its attributes and `id`                                                                                                                                                                            |
+| `nextCursor`       | The `page[after]` cursor of a `links.next` URL                                                                                                                                                                                                 |
+| `malformedAnswer`  | The `internal` (`502`) error of a success answer with an undocumented body                                                                                                                                                                     |
 
 Origins, tenant routing, credentials and id checks stay in each SDK: they
 differ per service and per transport.
 
 ## Errors
 
-A JSON:API error document becomes `FundusError` with the `code` and `detail`
-of its first error and the HTTP status; `details.errors` holds every error in
-the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
-`Retry-After`. An answer without an error document gets its code by status
+An `ApiError` has the `code` and `detail` of the first error object of a
+JSON:API error document and the HTTP `status`; `errors` holds every error
+object in the shape `@fundusstack/server` writes, `retryAfter` the seconds of
+`Retry-After`, `cause` what caused it (never shown to people). Every reader
+(`answerOf`, `readDocument`, `readResource`, `readResourcePage`, `toResource`,
+`nextCursor`, `filterQuery`, `listQuery`) returns an `IResult`, and `list`
+yields one result per item, a failure as its last. `toErrorResponse(error)`
+is the answer a transport gives in place of a request it could not send. An answer without an error document gets its code by status
 (`400` `bad_request`, `401` `unauthenticated`, `403` `forbidden`, `404`
 `not_found`, `409` `conflict`, `429` `rate_limited`, else `internal`). A
 service that cannot be reached or answers with a redirect is `unavailable`

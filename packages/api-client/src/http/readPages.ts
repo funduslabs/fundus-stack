@@ -1,23 +1,37 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { ApiError } from "../interfaces/ApiError.ts";
 import type { ResourcePage } from "../interfaces/ResourcePage.ts";
 
 /**
- * Iterates over the items of a cursor-paginated list: requests the next
- * page with the cursor of the previous one until there is none. A cursor
- * the service already gave would loop, so it fails as a malformed answer.
+ * Iterates over every item of a list, page by page.
+ *
+ * @param service - The name of the service.
+ * @param readPage - Reads the page after a cursor.
+ * @returns Every item as a successful result; a failed page, or `internal`
+ *   (`502`) for a repeated cursor, as one failed result that ends the iteration.
  */
 export async function* readPages<TItem>(
   service: string,
-  readPage: (after: string | undefined) => Promise<ResourcePage<TItem>>,
-): AsyncGenerator<TItem> {
+  readPage: (after: string | undefined) => Promise<IResult<ResourcePage<TItem>, ApiError>>,
+): AsyncGenerator<IResult<TItem, ApiError>> {
   const seen = new Set<string>();
   let after: string | undefined;
   do {
     const page = await readPage(after);
-    yield* page.items;
-    after = page.after;
+    if (!page.isOk) {
+      yield page;
+      return;
+    }
+    for (const item of page.value.items) yield ok(item);
+    after = page.value.after;
     if (after !== undefined && seen.has(after)) {
-      throw new FundusError("internal", `The ${service} repeated the cursor ${after}.`, { status: 502 });
+      yield err({
+        code: "internal",
+        detail: `The ${service} repeated the cursor ${after}.`,
+        status: 502,
+        errors: [],
+      });
+      return;
     }
     if (after !== undefined) seen.add(after);
   } while (after !== undefined);

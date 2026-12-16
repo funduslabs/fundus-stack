@@ -1,4 +1,3 @@
-import { FundusError } from "@fundusstack/core";
 import { answerOf } from "./http/answerOf.ts";
 import { listOperations } from "./http/listOperations.ts";
 import { malformedAnswer } from "./http/malformedAnswer.ts";
@@ -14,12 +13,15 @@ import type { JsonApiClientInput } from "./interfaces/JsonApiClientInput.ts";
 
 /**
  * The JSON:API client core of one service's SDK, every error naming the
- * service: `createJsonApiClient({ service: "platform" })`.
+ * service: `createJsonApiClient({ service: "platform" })`. A blank name is
+ * written as "service".
+ *
+ * @param input - The name of the service.
+ * @returns The client core.
  */
-export function createJsonApiClient({ service }: JsonApiClientInput): JsonApiClient {
-  if (typeof service !== "string" || service.trim() === "") {
-    throw new FundusError("bad_request", "The JSON:API client names no service.");
-  }
+export function createJsonApiClient(input: JsonApiClientInput): JsonApiClient {
+  const service =
+    typeof input.service === "string" && input.service.trim() !== "" ? input.service : "service";
   return {
     reach: (fetchFunction) => reachService(service, fetchFunction),
     answerOf: (request) => answerOf(service, request),
