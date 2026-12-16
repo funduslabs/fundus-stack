@@ -105,6 +105,35 @@ PostgreSQL, SpiceDB, Valkey and Mailpit.
 docker build -f apps/service-platform/Dockerfile -t fundus-platform .
 ```
 
+### Mutual TLS
+
+With `platform.http.tls` (`certificateFile`, `privateKeyFile`, `authorityFile`,
+`reloadInterval`; `tlsFilesSchema` of [`@fundusstack/mtls`](../../packages/mtls/README.md)) the
+platform connects inside the installation over mutual TLS only (note "API gateway", section mTLS):
+
+- It serves only HTTPS, on `PORT`. The options of Nitro's server come from
+  `src/config/serverOptionsOf.ts`, which `nitro.config.ts` hands over as the
+  options of Nitro's server entry; a server entry of our own would also be a
+  catch-all route.
+- `peerCertificateMiddleware` answers every request without a client
+  certificate of the internal authority (`authorityFile`) with `403`
+  `forbidden`, the certificate of another authority included. Only `GET` and
+  `HEAD` of `/health/live` and `/health/ready` need none, for the kubelet and
+  the image's health check, so the handshake lets a client without one in.
+- It reads the products' manifests and module files over mutual TLS with its
+  certificate, trusts only the internal authority for them, and refuses an
+  `http:` origin (the product is then `unreachable`).
+- Renewed files are used within `reloadInterval` (default `1m`), for new
+  connections, without a restart. Files that cannot be read at start stop
+  the process: there is no fallback to plain HTTP.
+- The scheme of a request is the `X-Forwarded-Proto` of the gateway, a
+  trusted proxy (`http.trustedProxies`), not the TLS between the two, so the
+  tenant's issuer keeps the scheme the client used.
+
+Without `platform.http.tls` the platform serves plain HTTP, as for local
+runs and most tests. The compose setup and the Helm chart (`mtls.enabled`)
+provide the internal authority and the certificates.
+
 ### The tenant of a self-hosted installation
 
 With `platform.setup` (`address`, `organisation`, `ownerEmail`) the start

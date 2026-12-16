@@ -54,10 +54,9 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   );
   let upstream: Response;
   try {
-    upstream = await fetch(`${base}/${input.path}`, {
+    upstream = await context.internalFetch(`${base}/${input.path}`, {
       method: input.method,
       headers,
-      credentials: "omit",
       redirect: "manual",
       signal: AbortSignal.any([waitForHeaders.signal, context.request.signal]),
     });

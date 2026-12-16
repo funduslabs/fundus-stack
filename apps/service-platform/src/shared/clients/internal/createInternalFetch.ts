@@ -1,0 +1,26 @@
+import type { Logger } from "@fundusstack/core";
+import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } from "@fundusstack/mtls";
+
+/**
+ * The `fetch` of calls to the products of the installation (manifests,
+ * module files). With `platform.http.tls` it is a `fetch` over mutual TLS
+ * with the platform's certificate, which trusts only the internal authority
+ * and refuses every `http:` address; without it, the global `fetch`. Fails
+ * at start when the TLS files cannot be read: there is no fallback to plain
+ * HTTP.
+ */
+export function createInternalFetch(input: {
+  readonly tls: ITlsFiles | undefined;
+  readonly logger: Logger;
+}): IMtlsFetch {
+  if (input.tls === undefined) return { fetch: (url, init) => fetch(url, init), close: async () => {} };
+  const identity = loadTlsIdentity({
+    files: input.tls,
+    onReloadFailure: (error) => input.logger.warn("tls files cannot be read again", { code: error.code }),
+  });
+  if (!identity.isOk)
+    throw new Error(`platform.http.tls: ${identity.error.detail}`, { cause: identity.error.cause });
+  const internalFetch = createMtlsFetch(identity.value);
+  if (internalFetch === undefined) throw new Error("platform.http.tls: no fetch over mutual TLS.");
+  return internalFetch;
+}

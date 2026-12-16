@@ -1,4 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "nitro";
+
+/** The module that makes the options of Nitro's server. */
+const serverOptionsModule = fileURLToPath(new URL("./src/config/serverOptionsOf.ts", import.meta.url));
 
 export default defineConfig({
   // File routing: `src/routes/` (one file per operation) and `src/middleware/`
@@ -8,8 +12,18 @@ export default defineConfig({
   // would load as Nitro build modules, `src/plugins/` as plugins and
   // `src/tasks/` as tasks. Only `routes/` and `middleware/` are Nitro's here.
   ignore: ["modules/**", "plugins/**", "tasks/**", "api/**"],
-  // No custom server entry: Nitro's own serves the routes.
+  // No custom server entry: Nitro's own serves the routes. A server entry
+  // would also be a catch-all route, which turns every 405 into a 404.
   serverEntry: false,
+  // Only the options of Nitro's server, which it reads from the module of
+  // its server entry: HTTPS with a client certificate of the internal
+  // authority with `platform.http.tls` (`src/config/serverOptionsOf.ts`).
+  virtual: {
+    "#nitro/virtual/server-entry": `import { serverOptionsOf } from ${JSON.stringify(serverOptionsModule)};
+export const serverEntryOptions = serverOptionsOf();
+export const serverEntryExports = {};
+export const builtinWorkerExports = {};`,
+  },
   noPublicDir: true,
   sourcemap: true,
   plugins: ["./src/plugins/application.ts"],

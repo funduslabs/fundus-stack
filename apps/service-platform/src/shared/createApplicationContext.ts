@@ -9,6 +9,7 @@ import {
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createClientKeysCache } from "./clientKeys/index.ts";
+import { createInternalFetch } from "./clients/internal/index.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createValkeyConnection } from "./clients/valkey/index.ts";
 import { createDataKeyStore } from "./dataKeys/index.ts";
@@ -31,6 +32,7 @@ import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck
  * spans and metrics, OTLP export and the Prometheus endpoint when
  * configured), the HTTP settings,
  * the rate limit and `Idempotency-Key` stores (Valkey), the database pool, the key management and data keys, the SpiceDB connection, the mail transport, the
+ * `fetch` of calls to the products (over mutual TLS with `platform.http.tls`), the
  * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
  * (their manifests are read at start) and an empty signing key cache, with
  * the outbox consumers of the modules. Nothing connects yet; `startApplication` does that in the
@@ -74,6 +76,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
       oauthErrors: { codes: oAuthErrorSchema.shape.error.options },
     },
     mailer: createMailTransport(config),
+    internalFetch: createInternalFetch({ tls: config.http.tls, logger }).fetch,
     valkey,
     refuseExchanges: createExchangeRefusals({ valkey, logger }),
     rateLimitStore: createValkeyRateLimitStore(valkey),

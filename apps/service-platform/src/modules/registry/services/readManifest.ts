@@ -62,11 +62,10 @@ export async function readManifest(
   return { status: "available", manifest: validated.value };
 }
 
-/** `GET` of a manifest address, without credentials and following no redirect. */
+/** `GET` of a manifest address, without credentials and following no redirect; over mutual TLS with `platform.http.tls`. */
 function request(context: ApplicationContext, url: string): Promise<Response> {
-  return fetch(url, {
+  return context.internalFetch(url, {
     headers: { accept: "application/json" },
-    credentials: "omit",
     redirect: "manual",
     signal: AbortSignal.timeout(context.config.durations.manifestTimeout),
   });
