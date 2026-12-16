@@ -1,5 +1,11 @@
 # @fundusstack/ui
 
+## 2.0.1
+
+### Patch Changes
+
+- 4c98773: The tests in `src/` narrow with `assert.exists` instead of non-null assertions (policy 07 § 7.7 (5)). No change to the components.
+
 ## 2.0.0
 
 ### Major Changes
