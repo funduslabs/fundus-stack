@@ -35,7 +35,7 @@ registerRemotes([
     entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json",
   },
 ]);
-const routes = await loadRemote("fundus_mcp_gateway/routes"); // ./module from FUN-210 on
+const module = await loadRemote("fundus_mcp_gateway/module");
 ```
 
 It provides every singleton in the exact version it is built with
