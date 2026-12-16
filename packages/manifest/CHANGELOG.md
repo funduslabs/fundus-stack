@@ -1,5 +1,20 @@
 # @fundusstack/manifest
 
+## 0.6.0
+
+### Minor Changes
+
+- 5a4c903: A manifest with a member of the earlier format is refused: `manifestVersion`, `id`, `eventPrefix`, `commands`,
+  `apiRoutes`, a permission's `label` and a notification's `fields` and `link` are unknown members now. `withCurrentNames`
+  and the types `ManifestCommand` and `ManifestApiRoute` are removed. `version`, `module`, `navigation` and `slots` are
+  still accepted until the module configuration replaces them, and `events` until products send
+  `<slug>.<resource>.<event>` types; a notification may name one of the listed events instead.
+
+### Patch Changes
+
+- Updated dependencies [cb1fdad]
+  - @fundusstack/core@0.5.0
+
 ## 0.5.1
 
 ### Patch Changes

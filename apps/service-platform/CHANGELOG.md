@@ -1,5 +1,95 @@
 # @fundusstack/service-platform
 
+## 0.10.0
+
+### Minor Changes
+
+- 15ca47c: **Breaking:** the authorisation API and `POST /events` decide by the permissions of the caller in SpiceDB, not by the
+  kind of its credential.
+
+  - `POST /authz/relationship-updates`, `DELETE /authz/relationships` and `POST /events` are only for services, with the
+    service's own JWT (`client_credentials`). A person's JWT gets `403` `permission_missing`, whether a service forwards
+    or exchanges it, so a product that writes relationships or delivers events with the JWT of a request must use its own.
+  - `GET /authz/relationships` needs `platform.view_access` or the service's own JWT.
+  - `POST /authz/evaluations` and `GET /authz/resources` answer about the caller only: a `subject` in a check or
+    `filter[subject]` is `400`. Ask about a subject, also about yourself by name, with `POST /authz/subject-evaluations`
+    or `GET /authz/subject-resources`. They need `platform.view_access` or a service that the tenant has enabled, so a
+    disabled product can no longer ask.
+  - `POST /events` refuses a caller that may not deliver events with the code `permission_missing` instead of
+    `forbidden`.
+  - The platform stores the permissions of services as relationships: `tenant#service@service_account:<slug>` for every
+    installed product in every tenant, also in existing ones at its next start, and
+    `product_namespace:<namespace>#writer@service_account:<slug>`, the namespace a service writes.
+  - `@fundusstack/platform-sdk`: `authz.check`, `checkMany` and `listResources` call the new operations when a subject
+    is given.
+  - `@fundusstack/authz`: the base schema of `composeSchema` has `tenant#service`, the definition `product_namespace` and
+    the permissions of services, and refers to `platform.view_access`, which the catalogue must contain.
+  - `@fundusstack/testing`: the fake platform behaves the same way.
+
+  `fundus-mcp-gateway`, which consumes this API as a released package, must follow these changes when it updates.
+
+- d4d03ec: **Breaking:** `POST /api/platform/v1/events` takes the events of service accounts, customer services included, and no
+  longer lets the sender choose the event's id.
+
+  - The request has no `id`; one is refused (`400`). The platform assigns a UUIDv7 and answers with it.
+  - `Idempotency-Key` is required (1 to 255 characters), unique per tenant and producing service. The same content
+    again is `200`, other content `409`.
+  - The caller needs `platform.publish_events`, which the platform gives the service account of every configured service
+    and the one a customer service names. Every other principal is `403 permission_missing`.
+  - A customer service publishes only types that start with its own slug (`x-…`). No product slug may start with `x-`.
+  - Customer services have an optional `serviceAccount` relationship, the account that delivers their events, and their
+    events reach webhook subscriptions.
+
+  `platform-sdk`: `events.publish(event, { idempotencyKey? })` sends the key (default: `event.id`) instead of the id and
+  returns `{ status, id }` with the id the platform assigned. `CustomerService` has `serviceAccountId`, and the create
+  and update inputs take it.
+
+  `events-server`: `platformEventTarget` sends the outbox message id as `Idempotency-Key`.
+
+  `testing`: the fake platform behaves like the platform, and `ReceivedPlatformEvent` has `idempotencyKey`.
+
+  Services that consume `platform-sdk` or `events-server` as released packages (`fundus-mcp-gateway`) have to upgrade
+  with the platform: earlier versions send an `id` and no `Idempotency-Key`, which this platform refuses (`400`).
+
+- 4296ecd: The registry reads a product's manifest only at `<origin>/.well-known/fundus-manifest`; the earlier
+  `<origin>/fundus-manifest.json` is no longer asked. A manifest with a member of the earlier format, such as
+  `eventPrefix` or `apiRoutes`, makes the product `incompatible`, and event prefixes are no longer claimed.
+  `GET /organization/products` no longer returns `module`, `navigation`, `commands` and `slotFills`: the host loads the
+  module configuration from `GET /modules`.
+- 8217e41: Operators delete a tenant in two steps (FUN-173). `PATCH /tenants/{id}` with `status: deletion_due` marks it: the
+  tenant is shut like a suspended one, nothing is deleted, and `status: suspended` cancels. No sooner than 30 days later,
+  `status: being_deleted` starts the final deletion, which cannot be cancelled. The platform emits
+  `platform.tenant.purge_due`, and only once every entry of `platform.products` has confirmed with `POST
+  /deletion-confirmations` that it deleted its data, the platform deletes the SpiceDB relationships, the data keys and
+  every row of the tenant. There is no way around a missing confirmation; `unconfirmedServices` of the tenant shows
+  which ones are missing.
+
+  The tenant status has the two new values `deletion_due` and `being_deleted`, and the tenant resource the attributes
+  `markedForDeletionAt`, `finalDeletionAllowedAt` and `unconfirmedServices`. The new setting
+  `platform.durations.tenantDeletionPoll` (1 minute) is how often the platform looks for tenants it can delete. The
+  database gets a migration.
+
+  Before a tenant can be deleted, every product needs a credential (`secret` or `jwks`) and an internal subscription to
+  `platform.tenant.purge_due`.
+
+### Patch Changes
+
+- 910cba7: The migrations from `0026` on were dated before `0025`, so a database that already ran `0025` skipped them. They are
+  dated in order again, and `0026` and `0027` may run twice.
+- Updated dependencies [15ca47c]
+- Updated dependencies [cb1fdad]
+- Updated dependencies [d4d03ec]
+- Updated dependencies [5a4c903]
+- Updated dependencies [c10adf6]
+- Updated dependencies [c93043a]
+  - @fundusstack/authz@0.5.0
+  - @fundusstack/core@0.5.0
+  - @fundusstack/events-server@0.5.0
+  - @fundusstack/manifest@0.6.0
+  - @fundusstack/server@0.10.0
+  - @fundusstack/secrets@0.5.2
+  - @fundusstack/config@0.3.1
+
 ## 0.9.1
 
 ### Patch Changes
