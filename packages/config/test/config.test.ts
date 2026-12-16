@@ -40,9 +40,8 @@ describe("loadFundusConfig", () => {
       `platform:\n  name: demo\n  password: "\${file:${secretPath}}"\nother:\n  ignored: true\n`,
     );
     expect(loadFundusConfig({ schema, section: "platform", path, environment: {} })).toEqual({
-      name: "demo",
-      password: "s3cret",
-      codeTtl: 600_000,
+      isOk: true,
+      value: { name: "demo", password: "s3cret", codeTtl: 600_000 },
     });
   });
 
@@ -53,19 +52,36 @@ describe("loadFundusConfig", () => {
       section: "platform",
       environment: { FUNDUS_CONFIG: path, PASSWORD: "from-env" },
     });
-    expect(config).toEqual({ name: "demo", password: "from-env", codeTtl: 1000 });
+    expect(config).toEqual({ isOk: true, value: { name: "demo", password: "from-env", codeTtl: 1000 } });
   });
 
   it("lists every problem with its location", () => {
     const path = writeConfig('platform:\n  password: "${env:MISSING}"\n  codeTtl: soon\n');
-    expect(() => loadFundusConfig({ schema, section: "platform", path, environment: {} })).toThrow(
-      /platform\.password: environment variable MISSING is not set[\s\S]*platform\.name[\s\S]*platform\.codeTtl/,
-    );
+    expect(loadFundusConfig({ schema, section: "platform", path, environment: {} })).toMatchObject({
+      isOk: false,
+      error: {
+        code: "invalid_config",
+        detail: expect.stringMatching(
+          /platform\.password: environment variable MISSING is not set[\s\S]*platform\.name[\s\S]*platform\.codeTtl/,
+        ),
+      },
+    });
   });
 
   it("fails when the file cannot be read", () => {
-    expect(() =>
+    expect(
       loadFundusConfig({ schema, section: "platform", path: "/does/not/exist.yaml", environment: {} }),
-    ).toThrow(/cannot be read/);
+    ).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config", detail: expect.stringMatching(/cannot be read/) },
+    });
+  });
+
+  it("fails when the file is no valid YAML", () => {
+    const path = writeConfig("platform: [unclosed\n");
+    expect(loadFundusConfig({ schema, section: "platform", path, environment: {} })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config", detail: expect.stringMatching(/no valid YAML/) },
+    });
   });
 });

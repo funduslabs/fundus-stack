@@ -1,4 +1,5 @@
 import { loadFundusConfig } from "@fundusstack/config";
+import { FundusError } from "@fundusstack/core";
 import type { GatewayConfig } from "./interfaces/GatewayConfig.ts";
 import { gatewayConfigSchema } from "./gatewayConfigSchema.ts";
 
@@ -8,5 +9,8 @@ import { gatewayConfigSchema } from "./gatewayConfigSchema.ts";
  * when it is invalid.
  */
 export function loadGatewayConfig(): GatewayConfig {
-  return loadFundusConfig({ schema: gatewayConfigSchema, section: "gateway" });
+  const config = loadFundusConfig({ schema: gatewayConfigSchema, section: "gateway" });
+  if (!config.isOk)
+    throw new FundusError(config.error.code, config.error.detail, { cause: config.error.cause });
+  return config.value;
 }
