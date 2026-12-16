@@ -3,8 +3,10 @@
  * with `tenantId` taken from its credential (ADR G-0012 §5.3).
  */
 export interface ReceivedPlatformEvent {
-  /** The event id from the product's outbox. */
+  /** The event id the fake platform assigned. */
   readonly id: string;
+  /** The `Idempotency-Key`, the id of the product's outbox entry. */
+  readonly idempotencyKey: string;
   /** The event type, `<slug>.<resource>.<event>`. */
   readonly type: string;
   /** The tenant of the credential. */

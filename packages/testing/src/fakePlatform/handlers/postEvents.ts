@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { FundusError } from "@fundusstack/core";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
 import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";
@@ -8,17 +8,25 @@ import { readJsonBody } from "../services/readJsonBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
 /**
- * `POST /api/platform/v1/events` (ADR G-0012 §5.3): the product delivers
- * an event of its outbox with its credential (`403` for anything else).
- * The type must start with the product's slug (`422`). `tenantId`
- * comes from the credential. The
- * first delivery is recorded (`201`); the same id with the same content
- * again is `200`, with other content `409`.
+ * `POST /api/platform/v1/events`: the product delivers an event of its outbox
+ * with its credential (`403` for anything else) and the id of the outbox
+ * entry as `Idempotency-Key` (`400` without one). The type must start with the
+ * product's slug (`422`). `tenantId` comes from the credential and the id of
+ * the event from the fake platform. The first delivery with a key is recorded
+ * (`201`); the same key with the same content again is `200`, with other
+ * content `409`.
  */
 export async function postEvents(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   if (caller.credential !== "productCredential") {
-    throw new FundusError("forbidden", "Only product credentials deliver events.", { status: 403 });
+    throw new FundusError("permission_missing", "Only product credentials deliver events.", { status: 403 });
+  }
+  const idempotencyKey = input.request.headers["idempotency-key"];
+  if (typeof idempotencyKey !== "string" || idempotencyKey === "" || idempotencyKey.length > 255) {
+    throw new FundusError("invalid_request", "Idempotency-Key is required.", {
+      status: 400,
+      details: { source: { header: "Idempotency-Key" } },
+    });
   }
   const { state } = input;
   const parsed = eventsCreateDocumentSchema.safeParse(await readJsonBody(input.request));
@@ -33,7 +41,7 @@ export async function postEvents(input: FakeRequest): Promise<void> {
       },
     );
   }
-  const { id, attributes } = parsed.data.data;
+  const { attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;
   if (!type.startsWith(`${state.manifest.slug}.`)) {
     throw new FundusError(
@@ -46,7 +54,8 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     );
   }
   const event: ReceivedPlatformEvent = {
-    id,
+    id: createUuidV7(),
+    idempotencyKey,
     type,
     tenantId: caller.tenantId,
     actor: attributes.actor,
@@ -56,22 +65,24 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     receivedAt: new Date().toISOString(),
   };
   const earlier = state.events.find(
-    (received) => received.tenantId === caller.tenantId && received.id === id,
+    (received) => received.tenantId === caller.tenantId && received.idempotencyKey === idempotencyKey,
   );
   if (earlier !== undefined && !sameContent(earlier, event)) {
-    throw new FundusError("conflict", "Another event was delivered with this id.", { status: 409 });
+    throw new FundusError("conflict", "Another event was delivered with this Idempotency-Key.", {
+      status: 409,
+    });
   }
   if (earlier === undefined) state.events.push(event);
-  const { id: eventId, ...shown } = earlier ?? event;
+  const { id, idempotencyKey: _key, ...shown } = earlier ?? event;
   sendJson(input.response, {
     status: earlier === undefined ? 201 : 200,
-    body: { data: { type: "events", id: eventId, attributes: shown } },
+    body: { data: { type: "events", id, attributes: shown } },
   });
 }
 
 /** Whether two deliveries carry the same event. */
 function sameContent(left: ReceivedPlatformEvent, right: ReceivedPlatformEvent): boolean {
-  const { receivedAt: _left, ...leftContent } = left;
-  const { receivedAt: _right, ...rightContent } = right;
+  const { id: _leftId, receivedAt: _left, ...leftContent } = left;
+  const { id: _rightId, receivedAt: _right, ...rightContent } = right;
   return isDeepStrictEqual(leftContent, rightContent);
 }

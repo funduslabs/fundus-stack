@@ -32,10 +32,10 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
   Scenario: A forwarded JWT does not deliver events
     When the product calls POST "/api/platform/v1/events" on the platform with the JWT of "alice" and:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
+      {"data": {"type": "events", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
       """
     Then the response status is 403
-    And the response value "/errors/0/code" is "forbidden"
+    And the response value "/errors/0/code" is "permission_missing"
 
   Scenario: Asking for a relation on a resource of another tenant reveals nothing
     Given the relationship "notes/notebook:nbk_globex#tenant@tenant:{globex}" exists
@@ -203,29 +203,29 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the response value "/errors/0/code" is "idempotency_key_reused"
 
   Scenario: Events are validated, recorded once and refused with other content
-    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/events" on the platform with the key "event-invalid" for "acme" with:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "yesterday", "data": {}}}}
+      {"data": {"type": "events", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "yesterday", "data": {}}}}
       """
     Then the response status is 400
-    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/events" on the platform with the key "event-foreign" for "acme" with:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "wiki.page.published", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
+      {"data": {"type": "events", "attributes": {"type": "wiki.page.published", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
       """
     Then the response status is 422
-    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/events" on the platform with the key "event-deleted" for "acme" with:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
+      {"data": {"type": "events", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
       """
     Then the response status is 201
-    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/events" on the platform with the key "event-deleted" for "acme" with:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
+      {"data": {"type": "events", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
       """
     Then the response status is 200
-    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/events" on the platform with the key "event-deleted" for "acme" with:
       """
-      {"data": {"type": "events", "id": "01900000-000c-7310-8000-000000000000", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_2"}}}}
+      {"data": {"type": "events", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_2"}}}}
       """
     Then the response status is 409
     And the platform received the event "notes.notebook.deleted" with:

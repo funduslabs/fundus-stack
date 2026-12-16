@@ -21,84 +21,85 @@ const audienceSchema = z.union([
  * §5.3), the same rules as the platform's.
  */
 export const eventsCreateDocumentSchema: z.ZodObject<{
-  data: z.ZodObject<{
-    type: z.ZodLiteral<"events">;
-    id: z.ZodUUID;
-    attributes: z.ZodObject<
-      {
-        type: z.ZodString;
-        actor: z.ZodDiscriminatedUnion<
-          [
-            z.ZodObject<
-              {
-                type: z.ZodEnum<{
-                  user: "user";
-                  service_account: "service_account";
-                  operator: "operator";
-                }>;
-                id: z.ZodString;
-                act: z.ZodOptional<
-                  z.ZodObject<
-                    {
-                      sub: z.ZodString;
-                    },
-                    z.core.$strict
-                  >
-                >;
-              },
-              z.core.$strict
-            >,
-            z.ZodObject<
-              {
-                type: z.ZodLiteral<"system">;
-                act: z.ZodOptional<
-                  z.ZodObject<
-                    {
-                      sub: z.ZodString;
-                    },
-                    z.core.$strict
-                  >
-                >;
-              },
-              z.core.$strict
-            >,
-          ],
-          "type"
-        >;
-        occurredAt: z.ZodISODateTime;
-        data: z.ZodRecord<z.ZodString, z.ZodUnknown>;
-        audience: z.ZodOptional<
-          z.ZodArray<
-            z.ZodUnion<
-              readonly [
-                z.ZodObject<{
-                  kind: z.ZodLiteral<"user">;
-                  id: z.ZodUUID;
-                }>,
-                z.ZodObject<{
-                  kind: z.ZodLiteral<"team">;
-                  id: z.ZodUUID;
-                }>,
-                z.ZodObject<{
-                  kind: z.ZodLiteral<"tenant">;
-                }>,
-                z.ZodObject<{
-                  kind: z.ZodLiteral<"permission">;
-                  resource: z.ZodString;
-                  permission: z.ZodString;
-                }>,
-              ]
+  data: z.ZodObject<
+    {
+      type: z.ZodLiteral<"events">;
+      attributes: z.ZodObject<
+        {
+          type: z.ZodString;
+          actor: z.ZodDiscriminatedUnion<
+            [
+              z.ZodObject<
+                {
+                  type: z.ZodEnum<{
+                    user: "user";
+                    service_account: "service_account";
+                    operator: "operator";
+                  }>;
+                  id: z.ZodString;
+                  act: z.ZodOptional<
+                    z.ZodObject<
+                      {
+                        sub: z.ZodString;
+                      },
+                      z.core.$strict
+                    >
+                  >;
+                },
+                z.core.$strict
+              >,
+              z.ZodObject<
+                {
+                  type: z.ZodLiteral<"system">;
+                  act: z.ZodOptional<
+                    z.ZodObject<
+                      {
+                        sub: z.ZodString;
+                      },
+                      z.core.$strict
+                    >
+                  >;
+                },
+                z.core.$strict
+              >,
+            ],
+            "type"
+          >;
+          occurredAt: z.ZodISODateTime;
+          data: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+          audience: z.ZodOptional<
+            z.ZodArray<
+              z.ZodUnion<
+                readonly [
+                  z.ZodObject<{
+                    kind: z.ZodLiteral<"user">;
+                    id: z.ZodUUID;
+                  }>,
+                  z.ZodObject<{
+                    kind: z.ZodLiteral<"team">;
+                    id: z.ZodUUID;
+                  }>,
+                  z.ZodObject<{
+                    kind: z.ZodLiteral<"tenant">;
+                  }>,
+                  z.ZodObject<{
+                    kind: z.ZodLiteral<"permission">;
+                    resource: z.ZodString;
+                    permission: z.ZodString;
+                  }>,
+                ]
+              >
             >
-          >
-        >;
-      },
-      z.core.$strict
-    >;
-  }>;
+          >;
+        },
+        z.core.$strict
+      >;
+    },
+    z.core.$strict
+  >;
 }> = z.object({
-  data: z.object({
+  data: z.strictObject({
     type: z.literal("events"),
-    id: idSchema,
     attributes: z.strictObject({
       type: z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/u),
       actor: actorSchema,
