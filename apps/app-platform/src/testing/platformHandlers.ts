@@ -381,14 +381,8 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.get(`${ORGANIZATION}/products`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       if (query.get("filter[usable]") === "true") return list(products.filter(usable), request);
-      // The overview of the owner and the admins: every product, marked as enabled or not, with nothing to load.
-      return list(
-        products.map((product) => ({
-          ...product,
-          attributes: { ...product.attributes, module: null, navigation: [], slotFills: [] },
-        })),
-        request,
-      );
+      // The overview of the owner and the admins: every product, marked as enabled or not.
+      return list(products, request);
     }),
     http.get(`${ORGANIZATION}/modules`, ({ request }) =>
       list(copyOf(options.modules ?? fixtures.modules), request),
