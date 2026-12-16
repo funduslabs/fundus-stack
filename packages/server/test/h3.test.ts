@@ -197,3 +197,32 @@ describe("Nitro middlewares and error handler", () => {
     expect(await reused.json()).toMatchObject({ errors: [{ code: "idempotency_key_reused" }] });
   });
 });
+
+describe("the scheme of a request", () => {
+  /** An app whose only route answers the scheme of its request fields, behind the trusted proxy 10.0.0.1. */
+  function schemeApp(): H3 {
+    const application: HttpApplication = {
+      logger: createLogger({ service: { name: "service-test", version: "0.0.0" }, sink: () => {} }),
+      idempotencyStore: createMemoryIdempotencyStore(),
+      server: { validateResponses: true, trustedProxies: ["10.0.0.1"] },
+    };
+    const app = new H3();
+    app.use(createRequestFieldsMiddleware({ applicationOf: () => application }));
+    app.get("/scheme", (event) => orThrow(readRequestFields(event)).url.protocol);
+    return app;
+  }
+
+  /** A request over HTTPS from the address with `X-Forwarded-Proto: http`. */
+  function fromAddress(ip: string): Request {
+    const request = new Request("https://localhost/scheme", { headers: { "x-forwarded-proto": "http" } });
+    Object.defineProperty(request, "ip", { value: ip });
+    return request;
+  }
+
+  it("takes the scheme of X-Forwarded-Proto from a trusted proxy only", async () => {
+    const app = schemeApp();
+    expect(await (await app.fetch(fromAddress("10.0.0.1"))).text()).toBe("http:");
+    expect(await (await app.fetch(fromAddress("::ffff:10.0.0.1"))).text()).toBe("http:");
+    expect(await (await app.fetch(fromAddress("10.0.0.2"))).text()).toBe("https:");
+  });
+});
