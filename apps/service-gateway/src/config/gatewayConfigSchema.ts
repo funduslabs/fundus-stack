@@ -1,4 +1,5 @@
 import { durationSchema } from "@fundusstack/config";
+import { tlsFilesSchema } from "@fundusstack/mtls";
 import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 
@@ -15,36 +16,48 @@ const forwardingDurationSchema = z
 
 /**
  * zod schema of the `gateway` section of `fundus.config.yaml`. Only
- * `platformUrl` is required.
+ * `platformUrl` is required; with `tls` it must be `https:`.
  */
-export const gatewayConfigSchema = z.object({
-  /** Minimum level of the JSON log lines. */
-  logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
-  /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
-  platformUrl: z.url(),
-  /**
-   * The installation's Valkey, the one of `service-platform`, where the JWTs
-   * of exchanged credentials are cached and revocations delete them; without
-   * it the platform is asked on every request.
-   */
-  valkey: z.object({ url: z.string().min(1) }).optional(),
-  /** HTTP behaviour. */
-  http: z
-    .object({
-      /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
-      trustedProxies: z.array(z.string().min(1)).default([]),
-    })
-    .prefault({}),
-  /** Traces and metrics. */
-  telemetry: telemetryConfigSchema,
-  durations: z
-    .object({
-      /** How long a service may take to send the status and headers of its answer. */
-      forwardTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("30s"),
-      /** How long a streamed answer may stay silent before the gateway closes it; the whole stream has no limit. */
-      forwardIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("1m"),
-      /** How long `service-platform` may take to answer a readiness check. */
-      readinessTimeout: durationSchema.prefault("2s"),
-    })
-    .prefault({}),
-});
+export const gatewayConfigSchema = z
+  .object({
+    /** Minimum level of the JSON log lines. */
+    logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
+    /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
+    platformUrl: z.url(),
+    /**
+     * The installation's Valkey, the one of `service-platform`, where the JWTs
+     * of exchanged credentials are cached and revocations delete them; without
+     * it the platform is asked on every request.
+     */
+    valkey: z.object({ url: z.string().min(1) }).optional(),
+    /** HTTP behaviour. */
+    http: z
+      .object({
+        /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
+        trustedProxies: z.array(z.string().min(1)).default([]),
+      })
+      .prefault({}),
+    /** Traces and metrics. */
+    telemetry: telemetryConfigSchema,
+    durations: z
+      .object({
+        /** How long a service may take to send the status and headers of its answer. */
+        forwardTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("30s"),
+        /** How long a streamed answer may stay silent before the gateway closes it; the whole stream has no limit. */
+        forwardIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("1m"),
+        /** How long `service-platform` may take to answer a readiness check. */
+        readinessTimeout: durationSchema.prefault("2s"),
+      })
+      .prefault({}),
+    /**
+     * Mutual TLS inside the installation: the gateway's certificate of the
+     * internal authority, its key and that authority, as files that are read
+     * again when they change. With it the gateway reaches `service-platform`
+     * and the products only over mutual TLS and refuses every `http:` address.
+     */
+    tls: tlsFilesSchema.optional(),
+  })
+  .refine((config) => config.tls === undefined || new URL(config.platformUrl).protocol === "https:", {
+    path: ["platformUrl"],
+    message: "Must be an https: URL when tls is set.",
+  });

@@ -8,26 +8,30 @@ import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import { createInternalTransport } from "../transport/createInternalTransport.ts";
 
 /**
  * The one Nitro plugin of the gateway: creates the application context at
- * start (configuration, logger, telemetry, the readiness check of
- * `service-platform`), attaches it to every request event and flushes
+ * start (configuration, logger, telemetry, the transport to the services
+ * of the installation, the readiness check of `service-platform`), attaches it to every request event and flushes
  * traces and metrics on shutdown.
  */
 export default definePlugin((nitroApp) => {
   const config = loadGatewayConfig();
   const build = { name: "service-gateway", version: packageJson.version, apiVersions: [] };
   const logger = createLogger({ level: config.logLevel, service: build });
+  const transport = createInternalTransport({ tls: config.tls, logger });
+  if (!transport.isMutual) logger.warn("connections to the services of the installation are not encrypted");
   const application: ApplicationContext = {
     config,
     logger,
     build,
     telemetry: createTelemetry({ config: config.telemetry, build, logger }),
-    readinessChecks: [createPlatformReadinessCheck(config)],
+    readinessChecks: [createPlatformReadinessCheck({ config, transport })],
     idempotencyStore: createMemoryIdempotencyStore(),
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
-    platformOperations: createPlatformOperations({ config, logger }),
+    platformOperations: createPlatformOperations({ config, logger, transport }),
+    transport,
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
   logger.info("service started");

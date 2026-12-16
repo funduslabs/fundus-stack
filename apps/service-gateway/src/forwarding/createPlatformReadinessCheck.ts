@@ -1,12 +1,17 @@
 import type { ReadinessCheck } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
-/** Readiness of `service-platform`: it answers its own readiness check within the readiness timeout. */
-export function createPlatformReadinessCheck(config: GatewayConfig): ReadinessCheck {
+/** Readiness of `service-platform`: it answers its own readiness check within the readiness timeout, over mutual TLS with `gateway.tls`. */
+export function createPlatformReadinessCheck(input: {
+  readonly config: GatewayConfig;
+  readonly transport: InternalTransport;
+}): ReadinessCheck {
+  const { config, transport } = input;
   return {
     name: "service-platform:connection",
     check: async () => {
-      const answer = await fetch(new URL("/health/ready", config.platformUrl), {
+      const answer = await transport.fetch(new URL("/health/ready", config.platformUrl), {
         signal: AbortSignal.timeout(config.durations.readinessTimeout),
       });
       await answer.body?.cancel();

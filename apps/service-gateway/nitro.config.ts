@@ -6,7 +6,7 @@ export default defineConfig({
   serverDir: "./src",
   // `serverDir` makes Nitro scan more than routes; only `routes/` and
   // `middleware/` are Nitro's here.
-  ignore: ["config/**", "exchange/**", "forwarding/**", "plugins/**", "tasks/**", "api/**"],
+  ignore: ["config/**", "exchange/**", "forwarding/**", "transport/**", "plugins/**", "tasks/**", "api/**"],
   serverEntry: false,
   noPublicDir: true,
   sourcemap: true,

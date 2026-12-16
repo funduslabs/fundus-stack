@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
 import type { ForwardInput } from "./interfaces/ForwardInput.ts";
+import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
 /** Request headers the gateway does not pass on: hop-by-hop and those it sets itself. */
 const DROPPED_REQUEST_HEADERS: ReadonlySet<string> = new Set([
@@ -46,7 +47,8 @@ const DROPPED_RESPONSE_HEADERS: ReadonlySet<string> = new Set([
  *
  * It uses `node:http` rather than `fetch`, which does not let the gateway
  * keep the `Host` of the client for `service-platform`, and passes the
- * encoding of the answer on as it is.
+ * encoding of the answer on as it is. With `gateway.tls` every request goes
+ * over mutual TLS (`input.transport`) and an `http:` base is `502`.
  */
 export async function forwardRequest(input: ForwardInput): Promise<Response> {
   const { fields } = input;
@@ -71,6 +73,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   let upstream: IncomingMessage;
   try {
     upstream = await send({
+      transport: input.transport,
       base: new URL(input.base),
       path: input.path,
       method,
@@ -117,8 +120,13 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   );
 }
 
-/** Sends the request and resolves with the answer as soon as its status and headers are there. */
+/**
+ * Sends the request and resolves with the answer as soon as its status and
+ * headers are there. Over mutual TLS a plain `http:` base is refused before
+ * anything is sent.
+ */
 function send(input: {
+  readonly transport: InternalTransport;
   readonly base: URL;
   readonly path: string;
   readonly method: string;
@@ -126,10 +134,18 @@ function send(input: {
   readonly body: ReadableStream<Uint8Array> | null;
   readonly signal: AbortSignal;
 }): Promise<IncomingMessage> {
-  const transport = input.base.protocol === "https:" ? https : http;
+  const isHttps = input.base.protocol === "https:";
+  if (input.transport.isMutual && !isHttps) {
+    return Promise.reject(new Error("Plain HTTP is refused: gateway.tls asks for mutual TLS."));
+  }
+  const agent = isHttps ? input.transport.agent() : undefined;
   return new Promise((resolve, reject) => {
     // Node frames the body of GET, DELETE and the like only when told to.
-    const request = transport.request({
+    const request = (isHttps ? https : http).request({
+      // The certificate is checked against the service's name, not the
+      // client's Host, which the request keeps for service-platform.
+      ...(isHttps ? { servername: input.base.hostname } : {}),
+      ...(agent === undefined ? {} : { agent }),
       protocol: input.base.protocol,
       hostname: input.base.hostname,
       ...(input.base.port === "" ? {} : { port: input.base.port }),

@@ -2,6 +2,7 @@ import type { ServerApplication } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
 import type { PlatformOperations } from "../exchange/interfaces/PlatformOperations.ts";
+import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
 /**
  * What the gateway creates once at start. It holds no state of its own
@@ -14,4 +15,6 @@ export interface ApplicationContext extends ServerApplication {
   readonly exchangeCache: ExchangeCache;
   /** Which operations of the platform get a JWT instead of the credential. */
   readonly platformOperations: PlatformOperations;
+  /** How the gateway reaches the services of the installation: over mutual TLS with `gateway.tls`. */
+  readonly transport: InternalTransport;
 }
