@@ -72,20 +72,24 @@ export function createAddressGuard(
     });
   };
 
-  const createAgent = ({ protocol, ...options }: CheckedAgentInput): HttpAgent => {
-    const agent =
-      protocol === "https:" ? new HttpsAgent({ ...options, lookup }) : new HttpAgent({ ...options, lookup });
+  const guardAgent = <T extends HttpAgent>(agent: T): T => {
     const connect = agent.createConnection.bind(agent);
     agent.createConnection = (connectOptions, callback) => {
       const allowed = checkHostAllowed(connectOptions.host ?? "localhost");
-      if (allowed.isOk) return connect(connectOptions, callback);
+      // The guard's lookup wins over one of the agent or the request.
+      if (allowed.isOk) return connect({ ...connectOptions, lookup }, callback);
       process.nextTick(() => callback?.(toConnectionError(allowed.error), undefined as never));
       return undefined;
     };
     return agent;
   };
 
-  return ok({ isForbidden, checkHostAllowed, lookup, createAgent });
+  const createAgent = ({ protocol, ...options }: CheckedAgentInput): HttpAgent =>
+    guardAgent(
+      protocol === "https:" ? new HttpsAgent({ ...options, lookup }) : new HttpAgent({ ...options, lookup }),
+    );
+
+  return ok({ isForbidden, checkHostAllowed, lookup, createAgent, guardAgent });
 }
 
 /** The first 96 bits of a `/96` NAT64 prefix as hextets; `undefined` for anything else. */
