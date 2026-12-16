@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
@@ -13,20 +13,24 @@ export async function fetchMetadata(
   context: OAuthContext,
   urls: readonly string[],
   signal: AbortSignal | undefined,
-): Promise<unknown> {
+): Promise<IResult<unknown, IError>> {
   for (const text of urls) {
     const url = checkOAuthUrl(context, text, "metadata URL");
-    const response = await sendOAuthRequest(context, { url, method: "GET", signal });
-    if (response.status === 200 && response.body !== undefined) return response.body;
-    if (response.status >= 500) {
-      throw new FundusError("oauth_target_unavailable", "The target's metadata could not be read.", {
-        status: 503,
-        details: { url: safeUrlOf(text), targetStatus: response.status },
+    if (!url.isOk) return url;
+    const response = await sendOAuthRequest(context, { url: url.value, method: "GET", signal });
+    if (!response.isOk) return response;
+    if (response.value.status === 200 && response.value.body !== undefined) return ok(response.value.body);
+    if (response.value.status >= 500) {
+      return err({
+        code: "oauth_target_unavailable",
+        detail: "The target's metadata could not be read.",
+        cause: { url: safeUrlOf(text), targetStatus: response.value.status },
       });
     }
   }
-  throw new FundusError("oauth_discovery_failed", "The target publishes no OAuth metadata.", {
-    status: 502,
-    details: { urls: urls.map(safeUrlOf) },
+  return err({
+    code: "oauth_discovery_failed",
+    detail: "The target publishes no OAuth metadata.",
+    cause: { urls: urls.map(safeUrlOf) },
   });
 }

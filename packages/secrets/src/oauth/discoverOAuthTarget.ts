@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import type { z } from "zod";
 import { authorizationServerMetadataSchema } from "./authorizationServerMetadataSchema.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { fetchMetadata } from "./fetchMetadata.ts";
@@ -22,80 +23,132 @@ import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
 export async function discoverOAuthTarget(
   context: OAuthContext,
   input: DiscoverOAuthTargetInput,
-): Promise<OAuthTarget> {
+): Promise<IResult<OAuthTarget, IError>> {
   const resourceUrl = checkOAuthUrl(context, input.resource, "resource");
+  if (!resourceUrl.isOk) return resourceUrl;
   const challenge = input.wwwAuthenticate === undefined ? {} : parseBearerChallenge(input.wwwAuthenticate);
-  let issuer = input.issuer;
-  let resource: string | undefined;
-  let scopes = challenge.scopes;
-  if (issuer === undefined) {
-    const urls =
-      challenge.resourceMetadata === undefined
-        ? wellKnownUrlsOf(resourceUrl, "oauth-protected-resource", "resource")
-        : [challenge.resourceMetadata];
-    const parsed = protectedResourceMetadataSchema.safeParse(
-      await fetchMetadata(context, urls, input.signal),
-    );
-    if (!parsed.success) throw discoveryFailed("The resource's metadata is malformed.", input.resource);
-    if (parsed.data.resource !== input.resource) {
-      throw discoveryFailed("The resource's metadata names another resource.", input.resource);
-    }
-    issuer = parsed.data.authorization_servers[0] as string;
-    resource = parsed.data.resource;
-    scopes ??= parsed.data.scopes_supported;
-  }
-  const issuerUrl = checkOAuthUrl(context, issuer, "issuer");
-  if (issuerUrl.search !== "") throw discoveryFailed("The issuer must not hold a query.", issuer);
-  const metadataUrls = [
-    ...wellKnownUrlsOf(issuerUrl, "oauth-authorization-server", "issuer").slice(0, 1),
-    ...wellKnownUrlsOf(issuerUrl, "openid-configuration", "issuer"),
-  ];
-  const parsed = authorizationServerMetadataSchema.safeParse(
-    await fetchMetadata(context, metadataUrls, input.signal),
-  );
-  if (!parsed.success) throw discoveryFailed("The authorization server's metadata is malformed.", issuer);
-  const metadata = parsed.data;
-  if (metadata.issuer !== issuer)
-    throw discoveryFailed("The authorization server names another issuer.", issuer);
-  if (!(metadata.code_challenge_methods_supported ?? []).includes("S256")) {
-    throw unsupported("The authorization server does not offer S256 PKCE.", issuer);
-  }
-  if (!(metadata.response_types_supported ?? ["code"]).includes("code")) {
-    throw unsupported("The authorization server does not offer the authorization code flow.", issuer);
-  }
-  if (!(metadata.grant_types_supported ?? ["authorization_code"]).includes("authorization_code")) {
-    throw unsupported("The authorization server does not offer the authorization code grant.", issuer);
-  }
-  const endpoint = (text: string, what: string): string => checkOAuthUrl(context, text, what).href;
-  return {
+  const found =
+    input.issuer === undefined
+      ? await issuerOfResource(context, input, resourceUrl.value, challenge.resourceMetadata)
+      : ok({ issuer: input.issuer, resource: undefined, scopes: undefined });
+  if (!found.isOk) return found;
+  const { issuer, resource } = found.value;
+  const scopes = challenge.scopes ?? found.value.scopes;
+  const metadata = await serverMetadataOf(context, issuer, input.signal);
+  if (!metadata.isOk) return metadata;
+  const endpoints = endpointsOf(context, metadata.value);
+  if (!endpoints.isOk) return endpoints;
+  return ok({
     issuer,
     ...(resource === undefined ? {} : { resource }),
-    authorizationEndpoint: endpoint(metadata.authorization_endpoint, "authorization endpoint"),
-    tokenEndpoint: endpoint(metadata.token_endpoint, "token endpoint"),
-    ...(metadata.registration_endpoint === undefined
-      ? {}
-      : { registrationEndpoint: endpoint(metadata.registration_endpoint, "registration endpoint") }),
-    ...(metadata.revocation_endpoint === undefined
-      ? {}
-      : { revocationEndpoint: endpoint(metadata.revocation_endpoint, "revocation endpoint") }),
+    ...endpoints.value,
     ...(scopes === undefined || scopes.length === 0 ? {} : { scopes }),
-    tokenEndpointAuthMethods: metadata.token_endpoint_auth_methods_supported ?? ["client_secret_basic"],
-    ...(metadata.revocation_endpoint_auth_methods_supported === undefined
+    tokenEndpointAuthMethods: metadata.value.token_endpoint_auth_methods_supported ?? ["client_secret_basic"],
+    ...(metadata.value.revocation_endpoint_auth_methods_supported === undefined
       ? {}
-      : { revocationEndpointAuthMethods: metadata.revocation_endpoint_auth_methods_supported }),
-    issParameterSupported: metadata.authorization_response_iss_parameter_supported === true,
-  };
-}
-
-/** The error for metadata that cannot be trusted. */
-function discoveryFailed(message: string, subject: string): FundusError {
-  return new FundusError("oauth_discovery_failed", message, {
-    status: 502,
-    details: { subject: safeUrlOf(subject) },
+      : { revocationEndpointAuthMethods: metadata.value.revocation_endpoint_auth_methods_supported }),
+    issParameterSupported: metadata.value.authorization_response_iss_parameter_supported === true,
   });
 }
 
+/** The issuer, resource and scopes that a protected resource's metadata (RFC 9728) names. */
+async function issuerOfResource(
+  context: OAuthContext,
+  input: DiscoverOAuthTargetInput,
+  resourceUrl: URL,
+  resourceMetadata: string | undefined,
+): Promise<
+  IResult<{ issuer: string; resource: string | undefined; scopes: readonly string[] | undefined }, IError>
+> {
+  const urls =
+    resourceMetadata === undefined
+      ? wellKnownUrlsOf(resourceUrl, "oauth-protected-resource", "resource")
+      : [resourceMetadata];
+  const fetched = await fetchMetadata(context, urls, input.signal);
+  if (!fetched.isOk) return fetched;
+  const parsed = protectedResourceMetadataSchema.safeParse(fetched.value);
+  if (!parsed.success) return discoveryFailed("The resource's metadata is malformed.", input.resource);
+  if (parsed.data.resource !== input.resource) {
+    return discoveryFailed("The resource's metadata names another resource.", input.resource);
+  }
+  return ok({
+    issuer: parsed.data.authorization_servers[0] as string,
+    resource: parsed.data.resource,
+    scopes: parsed.data.scopes_supported,
+  });
+}
+
+/** The metadata of an authorization server (RFC 8414, OpenID Connect Discovery as fallback), checked. */
+async function serverMetadataOf(
+  context: OAuthContext,
+  issuer: string,
+  signal: AbortSignal | undefined,
+): Promise<IResult<z.output<typeof authorizationServerMetadataSchema>, IError>> {
+  const issuerUrl = checkOAuthUrl(context, issuer, "issuer");
+  if (!issuerUrl.isOk) return issuerUrl;
+  if (issuerUrl.value.search !== "") return discoveryFailed("The issuer must not hold a query.", issuer);
+  const metadataUrls = [
+    ...wellKnownUrlsOf(issuerUrl.value, "oauth-authorization-server", "issuer").slice(0, 1),
+    ...wellKnownUrlsOf(issuerUrl.value, "openid-configuration", "issuer"),
+  ];
+  const fetched = await fetchMetadata(context, metadataUrls, signal);
+  if (!fetched.isOk) return fetched;
+  const parsed = authorizationServerMetadataSchema.safeParse(fetched.value);
+  if (!parsed.success) return discoveryFailed("The authorization server's metadata is malformed.", issuer);
+  const metadata = parsed.data;
+  if (metadata.issuer !== issuer)
+    return discoveryFailed("The authorization server names another issuer.", issuer);
+  if (!(metadata.code_challenge_methods_supported ?? []).includes("S256")) {
+    return unsupported("The authorization server does not offer S256 PKCE.", issuer);
+  }
+  if (!(metadata.response_types_supported ?? ["code"]).includes("code")) {
+    return unsupported("The authorization server does not offer the authorization code flow.", issuer);
+  }
+  if (!(metadata.grant_types_supported ?? ["authorization_code"]).includes("authorization_code")) {
+    return unsupported("The authorization server does not offer the authorization code grant.", issuer);
+  }
+  return ok(metadata);
+}
+
+/** The endpoints of the metadata, each checked like every URL of the target. */
+function endpointsOf(
+  context: OAuthContext,
+  metadata: z.output<typeof authorizationServerMetadataSchema>,
+): IResult<
+  Pick<
+    OAuthTarget,
+    "authorizationEndpoint" | "tokenEndpoint" | "registrationEndpoint" | "revocationEndpoint"
+  >,
+  IError
+> {
+  const authorization = checkOAuthUrl(context, metadata.authorization_endpoint, "authorization endpoint");
+  if (!authorization.isOk) return authorization;
+  const token = checkOAuthUrl(context, metadata.token_endpoint, "token endpoint");
+  if (!token.isOk) return token;
+  const registration =
+    metadata.registration_endpoint === undefined
+      ? undefined
+      : checkOAuthUrl(context, metadata.registration_endpoint, "registration endpoint");
+  if (registration !== undefined && !registration.isOk) return registration;
+  const revocation =
+    metadata.revocation_endpoint === undefined
+      ? undefined
+      : checkOAuthUrl(context, metadata.revocation_endpoint, "revocation endpoint");
+  if (revocation !== undefined && !revocation.isOk) return revocation;
+  return ok({
+    authorizationEndpoint: authorization.value.href,
+    tokenEndpoint: token.value.href,
+    ...(registration === undefined ? {} : { registrationEndpoint: registration.value.href }),
+    ...(revocation === undefined ? {} : { revocationEndpoint: revocation.value.href }),
+  });
+}
+
+/** The error for metadata that cannot be trusted. */
+function discoveryFailed(detail: string, subject: string): IResult<never, IError<"oauth_discovery_failed">> {
+  return err({ code: "oauth_discovery_failed", detail, cause: { subject: safeUrlOf(subject) } });
+}
+
 /** The error for a target that lacks what this client requires. */
-function unsupported(message: string, issuer: string): FundusError {
-  return new FundusError("oauth_target_unsupported", message, { status: 502, details: { issuer } });
+function unsupported(detail: string, issuer: string): IResult<never, IError<"oauth_target_unsupported">> {
+  return err({ code: "oauth_target_unsupported", detail, cause: { issuer } });
 }

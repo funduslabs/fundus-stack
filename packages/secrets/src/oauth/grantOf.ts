@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../encryptSecret.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { GrantOfInput } from "./interfaces/GrantOfInput.ts";
@@ -9,27 +10,32 @@ import type { OAuthGrant } from "./interfaces/OAuthGrant.ts";
  * refresh token (no rotation) the previous one stays; so do the previous
  * scopes when the response names none.
  */
-export function grantOf(context: OAuthContext, input: GrantOfInput): OAuthGrant {
+export function grantOf(context: OAuthContext, input: GrantOfInput): IResult<OAuthGrant, IError> {
   const { tokens, previous } = input;
-  const encrypt = (plaintext: string, use: "oauth_access_token" | "oauth_refresh_token"): string =>
-    encryptSecret({
-      keyRing: context.keyRing,
-      plaintext,
-      associatedData: grantAssociatedDataOf({ ...input, use }),
-    });
+  const encrypt = (
+    plaintext: string,
+    use: "oauth_access_token" | "oauth_refresh_token",
+  ): IResult<string, IError> => {
+    const associatedData = grantAssociatedDataOf({ ...input, use });
+    if (!associatedData.isOk) return associatedData;
+    return encryptSecret({ keyRing: context.keyRing, plaintext, associatedData: associatedData.value });
+  };
   const refreshToken =
     tokens.refresh_token === undefined
-      ? previous?.refreshToken
+      ? ok(previous?.refreshToken)
       : encrypt(tokens.refresh_token, "oauth_refresh_token");
+  if (!refreshToken.isOk) return refreshToken;
+  const accessToken = encrypt(tokens.access_token, "oauth_access_token");
+  if (!accessToken.isOk) return accessToken;
   const scopes = tokens.scope === undefined ? previous?.scopes : tokens.scope.split(" ").filter(Boolean);
-  return {
+  return ok({
     issuer: input.issuer,
     clientId: input.clientId,
-    accessToken: encrypt(tokens.access_token, "oauth_access_token"),
-    ...(refreshToken === undefined ? {} : { refreshToken }),
+    accessToken: accessToken.value,
+    ...(refreshToken.value === undefined ? {} : { refreshToken: refreshToken.value }),
     ...(tokens.expires_in === undefined
       ? {}
       : { expiresAt: new Date(Date.now() + tokens.expires_in * 1000) }),
     ...(scopes === undefined ? {} : { scopes }),
-  };
+  });
 }

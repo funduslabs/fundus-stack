@@ -4,12 +4,19 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
-  createFileKeyManagement,
-  createKeyManagement,
+  createFileKeyManagement as createFileKeyManagementResult,
+  createKeyManagement as createKeyManagementResult,
   generateDataKey,
   keyManagementSchema,
 } from "@fundusstack/secrets";
 import { describeDataKeys } from "./dataKeysSuite.ts";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** `createFileKeyManagement` of the package, giving its value and throwing its error. */
+const createFileKeyManagement = unwrapped(createFileKeyManagementResult);
+
+/** `createKeyManagement` of the package, giving its value and throwing its error. */
+const createKeyManagement = unwrapped(createKeyManagementResult);
 
 const directory = mkdtempSync(join(tmpdir(), "fundus-master-keys-"));
 const keyFile = (name: string): string => {
@@ -23,8 +30,9 @@ const second = keyFile("k2");
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
 describeDataKeys("a master key file", () => ({
-  create: () => createFileKeyManagement({ active: "k1", keys: { k1: first } }),
-  rotateMasterKey: async () => createFileKeyManagement({ active: "k2", keys: { k1: first, k2: second } }),
+  create: () => valueOf(createFileKeyManagementResult({ active: "k1", keys: { k1: first } })),
+  rotateMasterKey: async () =>
+    valueOf(createFileKeyManagementResult({ active: "k2", keys: { k1: first, k2: second } })),
 }));
 
 describe("key management configuration", () => {

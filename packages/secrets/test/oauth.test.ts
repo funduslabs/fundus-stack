@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
+import { ok } from "@fundusstack/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
-  createKeyRing,
-  createOAuthConnectionClient,
-  createSecretResolver,
+  createKeyRing as createKeyRingResult,
+  createOAuthConnectionClient as createOAuthConnectionClientResult,
+  createSecretResolver as createSecretResolverResult,
   type OAuthClientCredentials,
-  type OAuthConnectionClient,
   type OAuthConnectionClientConfig,
   type OAuthGrant,
   type OAuthTarget,
@@ -16,6 +16,13 @@ import {
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
 import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
 import type { StubOAuthRequest } from "./interfaces/StubOAuthRequest.ts";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** `createKeyRing` of the package, giving its value and throwing its error. */
+const createKeyRing = unwrapped(createKeyRingResult);
+
+/** `createOAuthConnectionClient` of the package, giving its value and throwing its error. */
+const createOAuthConnectionClient = unwrapped(createOAuthConnectionClientResult);
 
 const keyRing = createKeyRing({ active: "k1", keys: { k1: Buffer.alloc(32, 7).toString("base64") } });
 const OWNER = { tenantId: "ten_a", principalId: "prn_alice" };
@@ -230,7 +237,7 @@ function stateStore() {
 /** What a callback needs besides the parameters. */
 function callbackOf(
   stub: Stub,
-  oauth: OAuthConnectionClient,
+  oauth: ReturnType<typeof oauthClient>,
   target: OAuthTarget,
   client: OAuthClientCredentials,
 ) {
@@ -274,9 +281,7 @@ function tampered(text: string): string {
 }
 
 /** The error a promise rejects with, or a function throws. */
-async function errorOf(
-  action: () => unknown,
-): Promise<{ code?: string; message: string; details?: unknown }> {
+async function errorOf(action: () => unknown): Promise<{ code?: string; message: string; cause?: unknown }> {
   try {
     await action();
   } catch (error) {
@@ -494,7 +499,7 @@ describe("discoverOAuthTarget", () => {
     );
     expect(error).toMatchObject({
       code: "oauth_url_forbidden",
-      details: { url: "https://mcp.example.com" },
+      cause: { url: "https://mcp.example.com" },
     });
     expect(JSON.stringify(error) + error.message).not.toMatch(/hunter2|s3cret/);
   });
@@ -852,7 +857,7 @@ describe("authorization code with PKCE", () => {
         },
       }),
     );
-    expect(denied).toMatchObject({ code: "oauth_authorization_denied", details: { error: "access_denied" } });
+    expect(denied).toMatchObject({ code: "oauth_authorization_denied", cause: { error: "access_denied" } });
     const second = callbackOf(stub, oauth, target, client);
     const echoed = await errorOf(() =>
       oauth.completeAuthorization({
@@ -881,18 +886,18 @@ describe("authorization code with PKCE", () => {
         parameters: { ...stub.authorize(first.url), state: callback.parameters["state"] },
       }),
     );
-    expect(error).toMatchObject({ code: "oauth_grant_invalid", details: { error: "invalid_grant" } });
+    expect(error).toMatchObject({ code: "oauth_grant_invalid", cause: { error: "invalid_grant" } });
     expect(JSON.stringify(error) + error.message).not.toContain("leaked description");
   });
 
-  it("keeps an error code that echoes a credential out of the details", async () => {
+  it("keeps an error code that echoes a credential out of the cause", async () => {
     const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/token" ? { status: 400, body: { error: "client-secret-1" } } : undefined,
     });
     const error = await errorOf(() => connect(stub));
     expect(error).toMatchObject({ code: "oauth_target_rejected" });
-    expect(JSON.stringify(error)).not.toContain("client-secret-1");
+    expect(JSON.stringify({ ...error, cause: error.cause })).not.toContain("client-secret-1");
   });
 
   it("requires the connection row before exchanging the code", async () => {
@@ -1000,7 +1005,7 @@ describe("tokens", () => {
     const stub = stubAuthorizationServer({ rotate: false });
     stub.preRegister("gateway", "pre-registered-secret");
     const oauth = oauthClient({
-      secretResolver: { resolve: () => Promise.resolve({ value: "pre-registered-secret" }) },
+      secretResolver: { resolve: () => Promise.resolve(ok({ value: "pre-registered-secret" })) },
     });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client: OAuthClientCredentials = {
@@ -1043,7 +1048,7 @@ describe("pre-registered clients", () => {
         return Promise.resolve({ value: "pre-registered-secret" });
       },
     };
-    return createSecretResolver([provider]);
+    return valueOf(createSecretResolverResult([provider]));
   }
 
   it("resolves the client secret reference for the tenant", async () => {

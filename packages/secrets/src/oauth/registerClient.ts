@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../encryptSecret.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
@@ -25,22 +25,21 @@ const AUTH_METHODS: readonly OAuthClientAuthMethod[] = ["client_secret_basic", "
 export async function registerClient(
   context: OAuthContext,
   input: RegisterOAuthClientInput,
-): Promise<OAuthClientCredentials> {
+): Promise<IResult<OAuthClientCredentials, IError>> {
   const { target } = input;
   const requested = AUTH_METHODS.find((method) => target.tokenEndpointAuthMethods.includes(method));
   if (target.registrationEndpoint === undefined || requested === undefined) {
-    throw new FundusError(
-      "oauth_target_unsupported",
-      "The target offers no client registration this client can use.",
-      {
-        status: 502,
-        details: { issuer: target.issuer },
-      },
-    );
+    return err({
+      code: "oauth_target_unsupported",
+      detail: "The target offers no client registration this client can use.",
+      cause: { issuer: target.issuer },
+    });
   }
+  const url = checkOAuthUrl(context, target.registrationEndpoint, "registration endpoint");
+  if (!url.isOk) return url;
   const scopes = input.scopes ?? target.scopes;
   const response = await sendOAuthRequest(context, {
-    url: checkOAuthUrl(context, target.registrationEndpoint, "registration endpoint"),
+    url: url.value,
     method: "POST",
     json: {
       client_name: input.clientName,
@@ -52,9 +51,12 @@ export async function registerClient(
     },
     signal: input.signal,
   });
-  if (response.status !== 201 && response.status !== 200) throw tokenErrorOf(response, target.issuer);
-  const parsed = registrationResponseSchema.safeParse(response.body);
-  if (!parsed.success) throw malformed(target.issuer);
+  if (!response.isOk) return response;
+  if (response.value.status !== 201 && response.value.status !== 200) {
+    return err(tokenErrorOf(response.value, target.issuer));
+  }
+  const parsed = registrationResponseSchema.safeParse(response.value.body);
+  if (!parsed.success) return malformed(target.issuer);
   const registration = parsed.data;
   const method = (registration.token_endpoint_auth_method ?? requested) as OAuthClientAuthMethod;
   const usable =
@@ -67,33 +69,33 @@ export async function registerClient(
       (registration.grant_types.includes("authorization_code") &&
         registration.grant_types.includes("refresh_token"))) &&
     (registration.response_types ?? ["code"]).includes("code");
-  if (!usable) throw malformed(target.issuer);
+  if (!usable) return malformed(target.issuer);
   const { client_id: clientId, client_secret: secret, client_secret_expires_at: expiresAt } = registration;
-  return {
+  const ciphertext =
+    secret === undefined
+      ? undefined
+      : encryptSecret({
+          keyRing: context.keyRing,
+          plaintext: secret,
+          associatedData: clientSecretAssociatedDataOf(input.tenantId, target.issuer, clientId),
+        });
+  if (ciphertext !== undefined && !ciphertext.isOk) return ciphertext;
+  return ok({
     issuer: target.issuer,
     clientId,
     tokenEndpointAuthMethod: method,
-    ...(secret === undefined
-      ? {}
-      : {
-          clientSecret: {
-            ciphertext: encryptSecret({
-              keyRing: context.keyRing,
-              plaintext: secret,
-              associatedData: clientSecretAssociatedDataOf(input.tenantId, target.issuer, clientId),
-            }),
-          },
-        }),
+    ...(ciphertext === undefined ? {} : { clientSecret: { ciphertext: ciphertext.value } }),
     ...(expiresAt === undefined || expiresAt === 0
       ? {}
       : { clientSecretExpiresAt: new Date(expiresAt * 1000) }),
-  };
+  });
 }
 
 /** The error for a registration the flow cannot use. */
-function malformed(issuer: string): FundusError {
-  return new FundusError("oauth_target_rejected", "The target's registration is malformed or unusable.", {
-    status: 502,
-    details: { issuer },
+function malformed(issuer: string): IResult<never, IError<"oauth_target_rejected">> {
+  return err({
+    code: "oauth_target_rejected",
+    detail: "The target's registration is malformed or unusable.",
+    cause: { issuer },
   });
 }

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { authorizationStateSchema } from "./authorizationStateSchema.ts";
 import type { AuthorizationStatePayload } from "./interfaces/AuthorizationStatePayload.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
@@ -13,23 +13,22 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 export function openAuthorizationState(
   context: OAuthContext,
   input: ReadAuthorizationStateInput,
-): AuthorizationStatePayload {
-  let text: string;
-  try {
-    text = decryptWithKeyRings(context, {
-      ciphertext: input.state,
-      associatedData: stateAssociatedDataOf(input),
-    });
-  } catch {
-    throw invalid("The authorization state is invalid or belongs to another person.");
-  }
-  const parsed = authorizationStateSchema.safeParse(JSON.parse(text));
-  if (!parsed.success) throw invalid("The authorization state is invalid.");
-  if (parsed.data.exp <= Date.now()) throw invalid("The authorization has expired; start again.");
-  return parsed.data;
+): IResult<AuthorizationStatePayload, IError> {
+  const associatedData = stateAssociatedDataOf(input);
+  if (!associatedData.isOk) return associatedData;
+  const text = decryptWithKeyRings(context, {
+    ciphertext: input.state,
+    associatedData: associatedData.value,
+  });
+  if (!text.isOk) return invalid("The authorization state is invalid or belongs to another person.");
+  const json = attemptSync((): unknown => JSON.parse(text.value));
+  const parsed = authorizationStateSchema.safeParse(json.isOk ? json.value : undefined);
+  if (!parsed.success) return invalid("The authorization state is invalid.");
+  if (parsed.data.exp <= Date.now()) return invalid("The authorization has expired; start again.");
+  return ok(parsed.data);
 }
 
 /** The error for a state that cannot be used. */
-function invalid(message: string): FundusError {
-  return new FundusError("oauth_state_invalid", message, { status: 400 });
+function invalid(detail: string): IResult<never, IError<"oauth_state_invalid">> {
+  return err({ code: "oauth_state_invalid", detail });
 }

@@ -38,5 +38,8 @@ export const keyRingSchema: z.ZodPipe<
     for (const problem of problems) {
       context.addIssue({ code: "custom", path: [...problem.path], message: problem.message });
     }
-    return problems.length > 0 ? z.NEVER : createKeyRing(config);
+    if (problems.length > 0) return z.NEVER;
+    // The problems above are those createKeyRing refuses, so it succeeds here.
+    const keyRing = createKeyRing(config);
+    return keyRing.isOk ? keyRing.value : z.NEVER;
   });

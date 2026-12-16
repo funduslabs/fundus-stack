@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { OAuthClientCredentials } from "./interfaces/OAuthClientCredentials.ts";
 import type { OAuthTarget } from "./interfaces/OAuthTarget.ts";
 
@@ -7,11 +7,14 @@ import type { OAuthTarget } from "./interfaces/OAuthTarget.ts";
  * secret is resolved or sent: a target whose metadata changed must not
  * receive another server's client secret.
  */
-export function assertClientOf(target: OAuthTarget, client: OAuthClientCredentials): void {
-  if (client.issuer !== target.issuer) {
-    throw new FundusError("oauth_client_invalid", "The OAuth client is registered at another issuer.", {
-      status: 502,
-      details: { issuer: target.issuer },
-    });
-  }
+export function assertClientOf(
+  target: OAuthTarget,
+  client: OAuthClientCredentials,
+): IResult<void, IError<"oauth_client_invalid">> {
+  if (client.issuer === target.issuer) return ok(undefined);
+  return err({
+    code: "oauth_client_invalid",
+    detail: "The OAuth client is registered at another issuer.",
+    cause: { issuer: target.issuer },
+  });
 }

@@ -12,16 +12,8 @@ export const secretProviderSchema: z.ZodObject<
   },
   z.core.$strict
 > = z.strictObject({
-  address: z.string().refine(
-    (address) => {
-      try {
-        secretProviderAddressOf(address);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    { message: "Must be an http or https URL without user info, query or fragment" },
-  ),
+  address: z.string().refine((address) => secretProviderAddressOf(address).isOk, {
+    message: "Must be an http or https URL without user info, query or fragment",
+  }),
   timeout: z.int().positive().optional(),
 });

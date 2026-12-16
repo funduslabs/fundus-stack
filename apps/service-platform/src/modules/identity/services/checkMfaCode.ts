@@ -1,4 +1,4 @@
-import { decryptSecret } from "@fundusstack/secrets";
+import { decryptSecret } from "../../../shared/secrets/secretsBridge.ts";
 import { findTotpCounter, hashToken, normalizeRecoveryCode } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { CheckMfaCodeInput } from "../interfaces/CheckMfaCodeInput.ts";

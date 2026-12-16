@@ -2,21 +2,40 @@ import { inspect } from "node:util";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
-  createKeyRing,
-  createSecretResolver,
-  decryptSecret,
-  encryptSecret,
+  createKeyRing as createKeyRingResult,
+  createSecretResolver as createSecretResolverResult,
+  decryptSecret as decryptSecretResult,
+  encryptSecret as encryptSecretResult,
   formatSecretReference,
   generateDataKey,
   keyRingSchema,
-  needsReEncryption,
+  needsReEncryption as needsReEncryptionResult,
   parseSecretReference,
-  reEncryptSecret,
+  reEncryptSecret as reEncryptSecretResult,
   redactSecrets,
   type SecretProvider,
   type SecretReference,
   secretReferenceSchema,
 } from "@fundusstack/secrets";
+import { unwrapped } from "./support/unwrapped.ts";
+
+/** `createKeyRing` of the package, giving its value and throwing its error. */
+const createKeyRing = unwrapped(createKeyRingResult);
+
+/** `createSecretResolver` of the package, giving its value and throwing its error. */
+const createSecretResolver = unwrapped(createSecretResolverResult);
+
+/** `decryptSecret` of the package, giving its value and throwing its error. */
+const decryptSecret = unwrapped(decryptSecretResult);
+
+/** `encryptSecret` of the package, giving its value and throwing its error. */
+const encryptSecret = unwrapped(encryptSecretResult);
+
+/** `needsReEncryption` of the package, giving its value and throwing its error. */
+const needsReEncryption = unwrapped(needsReEncryptionResult);
+
+/** `reEncryptSecret` of the package, giving its value and throwing its error. */
+const reEncryptSecret = unwrapped(reEncryptSecretResult);
 
 const KEY_1 = Buffer.alloc(32, 1).toString("base64");
 const KEY_2 = Buffer.alloc(32, 2).toString("base64");
@@ -98,7 +117,7 @@ describe("encryptSecret and decryptSecret", () => {
   it("refuses a key id the ring does not hold", () => {
     const ciphertext = encryptSecret({ keyRing: ringV2, plaintext: "x", associatedData: ROW });
     expect(() => decryptSecret({ keyRing: ringV1, ciphertext, associatedData: ROW })).toThrow(
-      expect.objectContaining({ code: "encryption_key_unknown", details: { keyId: "k2" } }),
+      expect.objectContaining({ code: "encryption_key_unknown", message: 'The key ring holds no key "k2".' }),
     );
   });
 

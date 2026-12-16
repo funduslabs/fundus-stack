@@ -259,12 +259,12 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       entraAnd(() => secretAnswer("fundus-ten-a--github", "gh-value", VERSION_1, { exp: 4_000_000_000 })),
     );
     const resolver = createSecretResolver([createAzureKeyVaultSecretProvider(configFor(azure.address))]);
+    if (!resolver.isOk) throw new Error(resolver.error.detail);
     await expect(
-      resolver.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" }),
+      resolver.value.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" }),
     ).resolves.toEqual({
-      value: "gh-value",
-      version: VERSION_1,
-      expiresAt: new Date(4_000_000_000_000),
+      isOk: true,
+      value: { value: "gh-value", version: VERSION_1, expiresAt: new Date(4_000_000_000_000) },
     });
     const [login, read] = azure.received;
     expect(login).toMatchObject({

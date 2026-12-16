@@ -1,6 +1,6 @@
 import { createWebhookSecret } from "@fundusstack/events-server";
 import { createUuidV7 } from "@fundusstack/core";
-import { encryptSecret } from "@fundusstack/secrets";
+import { encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

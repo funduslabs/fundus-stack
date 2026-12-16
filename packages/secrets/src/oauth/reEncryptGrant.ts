@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthGrant } from "./interfaces/OAuthGrant.ts";
@@ -9,17 +10,33 @@ import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
  * ring, with the same binding. The same object comes back when both
  * tokens already are under it, so a migration writes only what changed.
  */
-export function reEncryptGrant(context: OAuthContext, input: ReEncryptGrantInput): OAuthGrant {
+export function reEncryptGrant(
+  context: OAuthContext,
+  input: ReEncryptGrantInput,
+): IResult<OAuthGrant, IError> {
   const { grant } = input;
-  const reEncrypt = (ciphertext: string, use: "oauth_access_token" | "oauth_refresh_token"): string =>
-    reEncryptWithKeyRings(
-      context,
-      ciphertext,
-      grantAssociatedDataOf({ ...grant, owner: input.owner, associatedData: input.associatedData, use }),
-    );
+  const reEncrypt = (
+    ciphertext: string,
+    use: "oauth_access_token" | "oauth_refresh_token",
+  ): IResult<string, IError> => {
+    const associatedData = grantAssociatedDataOf({
+      ...grant,
+      owner: input.owner,
+      associatedData: input.associatedData,
+      use,
+    });
+    if (!associatedData.isOk) return associatedData;
+    return reEncryptWithKeyRings(context, ciphertext, associatedData.value);
+  };
   const accessToken = reEncrypt(grant.accessToken, "oauth_access_token");
+  if (!accessToken.isOk) return accessToken;
   const refreshToken =
-    grant.refreshToken === undefined ? undefined : reEncrypt(grant.refreshToken, "oauth_refresh_token");
-  if (accessToken === grant.accessToken && refreshToken === grant.refreshToken) return grant;
-  return { ...grant, accessToken, ...(refreshToken === undefined ? {} : { refreshToken }) };
+    grant.refreshToken === undefined ? ok(undefined) : reEncrypt(grant.refreshToken, "oauth_refresh_token");
+  if (!refreshToken.isOk) return refreshToken;
+  if (accessToken.value === grant.accessToken && refreshToken.value === grant.refreshToken) return ok(grant);
+  return ok({
+    ...grant,
+    accessToken: accessToken.value,
+    ...(refreshToken.value === undefined ? {} : { refreshToken: refreshToken.value }),
+  });
 }

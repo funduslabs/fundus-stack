@@ -4,10 +4,15 @@ Secrets and credentials of every Fundus deployable: stored
 secrets are envelope encrypted with a data key per tenant, external secrets are kept only as
 references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth.
 
+Every function and every method of a returned object that can fail returns an `IResult` of `@fundusstack/core`
+(a `Promise` of one when it is asynchronous) and never throws: check `isOk` before using the value. The `cause`
+of an error holds what used to be its `details`, e.g. the OAuth error code; it is logged, never sent to a client.
+A `SecretProvider` is the exception: its `resolve` may reject, and `createSecretResolver` turns that into an error.
+
 | Export                        | Purpose                                                                                                                                                                                                                                                                                   |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                                                                                                                                                                                                |
-| `createKeyRing`               | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                                                                                                                                                                                    |
+| `createKeyRing`               | The same from code; `invalid_config` for a bad key id, key or active key                                                                                                                                                                                                                  |
 | `createDataKeys`              | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                                              |
 | `keyManagementSchema`         | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                                                        |
 | `generateDataKey`             | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                                                     |
@@ -49,16 +54,20 @@ platform:
 ```
 
 ```ts
+const keyManagement = createKeyManagement(config.keyManagement);
+if (!keyManagement.isOk) return keyManagement;
 const dataKeys = createDataKeys({
-  keyManagement: createKeyManagement(config.keyManagement),
+  keyManagement: keyManagement.value,
   store, // a DataKeyStore over a table of the service's own schema
   cacheTtlMs: 60_000,
 });
 
 const keyRing = await dataKeys.keyRingOf(tenantId); // before the database transaction
+if (!keyRing.isOk) return keyRing;
 const associatedData = { tenantId, record: "identity_mfa_factor", id: factorId };
-const stored = encryptSecret({ keyRing, plaintext: secret, associatedData });
-const plain = decryptSecret({ keyRing, ciphertext: stored, associatedData });
+const stored = encryptSecret({ keyRing: keyRing.value, plaintext: secret, associatedData });
+if (!stored.isOk) return stored;
+const plain = decryptSecret({ keyRing: keyRing.value, ciphertext: stored.value, associatedData });
 ```
 
 - **Store.** A table with the primary key (owner, version) that holds the
@@ -142,7 +151,10 @@ A Vault reference may pin a KV v2 version: `vault://secret/mcp/github?version=3#
 
 ```ts
 const resolver = createSecretResolver([vaultProvider, azureKeyVaultProvider]);
-const { value, expiresAt, lease } = await resolver.resolve("vault://secret/mcp/github#token", { tenantId });
+if (!resolver.isOk) return resolver; // two providers for one scheme
+const resolved = await resolver.value.resolve("vault://secret/mcp/github#token", { tenantId });
+if (!resolved.isOk) return resolved;
+const { value, expiresAt, lease } = resolved.value;
 ```
 
 Providers get the `tenantId` so they can use the tenant's credentials and
@@ -164,7 +176,8 @@ const resolver = createSecretProviderClient({
   ...config.secretProvider, // address, timeout
   token: ({ tenantId }) => serviceTokenFor(tenantId), // the service's own token
 });
-const { value } = await resolver.resolve("vault://kv/jira#token", { tenantId });
+if (!resolver.isOk) return resolver; // secret_provider_missing
+const resolved = await resolver.value.resolve("vault://kv/jira#token", { tenantId });
 ```
 
 The client asks on every call and never caches, logs or stores a secret. The
@@ -203,11 +216,14 @@ target, the client, the grant) with every secret encrypted by the key
 ring, and the product stores it.
 
 ```ts
-const oauth = createOAuthConnectionClient({
+const created = createOAuthConnectionClient({
   keyRing: config.connections.encryptionKeys,
   secretResolver,
   isAllowedUrl: (url) => allowedTargetHosts.has(url.host), // the product's egress policy
 });
+if (!created.isOk) return created;
+const oauth = created.value;
+// Every method below returns an IResult; the checks of `isOk` are left out.
 
 // 1. Discovery (RFC 9728, RFC 8414), e.g. after the target answered 401.
 const target = await oauth.discoverOAuthTarget({
@@ -295,8 +311,8 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 - **Moving keys.** `previousKeyRings` only decrypt, e.g. the key ring of
   the installation that encrypted tokens before data keys. A migration
   runs `reEncryptGrant` and `reEncryptClientSecret` over the stored rows
-  and writes back what changed; both return the same object when it is
-  already under the active key. Then drop the previous ring.
+  and writes back what changed; both return a result with the same object
+  when it is already under the active key. Then drop the previous ring.
 
 | Error code                   | Meaning                                                                                   |
 | ---------------------------- | ----------------------------------------------------------------------------------------- |
@@ -304,7 +320,7 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 | `oauth_client_invalid`       | The target refused the client (`invalid_client`); register again or fix the secret        |
 | `oauth_state_invalid`        | The `state` was changed, expired, or belongs to another person, target or client          |
 | `oauth_callback_invalid`     | No `state` or `code`, or the response names another issuer                                |
-| `oauth_authorization_denied` | The person or the target declined; `details.error` holds the OAuth error code             |
+| `oauth_authorization_denied` | The person or the target declined; `cause.error` holds the OAuth error code               |
 | `oauth_discovery_failed`     | No metadata, malformed metadata, or metadata for another resource or issuer               |
 | `oauth_target_unsupported`   | No `S256` PKCE, no code flow, or no registration endpoint for `registerClient`            |
 | `oauth_url_forbidden`        | A URL is not HTTPS, holds user info or a fragment, or `isAllowedUrl` refused it           |

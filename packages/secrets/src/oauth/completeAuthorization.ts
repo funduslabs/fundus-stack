@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertClientOf } from "./assertClientOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
@@ -23,54 +23,51 @@ import { requestTokens } from "./requestTokens.ts";
 export async function completeAuthorization(
   context: OAuthContext,
   input: CompleteAuthorizationInput,
-): Promise<OAuthGrant> {
+): Promise<IResult<OAuthGrant, IError>> {
   const { target, client, owner } = input;
   const issuer = target.issuer;
-  assertClientOf(target, client);
-  grantAssociatedDataOf({
+  const checked = assertClientOf(target, client);
+  if (!checked.isOk) return checked;
+  const bound = grantAssociatedDataOf({
     owner,
     issuer,
     clientId: client.clientId,
     associatedData: input.associatedData,
     use: "oauth_access_token",
   });
-  const state = parameterOf(input.parameters, "state");
-  const code = parameterOf(input.parameters, "code");
-  const error = parameterOf(input.parameters, "error");
-  const iss = parameterOf(input.parameters, "iss");
-  if (state === undefined) throw callbackInvalid("The callback carries no state.");
-  if ((code === undefined) === (error === undefined) || code === "") {
-    throw callbackInvalid("The callback must carry either a code or an error.");
-  }
+  if (!bound.isOk) return bound;
+  const callback = callbackOf(input.parameters);
+  if (!callback.isOk) return callback;
+  const { state, code, error, iss } = callback.value;
   const payload = openAuthorizationState(context, { state, owner, sessionBinding: input.sessionBinding });
+  if (!payload.isOk) return payload;
+  const started = payload.value;
   if (
-    payload.iss !== issuer ||
-    payload.cid !== client.clientId ||
-    payload.res !== target.resource ||
-    payload.te !== target.tokenEndpoint
+    started.iss !== issuer ||
+    started.cid !== client.clientId ||
+    started.res !== target.resource ||
+    started.te !== target.tokenEndpoint
   ) {
-    throw new FundusError(
-      "oauth_state_invalid",
-      "The authorization was started for another target or client.",
-      {
-        status: 400,
-      },
-    );
+    return err({
+      code: "oauth_state_invalid",
+      detail: "The authorization was started for another target or client.",
+    });
   }
-  if (input.redirectUri !== payload.ru)
-    throw callbackInvalid("The callback arrived at another redirect URI.");
-  const issRequired = payload.isr || target.issParameterSupported;
+  if (input.redirectUri !== started.ru)
+    return callbackInvalid("The callback arrived at another redirect URI.");
+  const issRequired = started.isr || target.issParameterSupported;
   if ((iss === undefined && issRequired) || (iss !== undefined && iss !== issuer)) {
-    throw callbackInvalid("The callback names another issuer.");
+    return callbackInvalid("The callback names another issuer.");
   }
-  if (!(await input.consumeState(payload.id, new Date(payload.exp)))) {
-    throw new FundusError("oauth_state_invalid", "The authorization was already completed.", { status: 400 });
+  if (!(await input.consumeState(started.id, new Date(started.exp)))) {
+    return err({ code: "oauth_state_invalid", detail: "The authorization was already completed." });
   }
   if (error !== undefined) {
     const known = oauthErrorCodeOf({ error });
-    throw new FundusError("oauth_authorization_denied", "The authorization was not granted.", {
-      status: 400,
-      details: { issuer, ...(known === undefined ? {} : { error: known }) },
+    return err({
+      code: "oauth_authorization_denied",
+      detail: "The authorization was not granted.",
+      cause: { issuer, ...(known === undefined ? {} : { error: known }) },
     });
   }
   const tokens = await requestTokens(context, {
@@ -79,14 +76,15 @@ export async function completeAuthorization(
     tenantId: owner.tenantId,
     parameters: {
       grant_type: "authorization_code",
-      code: code as string,
-      redirect_uri: payload.ru,
-      code_verifier: payload.cv,
+      code: code ?? "",
+      redirect_uri: started.ru,
+      code_verifier: started.cv,
     },
     signal: input.signal,
   });
+  if (!tokens.isOk) return tokens;
   return grantOf(context, {
-    tokens,
+    tokens: tokens.value,
     issuer,
     clientId: client.clientId,
     owner,
@@ -94,17 +92,42 @@ export async function completeAuthorization(
   });
 }
 
+/** The parameters of a callback: a state, and either a code or an error. */
+function callbackOf(
+  parameters: Readonly<Record<string, unknown>>,
+): IResult<
+  { state: string; code: string | undefined; error: string | undefined; iss: string | undefined },
+  IError<"oauth_callback_invalid">
+> {
+  const state = parameterOf(parameters, "state");
+  if (!state.isOk) return state;
+  const code = parameterOf(parameters, "code");
+  if (!code.isOk) return code;
+  const error = parameterOf(parameters, "error");
+  if (!error.isOk) return error;
+  const iss = parameterOf(parameters, "iss");
+  if (!iss.isOk) return iss;
+  if (state.value === undefined) return callbackInvalid("The callback carries no state.");
+  if ((code.value === undefined) === (error.value === undefined) || code.value === "") {
+    return callbackInvalid("The callback must carry either a code or an error.");
+  }
+  return ok({ state: state.value, code: code.value, error: error.value, iss: iss.value });
+}
+
 /**
  * A callback parameter given once as text; `undefined` when absent. A
  * parameter given several times or not as text is `oauth_callback_invalid`.
  */
-function parameterOf(parameters: Readonly<Record<string, unknown>>, name: string): string | undefined {
+function parameterOf(
+  parameters: Readonly<Record<string, unknown>>,
+  name: string,
+): IResult<string | undefined, IError<"oauth_callback_invalid">> {
   const value = parameters[name];
-  if (value === undefined || typeof value === "string") return value;
-  throw callbackInvalid(`The callback parameter "${name}" must be given once.`);
+  if (value === undefined || typeof value === "string") return ok(value);
+  return callbackInvalid(`The callback parameter "${name}" must be given once.`);
 }
 
 /** The error for a callback that is not a valid authorization response. */
-function callbackInvalid(message: string): FundusError {
-  return new FundusError("oauth_callback_invalid", message, { status: 400 });
+function callbackInvalid(detail: string): IResult<never, IError<"oauth_callback_invalid">> {
+  return err({ code: "oauth_callback_invalid", detail });
 }

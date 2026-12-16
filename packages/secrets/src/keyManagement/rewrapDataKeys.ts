@@ -1,20 +1,29 @@
+import { type IResult, ok } from "@fundusstack/core";
 import type { DataKeysInput } from "./interfaces/DataKeysInput.ts";
+import type { KeyManagementError } from "./interfaces/KeyManagementError.ts";
 
 /**
  * Wraps every data key of these owners that uses an older master key with
  * the current one and returns how many it changed.
  */
-export async function rewrapDataKeys(input: DataKeysInput, owners: readonly string[]): Promise<number> {
+export async function rewrapDataKeys(
+  input: DataKeysInput,
+  owners: readonly string[],
+): Promise<IResult<number, KeyManagementError>> {
   const { keyManagement, store } = input;
   let rewrapped = 0;
   for (const owner of owners) {
     for (const { version, wrappedKey } of await store.list(owner)) {
-      if (!(await keyManagement.needsRewrap(wrappedKey))) continue;
+      const needed = await keyManagement.needsRewrap(wrappedKey);
+      if (!needed.isOk) return needed;
+      if (!needed.value) continue;
       const dataKey = await keyManagement.unwrapDataKey({ wrappedKey, owner });
-      const to = await keyManagement.wrapDataKey({ dataKey, owner });
-      await store.replace({ owner, version, from: wrappedKey, to });
+      if (!dataKey.isOk) return dataKey;
+      const to = await keyManagement.wrapDataKey({ dataKey: dataKey.value, owner });
+      if (!to.isOk) return to;
+      await store.replace({ owner, version, from: wrappedKey, to: to.value });
       rewrapped += 1;
     }
   }
-  return rewrapped;
+  return ok(rewrapped);
 }

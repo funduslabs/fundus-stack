@@ -1,5 +1,6 @@
 import { createLogger, FundusError } from "@fundusstack/core";
 import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
+import { orThrow, throwingDataKeys } from "./secrets/secretsBridge.ts";
 import {
   createTelemetry,
   createValkeyIdempotencyStore,
@@ -53,11 +54,13 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
   valkey.on("error", (error: Error) => {
     logger.warn("valkey connection failed", { error });
   });
-  const dataKeys = createDataKeys({
-    keyManagement: createKeyManagement(config.keyManagement),
-    store: createDataKeyStore(dependencies),
-    cacheTtlMs: config.durations.dataKeyCache,
-  });
+  const dataKeys = throwingDataKeys(
+    createDataKeys({
+      keyManagement: orThrow(createKeyManagement(config.keyManagement)),
+      store: createDataKeyStore(dependencies),
+      cacheTtlMs: config.durations.dataKeyCache,
+    }),
+  );
   return {
     ...dependencies,
     dataKeys,

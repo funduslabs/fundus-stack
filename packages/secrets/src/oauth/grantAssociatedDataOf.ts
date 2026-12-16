@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { AssociatedData } from "../interfaces/AssociatedData.ts";
 import type { GrantAssociatedDataInput } from "./interfaces/GrantAssociatedDataInput.ts";
 
@@ -9,10 +9,12 @@ import type { GrantAssociatedDataInput } from "./interfaces/GrantAssociatedDataI
  * token cannot pass for a refresh token. A row without `record` and `id`,
  * or one naming a bound key with another value, is a programming error.
  */
-export function grantAssociatedDataOf(input: GrantAssociatedDataInput): AssociatedData {
+export function grantAssociatedDataOf(
+  input: GrantAssociatedDataInput,
+): IResult<AssociatedData, IError<"internal">> {
   const row = input.associatedData;
   if (!row["record"] || !row["id"]) {
-    throw new FundusError("internal", "associatedData needs the connection row's record and id.");
+    return err({ code: "internal", detail: "associatedData needs the connection row's record and id." });
   }
   const bound: Record<string, string> = {
     tenantId: input.owner.tenantId,
@@ -21,10 +23,12 @@ export function grantAssociatedDataOf(input: GrantAssociatedDataInput): Associat
     clientId: input.clientId,
     use: input.use,
   };
-  for (const [key, value] of Object.entries(row)) {
-    if (key in bound && bound[key] !== value) {
-      throw new FundusError("internal", `associatedData.${key} differs from the grant's ${key}.`);
-    }
+  const differing = Object.entries(row).find(([key, value]) => key in bound && bound[key] !== value);
+  if (differing !== undefined) {
+    return err({
+      code: "internal",
+      detail: `associatedData.${differing[0]} differs from the grant's ${differing[0]}.`,
+    });
   }
-  return { ...row, ...bound };
+  return ok({ ...row, ...bound });
 }

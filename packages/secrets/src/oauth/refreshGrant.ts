@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult } from "@fundusstack/core";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
@@ -14,33 +14,42 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * one no longer works. A revoked or expired grant, or one without refresh
  * token, is `oauth_grant_invalid`.
  */
-export async function refreshGrant(context: OAuthContext, input: GrantInput): Promise<OAuthGrant> {
-  assertGrantOf(input);
+export async function refreshGrant(
+  context: OAuthContext,
+  input: GrantInput,
+): Promise<IResult<OAuthGrant, IError>> {
+  const checked = assertGrantOf(input);
+  if (!checked.isOk) return checked;
   const { grant, target, client, owner } = input;
   if (grant.refreshToken === undefined) {
-    throw new FundusError("oauth_grant_invalid", "The grant has no refresh token; connect again.", {
-      status: 409,
-      details: { issuer: target.issuer },
+    return err({
+      code: "oauth_grant_invalid",
+      detail: "The grant has no refresh token; connect again.",
+      cause: { issuer: target.issuer },
     });
   }
+  const associatedData = grantAssociatedDataOf({
+    ...grant,
+    owner,
+    associatedData: input.associatedData,
+    use: "oauth_refresh_token",
+  });
+  if (!associatedData.isOk) return associatedData;
   const refreshToken = decryptWithKeyRings(context, {
     ciphertext: grant.refreshToken,
-    associatedData: grantAssociatedDataOf({
-      ...grant,
-      owner,
-      associatedData: input.associatedData,
-      use: "oauth_refresh_token",
-    }),
+    associatedData: associatedData.value,
   });
+  if (!refreshToken.isOk) return refreshToken;
   const tokens = await requestTokens(context, {
     target,
     client,
     tenantId: owner.tenantId,
-    parameters: { grant_type: "refresh_token", refresh_token: refreshToken },
+    parameters: { grant_type: "refresh_token", refresh_token: refreshToken.value },
     signal: input.signal,
   });
+  if (!tokens.isOk) return tokens;
   return grantOf(context, {
-    tokens,
+    tokens: tokens.value,
     issuer: grant.issuer,
     clientId: grant.clientId,
     owner,
