@@ -19,15 +19,6 @@ import {
   ok,
 } from "@fundusstack/core";
 
-function catchError(fn: () => unknown): unknown {
-  try {
-    fn();
-  } catch (error) {
-    return error;
-  }
-  throw new Error("Expected function to throw");
-}
-
 describe("createUuidV7", () => {
   it("creates UUIDv7 that sort by creation time", () => {
     const earlier = createUuidV7(1_700_000_000_000);
@@ -37,9 +28,11 @@ describe("createUuidV7", () => {
     expect(earlier < later).toBe(true);
   });
 
-  it("rejects a time that does not fit", () => {
-    expect(() => createUuidV7(-1)).toThrow(TypeError);
-    expect(() => createUuidV7(1.5)).toThrow(TypeError);
+  it("clamps a time that does not fit", () => {
+    expect(createUuidV7(-1)).toMatch(/^00000000-0000-7/);
+    expect(createUuidV7(Number.NaN)).toMatch(/^00000000-0000-7/);
+    expect(createUuidV7(2 ** 50)).toMatch(/^ffffffff-ffff-7/);
+    expect(createUuidV7(1_700_000_000_000.5).slice(0, 13)).toBe(createUuidV7(1_700_000_000_000).slice(0, 13));
   });
 
   it("tells other texts apart", () => {
@@ -65,16 +58,15 @@ describe("loadConfig", () => {
 
   it("parses valid config", () => {
     expect(loadConfig(schema, { PORT: "3000", DATABASE_URL: "postgres://localhost/db" })).toEqual({
-      PORT: 3000,
-      DATABASE_URL: "postgres://localhost/db",
+      isOk: true,
+      value: { PORT: 3000, DATABASE_URL: "postgres://localhost/db" },
     });
   });
 
   it("reports every problem at once", () => {
-    const error = catchError(() => loadConfig(schema, { PORT: "abc" }));
-    expect(error).toBeInstanceOf(FundusError);
-    expect(error).toMatchObject({ code: "invalid_config" });
-    expect(String((error as FundusError).message)).toMatch(/PORT[\s\S]*DATABASE_URL/);
+    const result = loadConfig(schema, { PORT: "abc" });
+    expect(result).toMatchObject({ isOk: false, error: { code: "invalid_config" } });
+    expect(result.isOk ? "" : result.error.detail).toMatch(/PORT[\s\S]*DATABASE_URL/);
   });
 });
 
