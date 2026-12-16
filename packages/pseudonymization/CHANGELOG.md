@@ -1,5 +1,12 @@
 # @fundusstack/pseudonymization
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [5173baa]
+  - @fundusstack/secrets@0.8.0
+
 ## 0.5.0
 
 ### Minor Changes

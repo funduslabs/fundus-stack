@@ -1,5 +1,60 @@
 # @fundusstack/service-platform
 
+## 0.14.0
+
+### Minor Changes
+
+- b120574: The data of a disabled product can be deleted for good. No sooner than 30 days after a product was disabled for a
+  tenant, an operator starts it (`PATCH /tenants/{tenantId}/products/{id}` with `dataStatus: "being_deleted"`): the
+  platform delivers `platform.product.purge_due`, waits for the product's confirmation
+  (`POST /deletion-confirmations`) and then removes the tenant's permissions and relationships of the product. Enabling
+  the product before cancels. `GET /deletion-confirmations/{eventType}` tells a service whether a deletion still waits
+  for it, and the operators get a mail once a week while something waits to be deleted.
+
+  Products must handle the event (`handleDeletionEvent` of `@fundusstack/platform-sdk`): until a product has confirmed,
+  it cannot be enabled again for that tenant. Products disabled before this version keep their data until they are
+  enabled and disabled once more.
+
+- 65a2417: **Breaking:** a failed permission check on a single user, team, service account or session of the caller's tenant is
+  `403` `permission_missing`, no longer `404` or an empty list. Only what does not exist, or belongs to another tenant,
+  is `404`.
+
+  - The sessions, applications and authenticator apps of a user and the credentials of a service account answer `403` to
+    whoever may not see them, and `404` for an unknown, foreign or deleted user or account. All four were an empty list.
+  - Changing or deleting a user, team or service account without the permission is `403`, whatever the id names.
+  - `getUser` declares `x-fundus-permission` `user#view` and `getServiceAccount` `service_account#view`: a user or
+    service account still reads itself without `platform.view_directory`.
+  - The host shows nothing for a section the viewer lacks the permission for, and has its own text for
+    `permission_missing`.
+
+- 865eb11: Services call the platform at its internal address instead of a tenant's public address (note "Tenancy", section
+  Addressing). `platform.internalAddress` (`host:port`, only with `platform.http.tls`) names that address; there the
+  platform takes the tenant from the verified JWT, never from `Host`: the JWT's `tenantId` must name an active tenant and
+  its `iss` must be that tenant's issuer, else `401`, as for a JWT without `tenantId` and for every other credential. A
+  public operation of the operator address (the token endpoint) answers there without a tenant; every other operation is
+  `404`. `platform.publicScheme` (`https` by default) is the scheme of the tenants' issuers on that address.
+
+  `createServiceCredentials` and `createPlatformClient` of `platform-sdk` take `internalUrl`: the token requests and every
+  call go to that `https` origin, with a `fetch` that presents the service's client certificate; a credential is still
+  sent only when its issuer is a tenant of `platformUrl`.
+
+  The chart sets `internalAddress` to `<fullname>:<service.port>` with `mtls.enabled`. The Compose setup sets
+  `internalAddress: platform:3000` and `publicScheme: http`.
+
+- 17a6c7f: With `platform.wayOut.url`, deliveries to tenant webhooks leave through the way out of `service-gateway`, and
+  subscriptions may name private addresses. The token endpoint issues JWTs for `audience=gateway`, so the product slug
+  `gateway` is now reserved. Without the setting deliveries go as before.
+
+### Patch Changes
+
+- Updated dependencies [9eddadd]
+- Updated dependencies [5173baa]
+- Updated dependencies [564bb71]
+  - @fundusstack/mtls@0.3.0
+  - @fundusstack/secrets@0.8.0
+  - @fundusstack/server@0.12.0
+  - @fundusstack/events-server@0.6.2
+
 ## 0.13.0
 
 ### Minor Changes

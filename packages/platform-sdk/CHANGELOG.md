@@ -1,5 +1,49 @@
 # @fundusstack/platform-sdk
 
+## 0.12.0
+
+### Minor Changes
+
+- 65a2417: **Breaking:** a failed permission check on a single user, team, service account or session of the caller's tenant is
+  `403` `permission_missing`, no longer `404` or an empty list. Only what does not exist, or belongs to another tenant,
+  is `404`.
+
+  - The sessions, applications and authenticator apps of a user and the credentials of a service account answer `403` to
+    whoever may not see them, and `404` for an unknown, foreign or deleted user or account. All four were an empty list.
+  - Changing or deleting a user, team or service account without the permission is `403`, whatever the id names.
+  - `getUser` declares `x-fundus-permission` `user#view` and `getServiceAccount` `service_account#view`: a user or
+    service account still reads itself without `platform.view_directory`.
+  - The host shows nothing for a section the viewer lacks the permission for, and has its own text for
+    `permission_missing`.
+
+- 5ad4899: `handleDeletionEvent` handles the events after which a service deletes data for good
+  (`platform.tenant.purge_due`, `platform.product.purge_due`): it deletes, confirms to the platform, and deletes no data
+  of a product whose deletion no longer runs. `client.deletionConfirmations` reads and gives the confirmations.
+- 865eb11: Services call the platform at its internal address instead of a tenant's public address (note "Tenancy", section
+  Addressing). `platform.internalAddress` (`host:port`, only with `platform.http.tls`) names that address; there the
+  platform takes the tenant from the verified JWT, never from `Host`: the JWT's `tenantId` must name an active tenant and
+  its `iss` must be that tenant's issuer, else `401`, as for a JWT without `tenantId` and for every other credential. A
+  public operation of the operator address (the token endpoint) answers there without a tenant; every other operation is
+  `404`. `platform.publicScheme` (`https` by default) is the scheme of the tenants' issuers on that address.
+
+  `createServiceCredentials` and `createPlatformClient` of `platform-sdk` take `internalUrl`: the token requests and every
+  call go to that `https` origin, with a `fetch` that presents the service's client certificate; a credential is still
+  sent only when its issuer is a tenant of `platformUrl`.
+
+  The chart sets `internalAddress` to `<fullname>:<service.port>` with `mtls.enabled`. The Compose setup sets
+  `internalAddress: platform:3000` and `publicScheme: http`.
+
+- 31b5659: The React entry follows policy 07: it is `src/react.ts`, its hooks are in `src/hooks/`, the provider
+  in `src/providers/`, and every export has its `@param` and `@returns`. The sub-path
+  `@fundusstack/platform-sdk/react` stays. Breaking: the types `PlatformClientScope`,
+  `PlatformQueryScope` and `PlatformClientProviderProps` are `IPlatformClientScope`,
+  `IPlatformQueryScope` and `IPlatformClientProviderProps`. The hooks behave as before; they no longer
+  use type assertions.
+
+### Patch Changes
+
+- 17a6c7f: The description of creating a webhook subscription says which addresses are refused with a way out.
+
 ## 0.11.0
 
 ### Minor Changes

@@ -1,5 +1,30 @@
 # @fundusstack/module-platform
 
+## 0.8.6
+
+### Patch Changes
+
+- 65a2417: **Breaking:** a failed permission check on a single user, team, service account or session of the caller's tenant is
+  `403` `permission_missing`, no longer `404` or an empty list. Only what does not exist, or belongs to another tenant,
+  is `404`.
+
+  - The sessions, applications and authenticator apps of a user and the credentials of a service account answer `403` to
+    whoever may not see them, and `404` for an unknown, foreign or deleted user or account. All four were an empty list.
+  - Changing or deleting a user, team or service account without the permission is `403`, whatever the id names.
+  - `getUser` declares `x-fundus-permission` `user#view` and `getServiceAccount` `service_account#view`: a user or
+    service account still reads itself without `platform.view_directory`.
+  - The host shows nothing for a section the viewer lacks the permission for, and has its own text for
+    `permission_missing`.
+
+- Updated dependencies [65a2417]
+- Updated dependencies [5ad4899]
+- Updated dependencies [865eb11]
+- Updated dependencies [fc800d3]
+- Updated dependencies [31b5659]
+- Updated dependencies [17a6c7f]
+  - @fundusstack/platform-sdk@0.12.0
+  - @fundusstack/module-sdk@0.14.0
+
 ## 0.8.5
 
 ### Patch Changes

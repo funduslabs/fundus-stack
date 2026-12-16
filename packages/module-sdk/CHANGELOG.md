@@ -1,5 +1,11 @@
 # @fundusstack/module-sdk
 
+## 0.14.0
+
+### Patch Changes
+
+- fc800d3: The development host shows the problem of a defective module once. It showed it twice, as the error of the registration and as a problem of the registry.
+
 ## 0.13.0
 
 No changes in this release.

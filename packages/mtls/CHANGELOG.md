@@ -1,5 +1,11 @@
 # @fundusstack/mtls
 
+## 0.3.0
+
+### Minor Changes
+
+- 9eddadd: The `fetch` of `createMtlsFetch` can stream a request body (a `ReadableStream` with `duplex: "half"`).
+
 ## 0.2.0
 
 ### Minor Changes

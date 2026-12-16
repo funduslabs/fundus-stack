@@ -1,5 +1,12 @@
 # @fundusstack/build
 
+## 0.1.12
+
+### Patch Changes
+
+- Updated dependencies [fc800d3]
+  - @fundusstack/module-sdk@0.14.0
+
 ## 0.1.11
 
 ### Patch Changes
