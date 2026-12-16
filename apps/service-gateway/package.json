@@ -15,6 +15,7 @@
     "@fundusstack/core": "workspace:^",
     "@fundusstack/manifest": "workspace:^",
     "@fundusstack/server": "workspace:^",
+    "iovalkey": "catalog:",
     "nitro": "catalog:",
     "zod": "catalog:"
   },

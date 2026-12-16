@@ -3,7 +3,8 @@ Feature: The gateway looks up the customer services of a tenant
   with the header `X-Fundus-Lookup: customer-services`: where each is, the
   certificate authority of its server certificate and whether it is active.
   The answer needs the valid credential of the call the gateway routes and
-  holds only the services of the tenant of the host.
+  holds only the services of the tenant of the host. Only the gateway asks:
+  it removes the header from the requests of clients.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -24,6 +25,7 @@ Feature: The gateway looks up the customer services of a tenant
       { "data": { "type": "customer-services", "attributes": { "slug": "x-globex", "url": "https://globex.example.com", "certificateAuthority": "{customerAuthority}" } } }
       """
     And "gary" sends POST "/api/platform/v1/organization/customer-services" to tenant "globex"
+    And the requests of the scenario go to the platform behind the gateway
 
   Scenario: The gateway gets the services of the tenant by slug
     Given the request header "X-Fundus-Lookup" is "customer-services"

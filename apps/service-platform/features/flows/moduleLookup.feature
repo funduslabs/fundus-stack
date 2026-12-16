@@ -4,7 +4,8 @@ Feature: The gateway looks up the modules of a tenant
   the order of the module list, for the module proxy, and the active local
   modules of the user who sends the request, for the Content Security Policy
   of the host page. The answer needs the valid credential of the call the
-  gateway routes and holds only the modules of the tenant of the host.
+  gateway routes and holds only the modules of the tenant of the host. Only
+  the gateway asks: it removes the header from the requests of clients.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -27,6 +28,7 @@ Feature: The gateway looks up the modules of a tenant
       { "data": { "type": "customer-modules", "attributes": { "slug": "x-globex", "name": "Globex", "url": "https://globex.example.com" } } }
       """
     And "gary" sends POST "/api/platform/v1/organization/customer-modules" to tenant "globex"
+    And the requests of the scenario go to the platform behind the gateway
 
   Scenario: The gateway gets the active modules of the tenant in the order of the module list
     Given the request header "X-Fundus-Lookup" is "modules"

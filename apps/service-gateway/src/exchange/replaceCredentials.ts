@@ -1,0 +1,78 @@
+import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
+import { callerOfToken } from "../forwarding/callerOfToken.ts";
+import { exchangeCredential } from "./exchangeCredential.ts";
+import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
+import type { PlatformForwarding } from "./interfaces/PlatformForwarding.ts";
+import type { PresentedCredential } from "./interfaces/PresentedCredential.ts";
+import { hasSessionCookie, withoutSessionCookies } from "./sessionCookies.ts";
+
+/** Prefix of the access tokens of service accounts, the opaque tokens the platform's operations accept. */
+const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
+
+/** `Authorization: Bearer` with a compact JWT, the one credential of a client that is passed on. */
+const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
+
+/** The request goes to the platform as it came. */
+const UNCHANGED: PlatformForwarding = { forward: true, headers: {}, withhold: new Set() };
+
+/**
+ * The credentials of a request to an operation of the platform that is not one
+ * of its authorisation server (policy § 9.5 (2)): the session cookie or the
+ * service account's access token is exchanged for a platform JWT, sent as the
+ * bearer token, and no session cookie and no opaque token is passed on, also
+ * when none of them authenticates anybody (the platform then answers as to a
+ * request without one). A JWT of a service stays. Every other request, and
+ * every other operation, goes on unchanged.
+ */
+export async function replaceCredentials(input: ExchangeInput): Promise<PlatformForwarding> {
+  const { request } = input.fields;
+  const cookie = request.headers.get("cookie");
+  const authorization = request.headers.get("authorization");
+  if (!hasSessionCookie(cookie) && authorization === null) return UNCHANGED;
+  const takes = await input.application.platformOperations.takesExchangedJwt({
+    method: request.method,
+    path: input.rawPath,
+  });
+  if (!takes) return UNCHANGED;
+  let jwt: string | undefined;
+  for (const credential of credentialsOf(request)) {
+    const exchange = await exchangeCredential({ ...input, credential });
+    if (exchange.kind === "failed") return { forward: false, answer: exchange.answer };
+    if (exchange.kind === "unsupported") return UNCHANGED;
+    if (exchange.kind === "token") {
+      jwt = exchange.token;
+      break;
+    }
+  }
+  const otherCookies = withoutSessionCookies(cookie);
+  const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
+  const withhold = new Set(["cookie"]);
+  if (jwt !== undefined) {
+    input.fields.identifyCaller(callerOfToken(jwt));
+    headers["authorization"] = `Bearer ${jwt}`;
+  } else if (authorization !== null && !BEARER_JWT.test(authorization)) {
+    withhold.add("authorization");
+  }
+  return { forward: true, headers, withhold };
+}
+
+/** The credentials to exchange, in the order the platform tries them. */
+function credentialsOf(request: Request): PresentedCredential[] {
+  const credentials: PresentedCredential[] = [];
+  const session = sessionOf(request);
+  if (session !== undefined) credentials.push({ kind: "session", value: session });
+  const token = readBearerToken(request);
+  if (token?.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX) === true) {
+    credentials.push({ kind: "bearer", value: token });
+  }
+  return credentials;
+}
+
+/** The user session of a request; a cookie that cannot be decoded is none. */
+function sessionOf(request: Request): string | undefined {
+  try {
+    return readCookie(request, sessionCookieNames.user);
+  } catch {
+    return undefined;
+  }
+}

@@ -23,6 +23,8 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
     path: `${input.rawPath}${fields.url.search}`,
     service: "service-platform",
     headers: { [ADMISSION_HEADER]: "1" },
+    // A lookup of the client's would ride on the gateway's header.
+    withhold: new Set(["x-fundus-lookup"]),
     bodyless: true,
   });
   if (answer.status !== 200) return { granted: false, answer };

@@ -417,6 +417,9 @@ importers:
       '@fundusstack/server':
         specifier: workspace:^
         version: link:../../packages/server
+      iovalkey:
+        specifier: 'catalog:'
+        version: 0.4.0
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc

@@ -1,11 +1,17 @@
 import type { ServerApplication } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
+import type { PlatformOperations } from "../exchange/interfaces/PlatformOperations.ts";
 
 /**
  * What the gateway creates once at start. It holds no state of its own
- * beyond the configuration.
+ * beyond the configuration and what it can read again.
  */
 export interface ApplicationContext extends ServerApplication {
   /** The validated `gateway` section of `fundus.config.yaml`. */
   readonly config: GatewayConfig;
+  /** The JWTs of exchanged credentials. */
+  readonly exchangeCache: ExchangeCache;
+  /** Which operations of the platform get a JWT instead of the credential. */
+  readonly platformOperations: PlatformOperations;
 }

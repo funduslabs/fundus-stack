@@ -7,6 +7,8 @@ import { forwardRequest } from "./forwardRequest.ts";
 import { rawPathOf } from "./rawPathOf.ts";
 import { admitProductCall } from "./admitProductCall.ts";
 import { callerOfToken } from "./callerOfToken.ts";
+import { assertSameOrigin } from "../exchange/assertSameOrigin.ts";
+import { replaceCredentials } from "../exchange/replaceCredentials.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -20,7 +22,7 @@ function isProduct(slug: string | undefined): boolean {
 const OWN_PATHS: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
 
 /** Headers of the client that never reach `service-platform` or a product. */
-const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission"]);
+const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-fundus-lookup"]);
 
 /**
  * The single entry point: every request but the gateway's own `/health/*`
@@ -36,13 +38,18 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission"]);
  * the product with the JWT as bearer token; the cookie and the credential
  * of the client stay behind.
  *
- * Everything else, `/api/platform/…` and `/.well-known/…` included, goes
- * to `service-platform` unchanged. The gateway checks no permission.
+ * Everything else goes to `service-platform`. To an operation of
+ * `/api/platform/…` that is not one of its authorisation server, the session
+ * cookie or opaque token is replaced by a platform JWT (`replaceCredentials`);
+ * every other request goes unchanged. A write with a session cookie whose
+ * `Origin` is not the requested host is refused first (`assertSameOrigin`).
+ * The gateway checks no permission.
  */
 export const forwardMiddleware: Middleware = async (event, next) => {
   if (OWN_PATHS.has(event.url.pathname)) return next();
   const application = readApplicationContext(event);
   const fields = readRequestFields(event);
+  assertSameOrigin(fields);
   const rawPath = rawPathOf(event);
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
@@ -63,13 +70,18 @@ export const forwardMiddleware: Middleware = async (event, next) => {
       withhold: new Set(["cookie", "authorization", "host", ...INTERNAL_HEADERS]),
     });
   }
+  const platform =
+    slug === "platform" && isNormalizedPath(rawPath)
+      ? await replaceCredentials({ application, fields, rawPath })
+      : undefined;
+  if (platform?.forward === false) return platform.answer;
   return forwardRequest({
     fields,
     durations: application.config.durations,
     base: application.config.platformUrl,
     path: `${rawPath}${fields.url.search}`,
     service: "service-platform",
-    headers: {},
-    withhold: INTERNAL_HEADERS,
+    headers: platform?.headers ?? {},
+    withhold: new Set([...INTERNAL_HEADERS, ...(platform?.withhold ?? [])]),
   });
 };

@@ -6,11 +6,40 @@ existing proxy. The image is `fundus-gateway`.
 
 ## What it does
 
-| Request                                                                               | Answer                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /health/live`, `GET /health/ready`, `GET /version`                               | its own: ready when `service-platform` answers its readiness check                                                                                                       |
-| `/api/<slug>/…` of a product (every slug but `platform`)                              | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
-| everything else: `/api/platform/…`, `/.well-known/…`, the host page, the module files | forwarded to `service-platform` unchanged                                                                                                                                |
+| Request                                                                             | Answer                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health/live`, `GET /health/ready`, `GET /version`                             | its own: ready when `service-platform` answers its readiness check                                                                                                       |
+| `/api/<slug>/…` of a product (every slug but `platform`)                            | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
+| `/api/platform/…`, an operation outside the authorisation server                    | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
+| everything else: the authorisation server, `/.well-known/…`, the host page, modules | forwarded to `service-platform` unchanged                                                                                                                                |
+| a write with a session cookie whose `Origin` is not the requested host              | `403` `forbidden`, before anything else (policy § 9.4 (2))                                                                                                               |
+
+## Credentials
+
+On an operation of `/api/platform/…` that accepts a session cookie, a service account's access token and a JWT alike,
+the gateway replaces the credential (policy § 9.5 (2)): it asks `service-platform` for a platform JWT (`GET` with
+`X-Fundus-Lookup: exchange` and `X-Fundus-Admission: 1`, both headers of the gateway alone) and sends that as the bearer
+token. No session cookie and no opaque token goes on, also when none authenticates anybody: the platform then answers as
+to a request without a credential. A JWT of a service stays. Which operations these are the gateway reads from the
+platform's OpenAPI document (`/.well-known/fundus-openapi/v1`, again every minute).
+
+Unchanged, as before: the operations of the authorisation server (`sessionCookie` or `oauthAccessToken` alone), the
+operations for operators, the public ones, and those the document marks `x-fundus-credential: forwarded` because they
+need the session itself (the sessions of a user, the event stream). The JWT never reaches a client: the gateway removes
+both headers from every request of a client, and the platform exchanges only with `platform.http.behindGateway: true`.
+Without that setting the gateway forwards the credential unchanged, as to the operations above.
+
+**Cache.** The JWT is kept in the Valkey of `valkey.url` for at most 55 seconds, under the hash of the credential, for
+one kind of credential, host and receiver. The platform deletes it when it revokes the session or token (sign-out,
+"sign out everywhere", deactivation, suspension, a new tenant address, a revoked client secret), and refuses the entry
+for 70 seconds so that one written meanwhile is not used.
+
+**How fast a revoked credential is refused.** With the next request. A deactivated user or service account is refused
+with the next request also without the cache, as the platform checks it on every one. Only if Valkey cannot be written
+when the credential is revoked, or a session ends by expiry, does the cached JWT live on: at most 65 seconds (60 seconds
+of validity and 5 of clock tolerance). A JWT of a product that was already issued ends the same way.
+
+## Forwarding
 
 - **Admission.** For a call to a product the gateway sends `service-platform` the request it received, without the
   body, with the header `X-Fundus-Admission: 1`. The platform resolves the tenant from the host, authenticates the
@@ -25,12 +54,12 @@ existing proxy. The image is `fundus-gateway`.
   cancels the request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
 - **Trace and request id.** The gateway takes the request id and `traceparent` of the client or creates them,
   passes them on and returns `X-Request-Id` and `traceresponse`.
-- **State.** None: the gateway holds only its configuration.
+- **State.** None of its own: what it keeps (the platform's operations, the exchanged JWTs) it can get again.
 
 Every answer it forwards carries `Via: 1.1 fundus-gateway`.
 
-Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange of sessions and
-tokens for JWTs also for `service-platform` (FUN-189), rate limits (FUN-162), the access log with path templates
+Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
+operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the access log with path templates
 (FUN-160), the module proxy and the CSP (FUN-157), mTLS (FUN-154) and the way out for calls to customer URLs
 (FUN-191).
 
@@ -48,6 +77,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | Key                            | Default | Meaning                                                           |
 | ------------------------------ | ------- | ----------------------------------------------------------------- |
 | `platformUrl`                  | —       | Base URL of `service-platform`, e.g. `http://platform:3000`       |
+| `valkey.url`                   | —       | The platform's Valkey; without it no exchanged JWT is cached      |
 | `logLevel`                     | `info`  | Minimum level of the JSON log lines                               |
 | `http.trustedProxies`          | `[]`    | Addresses whose `X-Forwarded-For` names the client                |
 | `durations.forwardTimeout`     | `30s`   | Time for status and headers of an answer (at most `4m`)           |

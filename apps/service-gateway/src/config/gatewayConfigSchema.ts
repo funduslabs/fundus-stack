@@ -22,6 +22,12 @@ export const gatewayConfigSchema = z.object({
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
   platformUrl: z.url(),
+  /**
+   * The installation's Valkey, the one of `service-platform`, where the JWTs
+   * of exchanged credentials are cached and revocations delete them; without
+   * it the platform is asked on every request.
+   */
+  valkey: z.object({ url: z.string().min(1) }).optional(),
   /** HTTP behaviour. */
   http: z
     .object({

@@ -4,6 +4,8 @@ import { definePlugin, type H3Event } from "nitro";
 import packageJson from "../package.json" with { type: "json" };
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
 import { loadGatewayConfig } from "./config/loadGatewayConfig.ts";
+import { createExchangeCache } from "./exchange/createExchangeCache.ts";
+import { createPlatformOperations } from "./exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "./forwarding/createPlatformReadinessCheck.ts";
 import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
 
@@ -24,6 +26,8 @@ export default definePlugin((nitroApp) => {
     telemetry: createTelemetry({ config: config.telemetry, build, logger }),
     readinessChecks: [createPlatformReadinessCheck(config)],
     idempotencyStore: createMemoryIdempotencyStore(),
+    exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
+    platformOperations: createPlatformOperations({ config, logger }),
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
   logger.info("service started");
@@ -33,6 +37,7 @@ export default definePlugin((nitroApp) => {
   });
   nitroApp.hooks.hook("close", async () => {
     logger.info("service stopping");
+    application.exchangeCache.close();
     await application.telemetry?.shutdown();
   });
 });
