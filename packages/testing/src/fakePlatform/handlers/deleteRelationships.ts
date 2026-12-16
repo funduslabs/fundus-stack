@@ -7,6 +7,7 @@ import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDropp
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readTenantRelationships } from "../services/readTenantRelationships.ts";
 import { serializeWrite } from "../services/serializeWrite.ts";
+import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /** A definition name, as `filter[resourceType]` of the platform. */
 const TYPE_PATTERN = /^[a-z0-9_/]+$/u;
@@ -45,11 +46,13 @@ export async function deleteRelationships(input: FakeRequest): Promise<void> {
       await assertTenantLinksDroppedLast(input.state, doomed);
       let written = "";
       for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
-        written = await writeRelationships(input.state, {
-          updates: doomed
-            .slice(start, start + BATCH_SIZE)
-            .map((relationship) => ({ operation: "delete" as const, relationship })),
-        });
+        written = unwrapSpiceDb(
+          await writeRelationships(input.state, {
+            updates: doomed
+              .slice(start, start + BATCH_SIZE)
+              .map((relationship) => ({ operation: "delete" as const, relationship })),
+          }),
+        );
       }
       return written;
     }),

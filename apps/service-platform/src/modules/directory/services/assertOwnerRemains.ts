@@ -4,6 +4,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { listOwnerAssignments } from "../../access/index.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../repositories/listActiveUserIds.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Throws `409` `last_owner` unless the organization still has an active
@@ -18,12 +19,14 @@ export async function assertOwnerRemains(context: RequestContext, input: Transac
   for (const assignment of assignments) {
     if (assignment.subjectType === "user") userIds.add(assignment.subjectId);
     if (assignment.subjectType !== "team") continue;
-    const members = await lookupSubjects(context, {
-      resource: { type: "team", id: assignment.subjectId },
-      permission: assignment.includeSubteams ? "all_members" : "member",
-      subjectType: "user",
-      consistency: { kind: "full" },
-    });
+    const members = unwrapSpiceDb(
+      await lookupSubjects(context, {
+        resource: { type: "team", id: assignment.subjectId },
+        permission: assignment.includeSubteams ? "all_members" : "member",
+        subjectType: "user",
+        consistency: { kind: "full" },
+      }),
+    );
     for (const member of members) userIds.add(member);
   }
   const active = await listActiveUserIds(input.transaction, { userIds: [...userIds] });

@@ -1,5 +1,6 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import type { TenantObjectsInput } from "../interfaces/TenantObjectsInput.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * Which objects belong to a tenant, as the platform decides it: the tenant
@@ -12,14 +13,16 @@ export async function objectsInTenant(input: TenantObjectsInput): Promise<boolea
   const result =
     asked.length === 0
       ? { allowed: [] }
-      : await checkBulkPermissions(input.state, {
-          checks: asked.map((object) => ({
-            resource: { type: object.type, id: object.id },
-            permission: "tenant",
-            subject: { type: "tenant", id: input.tenantId },
-          })),
-          consistency: input.consistency,
-        });
+      : unwrapSpiceDb(
+          await checkBulkPermissions(input.state, {
+            checks: asked.map((object) => ({
+              resource: { type: object.type, id: object.id },
+              permission: "tenant",
+              subject: { type: "tenant", id: input.tenantId },
+            })),
+            consistency: input.consistency,
+          }),
+        );
   let answered = 0;
   return input.objects.map((object) => {
     if (object.type === "tenant") return object.id === input.tenantId;

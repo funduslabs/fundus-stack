@@ -1,8 +1,10 @@
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { BulkCheckPair } from "./interfaces/BulkCheckPair.ts";
 import { hasPermission } from "./hasPermission.ts";
 import type { CheckBulkPermissionsInput } from "./interfaces/CheckBulkPermissionsInput.ts";
 import type { CheckBulkPermissionsResult } from "./interfaces/CheckBulkPermissionsResult.ts";
 import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
 import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 import { toApiCheck } from "./toApiCheck.ts";
@@ -12,12 +14,16 @@ import { toApiConsistency } from "./toApiConsistency.ts";
  * Asks SpiceDB many permission questions at once, e.g. for a
  * tenant-filtered page of rows (ADR G-0011 §7.4.8). Fails when any single
  * check fails, as a `SpiceDbError` with status `400` for an invalid check.
+ *
+ * @param context - The connection to SpiceDB.
+ * @param input - The checks and consistency.
+ * @returns Whether each check is allowed and the ZedToken, or the `SpiceDbError`.
  */
 export async function checkBulkPermissions(
   context: SpiceDbContext,
   input: CheckBulkPermissionsInput,
-): Promise<CheckBulkPermissionsResult> {
-  if (input.checks.length === 0) return { allowed: [], checkedAt: "" };
+): Promise<IResult<CheckBulkPermissionsResult, SpiceDbError>> {
+  if (input.checks.length === 0) return ok({ allowed: [], checkedAt: "" });
   const response = await postSpiceDb<{
     readonly checkedAt: ZedTokenResponse;
     readonly pairs: readonly BulkCheckPair[];
@@ -25,15 +31,18 @@ export async function checkBulkPermissions(
     path: "/v1/permissions/checkbulk",
     body: { consistency: toApiConsistency(input.consistency), items: input.checks.map(toApiCheck) },
   });
-  const allowed = response.pairs.map((pair) => {
-    if (pair.error !== undefined) {
-      // gRPC INVALID_ARGUMENT (3) and FAILED_PRECONDITION (9): the question itself is invalid.
-      const invalid = pair.error.code === 3 || pair.error.code === 9;
-      throw Object.assign(new Error(`SpiceDB bulk check failed: ${pair.error.message ?? ""}`), {
-        spiceDbStatus: invalid ? 400 : 500,
-      });
-    }
-    return hasPermission(pair.item?.permissionship);
+  if (!response.isOk) return response;
+  const failed = response.value.pairs.find((pair) => pair.error !== undefined)?.error;
+  if (failed !== undefined) {
+    // gRPC INVALID_ARGUMENT (3) and FAILED_PRECONDITION (9): the question itself is invalid.
+    const invalid = failed.code === 3 || failed.code === 9;
+    return err({
+      spiceDbStatus: invalid ? 400 : 500,
+      detail: `SpiceDB bulk check failed: ${failed.message ?? ""}`,
+    });
+  }
+  return ok({
+    allowed: response.value.pairs.map((pair) => hasPermission(pair.item?.permissionship)),
+    checkedAt: response.value.checkedAt.token,
   });
-  return { allowed, checkedAt: response.checkedAt.token };
 }

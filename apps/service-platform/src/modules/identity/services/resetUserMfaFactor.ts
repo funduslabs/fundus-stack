@@ -18,6 +18,7 @@ import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Resets an authenticator app of a user who lost the device: deletes it
@@ -61,12 +62,14 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
 
 /** Throws `403` when the user is an owner and the caller is none: nobody gives themselves an owner's access. */
 async function assertMayResetOwner(context: RequestContext, userId: string): Promise<void> {
-  const target = await checkPermission(context, {
-    resource: { type: "tenant", id: requestTenantOf(context).id },
-    permission: "is_owner",
-    subject: { type: "user", id: userId },
-    consistency: { kind: "full" },
-  });
+  const target = unwrapSpiceDb(
+    await checkPermission(context, {
+      resource: { type: "tenant", id: requestTenantOf(context).id },
+      permission: "is_owner",
+      subject: { type: "user", id: userId },
+      consistency: { kind: "full" },
+    }),
+  );
   if (!target.allowed || (await hasTenantPermission(context, { permission: "owner" }))) return;
   throw permissionNotHeldError("Only owners reset the authenticator apps of an owner.");
 }

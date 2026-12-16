@@ -12,6 +12,7 @@ import { isOfDisabledProduct } from "../services/isOfDisabledProduct.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
 import { pageOf } from "../services/pageOf.ts";
 import { sendJson } from "../services/sendJson.ts";
+import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /**
  * `GET /api/platform/v1/authz/resources` (ADR G-0012 §6.1–2): the ids of
@@ -55,7 +56,9 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
       consistency,
     });
     if (member !== true) return [];
-    const found = await lookupResources(input.state, { resourceType, permission, subject, consistency });
+    const found = unwrapSpiceDb(
+      await lookupResources(input.state, { resourceType, permission, subject, consistency }),
+    );
     const inTenant = await objectsInTenant({
       state: input.state,
       tenantId: caller.tenantId,

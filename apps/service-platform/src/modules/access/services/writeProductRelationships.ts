@@ -11,6 +11,7 @@ import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { assertTenantObjects } from "./assertTenantObjects.ts";
 import { productNamespaceOf } from "./productNamespaceOf.ts";
 import { relationshipConflictError } from "./relationshipConflictError.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Applies a product's batch of relationship updates atomically and
@@ -53,10 +54,12 @@ export async function writeProductRelationships(
   return askSpiceDb(async () => {
     for (const key of joining) {
       const resource = toObjectReference(key);
-      const owners = await readRelationships(context, {
-        filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
-        consistency: { kind: "full" },
-      });
+      const owners = unwrapSpiceDb(
+        await readRelationships(context, {
+          filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
+          consistency: { kind: "full" },
+        }),
+      );
       if (owners.some((owner) => owner.subject.id !== tenantId)) {
         throw permissionNotHeldError(`${key} belongs to another organization.`);
       }
@@ -70,7 +73,7 @@ export async function writeProductRelationships(
         .filter((subject) => !joining.has(`${subject.type}:${subject.id}`)),
     ]);
     try {
-      return await writeRelationships(context, { updates });
+      return unwrapSpiceDb(await writeRelationships(context, { updates }));
     } catch (error) {
       if (error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 409) {
         throw relationshipConflictError();

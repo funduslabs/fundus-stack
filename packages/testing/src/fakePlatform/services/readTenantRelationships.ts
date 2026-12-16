@@ -5,6 +5,7 @@ import type { TenantRelationshipsInput } from "../interfaces/TenantRelationships
 import { assertQueryPattern } from "./assertQueryPattern.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { objectsInTenant } from "./objectsInTenant.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * The relationships of the product's namespace that match the
@@ -29,15 +30,17 @@ export async function readTenantRelationships(
   const read: StoredRelationship[] = [];
   for (const type of types) {
     read.push(
-      ...(await readRelationships(state, {
-        filter: {
-          resourceType: type,
-          ...(resourceId === null ? {} : { resourceId }),
-          ...(relation === null ? {} : { relation }),
-          ...(subject === undefined ? {} : { subject }),
-        },
-        consistency: input.consistency,
-      })),
+      ...unwrapSpiceDb(
+        await readRelationships(state, {
+          filter: {
+            resourceType: type,
+            ...(resourceId === null ? {} : { resourceId }),
+            ...(relation === null ? {} : { relation }),
+            ...(subject === undefined ? {} : { subject }),
+          },
+          consistency: input.consistency,
+        }),
+      ),
     );
   }
   const inTenant = await objectsInTenant({

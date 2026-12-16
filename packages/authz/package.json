@@ -32,6 +32,9 @@
     "test": "vitest run",
     "publint": "publint --pack pnpm --strict"
   },
+  "dependencies": {
+    "@fundusstack/core": "workspace:^"
+  },
   "devDependencies": {
     "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",

@@ -3,6 +3,7 @@ import type { StoredRelationship } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { MatchingRelationshipsInput } from "../interfaces/MatchingRelationshipsInput.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Reads the relationships matching a filter. SpiceDB needs the resource
@@ -14,13 +15,13 @@ export async function readMatchingRelationships(
   input: MatchingRelationshipsInput,
 ): Promise<StoredRelationship[]> {
   const { namespace, ...read } = input;
-  if (read.filter.resourceType !== undefined) return readRelationships(context, read);
-  const types = definitionNamesOf(await readSchema(context)).filter(
+  if (read.filter.resourceType !== undefined) return unwrapSpiceDb(await readRelationships(context, read));
+  const types = definitionNamesOf(unwrapSpiceDb(await readSchema(context))).filter(
     (type) => namespace === undefined || type.startsWith(`${namespace}/`),
   );
   const all = await Promise.all(
-    types.map((resourceType) =>
-      readRelationships(context, { ...read, filter: { ...read.filter, resourceType } }),
+    types.map(async (resourceType) =>
+      unwrapSpiceDb(await readRelationships(context, { ...read, filter: { ...read.filter, resourceType } })),
     ),
   );
   return all.flat();

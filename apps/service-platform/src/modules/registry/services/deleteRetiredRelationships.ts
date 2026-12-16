@@ -1,5 +1,6 @@
 import { deleteRelationships, readSchema } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * SpiceDB names of platform permissions that are gone: `platform_manage_licenses`,
@@ -18,18 +19,25 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
  * a filter on an unknown relation, and a new installation has no schema.
  */
 export async function deleteRetiredRelationships(context: ApplicationContext): Promise<void> {
-  const stored = await readSchema(context).catch(() => "");
+  const schema = await readSchema(context);
+  const stored = schema.isOk ? schema.value : "";
   for (const [, relation] of stored.matchAll(/relation (licensed_\w+):/g)) {
-    await deleteRelationships(context, { filter: { resourceType: "tenant", relation: relation ?? "" } });
+    unwrapSpiceDb(
+      await deleteRelationships(context, { filter: { resourceType: "tenant", relation: relation ?? "" } }),
+    );
   }
   for (const permission of RETIRED_PERMISSIONS) {
     if (stored.includes(`relation assigned_${permission}:`)) {
-      await deleteRelationships(context, {
-        filter: { resourceType: "tenant", relation: `assigned_${permission}` },
-      });
+      unwrapSpiceDb(
+        await deleteRelationships(context, {
+          filter: { resourceType: "tenant", relation: `assigned_${permission}` },
+        }),
+      );
     }
     if (stored.includes(`relation ${permission}:`)) {
-      await deleteRelationships(context, { filter: { resourceType: "role", relation: permission } });
+      unwrapSpiceDb(
+        await deleteRelationships(context, { filter: { resourceType: "role", relation: permission } }),
+      );
     }
   }
 }

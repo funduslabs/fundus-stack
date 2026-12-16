@@ -10,6 +10,7 @@ import { consistencyOf } from "./consistencyOf.ts";
 import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Lists the ids of the resources of a type a subject has a permission on
@@ -32,12 +33,14 @@ export async function listAuthorizedResourceIds(
   const ids = await askSpiceDb(async () => {
     const [inTenant] = await subjectsInTenant(context, { subjects: [subject], consistency });
     if (inTenant !== true) return [];
-    const found = await lookupResources(context, {
-      resourceType: query["filter[type]"],
-      permission: query["filter[permission]"],
-      subject,
-      consistency,
-    });
+    const found = unwrapSpiceDb(
+      await lookupResources(context, {
+        resourceType: query["filter[type]"],
+        permission: query["filter[permission]"],
+        subject,
+        consistency,
+      }),
+    );
     const [enabled] = await typesOfEnabledProducts(context, [query["filter[type]"]]);
     return enabled === true ? found : [];
   });

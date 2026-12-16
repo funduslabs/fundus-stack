@@ -15,6 +15,7 @@ import { objectsInTenant } from "../services/objectsInTenant.ts";
 import { readAttributes } from "../services/readAttributes.ts";
 import { sendJson } from "../services/sendJson.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
+import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /** Most updates of one batch. */
 const MAX_UPDATES = 1000;
@@ -148,10 +149,12 @@ async function writeTenantRelationships(
       );
       for (const key of joining) {
         const resource = parseObjectReference(key, { pointer: "/data/attributes/updates" });
-        const owners = await readRelationships(state, {
-          filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
-          consistency: { kind: "full" },
-        });
+        const owners = unwrapSpiceDb(
+          await readRelationships(state, {
+            filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
+            consistency: { kind: "full" },
+          }),
+        );
         if (owners.some((owner) => owner.subject.id !== caller.tenantId)) {
           throw notHeld(`${key} belongs to another organization.`);
         }
@@ -169,7 +172,7 @@ async function writeTenantRelationships(
       if (outside !== undefined)
         throw notHeld(`${outside.type}:${outside.id} does not belong to the organization.`);
       try {
-        return await writeRelationships(state, { updates });
+        return unwrapSpiceDb(await writeRelationships(state, { updates }));
       } catch (error) {
         if (error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 409) {
           throw new FundusError("conflict", "A relationship to create exists already.", { status: 409 });

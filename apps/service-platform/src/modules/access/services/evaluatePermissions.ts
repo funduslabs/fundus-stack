@@ -10,6 +10,7 @@ import { assertMayAskAbout } from "./assertMayAskAbout.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Evaluates 1 to 500 permission checks in SpiceDB, one answer per item in
@@ -43,7 +44,7 @@ export async function evaluatePermissions(context: RequestContext, input: Evalua
           ]
         : [];
     });
-    const result = await checkBulkPermissions(context, { checks, consistency });
+    const result = unwrapSpiceDb(await checkBulkPermissions(context, { checks, consistency }));
     // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
     const enabled = await typesOfEnabledProducts(
       context,

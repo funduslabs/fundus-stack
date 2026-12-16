@@ -65,7 +65,7 @@ describe("checkPermission", () => {
       subject: { type: "team", id: "tem_1", relation: "member" },
       consistency: { kind: "full" },
     });
-    expect(result).toEqual({ allowed: true, checkedAt: "zed1" });
+    expect(result).toEqual({ isOk: true, value: { allowed: true, checkedAt: "zed1" } });
     expect(sent[0]?.url).toBe(`${SPICEDB_URL}/v1/permissions/check`);
     expect(sent[0]?.authorization).toBe("Bearer key");
     expect(sent[0]?.body).toEqual({
@@ -86,7 +86,7 @@ describe("checkPermission", () => {
       permission: "manage_users",
       subject: { type: "user", id: "usr_1" },
     });
-    expect(result.allowed).toBe(false);
+    expect(result).toMatchObject({ isOk: true, value: { allowed: false } });
   });
 });
 
@@ -105,7 +105,7 @@ describe("writeRelationships", () => {
         },
       ],
     });
-    expect(token).toBe("zed3");
+    expect(token).toEqual({ isOk: true, value: "zed3" });
     expect(sent[0]?.body).toMatchObject({ updates: [{ operation: "OPERATION_TOUCH" }] });
   });
 });
@@ -132,20 +132,32 @@ describe("lookupResources", () => {
       permission: "view",
       subject: { type: "user", id: "usr_1" },
     });
-    expect(ids).toEqual(["tem_1"]);
+    expect(ids).toEqual({ isOk: true, value: ["tem_1"] });
   });
 });
 
 describe("isSpiceDbInvalidArgument", () => {
   it("recognises SpiceDB refusing the request", async () => {
     answerWith(400, "unknown definition");
-    const error = await checkPermission(context, {
+    const result = await checkPermission(context, {
       resource: { type: "nothing", id: "1" },
       permission: "view",
       subject: { type: "user", id: "usr_1" },
-    }).catch((caught: unknown) => caught);
-    expect(isSpiceDbInvalidArgument(error)).toBe(true);
+    });
+    expect(result).toMatchObject({ isOk: false, error: { spiceDbStatus: 400 } });
+    expect(isSpiceDbInvalidArgument(result.isOk ? undefined : result.error)).toBe(true);
     expect(isSpiceDbInvalidArgument(new Error("network"))).toBe(false);
+  });
+
+  it("tells SpiceDB being unreachable apart", async () => {
+    server.use(http.post(`${SPICEDB_URL}/v1/permissions/check`, () => HttpResponse.error()));
+    const result = await checkPermission(context, {
+      resource: { type: "tenant", id: "ten_1" },
+      permission: "view",
+      subject: { type: "user", id: "usr_1" },
+    });
+    expect(result).toMatchObject({ isOk: false, error: { spiceDbStatus: undefined } });
+    expect(isSpiceDbInvalidArgument(result.isOk ? undefined : result.error)).toBe(false);
   });
 });
 
@@ -159,8 +171,8 @@ describe("checkBulkPermissions", () => {
   it("asks nothing for no checks", async () => {
     const sent = answerWith(500, "");
     await expect(checkBulkPermissions(context, { checks: [] })).resolves.toEqual({
-      allowed: [],
-      checkedAt: "",
+      isOk: true,
+      value: { allowed: [], checkedAt: "" },
     });
     expect(sent).toHaveLength(0);
   });
@@ -180,7 +192,7 @@ describe("checkBulkPermissions", () => {
       checks: [check, { ...check, permission: "edit" }],
       consistency: { kind: "atLeastAsFresh", zedToken: "zed3" },
     });
-    expect(result).toEqual({ allowed: [true, false], checkedAt: "zed4" });
+    expect(result).toEqual({ isOk: true, value: { allowed: [true, false], checkedAt: "zed4" } });
     expect(sent[0]?.url).toBe(`${SPICEDB_URL}/v1/permissions/checkbulk`);
     expect(sent[0]?.body).toMatchObject({
       consistency: { atLeastAsFresh: { token: "zed3" } },
@@ -196,8 +208,8 @@ describe("checkBulkPermissions", () => {
         pairs: [{ error: { code: 3, message: "unknown permission" } }],
       }),
     );
-    const error = await checkBulkPermissions(context, { checks: [check] }).catch((caught: unknown) => caught);
-    expect(isSpiceDbInvalidArgument(error)).toBe(true);
+    const result = await checkBulkPermissions(context, { checks: [check] });
+    expect(isSpiceDbInvalidArgument(result.isOk ? undefined : result.error)).toBe(true);
   });
 });
 
@@ -223,7 +235,7 @@ describe("lookupSubjects", () => {
       permission: "view",
       subjectType: "user",
     });
-    expect(ids).toEqual(["usr_1"]);
+    expect(ids).toEqual({ isOk: true, value: ["usr_1"] });
     expect(sent[0]?.body).toEqual({
       consistency: { minimizeLatency: true },
       resource: { objectType: "team", objectId: "tem_1" },
@@ -240,7 +252,10 @@ describe("lookupSubjects", () => {
         permission: "view",
         subjectType: "user",
       }),
-    ).rejects.toThrow("SpiceDB lookup failed: boom");
+    ).resolves.toMatchObject({
+      isOk: false,
+      error: { detail: "SpiceDB /v1/permissions/subjects failed: boom" },
+    });
   });
 });
 
@@ -279,7 +294,7 @@ describe("readRelationships", () => {
       },
       consistency: { kind: "full" },
     });
-    expect(relationships).toEqual([
+    expect(relationships.isOk && relationships.value).toEqual([
       {
         resource: { type: "team", id: "tem_1" },
         relation: "member",
@@ -310,7 +325,10 @@ describe("readRelationships", () => {
 
   it("fails on an error line", async () => {
     answerWith(200, streamed({ error: { message: "boom" } }));
-    await expect(readRelationships(context, { filter: {} })).rejects.toThrow("SpiceDB read failed: boom");
+    await expect(readRelationships(context, { filter: {} })).resolves.toMatchObject({
+      isOk: false,
+      error: { detail: "SpiceDB /v1/relationships/read failed: boom" },
+    });
   });
 });
 
@@ -320,7 +338,7 @@ describe("deleteRelationships", () => {
     const token = await deleteRelationships(context, {
       filter: { resourceType: "team", resourceId: "tem_1", subject: { type: "user" } },
     });
-    expect(token).toBe("zed5");
+    expect(token).toEqual({ isOk: true, value: "zed5" });
     expect(sent[0]?.url).toBe(`${SPICEDB_URL}/v1/relationships/delete`);
     expect(sent[0]?.body).toEqual({
       relationshipFilter: {
@@ -342,15 +360,20 @@ describe("readSchema and writeSchema", () => {
       }),
       http.post(`${SPICEDB_URL}/v1/schema/read`, () => HttpResponse.json({ schemaText: stored })),
     );
-    await writeSchema(context, "definition user {}");
-    await expect(readSchema(context)).resolves.toBe("definition user {}");
+    await expect(writeSchema(context, "definition user {}")).resolves.toEqual({
+      isOk: true,
+      value: undefined,
+    });
+    await expect(readSchema(context)).resolves.toEqual({ isOk: true, value: "definition user {}" });
   });
 
   it("passes the signal on, so a caller can give up", async () => {
     answerWith(200, JSON.stringify({ schemaText: "" }));
     const controller = new AbortController();
     controller.abort(new Error("gave up"));
-    await expect(readSchema(context, controller.signal)).rejects.toThrow("gave up");
+    const result = await readSchema(context, controller.signal);
+    expect(result).toMatchObject({ isOk: false, error: { spiceDbStatus: undefined } });
+    expect(result.isOk ? undefined : result.error.cause).toEqual(new Error("gave up"));
   });
 });
 

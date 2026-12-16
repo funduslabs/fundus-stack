@@ -3,6 +3,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { ResourcePermissionInput } from "./interfaces/ResourcePermissionInput.ts";
 import { subjectOf } from "./subjectOf.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * Whether the request's principal has a permission on one resource,
@@ -14,11 +15,13 @@ export async function hasResourcePermission(
 ): Promise<boolean> {
   const subject = subjectOf(context);
   if (subject === undefined) return false;
-  const result = await checkPermission(context, {
-    resource: input.resource,
-    permission: input.permission,
-    subject,
-    consistency: authorizationConsistency,
-  });
+  const result = unwrapSpiceDb(
+    await checkPermission(context, {
+      resource: input.resource,
+      permission: input.permission,
+      subject,
+      consistency: authorizationConsistency,
+    }),
+  );
   return result.allowed;
 }

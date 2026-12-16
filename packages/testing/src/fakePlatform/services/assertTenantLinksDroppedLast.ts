@@ -1,6 +1,7 @@
 import { readRelationships, type Relationship, type SpiceDbContext } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
 import { formatRelationship } from "../mappers/formatRelationship.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * Throws `409` `conflict` when deleting relationships would remove the
@@ -16,10 +17,12 @@ export async function assertTenantLinksDroppedLast(
   const gone = new Set(deleted.map((relationship) => formatRelationship(relationship)));
   const unlinked = deleted.filter((relationship) => relationship.relation === "tenant");
   for (const link of unlinked) {
-    const remaining = await readRelationships(state, {
-      filter: { resourceType: link.resource.type, resourceId: link.resource.id },
-      consistency: { kind: "full" },
-    });
+    const remaining = unwrapSpiceDb(
+      await readRelationships(state, {
+        filter: { resourceType: link.resource.type, resourceId: link.resource.id },
+        consistency: { kind: "full" },
+      }),
+    );
     const left = remaining.find((relationship) => !gone.has(formatRelationship(relationship)));
     if (left !== undefined) {
       throw new FundusError(

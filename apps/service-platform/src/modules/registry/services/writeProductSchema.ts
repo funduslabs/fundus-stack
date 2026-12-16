@@ -5,6 +5,7 @@ import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs
@@ -46,9 +47,9 @@ async function writeChanged(
   const schema = schemaOf(products);
   if (schema === context.registry.schema) return;
   await deleteRetiredRelationships(context);
-  await writeSchema(context, schema);
+  unwrapSpiceDb(await writeSchema(context, schema));
   const updates = toProductPrincipalUpdates(products);
-  if (updates.length > 0) await writeRelationships(context, { updates });
+  if (updates.length > 0) unwrapSpiceDb(await writeRelationships(context, { updates }));
   context.registry.schema = schema;
 }
 

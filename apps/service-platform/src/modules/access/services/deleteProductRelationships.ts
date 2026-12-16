@@ -6,6 +6,7 @@ import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { productNamespaceOf } from "./productNamespaceOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
@@ -29,15 +30,17 @@ export async function deleteProductRelationships(
   const subject =
     query["filter[subject]"] === undefined ? undefined : toSubjectReference(query["filter[subject]"]);
   return askSpiceDb(async () => {
-    const matching = await readRelationships(context, {
-      filter: {
-        resourceType: query["filter[resourceType]"],
-        ...(query["filter[resourceId]"] === undefined ? {} : { resourceId: query["filter[resourceId]"] }),
-        ...(query["filter[relation]"] === undefined ? {} : { relation: query["filter[relation]"] }),
-        ...(subject === undefined ? {} : { subject }),
-      },
-      consistency: { kind: "full" },
-    });
+    const matching = unwrapSpiceDb(
+      await readRelationships(context, {
+        filter: {
+          resourceType: query["filter[resourceType]"],
+          ...(query["filter[resourceId]"] === undefined ? {} : { resourceId: query["filter[resourceId]"] }),
+          ...(query["filter[relation]"] === undefined ? {} : { relation: query["filter[relation]"] }),
+          ...(subject === undefined ? {} : { subject }),
+        },
+        consistency: { kind: "full" },
+      }),
+    );
     const inTenant = await subjectsInTenant(context, {
       subjects: matching.map((relationship) => relationship.resource),
       consistency: { kind: "full" },
@@ -49,9 +52,11 @@ export async function deleteProductRelationships(
     );
     let zedToken = "";
     for (const batch of batches) {
-      zedToken = await writeRelationships(context, {
-        updates: batch.map((relationship) => ({ operation: "delete" as const, relationship })),
-      });
+      zedToken = unwrapSpiceDb(
+        await writeRelationships(context, {
+          updates: batch.map((relationship) => ({ operation: "delete" as const, relationship })),
+        }),
+      );
     }
     return zedToken;
   });

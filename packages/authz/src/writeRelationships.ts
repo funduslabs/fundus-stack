@@ -1,4 +1,6 @@
+import { type IResult, ok } from "@fundusstack/core";
 import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
 import type { WriteRelationshipsInput } from "./interfaces/WriteRelationshipsInput.ts";
 import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
@@ -16,11 +18,15 @@ const OPERATIONS = {
  * Applies relationship changes atomically and returns the ZedToken of the
  * write. Services do not call it directly: they enqueue the write in the
  * outbox (`enqueueRelationshipWrite`), whose dispatcher calls it.
+ *
+ * @param context - The connection to SpiceDB.
+ * @param input - The updates.
+ * @returns The ZedToken of the write, or the `SpiceDbError` of the call.
  */
 export async function writeRelationships(
   context: SpiceDbContext,
   input: WriteRelationshipsInput,
-): Promise<string> {
+): Promise<IResult<string, SpiceDbError>> {
   const response = await postSpiceDb<{ readonly writtenAt: ZedTokenResponse }>(context, {
     path: "/v1/relationships/write",
     body: {
@@ -34,5 +40,5 @@ export async function writeRelationships(
       })),
     },
   });
-  return response.writtenAt.token;
+  return response.isOk ? ok(response.value.writtenAt.token) : response;
 }

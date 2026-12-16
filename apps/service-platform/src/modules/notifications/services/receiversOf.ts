@@ -1,8 +1,9 @@
-import { lookupSubjects } from "@fundusstack/authz";
+import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
 import type { EventAudience, EventEnvelope } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { listActiveUserIds, listEveryActiveUserId } from "../../directory/index.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * The users an event's `audience` names, each once: active users of the
@@ -35,18 +36,13 @@ async function userIdsOf(context: ApplicationContext, entry: EventAudience): Pro
   const reference = entry.kind === "team" ? `team:${entry.id}` : entry.resource;
   const colon = reference.indexOf(":");
   if (colon <= 0) return [];
-  return lookupSubjects(context, {
+  const userIds = await lookupSubjects(context, {
     resource: { type: reference.slice(0, colon), id: reference.slice(colon + 1) },
     permission: entry.kind === "team" ? "all_members" : entry.permission,
     subjectType: "user",
     consistency: { kind: "full" },
-  }).catch((error: unknown) => {
-    if (isRefused(error)) return [];
-    throw error;
   });
-}
-
-/** Whether SpiceDB rejected the request itself, which a retry would not change. */
-function isRefused(error: unknown): boolean {
-  return error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 400;
+  // SpiceDB rejecting the request itself is not changed by a retry.
+  if (!userIds.isOk && isSpiceDbInvalidArgument(userIds.error)) return [];
+  return unwrapSpiceDb(userIds);
 }
