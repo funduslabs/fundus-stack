@@ -41,7 +41,7 @@ defineRouteMeta({
               },
               module: {
                 description:
-                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
+                  "What the host loads: the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
                 oneOf: [{ $ref: "#/components/schemas/ProductModule" }, { type: "null" }],
                 readOnly: true,
               },
@@ -62,7 +62,7 @@ defineRouteMeta({
               slotFills: {
                 type: "array",
                 description:
-                  "The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`.",
+                  "The product's slot fills the caller may see: the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`.",
                 items: { $ref: "#/components/schemas/ProductSlotFill" },
                 readOnly: true,
               },

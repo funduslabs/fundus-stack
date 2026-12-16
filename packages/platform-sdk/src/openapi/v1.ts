@@ -61,7 +61,7 @@ export interface paths {
      *     slashes; a path that no manifest declares is a 404.
      *
      *     An access token issued for such a resource is bound to the product,
-     *     not to the one path (ADR G-0012 §7.6); which paths, e.g. which virtual
+     *     not to the one path; which paths, e.g. which virtual
      *     servers, its user may reach is the product's decision.
      *
      *     A 401 from such a path carries
@@ -421,7 +421,7 @@ export interface paths {
     /**
      * Signing keys of product JWTs, product credentials and ID tokens
      * @description JSON Web Key Set (RFC 7517) of the tenant issuer. It verifies the
-     *     product JWT the proxy mints (ADR G-0012 §4), product credentials and
+     *     product JWT the proxy mints, product credentials and
      *     ID tokens. Keys rotate on a schedule: a new key is published at least
      *     twice `max-age` before it signs, and an old key stays published at
      *     least twice `max-age` after it stopped signing. Verifiers cache the
@@ -448,7 +448,7 @@ export interface paths {
     /**
      * Register an application (Dynamic Client Registration, RFC 7591)
      * @description Open registration without an initial access token, so MCP clients
-     *     register themselves (ADR G-0012 §7.4). The registration is the
+     *     register themselves. The registration is the
      *     `applications` resource of the organization, `status: active`; admins
      *     can block it. Rate-limited per client address.
      *
@@ -2286,7 +2286,7 @@ export interface components {
         authorizedAt: components["schemas"]["Timestamp"];
         lastUsedAt?: components["schemas"]["Timestamp"] | null;
       } | null;
-      /** @description What the application may do: act as the user in these products. There are no scopes (ADR G-0012 §3.2); the user's own permissions apply. */
+      /** @description What the application may do: act as the user in these products. There are no scopes; the user's own permissions apply. */
       readonly access?: components["schemas"]["AuthorizedApplicationAccess"][];
       /** @description First consent of the user to this client. */
       readonly authorizedAt?: components["schemas"]["Timestamp"];
@@ -3264,13 +3264,13 @@ export interface components {
       readonly enabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
-      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise. */
+      /** @description What the host loads: the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise. */
       readonly module?: components["schemas"]["ProductModule"] | null;
       /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
       readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
       /** @description The manifest's commands of the host's command menu the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
       readonly commands?: components["schemas"]["ProductCommand"][];
-      /** @description The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`. */
+      /** @description The product's slot fills the caller may see: the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`. */
       readonly slotFills?: components["schemas"]["ProductSlotFill"][];
     };
     ProductsDocument: {
@@ -4062,7 +4062,7 @@ export interface components {
     };
     /** @description Response to `authorization_code` and `refresh_token`. */
     UserTokenResponse: {
-      /** @description Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act` (ADR G-0012 §7.6). Without `resource`, valid only at `/auth/oauth/userinfo`. */
+      /** @description Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act`. Without `resource`, valid only at `/auth/oauth/userinfo`. */
       access_token: string;
       /** @constant */
       token_type: "Bearer";
