@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantChanges } from "../interfaces/TenantChanges.ts";
-import { tenantDeletionPeriodMs } from "../tenantDeletionPeriodMs.ts";
+import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 
 /**
  * Refuses (`409` `conflict`) what an operator may not change now: anything
@@ -23,7 +23,7 @@ export function assertStatusChange(tenant: Tenant, changes: TenantChanges): void
   if (tenant.status !== "deletion_due" || tenant.markedForDeletionAt === null) {
     throw conflict("Mark the tenant for deletion first.");
   }
-  const allowedAt = tenant.markedForDeletionAt.getTime() + tenantDeletionPeriodMs;
+  const allowedAt = tenant.markedForDeletionAt.getTime() + deletionPeriodMs;
   if (Date.now() < allowedAt) {
     throw conflict(`The final deletion can start on ${new Date(allowedAt).toISOString()}.`);
   }

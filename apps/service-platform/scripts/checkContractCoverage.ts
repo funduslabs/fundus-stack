@@ -4,8 +4,9 @@
  * tenant's resource by path was probed from another organization, and
  * every operation that declares events wrote one of them to the outbox.
  * The tenant resource operations are those served on a tenant host with a
- * path parameter, except the permission and product catalogues and the
- * OAuth metadata, whose ids are the same in every organization.
+ * path parameter, except the permission and product catalogues, the OAuth
+ * metadata and the deletion confirmations (their parameter is an event type),
+ * whose ids are the same in every organization.
  */
 import { type ApiOperation, checkContractCoverage } from "@fundusstack/testing";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
@@ -13,6 +14,7 @@ import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 /** Paths whose parameter names something every organization shares. */
 const SHARED_PATHS = [
   "/.well-known/",
+  "/api/platform/v1/deletion-confirmations/",
   "/api/platform/v1/organization/permissions/",
   "/api/platform/v1/organization/products/",
 ];

@@ -35,4 +35,26 @@ export const tenantProductsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   activeUsers: z.number().int().min(0).nullable().optional(),
+  /**
+   * The data of a disabled product: `kept`, or `being_deleted` once an operator started the final deletion (`PATCH`, 30 days after it was disabled, cannot be undone). Absent while the product is enabled and when nothing of it waits to be deleted.
+   */
+  dataStatus: z.enum(["kept", "being_deleted"]).optional(),
+  /**
+   * When the product was disabled; absent like `dataStatus`.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  disabledAt: timestampSchema.optional(),
+  /**
+   * The earliest time the final deletion of the data can start; absent like `dataStatus`.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  finalDeletionAllowedAt: timestampSchema.optional(),
+  /**
+   * While `being_deleted`: the services that have not confirmed that they deleted the data. The platform deletes the permissions and relationships only once it is empty.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  unconfirmedServices: z.array(z.string()).optional(),
 });

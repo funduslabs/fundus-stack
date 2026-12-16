@@ -4,12 +4,12 @@ import { hasPendingMessages } from "../../../shared/outbox/index.ts";
 import { deleteTenantRelationships } from "../../access/index.ts";
 import type { DeleteConfirmedTenantInput } from "../interfaces/DeleteConfirmedTenantInput.ts";
 import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
-import { purgeDueRepeatMs } from "../purgeDueRepeatMs.ts";
+import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
 import { claimTenantBeingDeleted } from "../repositories/claimTenantBeingDeleted.ts";
 import { deleteTenantRows } from "../repositories/deleteTenantRows.ts";
 import { listTenantObjects } from "../repositories/listTenantObjects.ts";
 import { updatePurgeDueAt } from "../repositories/updatePurgeDueAt.ts";
-import { tenantDeletionPeriodMs } from "../tenantDeletionPeriodMs.ts";
+import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 import { assertDeletionCoversSchema } from "./assertDeletionCoversSchema.ts";
 import { startTenantPurge } from "./startTenantPurge.ts";
 import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
@@ -56,7 +56,7 @@ export async function deleteConfirmedTenant(
 /** Whether the tenant has been marked long enough, checked again where the data is deleted. */
 function isPeriodOver(tenant: TenantBeingDeleted): boolean {
   const markedAt = tenant.markedForDeletionAt?.getTime();
-  return markedAt !== undefined && Date.now() >= markedAt + tenantDeletionPeriodMs;
+  return markedAt !== undefined && Date.now() >= markedAt + deletionPeriodMs;
 }
 
 /** Emits `platform.tenant.purge_due` again when the last one is 24 hours old. */

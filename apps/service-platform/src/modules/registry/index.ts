@@ -92,3 +92,11 @@ export { updateLocalModuleHeadersSchema } from "./schemas/updateLocalModuleHeade
 export { updateLocalModulePathSchema } from "./schemas/updateLocalModulePathSchema.ts";
 export { listModulesQuerySchema } from "./schemas/listModulesQuerySchema.ts";
 export { modulesListDocumentSchema } from "./schemas/modulesListDocumentSchema.ts";
+export { findEnabledProduct } from "./repositories/findEnabledProduct.ts";
+export { findProductDeletion } from "./repositories/findProductDeletion.ts";
+export { listAllProductDeletions } from "./repositories/listAllProductDeletions.ts";
+export { deleteProductDeletion } from "./repositories/deleteProductDeletion.ts";
+export { updateProductDeletion } from "./repositories/updateProductDeletion.ts";
+export { lockTenantProducts } from "./repositories/lockTenantProducts.ts";
+export { emitProductPurgeDue } from "./services/emitProductPurgeDue.ts";
+export type { TenantProductDeletion } from "./interfaces/TenantProductDeletion.ts";

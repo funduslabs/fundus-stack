@@ -373,6 +373,8 @@ internalSubscribers:
 
 A tenant is deleted for good only after every product of `products` has confirmed that it deleted its data, so
 each product subscribes to `platform.tenant.purge_due` and has a credential (`secret` or `jwks`) to confirm with.
+The data of a disabled product goes the same way: the product subscribes to `platform.product.purge_due` (covered by
+`platform.product.*`), and until it has confirmed, it cannot be enabled again for that tenant.
 
 Every value of a subchart is scoped to its parent, so an installation has
 exactly one `fundus-platform` dependency, and every product is registered

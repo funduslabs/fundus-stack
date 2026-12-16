@@ -1,18 +1,22 @@
 import type { JsonApiResource } from "@fundusstack/server";
 import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
+import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 
 /**
- * Turns a confirmation of a service into its `deletion-confirmations`
- * resource. Only confirmations that were given are shown.
+ * Turns the confirmation of a service into its `deletion-confirmations`
+ * resource; `confirmedAt` is `null` while the platform waits for it.
  */
-export function toDeletionConfirmationResource(confirmation: DeletionConfirmation): JsonApiResource {
+export function toDeletionConfirmationResource(
+  eventType: DeletionEventType,
+  confirmation: DeletionConfirmation,
+): JsonApiResource {
   return {
     type: "deletion-confirmations",
     id: confirmation.id,
     attributes: {
       service: confirmation.service,
-      eventType: "platform.tenant.purge_due",
-      confirmedAt: confirmation.confirmedAt?.toISOString(),
+      eventType,
+      confirmedAt: confirmation.confirmedAt?.toISOString() ?? null,
     },
   };
 }

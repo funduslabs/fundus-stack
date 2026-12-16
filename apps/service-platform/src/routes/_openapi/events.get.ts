@@ -41,6 +41,7 @@ defineRouteMeta({
         "platform.permission.unassigned",
         "platform.product.disabled",
         "platform.product.enabled",
+        "platform.product.purge_due",
         "platform.recovery_codes.generated",
         "platform.role.assigned",
         "platform.role.created",

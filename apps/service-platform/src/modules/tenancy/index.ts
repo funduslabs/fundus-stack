@@ -39,3 +39,13 @@ export { tenantsUpdateDocumentSchema } from "./schemas/tenantsUpdateDocumentSche
 export { updateOrganizationHeadersSchema } from "./schemas/updateOrganizationHeadersSchema.ts";
 export { updateTenantHeadersSchema } from "./schemas/updateTenantHeadersSchema.ts";
 export { updateTenantPathSchema } from "./schemas/updateTenantPathSchema.ts";
+export { assertTenantActive } from "./services/assertTenantActive.ts";
+export { lockTenantStatus } from "./services/lockTenantStatus.ts";
+export { listTenantsAwaitingDeletion } from "./repositories/listTenantsAwaitingDeletion.ts";
+export { updateDeletionRemindedAt } from "./repositories/updateDeletionRemindedAt.ts";
+export { unconfirmedServicesOf } from "./services/unconfirmedServicesOf.ts";
+export type { TenantAwaitingDeletion } from "./interfaces/TenantAwaitingDeletion.ts";
+export { getDeletionConfirmationHandler } from "./handlers/getDeletionConfirmationHandler.ts";
+export { deletionConfirmationStatesDocumentSchema } from "./schemas/deletionConfirmationStatesDocumentSchema.ts";
+export { getDeletionConfirmationPathSchema } from "./schemas/getDeletionConfirmationPathSchema.ts";
+export { getDeletionConfirmationQuerySchema } from "./schemas/getDeletionConfirmationQuerySchema.ts";

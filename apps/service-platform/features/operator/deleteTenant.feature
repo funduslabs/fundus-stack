@@ -226,7 +226,11 @@ Feature: Delete a tenant in two steps
     Given the tenant "acme" was marked for deletion 31 days ago
     And "olga" sets the status of tenant "acme" to "being_deleted"
     And the product "notes" holds a credential for "acme"
-    And the request header "Idempotency-Key" is "confirm-{scenario}"
+    When "notes" sends GET "/api/platform/v1/deletion-confirmations/platform.tenant.purge_due" to tenant "acme"
+    Then the response status is 200
+    And the response matches the documented schema
+    And the response value "/data/attributes/confirmedAt" is "null"
+    Given the request header "Idempotency-Key" is "confirm-{scenario}"
     And the request body is:
       """
       { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.tenant.purge_due" } } }

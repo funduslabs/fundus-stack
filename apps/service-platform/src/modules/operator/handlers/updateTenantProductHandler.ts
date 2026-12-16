@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { assertTenantChangeable, readTenant } from "../../tenancy/index.ts";
+import { assertTenantActive, assertTenantChangeable, readTenant } from "../../tenancy/index.ts";
 import {
   toTenantProductResult,
   updateTenantProduct,
@@ -10,8 +10,9 @@ import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
 
 /**
  * `PATCH /tenants/{tenantId}/products/{id}`: enables or disables a product
- * for a tenant (operators). An unknown tenant or product is `404`, a tenant
- * that is being deleted `409`.
+ * for a tenant, or starts the final deletion of a disabled one's data
+ * (operators). An unknown tenant or product is `404`, a tenant that is being
+ * deleted `409`.
  */
 export async function updateTenantProductHandler(
   context: RequestContext,
@@ -26,6 +27,7 @@ export async function updateTenantProductHandler(
     ifMatch: input.headers["if-match"],
     countActiveUsers: (product) => countActiveUsersOf(context, product),
     assertChangeable: assertTenantChangeable,
+    assertDeletable: assertTenantActive,
   });
   return toTenantProductResult({ status: 200, tenantId, view });
 }

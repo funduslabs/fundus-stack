@@ -376,3 +376,13 @@ Then(
     deepStrictEqual(rows, { sessions: 0, factors: 0, recoveryCodes: 0 });
   },
 );
+
+Then(
+  "the outbox of tenant {string} comes to hold {int} {string} events",
+  async function (this: PlatformWorld, tenant: string, count: number, type: string) {
+    await waitUntil(
+      async () => ((await eventsWithActorIn(this, { tenant, type })).length === count ? true : undefined),
+      { timeoutMs: 10_000, description: `${count} ${type} events in the outbox of ${tenant}` },
+    );
+  },
+);

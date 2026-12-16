@@ -11,7 +11,7 @@ export const deletionConfirmationsDocumentSchema = z.object({
     id: idSchema,
     attributes: z.object({
       service: z.string(),
-      eventType: z.enum(["platform.tenant.purge_due"]),
+      eventType: z.enum(["platform.tenant.purge_due", "platform.product.purge_due"]),
       confirmedAt: timestampSchema,
     }),
   }),

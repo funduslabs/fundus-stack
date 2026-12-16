@@ -21,4 +21,6 @@ export interface ChangeTenantProductInput {
    * and holds it until the transaction ends.
    */
   readonly assertChangeable: (transaction: TenantTransaction) => Promise<void>;
+  /** Throws unless the tenant of the transaction is in a state whose data may be deleted. */
+  readonly assertDeletable: (transaction: TenantTransaction) => Promise<void>;
 }

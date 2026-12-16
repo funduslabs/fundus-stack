@@ -21,9 +21,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "updateTenantProduct",
     tags: ["operator"],
-    summary: "Enable or disable a product of a tenant",
+    summary: "Enable or disable a product of a tenant, or delete the data of a disabled one",
     description:
-      "`enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.",
+      "`enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.\n\nNothing is deleted by itself. 30 days after the product was disabled (`finalDeletionAllowedAt`), `dataStatus: being_deleted` starts the final deletion of its data, only for an active tenant; it cannot be undone (409 before, while the product is enabled or when nothing waits to be deleted). The platform emits `platform.product.purge_due`, shows in `unconfirmedServices` whether the product still has to confirm (`POST /deletion-confirmations`) and only once it has, deletes the permissions and relationships of the product in the tenant. There is no way to delete without the confirmation, and until the data is deleted the product cannot be enabled again (409).",
     servers: [
       {
         url: "https://{operatorHost}",
@@ -54,6 +54,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },
@@ -61,11 +62,15 @@ defineRouteMeta({
     },
     security: [{ operatorSession: [] }],
     "x-fundus-permission": "operator",
-    "x-fundus-events": ["platform.product.enabled", "platform.product.disabled"],
+    "x-fundus-events": [
+      "platform.product.enabled",
+      "platform.product.disabled",
+      "platform.product.purge_due",
+    ],
   },
 });
 
-/** `PATCH /tenants/{tenantId}/products/{id}`: Enable or disable a product of a tenant. */
+/** `PATCH /tenants/{tenantId}/products/{id}`: Enable or disable a product of a tenant, or delete the data of a disabled one. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

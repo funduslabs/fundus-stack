@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["events"],
     summary: "Confirm that the calling service has deleted the data of a tenant",
     description:
-      "What a service answers to `platform.tenant.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted; the service and the tenant come from that token, never from the body. The platform deletes the tenant only after every installed service has confirmed, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion of the tenant has started it is 409. After the platform has deleted the tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.",
+      "What a service answers to `platform.tenant.purge_due` and `platform.product.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted and after the product of the service was disabled; the service, its product and the tenant come from that token, never from the body. The platform deletes a tenant only after every installed service has confirmed, and the permissions and relationships of a product only after that product has, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion has started it is 409, and so it is once the platform has finished the deletion of a product's data. After the platform has deleted a tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {
@@ -88,10 +88,10 @@ export default defineHandler({
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     readValidatedHeaders(event, createDeletionConfirmationHeadersSchema);
-    await readValidatedRequestBody(event, {
+    const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: deletionConfirmationsCreateDocumentSchema,
     });
-    return createDeletionConfirmationHandler(readRequestContext(event));
+    return createDeletionConfirmationHandler(readRequestContext(event), body.data.attributes.eventType);
   },
 });

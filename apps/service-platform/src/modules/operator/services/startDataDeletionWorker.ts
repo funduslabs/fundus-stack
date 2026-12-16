@@ -1,0 +1,36 @@
+import { startPollingWorker } from "@fundusstack/events-server";
+import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
+import { listAllProductDeletions } from "../../registry/index.ts";
+import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
+import { sendDeletionReminders } from "./sendDeletionReminders.ts";
+
+/**
+ * Starts this replica's worker of what waits to be deleted: every
+ * `durations.tenantDeletionPoll` it does the platform's part of the final
+ * deletions of products' data whose product confirmed
+ * (`deleteConfirmedProductData`) and reminds the operators when a week has
+ * passed (`sendDeletionReminders`). A product that fails is logged and tried
+ * again; it holds back no other.
+ */
+export function startDataDeletionWorker(context: ApplicationContext): BackgroundWorker {
+  return startPollingWorker({
+    runRound: async () => {
+      for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
+        if (purgeDueAt === null) continue;
+        try {
+          if (await deleteConfirmedProductData(context, { tenantId, product })) {
+            context.logger.info("product data deleted", { tenantId, product });
+          }
+        } catch (error) {
+          context.logger.warn("the deletion of a product's data failed", { tenantId, product, error });
+        }
+      }
+      await sendDeletionReminders(context);
+      return "idle";
+    },
+    intervalMs: context.config.durations.tenantDeletionPoll,
+    logger: context.logger,
+    name: "data-deletion",
+  });
+}

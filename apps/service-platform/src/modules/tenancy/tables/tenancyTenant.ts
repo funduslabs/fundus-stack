@@ -40,6 +40,8 @@ export const tenancyTenant = platformSchema.table(
     markedForDeletionAt: timestamp("marked_for_deletion_at", { withTimezone: true }),
     /** When `platform.tenant.purge_due` was last emitted for the tenant being deleted. */
     purgeDueAt: timestamp("purge_due_at", { withTimezone: true }),
+    /** When operators were last reminded that the tenant waits to be deleted; null before the first reminder. */
+    deletionRemindedAt: timestamp("deletion_reminded_at", { withTimezone: true }),
     /** Language for users who chose none. */
     defaultLocale: text("default_locale", { enum: ["en", "de"] })
       .notNull()

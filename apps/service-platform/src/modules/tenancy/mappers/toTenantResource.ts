@@ -1,6 +1,6 @@
 import type { JsonApiResource } from "@fundusstack/server";
 import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenantDeletionPeriodMs } from "../tenantDeletionPeriodMs.ts";
+import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 
 /**
  * Turns a tenant into its `tenants` resource, the operator's view of an
@@ -20,7 +20,7 @@ export function toTenantResource(tenant: Tenant): JsonApiResource {
         : {
             markedForDeletionAt: tenant.markedForDeletionAt.toISOString(),
             finalDeletionAllowedAt: new Date(
-              tenant.markedForDeletionAt.getTime() + tenantDeletionPeriodMs,
+              tenant.markedForDeletionAt.getTime() + deletionPeriodMs,
             ).toISOString(),
           }),
       ...(tenant.unconfirmedServices === undefined

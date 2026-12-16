@@ -7,7 +7,7 @@ import type { TenantChanges } from "../interfaces/TenantChanges.ts";
  * `platform.tenant.purge_due` is emitted.
  */
 export function deletionChangesOf(tenant: Tenant, changes: TenantChanges): TenantChanges {
-  if (changes.status === "deletion_due") return { markedForDeletionAt: new Date() };
+  if (changes.status === "deletion_due") return { markedForDeletionAt: new Date(), deletionRemindedAt: null };
   if (changes.status === "being_deleted") return { purgeDueAt: new Date() };
   if (changes.status === "suspended" && tenant.status === "deletion_due") {
     return { markedForDeletionAt: null };

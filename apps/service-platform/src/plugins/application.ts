@@ -9,6 +9,7 @@ import {
   listTenantIds,
   startTenantDeletionWorker,
 } from "../modules/tenancy/index.ts";
+import { startDataDeletionWorker } from "../modules/operator/index.ts";
 import { startSessionPurgeWorker, syncOperators } from "../modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";
@@ -20,7 +21,7 @@ import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
  * The one Nitro plugin of the service: creates the application context at
  * start with the modules' outbox consumers, starts migrations, the outbox
  * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
- * sign-ins and notifications, the final deletion of tenants, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
+ * sign-ins and notifications, the final deletion of tenants and of products' data with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
  * enabled products in the background, attaches the context to every request event and stops
  * everything on shutdown, flushing traces and metrics last.
  */
@@ -42,6 +43,7 @@ export default definePlugin((nitroApp) => {
       startSessionPurgeWorker,
       startNotificationPurgeWorker,
       (context) => startTenantDeletionWorker(context, tenantDataTables),
+      startDataDeletionWorker,
     ],
   });
   application.logger.info("service started");

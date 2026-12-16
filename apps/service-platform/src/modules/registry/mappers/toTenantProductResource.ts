@@ -1,11 +1,15 @@
 import type { JsonApiResource } from "@fundusstack/server";
+import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
+import type { ProductDeletion } from "../interfaces/ProductDeletion.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 
 /**
  * Turns a product of the installation into its `products` resource as an
  * operator sees it for one tenant: what its manifest says, in English, whether the
  * tenant has it enabled and since when, and, for an enabled product that
- * was counted, how many active users of the tenant hold `<slug>.use`.
+ * was counted, how many active users of the tenant hold `<slug>.use`, and,
+ * for a disabled one whose data is not deleted yet, when it was disabled and
+ * how far the final deletion is.
  */
 export function toTenantProductResource(tenantId: string, view: TenantProductView): JsonApiResource {
   const { product } = view;
@@ -22,7 +26,19 @@ export function toTenantProductResource(tenantId: string, view: TenantProductVie
       ...(view.activeUsers === undefined && view.enabledAt !== undefined
         ? {}
         : { activeUsers: view.activeUsers ?? null }),
+      ...(view.deletion === undefined ? {} : dataAttributesOf(view.deletion)),
     },
     links: { self: `/api/platform/v1/tenants/${tenantId}/products/${product.slug}` },
+  };
+}
+
+/** The attributes of a disabled product whose data waits to be deleted. */
+function dataAttributesOf(deletion: ProductDeletion) {
+  const beingDeleted = deletion.purgeDueAt !== null;
+  return {
+    dataStatus: beingDeleted ? "being_deleted" : "kept",
+    disabledAt: deletion.disabledAt.toISOString(),
+    finalDeletionAllowedAt: new Date(deletion.disabledAt.getTime() + deletionPeriodMs).toISOString(),
+    ...(beingDeleted ? { unconfirmedServices: deletion.confirmedAt === null ? [deletion.product] : [] } : {}),
   };
 }

@@ -12,6 +12,8 @@ export interface TenantChanges {
   readonly status?: "active" | "suspended" | "deletion_due" | "being_deleted";
   /** Set when the tenant is marked for deletion, cleared when the deletion is cancelled. */
   readonly markedForDeletionAt?: Date | null;
+  /** When operators were last reminded of the mark; cleared with a new one. */
+  readonly deletionRemindedAt?: Date | null;
   /** When `platform.tenant.purge_due` was emitted. */
   readonly purgeDueAt?: Date;
   /** New language for users who chose none. */

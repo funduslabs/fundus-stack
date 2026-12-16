@@ -223,7 +223,7 @@ defineRouteMeta({
                     properties: {
                       eventType: {
                         type: "string",
-                        enum: ["platform.tenant.purge_due"],
+                        enum: ["platform.tenant.purge_due", "platform.product.purge_due"],
                         description: "The event the service has handled.",
                       },
                     },
@@ -247,8 +247,39 @@ defineRouteMeta({
                     required: ["service", "eventType", "confirmedAt"],
                     properties: {
                       service: { type: "string", description: "Slug of the service that confirmed." },
-                      eventType: { type: "string", enum: ["platform.tenant.purge_due"] },
+                      eventType: {
+                        type: "string",
+                        enum: ["platform.tenant.purge_due", "platform.product.purge_due"],
+                      },
                       confirmedAt: { $ref: "#/components/schemas/Timestamp" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          DeletionConfirmationStatesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "deletion-confirmations" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      service: { type: "string", description: "Slug of the service." },
+                      eventType: {
+                        type: "string",
+                        enum: ["platform.tenant.purge_due", "platform.product.purge_due"],
+                      },
+                      confirmedAt: {
+                        oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
+                        description: "`null` while the platform waits for the confirmation.",
+                      },
                     },
                   },
                 },

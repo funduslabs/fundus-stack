@@ -90,6 +90,30 @@ defineRouteMeta({
                   "How many active users of the tenant hold the permission `<slug>.use`, as a number and never with names; `null` while the product is not enabled. It counts who may use the product, not who did.",
                 readOnly: true,
               },
+              dataStatus: {
+                type: "string",
+                enum: ["kept", "being_deleted"],
+                description:
+                  "The data of a disabled product: `kept`, or `being_deleted` once an operator started the final deletion (`PATCH`, 30 days after it was disabled, cannot be undone). Absent while the product is enabled and when nothing of it waits to be deleted.",
+              },
+              disabledAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description: "When the product was disabled; absent like `dataStatus`.",
+                readOnly: true,
+              },
+              finalDeletionAllowedAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description:
+                  "The earliest time the final deletion of the data can start; absent like `dataStatus`.",
+                readOnly: true,
+              },
+              unconfirmedServices: {
+                type: "array",
+                items: { type: "string" },
+                description:
+                  "While `being_deleted`: the services that have not confirmed that they deleted the data. The platform deletes the permissions and relationships only once it is empty.",
+                readOnly: true,
+              },
             },
           },
           TenantProducts: {
@@ -136,6 +160,12 @@ defineRouteMeta({
                         type: "boolean",
                         description:
                           "`true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days.",
+                      },
+                      dataStatus: {
+                        type: "string",
+                        enum: ["kept", "being_deleted"],
+                        description:
+                          "`being_deleted` starts the final deletion of a disabled product's data, which cannot be undone (30 days after it was disabled, else 409). `kept` changes nothing and is 409 once the deletion started.",
                       },
                     },
                   },

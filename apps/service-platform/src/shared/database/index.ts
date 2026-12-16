@@ -1,7 +1,7 @@
 /**
  * @file Database access of service-platform: tenant transactions with
- * row-level security, the webhook worker's
- * and the session purge worker's cross-tenant transactions, and
+ * row-level security, the cross-tenant transactions of the webhook, session
+ * purge and deletion workers, and
  * the helpers for defining tenant tables.
  */
 export type { DatabaseContext } from "./interfaces/DatabaseContext.ts";
@@ -16,6 +16,7 @@ export { platformSchema } from "./tables/platformSchema.ts";
 export { tenantIdSetting } from "./tenantIdSetting.ts";
 export { tenantIsolationPolicy } from "./tenantIsolationPolicy.ts";
 export { uuidColumn } from "./uuidColumn.ts";
+export { withProductDeletionTransaction } from "./withProductDeletionTransaction.ts";
 export { withSessionPurgeTransaction } from "./withSessionPurgeTransaction.ts";
 export { withTenantTransaction } from "./withTenantTransaction.ts";
 export { withWebhookWorkerTransaction } from "./withWebhookWorkerTransaction.ts";

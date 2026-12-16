@@ -36,6 +36,7 @@ export const tenantDataTables: readonly TenantDataTable[] = [
   { table: "registry_customer_service" },
   { table: "registry_enabled_product" },
   { table: "registry_local_module" },
+  { table: "registry_product_deletion" },
   { table: "trust_tenant_authority" },
   { table: "data_key" },
   { table: "tenancy_deletion_confirmation" },

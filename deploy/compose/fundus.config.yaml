@@ -69,8 +69,9 @@ platform:
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
   # The services that react to the events of every tenant, by event type
   # alone, whether or not they are products (README: Adding a product). Every
-  # product subscribes to `platform.tenant.purge_due` and confirms: a tenant is
-  # deleted only once each of them has.
+  # product subscribes to `platform.tenant.purge_due` and
+  # `platform.product.purge_due` and confirms: a tenant, and the data of a
+  # disabled product, is deleted only once each service concerned has.
   internalSubscribers: []
   #  - name: example
   #    url: http://host.docker.internal:4000/webhooks/platform

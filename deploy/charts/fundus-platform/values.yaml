@@ -77,8 +77,9 @@ products: {}
 # The internal subscribers of the installation, by name: services that react
 # to the events of every tenant, whether or not they are products (the MCP
 # gateway, `service-operator`). Rendered into `platform.internalSubscribers`.
-# Every product subscribes to `platform.tenant.purge_due`: a tenant is deleted
-# only once each of them has confirmed.
+# Every product subscribes to `platform.tenant.purge_due` and
+# `platform.product.purge_due`: a tenant, and the data of a disabled product, is
+# deleted only once each service concerned has confirmed.
 internalSubscribers: {}
 #  example:
 #    url: http://example-fundus-example:3000/webhooks/platform

@@ -1,5 +1,6 @@
 /**
- * One service the final deletion of a tenant waits for.
+ * The confirmation a service gives, or the platform still waits for, that it
+ * deleted data.
  */
 export interface DeletionConfirmation {
   /** Id of the confirmation. */
