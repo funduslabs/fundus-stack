@@ -74,7 +74,9 @@ async function start() {
     history: createMemoryHistory({ initialEntries: ["/sample"] }),
     context: { queryClient: new QueryClient() },
   });
-  createRoot(document.querySelector("#root")!).render(
+  const root = document.querySelector("#root");
+  if (root === null) throw new Error("The page has no #root element.");
+  createRoot(root).render(
     <PlatformRuntimeProvider runtime={runtime}>
       <RouterProvider router={router} />
     </PlatformRuntimeProvider>,
