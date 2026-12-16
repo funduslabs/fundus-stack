@@ -12,11 +12,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./DropdownMenu.tsx";
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "./DropdownMenuSub.tsx";
 import { IconButton } from "./IconButton.tsx";
 
 const meta: Meta<typeof DropdownMenu> = {
@@ -103,47 +101,48 @@ function GroupBy(): JSX.Element {
   );
 }
 
+function ColumnOptions(): JSX.Element {
+  const [columns, setColumns] = useState({
+    isOwnerShown: true,
+    isLastSeenShown: true,
+    isRegionShown: false,
+  });
+  function handleOwnerChange(isChecked: boolean): void {
+    setColumns({ ...columns, isOwnerShown: isChecked });
+  }
+  function handleLastSeenChange(isChecked: boolean): void {
+    setColumns({ ...columns, isLastSeenShown: isChecked });
+  }
+  function handleRegionChange(isChecked: boolean): void {
+    setColumns({ ...columns, isRegionShown: isChecked });
+  }
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>Columns</DropdownMenuLabel>
+      <DropdownMenuCheckboxItem checked={columns.isOwnerShown} onCheckedChange={handleOwnerChange}>
+        Owner
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem checked={columns.isLastSeenShown} onCheckedChange={handleLastSeenChange}>
+        Last seen
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem checked={columns.isRegionShown} onCheckedChange={handleRegionChange}>
+        Region
+      </DropdownMenuCheckboxItem>
+    </DropdownMenuGroup>
+  );
+}
+
 export const CheckboxesAndRadios: IStory = {
-  render: function ViewOptions() {
-    const [columns, setColumns] = useState({
-      isOwnerShown: true,
-      isLastSeenShown: true,
-      isRegionShown: false,
-    });
-    function handleOwnerChange(isChecked: boolean): void {
-      setColumns({ ...columns, isOwnerShown: isChecked });
-    }
-    function handleLastSeenChange(isChecked: boolean): void {
-      setColumns({ ...columns, isLastSeenShown: isChecked });
-    }
-    function handleRegionChange(isChecked: boolean): void {
-      setColumns({ ...columns, isRegionShown: isChecked });
-    }
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button size="sm">Display</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-52">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Columns</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem checked={columns.isOwnerShown} onCheckedChange={handleOwnerChange}>
-              Owner
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={columns.isLastSeenShown}
-              onCheckedChange={handleLastSeenChange}
-            >
-              Last seen
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem checked={columns.isRegionShown} onCheckedChange={handleRegionChange}>
-              Region
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <GroupBy />
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  },
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm">Display</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52">
+        <ColumnOptions />
+        <DropdownMenuSeparator />
+        <GroupBy />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
 };

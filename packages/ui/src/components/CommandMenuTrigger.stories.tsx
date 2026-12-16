@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { action } from "storybook/actions";
+import { fn } from "storybook/test";
 import { CommandMenu } from "./CommandMenu.tsx";
-import { CommandMenuTrigger, useCommandMenuShortcut } from "./CommandMenuTrigger.tsx";
+import { useCommandMenuShortcut } from "../hooks/useCommandMenuShortcut.ts";
+import type { ICommandMenuItem } from "../interfaces/ICommandMenuItem.ts";
+import { CommandMenuTrigger } from "./CommandMenuTrigger.tsx";
 
 const meta: Meta<typeof CommandMenuTrigger> = {
   title: "Overlays/CommandMenuTrigger",
   component: CommandMenuTrigger,
-  args: { label: "Search or run a command", onClick: action("click") },
+  args: { label: "Search or run a command", onClick: fn() },
 };
 
 export default meta;
@@ -18,30 +21,44 @@ export const Default: IStory = {};
 
 export const WithOtherKeys: IStory = { args: { shortcut: ["/"] } };
 
-function Palette({ label }: { label: string }) {
-  const [open, setOpen] = useState(false);
+interface IPaletteProps {
+  /** The text of the trigger. */
+  readonly label: string;
+}
+
+function Palette({ label }: IPaletteProps): JSX.Element {
+  const [isOpen, setOpen] = useState(false);
   const [page, setPage] = useState<string>();
-  useCommandMenuShortcut(() => setOpen((current) => !current));
+  function handleToggle(): void {
+    setOpen((isCurrent) => !isCurrent);
+  }
+  useCommandMenuShortcut(handleToggle);
+  function handleClick(): void {
+    setOpen(true);
+  }
+  function handleOpenChange(isNextOpen: boolean): void {
+    setOpen(isNextOpen);
+  }
   /** Reports the page an item goes to, in the actions panel and below the trigger. */
-  const go = (target: string) => () => {
-    action("select")(target);
-    setPage(target);
-  };
+  function item(id: string, label: string, icon: string): ICommandMenuItem {
+    function handleSelect(): void {
+      action("select")(id);
+      setPage(id);
+    }
+    return { id, label, icon, onSelect: handleSelect };
+  }
   return (
     <>
-      <CommandMenuTrigger label={label} onClick={() => setOpen(true)} />
+      <CommandMenuTrigger label={label} onClick={handleClick} />
       <output className="ml-3 text-sm text-fg-muted">{page && `Went to ${page}`}</output>
       <CommandMenu
-        open={open}
-        onOpenChange={setOpen}
+        open={isOpen}
+        onOpenChange={handleOpenChange}
         groups={[
           {
             id: "pages",
             heading: "Go to",
-            items: [
-              { id: "home", label: "Home", icon: "home", onSelect: go("home") },
-              { id: "users", label: "Users", icon: "users", onSelect: go("users") },
-            ],
+            items: [item("home", "Home", "home"), item("users", "Users", "users")],
           },
         ]}
       />

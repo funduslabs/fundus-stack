@@ -8,14 +8,8 @@ import type { ICommandMenuItem } from "../interfaces/ICommandMenuItem.ts";
 import type { ICommandMenuProps } from "../interfaces/ICommandMenuProps.ts";
 import type { ICommandMenuResultsProps } from "../interfaces/ICommandMenuResultsProps.ts";
 import { visibleCommandGroups } from "../services/visibleCommandGroups.ts";
-import {
-  CommandDialog,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandShortcut,
-} from "./Command.tsx";
+import { CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./Command.tsx";
+import { CommandDialog } from "./CommandDialog.tsx";
 import { Kbd, KbdShortcut } from "./Kbd.tsx";
 import { NavigationIcon } from "./NavigationIcon.tsx";
 import { Spinner } from "./Spinner.tsx";

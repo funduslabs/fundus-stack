@@ -11,11 +11,9 @@ import {
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./ContextMenu.tsx";
+import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "./ContextMenuSub.tsx";
 
 const meta: Meta<typeof ContextMenu> = {
   title: "Overlays/ContextMenu",
@@ -55,6 +53,12 @@ export const CheckboxesRadiosAndSubmenu: IStory = {
   render: function ViewOptions() {
     const [isOwnerShown, setOwnerShown] = useState(true);
     const [grouping, setGrouping] = useState("status");
+    function handleOwnerChange(isChecked: boolean): void {
+      setOwnerShown(isChecked);
+    }
+    function handleGroupingChange(value: string): void {
+      setGrouping(value);
+    }
     return (
       <ContextMenu>
         <ContextMenuTrigger className="grid h-40 w-80 place-items-center rounded-xl border border-dashed border-border-strong text-base text-fg-muted">
@@ -63,13 +67,13 @@ export const CheckboxesRadiosAndSubmenu: IStory = {
         <ContextMenuContent className="w-52">
           <ContextMenuGroup>
             <ContextMenuLabel>Columns</ContextMenuLabel>
-            <ContextMenuCheckboxItem checked={isOwnerShown} onCheckedChange={setOwnerShown}>
+            <ContextMenuCheckboxItem checked={isOwnerShown} onCheckedChange={handleOwnerChange}>
               Owner
             </ContextMenuCheckboxItem>
           </ContextMenuGroup>
           <ContextMenuSeparator />
           <ContextMenuLabel>Group by</ContextMenuLabel>
-          <ContextMenuRadioGroup value={grouping} onValueChange={setGrouping}>
+          <ContextMenuRadioGroup value={grouping} onValueChange={handleGroupingChange}>
             <ContextMenuRadioItem value="status">Status</ContextMenuRadioItem>
             <ContextMenuRadioItem value="owner">Owner</ContextMenuRadioItem>
           </ContextMenuRadioGroup>

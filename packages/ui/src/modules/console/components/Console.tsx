@@ -29,7 +29,6 @@ import {
 } from "../../../components/Breadcrumb.tsx";
 import { Button } from "../../../components/Button.tsx";
 import {
-  CommandDialog,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -37,6 +36,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "../../../components/Command.tsx";
+import { CommandDialog } from "../../../components/CommandDialog.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,

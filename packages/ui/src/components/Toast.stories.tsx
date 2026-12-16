@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { toast } from "../services/toast.ts";
 import { Button } from "./Button.tsx";
 import { Toaster } from "./Toast.tsx";
+import { dismissToast } from "../services/dismissToast.ts";
 import { toastPromise } from "../services/toastPromise.ts";
 
 const meta: Meta<typeof Toaster> = {
@@ -49,13 +50,11 @@ function handleWithActionClick(): void {
 }
 
 function handleFailingPromiseClick(): void {
-  toast
-    .promise(Promise.reject(new Error("offline")), {
-      loading: "Syncing members…",
-      success: "214 members synced",
-      error: "Sync failed",
-    })
-    .catch(handleSyncFailure);
+  toastPromise(Promise.reject(new Error("offline")), {
+    loading: "Syncing members…",
+    success: "214 members synced",
+    error: "Sync failed",
+  }).catch(handleSyncFailure);
 }
 
 /** The toast shows the failure; nothing else to do. */
@@ -89,11 +88,11 @@ function handleSaveClick(): void {
 }
 
 function handleFailClick(): void {
-  toast.error("Could not save", { id: "save" });
+  toast("Could not save", { id: "save", variant: "error" });
 }
 
 function handleDismissClick(): void {
-  toast.dismiss("save");
+  dismissToast("save");
 }
 
 /** A toast with an `id` is replaced by the next one with that `id`, and dismissed by it. */

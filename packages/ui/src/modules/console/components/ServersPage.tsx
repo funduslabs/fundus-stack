@@ -7,7 +7,8 @@ import { Avatar } from "../../../components/Avatar.tsx";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Card } from "../../../components/Card.tsx";
-import { DataTable, DataTableToolbar } from "../../../components/DataTable.tsx";
+import { DataTable } from "../../../components/DataTable.tsx";
+import { DataTableToolbar } from "../../../components/DataTableToolbar.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,

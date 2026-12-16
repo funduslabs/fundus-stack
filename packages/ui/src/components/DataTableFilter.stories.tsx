@@ -41,12 +41,24 @@ export const Filtering: IStory = {
 /** Owns its state, as a page would: picking values keeps the menu open. */
 export const Interactive: IStory = {
   render: function Render() {
-    const [status, setStatus] = useState<string[]>(["healthy"]);
-    const [transport, setTransport] = useState<string[]>([]);
+    const [status, setStatus] = useState<readonly string[]>(["healthy"]);
+    const [transport, setTransport] = useState<readonly string[]>([]);
+    function handleStatusChange(value: readonly string[]): void {
+      setStatus(value);
+    }
+    function handleTransportChange(value: readonly string[]): void {
+      setTransport(value);
+    }
     return (
       <DataTableFilter
         groups={[
-          { id: "status", label: "Status", options: STATUS_OPTIONS, value: status, onValueChange: setStatus },
+          {
+            id: "status",
+            label: "Status",
+            options: STATUS_OPTIONS,
+            value: status,
+            onValueChange: handleStatusChange,
+          },
           {
             id: "transport",
             label: "Transport",
@@ -55,7 +67,7 @@ export const Interactive: IStory = {
               { value: "sse", label: "SSE" },
             ],
             value: transport,
-            onValueChange: setTransport,
+            onValueChange: handleTransportChange,
           },
         ]}
       />

@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { ContextMenu as MenuPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
@@ -38,16 +38,6 @@ export function ContextMenuTrigger(props: ComponentProps<typeof MenuPrimitive.Tr
  */
 export function ContextMenuGroup(props: ComponentProps<typeof MenuPrimitive.Group>): JSX.Element {
   return <MenuPrimitive.Group {...props} />;
-}
-
-/**
- * Holds the open state of a submenu; renders the Radix `ContextMenu.Sub`.
- *
- * @param props The props of the Radix `ContextMenu.Sub`, passed on.
- * @returns The root of the submenu.
- */
-export function ContextMenuSub(props: ComponentProps<typeof MenuPrimitive.Sub>): JSX.Element {
-  return <MenuPrimitive.Sub {...props} />;
 }
 
 /**
@@ -179,43 +169,4 @@ export function ContextMenuSeparator({
   ...props
 }: ComponentProps<typeof MenuPrimitive.Separator>): JSX.Element {
   return <MenuPrimitive.Separator className={cn(MENU_SEPARATOR_CLASSES, className)} {...props} />;
-}
-
-/**
- * The item that opens a submenu, with a chevron on the right.
- *
- * @param props The props of the Radix `ContextMenu.SubTrigger`, passed on.
- * @returns The item.
- */
-export function ContextMenuSubTrigger({
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof MenuPrimitive.SubTrigger>): JSX.Element {
-  return (
-    <MenuPrimitive.SubTrigger
-      className={cn(MENU_ITEM_CLASSES, "data-[state=open]:bg-hover", className)}
-      {...props}
-    >
-      {children}
-      <ChevronRight className="ml-auto" />
-    </MenuPrimitive.SubTrigger>
-  );
-}
-
-/**
- * The panel of a submenu, beside its trigger.
- *
- * @param props The props of the Radix `ContextMenu.SubContent`, passed on.
- * @returns The panel, in a portal.
- */
-export function ContextMenuSubContent({
-  className,
-  ...props
-}: ComponentProps<typeof MenuPrimitive.SubContent>): JSX.Element {
-  return (
-    <MenuPrimitive.Portal>
-      <MenuPrimitive.SubContent className={cn(MENU_CONTENT_CLASSES, className)} {...props} />
-    </MenuPrimitive.Portal>
-  );
 }

@@ -94,7 +94,8 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
     onRestart: () => location.reload(),
     onPermissions: host.access.setPermissions,
     onModules: () =>
-      toast.info(i18n.t("modules.changed"), {
+      toast(i18n.t("modules.changed"), {
+        variant: "info",
         duration: Number.POSITIVE_INFINITY,
         action: { label: i18n.t("module.reload"), onClick: () => location.reload() },
       }),
