@@ -1,5 +1,21 @@
 # @fundusstack/pseudonymization
 
+## 0.5.0
+
+### Minor Changes
+
+- 83b4814: Breaking: `createPseudonymizer`, `createSqlPseudonymKeys`, `createSqlErasureJournal`, `pseudonymMigrationSql`,
+  `pseudonymTenantKeyMigrationSql`, `erasureJournalMigrationSql` and `pseudonymousActor` return an `IResult`, and every
+  method of `Pseudonymizer`, `PseudonymKeys` (except `versionsOf`) and `ErasureJournal` returns a `Promise` of one
+  instead of rejecting with a `FundusError`. An own `PseudonymKeys` or `ErasureJournal`, and the `lookupOf` given to
+  `ErasureJournal.contains`, must return results too. A failed result, not a thrown error, now means: roll the tenant
+  transaction back.
+
+### Patch Changes
+
+- Updated dependencies [5a19113]
+  - @fundusstack/secrets@0.7.0
+
 ## 0.4.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/secrets-azure-key-vault",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Azure Key Vault provider for @fundusstack/secrets: azkv:// references to Key Vault secrets with workload identity, managed identity or client credentials.",
   "license": "Apache-2.0",
   "repository": {

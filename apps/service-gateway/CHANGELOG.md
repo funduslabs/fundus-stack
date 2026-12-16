@@ -1,5 +1,20 @@
 # @fundusstack/service-gateway
 
+## 0.13.0
+
+### Minor Changes
+
+- 2f14aae: The gateway forwards `/api/x-<name>/…` to the customer service of the tenant over mutual TLS, with a client
+  certificate of the tenant's own authority whose key never leaves the replica, renewed after two thirds of its life, and
+  with connections pooled per tenant. It answers `404` to `/_internal/…` from clients.
+
+### Patch Changes
+
+- Updated dependencies [b54ae5d]
+- Updated dependencies [a0d2546]
+  - @fundusstack/manifest@0.7.0
+  - @fundusstack/mtls@0.2.0
+
 ## 0.12.0
 
 ### Minor Changes
