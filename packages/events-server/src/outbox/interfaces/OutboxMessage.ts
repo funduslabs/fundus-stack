@@ -1,10 +1,9 @@
 import type { OutboxPayload } from "./OutboxPayload.ts";
 
 /**
- * An outbox message a replica claimed and now works off. A type alias, so
- * it types the rows of a query.
+ * An outbox message a replica claimed and now works off.
  */
-export type OutboxMessage<TUpdate, TFilter> = {
+export interface OutboxMessage<TUpdate, TFilter> {
   /** Tenant of the message. */
   readonly tenantId: string;
   /** Id of the message. */
@@ -13,4 +12,4 @@ export type OutboxMessage<TUpdate, TFilter> = {
   readonly payload: OutboxPayload<TUpdate, TFilter>;
   /** Attempts including this one. */
   readonly attempts: number;
-};
+}
