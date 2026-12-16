@@ -89,8 +89,15 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
 - **Pools.** One agent per tenant, server authority and certificate: a connection never carries the certificate of
   another tenant, and requests on an older certificate finish before its agent closes.
 - **The server.** Trusted only with the authority the registration names; the JWT's `aud` is the slug.
+- **Its address.** A tenant entered it, so it passes the address guard of the [way out](#way-out) (policy § 9.5 (6)):
+  every agent of a tenant is guarded (`guardAgent` of `@fundusstack/server`), and what the way out refuses is `502`
+  `bad_gateway` here, checked on the address dialled after the name is resolved (DNS rebinding), before any connection
+  is opened. The answer does not tell a refused address from an unreachable one; the gateway's log names the cause
+  (`outbound_address_forbidden`). A new guard, after the addresses of `service-platform` or Valkey changed, retires the
+  pooled agents. Every later connection to a server of a tenant, such as the customer modules of FUN-157, takes its agent
+  from `tenantTransport.agentFor` and is guarded the same way.
 
-It needs `tls`: without it a call to a customer service is `502`.
+It needs `tls` and `wayOut`, whose networks it must not reach: without either a call to a customer service is `502`.
 
 ## Way out
 
@@ -156,7 +163,7 @@ The Cucumber features of `service-platform` run through the gateway: the test en
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
 Streamable HTTP and timeouts; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
-out).
+out; `customerServiceProxy.feature` the customer services and the addresses they must not have).
 
 ## Commands
 

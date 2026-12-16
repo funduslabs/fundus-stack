@@ -1,12 +1,12 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerOptions } from "@fundusstack/mtls";
+import type { ProtectedAddressGuard } from "@fundusstack/server";
 import http from "node:http";
 import https from "node:https";
 import { toNodeHandler } from "nitro/h3";
 import type { GatewayConfig } from "../../../config/interfaces/GatewayConfig.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { createWayOutApp } from "./createWayOutApp.ts";
-import { createWayOutGuard } from "./createWayOutGuard.ts";
 
 /**
  * Starts the way out on a port of its own, when `gateway.wayOut` is set.
@@ -14,18 +14,18 @@ import { createWayOutGuard } from "./createWayOutGuard.ts";
  * certificate of the internal authority besides its JWT.
  *
  * @param application - The application.
+ * @param guard - The address guard of `createWayOutGuard`, which the gateway shares with its tenant transport.
  * @returns How to stop it, or `invalid_config`.
  */
 export function startWayOut(
   application: ApplicationContext,
+  guard: ProtectedAddressGuard | undefined,
 ): IResult<{ readonly close: () => void }, IError<"invalid_config">> {
   const { config, logger } = application;
-  if (config.wayOut === undefined) return ok({ close: () => undefined });
-  const guard = createWayOutGuard({ config, wayOut: config.wayOut, logger });
-  if (!guard.isOk) return guard;
+  if (config.wayOut === undefined || guard === undefined) return ok({ close: () => undefined });
   const tls = serverTlsOf(application);
   if (!tls.isOk) return tls;
-  const handler = toNodeHandler(createWayOutApp({ application, guard: guard.value }));
+  const handler = toNodeHandler(createWayOutApp({ application, guard }));
   const server =
     tls.value === undefined
       ? http.createServer(handler)
@@ -34,7 +34,6 @@ export function startWayOut(
   logger.info("way out started");
   return ok({
     close: () => {
-      guard.value.close();
       server.close();
       server.closeAllConnections();
     },

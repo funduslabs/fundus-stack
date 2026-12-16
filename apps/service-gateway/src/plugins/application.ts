@@ -8,6 +8,7 @@ import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
+import { createWayOutGuard } from "../modules/wayOut/services/createWayOutGuard.ts";
 import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { createInternalTransport } from "../transport/createInternalTransport.ts";
@@ -16,8 +17,10 @@ import { createTenantTransport } from "../transport/createTenantTransport.ts";
 /**
  * The one Nitro plugin of the gateway: creates the application context at
  * start (configuration, logger, telemetry, the transport to the services
- * of the installation, the readiness check of `service-platform`), starts the way out, attaches it to every request event and flushes
- * traces and metrics on shutdown.
+ * of the installation, the readiness check of `service-platform`, the
+ * address guard of every connection to a server of a tenant), starts the way
+ * out, attaches it to every request event and flushes traces and metrics on
+ * shutdown.
  */
 export default definePlugin((nitroApp) => {
   const config = loadGatewayConfig();
@@ -25,6 +28,12 @@ export default definePlugin((nitroApp) => {
   const logger = createLogger({ level: config.logLevel, service: build });
   const transport = createInternalTransport({ tls: config.tls, logger });
   if (!transport.isMutual) logger.warn("connections to the services of the installation are not encrypted");
+  const guard =
+    config.wayOut === undefined ? undefined : createWayOutGuard({ config, wayOut: config.wayOut, logger });
+  if (guard?.isOk === false) {
+    throw createError({ status: 500, message: `gateway.wayOut: ${guard.error.detail}` });
+  }
+  const addressGuard = guard?.isOk === true ? guard.value : undefined;
   const application: ApplicationContext = {
     config,
     logger,
@@ -35,10 +44,15 @@ export default definePlugin((nitroApp) => {
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
     platformOperations: createPlatformOperations({ config, logger, transport }),
     transport,
-    tenantTransport: createTenantTransport({ config, transport, logger }),
+    tenantTransport: createTenantTransport({
+      config,
+      transport,
+      logger,
+      ...(addressGuard === undefined ? {} : { guard: addressGuard }),
+    }),
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
-  const wayOut = startWayOut(application);
+  const wayOut = startWayOut(application, addressGuard);
   if (!wayOut.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${wayOut.error.detail}` });
   logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
@@ -48,6 +62,7 @@ export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook("close", async () => {
     logger.info("service stopping");
     wayOut.value.close();
+    addressGuard?.close();
     application.exchangeCache.close();
     await application.telemetry?.shutdown();
   });

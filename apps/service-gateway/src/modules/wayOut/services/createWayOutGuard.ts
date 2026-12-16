@@ -8,7 +8,9 @@ import { PRIVATE_NETWORKS } from "../constants/PRIVATE_NETWORKS.ts";
  * The address guard of the way out: loopback, metadata and link-local
  * addresses, the configured networks of the cluster and further blocked
  * ones, the private networks when the configuration blocks them, and the
- * addresses `service-platform` and Valkey resolve to.
+ * addresses `service-platform` and Valkey resolve to. The gateway creates
+ * one at start and checks with it every connection to a server of a tenant,
+ * customer services included (`createTenantTransport`).
  *
  * @param input - The configuration and the logger.
  * @returns The guard, or `invalid_config` for an entry that is no address or network.
