@@ -1,13 +1,10 @@
 import { FundusError } from "@fundusstack/core";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
-import { holdsPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ModuleAssetInput } from "../interfaces/ModuleAssetInput.ts";
 import { moduleAssetContentTypeOf } from "../mappers/moduleAssetContentTypeOf.ts";
-import { isProductEnabled } from "./isProductEnabled.ts";
-import { productCallError } from "./productCallError.ts";
+import { modulesOfTenant } from "./modulesOfTenant.ts";
 
 /** Response headers of the product passed on: what lets the browser revalidate. */
 const PASSED_RESPONSE_HEADERS = ["etag", "last-modified"] as const;
@@ -16,38 +13,32 @@ const PASSED_RESPONSE_HEADERS = ["etag", "last-modified"] as const;
 const PASSED_REQUEST_HEADERS = ["if-none-match", "if-modified-since"] as const;
 
 /**
- * Serves a file of a product's module on the tenant origin (ADR G-0016
- * §3.3): only for the accepted version of an `available` product (`404`
- * otherwise, also for a file type other than JavaScript, CSS, JSON, fonts
- * and images), only when the product is enabled for the tenant (`404`, the
- * same answer) and the caller holds `<slug>.use` (`403`
- * `permission_missing`). It fetches `<origin>/module/<version>/<path>`
- * with the same method, without cookies, credentials or the query,
- * following no redirect, and passes on `200` and `304` with the media
- * type of the extension, cached only with revalidation through these
- * checks (`ETag`); the product's `404` is a `404`, any other answer
- * `502` `bad_gateway`, no status within `durations.proxyTimeout` `504`.
+ * Serves a file of a module of the tenant on the tenant's origin, until the
+ * module proxy of `service-gateway` takes this over (FUN-157): only for a
+ * module of the installation in the tenant's module list, so of a product
+ * enabled for the tenant (`404` otherwise, also for a file type other than
+ * JavaScript, CSS, JSON, fonts and images). Customer modules are served only
+ * by the module proxy, over mTLS. It checks no permission: every user of the
+ * tenant loads every module's configuration, whose `isEnabled` decides.
+ * It fetches `<module url>/<path>` with the same method, without cookies,
+ * credentials or the query, following no redirect, and passes on `200` and
+ * `304` with the media type of the extension, revalidated every time
+ * (`ETag`), so a new build is live on the next page load; the module's `404`
+ * is a `404`, any other answer `502` `bad_gateway`, no status within
+ * `durations.proxyTimeout` `504`.
  */
 export async function serveModuleAsset(context: RequestContext, input: ModuleAssetInput): Promise<Response> {
-  const product = findRegisteredProduct(context, input.product);
-  const manifest = product?.manifest;
   const contentType = moduleAssetContentTypeOf(input.path);
-  if (
-    product === undefined ||
-    manifest === undefined ||
-    product.status !== "available" ||
-    manifest.version !== input.version ||
+  const module =
     contentType === undefined
-  ) {
+      ? undefined
+      : (await modulesOfTenant(context, { tenantId: requestTenantOf(context).id })).find(
+          (candidate) => candidate.slug === input.module && candidate.source === "installation",
+        );
+  if (module === undefined || contentType === undefined) {
     throw new FundusError("not_found", "No such module file.", { status: 404 });
   }
-  if (!(await isProductEnabled(context, { tenantId: requestTenantOf(context).id, product: product.slug }))) {
-    throw new FundusError("not_found", "No such module file.", { status: 404 });
-  }
-  if (!(await holdsPermission(context, { permissionId: `${product.slug}.use` }))) {
-    throw productCallError("permission_missing", `Loading this needs the permission ${product.slug}.use.`);
-  }
-  const origin = product.config.origin.replace(/\/+$/u, "");
+  const base = module.url.replace(/\/+$/u, "");
   const headers = new Headers({
     "x-request-id": context.requestId,
     traceparent: formatTraceparent(context.trace),
@@ -63,7 +54,7 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   );
   let upstream: Response;
   try {
-    upstream = await fetch(`${origin}/module/${manifest.version}/${input.path}`, {
+    upstream = await fetch(`${base}/${input.path}`, {
       method: input.method,
       headers,
       credentials: "omit",
@@ -74,7 +65,7 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
     const timedOut = waitForHeaders.signal.aborted;
     throw new FundusError(
       timedOut ? "gateway_timeout" : "bad_gateway",
-      `${product.slug} ${timedOut ? "did not answer in time" : "cannot be reached"}.`,
+      `${module.slug} ${timedOut ? "did not answer in time" : "cannot be reached"}.`,
       { status: timedOut ? 504 : 502 },
     );
   } finally {
@@ -83,12 +74,11 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   if (upstream.status !== 200 && upstream.status !== 304) {
     await upstream.body?.cancel();
     if (upstream.status === 404) throw new FundusError("not_found", "No such module file.", { status: 404 });
-    throw new FundusError("bad_gateway", `${product.slug} answered ${upstream.status}.`, { status: 502 });
+    throw new FundusError("bad_gateway", `${module.slug} answered ${upstream.status}.`, { status: 502 });
   }
   const answer = new Headers({
     "content-type": contentType,
-    // Files below a version never change (ADR G-0016 §3.2), but access does: the
-    // browser revalidates every time, so a revoked user gets no cached code.
+    // The entry has no content hash and changes with every build: the browser revalidates every time.
     "cache-control": "private, no-cache",
     "x-content-type-options": "nosniff",
     "cross-origin-resource-policy": "same-origin",
