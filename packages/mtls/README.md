@@ -17,6 +17,7 @@ serialising one shows no key.
 | `loadTlsIdentity`            | Reads the files, checks that key and certificate belong together, and reads them again after a change           |
 | `createMtlsServerOptions`    | Options of a Node.js HTTPS server that asks for a client certificate of the authority and follows renewed files |
 | `isAuthorizedPeer`           | Whether the socket of a request presented a client certificate of a trusted authority                           |
+| `peerCommonNameOf`           | The common name of an authorized peer's client certificate, e.g. `service-gateway`                              |
 | `createMtlsAgent`            | `node:https` agents that present the certificate and trust only the authority; a new agent after a renewal      |
 | `createMtlsFetch`            | A `fetch` over mutual TLS (undici) that refuses every `http:` URL                                               |
 | `createCertificateRequest`   | A new ECDSA P-256 key and a signed PKCS #10 request for it; the key stays with its maker                        |
@@ -94,8 +95,9 @@ const stored = encryptSecret({
 });
 ```
 
-`@peculiar/x509` builds the certificates; the package loads the Reflect
-polyfill it needs (`reflect-metadata`) itself.
+`@peculiar/x509` builds the certificates. The package loads it, and the Reflect polyfill it needs (`reflect-metadata`),
+with a dynamic import when a certificate is built: a bundler may otherwise run the polyfill, a CommonJS module, after
+x509.
 
 ## Certificates whose key stays where it is used
 

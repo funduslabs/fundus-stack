@@ -1,17 +1,6 @@
-import "reflect-metadata";
-import {
-  AuthorityKeyIdentifierExtension,
-  BasicConstraintsExtension,
-  ExtendedKeyUsage,
-  ExtendedKeyUsageExtension,
-  KeyUsageFlags,
-  KeyUsagesExtension,
-  SubjectAlternativeNameExtension,
-  SubjectKeyIdentifierExtension,
-  type Extension,
-  type X509Certificate,
-} from "@peculiar/x509";
+import type { Extension } from "@peculiar/x509";
 import type { IEndEntityExtensionsOfArgs } from "./interfaces/IEndEntityExtensionsOfArgs.ts";
+import { loadX509 } from "./loadX509.ts";
 
 /**
  * The extensions of an end-entity certificate: no authority, a key for
@@ -22,6 +11,16 @@ import type { IEndEntityExtensionsOfArgs } from "./interfaces/IEndEntityExtensio
  * @returns The extensions.
  */
 export async function endEntityExtensionsOf(args: IEndEntityExtensionsOfArgs): Promise<Extension[]> {
+  const {
+    AuthorityKeyIdentifierExtension,
+    BasicConstraintsExtension,
+    ExtendedKeyUsage,
+    ExtendedKeyUsageExtension,
+    KeyUsageFlags,
+    KeyUsagesExtension,
+    SubjectAlternativeNameExtension,
+    SubjectKeyIdentifierExtension,
+  } = await loadX509();
   const { dnsNames = [], ipAddresses = [], uris = [], usages } = args.args;
   const names = [
     ...dnsNames.map((value) => ({ type: "dns" as const, value })),
@@ -35,13 +34,8 @@ export async function endEntityExtensionsOf(args: IEndEntityExtensionsOfArgs): P
       usages.map((usage) => (usage === "server" ? ExtendedKeyUsage.serverAuth : ExtendedKeyUsage.clientAuth)),
     ),
     await SubjectKeyIdentifierExtension.create(args.publicKey),
-    await authorityKeyIdentifierOf(args.issuer),
+    await AuthorityKeyIdentifierExtension.create(args.issuer, false),
   ];
   if (names.length > 0) extensions.push(new SubjectAlternativeNameExtension(names));
   return extensions;
-}
-
-/** The authority key identifier that points to the key of the issuer. */
-function authorityKeyIdentifierOf(issuer: X509Certificate): Promise<AuthorityKeyIdentifierExtension> {
-  return AuthorityKeyIdentifierExtension.create(issuer, false);
 }
