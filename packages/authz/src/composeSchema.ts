@@ -23,7 +23,9 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * role or permission reaches `team#member`, or with subteams
  * `team#all_members`. A product's permissions hold only while the product is
  * enabled for the tenant: `enabled_<namespace>` then points to the product,
- * whose `principal` is every user and service account. The operators of the
+ * whose `principal` is every user and service account. `platform_publish_events`
+ * is no permission of the catalogue: the platform writes `event_publisher` for
+ * the service accounts that deliver events. The operators of the
  * installation are no members of a tenant: each is an `operator` that is a
  * `member` of the one `installation`, which gives it the permission
  * `operator`.
@@ -37,11 +39,15 @@ definition tenant {
   relation member: user | service_account
   relation owner: ${ASSIGNEE_TYPES}
   relation role: role
+  /** The service accounts of the installation's services and of the tenant's customer services. */
+  relation event_publisher: service_account
 ${namespaces.map((namespace) => `  relation enabled_${namespace}: product`).join("\n")}
 ${permissionNames.map((name) => `  relation assigned_${name}: ${ASSIGNEE_TYPES}`).join("\n")}
 
   /** An active holder of the built-in role owner. */
   permission is_owner = owner & member
+  /** Deliver events to the platform; no role or assignment gives it, so no person ever holds it. */
+  permission platform_publish_events = event_publisher
 ${input.permissions.map((permission) => tenantPermissionOf(permission)).join("\n")}
 }
 
