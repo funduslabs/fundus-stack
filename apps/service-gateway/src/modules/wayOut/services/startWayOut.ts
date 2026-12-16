@@ -11,7 +11,8 @@ import { createWayOutApp } from "./createWayOutApp.ts";
 /**
  * Starts the way out on a port of its own, when `gateway.wayOut` is set.
  * With `gateway.tls` it serves mutual TLS only, so a caller needs a
- * certificate of the internal authority besides its JWT.
+ * certificate of the internal authority besides its JWT. A port it cannot
+ * listen on ends the process, as a taken public port does.
  *
  * @param application - The application.
  * @param guard - The address guard of `createWayOutGuard`, which the gateway shares with its tenant transport.
@@ -30,8 +31,12 @@ export function startWayOut(
     tls.value === undefined
       ? http.createServer(handler)
       : https.createServer({ ...tls.value, ca: [...tls.value.ca] }, handler);
-  server.listen({ port: config.wayOut.port, host: config.wayOut.host });
-  logger.info("way out started");
+  server.on("error", (error) => {
+    logger.error("way out cannot listen", { error });
+    // As Nitro does for the public port: whatever holds the port would get the calls and the JWTs of the services.
+    if (!server.listening) process.exit(1);
+  });
+  server.listen({ port: config.wayOut.port, host: config.wayOut.host }, () => logger.info("way out started"));
   return ok({
     close: () => {
       server.close();
