@@ -1,5 +1,39 @@
 # @fundusstack/ui
 
+## 3.0.0
+
+### Major Changes
+
+- 9c9c3f2: No file of the kit has more than 200 lines (policy 07 § 7.3 (8)), and `components/` holds only
+  components (§ 7.3 (10)). `CommandDialog`, `DataTableToolbar`, the submenu parts of `DropdownMenu` and
+  `ContextMenu` and the drawer of `AppShell` have files of their own; `useCommandMenuShortcut`,
+  `commandMenuShortcutKeys` and the props of `CommandMenuTrigger` move to `hooks/`, `services/` and
+  `interfaces/`. The stories added since follow § 7.6 (5), and every exported component has a story
+  next to its file.
+
+  Breaking: `CommandMenuTriggerProps` is `ICommandMenuTriggerProps`. The other exports keep their names.
+
+- 6b1d9b2: The kit follows policy 07 § 7.7 and § 7.12: every property of its interfaces and every array in them
+  and in parameters is `readonly`, the aliases of Radix parts (`Dialog`, `PopoverTrigger`, `Select`, …)
+  are components of their own, the toast store and Tailwind's class merge are created once with
+  `memoize` of `@fundusstack/core` (a new dependency), and the icon tables are `as const` constants.
+
+  Breaking: `toast.success(title)`, `toast.error`, `toast.warning`, `toast.info` and `toast.loading`
+  are `toast(title, { variant: "success" })` and so on; `toast.promise` is `toastPromise` and
+  `toast.dismiss` is `dismissToast`. Callbacks that take an array (`onValueChange` of a
+  `DataTableFilter` group) get a `readonly` one. The host uses the new API.
+
+### Patch Changes
+
+- 3b1fb85: Every export of the kit has a JSDoc comment with a summary, `@param` and `@returns`, and every property
+  of its interfaces is documented (policy 07 § 7.13). Editors show them wherever a component is used.
+- d83db7a: The components follow policy 07 § 7.9 and § 7.6 (5): no function is longer than 40 lines or more
+  complex than 10, and every handler passed to an `on<Event>` prop is a named `handle<Event>` function.
+  Long components are split into parts (`DataTable` into its head cells, body and rows, `Sidebar` into
+  `SidebarStack`, `SidebarGroup` and `SidebarItem` files, the `AppShell` drawer, `Combobox`,
+  `CommandMenu`, `Field`, `DataTableFilter`, `Pagination`), with their logic in hooks and services. The
+  components look and behave as before; the exports do not change.
+
 ## 2.0.2
 
 ### Patch Changes

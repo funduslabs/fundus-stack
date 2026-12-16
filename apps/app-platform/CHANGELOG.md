@@ -1,5 +1,34 @@
 # @fundusstack/module-platform
 
+## 0.8.8
+
+### Patch Changes
+
+- 9c9c3f2: No file of the kit has more than 200 lines (policy 07 § 7.3 (8)), and `components/` holds only
+  components (§ 7.3 (10)). `CommandDialog`, `DataTableToolbar`, the submenu parts of `DropdownMenu` and
+  `ContextMenu` and the drawer of `AppShell` have files of their own; `useCommandMenuShortcut`,
+  `commandMenuShortcutKeys` and the props of `CommandMenuTrigger` move to `hooks/`, `services/` and
+  `interfaces/`. The stories added since follow § 7.6 (5), and every exported component has a story
+  next to its file.
+
+  Breaking: `CommandMenuTriggerProps` is `ICommandMenuTriggerProps`. The other exports keep their names.
+
+- 6b1d9b2: The kit follows policy 07 § 7.7 and § 7.12: every property of its interfaces and every array in them
+  and in parameters is `readonly`, the aliases of Radix parts (`Dialog`, `PopoverTrigger`, `Select`, …)
+  are components of their own, the toast store and Tailwind's class merge are created once with
+  `memoize` of `@fundusstack/core` (a new dependency), and the icon tables are `as const` constants.
+
+  Breaking: `toast.success(title)`, `toast.error`, `toast.warning`, `toast.info` and `toast.loading`
+  are `toast(title, { variant: "success" })` and so on; `toast.promise` is `toastPromise` and
+  `toast.dismiss` is `dismissToast`. Callbacks that take an array (`onValueChange` of a
+  `DataTableFilter` group) get a `readonly` one. The host uses the new API.
+
+- Updated dependencies [9c9c3f2]
+- Updated dependencies [3b1fb85]
+- Updated dependencies [d83db7a]
+- Updated dependencies [6b1d9b2]
+  - @fundusstack/ui@3.0.0
+
 ## 0.8.7
 
 ### Patch Changes
