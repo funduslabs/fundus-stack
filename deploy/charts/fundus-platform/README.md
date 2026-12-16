@@ -38,14 +38,15 @@ kubectl create secret docker-registry ghcr --docker-server=ghcr.io \
 
 ### Evaluation
 
-Everything in the cluster, with random secrets, the operators on
+Everything in the cluster, with random secrets, one tenant on
 `http://localhost:3000`:
 
 ```bash
 helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <version> \
   --set 'imagePullSecrets[0].name=ghcr' \
-  --set config.platform.operatorAddress=localhost:3000 \
-  --set 'config.platform.operators[0]=operator@example.com' \
+  --set config.platform.setup.address=localhost:3000 \
+  --set config.platform.setup.organisation=Acme \
+  --set config.platform.setup.ownerEmail=owner@example.com \
   --set secrets.generate=true \
   --set postgresql.enabled=true --set spicedb.enabled=true \
   --set valkey.enabled=true --set mailpit.enabled=true \
@@ -74,7 +75,10 @@ backups. They are for evaluation only.
 ### Production
 
 Bring [external services](#external-services) and a [Secret](#secrets),
-then install with your values:
+then install with your values. These are for many tenants, created by
+operators; a self-hosted installation with one tenant sets
+`config.platform.setup` instead of `operatorAddress`, `baseDomain` and
+`operators`, and its address in `ingress.hosts` or none:
 
 ```yaml
 # values.yaml
@@ -112,8 +116,40 @@ example (many tenants, a product, an SMTP password).
 
 ## First run
 
-The first tenant is created by an operator, as in the
-[compose setup](../../compose/README.md#first-run), against the base URL.
+**One tenant (self-hosted).** With `config.platform.setup` the first start
+creates the tenant and invites its owner by mail. No operator and no API call
+is needed, and every installed product is enabled for the tenant.
+
+```yaml
+config:
+  platform:
+    setup:
+      address: fundus.example.com
+      organisation: Example GmbH
+      ownerEmail: owner@example.com
+```
+
+| Field          | Meaning                              | Applied             |
+| -------------- | ------------------------------------ | ------------------- |
+| `address`      | The address of the tenant            | At every start      |
+| `organisation` | The name of the organisation         | Only at first start |
+| `ownerEmail`   | The email address of the first owner | Only at first start |
+
+A new address is a new token issuer: it ends every session and token, so
+everyone signs in again. The Ingress serves the address without it being
+listed in `ingress.hosts`. The section changes only the tenant it created, and
+creates none while the installation has tenants from elsewhere.
+
+The owner accepts the link of the mail. A mail that fails does not stop the
+start; send the invitation again, with a new link, until the owner accepted it:
+
+```bash
+kubectl exec deployment/<release>-fundus-platform -- node .output/commands/index.mjs send-owner-invitation
+```
+
+**Many tenants.** Without `setup`, operators create tenants: set
+`operatorAddress` and `operators`, sign in there (`principalType: operator`)
+and `POST /api/platform/v1/tenants`.
 
 ## Configuration
 
@@ -185,15 +221,15 @@ replicas.
 There is no tenancy mode: one tenant or many is data. Every tenant stores
 its full address, and the platform finds the tenant of a request by its
 `Host` header. The Ingress serves the addresses of the tenants
-(`ingress.hosts`, wildcards allowed, e.g. `*.fundus.example.com`) and the host
-name of the operator address.
+(`ingress.hosts`, wildcards allowed, e.g. `*.fundus.example.com`), the host
+name of `setup.address` and the host name of the operator address.
 
 | Setting                           | Meaning                                                                                                                                                   |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config.platform.operatorAddress` | The domain of the operators, `host` or `host:port`. It belongs to no tenant and is not a subdomain next to them. Without it nothing answers for operators |
 | `config.platform.operators`       | The email addresses of the operators. While the list is empty, the tenant endpoints answer `404` everywhere                                               |
 | `config.platform.baseDomain`      | Only completes the first part an operator enters: `acme` becomes `acme.<baseDomain>`. Optional; an operator can enter the full address instead            |
-| `ingress.hosts`                   | The addresses of the tenants the Ingress serves; required with `ingress.enabled`                                                                          |
+| `ingress.hosts`                   | The addresses of the tenants the Ingress serves; with `ingress.enabled`, required unless `setup` or `operatorAddress` gives one                           |
 
 Custom domains of tenants are not served yet. With `ingress.tls.enabled`, one TLS Secret (`ingress.tls.secretName`) covers
 every host; for many tenants that is a wildcard certificate.
@@ -374,6 +410,7 @@ product repository's workflow pulls the chart and the image with
 | `config.platform`                                | `operators: []`                      | The `platform` section, merged over the chart's ([Configuration](#configuration))                                              |
 | `config.platform.operatorAddress`                | unset                                | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress))                         |
 | `config.platform.baseDomain`                     | unset                                | Completes the first part of a tenant's address                                                                                 |
+| `config.platform.setup`                          | unset                                | The one tenant of a self-hosted installation ([First run](#first-run))                                                         |
 | `config.sections`                                | `{}`                                 | Further top-level sections of `fundus.config.yaml`                                                                             |
 | `products`                                       | `{}`                                 | Products by slug ([Adding a product](#adding-a-product))                                                                       |
 | `internalSubscribers`                            | `{}`                                 | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))                                 |

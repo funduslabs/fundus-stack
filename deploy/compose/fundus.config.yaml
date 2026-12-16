@@ -1,13 +1,17 @@
-# fundus.config.yaml of the compose setup: the operators on
-# http://operator.localhost:3000, one tenant on http://localhost:3000, which
-# the operator creates (README: First run). Mounted read-only
+# fundus.config.yaml of the compose setup: a self-hosted installation with one
+# tenant on http://localhost:3000, which the first start creates from the
+# section `setup` (README: First run). Mounted read-only
 # into every platform replica. Secrets are never written here: every
 # `${env:NAME}` comes from the container's environment (compose.yaml, .env).
 platform:
   logLevel: info
-  # The address of the operators: a domain of its own, on the port of the
-  # proxy (FUNDUS_PORT in compose.yaml). Tenants have addresses of their own.
-  operatorAddress: ${env:FUNDUS_OPERATOR_ADDRESS}
+  # The one tenant of the installation. The first start creates it and invites
+  # the owner by mail; `organisation` and `ownerEmail` are used only then.
+  # `address` (the proxy, FUNDUS_PORT in compose.yaml) is applied at every start.
+  setup:
+    address: ${env:FUNDUS_SETUP_ADDRESS}
+    organisation: Acme
+    ownerEmail: owner@example.com
   database:
     url: ${env:PLATFORM_DATABASE_URL}
     ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
@@ -19,9 +23,12 @@ platform:
     # X-Forwarded-For names the client for rate limits and logs.
     trustedProxies:
       - 10.89.250.11
-  # Who may sign in on the operator address to create the tenant (README: First run).
-  operators:
-    - operator@example.com
+  # To try the API for operators, add their address, a domain of its own, and
+  # who may sign in there (README: Operators). A platform with operators does
+  # not enable products by itself.
+  # operatorAddress: ${env:FUNDUS_OPERATOR_ADDRESS}
+  # operators:
+  #   - operator@example.com
   mail:
     from: Fundus <no-reply@example.com>
     smtp:

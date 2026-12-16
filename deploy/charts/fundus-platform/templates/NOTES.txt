@@ -19,5 +19,10 @@ Mails (sign-in codes, invitations) are in Mailpit:
 PostgreSQL, SpiceDB or Valkey run bundled: for evaluation only, without high
 availability or backups (README: External services).
 {{- end }}
-
+{{ if dig "setup" "address" "" .Values.config.platform }}
+The first start creates the tenant of config.platform.setup at {{ .Values.config.platform.setup.address }}
+and mails its owner the invitation. Send it again:
+  kubectl --namespace {{ .Release.Namespace }} exec deployment/{{ include "fundus-platform.fullname" . }} -- node .output/commands/index.mjs send-owner-invitation
+{{- else }}
 Next: README "First run" creates the first tenant.
+{{- end }}

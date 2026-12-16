@@ -1,11 +1,13 @@
 # Evaluation install, used by CI on kind (deploy/charts/fundus-platform/ci/
-# smoke-test.sh): everything in the cluster, generated secrets, the operator
-# address http://localhost:3000 (a port-forward), Mailpit for sign-in codes.
+# smoke-test.sh): everything in the cluster, generated secrets, a self-hosted
+# installation with its one tenant on http://localhost:3000 (a port-forward),
+# Mailpit for the owner's invitation and sign-in codes.
 config:
   platform:
-    operatorAddress: localhost:3000
-    operators:
-      - operator@example.com
+    setup:
+      address: localhost:3000
+      organisation: Acme
+      ownerEmail: owner@example.com
     mail:
       from: Fundus <no-reply@example.com>
 secrets:

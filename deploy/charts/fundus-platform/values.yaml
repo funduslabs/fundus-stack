@@ -40,6 +40,13 @@ config:
     # baseDomain: fundus.example.com
     # Email addresses that sign in on the operator address to create tenants.
     operators: []
+    # Self-hosted, without operators: the one tenant of the installation,
+    # created at the first start, whose owner is invited by mail. `address` is
+    # applied at every start, the other two only at the first (README: First run).
+    # setup:
+    #   address: fundus.example.com
+    #   organisation: Example GmbH
+    #   ownerEmail: owner@example.com
     # mail:
     #   from: Fundus <no-reply@example.com>
     #   smtp:

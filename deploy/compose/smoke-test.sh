@@ -1,15 +1,14 @@
 #!/bin/sh
 # Checks a running compose setup (CI runs it after `docker compose up`):
 # every platform replica is healthy, products' networks hold only what they
-# may reach, the platform is ready through the proxy, and an operator's
-# sign-in code arrives in Mailpit. Honours FUNDUS_PORT and MAILPIT_PORT.
+# may reach, the platform is ready through the proxy, the tenant of `setup`
+# answers at its address, its owner's invitation arrived in Mailpit and the
+# server command sends it again. Honours FUNDUS_PORT and MAILPIT_PORT.
 set -eu
 
 base="http://localhost:${FUNDUS_PORT:-3000}"
-# The operators have an address of their own; the proxy answers on every host.
-operator_host="operator.localhost:${FUNDUS_PORT:-3000}"
 mailpit="http://localhost:${MAILPIT_PORT:-8025}"
-operator="operator@example.com"
+owner="owner@example.com"
 
 # Polls a command once a second until it succeeds or the seconds run out.
 retry() {
@@ -50,13 +49,24 @@ retry 180 curl -sf "$base/health/ready" || { echo "The platform did not become r
 curl -sf "$base/version"
 echo
 
-echo "Starting a sign-in for $operator"
-curl -sf -o /dev/null -H "Host: $operator_host" -H "content-type: application/vnd.api+json" "$base/api/platform/v1/auth/sign-ins" \
-  -d "{\"data\":{\"type\":\"sign-ins\",\"attributes\":{\"email\":\"$operator\",\"principalType\":\"operator\"}}}"
+# `401` asks for a credential; an address without a tenant answers `404`.
+status=$(curl -s -o /dev/null -w '%{http_code}' "$base/api/platform/v1/auth/me")
+if [ "$status" != 401 ]; then
+  echo "The tenant of the setup section does not answer at $base: $status." >&2
+  exit 1
+fi
 
-has_code() {
-  curl -sf "$mailpit/api/v1/search?query=to:$operator%20subject:%22Your%20sign-in%20code%22" |
-    grep -q '"messages_count":[1-9]'
+invitations() {
+  curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22You%20are%20invited%22" |
+    sed -n 's/.*"messages_count":\([0-9]*\).*/\1/p'
 }
-retry 30 has_code || { echo "No sign-in code arrived in Mailpit." >&2; exit 1; }
-echo "The sign-in code arrived in Mailpit."
+has_invitations() {
+  [ "$(invitations)" -ge "$1" ]
+}
+retry 30 has_invitations 1 || { echo "No owner invitation arrived in Mailpit." >&2; exit 1; }
+before=$(invitations)
+echo "The owner invitation arrived in Mailpit."
+
+docker compose exec -T platform node .output/commands/index.mjs send-owner-invitation
+retry 30 has_invitations $((before + 1)) || { echo "The invitation was not sent again." >&2; exit 1; }
+echo "The command sent the invitation again."

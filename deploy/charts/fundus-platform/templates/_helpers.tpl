@@ -252,6 +252,10 @@ own that belongs to no tenant. Ports are not part of an Ingress host.
 {{- range .Values.ingress.hosts }}
 {{- $hosts = append $hosts (first (splitList ":" .)) }}
 {{- end }}
+{{- $setupAddress := dig "setup" "address" "" .Values.config.platform }}
+{{- if $setupAddress }}
+{{- $hosts = append $hosts (first (splitList ":" $setupAddress)) }}
+{{- end }}
 {{- $operatorAddress := dig "operatorAddress" "" .Values.config.platform }}
 {{- if $operatorAddress }}
 {{- $hosts = append $hosts (first (splitList ":" $operatorAddress)) }}

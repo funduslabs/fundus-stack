@@ -118,6 +118,23 @@
             },
             "operatorAddress": {
               "type": "string"
+            },
+            "setup": {
+              "type": "object",
+              "description": "The one tenant of a self-hosted installation (README: First run).",
+              "additionalProperties": false,
+              "required": ["address", "organisation", "ownerEmail"],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "organisation": {
+                  "type": "string"
+                },
+                "ownerEmail": {
+                  "type": "string"
+                }
+              }
             }
           }
         },

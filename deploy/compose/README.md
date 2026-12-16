@@ -1,9 +1,9 @@
 # Compose setup of the platform
 
 The Fundus platform for local product development and end-to-end tests:
-the platform with its infrastructure, without products. One tenant on
-`http://localhost:3000`, the operators on `http://operator.localhost:3000`, and
-Mailpit, which catches every mail.
+the platform with its infrastructure, without products. A self-hosted
+installation with one tenant on `http://localhost:3000`, and Mailpit, which
+catches every mail.
 
 This README describes the code as it is today. The target architecture of the
 platform differs in places (among them a gateway service of its own, a module
@@ -93,78 +93,61 @@ client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
 
 ## First run
 
-There is no tenancy mode: a tenant has the address it is created with. An
-operator (an address in `platform.operators`, `operator@example.com` here),
-who signs in at the operator address `operator.localhost:3000`, creates the
-tenant and invites its owner. Nobody signs up: only operators create
-tenants. This is done through the API. Every mail is in Mailpit, `http://localhost:8025`.
-The session cookies go to a temporary folder outside the checkout.
+The section `setup` of [`fundus.config.yaml`](./fundus.config.yaml) creates
+the one tenant of the installation at the first start: the organisation
+`Acme` at `http://localhost:3000`. It invites the owner, `owner@example.com`,
+by mail; every mail is in Mailpit, `http://localhost:8025`. No operator and no
+API call is needed. `organisation` and `ownerEmail` are used only at the first
+start: change them before it. `address` is applied at every start, and a new
+one ends every session and token.
+
+**1. The owner accepts the invitation.** The mail "You are invited to Acme"
+links to `…/invitations/accept#token=<token>`, a screen of `app-platform`;
+post the token instead. Accepting signs the owner in. The session cookie goes
+to a temporary folder outside the checkout.
 
 ```bash
-API=http://operator.localhost:3000/api/platform/v1      # operators
-TENANT_API=http://localhost:3000/api/platform/v1        # the tenant created in step 2
-JSONAPI='content-type: application/vnd.api+json'
+API=http://localhost:3000/api/platform/v1
 JARS=$(mktemp -d)   # rm -r "$JARS" when done
-```
 
-**1. The operator signs in.** Operators always use an authenticator app,
-enrolled at the first sign-in.
-
-```bash
-# Start; note data.id, the sign-in id.
-curl -s -c "$JARS/operator" -b "$JARS/operator" -H "$JSONAPI" $API/auth/sign-ins \
-  -d '{"data":{"type":"sign-ins","attributes":{"email":"operator@example.com","principalType":"operator"}}}'
-SIGN_IN=osn_…
-
-# The 6-digit code from the mail "Your sign-in code" in Mailpit.
-curl -s -c "$JARS/operator" -b "$JARS/operator" -H "$JSONAPI" $API/auth/sign-ins/$SIGN_IN/verify-email-code \
-  -d '{"data":{"type":"sign-in-codes","attributes":{"code":"123456"}}}'
-
-# status mfa_enrollment_required: enrol an app. meta.secret is an otpauth://
-# URI; add it to an authenticator app (or `oathtool --totp -b <secret>`).
-curl -s -c "$JARS/operator" -b "$JARS/operator" -H "$JSONAPI" $API/auth/sign-ins/$SIGN_IN/enroll-mfa \
-  -d '{"data":{"type":"mfa-factors","attributes":{"name":"Laptop"}}}'
-
-# A code of the app; the answer's meta.recoveryCodes are shown only once.
-curl -s -c "$JARS/operator" -b "$JARS/operator" -H "$JSONAPI" $API/auth/sign-ins/$SIGN_IN/verify-mfa \
-  -d '{"data":{"type":"mfa-codes","attributes":{"code":"654321"}}}'
-```
-
-**2. The operator creates the tenant and invites its owner.** The tenant is
-reached at its `host`, here `localhost:3000`:
-
-```bash
-curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants \
-  -d '{"data":{"type":"tenants","attributes":{"name":"Acme","slug":"acme","host":"localhost:3000","ownerEmail":"owner@example.com"}}}'
-```
-
-**3. The owner accepts the platform.invitation.** The mail "You are invited to Acme"
-links to `…/invitations/accept#token=<token>`, a screen of
-`app-platform`; post the token instead. Accepting signs the owner in.
-
-```bash
-curl -s -c "$JARS/owner" -b "$JARS/owner" -H "$JSONAPI" $TENANT_API/auth/invitations/accept \
+curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/vnd.api+json' $API/auth/invitations/accept \
   -d '{"data":{"type":"invitation-acceptances","attributes":{"token":"<token>","displayName":"Olivia Owner"}}}'
-curl -s -b "$JARS/owner" $TENANT_API/auth/me
+curl -s -b "$JARS/owner" $API/auth/me
 ```
 
-From then on the owner signs in with an email code like the operator, without
-`principalType` (and without an authenticator app unless the tenant requires
-one): `POST $TENANT_API/auth/sign-ins`, then `verify-email-code` with the code from
-Mailpit.
+From then on the owner signs in with an email code (and without an
+authenticator app unless the tenant requires one): `POST $API/auth/sign-ins`,
+then `verify-email-code` with the code from Mailpit.
 
-**4. Every installed product is enabled for the platform.tenant.** This needs a product
-in `platform.products`: the shipped `fundus.config.yaml` lists none, so add
-one first ([Adding a product](#adding-a-product)). A product is either enabled
-for a tenant or not. A platform without operators enables every installed
-product for every tenant it holds at each start, so once the tenant exists,
-remove `platform.operators` from `fundus.config.yaml` and recreate the
-`platform` service. The endpoints for operators to enable and disable single
-products are separate work. The owner reads which products are enabled:
+If the invitation did not arrive or has expired, send it again, with a new
+link:
 
 ```bash
-curl -s -b "$JARS/owner" $TENANT_API/organization/products
+docker compose exec platform node .output/commands/index.mjs send-owner-invitation
 ```
+
+**2. Every installed product is enabled for the tenant** at each start, and
+the owner can use it. The shipped `fundus.config.yaml` lists none
+([Adding a product](#adding-a-product)). The owner reads which products are
+enabled:
+
+```bash
+curl -s -b "$JARS/owner" $API/organization/products
+```
+
+## Operators
+
+A self-hosted installation has no operators. To try the API for operators,
+uncomment `operatorAddress` and `operators` in `fundus.config.yaml` and
+recreate the `platform` service: `operator@example.com` then signs in at
+`http://operator.localhost:3000` (with `"principalType": "operator"`, and an
+authenticator app enrolled at the first sign-in) and creates further tenants
+with `POST /api/platform/v1/tenants`. A platform with operators enables no
+product by itself.
+
+A volume of an earlier setup, whose tenant an operator created, keeps that
+tenant: `setup` changes only the tenant it created, and creates none while
+others exist. Start over with `docker compose down -v`.
 
 ## Adding a product
 
