@@ -40,7 +40,8 @@ export function RadioGroupItem({
       >
         <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-white shadow-[0_1px_1px_rgb(0_0_0/0.2)]" />
       </RadioGroupPrimitive.Item>
-      <div className="flex flex-col gap-0.5 peer-disabled:opacity-50 peer-disabled:[&_label]:cursor-default">
+      {/* Only the label dims: the description often says why the option is off, so it stays readable. */}
+      <div className="flex flex-col gap-0.5 peer-disabled:[&_label]:cursor-default peer-disabled:[&_label]:opacity-50">
         <label htmlFor={itemId} className="cursor-pointer text-base text-fg select-none">
           {label}
         </label>

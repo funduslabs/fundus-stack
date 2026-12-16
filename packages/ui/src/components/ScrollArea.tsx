@@ -14,7 +14,8 @@ export function ScrollArea({
       className={cn("relative overflow-hidden", className)}
       {...props}
     >
-      <ScrollAreaPrimitive.Viewport className="size-full rounded-[inherit] focus-ring-inset">
+      {/* Focusable, so a keyboard can scroll it (WCAG 2.1.1). */}
+      <ScrollAreaPrimitive.Viewport tabIndex={0} className="size-full rounded-[inherit] focus-ring-inset">
         {children}
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar orientation="vertical" />

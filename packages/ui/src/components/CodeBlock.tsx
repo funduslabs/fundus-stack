@@ -13,9 +13,12 @@ export function CodeBlock({
 }: ICodeBlockProps): JSX.Element {
   return (
     <div data-slot="code-block" className="group/code relative">
+      {/* Focusable, so a keyboard can scroll a line wider than the block (WCAG 2.1.1). */}
       <pre
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling block must take focus (axe scrollable-region-focusable)
+        tabIndex={0}
         className={cn(
-          "overflow-x-auto rounded-lg border border-border bg-surface-sunken p-3 pr-10 font-mono text-sm leading-relaxed text-fg shadow-sunken",
+          "overflow-x-auto rounded-lg border border-border bg-surface-sunken p-3 pr-10 font-mono text-sm leading-relaxed text-fg shadow-sunken focus-ring",
           className,
         )}
         {...props}
