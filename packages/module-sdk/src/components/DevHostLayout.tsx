@@ -27,8 +27,11 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
   const language = useLanguage();
   const theme = useTheme();
   const items = usePlugin(platformNavigationItems).filter((item) => item.module.slug === slug);
-  const problems = [error, pagesError, ...test.registry.problems().map(({ reason }) => reason)].filter(
-    (problem) => problem !== undefined,
+  // A defective module is both the error of its registration and a problem of the registry: show it once.
+  const problems = new Set(
+    [error, pagesError, ...test.registry.problems().map(({ reason }) => reason)].filter(
+      (problem) => problem !== undefined,
+    ),
   );
   useEffect(() => {
     document.documentElement.lang = language;
@@ -43,7 +46,7 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
         </h1>
         <DevHostSettings test={test} slug={slug} />
       </header>
-      {problems.map((problem) => (
+      {[...problems].map((problem) => (
         <p
           key={problem}
           role="alert"
