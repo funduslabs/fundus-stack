@@ -35,6 +35,13 @@ const pages: ICommandMenuGroup = {
       icon: "book",
       onSelect: select("notebooks"),
     },
+    {
+      id: "regions",
+      label: "Regions",
+      description: "Zürich, São Paulo",
+      icon: "globe",
+      onSelect: select("regions"),
+    },
   ],
 };
 

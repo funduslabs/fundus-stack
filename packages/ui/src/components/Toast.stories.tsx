@@ -46,6 +46,19 @@ export const Variants: IStory = {
       </Button>
       <Button
         onClick={() => {
+          void toast
+            .promise(Promise.reject(new Error("offline")), {
+              loading: "Syncing members…",
+              success: "214 members synced",
+              error: "Sync failed",
+            })
+            .catch(() => {});
+        }}
+      >
+        Failing promise
+      </Button>
+      <Button
+        onClick={() => {
           void toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
             loading: "Syncing members…",
             success: "214 members synced",
@@ -55,6 +68,17 @@ export const Variants: IStory = {
       >
         Promise
       </Button>
+    </div>
+  ),
+};
+
+/** A toast with an `id` is replaced by the next one with that `id`, and dismissed by it. */
+export const ReplacedById: IStory = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={() => toast("Saving", { id: "save" })}>Save</Button>
+      <Button onClick={() => toast.error("Could not save", { id: "save" })}>Fail</Button>
+      <Button onClick={() => toast.dismiss("save")}>Dismiss</Button>
     </div>
   ),
 };

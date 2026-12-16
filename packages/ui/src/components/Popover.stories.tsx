@@ -3,7 +3,8 @@ import { ListFilter } from "lucide-react";
 import { Button } from "./Button.tsx";
 import { Checkbox } from "./Checkbox.tsx";
 import { Field } from "./Field.tsx";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./Popover.tsx";
+import { Input } from "./Input.tsx";
+import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "./Popover.tsx";
 
 const meta: Meta<typeof Popover> = {
   title: "Overlays/Popover",
@@ -54,3 +55,22 @@ function FilterPopover({ defaultOpen = false }: { defaultOpen?: boolean }) {
 export const Default: IStory = { render: () => <FilterPopover /> };
 
 export const Open: IStory = { tags: ["!autodocs"], render: () => <FilterPopover defaultOpen /> };
+
+/** Opens below an anchor other than its trigger: here the whole search row, not the button in it. */
+export const WithAnchor: IStory = {
+  render: () => (
+    <Popover>
+      <PopoverAnchor className="flex w-80 items-center gap-2">
+        <Input aria-label="Search servers" placeholder="Search servers" />
+        <PopoverTrigger asChild>
+          <Button size="sm">
+            <ListFilter /> Filter
+          </Button>
+        </PopoverTrigger>
+      </PopoverAnchor>
+      <PopoverContent align="start" className="w-80" aria-label="Search help">
+        <p className="text-sm text-fg-muted">Search by name, owner or endpoint.</p>
+      </PopoverContent>
+    </Popover>
+  ),
+};

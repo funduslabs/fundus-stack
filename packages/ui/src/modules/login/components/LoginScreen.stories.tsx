@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, KeyRound } from "lucide-react";
 import { type ComponentProps, useState } from "react";
+import { fn } from "storybook/test";
 import { Link } from "../../../components/Link.tsx";
 import { LoginScreen } from "./LoginScreen.tsx";
 
@@ -40,6 +41,14 @@ const meta: Meta<typeof LoginScreen> = {
     logo: <Logo />,
     methods: [{ type: "oidc", id: "entra", label: "Microsoft Entra ID" }, { type: "email-code" }],
     methodIcons: { entra: <Building2 />, okta: <KeyRound /> },
+    onSsoSignIn: fn(),
+    onEmailSubmit: fn(),
+    onEmailCodeSubmit: fn(),
+    onResendCode: fn(),
+    onMfaEnroll: fn(),
+    onMfaSubmit: fn(),
+    onRecoveryCodesSaved: fn(),
+    onRestart: fn(),
     footer: (
       <>
         By signing in you accept the{" "}
@@ -58,6 +67,11 @@ type IStory = StoryObj<typeof meta>;
 export const SsoAndEmailCode: IStory = {};
 
 export const EmailCodeOnly: IStory = { args: { methods: [{ type: "email-code" }] } };
+
+/** Only an emergency account may use the code: without SSO buttons, its form shows at once. */
+export const BreakGlassOnly: IStory = {
+  args: { methods: [{ type: "email-code", isBreakGlassOnly: true }] },
+};
 
 export const SsoOnly: IStory = {
   args: {
@@ -100,6 +114,21 @@ export const EmailCodeCoolingDown: IStory = { render: (args) => <CoolingDown {..
 
 export const EmailCodeResendExhausted: IStory = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: null } },
+};
+
+/** A `429` on resend: only the resend is off. */
+export const EmailCodeResendRateLimited: IStory = {
+  args: { ...EmailCode.args, disabledActions: ["resend"] },
+};
+
+/** A `429` on verify: only the submit is off. */
+export const EmailCodeSubmitRateLimited: IStory = {
+  args: { ...EmailCode.args, disabledActions: ["submit"] },
+};
+
+/** The resend time was not readable, so the resend stays off. */
+export const EmailCodeResendUnreadable: IStory = {
+  args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: "not a date" } },
 };
 
 export const EmailCodeWrong: IStory = {

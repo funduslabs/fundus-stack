@@ -1,10 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./ContextMenu.tsx";
 
@@ -39,4 +48,41 @@ export const Default: IStory = {
       </ContextMenuContent>
     </ContextMenu>
   ),
+};
+
+/** Checkbox and radio items under labels, and a submenu. */
+export const CheckboxesRadiosAndSubmenu: IStory = {
+  render: function ViewOptions() {
+    const [isOwnerShown, setOwnerShown] = useState(true);
+    const [grouping, setGrouping] = useState("status");
+    return (
+      <ContextMenu>
+        <ContextMenuTrigger className="grid h-40 w-80 place-items-center rounded-xl border border-dashed border-border-strong text-base text-fg-muted">
+          Right-click here
+        </ContextMenuTrigger>
+        <ContextMenuContent className="w-52">
+          <ContextMenuGroup>
+            <ContextMenuLabel>Columns</ContextMenuLabel>
+            <ContextMenuCheckboxItem checked={isOwnerShown} onCheckedChange={setOwnerShown}>
+              Owner
+            </ContextMenuCheckboxItem>
+          </ContextMenuGroup>
+          <ContextMenuSeparator />
+          <ContextMenuLabel>Group by</ContextMenuLabel>
+          <ContextMenuRadioGroup value={grouping} onValueChange={setGrouping}>
+            <ContextMenuRadioItem value="status">Status</ContextMenuRadioItem>
+            <ContextMenuRadioItem value="owner">Owner</ContextMenuRadioItem>
+          </ContextMenuRadioGroup>
+          <ContextMenuSeparator />
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
+            <ContextMenuSubContent className="w-44">
+              <ContextMenuItem>Production</ContextMenuItem>
+              <ContextMenuItem>Staging</ContextMenuItem>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+        </ContextMenuContent>
+      </ContextMenu>
+    );
+  },
 };

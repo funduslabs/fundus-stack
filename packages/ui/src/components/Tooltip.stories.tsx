@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bell, Plus, Search } from "lucide-react";
 import { Button } from "./Button.tsx";
 import { IconButton } from "./IconButton.tsx";
-import { Tooltip } from "./Tooltip.tsx";
+import { Tooltip, TooltipProvider } from "./Tooltip.tsx";
 
 const meta: Meta<typeof Tooltip> = {
   title: "Overlays/Tooltip",
@@ -35,4 +35,23 @@ export const WithShortcut: IStory = {
 export const Open: IStory = {
   tags: ["!autodocs"],
   args: { defaultOpen: true, content: "Copy link", shortcut: ["⌘", "L"], side: "bottom" },
+};
+
+/**
+ * The app renders one `TooltipProvider` at its root; it sets the delay
+ * before the first tooltip opens, after which the next opens at once.
+ */
+export const WithProvider: IStory = {
+  render: () => (
+    <TooltipProvider delayDuration={0}>
+      <div className="flex items-center gap-1">
+        <Tooltip content="Create">
+          <IconButton label="Create" icon={<Plus />} />
+        </Tooltip>
+        <Tooltip content="Search">
+          <IconButton label="Search" icon={<Search />} />
+        </Tooltip>
+      </div>
+    </TooltipProvider>
+  ),
 };

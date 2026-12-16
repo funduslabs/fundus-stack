@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -98,16 +99,21 @@ export const CheckboxesAndRadios: IStory = {
           <Button size="sm">Display</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-52">
-          <DropdownMenuLabel>Columns</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem checked={columns.isOwnerShown} onCheckedChange={handleOwnerChange}>
-            Owner
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={columns.isLastSeenShown} onCheckedChange={handleLastSeenChange}>
-            Last seen
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={columns.isRegionShown} onCheckedChange={handleRegionChange}>
-            Region
-          </DropdownMenuCheckboxItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Columns</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem checked={columns.isOwnerShown} onCheckedChange={handleOwnerChange}>
+              Owner
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columns.isLastSeenShown}
+              onCheckedChange={handleLastSeenChange}
+            >
+              Last seen
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={columns.isRegionShown} onCheckedChange={handleRegionChange}>
+              Region
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Group by</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={grouping} onValueChange={handleGroupingChange}>

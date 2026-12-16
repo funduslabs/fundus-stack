@@ -278,8 +278,9 @@ Inter's OpenType features. Monospace weight is tunable with `--fui-mono-weight`.
 ## Development
 
 ```bash
-pnpm storybook        # http://localhost:6006
-pnpm --filter @fundusstack/ui test
+pnpm storybook                                   # http://localhost:6006
+pnpm --filter @fundusstack/ui test               # package tests (Vitest)
+pnpm test:modules --filter=@fundusstack/ui       # module tests (Playwright against the built Storybook)
 ```
 
 The Storybook toolbar switches theme, language (English, German) and the heading face (candidates: Geist,
@@ -296,14 +297,23 @@ about tokens, materials and type, with the introduction next to them. Only
 `src/index.ts` decides what the package exports; `console` and
 `foundations` are shown in Storybook only.
 
-Every component has stories in `*.stories.tsx` next to it. `src/stories.test.tsx`
-renders every story in Vitest and fails on axe violations, so a new story is
-also a new accessibility test. Colour contrast is checked in Storybook's
-Accessibility panel. A story in German sets `globals: { language: "de" }`.
+Every exported component has stories in the `*.stories.tsx` next to the file
+that defines it; `test/stories.test.ts` fails for one without. A story in
+German sets `globals: { language: "de" }`. A story whose component reports
+to its host takes the callback as an arg of `fn()` from `storybook/test`, so a
+module test can read its calls.
 
-The module tests in `test/` (`pnpm test:modules`) open stories of the built
-Storybook in Chromium: `LoginScreen`, `DataTable` and `Dialog` speak German
-without any text passed in.
+The tests are in `test/` (policy 06):
+
+- **Module tests** (`*.spec.ts`, Playwright) open the stories of the built
+  Storybook in Chromium. `stories.spec.ts` opens every story and fails on an
+  error or an axe violation, colour contrast included, so a new story is also
+  a new accessibility test. The others test the behaviour of the components
+  as a user drives them, e.g. `loginScreen.spec.ts` every step of the
+  `LoginScreen` and `german.spec.ts` the kit's texts in German.
+- **Package tests** (`*.test.ts`, Vitest) import `@fundusstack/ui` by name and
+  call its exports that are not components: `cn`, `toast`, the variants, the
+  completeness of the translations.
 
 Adding a component: keep it presentational, accept `className`, take its own
 texts from `useUiTranslation()` with keys in `src/locales/en/ui.json` and

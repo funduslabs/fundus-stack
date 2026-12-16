@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { fn } from "storybook/test";
 import { Pagination } from "./Pagination.tsx";
 
 const meta: Meta<typeof Pagination> = {
   title: "Navigation/Pagination",
   component: Pagination,
-  args: { page: 1, pageCount: 12, onPageChange: () => {} },
+  args: { page: 1, pageCount: 12, onPageChange: fn() },
 };
 
 export default meta;
@@ -40,3 +41,9 @@ export const WithSummary: IStory = {
     );
   },
 };
+
+/** Distant pages collapse into ellipses around the current one. */
+export const ManyPages: IStory = { args: { page: 10, pageCount: 20 } };
+
+/** On the first page, there is no previous one. */
+export const FirstPage: IStory = { args: { page: 1, pageCount: 3 } };

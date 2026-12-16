@@ -1,0 +1,238 @@
+import type { Page } from "playwright/test";
+import { expect, openStory, storyArgCalls, test, updateStoryArgs } from "@fundusstack/storybook/playwright";
+
+/** Holds every CSS animation at its start, so a test sees both sides of a transition. */
+async function holdAnimations(page: Page): Promise<void> {
+  await page.addStyleTag({ content: "*, *::before, *::after { animation-play-state: paused !important; }" });
+}
+
+/** Lets every running CSS animation end, as if its time had passed. */
+async function finishAnimations(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) animation.finish();
+  });
+}
+
+test.describe("Button", () => {
+  test("is disabled and busy while loading", async ({ page }) => {
+    await openStory(page, "components-button--loading");
+    const button = page.getByRole("button", { name: "Saving" });
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute("aria-busy", "true");
+  });
+
+  test("is of type button, so it never submits a form by accident", async ({ page }) => {
+    await openStory(page, "components-button--primary");
+    await expect(page.getByRole("button", { name: "Create policy" })).toHaveAttribute("type", "button");
+  });
+});
+
+test.describe("Field", () => {
+  test("labels the control and describes it by its description", async ({ page }) => {
+    await openStory(page, "forms-field--with-description");
+    const input = page.getByRole("textbox", { name: /^Server name/u });
+    await expect(input).toHaveAttribute("required");
+    await expect(input).toHaveAccessibleDescription(
+      "Shown to users in tool approvals. Lowercase letters, digits and dashes.",
+    );
+  });
+
+  test("marks the control invalid and describes it by its error", async ({ page }) => {
+    await openStory(page, "forms-field--with-error");
+    const input = page.getByRole("textbox", { name: "Endpoint URL" });
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveAccessibleDescription("Enter a URL starting with https://");
+  });
+
+  test("works for button-based controls such as Switch", async ({ page }) => {
+    await openStory(page, "forms-field--setting-row");
+    const control = page.getByRole("switch", { name: "Observe mode" });
+    await expect(control).not.toBeChecked();
+    await page.getByText("Observe mode", { exact: true }).click();
+    await expect(control).toBeChecked();
+  });
+});
+
+test.describe("NavigationIcon", () => {
+  test("renders an icon of the set by name, hidden from assistive technology", async ({ page }) => {
+    await openStory(page, "components-navigationicon--default");
+    const icon = page.locator("#storybook-root svg");
+    await expect(icon).toHaveAttribute("data-icon", /.+/u);
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("falls back to a neutral icon for an unknown name", async ({ page }) => {
+    await openStory(page, "components-navigationicon--unknown-name");
+    await expect(page.locator("#storybook-root svg")).toHaveCount(1);
+  });
+});
+
+test.describe("Pagination", () => {
+  /** The pages and gaps of the pagination, without its previous and next buttons. */
+  const pages = (page: Page) =>
+    page
+      .getByRole("navigation")
+      .locator("li")
+      .filter({ hasNot: page.getByRole("button", { name: /(?:Previous|Next) page/u }) });
+
+  test("shows all pages when there are few", async ({ page }) => {
+    await openStory(page, "navigation-pagination--few-pages");
+    await expect(pages(page)).toHaveText(["1", "2", "3", "4"]);
+  });
+
+  test("collapses distant pages into gaps", async ({ page }) => {
+    await openStory(page, "navigation-pagination--many-pages");
+    await expect(pages(page)).toHaveText(["1", "…", "9", "10", "11", "…", "20"]);
+  });
+
+  test("marks the current page and moves to its neighbours", async ({ page }) => {
+    await openStory(page, "navigation-pagination--first-page");
+    await expect(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "Previous page" })).toBeDisabled();
+    await page.getByRole("button", { name: "Next page" }).click();
+    await page.getByRole("button", { name: "Page 3" }).click();
+    expect(await storyArgCalls(page, "onPageChange")).toEqual([[2], [3]]);
+  });
+});
+
+test.describe("DataTable", () => {
+  const story = "data-display-datatable--controlled";
+
+  test("cycles sorting ascending, descending, none", async ({ page }) => {
+    await openStory(page, story);
+    const sortByName = page.getByRole("button", { name: "Sort by Name" });
+    // Storybook clears the calls of a story's mocks whenever it renders the story again.
+    await sortByName.click();
+    expect(await storyArgCalls(page, "onSortChange")).toEqual([[{ columnId: "name", direction: "asc" }]]);
+    await updateStoryArgs(page, { sort: { columnId: "name", direction: "asc" } });
+    await expect(page.getByRole("columnheader", { name: "Sort by Name" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await sortByName.click();
+    expect(await storyArgCalls(page, "onSortChange")).toEqual([[{ columnId: "name", direction: "desc" }]]);
+    await updateStoryArgs(page, { sort: { columnId: "name", direction: "desc" } });
+    await sortByName.click();
+    expect(await storyArgCalls(page, "onSortChange")).toEqual([[null]]);
+  });
+
+  test("selects all rows and names the checkbox of a row after the row", async ({ page }) => {
+    await openStory(page, story);
+    const all = page.getByRole("checkbox", { name: "Select all rows" });
+    await expect(all).toHaveAttribute("aria-checked", "mixed");
+    await expect(page.getByRole("checkbox", { name: "Select github-production" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Select warehouse" })).not.toBeChecked();
+    await all.click();
+    expect(await storyArgCalls(page, "onSelectedRowIdsChange")).toEqual([[["srv_1", "srv_2"]]]);
+  });
+
+  test("opens a row on a click, but not on a click on a control in it", async ({ page }) => {
+    await openStory(page, story);
+    await page.getByText("warehouse", { exact: true }).click();
+    await page.getByRole("button", { name: "Restart github-production" }).click();
+    expect(await storyArgCalls(page, "onRowClick")).toEqual([[expect.objectContaining({ id: "srv_2" })]]);
+  });
+
+  test("shows the empty state", async ({ page }) => {
+    await openStory(page, "data-display-datatable--empty");
+    await expect(page.getByRole("table", { name: "MCP servers" })).toContainText("No servers yet");
+  });
+});
+
+test.describe("DataTableFilter", () => {
+  test("adds a picked value and keeps the menu open", async ({ page }) => {
+    await openStory(page, "data-display-datatablefilter--interactive");
+    await page.getByRole("button", { name: "Filter", exact: true }).press("Enter");
+    await page.getByRole("menuitemcheckbox", { name: "Degraded" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await expect(page.getByRole("menuitemcheckbox", { name: "Healthy" })).toBeChecked();
+    await expect(page.getByRole("menuitemcheckbox", { name: "Degraded" })).toBeChecked();
+  });
+
+  test("shows a chip per filtering group that removes its filter", async ({ page }) => {
+    await openStory(page, "data-display-datatablefilter--filtering");
+    await expect(page.getByText("Healthy, Degraded")).toBeVisible();
+    await openStory(page, "data-display-datatablefilter--interactive");
+    await page.getByRole("button", { name: "Remove the filter Status" }).click();
+    await expect(page.getByRole("button", { name: "Remove the filter Status" })).toHaveCount(0);
+  });
+});
+
+test.describe("CopyButton", () => {
+  test("writes the value to the clipboard and confirms", async ({ context, page }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openStory(page, "components-copybutton--default");
+    await page.getByRole("button", { name: "Copy server ID" }).click();
+    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("srv_01JD8Z6K4M2Q");
+    expect(await storyArgCalls(page, "onCopied")).toEqual([["srv_01JD8Z6K4M2Q"]]);
+  });
+});
+
+test.describe("SidebarStack", () => {
+  /** The levels of the stack on screen: the leaving one, if any, then the shown one. */
+  const layers = (page: Page) => page.locator("[data-slot=sidebar-stack] > div");
+
+  test("slides the old level out and the new one in, in the direction of the change", async ({ page }) => {
+    await openStory(page, "layouts-sidebar--stack");
+    await holdAnimations(page);
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(layers(page)).toHaveCount(2);
+    await expect(layers(page).first()).toHaveAttribute("aria-hidden", "true");
+    await expect(layers(page).first()).toHaveClass(/animate-stack-push-out/u);
+    await expect(layers(page).last()).toHaveClass(/animate-stack-push-in/u);
+    await finishAnimations(page);
+    await expect(layers(page)).toHaveCount(1);
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(layers(page).first()).toHaveClass(/animate-stack-pop-out/u);
+    await finishAnimations(page);
+    await expect(layers(page)).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
+  });
+});
+
+test.describe("DropdownMenu", () => {
+  test("hands focus back to its trigger when closed with the keyboard", async ({ page }) => {
+    await openStory(page, "overlays-dropdownmenu--default");
+    const trigger = page.getByRole("button", { name: "Server actions" });
+    await trigger.press("Enter");
+    await page.getByRole("menuitem", { name: "Edit" }).press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("does not, so the trigger shows no focus ring, when closed with the pointer", async ({ page }) => {
+    await openStory(page, "overlays-dropdownmenu--default");
+    const trigger = page.getByRole("button", { name: "Server actions" });
+    await trigger.press("Enter");
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).not.toBeFocused();
+  });
+});
+
+test.describe("FlipText", () => {
+  /** The sides of the `FlipText`: the leaving one, if any, then the shown one. */
+  const sides = (page: Page) => page.locator("[data-slot=flip-text] > span");
+
+  test("turns the old text away and the new one in, reading only the new one", async ({ page }) => {
+    await openStory(page, "components-fliptext--turning");
+    await holdAnimations(page);
+    await page.getByRole("button", { name: "Next product" }).click();
+    await expect(sides(page)).toHaveText(["Notes", "MCP Gateway"]);
+    await expect(sides(page).first()).toHaveAttribute("aria-hidden", "true");
+    await expect(sides(page).first()).toHaveClass(/animate-flip-out/u);
+    await expect(sides(page).last()).toHaveClass(/animate-flip-in(?!-down)/u);
+    await finishAnimations(page);
+    await expect(sides(page)).toHaveText(["MCP Gateway"]);
+  });
+
+  test("turns down from above to an earlier item of its list", async ({ page }) => {
+    await openStory(page, "components-fliptext--turning");
+    await holdAnimations(page);
+    await page.getByRole("button", { name: "Next product" }).click();
+    await finishAnimations(page);
+    await page.getByRole("button", { name: "Previous product" }).click();
+    await expect(sides(page).last()).toHaveClass(/animate-flip-in-down/u);
+  });
+});

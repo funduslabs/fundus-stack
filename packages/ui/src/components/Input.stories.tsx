@@ -3,7 +3,6 @@ import { Search } from "lucide-react";
 import { CopyButton } from "./CopyButton.tsx";
 import { Input } from "./Input.tsx";
 import { Kbd } from "./Kbd.tsx";
-import { Textarea } from "./Textarea.tsx";
 
 const meta: Meta<typeof Input> = {
   title: "Forms/Input",
@@ -54,7 +53,3 @@ export const ReadOnlyWithCopy: IStory = {
 export const Invalid: IStory = { args: { "aria-invalid": true, defaultValue: "not-an-email" } };
 
 export const Disabled: IStory = { args: { disabled: true, defaultValue: "Locked by policy" } };
-
-export const TextArea: IStory = {
-  render: () => <Textarea aria-label="Description" placeholder="Describe what this server is for." />,
-};

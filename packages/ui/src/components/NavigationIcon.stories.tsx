@@ -27,3 +27,6 @@ export const IconSet: IStory = {
     </ul>
   ),
 };
+
+/** A name the set does not have gets a neutral icon. */
+export const UnknownName: IStory = { args: { name: "no-such-icon" } };
