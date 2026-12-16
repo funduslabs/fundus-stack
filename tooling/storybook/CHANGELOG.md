@@ -1,5 +1,14 @@
 # @fundusstack/storybook
 
+## 0.5.0
+
+### Minor Changes
+
+- d79e162: Breaking: `ModuleRoutesStory`, `createModuleStoryRouter` and `ModuleStoryRouterOptions` are removed, together with the
+  `./routes` API of `@fundusstack/module-sdk`. A module renders its pages and plugins with `ModuleRouteStory` and
+  `PluginStory` of `@fundusstack/module-sdk/testing`. The package no longer depends on `@fundusstack/module-sdk`,
+  `@tanstack/react-query` or `react`.
+
 ## 0.4.0
 
 ### Minor Changes
