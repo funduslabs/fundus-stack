@@ -1,9 +1,0 @@
----
-"@fundusstack/mtls": minor
----
-
-New package for mutual TLS between the services of an installation: `createCertificateAuthority` and
-`issueCertificate` (ECDSA P-256), `revealPrivateKey` and `readPrivateKey` (keys are never reachable from an object, so
-logging one shows no key), `tlsFilesSchema` and `loadTlsIdentity` (certificate, key and authority from files that are
-read again when they change), `createMtlsServerOptions` and `isAuthorizedPeer` for a server that requires a client
-certificate, and `createMtlsAgent` and `createMtlsFetch` for clients that present one and refuse plain HTTP.

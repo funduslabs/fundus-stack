@@ -1,5 +1,11 @@
 # @fundusstack/module-platform
 
+## 0.8.4
+
+### Patch Changes
+
+- @fundusstack/module-sdk@0.12.0
+
 ## 0.8.3
 
 ### Patch Changes

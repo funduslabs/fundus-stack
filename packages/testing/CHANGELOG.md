@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.11.0
+
+### Minor Changes
+
+- 3131117: `startServiceProcess` takes `isTls`: a service that serves HTTPS, for example with mutual TLS, is probed on
+  `/health/live` over HTTPS.
+
 ## 0.10.0
 
 ### Minor Changes
