@@ -80,6 +80,48 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
   `createProductCredentials({ platformUrl, productSlug, clientSecret })` is
   `createServiceCredentials(…).forTenant` with a client secret. Both go away
   with the platform's acceptance of forwarded JWTs.
+- **Internal address:** inside the installation a service calls the
+  platform at its internal address, never through the public address of a
+  tenant (note "Tenancy", section Addressing, in the vault). Pass
+  `internalUrl` (`https://<platform.internalAddress>`, e.g.
+  `https://fundus-platform:3000`) to `createServiceCredentials` and
+  `createPlatformClient`, with a `fetch` that presents the service's client
+  certificate of the internal authority:
+
+  ```ts
+  import { createMtlsFetch } from "@fundusstack/mtls";
+
+  // identity: the service's certificate, key and the internal authority (loadTlsIdentity).
+  const mtls = createMtlsFetch(identity.value);
+  if (mtls === undefined) throw new Error("No client certificate for the internal address.");
+  const fetch = async (request: Request) =>
+    mtls.fetch(request.url, {
+      method: request.method,
+      headers: request.headers,
+      redirect: "manual",
+      ...(request.body === null ? {} : { body: new Uint8Array(await request.arrayBuffer()) }),
+    });
+  const internalUrl = "https://fundus-platform:3000";
+  const credentials = createServiceCredentials({
+    platformUrl,
+    internalUrl,
+    serviceSlug,
+    authentication,
+    fetch,
+  });
+  const platform = createPlatformClient({
+    platformUrl,
+    internalUrl,
+    transport: credentials.exchange(jwt),
+    fetch,
+  });
+  ```
+
+  The token requests and every call then go to that origin; the platform
+  takes the tenant from the JWT. A credential is still sent only when its
+  `iss` is a tenant of `platformUrl`. An `internalUrl` that is not `https`
+  is refused (`bad_request`), and so is one for `moduleFetch`.
+
 - **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
   requests through the platform's `fetch`, which carries the session; the
   module never sees a token. `platformUrl` must be the origin

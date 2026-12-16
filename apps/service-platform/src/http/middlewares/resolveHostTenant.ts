@@ -34,7 +34,7 @@ export async function resolveHostTenant(
 }
 
 /** The `404` for a host that does not serve the operation. */
-function notServedHere(context: RequestContext): FundusError {
+export function notServedHere(context: RequestContext): FundusError {
   return new FundusError("not_found", `${context.url.pathname} is not served at ${context.url.hostname}.`, {
     status: 404,
   });

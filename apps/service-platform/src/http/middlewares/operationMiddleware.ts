@@ -21,7 +21,10 @@ export function operationMiddleware(input: OperationMiddlewareInput): Middleware
       operationId: input.operationId,
       ...(input.errorFormat === undefined ? {} : { errorFormat: input.errorFormat }),
     }),
-    servesServers(input.servers, { beingDeleted: input.servesTenantBeingDeleted === true }),
+    servesServers(input.servers, {
+      beingDeleted: input.servesTenantBeingDeleted === true,
+      security: input.security,
+    }),
     requireAuthentication(input.security),
     rateLimit(),
     ...(input.permission === "operator" ? [requireOperatorPermission()] : []),

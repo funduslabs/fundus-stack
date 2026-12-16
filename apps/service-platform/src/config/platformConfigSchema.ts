@@ -52,6 +52,20 @@ const platformSettingsSchema = z.object({
    * `acme` becomes `acme.<baseDomain>`. Without it, an operator enters the full `host`.
    */
   baseDomain: hostAddressSchema.optional(),
+  /**
+   * The address of the platform inside the installation (`host:port`, e.g.
+   * `fundus-platform:3000`), where the other services call it instead of a
+   * tenant's public address. There the tenant comes from the verified JWT,
+   * never from `Host`, and only peers of the internal authority are let in,
+   * so it needs `http.tls`. The chart and the Compose setup fill it in.
+   */
+  internalAddress: hostAddressSchema.optional(),
+  /**
+   * The scheme of the tenants' public addresses: `https`, or `http` for a
+   * setup on the developer's machine. On the internal address it makes the
+   * tenant's issuer, which elsewhere takes the scheme of the request.
+   */
+  publicScheme: z.enum(["https", "http"]).default("https"),
   /** PostgreSQL: the service's schema `platform` and its two roles. */
   database: z.object({
     /** Connection URL of the application role: no owner of the tables, no `BYPASSRLS`. */
@@ -360,7 +374,29 @@ const platformSettingsSchema = z.object({
  * (`platformSettingsSchema`), with the rules that span several keys.
  */
 export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
-  const { setup, operatorAddress } = config;
+  const { setup, operatorAddress, internalAddress } = config;
+  // Only mutual TLS keeps callers from outside the installation away from the internal address.
+  if (internalAddress !== undefined && config.http.tls === undefined) {
+    context.addIssue({
+      code: "custom",
+      path: ["internalAddress"],
+      message:
+        "platform.internalAddress needs platform.http.tls: the internal address lets in only peers of the internal authority.",
+    });
+  }
+  // The internal address belongs to no tenant and is not the address of the operators.
+  for (const [path, address] of [
+    ["setup", setup?.address],
+    ["operatorAddress", operatorAddress],
+  ] as const) {
+    if (internalAddress !== undefined && address === internalAddress) {
+      context.addIssue({
+        code: "custom",
+        path: [path],
+        message: `platform.${path === "setup" ? "setup.address" : path} may not be platform.internalAddress.`,
+      });
+    }
+  }
   // Cookies do not stop at a port: no tenant may share the host name of the operators.
   if (setup !== undefined && operatorAddress !== undefined) {
     if (setup.address.split(":")[0] === operatorAddress.split(":")[0]) {

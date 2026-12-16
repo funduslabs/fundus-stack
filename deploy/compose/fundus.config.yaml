@@ -33,6 +33,14 @@ platform:
       certificateFile: /run/fundus/tls/tls.crt
       privateKeyFile: /run/fundus/tls/tls.key
       authorityFile: /run/fundus/tls/ca.crt
+  # The address where the other services of the installation call the
+  # platform, over mutual TLS (the `platform` service of compose.yaml, which its
+  # certificate names). There the tenant comes from the verified JWT, not from
+  # Host. Products reach it at https://platform:3000.
+  internalAddress: platform:3000
+  # The tenant of this setup is served over plain HTTP (http://localhost:3000),
+  # so its issuer on the internal address is http:// too.
+  publicScheme: http
   # To try the API for operators, add their address, a domain of its own, and
   # who may sign in there (README: Operators). A platform with operators does
   # not enable products by itself.

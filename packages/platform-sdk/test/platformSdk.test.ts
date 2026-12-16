@@ -640,6 +640,97 @@ describe("service credentials", () => {
   });
 });
 
+describe("internal address", () => {
+  /** The platform's address inside the installation in these tests. */
+  const INTERNAL_URL = "https://platform.internal:3443";
+
+  /** A `fetch` that records where each request goes and hands it to the stub platform. */
+  function recordingFetch(sentTo: string[]): (request: Request) => Promise<Response> {
+    return async (request) => {
+      sentTo.push(request.url);
+      const url = new URL(request.url);
+      return fetch(new Request(`${platform.url}${url.pathname}${url.search}`, request));
+    };
+  }
+
+  it("sends the token requests and the calls to the internal address", async () => {
+    issueServiceTokens();
+    allowEverything();
+    const sentTo: string[] = [];
+    const fetchThere = recordingFetch(sentTo);
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      internalUrl: INTERNAL_URL,
+      serviceSlug: "mcp-gateway",
+      authentication: { clientSecret: "s3cret ü" },
+      fetch: fetchThere,
+    });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      internalUrl: INTERNAL_URL,
+      transport: credentials.exchange(RECEIVED),
+      fetch: fetchThere,
+    });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    expect(sentTo).toEqual([`${INTERNAL_URL}${TOKEN}`, `${INTERNAL_URL}${EVALUATIONS}`]);
+  });
+
+  it("signs the assertion for the token endpoint of the internal address", async () => {
+    issueServiceTokens();
+    const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
+      "sign",
+      "verify",
+    ]);
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      internalUrl: INTERNAL_URL,
+      serviceSlug: "mcp-gateway",
+      authentication: { privateKey: keys.privateKey },
+      fetch: recordingFetch([]),
+    });
+
+    await credentials.forTenant("01900000-0001-7413-8100-000000000000").credential();
+
+    const assertion = new URLSearchParams(requestsTo(TOKEN)[0]?.body).get("client_assertion") ?? "";
+    expect(claimsOf(assertion).aud).toBe(`${INTERNAL_URL}${TOKEN}`);
+  });
+
+  it("still sends no credential whose issuer is not a tenant of the platform", async () => {
+    const sentTo: string[] = [];
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      internalUrl: INTERNAL_URL,
+      transport: forwardedJwt(
+        jwt({ iss: "http://attacker.test/", tenantId: "01900000-0001-7413-8100-000000000000" }),
+      ),
+      fetch: recordingFetch(sentTo),
+    });
+
+    const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error.code).toBe("unauthenticated");
+    expect(sentTo).toEqual([]);
+  });
+
+  it("refuses an internal address that is not https", async () => {
+    const sentTo: string[] = [];
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      internalUrl: "http://platform.internal:3000",
+      serviceSlug: "mcp-gateway",
+      authentication: { clientSecret: "s3cret" },
+      fetch: recordingFetch(sentTo),
+    });
+
+    const credential = await credentials.forTenant("01900000-0001-7413-8100-000000000000").credential();
+
+    expect(credential).toMatchObject({ isOk: false, error: { code: "bad_request" } });
+    expect(sentTo).toEqual([]);
+  });
+});
+
 describe("forwarded JWT", () => {
   it("sends the JWT of the request to its tenant", async () => {
     allowEverything();
