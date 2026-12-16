@@ -9,6 +9,7 @@ import { startContainers } from "./containers/startContainers.ts";
 import { buildSampleRemote } from "./modules/buildSampleRemote.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
 import { createTestClient } from "./createTestClient.ts";
+import { harnessOperatorEmail } from "./identity/harnessOperatorEmail.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { startGateway } from "./service/startGateway.ts";
 import { startService } from "./service/startService.ts";
@@ -59,7 +60,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   await waitForReadiness(service.port);
   await saveOpenApiDocument({ port: service.port, coverageDirectory });
   const identity = {
-    harnessOperator: { client: createTestClient(), sessionExpiresAt: 0 },
+    harnessOperator: { email: harnessOperatorEmail, client: createTestClient(), sessionExpiresAt: 0 },
     claimedOperators: 0,
   };
   return {
