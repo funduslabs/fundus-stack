@@ -25,4 +25,6 @@ const isTenantResourceOperation = (operation: ApiOperation): boolean =>
   operation.path.includes("{") &&
   !SHARED_PATHS.some((prefix) => operation.path.startsWith(prefix));
 
-if (!checkContractCoverage({ coverageDirectory, isTenantResourceOperation })) process.exitCode = 1;
+const gate = checkContractCoverage({ coverageDirectory, isTenantResourceOperation });
+console.log(gate.report);
+if (!gate.passed) process.exitCode = 1;

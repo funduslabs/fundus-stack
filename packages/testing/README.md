@@ -67,9 +67,10 @@ never from its `src/`:
    `{name}` is one segment, a trailing `{…Path}` the rest of the path) and
    appends operation and status to `api/calls-<pid>.ndjson`.
 3. After Cucumber, `checkApiCoverage({ coverageDirectory })` compares the
-   recorded statuses with the documented responses, prints the report,
-   writes `api-coverage.json` and returns `false` when a documented status
-   was not hit or the run saved no document.
+   recorded statuses with the documented responses, writes
+   `api-coverage.json` and returns a `CoverageGate`: the report to print,
+   and `passed: false` when a documented status was not hit or the run
+   saved no document.
 
 Paths starting with `/_` (Nitro's own and component carriers) are not
 operations; every other path is, and one without `operationId` fails.
@@ -222,7 +223,9 @@ defineContractSteps({
   outbox: (world) => ({ url, table: "notes.notes_outbox" }),
 });
 // scripts/checkContractCoverage.ts, after cucumber-js
-if (!checkContractCoverage({ coverageDirectory })) process.exitCode = 1;
+const gate = checkContractCoverage({ coverageDirectory });
+console.log(gate.report);
+if (!gate.passed) process.exitCode = 1;
 ```
 
 | Feature            | Checks                                                                                                                                                                                                                                                                                                                                             | Option                                    |

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { setupServer } from "msw/node";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   checkApiCoverage,
   createApiCallRecorder,
@@ -81,10 +81,6 @@ async function serveDocument(body: unknown): Promise<{ readonly port: number; re
   return { port, stop };
 }
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe("readJsonPointer and interpolate", () => {
   it("reads values at JSON pointers", () => {
     const document = { data: [{ id: "a/b", "x~y": 1 }] };
@@ -119,7 +115,6 @@ describe("waitUntil", () => {
 
 describe("the API coverage gate", () => {
   it("records calls by operation of /_openapi.json and passes only when every documented status was hit", async () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
     const coverageDirectory = mkdtempSync(join(tmpdir(), "fundus-coverage-"));
     const service = await serveDocument(nitroDocument);
     try {
@@ -145,9 +140,9 @@ describe("the API coverage gate", () => {
       },
     });
     expect(record({ method: "GET", path: "/health/live", status: 200 })).toBeUndefined();
-    expect(checkApiCoverage({ coverageDirectory })).toBe(false);
+    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(false);
     record({ method: "GET", path: "/api/demo/v1/things", status: 401 });
-    expect(checkApiCoverage({ coverageDirectory })).toBe(true);
+    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(true);
     const report = JSON.parse(readFileSync(join(coverageDirectory, "api-coverage.json"), "utf8")) as {
       readonly documentedStatuses: number;
       readonly hitStatuses: number;
@@ -158,8 +153,7 @@ describe("the API coverage gate", () => {
     resetCoverage(coverageDirectory);
     expect(existsSync(join(coverageDirectory, "api"))).toBe(false);
     expect(existsSync(join(coverageDirectory, "openapi.json"))).toBe(false);
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(checkApiCoverage({ coverageDirectory })).toBe(false);
+    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(false);
   });
 
   it("refuses a document with a response $ref it cannot resolve", async () => {
