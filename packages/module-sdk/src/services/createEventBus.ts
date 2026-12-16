@@ -17,7 +17,7 @@ import { isServerEvent } from "./isServerEvent.ts";
  * @returns The bus.
  */
 export function createEventBus(args: ICreateEventBusArgs = {}): IEventBus {
-  const onError = args.onError ?? ((error: unknown) => console.error(error));
+  const onError = args.onError ?? ((error: unknown) => globalThis.reportError(error));
   const receivers = new Map<string, Set<IEventHandler<unknown>>>();
   const unsubscribers = new Set<() => void>();
   let isClosed = false;

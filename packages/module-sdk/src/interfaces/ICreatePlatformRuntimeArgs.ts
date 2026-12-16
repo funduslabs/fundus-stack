@@ -5,6 +5,6 @@ import type { IServerEventSource } from "./IServerEventSource.ts";
 export interface ICreatePlatformRuntimeArgs extends IPreferences {
   /** The realtime channel of the page, `createEventStream`; without it, server events never arrive. */
   readonly server?: IServerEventSource;
-  /** Gets every error of a handler or a listener's `load`; `console.error` by default. */
+  /** Gets every error of a handler or a listener's `load`; `reportError` of the page by default. */
   readonly onError?: (error: unknown) => void;
 }

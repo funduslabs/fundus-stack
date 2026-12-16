@@ -19,7 +19,7 @@ export interface CreateEventStreamOptions {
   /** Path of the stream on the tenant origin; `/api/platform/v1/events` by default. */
   readonly url?: string;
   readonly EventSource?: EventSourceConstructor;
-  /** Called when a message is not an event envelope or a handler throws. */
+  /** Called when a message is not an event envelope or a handler throws; `reportError` of the page by default. */
   readonly onError?: (error: unknown) => void;
 }
 
@@ -57,7 +57,7 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
     throw new FundusError("invalid_config", `The event stream is a path of the tenant origin, not ${path}.`);
   }
   const Source = options.EventSource ?? globalThis.EventSource;
-  const reportError = options.onError ?? ((error: unknown) => console.error(error));
+  const reportError = options.onError ?? ((error: unknown) => globalThis.reportError(error));
   const handlers = new Map<string, Set<PlatformEventHandler>>();
   let source: EventSourceLike | undefined;
   let connectedTypes = "";
