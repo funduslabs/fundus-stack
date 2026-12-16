@@ -17,7 +17,7 @@ jobs:
 
   release:
     needs: check
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: write
       pull-requests: write
@@ -61,7 +61,7 @@ jobs:
   # service-platform, like the packages after their version PR is merged.
   platform-image:
     needs: check
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
       contents: read
       packages: write
@@ -153,7 +153,7 @@ jobs:
   # same version, as an OCI artifact next to it, private like the image.
   platform-chart:
     needs: platform-image
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: read
       packages: write
