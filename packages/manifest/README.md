@@ -5,19 +5,19 @@ every Fundus product serves. The platform's registry validates it with this
 package; a product uses the same package to declare its manifest and to check
 it in its own build and tests.
 
-| Export                  | Purpose                                                                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manifestSchema`        | zod schema of the manifest; unknown members are rejected, optional members get their defaults                                                                               |
-| `validateManifest`      | `IResult` with the manifest and its defaults, or a `FundusError` `invalid_manifest` (422) listing `problems`                                                                |
-| `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                                                                              |
-| `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` or a fill's `targetVersion` (`1.x`, `^1.4`, `^0.3`)                                                                   |
-| `isNormalizedPath`      | Whether a path is absolute and in normalized form; the platform's proxy uses it as well                                                                                     |
-| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                                                                                         |
-| `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                                                                                    |
-| `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                                                                                            |
-| `FundusManifest`        | Type of a validated manifest, every default applied                                                                                                                         |
-| `FundusManifestInput`   | Type of a manifest as a product writes it                                                                                                                                   |
-| `LocalizedText`, …      | Types of the parts: `ManifestPermission`, `ManifestNavigationEntry`, `ManifestCommand`, `ManifestNotification`, `ManifestApiRoute`, `ManifestSlotOffer`, `ManifestSlotFill` |
+| Export                  | Purpose                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `manifestSchema`        | zod schema of the manifest; unknown members are rejected, optional members get their defaults                                        |
+| `validateManifest`      | `IResult` with the manifest and its defaults, or a `FundusError` `invalid_manifest` (422) listing `problems`                         |
+| `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                                       |
+| `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` or a fill's `targetVersion` (`1.x`, `^1.4`, `^0.3`)                            |
+| `isNormalizedPath`      | Whether a path is absolute and in normalized form; the platform's proxy uses it as well                                              |
+| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                                                  |
+| `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                                             |
+| `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                                                     |
+| `FundusManifest`        | Type of a validated manifest, every default applied                                                                                  |
+| `FundusManifestInput`   | Type of a manifest as a product writes it                                                                                            |
+| `LocalizedText`, …      | Types of the parts: `ManifestPermission`, `ManifestNotification`, `ManifestNavigationEntry`, `ManifestSlotOffer`, `ManifestSlotFill` |
 
 ## Members
 
@@ -33,27 +33,26 @@ it in its own build and tests.
 
 ### Earlier format
 
-Accepted until every product and the host have moved, then refused. `id` is
-read as `slug` and a permission's `label` as `title`. Still read:
-`manifestVersion` (`1`), `version` (`<major>.<minor>.<patch>`), `eventPrefix`
-(snake_case, unique across products), `module` (`{ entry }`), `navigation`
-(at most 20 entries, one level of children), `commands` (at most 20),
-`events`, `apiRoutes` (`{ pathPrefix, methods?, permission }`), `slots`, and
-`fields` and `link` of a notification. Without `version` and `module` the
-host loads nothing of the product.
+`manifestVersion`, `id`, `eventPrefix`, `commands`, `apiRoutes`, a
+permission's `label` and a notification's `fields` and `link` are refused.
+Still accepted, but no longer read by the platform, until the module
+configuration replaces them: `version` (`<major>.<minor>.<patch>`), `module`
+(`{ entry }`), `navigation` (at most 20 entries, one level of children) and
+`slots`. `events` is accepted until products send `<slug>.<resource>.<event>`
+types: a notification may name one of the listed events instead.
 
 `validateManifest` also checks the rules across members: permissions that are
-named are `use` or declared, names and ids are unique, offered slots are
-named `<slug>.<view>.<place>`, a fill of another product's or the platform's
-slot sets `targetVersion`, a notification's event is one of `events` or,
-without them, starts with `<slug>.`, and templates use only listed `fields`
-when those are given. Paths must be absolute and normalized: no `.` or `..`
-segments, no `//`, no `\`, no query or fragment, no percent-encoding.
+named are `use` or declared, names, ids and events are unique, offered slots
+are named `<slug>.<view>.<place>`, a fill of another product's or the
+platform's slot sets `targetVersion`, a notification's event is one of
+`events` or, without them, starts with `<slug>.`, and templates use `{` and
+`}` only for `{field}` placeholders. Paths must be absolute and normalized:
+no `.` or `..` segments, no `//`, no `\`, no query or fragment, no
+percent-encoding.
 
 What needs the installation is checked by the platform: that `slug` is the
 configured one, that the platform version satisfies
-`requiredPlatformVersion`, that no other product holds the event prefix and
-that the SpiceDB fragment follows the isolation rules.
+`requiredPlatformVersion` and that the SpiceDB fragment follows the isolation rules.
 
 ```ts
 // packages/notes-contracts/src/manifest.ts

@@ -23,8 +23,6 @@ export const notificationSchema: z.ZodObject<
       },
       z.core.$catchall<z.ZodString>
     >;
-    fields: z.ZodOptional<z.ZodArray<z.ZodString>>;
-    link: z.ZodOptional<z.ZodString>;
   },
   z.core.$strict
 > = z.strictObject({
@@ -34,8 +32,4 @@ export const notificationSchema: z.ZodObject<
   title: localizedTextSchema(200),
   /** Body, up to 1000 characters. */
   body: localizedTextSchema(1000),
-  /** @deprecated The members of `data` the templates may use; absent: any. */
-  fields: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/u, "must be a field name.")).optional(),
-  /** @deprecated Path below `/<slug>`; a placeholder fills a whole segment. */
-  link: z.string().max(1000).optional(),
 });

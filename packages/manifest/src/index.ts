@@ -1,9 +1,7 @@
 export { defineManifest } from "./defineManifest.ts";
 export type { FundusManifest } from "./interfaces/FundusManifest.ts";
 export type { FundusManifestInput } from "./interfaces/FundusManifestInput.ts";
-export type { ManifestCommand } from "./interfaces/ManifestCommand.ts";
 export type { LocalizedText } from "./interfaces/LocalizedText.ts";
-export type { ManifestApiRoute } from "./interfaces/ManifestApiRoute.ts";
 export type { ManifestNavigationEntry } from "./interfaces/ManifestNavigationEntry.ts";
 export type { ManifestNotification } from "./interfaces/ManifestNotification.ts";
 export type { ManifestPermission } from "./interfaces/ManifestPermission.ts";
