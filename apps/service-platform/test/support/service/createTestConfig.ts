@@ -34,7 +34,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         ownerUrl: postgresUrl({ endpoint: postgres, role: postgres.owner, database }),
       },
       spiceDb: { url: input.spiceDb.url, presharedKey: input.spiceDb.presharedKey },
-      http: { validateResponses: true, trustedProxies: ["127.0.0.1", "::1"] },
+      http: { validateResponses: true, trustedProxies: ["127.0.0.1", "::1"], behindGateway: true },
       ...(input.telemetry === undefined
         ? {}
         : {

@@ -65,6 +65,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     name: `setup-${world.scenarioId}-${start}-gateway`,
     port: await findFreePort(),
     platformPort: replicas.at(-1)?.port ?? 0,
+    valkeyUrl: environment.valkey.url,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
     v8CoverageDirectory: environment.v8CoverageDirectory,

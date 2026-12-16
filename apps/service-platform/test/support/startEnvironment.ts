@@ -51,6 +51,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const service = await startGateway({
     port: servicePort,
     platformPort,
+    valkeyUrl: containers.valkey.url,
     telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint: otlpCollector.url },
     runDirectory,
     v8CoverageDirectory,

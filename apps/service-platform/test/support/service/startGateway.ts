@@ -19,6 +19,8 @@ const gatewayEntry = join(gatewayDirectory, ".output", "server", "index.mjs");
 export function startGateway(input: {
   readonly port: number;
   readonly platformPort: number;
+  /** The run's Valkey, where the gateway caches its exchanges. */
+  readonly valkeyUrl: string;
   readonly telemetry: { readonly otlpEndpoint: string; readonly prometheusPort: number };
   readonly runDirectory: string;
   readonly v8CoverageDirectory: string;
@@ -33,6 +35,7 @@ export function startGateway(input: {
       gateway: {
         logLevel: "info",
         platformUrl: `http://127.0.0.1:${input.platformPort}`,
+        valkey: { url: input.valkeyUrl },
         http: { trustedProxies: ["127.0.0.1", "::1"] },
         durations: { forwardTimeout: "2s", forwardIdleTimeout: "1s" },
         telemetry: {
