@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.11.0
+
+### Minor Changes
+
+- da09422: A product's manifest with `version`, `module`, `navigation`, `slots` or `events` makes the product `incompatible`. The
+  `products` and `tenant-products` resources no longer have a `version`, since the manifest no longer has one.
+
 ## 0.10.0
 
 ### Minor Changes

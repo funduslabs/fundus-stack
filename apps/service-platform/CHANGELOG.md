@@ -1,5 +1,30 @@
 # @fundusstack/service-platform
 
+## 0.13.0
+
+### Minor Changes
+
+- da09422: A product's manifest with `version`, `module`, `navigation`, `slots` or `events` makes the product `incompatible`. The
+  `products` and `tenant-products` resources no longer have a `version`, since the manifest no longer has one.
+- 31a9765: Every tenant gets a certificate authority of its own, created when the tenant is set up (or at the first use), its key
+  encrypted with the data key of the tenant. With `platform.http.tls` the platform signs the gateway's client certificate
+  requests of a tenant (`POST /_internal/client-certificates`, only for the gateway's certificate of the internal
+  authority) for `durations.tenantClientCertificate` (`1d`). The admission of `/api/x-<name>/…` names the customer
+  service of the tenant, its tenant and the authority of its server, or answers `404` like a product that does not exist.
+
+### Patch Changes
+
+- 6b1c9e1: The OpenAPI document lists every event type the platform publishes in its root `x-fundus-events`, and `pnpm
+  openapi:export` fails when that list lacks a type an operation publishes or `x-fundus-consumes` or `x-fundus-mcp-tools`
+  sit on the wrong operation (policy 08 § 8.5).
+- Updated dependencies [b54ae5d]
+- Updated dependencies [a0d2546]
+- Updated dependencies [5a19113]
+  - @fundusstack/manifest@0.7.0
+  - @fundusstack/mtls@0.2.0
+  - @fundusstack/secrets@0.7.0
+  - @fundusstack/events-server@0.6.1
+
 ## 0.12.0
 
 ### Minor Changes
