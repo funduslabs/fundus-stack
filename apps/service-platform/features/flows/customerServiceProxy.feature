@@ -8,7 +8,12 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
   signs for the gateway alone, trusts only the authority the registration
   names for the server, and sends a JWT whose `aud` is the slug. A server
   that trusts only the authority of one tenant therefore refuses the calls
-  of every other tenant.
+  of every other tenant. Like every URL a tenant entered (policy § 9.5 (6)),
+  the address of a customer service passes the address guard of the way out
+  first: loopback, cloud metadata addresses, the networks of the
+  installation's cluster (`10.213.0.0/16` in tests) and blocked networks
+  (`192.0.2.0/24`) answer `502`, checked on the address the gateway dials
+  after it resolved the name, and no connection is opened.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -36,6 +41,36 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     When "gary" sends GET "/api/x-orders/v1/orders" to tenant "globex"
     Then the response status is 502
     And the response is the error "bad_gateway"
+
+  Scenario: A customer service at an internal address answers 502, and the gateway opens no connection
+    Given a customer server on every address of this machine, loopback included, that trusts "acme"
+    When "alice" registers and calls each of these customer services of tenant "acme":
+      | slug       | url                                       |
+      | x-loopback | https://127.0.0.1:{internalPort}          |
+      | x-ipv6     | https://[::1]:{internalPort}              |
+      | x-mapped   | https://[::ffff:127.0.0.1]:{internalPort} |
+      | x-decimal  | https://2130706433:{internalPort}         |
+      | x-zeros    | https://0.0.0.0:{internalPort}            |
+      | x-metadata | https://169.254.169.254/                  |
+      | x-alibaba  | https://100.100.100.200/                  |
+      | x-cluster  | https://10.213.0.5/                       |
+      | x-nat64    | https://[64:ff9b::10.213.0.5]/            |
+      | x-blocked  | https://192.0.2.1/                        |
+    Then each answered 502 "bad_gateway", and the gateway refused its address before connecting
+    And the customer server on every address received no connection
+
+  Scenario: A host name that resolves to an internal address is refused on the address dialled (DNS rebinding)
+    The URL names no address, so nothing about it is refused before the
+    connection. The gateway checks the addresses the name resolves to when
+    it dials, so a name that pointed elsewhere when it was registered or
+    checked cannot lead to an internal address.
+
+    Given a customer server on every address of this machine, loopback included, that trusts "acme"
+    When "alice" registers and calls each of these customer services of tenant "acme":
+      | slug    | url                              |
+      | x-named | https://localhost:{internalPort} |
+    Then each answered 502 "bad_gateway", and the gateway refused its address before connecting
+    And the customer server on every address received no connection
 
   Scenario: The customer service of another tenant does not exist
     When "gary" sends GET "/api/x-orders/v1/orders" to tenant "globex"
