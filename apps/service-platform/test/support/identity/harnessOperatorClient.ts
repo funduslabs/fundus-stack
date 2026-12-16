@@ -2,7 +2,6 @@ import { createTestClient } from "../createTestClient.ts";
 import type { TestClient } from "../interfaces/TestClient.ts";
 import type { TestEnvironment } from "../interfaces/TestEnvironment.ts";
 import { testBaseHost } from "../testBaseHost.ts";
-import { harnessOperatorEmail } from "./harnessOperatorEmail.ts";
 import { signInThroughApi } from "./signInThroughApi.ts";
 
 /** Sign in again when the session ends within this many milliseconds. */
@@ -22,7 +21,7 @@ export async function harnessOperatorClient(environment: TestEnvironment): Promi
       environment,
       client: signInClient,
       host: testBaseHost,
-      email: harnessOperatorEmail,
+      email: operator.email,
       principalType: "operator",
       ...(operator.authenticator ? { authenticator: operator.authenticator } : {}),
     });
