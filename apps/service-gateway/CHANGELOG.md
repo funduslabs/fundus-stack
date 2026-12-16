@@ -1,5 +1,14 @@
 # @fundusstack/service-gateway
 
+## 0.15.1
+
+### Patch Changes
+
+- 12e2017: The gateway ends with exit code 1 when its way out cannot listen, as it does for a taken public port. Before, it went on
+  without the way out, and whatever held the port got the calls of the services, their JWTs included.
+- Updated dependencies [3524bd3]
+  - @fundusstack/core@0.5.1
+
 ## 0.15.0
 
 ### Minor Changes
