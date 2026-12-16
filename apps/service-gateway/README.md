@@ -102,7 +102,8 @@ It needs `tls` and `wayOut`, whose networks it must not reach: without either a 
 ## Way out
 
 With `wayOut`, the services of the installation call URLs that tenants entered through the gateway (policy § 9.5 (6)),
-on a port of its own. Nothing outside reaches it: no Ingress or published port points to that port, and the public port
+on a port of its own. A port it cannot listen on ends the gateway, as a taken public port does: whatever held it would
+get the calls and the JWTs of the services. Nothing outside reaches it: no Ingress or published port points to that port, and the public port
 has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](../../packages/server/README.md).
 
 - **The request.** Any method, headers and body; `X-Fundus-Url` names the `http:` or `https:` URL to call, and
