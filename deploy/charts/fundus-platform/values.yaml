@@ -211,6 +211,25 @@ terminationGracePeriodSeconds: 30
 networkPolicy:
   enabled: true
 
+# Mutual TLS inside the installation (README: Mutual TLS): the platform
+# serves only HTTPS and answers no request without a client certificate of
+# the internal authority but its health checks. Needs cert-manager. Stays
+# off while the Ingress points to the platform: an Ingress controller has no
+# such certificate, only service-gateway does, and the chart does not
+# include it yet.
+mtls:
+  enabled: false
+  # The cert-manager issuer of the internal authority, e.g.
+  # `{ kind: ClusterIssuer, name: fundus-internal }`. Empty: the chart creates
+  # the authority itself, a self-signed root in a Secret
+  # `<fullname>-internal-authority`, and an Issuer of it.
+  issuerRef: {}
+  # How long a certificate is valid, and how long before its end
+  # cert-manager renews it: the overlap in which old and new are both valid.
+  # The platform reads renewed files without a restart.
+  duration: 2160h
+  renewBefore: 720h
+
 # Bundled services for evaluation: single instances without high
 # availability or backups. Production installations bring their own
 # (README: External services).

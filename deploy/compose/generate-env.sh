@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes .env next to this script with random secrets for the compose
-# setup. Refuses to overwrite an existing .env: its passwords are already
+# setup, and the certificates of mutual TLS (generate-certificates.sh). Refuses to overwrite an existing .env: its passwords are already
 # in the PostgreSQL volume.
 set -eu
 
@@ -20,3 +20,4 @@ SPICEDB_PRESHARED_KEY=$(openssl rand -hex 24)
 PLATFORM_MASTER_KEY=$(openssl rand -base64 32)
 EOF
 echo "Wrote $(pwd)/.env"
+./generate-certificates.sh

@@ -427,6 +427,39 @@
           "type": "boolean"
         }
       }
+    },
+    "mtls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "issuerRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": ["Issuer", "ClusterIssuer"]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "group": {
+              "type": "string"
+            }
+          }
+        },
+        "duration": {
+          "type": "string",
+          "pattern": "^[0-9]+(h|m|s)$"
+        },
+        "renewBefore": {
+          "type": "string",
+          "pattern": "^[0-9]+(h|m|s)$"
+        }
+      }
     }
   }
 }

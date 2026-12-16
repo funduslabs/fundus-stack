@@ -102,6 +102,9 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./fundus.config.yaml:/etc/fundus/fundus.config.yaml:ro
+      # Its certificate of the internal authority (./generate-certificates.sh);
+      # a folder, so that renewed files reach the running container.
+      - ./certificates/platform:/run/fundus/tls:ro
     secrets:
       - platform-master-key
     depends_on:
@@ -117,7 +120,7 @@ services:
     networks: [platform, fundus]
 
   # The single entry point of the platform: every request from outside passes
-  # it, and the platform is reachable from it alone (its fixed address is the
+  # it, and the platform is reachable from it alone, over mutual TLS (its fixed address is the
   # trusted proxy in fundus.config.yaml). `docker compose up --build` builds
   # the image from this checkout.
   gateway:
@@ -127,6 +130,7 @@ services:
       dockerfile: apps/service-gateway/Dockerfile
     volumes:
       - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
+      - ./certificates/gateway:/run/fundus/tls:ro
     depends_on:
       - platform
       - valkey

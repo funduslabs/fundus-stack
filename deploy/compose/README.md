@@ -6,9 +6,9 @@ installation with one tenant on `http://localhost:3000`, and Mailpit, which
 catches every mail.
 
 This README describes the code as it is today. The target architecture of the
-platform differs in places (among them a gateway service of its own, a module
-image and a service image per product, and service accounts instead of
-personal access tokens); see "Where the rules live" in `AGENTS.md`.
+platform differs in places (among them a module image and a service image per
+product, and service accounts instead of personal access tokens); see "Where
+the rules live" in `AGENTS.md`.
 
 It is a local subset of that topology: the platform runs with several
 replicas, so this setup shows that it is stateless and that its migrations
@@ -92,6 +92,26 @@ client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
 | `platform`           | `platform`, `postgres`, SpiceDB, Valkey, Mailpit | never: Mailpit holds sign-in codes, Valkey has no password |
 | `exchange`           | `gateway`, Valkey                                | never: Valkey holds the JWTs of the gateway for a minute   |
 
+## Mutual TLS
+
+The gateway reaches the platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
+the platform serves only HTTPS inside, answers no request without a client certificate of the internal authority but its
+health checks, and the gateway refuses every plain `http:` address. `./generate-env.sh` runs
+[`./generate-certificates.sh`](./generate-certificates.sh), which writes to `certificates/` (ignored by git):
+
+| Folder             | What                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                         |
+| `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`            |
+| `gateway/`         | The gateway's client certificate: `tls.crt`, `tls.key`, `ca.crt`                                         |
+| `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product)) |
+
+The certificates are valid for 90 days. Run `./generate-certificates.sh` again to renew them: it keeps the authority,
+and the platform and the gateway read the new files within a minute, without a restart. Each container mounts its own
+folder at `/run/fundus/tls`; the keys there are readable by every local user, as the containers run as another user.
+Without a `certificates/` folder (a `.env` of an earlier setup) the platform and the gateway do not start: run
+`./generate-certificates.sh`.
+
 ## First run
 
 The section `setup` of [`fundus.config.yaml`](./fundus.config.yaml) creates
@@ -159,8 +179,12 @@ part.
 1. **`{ slug, origin }`** under `platform.products`:
    replace `products: []` with a list like the commented `example`. The
    platform reads `<origin>/.well-known/fundus-manifest` at start and every minute;
-   the product is `available` once its manifest fits. A product running on
-   your machine is reached at `http://host.docker.internal:<port>`; a product
+   the product is `available` once its manifest fits. The platform and the
+   gateway reach a product over mutual TLS only: its origin is `https://`, and
+   it serves with a certificate of the internal authority and asks for one
+   (`./generate-certificates.sh <slug>` writes `certificates/products/<slug>/`,
+   whose `ca.crt` is the authority to trust). A product running on
+   your machine is reached at `https://host.docker.internal:<port>`; a product
    container joins the network `fundus_fundus` and is reached by its service
    name.
 2. **Secret** of its service account (`POST /auth/oauth/token`, `client_id` is

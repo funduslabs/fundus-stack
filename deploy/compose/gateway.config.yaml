@@ -1,7 +1,14 @@
 # Configuration of service-gateway in the compose setup.
 gateway:
   # Docker's DNS answers with the addresses of every platform replica.
-  platformUrl: http://platform:3000
+  platformUrl: https://platform:3000
+  # Mutual TLS to the platform and the products (README: Mutual TLS): the
+  # gateway's certificate of the internal authority, which is the only one
+  # it trusts for them. No plain http: address is reached.
+  tls:
+    certificateFile: /run/fundus/tls/tls.crt
+    privateKeyFile: /run/fundus/tls/tls.key
+    authorityFile: /run/fundus/tls/ca.crt
   # The platform's Valkey: the JWTs of exchanged sessions and tokens are
   # cached there, and the platform deletes them when it revokes one.
   valkey:

@@ -26,6 +26,13 @@ platform:
     # Only the gateway reaches the platform here, so it may get the JWT it
     # sends instead of a session cookie or token.
     behindGateway: true
+    # Mutual TLS inside the installation (README: Mutual TLS): HTTPS only,
+    # and no request without a client certificate of the internal authority
+    # but the health checks. The files are those of ./generate-certificates.sh.
+    tls:
+      certificateFile: /run/fundus/tls/tls.crt
+      privateKeyFile: /run/fundus/tls/tls.key
+      authorityFile: /run/fundus/tls/ca.crt
   # To try the API for operators, add their address, a domain of its own, and
   # who may sign in there (README: Operators). A platform with operators does
   # not enable products by itself.
@@ -49,8 +56,10 @@ platform:
   # The products of the installation (README: Adding a product). A platform
   # without operators enables every product listed for the tenant at each start.
   products: []
+  # Reached over mutual TLS only: an https origin with a certificate of the
+  # internal authority (./generate-certificates.sh example).
   #  - slug: example
-  #    origin: http://host.docker.internal:4000
+  #    origin: https://host.docker.internal:4000
   #    module:
   #      url: http://host.docker.internal:4001 # where its user interface module is served
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
