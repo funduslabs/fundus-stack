@@ -10,15 +10,12 @@ A development package: it belongs in `devDependencies`, next to `msw`.
 
 A module with a module configuration (`./module`) mounts its pages and
 plugins with `ModuleRouteStory`, `PluginStory` and `uncoveredRoutes` of
-`@fundusstack/module-sdk/testing`; `ModuleRoutesStory` here mounts the
-deprecated `./routes`. The MSW loader, the Vite plugin, the Vitest setup and
-the module tests stay here.
+`@fundusstack/module-sdk/testing`. The MSW loader, the Vite plugin, the
+Vitest setup and the module tests stay here.
 
 | Export                                                   | Purpose                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `mockApiLoader`                                          | Storybook loader: answers the story's requests with `parameters.mockApi.handlers`     |
-| `ModuleRoutesStory`                                      | Renders a remote's `./routes` below `/<slug>` as the host mounts them, at a `path`    |
-| `createModuleStoryRouter(options)`                       | The router, query client and test platform `ModuleRoutesStory` renders, for tests     |
 | `uncoveredRoutes(router, paths)`                         | The pages of a router that none of the paths opens: `[]` once every route has a story |
 | `handlersOf`, `MockApiParameter`, …                      | The handlers of a story as one list; the parameter's types                            |
 | `mockServiceWorker()` (`./main`)                         | Vite plugin: serves MSW's worker in `storybook dev`, writes it in `storybook build`   |
@@ -89,26 +86,15 @@ list); create it per story where a story changes data.
 
 ## A story per route
 
-A remote renders its routes with `ModuleRoutesStory`; the host renders its
-own router with its pages and layout. Either way, one story per route, and
-a test that keeps it so:
+A module renders its pages with `ModuleRouteStory` of
+`@fundusstack/module-sdk/testing`; the host renders its own router with its
+pages and layout. Either way, one story per route, and a test that keeps it
+so:
 
-```tsx
-// src/routes.stories.tsx of a remote
-export const Servers: Story = {
-  render: () => <ModuleRoutesStory routes={routes} module={{ slug: "mcp-gateway" }} language="de" path="/servers" permissions={[…]} />,
-};
-
-// a test
-const { router } = createModuleStoryRouter({ routes, module: { slug: "mcp-gateway" } });
+```ts
+// a test of the host
 expect(uncoveredRoutes(router, storyPaths)).toEqual([]);
 ```
-
-`ModuleRoutesStory` answers `platform.fetch` with the browser's `fetch`
-(MSW), unless `fetch` is given; `permissions`, `language`, `theme`,
-`principal` and `tenant` set the test platform. The pages get the test
-platform's event bus, language and theme (`useEvent`, `useLanguage`,
-`useTheme`); the module brings its own translations.
 
 ## Module tests
 
