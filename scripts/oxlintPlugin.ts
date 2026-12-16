@@ -1,6 +1,7 @@
 // The oxlint rules of 07 Code style that oxlint does not ship (§ 7.16), as a JS plugin.
 //
-// fundus/no-throw: a `throw` only in the places of § 7.10 (2).
+// fundus/no-throw: a `throw` only in the places of § 7.10 (2), among them a callback passed directly to a
+// hook of the build tool's plugin API in tooling/build.
 // fundus/catch-returns-err: every `catch` block and `.catch` callback returns `err(…)`, or, in a place of
 // § 7.10 (2), throws (§ 7.10 (3)).
 
@@ -24,6 +25,10 @@ const CUCUMBER_FUNCTIONS = new Set([
   "BeforeStep",
   "AfterStep",
 ]);
+/** Files of the build tooling, whose plugin hooks fail a build by throwing (§ 7.10 (2)). */
+const BUILD_TOOLING_FILE = /\/tooling\/build\/src\/[^/]+\.ts$/;
+/** Hooks of the plugin API of Rsbuild: `api.on…` and `api.modify…`. */
+const BUILD_HOOK = /^(?:on|modify)[A-Z]/;
 /** Files of § 7.4, whose default export may throw. */
 const SERVICE_FILE =
   /\/src\/(?:routes\/.+\.(?:get|post|patch|delete)\.ts|middleware\/\d\d\.[a-zA-Z0-9]+\.ts|plugins\/[a-zA-Z0-9]+\.ts|errorHandler\.ts)$/;
@@ -60,16 +65,27 @@ function nameOf(node: Node | undefined): string | undefined {
   return typeof name === "string" ? name : undefined;
 }
 
+/** Whether a function is the callback passed directly to a hook of the build tool's plugin API (`api.onBeforeCreateCompiler(…)`). */
+function isBuildHook(parent: Node, filename: string): boolean {
+  if (!BUILD_TOOLING_FILE.test(filename)) return false;
+  const callee = childOf(parent, "callee");
+  if (callee?.type !== "MemberExpression") return false;
+  return (
+    nameOf(childOf(callee, "object")) === "api" && BUILD_HOOK.test(nameOf(childOf(callee, "property")) ?? "")
+  );
+}
+
 /** Whether a function is one of the places of § 7.10 (2). */
 function isThrowingPlace(fn: Node, filename: string): boolean {
   const parent = fn.parent;
   if (parent === undefined) return false;
   if (parent.type === "MethodDefinition") return true;
   if (parent.type === "Property" && QUERY_FUNCTIONS.has(nameOf(childOf(parent, "key")) ?? "")) return true;
+  const path = filename.replaceAll("\\", "/");
   if (parent.type === "CallExpression" && childrenOf(parent, "arguments").includes(fn)) {
-    return CUCUMBER_FUNCTIONS.has(nameOf(childOf(parent, "callee")) ?? "");
+    return CUCUMBER_FUNCTIONS.has(nameOf(childOf(parent, "callee")) ?? "") || isBuildHook(parent, path);
   }
-  if (!SERVICE_FILE.test(filename.replaceAll("\\", "/"))) return false;
+  if (!SERVICE_FILE.test(path)) return false;
   if (parent.type === "ExportDefaultDeclaration") return true;
   // export default defineEventHandler(async (event) => { … })
   return parent.type === "CallExpression" && parent.parent?.type === "ExportDefaultDeclaration";
