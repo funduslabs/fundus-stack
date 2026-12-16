@@ -2,7 +2,7 @@ import { X509Certificate } from "node:crypto";
 import { request as httpsRequest, type Agent } from "node:https";
 import { inspect } from "node:util";
 import { ok, type IError, type IResult } from "@fundusstack/core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCertificateAuthority,
   createCertificateRequest,
@@ -168,6 +168,15 @@ describe("client certificates of tenants", () => {
       return get(url, agentOf(valueOf(await renewing.current())));
     });
     const answers = await Promise.all(traffic);
+    // The old certificate serves until the new one exists, which on a slow machine is after the traffic above.
+    await vi.waitFor(
+      async () => {
+        const answer = await get(url, agentOf(valueOf(await renewing.current())));
+        answers.push(answer);
+        expect(answer.body).toBe("tenant-a-2");
+      },
+      { timeout: 4000, interval: 5 },
+    );
     expect(answers.every((answer) => answer.status === 200)).toBe(true);
     expect(new Set(answers.map((answer) => answer.body))).toEqual(new Set(["tenant-a-1", "tenant-a-2"]));
     expect(issued).toBe(2);
