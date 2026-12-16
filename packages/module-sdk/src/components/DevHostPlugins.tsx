@@ -1,4 +1,5 @@
 import { type JSX, useState, useSyncExternalStore } from "react";
+import { useDevHostText } from "../hooks/useDevHostText.ts";
 import type { IDevHostPluginsProps } from "../interfaces/IDevHostPluginsProps.ts";
 
 /**
@@ -11,6 +12,7 @@ import type { IDevHostPluginsProps } from "../interfaces/IDevHostPluginsProps.ts
 export function DevHostPlugins({ test, slug, extensionPoint }: IDevHostPluginsProps): JSX.Element {
   const resolved = useSyncExternalStore(test.registry.subscribe, () => test.registry.resolve(extensionPoint));
   const plugins = resolved.filter((plugin) => plugin.module.slug === slug);
+  const t = useDevHostText();
   const [input, setInput] = useState("{}");
   const props = parseProps(input);
   return (
@@ -18,17 +20,17 @@ export function DevHostPlugins({ test, slug, extensionPoint }: IDevHostPluginsPr
       aria-label={extensionPoint.id}
       style={{ borderTop: "1px solid GrayText", paddingBlock: "0.5rem" }}
     >
-      <h2
-        style={{ fontSize: "1rem", margin: 0 }}
-      >{`${extensionPoint.id} (version ${extensionPoint.version})`}</h2>
+      <h2 style={{ fontSize: "1rem", margin: 0 }}>
+        {t("extensionPoint", { id: extensionPoint.id, version: extensionPoint.version })}
+      </h2>
       <p style={{ margin: "0.25rem 0" }}>{extensionPoint.description}</p>
       {extensionPoint.kind === "component" ? (
         <label style={{ display: "grid", gap: "0.25rem" }}>
-          Props (JSON)
+          {t("props")}
           <textarea value={input} rows={2} onChange={(event) => setInput(event.target.value)} />
         </label>
       ) : null}
-      {plugins.length === 0 ? <p>No enabled plugin.</p> : null}
+      {plugins.length === 0 ? <p>{t("noPlugin")}</p> : null}
       {plugins.map(({ key, meta, Component }) => (
         <article key={key} style={{ marginBlock: "0.5rem" }}>
           {meta === undefined ? null : (

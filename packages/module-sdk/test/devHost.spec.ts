@@ -26,7 +26,11 @@ test.describe("DevHost", () => {
   test("switches the language and the theme of the page", async ({ page }) => {
     await openStory(page, story("default"));
     await page.getByLabel("Language").selectOption("de");
-    await page.getByLabel("Theme").selectOption("dark");
+    await page.getByLabel("Design").selectOption("dark");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entwicklungs-Host: mcp-gateway 1.4.0");
+    await expect(page.getByRole("navigation", { name: "Navigation" }).getByRole("link")).toHaveText([
+      "Start",
+    ]);
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
