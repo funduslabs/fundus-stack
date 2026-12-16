@@ -169,9 +169,20 @@ networks:
           # Containers get addresses from the upper half only, so the
           # proxy's fixed address stays free.
           ip_range: 10.89.250.128/25
+  # Fixed subnets: the way out of the gateway reaches none of the project's
+  # networks (wayOut.clusterNetworks in gateway.config.yaml).
   database:
+    ipam:
+      config:
+        - subnet: 10.89.251.0/24
   platform:
+    ipam:
+      config:
+        - subnet: 10.89.252.0/24
   exchange:
+    ipam:
+      config:
+        - subnet: 10.89.253.0/24
 
 # The master key of envelope encryption, mounted as
 # /run/secrets/platform-master-key.

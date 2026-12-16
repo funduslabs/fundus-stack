@@ -83,7 +83,14 @@ gateway has a fixed address (`10.89.250.11` in the
 network `10.89.250.0/24`, outside the range Docker hands out there), which
 `http.trustedProxies` of the platform trusts, so rate limits and logs see the
 client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
-(`gateway.config.yaml`). Change both if the subnet clashes with a network of yours.
+(`gateway.config.yaml`). Change both if the subnet clashes with a network of yours. The other networks are
+`10.89.251.0/24` to `10.89.253.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all four, so change it
+with them. A project that was started with other subnets needs one `docker compose down` (the data stays).
+
+The platform calls URLs that tenants entered, their webhooks, through the way out of the gateway (port 3001 inside
+the project, not published; `apps/service-gateway`, README: Way out). It reaches public and private addresses, and
+never loopback, metadata addresses or the project's own networks; `wayOut.blockedNetworks` and
+`wayOut.blockPrivateNetworks` in `gateway.config.yaml` block more.
 
 | Network (`fundus_…`) | Who is in it                                     | Products                                                   |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
@@ -99,18 +106,19 @@ the platform serves only HTTPS inside, answers no request without a client certi
 health checks, and the gateway refuses every plain `http:` address. `./generate-env.sh` runs
 [`./generate-certificates.sh`](./generate-certificates.sh), which writes to `certificates/` (ignored by git):
 
-| Folder             | What                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                         |
-| `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`            |
-| `gateway/`         | The gateway's client certificate: `tls.crt`, `tls.key`, `ca.crt`                                         |
-| `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product)) |
+| Folder             | What                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                           |
+| `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`              |
+| `gateway/`         | The gateway's certificate for `gateway` (server of the way out and client): `tls.crt`, `tls.key`, `ca.crt` |
+| `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product))   |
 
 The certificates are valid for 90 days. Run `./generate-certificates.sh` again to renew them: it keeps the authority,
 and the platform and the gateway read the new files within a minute, without a restart. Each container mounts its own
 folder at `/run/fundus/tls`; the keys there are readable by every local user, as the containers run as another user.
 Without a `certificates/` folder (a `.env` of an earlier setup) the platform and the gateway do not start: run
-`./generate-certificates.sh`.
+`./generate-certificates.sh`. Certificates issued before the way out existed do not let the platform reach it (the
+deliveries to tenant webhooks fail): run `./generate-certificates.sh` again.
 
 ## First run
 

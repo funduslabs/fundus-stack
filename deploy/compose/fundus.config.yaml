@@ -18,6 +18,10 @@ platform:
   spiceDb:
     url: http://spicedb:8443
     presharedKey: ${env:SPICEDB_PRESHARED_KEY}
+  # Deliveries to the webhooks of tenants leave through the way out of the
+  # gateway, which decides what they may reach (gateway.config.yaml).
+  wayOut:
+    url: https://gateway:3001
   http:
     # The gateway service (its fixed address in compose.yaml): its
     # X-Forwarded-For names the client for rate limits and logs.

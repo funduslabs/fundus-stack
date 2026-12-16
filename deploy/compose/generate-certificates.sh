@@ -56,7 +56,7 @@ issue() {
 }
 
 issue platform service-platform serverAuth,clientAuth platform
-issue gateway service-gateway clientAuth gateway
+issue gateway service-gateway serverAuth,clientAuth gateway
 for product in "$@"; do
   issue "products/$product" "$product" serverAuth,clientAuth "$product,host.docker.internal,localhost"
 done
