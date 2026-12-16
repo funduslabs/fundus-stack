@@ -49,7 +49,8 @@
         "packages/platform-sdk/src/hooks/**/*.ts",
         "packages/platform-sdk/src/providers/**/*.ts",
         "packages/platform-sdk/src/services/**/*.ts",
-        "packages/platform-sdk/src/interfaces/IPlatform*.ts"
+        "packages/platform-sdk/src/interfaces/IPlatform*.ts",
+        "packages/manifest/src/**/*.ts"
       ],
       "rules": {
         "max-lines": [
@@ -97,6 +98,162 @@
           }
         ],
         "no-console": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/service-gateway/src/**",
+        "apps/service-platform/src/**",
+        "packages/*/src/**",
+        "tooling/*/src/**"
+      ],
+      "rules": {
+        "typescript/no-explicit-any": "error",
+        "typescript/explicit-module-boundary-types": "error",
+        "no-console": "error",
+        "react/jsx-no-literals": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/service-gateway/src/**",
+        "packages/api-client/src/**",
+        "packages/approvals/src/**",
+        "packages/authz/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/mtls/src/**",
+        "packages/pseudonymization/src/**",
+        "packages/secrets-azure-key-vault/src/**",
+        "packages/secrets/src/**",
+        "packages/server/src/**",
+        "tooling/build/src/**"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 200
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/mtls/src/**"],
+      "rules": {
+        "typescript/consistent-type-assertions": [
+          "error",
+          {
+            "assertionStyle": "never"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/service-gateway/src/**",
+        "apps/service-platform/src/**",
+        "packages/approvals/src/**",
+        "packages/authz/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/events-server/src/**",
+        "packages/module-sdk/src/**",
+        "packages/mtls/src/**",
+        "packages/platform-sdk/src/**",
+        "packages/secrets-azure-key-vault/src/**",
+        "packages/secrets-vault/src/**",
+        "packages/server/src/**",
+        "tooling/build/src/**",
+        "tooling/storybook/src/**"
+      ],
+      "rules": {
+        "max-params": [
+          "error",
+          {
+            "max": 3
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/service-gateway/src/**",
+        "packages/api-client/src/**",
+        "packages/approvals/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/mtls/src/**",
+        "packages/platform-sdk/src/**",
+        "packages/secrets-azure-key-vault/src/**",
+        "packages/secrets-vault/src/**",
+        "packages/server/src/**",
+        "tooling/storybook/src/**"
+      ],
+      "rules": {
+        "max-depth": [
+          "error",
+          {
+            "max": 2
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/api-client/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/mtls/src/**",
+        "tooling/storybook/src/**"
+      ],
+      "rules": {
+        "max-lines-per-function": [
+          "error",
+          {
+            "max": 40
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/secrets-vault/src/**",
+        "tooling/storybook/src/**"
+      ],
+      "rules": {
+        "complexity": [
+          "error",
+          {
+            "max": 10
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/api-client/src/**",
+        "packages/approvals/src/**",
+        "packages/authz/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/events-server/src/**",
+        "packages/mtls/src/**",
+        "packages/platform-sdk/src/**",
+        "packages/pseudonymization/src/**",
+        "packages/secrets-azure-key-vault/src/**",
+        "packages/secrets-vault/src/**",
+        "tooling/storybook/src/**"
+      ],
+      "rules": {
+        "no-param-reassign": [
+          "error",
+          {
+            "props": true
+          }
+        ]
       }
     },
     {
@@ -181,7 +338,7 @@
       }
     },
     {
-      "files": ["packages/ui/**/*.stories.tsx"],
+      "files": ["**/*.stories.tsx"],
       "rules": {
         "react/jsx-no-literals": "off"
       }
