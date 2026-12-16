@@ -26,7 +26,36 @@
         ],
         "typescript/no-extraneous-class": "error",
         "no-var": "error",
-        "typescript/no-floating-promises": "error"
+        "typescript/no-floating-promises": "error",
+        "import/no-default-export": "error",
+        "typescript/consistent-type-definitions": ["error", "interface"],
+        "typescript/no-non-null-assertion": "error",
+        "typescript/ban-ts-comment": [
+          "error",
+          {
+            "ts-expect-error": true,
+            "ts-ignore": true,
+            "ts-nocheck": true,
+            "ts-check": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/src/routes/**/*.get.ts",
+        "**/src/routes/**/*.post.ts",
+        "**/src/routes/**/*.patch.ts",
+        "**/src/routes/**/*.delete.ts",
+        "**/src/middleware/*.ts",
+        "**/src/plugins/*.ts",
+        "**/src/errorHandler.ts",
+        "**/src/**/*.stories.tsx",
+        "apps/service-platform/test/fixtures/sample-remote/src/module.ts",
+        "tooling/build/test/fixtures/module/src/module.ts"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
       }
     },
     {
