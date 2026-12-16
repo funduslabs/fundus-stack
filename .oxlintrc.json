@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
+  "jsPlugins": ["./scripts/oxlintPlugin.ts"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -26,6 +27,18 @@
         "typescript/no-extraneous-class": "error",
         "no-var": "error",
         "typescript/no-floating-promises": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/approvals/src/**/*.ts",
+        "packages/authz/src/**/*.ts",
+        "packages/config/src/**/*.ts",
+        "packages/core/src/**/*.ts"
+      ],
+      "rules": {
+        "fundus/no-throw": "error",
+        "fundus/catch-returns-err": "error"
       }
     },
     {
