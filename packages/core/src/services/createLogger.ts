@@ -9,7 +9,7 @@ const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 4
 
 /** One JSON line on stdout, for every level (policy § 10.2 (2)). */
 const defaultSink = (entry: LogEntry): void => {
-  console.log(JSON.stringify(entry));
+  process.stdout.write(`${JSON.stringify(entry)}\n`);
 };
 
 /**
