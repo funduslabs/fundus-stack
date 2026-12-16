@@ -12,7 +12,7 @@ import { containerOf } from "../../support/containerOf.ts";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { startService } from "../../support/service/startService.ts";
+import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
@@ -70,9 +70,9 @@ async function startReplicas(
     { length: input.count },
     (_value, index) => `replica-${world.scenarioId}-${first + index}`,
   );
-  const started = await Promise.all(
+  await Promise.all(
     names.map(async (name) =>
-      startService({
+      startReplica(world, {
         name,
         port: await findFreePort(),
         configFile: writeTestConfig({
@@ -89,7 +89,6 @@ async function startReplicas(
       }),
     ),
   );
-  world.replicas.push(...started);
 }
 
 When(
@@ -133,7 +132,7 @@ async function startServiceWithOperatorSetup(
   const { environment } = world;
   markOperatorsReconfigured(world, { operatorSetup });
   const name = `${operatorSetup}-${world.scenarioId}`;
-  const service = await startService({
+  const service = await startReplica(world, {
     name,
     port: await findFreePort(),
     configFile: writeTestConfig({
@@ -147,7 +146,6 @@ async function startServiceWithOperatorSetup(
     runDirectory: environment.runDirectory,
     v8CoverageDirectory: environment.v8CoverageDirectory,
   });
-  world.replicas.push(service);
   // The first start without operators enables every installed product for every tenant the run created so far.
   await waitForReadiness(service.port, 120_000);
   await waitForEventBacklog(world, 120_000);
@@ -173,7 +171,7 @@ When(
     const { environment } = this;
     const name = `setting-${this.scenarioId}`;
     try {
-      const service = await startService({
+      await startReplica(this, {
         name,
         port: await findFreePort(),
         configFile: writeTestConfig({
@@ -187,7 +185,6 @@ When(
         runDirectory: environment.runDirectory,
         v8CoverageDirectory: environment.v8CoverageDirectory,
       });
-      this.replicas.push(service);
     } catch (error) {
       this.startFailure = error instanceof Error ? error.message : String(error);
     }

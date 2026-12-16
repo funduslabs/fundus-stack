@@ -592,6 +592,7 @@ Feature: Tokens from the token endpoint
       | another subject       | subject  | 01900000-0011-7736-8f6d-656f6e650000          |
       | signed with other key | key      | other                |
 
+  @replica
   Scenario: A replayed assertion is refused by every replica
     Given the application "app" is registered in "acme" with its public key
     And I remember a client assertion of "app" for tenant "acme" as "assertion"

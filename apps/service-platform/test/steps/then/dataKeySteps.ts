@@ -10,7 +10,7 @@ import { findFreePort, queryAsTenant, waitUntil } from "@fundusstack/testing";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { startService } from "../../support/service/startService.ts";
+import { startReplica } from "../../support/service/startReplica.ts";
 import { testMasterKeyFile } from "../../support/service/testMasterKeyFile.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 
@@ -64,7 +64,7 @@ When(
     const { environment } = this;
     const name = `master-key-${this.scenarioId}`;
     const keys = { test: testMasterKeyFile(), next: testMasterKeyFile("next") };
-    const service = await startService({
+    await startReplica(this, {
       name,
       port: await findFreePort(),
       configFile: writeTestConfig({
@@ -78,7 +78,6 @@ When(
       runDirectory: environment.runDirectory,
       v8CoverageDirectory: environment.v8CoverageDirectory,
     });
-    this.replicas.push(service);
   },
 );
 

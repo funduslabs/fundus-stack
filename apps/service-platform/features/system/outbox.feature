@@ -18,6 +18,7 @@ Feature: Outbox
     Then SpiceDB has the relationship "team:{platform.id}#tenant@tenant:{acme.id}"
     And every outbox message of tenant "acme" is processed after one attempt
 
+  @replica
   Scenario: Replicas work off each outbox message once
     Given an empty database
     And a tenant "acme"
