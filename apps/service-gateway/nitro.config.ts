@@ -10,6 +10,6 @@ export default defineConfig({
   serverEntry: false,
   noPublicDir: true,
   sourcemap: true,
-  plugins: ["./src/plugin.ts"],
+  plugins: ["./src/plugins/application.ts"],
   errorHandler: "./src/errorHandler.ts",
 });
