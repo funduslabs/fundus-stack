@@ -1,5 +1,12 @@
 # @fundusstack/server
 
+## 0.9.0
+
+### Minor Changes
+
+- e1b9ff6: Add what the gateway and the authorisation server share: `sessionCookieNames`, `isOriginOfHost`, and for the cache of
+  exchanged credentials `exchangeKeysOf`, `hashOfCredential`, `EXCHANGE_CACHE_MS` and `EXCHANGE_REVOCATION_MS`.
+
 ## 0.8.0
 
 ### Minor Changes

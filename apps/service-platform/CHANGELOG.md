@@ -1,5 +1,43 @@
 # @fundusstack/service-platform
 
+## 0.9.0
+
+### Minor Changes
+
+- 11d7d84: The gateway exchanges the session cookie or the service account's access token for a platform JWT on the operations of
+  `service-platform` that are not part of its authorisation server, and forwards neither the cookie nor the token there
+  (policy § 9.5 (2)). Operations that need the session itself (the sessions of a user, the event stream), the authorisation
+  server and the operations for operators get the request unchanged; the OpenAPI document marks the first with
+  `x-fundus-credential: forwarded`. The gateway checks the `Origin` of writes with a session cookie itself.
+
+  The JWTs are cached in Valkey for less than the 60 seconds they are valid, and revoking a session or token deletes them,
+  so it is refused with the next request. Set the new `gateway.valkey.url` to the platform's Valkey (the compose setup
+  does); without it the gateway asks the platform on every request.
+
+  Set `platform.http.behindGateway: true` when the gateway is the only way to reach the platform (the compose setup does).
+  It is off by default: the platform then exchanges nothing and the gateway forwards the credential as before. The gateway
+  now also removes `X-Fundus-Lookup` from the requests of clients.
+
+- c447f54: Module files are served at `/_modules/<slug>/<path>` from the address of the module in the configuration of the
+  installation (`module.url`), for every module of the installation in the tenant's module list, until the module
+  proxy of the gateway takes this over. The version in the path, the version check of the manifest and the check of
+  `<slug>.use` are gone: every user of the tenant loads every module's configuration, whose `isEnabled` decides.
+  Customer modules are served only by the module proxy.
+- 6bba77e: The first start creates the tenant of a self-hosted installation from a new section `platform.setup`.
+
+  - `platform.setup` (`address`, `organisation`, `ownerEmail`): the first start creates the one tenant with its built-in roles and invites its owner by mail, enables every installed product for it, and needs no operator and no API call. Migration 0027 marks that tenant (`tenancy_tenant.from_setup`); later starts change only this one.
+  - `address` is applied at every start. A new address ends the tenant's sessions (reason `tenant_address_changed`), service account access tokens and OAuth grants; `platform.tenant.updated` reports `changed: ["host"]`. `organisation` and `ownerEmail` are ignored after the first start.
+  - New server command in the image: `node .output/commands/index.mjs send-owner-invitation` sends the owner invitation again.
+  - The Helm chart takes `config.platform.setup` and serves its address on the Ingress; the evaluation install and the Compose setup use it instead of an operator.
+
+### Patch Changes
+
+- 9e49067: The image `fundus-platform` runs on Node.js 24.24.0 on Alpine 3.25, which fixes the HIGH findings in BusyBox and OpenSSL of the previous base image.
+- Updated dependencies [928a411]
+- Updated dependencies [e1b9ff6]
+  - @fundusstack/events-server@0.4.1
+  - @fundusstack/server@0.9.0
+
 ## 0.8.0
 
 No changes in this release.
