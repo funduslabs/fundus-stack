@@ -1,9 +1,10 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError, type IResult, ok } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   createJsonApiClient,
   filterQuery,
   jsonApiAccept,
+  type ApiError,
   type JsonApiAnswer,
   listQuery,
   moduleFetch,
@@ -20,19 +21,26 @@ function answer(status: number, body: unknown, headers: Record<string, string> =
   return status < 400 ? { data: body, response } : { error: body, response };
 }
 
-/** The error a promise rejects with. */
-async function rejection(promise: Promise<unknown>): Promise<FundusError> {
-  const error: unknown = await promise.then(
-    () => undefined,
-    (reason: unknown) => reason,
-  );
-  expect(error).toBeInstanceOf(FundusError);
-  return error as FundusError;
+/** The error of a failed result. */
+async function failure(
+  result: Promise<IResult<unknown, ApiError>> | IResult<unknown, ApiError>,
+): Promise<ApiError> {
+  const settled = await result;
+  if (settled.isOk) throw new Error("Expected a failure.");
+  return settled.error;
+}
+
+/** The error of the answer of a transport that could not send its request. */
+async function failureOfResponse(response: Promise<Response>): Promise<ApiError> {
+  const answered = await response;
+  return gateway.toError(answered, await answered.json());
 }
 
 describe("createJsonApiClient", () => {
-  it("refuses a client without a service name", () => {
-    expect(() => createJsonApiClient({ service: " " })).toThrow(FundusError);
+  it("names a client without a service name the service", () => {
+    expect(createJsonApiClient({ service: " " }).malformedAnswer("GET /").detail).toBe(
+      "The service answered GET / with an unexpected body.",
+    );
   });
 
   it("maps a JSON:API error document with every error and Retry-After", () => {
@@ -42,29 +50,30 @@ describe("createJsonApiClient", () => {
         { code: "other", meta: {} },
       ],
     });
-    expect(error).toMatchObject({
+    expect(error).toEqual({
       code: "rate_limited",
-      message: "Slow down.",
+      detail: "Slow down.",
       status: 429,
-      details: {
-        errors: [{ code: "rate_limited", detail: "Slow down.", source: { header: "x" } }, { code: "other" }],
-        retryAfter: 30,
-      },
+      errors: [{ code: "rate_limited", detail: "Slow down.", source: { header: "x" } }, { code: "other" }],
+      retryAfter: 30,
     });
   });
 
   it("maps an answer without an error document by its status and names the service", () => {
     const error = gateway.toError(new Response(null, { status: 403 }), "<html>");
-    expect(error).toMatchObject({ code: "forbidden", status: 403, details: { errors: [] } });
-    expect(error.message).toMatch(/^The gateway answered 403/u);
+    expect(error).toMatchObject({ code: "forbidden", status: 403, errors: [] });
+    expect(error.detail).toMatch(/^The gateway answered 403/u);
     expect(gateway.toError(new Response(null, { status: 418 }), undefined).code).toBe("internal");
   });
 
   it("turns a body that is not JSON into internal 502", async () => {
-    const error = await rejection(gateway.answerOf(Promise.reject(new SyntaxError("Unexpected <"))));
+    const error = await failure(gateway.answerOf(Promise.reject(new SyntaxError("Unexpected <"))));
     expect(error).toMatchObject({ code: "internal", status: 502 });
-    expect(error.message).toBe("The gateway answered with a body that is not JSON.");
-    await expect(gateway.answerOf(Promise.reject(new TypeError("x")))).rejects.toBeInstanceOf(TypeError);
+    expect(error.detail).toBe("The gateway answered with a body that is not JSON.");
+    await expect(failure(gateway.answerOf(Promise.reject(new TypeError("x"))))).resolves.toMatchObject({
+      code: "unavailable",
+      cause: expect.any(TypeError),
+    });
   });
 
   it("reads one resource as its attributes and id", async () => {
@@ -74,22 +83,20 @@ describe("createJsonApiClient", () => {
         async () => answer(200, { data: { type: "callers", id: "usr_1", attributes: { name: "A" } } }),
         reading,
       ),
-    ).resolves.toEqual({ id: "usr_1", name: "A" });
-    const wrongType = await rejection(
+    ).resolves.toEqual(ok({ id: "usr_1", name: "A" }));
+    const wrongType = await failure(
       gateway.readResource(
         async () => answer(200, { data: { type: "users", id: "usr_1", attributes: {} } }),
         reading,
       ),
     );
     expect(wrongType).toMatchObject({ code: "internal", status: 502 });
-    expect(wrongType.message).toBe("The gateway answered GET /v1/me with an unexpected body.");
-    await expect(
-      rejection(gateway.readResource(async () => answer(200, {}), reading)),
-    ).resolves.toMatchObject({
+    expect(wrongType.detail).toBe("The gateway answered GET /v1/me with an unexpected body.");
+    await expect(failure(gateway.readResource(async () => answer(200, {}), reading))).resolves.toMatchObject({
       code: "internal",
     });
     await expect(
-      rejection(gateway.readResource(async () => answer(404, { errors: [{ code: "not_found" }] }), reading)),
+      failure(gateway.readResource(async () => answer(404, { errors: [{ code: "not_found" }] }), reading)),
     ).resolves.toMatchObject({ code: "not_found", status: 404 });
   });
 
@@ -98,24 +105,24 @@ describe("createJsonApiClient", () => {
       gateway.readDocument(
         async () => answer(200, { data: { x: 1 } }),
         "GET /v1/x",
-        (value) => value,
+        (value) => ok(value),
       ),
-    ).resolves.toEqual({ x: 1 });
+    ).resolves.toEqual(ok({ x: 1 }));
   });
 
   it("reads a page with the cursor of links.next", async () => {
     const page = await gateway.readResourcePage(
       async () => answer(200, { data: [{ id: "a" }], links: { next: "/v1/things?page%5Bafter%5D=c1" } }),
       "GET /v1/things",
-      (value) => (value as { id: string }).id,
+      (value) => ok((value as { id: string }).id),
     );
-    expect(page).toEqual({ items: ["a"], after: "c1" });
+    expect(page).toEqual(ok({ items: ["a"], after: "c1" }));
     const last = await gateway.readResourcePage(
       async () => answer(200, { data: [], links: { next: null } }),
       "GET /v1/things",
-      (value) => value,
+      (value) => ok(value),
     );
-    expect(last).toEqual({ items: [], after: undefined });
+    expect(last).toEqual(ok({ items: [], after: undefined }));
     for (const body of [
       { data: {} },
       { data: [], links: [] },
@@ -124,11 +131,11 @@ describe("createJsonApiClient", () => {
       { data: [], links: { next: "/v1/things?page[after]=a&page[after]=b" } },
     ]) {
       await expect(
-        rejection(
+        failure(
           gateway.readResourcePage(
             async () => answer(200, body),
             "GET /v1/things",
-            (value) => value,
+            (value) => ok(value),
           ),
         ),
       ).resolves.toMatchObject({ code: "internal", status: 502 });
@@ -140,17 +147,17 @@ describe("createJsonApiClient", () => {
       first: { items: [1, 2], after: "c1" },
       c1: { items: [3], after: undefined },
     };
-    const items: number[] = [];
-    for await (const item of gateway.readPages(async (after) => pages[after ?? "first"]!)) items.push(item);
-    expect(items).toEqual([1, 2, 3]);
+    const items: IResult<number, ApiError>[] = [];
+    for await (const item of gateway.readPages(async (after) => ok(pages[after ?? "first"]!)))
+      items.push(item);
+    expect(items).toEqual([ok(1), ok(2), ok(3)]);
 
-    const looping = async () => {
-      for await (const _ of gateway.readPages(async () => ({ items: [1], after: "same" }))) {
-        // drain
-      }
-    };
-    const error = await rejection(looping());
-    expect(error.message).toBe("The gateway repeated the cursor same.");
+    const looping: IResult<number, ApiError>[] = [];
+    for await (const item of gateway.readPages(async () => ok({ items: [1], after: "same" })))
+      looping.push(item);
+    expect(looping.slice(0, 2)).toEqual([ok(1), ok(1)]);
+    expect(await failure(looping[2]!)).toMatchObject({ detail: "The gateway repeated the cursor same." });
+    expect(looping).toHaveLength(3);
   });
 
   it("builds list and page on the read of one page", async () => {
@@ -158,17 +165,16 @@ describe("createJsonApiClient", () => {
     const operations = gateway.listOperations<{ readonly pageSize?: number }, string>(
       async (input, after, signal) => {
         calls.push([input, after, signal]);
-        return after === undefined ? { items: ["a"], after: "c1" } : { items: ["b"], after: undefined };
+        return ok(after === undefined ? { items: ["a"], after: "c1" } : { items: ["b"], after: undefined });
       },
     );
     const signal = new AbortController().signal;
-    await expect(operations.page({ pageSize: 5, after: "c1", signal })).resolves.toEqual({
-      items: ["b"],
-      after: undefined,
-    });
-    const items: string[] = [];
+    await expect(operations.page({ pageSize: 5, after: "c1", signal })).resolves.toEqual(
+      ok({ items: ["b"], after: undefined }),
+    );
+    const items: IResult<string, ApiError>[] = [];
     for await (const item of operations.list({ pageSize: 5 })) items.push(item);
-    expect(items).toEqual(["a", "b"]);
+    expect(items).toEqual([ok("a"), ok("b")]);
     expect(calls[0]).toEqual([{ pageSize: 5, after: "c1", signal }, "c1", signal]);
     expect(calls.slice(1)).toEqual([
       [{ pageSize: 5 }, undefined, undefined],
@@ -177,9 +183,12 @@ describe("createJsonApiClient", () => {
   });
 
   it("reads the cursor of a next link", () => {
-    expect(gateway.nextCursor("https://x.example/v1?page[after]=c2", "GET /v1")).toBe("c2");
-    expect(gateway.nextCursor(undefined, "GET /v1")).toBeUndefined();
-    expect(() => gateway.nextCursor("/v1?page[after]=%20", "GET /v1")).toThrow(FundusError);
+    expect(gateway.nextCursor("https://x.example/v1?page[after]=c2", "GET /v1")).toEqual(ok("c2"));
+    expect(gateway.nextCursor(undefined, "GET /v1")).toEqual(ok(undefined));
+    expect(gateway.nextCursor("/v1?page[after]=%20", "GET /v1")).toMatchObject({
+      isOk: false,
+      error: { status: 502 },
+    });
   });
 
   it("refuses redirects and maps an unreachable service to unavailable", async () => {
@@ -194,20 +203,20 @@ describe("createJsonApiClient", () => {
     const unreachable = gateway.reach(async () => {
       throw new TypeError("fetch failed");
     });
-    const error = await rejection(unreachable(new Request("https://acme.example/v1")));
+    const error = await failureOfResponse(unreachable(new Request("https://acme.example/v1")));
     expect(error).toMatchObject({ code: "unavailable", status: 503 });
-    expect(error.message).toBe(
-      "The gateway could not be reached at https://acme.example without a redirect.",
-    );
+    expect(error.detail).toBe("The gateway could not be reached at https://acme.example without a redirect.");
   });
 
-  it("keeps a FundusError of the fetch, also of another copy of the core", async () => {
+  it("keeps the code and status of a FundusError of the fetch, also of another copy of the core", async () => {
     const own = new FundusError("forbidden", "No.", { status: 403 });
     await expect(
-      gateway.reach(async () => {
-        throw own;
-      })(new Request("https://acme.example/v1")),
-    ).rejects.toBe(own);
+      failureOfResponse(
+        gateway.reach(async () => {
+          throw own;
+        })(new Request("https://acme.example/v1")),
+      ),
+    ).resolves.toMatchObject({ code: "forbidden", status: 403, detail: "No." });
 
     const foreign = Object.assign(new Error("Later."), {
       name: "FundusError",
@@ -215,47 +224,44 @@ describe("createJsonApiClient", () => {
       status: 429,
       details: { retryAfter: 5 },
     });
-    const error = await rejection(
+    const error = await failureOfResponse(
       gateway.reach(async () => {
         throw foreign;
       })(new Request("https://acme.example/v1")),
     );
-    expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 5 } });
-    expect(error.cause).toBe(foreign);
+    expect(error).toMatchObject({ code: "rate_limited", status: 429, detail: "Later." });
   });
 
-  it("rethrows the abort of an aborted request", async () => {
+  it("answers an aborted request with client_closed_request", async () => {
     const controller = new AbortController();
     controller.abort();
     const abort = new DOMException("aborted", "AbortError");
     await expect(
-      gateway.reach(async () => {
-        throw abort;
-      })(new Request("https://acme.example/v1", { signal: controller.signal })),
-    ).rejects.toBe(abort);
+      failureOfResponse(
+        gateway.reach(async () => {
+          throw abort;
+        })(new Request("https://acme.example/v1", { signal: controller.signal })),
+      ),
+    ).resolves.toMatchObject({ code: "client_closed_request", status: 499 });
   });
 });
 
 describe("query helpers", () => {
   it("builds filters and refuses ones that would change their meaning", () => {
-    expect(filterQuery({ status: ["active", null], search: "ada", unset: undefined })).toEqual({
-      "filter[status]": "active,null",
-      "filter[search]": "ada",
-    });
-    expect(filterQuery(undefined)).toEqual({});
+    expect(filterQuery({ status: ["active", null], search: "ada", unset: undefined })).toEqual(
+      ok({ "filter[status]": "active,null", "filter[search]": "ada" }),
+    );
+    expect(filterQuery(undefined)).toEqual(ok({}));
     for (const filter of [{ "a]": ["x"] }, { a: " " }, { a: [] }, { a: ["x,y"] }, { a: [""] }, { a: 1 }]) {
-      expect(() => filterQuery(filter)).toThrow(FundusError);
+      expect(filterQuery(filter)).toMatchObject({ isOk: false, error: { code: "bad_request", status: 400 } });
     }
   });
 
   it("builds the query of one page", () => {
-    expect(listQuery({ filter: { status: ["active"] }, sort: "-createdAt", pageSize: 10 }, "c1")).toEqual({
-      "filter[status]": "active",
-      sort: "-createdAt",
-      "page[size]": 10,
-      "page[after]": "c1",
-    });
-    expect(listQuery(undefined, undefined)).toEqual({});
+    expect(listQuery({ filter: { status: ["active"] }, sort: "-createdAt", pageSize: 10 }, "c1")).toEqual(
+      ok({ "filter[status]": "active", sort: "-createdAt", "page[size]": 10, "page[after]": "c1" }),
+    );
+    expect(listQuery(undefined, undefined)).toEqual(ok({}));
   });
 
   it("reads Retry-After in seconds", () => {

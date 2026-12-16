@@ -1,18 +1,35 @@
-import { FundusError } from "@fundusstack/core";
+import { attempt, err, type IResult } from "@fundusstack/core";
+import type { ApiError } from "../interfaces/ApiError.ts";
 
 /**
- * Awaits a request of the `openapi-fetch` client and turns an answer that
- * is not JSON (an HTML page of a proxy, say) into `FundusError` `internal`
- * (`502`) instead of a bare `SyntaxError`.
+ * Awaits an `openapi-fetch` request.
+ *
+ * @param service - The name of the service.
+ * @param request - The request.
+ * @returns Its answer, or `internal` (`502`) for a body that is not JSON and
+ *   `unavailable` (`503`) when the request failed otherwise.
  */
-export async function answerOf<TAnswer>(service: string, request: Promise<TAnswer>): Promise<TAnswer> {
-  try {
-    return await request;
-  } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
-    throw new FundusError("internal", `The ${service} answered with a body that is not JSON.`, {
+export async function answerOf<TAnswer>(
+  service: string,
+  request: Promise<TAnswer>,
+): Promise<IResult<TAnswer, ApiError>> {
+  const answer = await attempt(() => request);
+  if (answer.isOk) return answer;
+  const { error } = answer;
+  if (error instanceof SyntaxError) {
+    return err({
+      code: "internal",
+      detail: `The ${service} answered with a body that is not JSON.`,
       status: 502,
+      errors: [],
       cause: error,
     });
   }
+  return err({
+    code: "unavailable",
+    detail: `The ${service} could not be asked.`,
+    status: 503,
+    errors: [],
+    cause: error,
+  });
 }

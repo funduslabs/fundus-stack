@@ -1,4 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { ApiError } from "../interfaces/ApiError.ts";
+import { badRequest } from "./badRequest.ts";
 
 /**
  * The `filter[…]` parameters of a list: list values joined with commas,
@@ -8,33 +10,38 @@ import { FundusError } from "@fundusstack/core";
  * would change the filter, so it is refused, and so is an empty list.
  * Names are the typed filter keys of each resource; one that is not a
  * plain name is refused too.
+ *
+ * @param filter - The typed filter of a list.
+ * @returns The query parameters, or `bad_request` (`400`) for a refused filter.
  */
-export function filterQuery(filter: object | undefined): Record<string, string> {
+export function filterQuery(filter: object | undefined): IResult<Record<string, string>, ApiError> {
   const query: Record<string, string> = {};
   for (const [name, value] of Object.entries(filter ?? {}) as [string, unknown][]) {
-    if (!/^[A-Za-z]+$/u.test(name)) throw new FundusError("bad_request", `There is no filter ${name}.`);
-    if (value === undefined) continue;
-    if (typeof value === "string") {
-      if (value.trim() === "") throw new FundusError("bad_request", `The filter ${name} is blank.`);
-      query[`filter[${name}]`] = value;
-      continue;
-    }
-    if (!Array.isArray(value) || value.length === 0) {
-      throw new FundusError("bad_request", `The filter ${name} needs a list of at least one value.`);
-    }
-    query[`filter[${name}]`] = Array.from(value, (item: unknown) => filterItem(name, item)).join(",");
+    const parameter = filterParameter(name, value);
+    if (!parameter.isOk) return parameter;
+    if (parameter.value !== undefined) query[`filter[${name}]`] = parameter.value;
   }
-  return query;
+  return ok(query);
 }
 
-/** One value of a list filter; `null` as `null`. */
-function filterItem(name: string, item: unknown): string {
-  if (item === null) return "null";
-  if (typeof item !== "string" || item.trim() === "" || item.includes(",")) {
-    throw new FundusError(
-      "bad_request",
-      `The filter ${name} does not take the value ${JSON.stringify(item)}.`,
-    );
+/** The value of one `filter[name]` parameter; `undefined` for a filter that is not set. */
+function filterParameter(name: string, value: unknown): IResult<string | undefined, ApiError> {
+  if (!/^[A-Za-z]+$/u.test(name)) return err(badRequest(`There is no filter ${name}.`));
+  if (value === undefined) return ok(undefined);
+  if (typeof value === "string") {
+    return value.trim() === "" ? err(badRequest(`The filter ${name} is blank.`)) : ok(value);
   }
-  return item;
+  if (!Array.isArray(value) || value.length === 0) {
+    return err(badRequest(`The filter ${name} needs a list of at least one value.`));
+  }
+  // Array.from turns the holes of a sparse array into undefined, which is refused.
+  const texts: string[] = [];
+  for (const item of Array.from(value as unknown[])) {
+    if (item === null) {
+      texts.push("null");
+    } else if (typeof item !== "string" || item.trim() === "" || item.includes(",")) {
+      return err(badRequest(`The filter ${name} does not take the value ${JSON.stringify(item)}.`));
+    } else texts.push(item);
+  }
+  return ok(texts.join(","));
 }

@@ -1,7 +1,7 @@
 /**
  * @file Public API of `@fundusstack/api-client`: the JSON:API client core
  * every Fundus SDK builds its resources on (`@fundusstack/platform-sdk`, the
- * product SDKs). Error answers become `FundusError`s, resources and pages
+ * product SDKs). Every failure is an `ApiError` in an `IResult`; resources and pages
  * are read and checked, filters and list queries are built, and lists are
  * iterated page by page; the module transport `moduleFetch` is shared too.
  */
@@ -11,6 +11,9 @@ export { jsonApiAccept } from "./http/jsonApiAccept.ts";
 export { listQuery } from "./http/listQuery.ts";
 export { readRetryAfter } from "./http/readRetryAfter.ts";
 export { signalOption } from "./http/signalOption.ts";
+export { toErrorResponse } from "./http/toErrorResponse.ts";
+export type { ApiError } from "./interfaces/ApiError.ts";
+export type { ApiErrorObject } from "./interfaces/ApiErrorObject.ts";
 export type { FetchFunction } from "./interfaces/FetchFunction.ts";
 export type { JsonApiAnswer } from "./interfaces/JsonApiAnswer.ts";
 export type { JsonApiClient } from "./interfaces/JsonApiClient.ts";
