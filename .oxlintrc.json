@@ -165,6 +165,7 @@
         "packages/testing/src/mailpit/searchMails.ts",
         "packages/testing/src/postgres/createServiceDatabase.ts",
         "packages/testing/src/requireLastExchange.ts",
+        "packages/testing/src/service/findFreePort.ts",
         "packages/testing/src/service/startServiceProcess.ts",
         "packages/testing/src/waitUntil.ts"
       ],
