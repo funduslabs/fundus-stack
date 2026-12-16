@@ -26,7 +26,7 @@ export async function claimDueDeliveries(
   const leaseMs = context.config.durations.webhookTimeout * 2;
   const claimToken = randomUUID();
   return withWebhookWorkerTransaction(context, async (database) => {
-    const rows = await database.execute<ClaimedDelivery>(sql`
+    const rows = await database.execute<ClaimedDelivery & Record<string, unknown>>(sql`
       update platform.webhooks_delivery
       set locked_until = now() + ${leaseMs} * interval '1 millisecond', claim_token = ${claimToken}
       where (tenant_id, id) in (

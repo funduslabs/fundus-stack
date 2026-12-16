@@ -7,7 +7,7 @@
     },
     "apps/service-platform": {
       "entry": [
-        "src/plugin.ts",
+        "src/plugins/*.ts",
         "src/commands/index.ts",
         "rolldown.commands.config.ts",
         "src/errorHandler.ts",
@@ -37,7 +37,7 @@
       "entry": ["test/fixtures/entry.ts"]
     },
     "apps/service-gateway": {
-      "entry": ["src/plugin.ts", "src/errorHandler.ts", "src/middleware/*.ts", "src/routes/**/*.ts"]
+      "entry": ["src/plugins/*.ts", "src/errorHandler.ts", "src/middleware/*.ts", "src/routes/**/*.ts"]
     }
   }
 }

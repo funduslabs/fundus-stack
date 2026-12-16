@@ -10,11 +10,11 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
   createRoute({
     getParentRoute: () => parentRoute,
     path: "/",
-    component: lazyRouteComponent(() => import("./NotebooksPage.ts")),
+    component: lazyRouteComponent(() => import("./NotebooksPage.ts"), "NotebooksPage"),
   }),
   createRoute({
     getParentRoute: () => parentRoute,
     path: "notebooks",
-    component: lazyRouteComponent(() => import("./NotebooksPage.ts")),
+    component: lazyRouteComponent(() => import("./NotebooksPage.ts"), "NotebooksPage"),
   }),
 ];

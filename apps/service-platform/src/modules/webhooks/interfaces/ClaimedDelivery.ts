@@ -1,12 +1,11 @@
 /**
- * A due delivery the worker of this replica claimed. A type alias, so it
- * can type the rows of a raw query.
+ * A due delivery the worker of this replica claimed.
  */
-export type ClaimedDelivery = {
+export interface ClaimedDelivery {
   /** The tenant. */
   readonly tenantId: string;
   /** Id of the delivery. */
   readonly id: string;
   /** Token of this claim; a later claim of the same delivery gets another. */
   readonly claimToken: string;
-};
+}

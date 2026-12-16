@@ -2,7 +2,7 @@ import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts"
 import type { BackgroundWorkerStarter } from "./BackgroundWorkerStarter.ts";
 
 /**
- * What the composition root (`src/plugin.ts`) gives `startApplication`
+ * What the composition root (`src/plugins/application.ts`) gives `startApplication`
  * from the modules.
  */
 export interface StartInput {
