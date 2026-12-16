@@ -19,6 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fundusstack/core": "workspace:*",
     "@fundusstack/module-sdk": "workspace:*",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:"

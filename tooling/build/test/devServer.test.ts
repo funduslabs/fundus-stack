@@ -5,6 +5,7 @@ import { createRsbuild } from "@rsbuild/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { defineHostConfig } from "@fundusstack/build";
+import { valueOf } from "./support/valueOf.ts";
 
 const fixtures = fileURLToPath(new URL("fixtures/", import.meta.url));
 
@@ -49,18 +50,20 @@ beforeAll(async () => {
   const hostRoot = `${fixtures}host`;
   const host = await createRsbuild({
     cwd: hostRoot,
-    rsbuildConfig: defineHostConfig(
-      {
-        port: 0,
-        devRemotes: { sample: `http://127.0.0.1:${upstreamPort}` },
-        optionalSingletons: [
-          "@tanstack/react-router",
-          "@tanstack/react-query",
-          "@fundusstack/ui",
-          "@fundusstack/module-sdk",
-        ],
-      },
-      { root: hostRoot, mode: "development", server: { host: "127.0.0.1" } },
+    rsbuildConfig: valueOf(
+      defineHostConfig(
+        {
+          port: 0,
+          devRemotes: { sample: `http://127.0.0.1:${upstreamPort}` },
+          optionalSingletons: [
+            "@tanstack/react-router",
+            "@tanstack/react-query",
+            "@fundusstack/ui",
+            "@fundusstack/module-sdk",
+          ],
+        },
+        { root: hostRoot, mode: "development", server: { host: "127.0.0.1" } },
+      ),
     ),
   });
   const hostServer = await host.startDevServer();

@@ -8,7 +8,7 @@ Packages until the modules of other repositories move to `@fundusstack/module-sd
 
 | Export                                | Purpose                                                             |
 | ------------------------------------- | ------------------------------------------------------------------- |
-| `defineHostConfig(options?, config?)` | Rsbuild config of the host                                          |
+| `defineHostConfig(options?, config?)` | Rsbuild config of the host, as an `IResult`                         |
 | `HOST_NAME`                           | `fundus_platform`                                                   |
 | `SharedSingletonPackage`              | A package of `SHARED_SINGLETONS` of `@fundusstack/module-sdk/build` |
 
@@ -18,9 +18,12 @@ Packages until the modules of other repositories move to `@fundusstack/module-sd
 // apps/app-platform/rsbuild.config.ts
 import { defineHostConfig } from "@fundusstack/build";
 
-export default defineHostConfig({
+const host = defineHostConfig({
   devRemotes: { "mcp-gateway": "http://localhost:3001" },
 });
+if (!host.isOk) throw new Error(host.error.detail);
+
+export default host.value;
 ```
 
 The host is `fundus_platform`. It registers no remotes at build time; after
@@ -41,8 +44,11 @@ const module = await loadRemote("fundus_mcp_gateway/module");
 It provides every singleton in the exact version it is built with
 (`version` and `requiredVersion`), so a remote that needs a newer one fails to
 load instead of running against the wrong React. Its entry may import the
-singletons directly (`experiments.asyncStartup`). The configuration fails
-when a singleton is not installed, except those in `optionalSingletons`.
+singletons directly (`experiments.asyncStartup`). `defineHostConfig` returns
+`invalid_config` when a singleton is not installed, except those in
+`optionalSingletons`, or a dev remote is not a module slug and URL; the
+config file throws it. A plugin that changes the federation plugin fails the
+build when the compiler is created, from an Rsbuild hook (§ 7.10 (2)).
 Module Federation provides only the singletons the host's build imports, so
 the host imports the root entry `@fundusstack/module-sdk` itself, not only
 its host helpers in `@fundusstack/module-sdk/host`.

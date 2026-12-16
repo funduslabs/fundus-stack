@@ -1,3 +1,5 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
+
 /** Slug of a module: kebab-case, `x-<name>` for a customer module. */
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
@@ -7,11 +9,19 @@ const PLATFORM_SLUG = "platform";
 /** Module Federation name of the host `app-platform`. */
 export const HOST_NAME = "fundus_platform";
 
-export function assertModuleSlug(slug: string): void {
+/** A module slug, checked: kebab-case and not the platform's; `invalid_config` otherwise. */
+export function checkModuleSlug(slug: string): IResult<string, IError<"invalid_config">> {
   if (!SLUG_PATTERN.test(slug)) {
-    throw new Error(`Invalid module slug "${slug}": expected kebab-case such as "mcp-gateway".`);
+    return err({
+      code: "invalid_config",
+      detail: `Invalid module slug "${slug}": expected kebab-case such as "mcp-gateway".`,
+    });
   }
   if (slug === PLATFORM_SLUG) {
-    throw new Error(`The slug "${PLATFORM_SLUG}" is reserved for the platform.`);
+    return err({
+      code: "invalid_config",
+      detail: `The slug "${PLATFORM_SLUG}" is reserved for the platform.`,
+    });
   }
+  return ok(slug);
 }
