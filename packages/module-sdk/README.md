@@ -92,7 +92,6 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                             | `en` and `de`                                                                                               |
 | `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                  | `context.platform` and `context.queryClient` in loaders; the route the pages get                            |
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                          | Types of the platform object                                                                                |
-| Deprecated, removed with FUN-210: `defineRoutes`, `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `PLATFORM_SLOTS`, `PlatformSlot`                                             | The `./routes` entry and the slots of the manifest, which the host no longer loads                          |
 
 `@fundusstack/module-sdk/host` (only the host `app-platform`):
 
@@ -112,7 +111,6 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                   |
 | `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)     |
 | `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                             |
-| Deprecated, removed with FUN-210: `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                     | Mounting a `./routes` entry                                        |
 
 `@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
@@ -334,39 +332,6 @@ export default defineModuleConfig({
 - `platform.fetch` sends requests to the host's origin; `devHost.proxy`
   (Rsbuild's `server.proxy`) forwards them, for example `/api/` to a
   platform or a mock server.
-
-## A product's `./routes` (deprecated)
-
-The host no longer loads a product's `./routes`: it loads the module
-configuration of `./module` only. The SDK still exports `defineRoutes` until
-the development tools no longer use it:
-
-```tsx
-// apps/module-mcp-gateway/src/routes.ts
-import { defineRoutes } from "@fundusstack/module-sdk";
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
-
-export default defineRoutes((parentRoute) => [
-  createRoute({
-    getParentRoute: () => parentRoute,
-    path: "servers",
-    // Hooks are not available here: loaders get the platform from the context.
-    loader: ({ context }) => context.queryClient.ensureQueryData(serversQuery(context.platform)),
-    component: lazyRouteComponent(() => import("./servers/ServerList.tsx")),
-  }),
-]);
-```
-
-- The host calls `createRoutes` once with the route it created for `/<slug>`;
-  paths are relative to it. Every returned route MUST be a child of
-  `parentRoute`: no root route, no layout, nothing outside `/<slug>`. The host
-  refuses anything else.
-- The entry stays small (route definitions, zod search schemas, lazy
-  components) and has no side effects when it is imported.
-- `ModuleParentRoute` types the context (`context.platform`), not the path:
-  the module does not know its `/<slug>` at build time, so navigate with
-  relative paths (`<Link from={route.fullPath} to="../servers">`) or the
-  route objects.
 
 ## Events
 
@@ -590,9 +555,6 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
   registered module receive their events while the module is enabled. The
   host publishes its own events as `platform`
   (`runtime.bus.publish("platform", event, payload)`).
-- `createModuleRoute` (deprecated, no longer used by the host) refuses an
-  export that is not a `defineRoutes` result of the shared SDK and mounts
-  its routes with `createModulePagesRoute`.
 - `createEventStream` keeps one `EventSource` on
   `GET /api/platform/v1/events?types=…` for the types all receivers
   subscribed to, reopens it when that set changes, drops events of any
@@ -719,7 +681,7 @@ every export that is not a component: the example configuration of the vault
 note _Module SDK_ (`moduleConfiguration.test.tsx`, also at type level), every
 check of the host (`checks.test.ts`), the rules of plugins and conflicts
 (`pluginRules.test.ts`), `usePlugin` (`usePlugin.test.tsx`), mounting pages
-(`createModulePagesRoute.test.tsx`), `defineRoutes`, the platform object,
+(`createModulePagesRoute.test.tsx`), the platform object,
 `fetch` (against MSW), the event stream, the event bus with both
 directions, a publisher that is not allowed and the listeners of the
 example configuration (`events.test.tsx`, `eventBus.test.ts`,
