@@ -1,4 +1,4 @@
-import { createServer, get } from "node:http";
+import { Agent, createServer, get } from "node:http";
 import type * as Dns from "node:dns";
 import type { AddressInfo } from "node:net";
 import { createAddressGuard } from "@fundusstack/server";
@@ -40,5 +40,23 @@ describe("a host name that changes its address between a check and the connectio
     });
     expect(failure).toMatchObject({ code: "outbound_address_forbidden" });
     expect(requests).toBe(0);
+  });
+
+  it("is refused through an agent made elsewhere and guarded", async () => {
+    const guard = createAddressGuard();
+    if (!guard.isOk) throw new Error(guard.error.detail);
+    answers.push("203.0.113.7", "127.0.0.1");
+    const checked = await new Promise((resolve) => {
+      guard.value.lookup("rebinding.test", {}, (_error, address) => resolve(address));
+    });
+    expect(checked).toBe("203.0.113.7");
+    const port = (server.address() as AddressInfo).port;
+    const agent = guard.value.guardAgent(new Agent({ keepAlive: true }));
+    const failure = await new Promise((resolve) => {
+      get({ host: "rebinding.test", port, path: "/", agent }, resolve).on("error", resolve);
+    });
+    expect(failure).toMatchObject({ code: "outbound_address_forbidden" });
+    expect(requests).toBe(0);
+    agent.destroy();
   });
 });

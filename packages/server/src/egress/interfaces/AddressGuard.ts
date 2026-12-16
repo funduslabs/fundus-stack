@@ -27,4 +27,12 @@ export interface AddressGuard {
    * guard and agents when the forbidden addresses change.
    */
   createAgent(input: CheckedAgentInput): Agent;
+  /**
+   * Checks every connection an agent made elsewhere opens from now on, as
+   * `createAgent` does, such as an agent that presents a client
+   * certificate. The agent is changed and returned; its own `lookup` and
+   * that of a request are replaced by the guard's. Sockets it pooled before
+   * were not checked, so pass it before its first request.
+   */
+  guardAgent<T extends Agent>(agent: T): T;
 }

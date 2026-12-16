@@ -1,4 +1,5 @@
-import { createServer, get, type Server } from "node:http";
+import { Agent, createServer, get, type Server } from "node:http";
+import type { LookupFunction } from "node:net";
 import type { AddressInfo } from "node:net";
 import type { IResult } from "@fundusstack/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -204,6 +205,69 @@ describe("createAgent", () => {
   it("refuses the product's addresses even with loopback allowed", async () => {
     const local = guardOf({ allowLoopback: true, forbidden: ["127.0.0.1"] });
     expect(await fetchThrough(local, "127.0.0.1")).toMatchObject({ code: "outbound_address_forbidden" });
+  });
+});
+
+/** A lookup of a caller that answers loopback for every name, which a guarded agent must not use. */
+const lenient: LookupFunction = (_hostname, options, callback) =>
+  options.all === true
+    ? callback(null, [{ address: "127.0.0.1", family: 4 }])
+    : callback(null, "127.0.0.1", 4);
+
+describe("guardAgent", () => {
+  // A real server, not MSW: the guard sits in the agent's connection, which MSW never opens.
+  let server: Server;
+  let port = 0;
+  let connections = 0;
+
+  beforeAll(async () => {
+    server = createServer((_request, response) => response.end("ok"));
+    server.on("connection", () => {
+      connections += 1;
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    port = (server.address() as AddressInfo).port;
+  });
+  afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+  /** The status of a GET through the agent, or the error that stopped it. */
+  function fetchThrough(agent: Agent, host: string, lookup?: LookupFunction): Promise<number | Error> {
+    return new Promise((resolve) => {
+      const request = get(
+        { host, port, path: "/", agent, ...(lookup === undefined ? {} : { lookup }) },
+        (response) => {
+          response.resume();
+          resolve(response.statusCode ?? 0);
+        },
+      );
+      request.on("error", resolve);
+    });
+  }
+
+  it("refuses a forbidden IP literal and a host name resolving to one, and opens no connection", async () => {
+    const before = connections;
+    const agent = guardOf().guardAgent(new Agent({ keepAlive: true }));
+    expect(await fetchThrough(agent, "127.0.0.1")).toMatchObject({ code: "outbound_address_forbidden" });
+    expect(await fetchThrough(agent, "localhost")).toMatchObject({ code: "outbound_address_forbidden" });
+    expect(connections).toBe(before);
+    agent.destroy();
+  });
+
+  it("replaces the lookup a request brings", async () => {
+    const before = connections;
+    const agent = guardOf().guardAgent(new Agent());
+    expect(await fetchThrough(agent, "localhost", lenient)).toMatchObject({
+      code: "outbound_address_forbidden",
+    });
+    expect(connections).toBe(before);
+  });
+
+  it("returns the agent it was given, which connects when the address is allowed", async () => {
+    const original = new Agent();
+    const agent = guardOf({ allowLoopback: true }).guardAgent(original);
+    expect(agent).toBe(original);
+    expect(await fetchThrough(agent, "127.0.0.1")).toBe(200);
+    expect(await fetchThrough(agent, "localhost")).toBe(200);
   });
 });
 

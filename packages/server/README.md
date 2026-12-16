@@ -257,7 +257,9 @@ server-side request forgery with `createAddressGuard`:
 before the connection picks one) and `createAgent({ protocol, ...agentOptions })`,
 an `http.Agent` or `https.Agent` whose every connection is checked on the
 exact address dialled, so DNS rebinding between a check and the connection
-is not possible. A refused connection fails with an `Error` with the code
+is not possible. `guardAgent(agent)` does the same to an agent made
+elsewhere, such as one that presents a client certificate; pass it before
+its first request. A refused connection fails with an `Error` with the code
 `outbound_address_forbidden` (`502`); `current(signal?)` of a `ProtectedAddressGuard` is an `IResult`, with
 `outbound_guard_unavailable` before the protected hosts are first resolved. IPv4 written as IPv6 (`::ffff:…`,
 `::ffff:0:a.b.c.d`, `::a.b.c.d`, `64:ff9b::…` and the installation's own `nat64Prefixes`, as
