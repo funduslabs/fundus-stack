@@ -18,15 +18,19 @@ export const Default: IStory = {};
 
 export const WithOtherKeys: IStory = { args: { shortcut: ["/"] } };
 
-/** Reports the page an item goes to. */
-const go = (page: string) => () => action("select")(page);
-
 function Palette({ label }: { label: string }) {
   const [open, setOpen] = useState(false);
+  const [page, setPage] = useState<string>();
   useCommandMenuShortcut(() => setOpen((current) => !current));
+  /** Reports the page an item goes to, in the actions panel and below the trigger. */
+  const go = (target: string) => () => {
+    action("select")(target);
+    setPage(target);
+  };
   return (
     <>
       <CommandMenuTrigger label={label} onClick={() => setOpen(true)} />
+      <output className="ml-3 text-sm text-fg-muted">{page && `Went to ${page}`}</output>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}

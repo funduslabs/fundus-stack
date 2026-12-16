@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search, Server } from "lucide-react";
 import { useMemo, useState } from "react";
+import { fn } from "storybook/test";
 import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
 import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
 import { Avatar } from "./Avatar.tsx";
@@ -212,4 +213,34 @@ export const Empty: IStory = {
       }
     />
   ),
+};
+
+/**
+ * Controlled by its host: sorting, selection and opening a row go to the
+ * callbacks, and a click on a control in a row does not open the row.
+ */
+export const Controlled: IStory = {
+  args: {
+    caption: "MCP servers",
+    columns: [
+      ...columns.slice(0, 2),
+      {
+        id: "actions",
+        header: "Actions",
+        align: "end",
+        cell: (server: IMcpServer) => (
+          <Button size="sm" variant="ghost" aria-label={`Restart ${server.name}`}>
+            Restart
+          </Button>
+        ),
+      },
+    ],
+    rows: SERVERS.slice(0, 2),
+    getRowId: (server: IMcpServer) => server.id,
+    getRowLabel: (server: IMcpServer) => server.name,
+    selectedRowIds: new Set(["srv_1"]),
+    onSortChange: fn(),
+    onSelectedRowIdsChange: fn(),
+    onRowClick: fn(),
+  },
 };
