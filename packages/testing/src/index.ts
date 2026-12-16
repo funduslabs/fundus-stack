@@ -45,6 +45,8 @@ export type { FakeSecretResolution } from "./fakeSecretProvider/interfaces/FakeS
 
 export { startFakePlatform } from "./fakePlatform/startFakePlatform.ts";
 export type { AccessTokenInput } from "./fakePlatform/interfaces/AccessTokenInput.ts";
+export type { FakeDeletionEventType } from "./fakePlatform/interfaces/FakeDeletionEventType.ts";
+export type { FakeDeletionInput } from "./fakePlatform/interfaces/FakeDeletionInput.ts";
 export type { FakeOrganization } from "./fakePlatform/interfaces/FakeOrganization.ts";
 export type { FakePermissionGrant } from "./fakePlatform/interfaces/FakePermissionGrant.ts";
 export type { FakePlatform } from "./fakePlatform/interfaces/FakePlatform.ts";
@@ -101,6 +103,7 @@ export type { ContractDatabase } from "./contract/interfaces/ContractDatabase.ts
 export type { ContractModules } from "./contract/interfaces/ContractModules.ts";
 export type { ContractOutbox } from "./contract/interfaces/ContractOutbox.ts";
 export type { ContractService } from "./contract/interfaces/ContractService.ts";
+export type { ContractDeletion } from "./contract/interfaces/ContractDeletion.ts";
 export type { ContractStepsInput } from "./contract/interfaces/ContractStepsInput.ts";
 export type { ContractWebhookEndpoint } from "./contract/interfaces/ContractWebhookEndpoint.ts";
 

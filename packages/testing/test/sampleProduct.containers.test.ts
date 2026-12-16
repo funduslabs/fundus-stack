@@ -19,6 +19,7 @@ const RUN_TIMEOUT_MS = 600_000;
 const CONTRACT_FEATURES = [
   "authentication",
   "dataIsolation",
+  "deletion",
   "events",
   "localization",
   "manifest",

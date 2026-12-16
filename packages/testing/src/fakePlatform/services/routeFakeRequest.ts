@@ -1,9 +1,11 @@
 import { attempt, err, type IResult } from "@fundusstack/core";
 import { deleteRelationships } from "../handlers/deleteRelationships.ts";
+import { getDeletionConfirmation } from "../handlers/getDeletionConfirmation.ts";
 import { getAuthorizedResources } from "../handlers/getAuthorizedResources.ts";
 import { getJwks } from "../handlers/getJwks.ts";
 import { getRelationships } from "../handlers/getRelationships.ts";
 import { getSubjectResources } from "../handlers/getSubjectResources.ts";
+import { postDeletionConfirmation } from "../handlers/postDeletionConfirmation.ts";
 import { postEvaluations } from "../handlers/postEvaluations.ts";
 import { postEvents } from "../handlers/postEvents.ts";
 import { postRelationshipUpdates } from "../handlers/postRelationshipUpdates.ts";
@@ -32,6 +34,11 @@ const OPERATIONS: Readonly<Record<string, (input: FakeRequest) => Promise<IResul
   [`POST ${PLATFORM_API}/authz/relationship-updates`]: postRelationshipUpdates,
   [`DELETE ${PLATFORM_API}/authz/relationships`]: deleteRelationships,
   [`POST ${PLATFORM_API}/events`]: postEvents,
+  [`POST ${PLATFORM_API}/deletion-confirmations`]: postDeletionConfirmation,
+  [`GET ${PLATFORM_API}/deletion-confirmations/platform.tenant.purge_due`]: (input) =>
+    getDeletionConfirmation(input, "platform.tenant.purge_due"),
+  [`GET ${PLATFORM_API}/deletion-confirmations/platform.product.purge_due`]: (input) =>
+    getDeletionConfirmation(input, "platform.product.purge_due"),
 };
 
 /**

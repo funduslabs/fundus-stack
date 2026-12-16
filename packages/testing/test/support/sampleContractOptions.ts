@@ -60,5 +60,20 @@ export const sampleContractOptions: ContractStepsInput = {
       return row?.count ?? 0;
     },
   }),
+  deletion: () => ({
+    platform: testEnvironment.require().fakePlatform,
+    createData: async (tenantId) => {
+      await useDatabase(testEnvironment.requirePostgres().url, async (sql) => {
+        const notebookId = createUuidV7();
+        await sql`insert into notes.notes_notebook (tenant_id, id, owner_id)
+          values (${tenantId}, ${notebookId}, ${createUuidV7()})`;
+        await sql`insert into notes.notes_page (tenant_id, id, notebook_id)
+          values (${tenantId}, ${createUuidV7()}, ${notebookId})`;
+        await sql`insert into notes.notes_received_webhook (tenant_id, id) values (${tenantId}, ${createUuidV7()})`;
+        await sql`insert into notes.notes_outbox (tenant_id, id, payload)
+          values (${tenantId}, ${createUuidV7()}, ${sql.json({ kind: "event" })})`;
+      });
+    },
+  }),
   messageCatalogs: MESSAGE_CATALOGS,
 };

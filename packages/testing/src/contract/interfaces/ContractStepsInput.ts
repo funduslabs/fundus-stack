@@ -1,6 +1,7 @@
 import type { ApiCallRecorder } from "../../apiCoverage/interfaces/ApiCallRecorder.ts";
 import type { ExchangeWorld } from "../../interfaces/ExchangeWorld.ts";
 import type { ContractDatabase } from "./ContractDatabase.ts";
+import type { ContractDeletion } from "./ContractDeletion.ts";
 import type { ContractModules } from "./ContractModules.ts";
 import type { ContractOutbox } from "./ContractOutbox.ts";
 import type { ContractService } from "./ContractService.ts";
@@ -42,6 +43,11 @@ export interface ContractStepsInput {
   readonly outbox?: (world: ExchangeWorld) => ContractOutbox;
   /** The service's endpoint that receives Standard Webhooks, for the webhook feature. */
   readonly webhookEndpoint?: (world: ExchangeWorld) => ContractWebhookEndpoint;
+  /**
+   * The deletion of the service's data when the platform asks for it, for the
+   * deletion feature, which also needs `database` and `webhookEndpoint`.
+   */
+  readonly deletion?: (world: ExchangeWorld) => ContractDeletion;
   /** The folder of the service's message catalogs (`en.json` and `de.json`, or `en/` and `de/`). */
   readonly messageCatalogs?: string;
   /** The service's internal modules, for the module boundary feature. */

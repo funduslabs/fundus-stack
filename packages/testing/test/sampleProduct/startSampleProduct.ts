@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createUuidV7, type EventEnvelope, type IResult } from "@fundusstack/core";
+import { attempt, createUuidV7, type EventEnvelope, type IResult } from "@fundusstack/core";
 import {
   type ApiError,
   createPlatformClient,
   createServiceCredentials,
+  handleDeletionEvent,
   type PlatformClient,
 } from "@fundusstack/platform-sdk";
 import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
@@ -28,6 +29,12 @@ const TRACEPARENT_PATTERN = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/u;
 
 /** Matches the route of one notebook. */
 const NOTEBOOK_PATTERN = /^(GET|DELETE) \/notebooks\/([^/]+)$/u;
+
+/** The events after which the product deletes data; it keeps no receipt of them, which would be data of the tenant. */
+const DELETION_EVENTS: ReadonlySet<string> = new Set([
+  "platform.tenant.purge_due",
+  "platform.product.purge_due",
+]);
 
 /** The answer to a missing resource. */
 const NOT_FOUND: SampleAnswer = { status: 404, body: { errors: [{ status: "404", code: "not_found" }] } };
@@ -95,7 +102,21 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     return undefined;
   };
 
-  /** Records a signed platform event once per `webhook-id`; refuses anything unsigned. */
+  /** Deletes everything the product holds of a tenant; safe to run again. */
+  const deleteTenantData = (tenantId: string) =>
+    attempt(() =>
+      inTenant(tenantId, async (transaction) => {
+        // Pages go with their notebooks.
+        await transaction`delete from notes.notes_notebook where tenant_id = ${tenantId}`;
+        await transaction`delete from notes.notes_received_webhook where tenant_id = ${tenantId}`;
+        await transaction`delete from notes.notes_outbox where tenant_id = ${tenantId}`;
+      }),
+    );
+
+  /**
+   * Records a signed platform event once per `webhook-id` and deletes a
+   * tenant's data when the event asks for it; refuses anything unsigned.
+   */
   const receiveWebhook = async (request: SampleRequest): Promise<SampleAnswer> => {
     const headers = Object.fromEntries(
       Object.entries(request.headers).map(([name, value]) => [name, Array.isArray(value) ? value[0] : value]),
@@ -104,6 +125,15 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       return UNAUTHENTICATED;
     }
     const event = JSON.parse(request.body) as EventEnvelope;
+    const deletion = await handleDeletionEvent({
+      event,
+      platformUrl: input.platformUrl,
+      serviceSlug: sampleManifest.slug,
+      credentials,
+      deleteData: deleteTenantData,
+    });
+    if (!deletion.isOk) return { status: 503, body: undefined };
+    if (DELETION_EVENTS.has(event.type)) return { status: 204, body: undefined };
     await inTenant(
       event.tenantId,
       (transaction) =>

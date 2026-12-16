@@ -38,7 +38,8 @@ const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "
  * sees it, with one issuer for every tenant, backed by a real SpiceDB with the base
  * schema and the product's fragment. It serves the JWKS, the client
  * credentials and token exchange grants of the product, the authorisation API
- * (`/authz/*`), `POST /events` (recorded for assertions),
+ * (`/authz/*`), `POST /events` (recorded for assertions), the deletion
+ * confirmations (`startDeletion`),
  * and the proxy for `/api/<slug>/…`, which answers `404` for an
  * organisation that has not enabled the product, checks permissions and
  * forwards to the product with a fresh product JWT. The manifest must be valid and its fragment follow ADR
@@ -165,12 +166,33 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     },
     addOrganization: async (enabled = false) => {
       const tenantId = createUuidV7();
-      state.tenants.set(tenantId, { id: tenantId, enabled: false });
+      state.tenants.set(tenantId, { id: tenantId, enabled: false, deletions: new Map() });
       await touch([{ resource: { type: "tenant", id: tenantId }, relation: "service", subject: service }]);
       if (enabled) await setProductEnabled(tenantId, true);
       return { tenantId };
     },
     setProductEnabled,
+    startDeletion: async ({ tenantId, eventType }) => {
+      const tenant = state.tenants.get(tenantId);
+      if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
+      await setProductEnabled(tenantId, false);
+      tenant.deletions.set(eventType, { id: createUuidV7(), confirmedAt: null });
+      return {
+        id: createUuidV7(),
+        type: eventType,
+        tenantId,
+        occurredAt: new Date().toISOString(),
+        actor: { type: "system" },
+        data:
+          eventType === "platform.tenant.purge_due" ? { tenantId } : { tenantId, productId: manifest.slug },
+      };
+    },
+    finishDeletion: ({ tenantId, eventType }) => {
+      if (eventType === "platform.tenant.purge_due") state.tenants.delete(tenantId);
+      else state.tenants.get(tenantId)?.deletions.delete(eventType);
+    },
+    deletionConfirmedAt: ({ tenantId, eventType }) =>
+      state.tenants.get(tenantId)?.deletions.get(eventType)?.confirmedAt,
     isProductEnabled: (tenantId) => hasEnabledProduct(state.tenants.get(tenantId)),
     addPrincipal: async (principalInput) => {
       if (!state.tenants.has(principalInput.tenantId))

@@ -1,5 +1,6 @@
 import { defineAuthenticationSteps } from "../contract/steps/defineAuthenticationSteps.ts";
 import { defineDatabaseSteps } from "../contract/steps/defineDatabaseSteps.ts";
+import { defineDeletionSteps } from "../contract/steps/defineDeletionSteps.ts";
 import { defineEventSteps } from "../contract/steps/defineEventSteps.ts";
 import { defineIsolationSteps } from "../contract/steps/defineIsolationSteps.ts";
 import { defineLocalizationSteps } from "../contract/steps/defineLocalizationSteps.ts";
@@ -26,6 +27,7 @@ export function defineContractSteps(options: ContractStepsInput): void {
   defineIsolationSteps(options);
   defineEventSteps(options);
   defineWebhookSteps(options);
+  defineDeletionSteps(options);
   defineLocalizationSteps(options);
   defineModuleSteps(options);
 }

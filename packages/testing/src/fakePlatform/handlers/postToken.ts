@@ -38,7 +38,7 @@ const PLATFORM = "platform";
  *
  * - `client_credentials`: the product's JWT for itself, the tenant as
  *   `resource=urn:fundus:tenant:<id>`, issued only for an organisation that
- *   has enabled the product.
+ *   has enabled the product, or one whose deletion the product has to confirm.
  * - token exchange (RFC 8693): the JWT the product received (`aud` the
  *   product, a principal the fake platform knows in its tenant) becomes a JWT
  *   of the platform that keeps `sub` and `tenantId` and names the product in
@@ -115,7 +115,10 @@ function clientCredentialsClaims(
 ): Readonly<Record<string, unknown>> | "invalid_target" {
   const tenantId = TENANT_RESOURCE.exec(form.get("resource") ?? "")?.[1];
   const tenant = tenantId === undefined ? undefined : state.tenants.get(tenantId);
-  if (tenant === undefined || !hasEnabledProduct(tenant)) return "invalid_target";
+  // A product that is not enabled still gets one while it has a deletion to confirm, as on the platform.
+  if (tenant === undefined || (!hasEnabledProduct(tenant) && tenant.deletions.size === 0)) {
+    return "invalid_target";
+  }
   return { sub: state.manifest.slug, tenantId: tenant.id };
 }
 
