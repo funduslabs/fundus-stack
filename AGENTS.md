@@ -70,8 +70,9 @@ towards the code.
   extension or a licence.
 - Build product UIs from the UI package. A missing component is added there, presentational and with a story.
 - Code, comments, documentation and commit messages are in English.
-- **This repository is public.** No customer names, interview notes, pricing, competitor analysis or other
-  confidential information, and no text copied from the internal vault's strategy or discovery notes.
+- **The code here is open source**, even though the repository is private today. No customer names, interview
+  notes, pricing, competitor analysis or other confidential information, and no text copied from the internal
+  vault's strategy or discovery notes.
 
 ## Skills
 
