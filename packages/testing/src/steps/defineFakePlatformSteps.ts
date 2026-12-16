@@ -17,6 +17,7 @@ import type { OrganizationStepInput } from "../interfaces/OrganizationStepInput.
 import type { PrincipalStepInput } from "../interfaces/PrincipalStepInput.ts";
 import type { ProductCallStepInput } from "../interfaces/ProductCallStepInput.ts";
 import { waitUntil } from "../waitUntil.ts";
+import { unwrapSpiceDb } from "../fakePlatform/services/unwrapSpiceDb.ts";
 
 /** Default of `eventTimeoutMs`. */
 const DEFAULT_EVENT_TIMEOUT_MS = 10_000;
@@ -253,17 +254,19 @@ function contains(value: unknown, shape: unknown): boolean {
 
 /** Whether SpiceDB holds exactly this relationship. */
 async function relationshipExists(world: FakePlatformWorld, relationship: Relationship): Promise<boolean> {
-  const found = await readRelationships(
-    { spiceDb: world.fakePlatform.spiceDb },
-    {
-      filter: {
-        resourceType: relationship.resource.type,
-        resourceId: relationship.resource.id,
-        relation: relationship.relation,
-        subject: relationship.subject,
+  const found = unwrapSpiceDb(
+    await readRelationships(
+      { spiceDb: world.fakePlatform.spiceDb },
+      {
+        filter: {
+          resourceType: relationship.resource.type,
+          resourceId: relationship.resource.id,
+          relation: relationship.relation,
+          subject: relationship.subject,
+        },
+        consistency: { kind: "full" },
       },
-      consistency: { kind: "full" },
-    },
+    ),
   );
   return found.some((stored) => isDeepStrictEqual(stored.subject, relationship.subject));
 }

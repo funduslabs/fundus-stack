@@ -3,6 +3,7 @@ import type { SubjectReference } from "@fundusstack/authz";
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Every permission of the catalogue (products' included) a subject holds in the request's
@@ -15,13 +16,15 @@ export async function effectivePermissionIdsOf(
 ): Promise<string[]> {
   const tenant = { type: "tenant", id: requestTenantOf(context).id };
   const catalogue = catalogPermissions(context);
-  const result = await checkBulkPermissions(context, {
-    checks: catalogue.map((permission) => ({
-      resource: tenant,
-      permission: spiceDbPermissionNameOf(permission.id),
-      subject,
-    })),
-    consistency: { kind: "full" },
-  });
+  const result = unwrapSpiceDb(
+    await checkBulkPermissions(context, {
+      checks: catalogue.map((permission) => ({
+        resource: tenant,
+        permission: spiceDbPermissionNameOf(permission.id),
+        subject,
+      })),
+      consistency: { kind: "full" },
+    }),
+  );
   return catalogue.flatMap((permission, index) => (result.allowed[index] === true ? [permission.id] : []));
 }

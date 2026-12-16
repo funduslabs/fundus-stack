@@ -7,6 +7,7 @@ import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { mintProductJwt } from "../services/mintProductJwt.ts";
 import { routePermissionOf } from "../services/routePermissionOf.ts";
+import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /** Matches `Authorization: Bearer <token>`. */
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
@@ -65,12 +66,14 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   ];
   for (const permission of needed) {
     if (permission === undefined) continue;
-    const allowed = await checkPermission(state, {
-      resource: { type: "tenant", id: principal.tenantId },
-      permission: spiceDbPermissionNameOf(permission),
-      subject: { type: principal.type, id: principal.id },
-      consistency: { kind: "full" },
-    });
+    const allowed = unwrapSpiceDb(
+      await checkPermission(state, {
+        resource: { type: "tenant", id: principal.tenantId },
+        permission: spiceDbPermissionNameOf(permission),
+        subject: { type: principal.type, id: principal.id },
+        consistency: { kind: "full" },
+      }),
+    );
     if (!allowed.allowed) {
       throw new FundusError("permission_missing", `Calling this needs the permission ${permission}.`, {
         status: 403,

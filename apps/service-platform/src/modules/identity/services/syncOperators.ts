@@ -12,6 +12,7 @@ import {
 import { operatorSyncLockKey } from "../operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Brings SpiceDB and the identity data in line with `platform.operators`
@@ -38,14 +39,16 @@ export async function syncOperators(context: ApplicationContext): Promise<void> 
     tenantId: operatorPartition,
     work: async (transaction) => {
       await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
-      const stored = await readRelationships(context, {
-        filter: {
-          resourceType: installationObject.type,
-          resourceId: installationObject.id,
-          relation: "member",
-        },
-        consistency: { kind: "full" },
-      });
+      const stored = unwrapSpiceDb(
+        await readRelationships(context, {
+          filter: {
+            resourceType: installationObject.type,
+            resourceId: installationObject.id,
+            relation: "member",
+          },
+          consistency: { kind: "full" },
+        }),
+      );
       const held = new Set(stored.map((relationship) => relationship.subject.id));
       const added = [...configured].filter((id) => !held.has(id));
       const removed = [...held].filter((id) => !configured.has(id));

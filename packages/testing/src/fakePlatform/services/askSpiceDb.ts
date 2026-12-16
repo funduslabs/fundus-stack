@@ -11,7 +11,7 @@ export async function askSpiceDb<T>(work: () => Promise<T>): Promise<T> {
     return await work();
   } catch (error) {
     if (isSpiceDbInvalidArgument(error)) {
-      throw new FundusError("invalid_request", error.message, { status: 400, cause: error });
+      throw new FundusError("invalid_request", error.detail, { status: 400, cause: error });
     }
     throw error;
   }

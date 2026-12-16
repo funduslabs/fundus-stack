@@ -2,6 +2,7 @@ import { readSchema } from "@fundusstack/authz";
 import type { ReadinessCheck } from "@fundusstack/server";
 import { assertStepDone } from "./assertStepDone.ts";
 import type { ReadinessCheckContext } from "./interfaces/ReadinessCheckContext.ts";
+import { unwrapSpiceDb } from "../authorization/unwrapSpiceDb.ts";
 
 /**
  * Readiness of SpiceDB: the base schema was written and SpiceDB serves it
@@ -12,7 +13,9 @@ export function createSpiceDbReadinessCheck(context: ReadinessCheckContext): Rea
     name: "spicedb:connection",
     check: async () => {
       assertStepDone(context.start.spiceDbSchema, "the SpiceDB schema");
-      await readSchema(context, AbortSignal.timeout(context.config.durations.readinessTimeout));
+      unwrapSpiceDb(
+        await readSchema(context, AbortSignal.timeout(context.config.durations.readinessTimeout)),
+      );
     },
   };
 }

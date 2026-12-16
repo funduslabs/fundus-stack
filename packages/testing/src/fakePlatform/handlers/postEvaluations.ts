@@ -11,6 +11,7 @@ import { objectsInTenant } from "../services/objectsInTenant.ts";
 import { readAttributes } from "../services/readAttributes.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { sendJson } from "../services/sendJson.ts";
+import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /** Most checks of one evaluation. */
 const MAX_CHECKS = 500;
@@ -70,7 +71,7 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
     };
   });
   const allowed = await askSpiceDb(async () => {
-    const result = await checkBulkPermissions(input.state, { checks, consistency });
+    const result = unwrapSpiceDb(await checkBulkPermissions(input.state, { checks, consistency }));
     const inTenant = await objectsInTenant({
       state: input.state,
       tenantId: caller.tenantId,

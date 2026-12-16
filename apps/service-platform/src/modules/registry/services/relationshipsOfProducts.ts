@@ -1,6 +1,7 @@
 import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Reads from SpiceDB which tenants hold the relationships of which
@@ -24,13 +25,8 @@ export async function relationshipsOfProducts(
       { resourceType: "tenant", relation: "member", subject: { type: "service_account", id: product.slug } },
     ];
     for (const filter of filters) {
-      const relationships = await readRelationships(context, {
-        filter,
-        consistency: { kind: "full" },
-      }).catch((error: unknown) => {
-        if (isSpiceDbInvalidArgument(error)) return [];
-        throw error;
-      });
+      const read = await readRelationships(context, { filter, consistency: { kind: "full" } });
+      const relationships = !read.isOk && isSpiceDbInvalidArgument(read.error) ? [] : unwrapSpiceDb(read);
       for (const relationship of relationships) remember(relationship.resource.id, product.slug);
     }
   }

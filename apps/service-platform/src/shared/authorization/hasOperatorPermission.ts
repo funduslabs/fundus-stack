@@ -2,6 +2,7 @@ import { checkPermission } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import { installationObject } from "./installationObject.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * Whether the request's principal holds the permission `operator` on the
@@ -14,11 +15,13 @@ import { installationObject } from "./installationObject.ts";
 export async function hasOperatorPermission(context: RequestContext): Promise<boolean> {
   const principal = context.principal;
   if (principal === undefined) return false;
-  const result = await checkPermission(context, {
-    resource: installationObject,
-    permission: "operator",
-    subject: { type: principal.type, id: principal.id },
-    consistency: authorizationConsistency,
-  });
+  const result = unwrapSpiceDb(
+    await checkPermission(context, {
+      resource: installationObject,
+      permission: "operator",
+      subject: { type: principal.type, id: principal.id },
+      consistency: authorizationConsistency,
+    }),
+  );
   return result.allowed;
 }

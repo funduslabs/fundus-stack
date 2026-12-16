@@ -3,6 +3,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermittedResourcesInput } from "./interfaces/PermittedResourcesInput.ts";
 import { subjectOf } from "./subjectOf.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * The ids of the resources of a type the request's principal may use with
@@ -16,10 +17,12 @@ export async function lookupPermittedIds(
 ): Promise<string[]> {
   const subject = subjectOf(context);
   if (subject === undefined) return [];
-  return lookupResources(context, {
-    resourceType: input.resourceType,
-    permission: input.permission,
-    subject,
-    consistency: authorizationConsistency,
-  });
+  return unwrapSpiceDb(
+    await lookupResources(context, {
+      resourceType: input.resourceType,
+      permission: input.permission,
+      subject,
+      consistency: authorizationConsistency,
+    }),
+  );
 }

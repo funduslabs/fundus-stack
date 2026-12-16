@@ -3,6 +3,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermissionIdsInput } from "./interfaces/PermissionIdsInput.ts";
 import { subjectOf } from "./subjectOf.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
  * Which of several permissions of the catalogue, by id, the request's
@@ -18,13 +19,15 @@ export async function heldPermissionIds(
   const tenant = context.tenant;
   const ids = [...new Set(input.permissionIds)];
   if (subject === undefined || tenant === undefined || ids.length === 0) return new Set();
-  const result = await checkBulkPermissions(context, {
-    checks: ids.map((id) => ({
-      resource: { type: "tenant", id: tenant.id },
-      permission: spiceDbPermissionNameOf(id),
-      subject,
-    })),
-    consistency: authorizationConsistency,
-  });
+  const result = unwrapSpiceDb(
+    await checkBulkPermissions(context, {
+      checks: ids.map((id) => ({
+        resource: { type: "tenant", id: tenant.id },
+        permission: spiceDbPermissionNameOf(id),
+        subject,
+      })),
+      consistency: authorizationConsistency,
+    }),
+  );
   return new Set(ids.filter((_id, index) => result.allowed[index] === true));
 }

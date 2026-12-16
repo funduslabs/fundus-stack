@@ -4,6 +4,7 @@ import { withOutboxDispatcherTransaction } from "../database/withOutboxDispatche
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "./executeStatement.ts";
 import { CONSUMERS_TARGET, platformOutbox } from "./platformOutbox.ts";
+import { unwrapSpiceDb } from "../authorization/unwrapSpiceDb.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
@@ -25,10 +26,10 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       },
       relationships: {
         write: async ({ updates }) => {
-          await writeRelationships(context, { updates });
+          unwrapSpiceDb(await writeRelationships(context, { updates }));
         },
         delete: async ({ filter }) => {
-          await deleteRelationships(context, { filter });
+          unwrapSpiceDb(await deleteRelationships(context, { filter }));
         },
       },
     },

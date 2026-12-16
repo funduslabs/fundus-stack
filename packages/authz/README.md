@@ -1,7 +1,9 @@
 # @fundusstack/authz
 
 Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API. No gRPC.
-Every function takes a context with `spiceDb: { url, presharedKey }`.
+Every function takes a context with `spiceDb: { url, presharedKey }`. Every function that calls SpiceDB returns
+an `IResult` whose error is a `SpiceDbError` value (`spiceDbStatus`, `detail`, `cause`): `spiceDbStatus` is SpiceDB's
+HTTP status, or `undefined` when SpiceDB could not be reached or its answer could not be read.
 
 | Export                              | Purpose                                                                                                                                          |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -12,7 +14,7 @@ Every function takes a context with `spiceDb: { url, presharedKey }`.
 | `writeRelationships`                | Touch, create or delete relationships; returns the ZedToken                                                                                      |
 | `deleteRelationships`               | Delete by filter                                                                                                                                 |
 | `readSchema`, `writeSchema`         | The schema                                                                                                                                       |
-| `isSpiceDbInvalidArgument`          | Whether an error is SpiceDB refusing the request (`400`) rather than being down                                                                  |
+| `isSpiceDbInvalidArgument`          | Whether a `SpiceDbError` is SpiceDB refusing the request (`400`) rather than being down                                                          |
 | `composeSchema`                     | The platform's base schema with the catalogue's permissions and product fragments                                                                |
 | `schemaFragmentProblemOf`           | Why a product's schema fragment breaks the fragment rules, or `undefined`                                                                        |
 | Types                               | `SpiceDbContext`, `Consistency`, `Relationship`, `RelationshipUpdate`, `ObjectReference`, `SubjectReference`, `SpiceDbError`, inputs and results |

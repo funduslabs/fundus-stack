@@ -1,21 +1,27 @@
-import { callSpiceDb } from "./callSpiceDb.ts";
+import { type IResult, ok } from "@fundusstack/core";
 import type { ReadRelationshipsInput } from "./interfaces/ReadRelationshipsInput.ts";
 import type { ReadRelationshipsLine } from "./interfaces/ReadRelationshipsLine.ts";
 import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
 import type { StoredRelationship } from "./interfaces/StoredRelationship.ts";
+import { streamSpiceDb } from "./streamSpiceDb.ts";
 import { toApiConsistency } from "./toApiConsistency.ts";
 
 /**
  * Reads every relationship the filter selects (SpiceDB
  * `ReadRelationships`), for the authorisation API's relationship list.
+ *
+ * @param context - The connection to SpiceDB.
+ * @param input - The filter and consistency.
+ * @returns The relationships, or the `SpiceDbError` of the call.
  */
 export async function readRelationships(
   context: SpiceDbContext,
   input: ReadRelationshipsInput,
-): Promise<StoredRelationship[]> {
+): Promise<IResult<StoredRelationship[], SpiceDbError>> {
   const { filter } = input;
   const subject = filter.subject;
-  const text = await callSpiceDb(context, {
+  const results = await streamSpiceDb<NonNullable<ReadRelationshipsLine["result"]>>(context, {
     path: "/v1/relationships/read",
     body: {
       consistency: toApiConsistency(input.consistency),
@@ -37,17 +43,11 @@ export async function readRelationships(
       },
     },
   });
-  const lines = text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => JSON.parse(line) as ReadRelationshipsLine);
-  return lines.flatMap((line): StoredRelationship[] => {
-    if (line.error !== undefined) throw new Error(`SpiceDB read failed: ${line.error.message ?? ""}`);
-    const relationship = line.result?.relationship;
-    if (relationship === undefined) return [];
-    const relation = relationship.subject.optionalRelation;
-    return [
-      {
+  if (!results.isOk) return results;
+  return ok(
+    results.value.map(({ relationship }): StoredRelationship => {
+      const relation = relationship.subject.optionalRelation;
+      return {
         resource: { type: relationship.resource.objectType, id: relationship.resource.objectId },
         relation: relationship.relation,
         subject: {
@@ -56,7 +56,7 @@ export async function readRelationships(
           ...(relation === undefined || relation === "" ? {} : { relation }),
         },
         ...(relationship.optionalExpiresAt ? { expiresAt: relationship.optionalExpiresAt } : {}),
-      },
-    ];
-  });
+      };
+    }),
+  );
 }
