@@ -1,5 +1,14 @@
 # @fundusstack/server
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [b55722d]
+- Updated dependencies [f970adb]
+  - @fundusstack/config@0.3.0
+  - @fundusstack/core@0.4.0
+
 ## 0.9.0
 
 ### Minor Changes

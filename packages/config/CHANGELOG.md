@@ -1,5 +1,18 @@
 # @fundusstack/config
 
+## 0.3.0
+
+### Minor Changes
+
+- b55722d: Breaking: `loadFundusConfig(input)` returns an `IResult` instead of throwing a `FundusError`. Its error is an `IError`
+  with the code `invalid_config` whose `detail` lists every problem; the error of the file system or the YAML parser is
+  its `cause`. A file that is no valid YAML is now reported this way too.
+
+### Patch Changes
+
+- Updated dependencies [f970adb]
+  - @fundusstack/core@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,15 @@
 # @fundusstack/secrets-azure-key-vault
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [b55722d]
+- Updated dependencies [f970adb]
+  - @fundusstack/config@0.3.0
+  - @fundusstack/core@0.4.0
+  - @fundusstack/secrets@0.5.1
+
 ## 0.2.0
 
 ### Minor Changes

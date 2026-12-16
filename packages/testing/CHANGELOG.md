@@ -1,5 +1,16 @@
 # @fundusstack/testing
 
+## 0.9.1
+
+### Patch Changes
+
+- 06dcac1: Use the results that `@fundusstack/authz` and `@fundusstack/approvals` now return; the behaviour is unchanged.
+- Updated dependencies [06dcac1]
+- Updated dependencies [f970adb]
+  - @fundusstack/authz@0.4.0
+  - @fundusstack/core@0.4.0
+  - @fundusstack/manifest@0.5.1
+
 ## 0.9.0
 
 ### Minor Changes

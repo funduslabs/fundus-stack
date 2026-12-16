@@ -1,5 +1,13 @@
 # @fundusstack/platform-sdk
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [f970adb]
+  - @fundusstack/core@0.4.0
+  - @fundusstack/api-client@0.2.1
+
 ## 0.8.0
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @fundusstack/pseudonymization
 
+## 0.4.1
+
+### Patch Changes
+
+- 06dcac1: Use the results that `@fundusstack/authz` and `@fundusstack/approvals` now return; the behaviour is unchanged.
+- Updated dependencies [9566a7d]
+- Updated dependencies [f970adb]
+  - @fundusstack/approvals@0.4.0
+  - @fundusstack/core@0.4.0
+  - @fundusstack/secrets@0.5.1
+
 ## 0.4.0
 
 ### Minor Changes
