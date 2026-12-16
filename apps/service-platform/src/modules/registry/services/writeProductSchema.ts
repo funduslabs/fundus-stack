@@ -2,6 +2,7 @@ import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fund
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
+import { toNamespaceWriterUpdates } from "../mappers/toNamespaceWriterUpdates.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
@@ -9,8 +10,9 @@ import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs
- * from the one this replica wrote last, and the products' `principal`
- * relationships. When SpiceDB refuses it, a product whose manifest just
+ * from the one this replica wrote last, the products' `principal`
+ * relationships and the `writer` of each product's namespace. When SpiceDB
+ * refuses it, a product whose manifest just
  * changed is the likely cause: such products fall back, one after the
  * other, to their stored manifest and count as `incompatible` until a
  * schema is accepted. Returns the products as written.
@@ -39,7 +41,7 @@ export async function writeProductSchema(
   }
 }
 
-/** Writes schema and principals unless the schema is the one written last. */
+/** Writes schema, principals and namespace writers unless the schema is the one written last. */
 async function writeChanged(
   context: ApplicationContext,
   products: readonly RegisteredProduct[],
@@ -48,7 +50,7 @@ async function writeChanged(
   if (schema === context.registry.schema) return;
   await deleteRetiredRelationships(context);
   unwrapSpiceDb(await writeSchema(context, schema));
-  const updates = toProductPrincipalUpdates(products);
+  const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   if (updates.length > 0) unwrapSpiceDb(await writeRelationships(context, { updates }));
   context.registry.schema = schema;
 }

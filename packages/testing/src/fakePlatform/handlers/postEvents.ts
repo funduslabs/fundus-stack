@@ -3,24 +3,23 @@ import { createUuidV7, FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
 import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";
+import { assertCallerPermission } from "../services/assertCallerPermission.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readJsonBody } from "../services/readJsonBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
 /**
  * `POST /api/platform/v1/events`: the product delivers an event of its outbox
- * with its credential (`403` for anything else) and the id of the outbox
- * entry as `Idempotency-Key` (`400` without one). The type must start with the
- * product's slug (`422`). `tenantId` comes from the credential and the id of
- * the event from the fake platform. The first delivery with a key is recorded
- * (`201`); the same key with the same content again is `200`, with other
- * content `409`.
+ * with its own JWT (`403` `permission_missing` for anything else) and the id of
+ * the outbox entry as `Idempotency-Key` (`400` without one). The type must
+ * start with the product's slug (`422`). `tenantId` comes from the credential
+ * and the id of the event from the fake platform. The first delivery with a
+ * key is recorded (`201`); the same key with the same content again is `200`,
+ * with other content `409`.
  */
 export async function postEvents(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
-  if (caller.credential !== "productCredential") {
-    throw new FundusError("permission_missing", "Only product credentials deliver events.", { status: 403 });
-  }
+  await assertCallerPermission({ state: input.state, caller, permission: "platform_publish_events" });
   const idempotencyKey = input.request.headers["idempotency-key"];
   if (typeof idempotencyKey !== "string" || idempotencyKey === "" || idempotencyKey.length > 255) {
     throw new FundusError("invalid_request", "Idempotency-Key is required.", {
@@ -29,6 +28,7 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     });
   }
   const { state } = input;
+  await assertCallerPermission({ state, caller, permission: "platform_publish_events" });
   const parsed = eventsCreateDocumentSchema.safeParse(await readJsonBody(input.request));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

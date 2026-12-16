@@ -8,8 +8,8 @@ export interface SchemaInput {
   /**
    * The permission catalogue: the platform's permissions and those of the
    * products. The base schema refers to `platform.view_directory`,
-   * `platform.manage_users`, `platform.manage_service_accounts` and
-   * `platform.manage_teams`.
+   * `platform.manage_users`, `platform.manage_service_accounts`,
+   * `platform.manage_teams` and `platform.view_access`.
    */
   readonly permissions: readonly SchemaPermission[];
   /** The products whose permissions and fragments the schema contains. */

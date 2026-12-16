@@ -6,6 +6,7 @@
  */
 export { createRelationshipUpdateHandler } from "./handlers/createRelationshipUpdateHandler.ts";
 export { createRoleHandler } from "./handlers/createRoleHandler.ts";
+export { createSubjectEvaluationHandler } from "./handlers/createSubjectEvaluationHandler.ts";
 export { deleteRelationshipsHandler } from "./handlers/deleteRelationshipsHandler.ts";
 export { deleteRoleHandler } from "./handlers/deleteRoleHandler.ts";
 export { evaluateHandler } from "./handlers/evaluateHandler.ts";
@@ -17,6 +18,7 @@ export { listPermissionsHandler } from "./handlers/listPermissionsHandler.ts";
 export { listRelationshipsHandler } from "./handlers/listRelationshipsHandler.ts";
 export { listRoleAssigneesHandler } from "./handlers/listRoleAssigneesHandler.ts";
 export { listRolesHandler } from "./handlers/listRolesHandler.ts";
+export { listSubjectResourcesHandler } from "./handlers/listSubjectResourcesHandler.ts";
 export { updateRoleHandler } from "./handlers/updateRoleHandler.ts";
 export type { Assignment } from "./interfaces/Assignment.ts";
 export type { AssignmentKind } from "./interfaces/AssignmentKind.ts";
@@ -61,6 +63,10 @@ export { listRelationshipsQuerySchema } from "./schemas/listRelationshipsQuerySc
 export { listRoleAssigneesPathSchema } from "./schemas/listRoleAssigneesPathSchema.ts";
 export { listRoleAssigneesQuerySchema } from "./schemas/listRoleAssigneesQuerySchema.ts";
 export { listRolesQuerySchema } from "./schemas/listRolesQuerySchema.ts";
+export { listSubjectResourcesQuerySchema } from "./schemas/listSubjectResourcesQuerySchema.ts";
+export { subjectEvaluationsCreateDocumentSchema } from "./schemas/subjectEvaluationsCreateDocumentSchema.ts";
+export { subjectEvaluationsDocumentSchema } from "./schemas/subjectEvaluationsDocumentSchema.ts";
+export { subjectResourcesListDocumentSchema } from "./schemas/subjectResourcesListDocumentSchema.ts";
 export { permissionsDocumentSchema } from "./schemas/permissionsDocumentSchema.ts";
 export { permissionsListDocumentSchema } from "./schemas/permissionsListDocumentSchema.ts";
 export { relationshipUpdatesCreateDocumentSchema } from "./schemas/relationshipUpdatesCreateDocumentSchema.ts";

@@ -47,9 +47,9 @@ Feature: Tokens from the token endpoint
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
       """
-      { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] } } }
+      { "data": { "type": "subject-evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] } } }
       """
-    When "notes" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    When "notes" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "true"
 

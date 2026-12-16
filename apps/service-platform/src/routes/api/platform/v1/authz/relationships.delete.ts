@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "Delete the relationships matching a filter",
     description:
-      "Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.",
+      "Deletes every relationship in the service's namespace that matches all given filters, e.g. all relationships of a deleted resource. It needs `platform.write_relationships`, which only the service accounts of services hold. `filter[resourceType]` is required so a call never empties a namespace by accident.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/RelationshipResourceTypeRequired" },
@@ -30,7 +30,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-events": [],
-    "x-fundus-permission": "platform.manage_access",
+    "x-fundus-permission": "platform.write_relationships",
   },
 });
 

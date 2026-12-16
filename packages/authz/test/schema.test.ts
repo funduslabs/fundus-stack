@@ -7,6 +7,7 @@ const permissions: SchemaPermission[] = [
   { id: "platform.manage_users", namespace: "platform" },
   { id: "platform.manage_service_accounts", namespace: "platform" },
   { id: "platform.manage_teams", namespace: "platform" },
+  { id: "platform.view_access", namespace: "platform" },
   { id: "notes.use", namespace: "notes" },
 ];
 
@@ -59,6 +60,20 @@ describe("composeSchema", () => {
     );
   });
 
+  it("gives only services the permissions of services, which no role or assignment holds", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toContain("relation service: service_account\n");
+    expect(schema).toContain("permission platform_write_relationships = service\n");
+    expect(schema).toContain("relation event_publisher: service_account\n");
+    expect(schema).toContain("permission platform_publish_events = service + event_publisher\n");
+    expect(schema).toContain(
+      "permission platform_check_access = platform_view_access + (service & member)\n",
+    );
+    expect(schema).toContain("permission platform_read_relationships = platform_view_access + service\n");
+    expect(schema).not.toContain("assigned_platform_write_relationships");
+    expect(schema).toMatch(/definition product_namespace \{[^}]*relation writer: service_account/u);
+  });
+
   it("appends the products' fragments after the base schema and skips empty ones", () => {
     const schema = composeSchema({
       permissions,
@@ -78,6 +93,7 @@ describe("composeSchema", () => {
       "product",
       "operator",
       "installation",
+      "product_namespace",
     ]) {
       expect(schema).toMatch(new RegExp(`definition ${definition} \\{`, "u"));
     }

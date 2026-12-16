@@ -3,6 +3,7 @@ import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { assertQueryPattern } from "../services/assertQueryPattern.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
+import { assertCallerPermission } from "../services/assertCallerPermission.ts";
 import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDroppedLast.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readTenantRelationships } from "../services/readTenantRelationships.ts";
@@ -17,7 +18,7 @@ const BATCH_SIZE = 1000;
 
 /**
  * `DELETE /api/platform/v1/authz/relationships` (ADR G-0012 §6.1, §6.3):
- * the product deletes every relationship of its namespace that matches
+ * the product, with its own JWT, deletes every relationship of its namespace that matches
  * the filters and whose resource belongs to its token's tenant;
  * `filter[resourceType]` is required, in batches of 1000. Deleting a
  * `tenant` link while other relationships of the resource remain is `409`.
@@ -26,6 +27,7 @@ const BATCH_SIZE = 1000;
  */
 export async function deleteRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
+  await assertCallerPermission({ state: input.state, caller, permission: "platform_write_relationships" });
   const { searchParams: query } = readAuthzQuery(input.url, [
     "filter[resourceType]",
     "filter[resourceId]",

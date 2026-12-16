@@ -209,8 +209,8 @@ defineRouteMeta({
             properties: {
               resource: { $ref: "#/components/schemas/ObjectRef" },
               permission: { type: "string", pattern: "^([a-z][a-z0-9-]*\\.)?[a-z0-9_]+$" },
-              subject: { $ref: "#/components/schemas/SubjectRef", description: "Defaults to the caller." },
             },
+            additionalProperties: false,
           },
           EvaluationsCreateDocument: {
             type: "object",
@@ -246,6 +246,70 @@ defineRouteMeta({
                 required: ["type", "id", "attributes"],
                 properties: {
                   type: { const: "evaluations" },
+                  id: { type: "string", format: "uuid" },
+                  attributes: {
+                    type: "object",
+                    required: ["results"],
+                    properties: {
+                      results: {
+                        type: "array",
+                        description: "One per check, in the order of `checks`.",
+                        items: {
+                          type: "object",
+                          required: ["allowed"],
+                          properties: { allowed: { type: "boolean" } },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          SubjectEvaluationItem: {
+            type: "object",
+            required: ["resource", "permission"],
+            properties: {
+              resource: { $ref: "#/components/schemas/ObjectRef" },
+              permission: { type: "string", pattern: "^([a-z][a-z0-9-]*\\.)?[a-z0-9_]+$" },
+              subject: { $ref: "#/components/schemas/SubjectRef", description: "Defaults to the caller." },
+            },
+            additionalProperties: false,
+          },
+          SubjectEvaluationsCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "subject-evaluations" },
+                  attributes: {
+                    type: "object",
+                    required: ["checks"],
+                    properties: {
+                      checks: {
+                        type: "array",
+                        minItems: 1,
+                        maxItems: 500,
+                        items: { $ref: "#/components/schemas/SubjectEvaluationItem" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          SubjectEvaluationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "subject-evaluations" },
                   id: { type: "string", format: "uuid" },
                   attributes: {
                     type: "object",
@@ -330,6 +394,28 @@ defineRouteMeta({
               links: { $ref: "#/components/schemas/ListLinks" },
             },
           },
+          SubjectResourcesListDocument: {
+            type: "object",
+            required: ["data", "links"],
+            properties: {
+              data: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["type", "id"],
+                  properties: {
+                    type: { const: "subject-resources" },
+                    id: { type: "string", description: "The id of the resource within `resourceType`." },
+                    attributes: {
+                      type: "object",
+                      properties: { resourceType: { type: "string", examples: ["mcp_gateway/server"] } },
+                    },
+                  },
+                },
+              },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
           RelationshipUpdate: {
             type: "object",
             required: ["operation", "relationship"],
@@ -381,7 +467,7 @@ defineRouteMeta({
         responses: {
           AuthzForbidden: {
             description:
-              "Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`).",
+              "The permission of the operation is missing (`code`: `permission_missing`), or a resource type outside the caller's namespaces or an object of another organization (`code`: `permission_not_held`).",
             content: {
               "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } },
             },

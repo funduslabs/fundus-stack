@@ -43,6 +43,8 @@ interface StubPlatform {
 const TOKEN = "/api/platform/v1/auth/oauth/token";
 const EVALUATIONS = "/api/platform/v1/authz/evaluations";
 const RESOURCES = "/api/platform/v1/authz/resources";
+const SUBJECT_EVALUATIONS = "/api/platform/v1/authz/subject-evaluations";
+const SUBJECT_RESOURCES = "/api/platform/v1/authz/subject-resources";
 const RELATIONSHIPS = "/api/platform/v1/authz/relationships";
 const RELATIONSHIP_UPDATES = "/api/platform/v1/authz/relationship-updates";
 const EVENTS = "/api/platform/v1/events";
@@ -131,6 +133,12 @@ function evaluations(...allowed: boolean[]): unknown {
   return {
     data: { type: "evaluations", id: "01900000-001c-7310-8000-000000000000", attributes: { results } },
   };
+}
+
+/** An `evaluations` document as the operation for subjects answers it. */
+function subjectAnswerOf(document: unknown): unknown {
+  const { data } = document as { readonly data: object };
+  return { data: { ...data, type: "subject-evaluations" } };
 }
 
 /** A resource of `GET /authz/resources`. */
@@ -685,10 +693,51 @@ describe("forwarded JWT", () => {
 });
 
 describe("authz", () => {
-  it("evaluates several checks in order and sends the consistency", async () => {
-    platform.answer(EVALUATIONS, () => ({
+  it("evaluates the caller's own checks and sends the consistency", async () => {
+    platform.answer(EVALUATIONS, () => ({ status: 200, body: evaluations(true) }));
+
+    const allowed = await forwardingClient().authz.evaluate({
+      checks: [{ resource: "mcp_gateway/server:srv_1", permission: "call" }],
+      consistency: { kind: "full" },
+    });
+
+    expect(allowed).toEqual([true]);
+    const [request] = requestsTo(EVALUATIONS);
+    expect(request?.headers["fundus-consistency"]).toBe("full");
+    expect(JSON.parse(request?.body ?? "")).toEqual({
+      data: {
+        type: "evaluations",
+        attributes: { checks: [{ resource: "mcp_gateway/server:srv_1", permission: "call" }] },
+      },
+    });
+  });
+
+  it("lists the resources of a subject through the operation for subjects", async () => {
+    platform.answer(SUBJECT_RESOURCES, () => ({
       status: 200,
-      body: evaluations(true, false),
+      body: { data: [{ ...(resourceOf("srv_1") as object), type: "subject-resources" }], links: {} },
+    }));
+
+    const ids: string[] = [];
+    for await (const id of forwardingClient().authz.listResources({
+      type: "mcp_gateway/server",
+      permission: "call",
+      subject: "user:01900000-0000-7320-8000-000000000000",
+    })) {
+      ids.push(id);
+    }
+
+    expect(ids).toEqual(["srv_1"]);
+    expect(requestsTo(SUBJECT_RESOURCES)[0]?.url.searchParams.get("filter[subject]")).toBe(
+      "user:01900000-0000-7320-8000-000000000000",
+    );
+    expect(requestsTo(RESOURCES)).toHaveLength(0);
+  });
+
+  it("evaluates checks about a subject through the operation for subjects, in order", async () => {
+    platform.answer(SUBJECT_EVALUATIONS, () => ({
+      status: 200,
+      body: subjectAnswerOf(evaluations(true, false)),
     }));
 
     const allowed = await forwardingClient().authz.evaluate({
@@ -704,12 +753,12 @@ describe("authz", () => {
     });
 
     expect(allowed).toEqual([true, false]);
-    const [request] = requestsTo(EVALUATIONS);
+    const [request] = requestsTo(SUBJECT_EVALUATIONS);
     expect(request?.headers["fundus-consistency"]).toBe("at-least-as-fresh=zed_1");
     expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {
-        type: "evaluations",
+        type: "subject-evaluations",
         attributes: {
           checks: [
             { resource: "mcp_gateway/server:srv_1", permission: "call" },
@@ -849,15 +898,15 @@ describe("authz", () => {
   });
 
   it("maps JSON:API errors to FundusError", async () => {
-    platform.answer(EVALUATIONS, () => ({
+    platform.answer(SUBJECT_EVALUATIONS, () => ({
       status: 403,
       body: {
         errors: [
           {
             status: "403",
-            code: "permission_not_held",
+            code: "permission_missing",
             title: "Forbidden",
-            detail: "platform.view_access is needed.",
+            detail: "platform.check_access is needed.",
           },
         ],
       },
@@ -872,10 +921,10 @@ describe("authz", () => {
     );
 
     expect(error).toMatchObject({
-      code: "permission_not_held",
+      code: "permission_missing",
       status: 403,
-      message: "platform.view_access is needed.",
-      details: { errors: [{ code: "permission_not_held", detail: "platform.view_access is needed." }] },
+      message: "platform.check_access is needed.",
+      details: { errors: [{ code: "permission_missing", detail: "platform.check_access is needed." }] },
     });
   });
 

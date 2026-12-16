@@ -6,7 +6,7 @@ import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { lockTenantProducts } from "../repositories/lockTenantProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
 import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
-import { queueServicePublishers } from "./queueServicePublishers.ts";
+import { queueServiceGrants } from "./queueServiceGrants.ts";
 import { relationshipsOfProducts } from "./relationshipsOfProducts.ts";
 
 /** The actor of the events of what the platform enables at its start. */
@@ -26,8 +26,9 @@ const TENANT_CONCURRENCY = 6;
  * every tenant that has its product enabled), which also restores them
  * after the schema changed, and the deletion of those of an installed
  * product that has no row for the tenant (a disable whose relationships
- * were not removed). Every installed service also gets the right to deliver
- * events in the tenant. A product that is no longer installed keeps its row,
+ * were not removed). It also queues the permissions of services of every
+ * installed product, enabled or not (`queueServiceGrants`), so a tenant that
+ * existed before has them. A product that is no longer installed keeps its row,
  * so enabling it again restores its data.
  *
  * It never writes to SpiceDB directly. Per tenant it holds
@@ -58,8 +59,8 @@ export async function syncEnabledProducts(
           const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
           const held = found.get(tenantId);
           const disabled = installed.filter((slug) => !enabled.includes(slug) && held?.has(slug) === true);
+          await queueServiceGrants(context, transaction);
           await queueEnabledRelationships(transaction, { enabled, disabled });
-          await queueServicePublishers(context, transaction);
         },
       });
       const { applied } = await applyQueuedRelationships(context, { tenantId });

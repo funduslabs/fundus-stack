@@ -31,7 +31,6 @@ export { notFoundError } from "./notFoundError.ts";
 export { permissionMissingError } from "./permissionMissingError.ts";
 export { permissionNotHeldError } from "./permissionNotHeldError.ts";
 export { platformPermissions } from "./platformPermissions.ts";
-export { productOf } from "./productOf.ts";
 export { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 export { subjectOf } from "./subjectOf.ts";
 export { authorizationConsistency } from "./authorizationConsistency.ts";

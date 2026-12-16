@@ -2,7 +2,7 @@ Feature: Deliver an event of a service
   Services hand the events of their outbox to the platform with the token of
   their service account: a service of the installation with its JWT, a
   customer service with the access token of the service account its
-  registration names. The tenant and the producing service come from the
+  registration names; only they hold `platform.publish_events`. The tenant and the producing service come from the
   token, the type must start with that service's slug, the platform assigns
   the id, and the id of the outbox entry, sent as `Idempotency-Key` per
   tenant and producing service, makes retries idempotent. Accepted events are
@@ -67,8 +67,8 @@ Feature: Deliver an event of a service
   Scenario: The services of the installation and the account of a customer service may publish
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
-    Then SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:notes"
-    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:wiki"
+    Then SpiceDB has the relationship "tenant:{acme.id}#service@service_account:notes"
+    And SpiceDB has the relationship "tenant:{acme.id}#service@service_account:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
 
   Scenario: A pseudonymised event keeps its pseudonym on the way to the webhooks
@@ -375,6 +375,7 @@ Feature: Deliver an event of a service
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:publishEvent:403
   Scenario: A product forwarding its caller's JWT does not deliver events
     Given "alice" sends GET "/api/notes/items" to tenant "acme"
     And the stub product received GET "/notes/items" with a valid platform JWT
@@ -390,6 +391,19 @@ Feature: Deliver an event of a service
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
+
+  @operation:publishEvent:403
+  Scenario: SpiceDB alone says that a service delivers events
+    Given SpiceDB loses the relationship "tenant:{acme.id}#service@service_account:notes" until the scenario ends
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "outbox-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "system" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   @operation:publishEvent:401
   Scenario: Without a credential nothing is delivered

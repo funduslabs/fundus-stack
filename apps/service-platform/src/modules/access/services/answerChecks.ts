@@ -1,0 +1,44 @@
+import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
+import { toObjectReference } from "../mappers/toObjectReference.ts";
+import { askSpiceDb } from "./askSpiceDb.ts";
+import { consistencyOf } from "./consistencyOf.ts";
+import { subjectsInTenant } from "./subjectsInTenant.ts";
+import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+
+/**
+ * Answers permission checks in SpiceDB, one per check in order; nothing is
+ * stored. A subject of another tenant is never allowed, nor is a permission
+ * on a resource of a product that is not enabled for the tenant
+ * (`typesOfEnabledProducts`). A permission is named as the schema names it
+ * or by its id (`<slug>.<name>`). Unknown types or permissions are `400`.
+ */
+export async function answerChecks(context: RequestContext, input: SubjectChecksInput): Promise<boolean[]> {
+  const consistency = consistencyOf(input.consistency);
+  const subjects = input.checks.flatMap((item) => item.subject ?? []);
+  return askSpiceDb(async () => {
+    const found = await subjectsInTenant(context, { subjects, consistency });
+    let asked = 0;
+    const inTenant = input.checks.map((item) => item.subject !== undefined && found[asked++] === true);
+    const resources = input.checks.map((item) => toObjectReference(item.resource));
+    const checks = input.checks.flatMap((item, index) => {
+      const resource = resources[index];
+      return inTenant[index] === true && item.subject !== undefined && resource !== undefined
+        ? [{ resource, permission: spiceDbPermissionNameOf(item.permission), subject: item.subject }]
+        : [];
+    });
+    const result = unwrapSpiceDb(await checkBulkPermissions(context, { checks, consistency }));
+    // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
+    const enabled = await typesOfEnabledProducts(
+      context,
+      resources.map((resource) => resource.type),
+    );
+    let answered = 0;
+    return inTenant.map((member, index) => {
+      const allowed = member && result.allowed[answered++] === true;
+      return allowed && enabled[index] === true;
+    });
+  });
+}

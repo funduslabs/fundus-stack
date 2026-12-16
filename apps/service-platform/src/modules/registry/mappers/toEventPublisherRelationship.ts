@@ -4,8 +4,8 @@ import type { TenantServiceAccountInput } from "../interfaces/TenantServiceAccou
 /**
  * The relationship that lets a service account deliver events in a tenant,
  * `tenant:<t>#event_publisher@service_account:<id>`, the permission
- * `platform_publish_events`: for a service of the installation (its id is the
- * slug) and for the service account of a customer service.
+ * `platform_publish_events`: for the service account of a customer service.
+ * Services of the installation have the permission through `tenant#service`.
  */
 export function toEventPublisherRelationship(input: TenantServiceAccountInput): Relationship {
   return {

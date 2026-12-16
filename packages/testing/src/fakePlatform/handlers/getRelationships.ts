@@ -5,6 +5,7 @@ import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { toRelationshipObject } from "../mappers/toRelationshipObject.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
+import { assertCallerPermission } from "../services/assertCallerPermission.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { pageOf } from "../services/pageOf.ts";
 import { readTenantRelationships } from "../services/readTenantRelationships.ts";
@@ -12,13 +13,14 @@ import { sendJson } from "../services/sendJson.ts";
 
 /**
  * `GET /api/platform/v1/authz/relationships` (ADR G-0012 §6.1–2): the
- * product, with its credential or a forwarded JWT, reads the relationships
- * of its namespace in its token's tenant, sorted and paged by
- * `resource#relation@subject`. The fake platform does not model
- * `platform.view_access`, so users never read relationships here.
+ * relationships of the product's namespace in the token's tenant, sorted and
+ * paged by `resource#relation@subject`, with `platform.read_relationships`
+ * (`403`): the product's own JWT, or a user granted `platform.view_access`,
+ * who reads more namespaces on the platform than here.
  */
 export async function getRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
+  await assertCallerPermission({ state: input.state, caller, permission: "platform_read_relationships" });
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
   const url = readAuthzQuery(input.url, [
     "filter[resourceType]",

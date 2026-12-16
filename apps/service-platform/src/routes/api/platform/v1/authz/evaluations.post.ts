@@ -19,9 +19,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "evaluate",
     tags: ["authz"],
-    summary: "Evaluate permissions",
+    summary: "Evaluate permissions of the caller",
     description:
-      "Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
+      "Evaluates the 1 to 500 checks of one `evaluations` resource for the caller itself, the `sub` of its token, and returns one result per check, in order; nothing is stored, so the answer is `200`. A check names no subject (`400`); ask about another subject with `POST /authz/subject-evaluations`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Consistency" }],
     requestBody: {
@@ -39,7 +39,6 @@ defineRouteMeta({
       },
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
-      "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
@@ -48,7 +47,7 @@ defineRouteMeta({
   },
 });
 
-/** `POST /authz/evaluations`: Evaluate permissions. */
+/** `POST /authz/evaluations`: Evaluate permissions of the caller. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

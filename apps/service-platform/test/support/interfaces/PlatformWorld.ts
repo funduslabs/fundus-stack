@@ -91,4 +91,6 @@ export interface PlatformWorld extends IWorld {
   servicePort?: number;
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: StartedTestContainer[];
+  /** Relationships the scenario took from SpiceDB, written again afterwards. */
+  removedRelationships: string[];
 }

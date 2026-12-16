@@ -30,23 +30,20 @@ export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller
     typeof credentialTenant === "string" &&
     state.tenants.has(credentialTenant)
   ) {
-    return { tenantId: credentialTenant, credential: "productCredential" };
+    return { tenantId: credentialTenant };
   }
   const exchanged = actor === slug ? principalOf(state, credential) : undefined;
-  if (exchanged !== undefined) return { ...exchanged, credential: "exchangedJwt" };
+  if (exchanged !== undefined) return exchanged;
   const forwarded = token === undefined ? undefined : await state.signer.verify(token, slug);
   const principal = principalOf(state, forwarded);
-  if (principal !== undefined) return { ...principal, credential: "productJwt" };
+  if (principal !== undefined) return principal;
   throw new FundusError("unauthenticated", "A valid JWT of the product or of its caller is required.", {
     status: 401,
   });
 }
 
 /** The tenant and subject of a verified JWT whose `sub` the fake platform knows in its `tenantId`. */
-function principalOf(
-  state: FakeRequest["state"],
-  claims: JWTPayload | undefined,
-): Pick<FakeCaller, "tenantId" | "subject"> | undefined {
+function principalOf(state: FakeRequest["state"], claims: JWTPayload | undefined): FakeCaller | undefined {
   const principal = claims?.sub === undefined ? undefined : state.principals.get(claims.sub);
   if (principal === undefined || claims?.["tenantId"] !== principal.tenantId) return undefined;
   if (!state.tenants.has(principal.tenantId)) return undefined;

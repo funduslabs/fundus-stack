@@ -195,16 +195,24 @@ Feature: Organizations stay apart
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
       """
-      { "data": { "type": "evaluations", "attributes": { "checks": [
+      { "data": { "type": "subject-evaluations", "attributes": { "checks": [
         { "resource": "tenant:{globex.id}", "permission": "member" },
         { "resource": "tenant:{globex.id}", "permission": "member", "subject": "user:{gary.id}" },
         { "resource": "team:{garyTeam.id}", "permission": "view", "subject": "user:{gary.id}" }
       ] } } }
       """
-    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":false}]"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Fundus-Consistency" is "full"
+    And the request body is:
+      """
+      { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{globex.id}", "permission": "member" } ] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response value "/data/attributes/results" is "[{\"allowed\":false}]"
     Given the request header "Fundus-Consistency" is "full"
-    When "alice" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{gary.id}" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{gary.id}" to tenant "acme"
     Then the response value "/data" is "[]"
     Given the request header "Fundus-Consistency" is "full"
     When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team&filter[resourceId]={garyTeam.id}" to tenant "acme"

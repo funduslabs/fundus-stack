@@ -23,9 +23,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "createRelationshipUpdate",
     tags: ["authz"],
-    summary: "Change relationships in the product's namespace",
+    summary: "Change relationships in the service's namespace",
     description:
-      "One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.",
+      "One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Only the service account of a service holds `platform.write_relationships`, and only for the namespace of its slug: a user's JWT writes nothing, whichever service exchanged it. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {
@@ -54,11 +54,11 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-events": [],
-    "x-fundus-permission": "platform.manage_access",
+    "x-fundus-permission": "platform.write_relationships",
   },
 });
 
-/** `POST /authz/relationship-updates`: Change relationships in the product's namespace. */
+/** `POST /authz/relationship-updates`: Change relationships in the service's namespace. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

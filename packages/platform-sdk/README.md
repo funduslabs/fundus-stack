@@ -92,21 +92,27 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
 
 ## Resources
 
-| Call                                     | Operation                                                                                       |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `authz.evaluate({ checks })`             | `POST /authz/evaluations`, 1 to 500 checks; one `boolean` per check, in order                   |
-| `authz.check({ resource, permission })`  | One check through the same operation                                                            |
-| `authz.listResources({ type, ... })`     | `GET /authz/resources`; an async iterable of ids over every page                                |
-| `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page                  |
-| `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)          |
-| `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`                  |
-| `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }` |
+| Call                                     | Operation                                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `authz.evaluate({ checks })`             | `POST /authz/evaluations`, or `/authz/subject-evaluations` when a check names a `subject`; 1 to 500 checks, one `boolean` each |
+| `authz.check({ resource, permission })`  | One check through the same operation                                                                                           |
+| `authz.listResources({ type, ... })`     | `GET /authz/resources`, or `/authz/subject-resources` with a `subject`; an async iterable of ids over every page               |
+| `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page                                                 |
+| `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)                                         |
+| `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`                                                 |
+| `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }`                                |
 
 Reads take `consistency`: `{ kind: "full" }` or
 `{ kind: "atLeastAsFresh", zedToken }`, sent as `Fundus-Consistency`.
 Resources and subjects are written as the API does: `mcp_gateway/server:srv_1`,
 `team:tea_1#member`. Relationship writes of a state change belong in the
 product's outbox, together with the data change.
+
+The platform decides by the permissions of the JWT's `sub`. Writing and
+deleting relationships and publishing events need the service's own JWT
+(`forTenant`): an exchanged or forwarded JWT of a user is `403`. Naming a
+`subject` needs `platform.check_access`, which holders of
+`platform.view_access` and the services enabled for the tenant have.
 
 ### Organisation
 

@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "List relationships",
     description:
-      "For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.",
+      "For debugging and reconciling a product's relationships with its data. It needs `platform.read_relationships`, which holders of `platform.view_access` and the service accounts of services have. With `platform.view_access` it lists every namespace of the tenant, including the platform's base schema; a service lists only its own namespace.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/RelationshipResourceType" },
@@ -41,7 +41,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
-    "x-fundus-permission": "platform.view_access",
+    "x-fundus-permission": "platform.read_relationships",
   },
 });
 

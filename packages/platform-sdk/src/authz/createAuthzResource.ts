@@ -23,7 +23,9 @@ const MAX_CHECKS = 500;
 
 /** The operations, as errors about their answers name them. */
 const EVALUATE = "POST /authz/evaluations";
+const EVALUATE_SUBJECTS = "POST /authz/subject-evaluations";
 const LIST_RESOURCES = "GET /authz/resources";
+const LIST_SUBJECT_RESOURCES = "GET /authz/subject-resources";
 const LIST_RELATIONSHIPS = "GET /authz/relationships";
 
 /** The attributes of an `evaluations` resource. */
@@ -42,28 +44,32 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         `An evaluation takes 1 to ${MAX_CHECKS} checks, not ${checks.length}.`,
       );
     }
+    const aboutSubjects = checks.some((check) => check.subject !== undefined);
+    const operation = aboutSubjects ? EVALUATE_SUBJECTS : EVALUATE;
+    const type = aboutSubjects ? "subject-evaluations" : "evaluations";
+    const params = { header: consistencyHeader(consistency) };
+    const asked = checks.map(({ resource, permission, subject }) => ({
+      resource,
+      permission,
+      ...(subject === undefined ? {} : { subject }),
+    }));
     const results = await readDocument(
       () =>
-        api.POST("/api/platform/v1/authz/evaluations", {
-          params: { header: consistencyHeader(consistency) },
-          headers: jsonApiContent,
-          body: {
-            data: {
-              type: "evaluations",
-              attributes: {
-                checks: checks.map((check) => ({
-                  resource: check.resource,
-                  permission: check.permission,
-                  ...(check.subject === undefined ? {} : { subject: check.subject }),
-                })),
-              },
-            },
-          },
-        }),
-      EVALUATE,
-      (value) => toResource<Evaluation>(value, { operation: EVALUATE, type: "evaluations" }).results,
+        aboutSubjects
+          ? api.POST("/api/platform/v1/authz/subject-evaluations", {
+              params,
+              headers: jsonApiContent,
+              body: { data: { type: "subject-evaluations", attributes: { checks: asked } } },
+            })
+          : api.POST("/api/platform/v1/authz/evaluations", {
+              params,
+              headers: jsonApiContent,
+              body: { data: { type: "evaluations", attributes: { checks: asked } } },
+            }),
+      operation,
+      (value) => toResource<Evaluation>(value, { operation, type }).results,
     );
-    if (!Array.isArray(results)) throw malformedAnswer(EVALUATE);
+    if (!Array.isArray(results)) throw malformedAnswer(operation);
     if (results.length !== checks.length) {
       throw new FundusError(
         "internal",
@@ -82,27 +88,33 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
       });
       return allowed === true;
     },
-    listResources: (input) =>
-      readPages((after) =>
-        readResourcePage(
+    listResources: (input) => {
+      const { subject } = input;
+      const operation = subject === undefined ? LIST_RESOURCES : LIST_SUBJECT_RESOURCES;
+      const type = subject === undefined ? "resources" : "subject-resources";
+      return readPages((after) => {
+        const params = {
+          header: consistencyHeader(input.consistency),
+          query: {
+            "filter[type]": input.type,
+            "filter[permission]": input.permission,
+            ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
+            ...(after === undefined ? {} : { "page[after]": after }),
+          },
+        };
+        return readResourcePage(
           () =>
-            api.GET("/api/platform/v1/authz/resources", {
-              params: {
-                header: consistencyHeader(input.consistency),
-                query: {
-                  "filter[type]": input.type,
-                  "filter[permission]": input.permission,
-                  ...(input.subject === undefined ? {} : { "filter[subject]": input.subject }),
-                  ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
-                  ...(after === undefined ? {} : { "page[after]": after }),
-                },
-              },
-              headers: jsonApiAccept,
-            }),
-          LIST_RESOURCES,
-          (value) => toResource<{ id: string }>(value, { operation: LIST_RESOURCES, type: "resources" }).id,
-        ),
-      ),
+            subject === undefined
+              ? api.GET("/api/platform/v1/authz/resources", { params, headers: jsonApiAccept })
+              : api.GET("/api/platform/v1/authz/subject-resources", {
+                  params: { ...params, query: { ...params.query, "filter[subject]": subject } },
+                  headers: jsonApiAccept,
+                }),
+          operation,
+          (value) => toResource<{ id: string }>(value, { operation, type }).id,
+        );
+      });
+    },
     listRelationships: (input = {}) =>
       readPages((after) =>
         readResourcePage(

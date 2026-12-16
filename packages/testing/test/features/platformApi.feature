@@ -1,6 +1,7 @@
 Feature: The fake platform's API keeps a product inside its namespace and tenant
   The product calls the platform API directly, with its credential or a
-  forwarded product JWT, as the real platform allows it.
+  forwarded product JWT, as the real platform allows it: the credential has
+  the permissions of services, the JWT of a user only what the user holds.
 
   Background:
     Given the product "notes" is enabled for the organization "acme"
@@ -8,26 +9,44 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And "alice" is a user of "acme"
     And "bob" is a user of "acme"
 
-  Scenario: A forwarded JWT acts as the product, with its principal as default subject
+  Scenario: A forwarded JWT carries the user's rights only, with the user as subject
+    Given the relationship "notes/notebook:nbk_fwd#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_fwd#owner@user:{bob}" exists
     When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the JWT of "alice" and:
       """
-      { "data": { "type": "relationship-updates", "attributes": {"updates": [
-        {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "tenant", "subject": "tenant:{acme}"}},
-        {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "owner", "subject": "user:{bob}"}}
-      ]} } }
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "reader", "subject": "user:{alice}"}}]} } }
       """
-    Then the response status is 201
-    And the response has the header "Fundus-ZedToken"
+    Then the response status is 403
+    And the response value "/errors/0/code" is "permission_missing"
+    And SpiceDB has no relationship "notes/notebook:nbk_fwd#reader@user:{alice}"
+    When the product calls GET "/api/platform/v1/authz/relationships" on the platform with the JWT of "alice"
+    Then the response status is 403
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
       """
-      { "data": { "type": "evaluations", "attributes": {"checks": [
-        {"resource": "notes/notebook:nbk_fwd", "permission": "view"},
-        {"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}
-      ]} } }
+      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view"}]} } }
       """
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "false"
-    And the response value "/data/attributes/results/1/allowed" is "true"
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
+      """
+      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}]} } }
+      """
+    Then the response status is 400
+    And the response value "/errors/0/source/pointer" is "/data/attributes/checks/0/subject"
+    When the product calls POST "/api/platform/v1/authz/subject-evaluations" on the platform with the JWT of "alice" and:
+      """
+      { "data": { "type": "subject-evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}]} } }
+      """
+    Then the response status is 403
+    And the response value "/errors/0/code" is "permission_missing"
+    When the product calls GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/notebook&filter[permission]=view&filter[subject]=user:{bob}" on the platform with the JWT of "alice"
+    Then the response status is 403
+    When the product calls POST "/api/platform/v1/authz/subject-evaluations" on the platform for "acme" with:
+      """
+      { "data": { "type": "subject-evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}]} } }
+      """
+    Then the response status is 200
+    And the response value "/data/attributes/results/0/allowed" is "true"
 
   Scenario: A forwarded JWT does not deliver events
     When the product calls POST "/api/platform/v1/events" on the platform with the JWT of "alice" and:
@@ -40,9 +59,9 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
   Scenario: Asking for a relation on a resource of another tenant reveals nothing
     Given the relationship "notes/notebook:nbk_globex#tenant@tenant:{globex}" exists
     And the relationship "notes/notebook:nbk_globex#reader@user:*" exists
-    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/subject-evaluations" on the platform for "acme" with:
       """
-      { "data": { "type": "evaluations", "attributes": {"checks": [
+      { "data": { "type": "subject-evaluations", "attributes": {"checks": [
         {"resource": "notes/notebook:nbk_globex", "permission": "reader", "subject": "user:{alice}"},
         {"resource": "notes/notebook:nbk_globex", "permission": "view", "subject": "user:{alice}"}
       ]} } }
@@ -50,7 +69,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "false"
     And the response value "/data/attributes/results/1/allowed" is "false"
-    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=reader&filter[subject]=user:{alice}" on the platform for "acme"
+    When the product calls GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/notebook&filter[permission]=reader&filter[subject]=user:{alice}" on the platform for "acme"
     Then the response status is 200
     And the response has no value "/data/0"
 
@@ -72,9 +91,9 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response value "/data/0/id" is "nbk_off"
 
   Scenario: An unknown permission is the caller's mistake
-    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/subject-evaluations" on the platform for "acme" with:
       """
-      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_nowhere", "permission": "fly", "subject": "user:{alice}"}]} } }
+      { "data": { "type": "subject-evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_nowhere", "permission": "fly", "subject": "user:{alice}"}]} } }
       """
     Then the response status is 400
     And the response value "/errors/0/code" is "invalid_request"
@@ -90,9 +109,9 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the response value "/errors/0/title" is "Bad Request"
     And the response value "/errors/0/source/pointer" is "/data/attributes/updates/0/relationship/subject"
     And SpiceDB has no relationship "notes/notebook:nbk_w#reader@user:*"
-    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/subject-evaluations" on the platform for "acme" with:
       """
-      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_w", "permission": "view", "subject": "service_account:*"}]} } }
+      { "data": { "type": "subject-evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_w", "permission": "view", "subject": "service_account:*"}]} } }
       """
     Then the response status is 400
     And the response value "/errors/0/source/pointer" is "/data/attributes/checks/0/subject"
@@ -114,7 +133,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[subject]"
     And SpiceDB has the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}"
-    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view&filter[subject]=user:*" on the platform for "acme"
+    When the product calls GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/notebook&filter[permission]=view&filter[subject]=user:*" on the platform for "acme"
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[subject]"
     When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
@@ -146,7 +165,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the response value "/errors/0/code" is "invalid_request"
     And the response value "/errors/0/source/parameter" is "filter[resourceID]"
     And SpiceDB has the relationship "notes/notebook:nbk_u#owner@user:{alice}"
-    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=Notes&filter[permission]=view&filter[subject]=user:{alice}" on the platform for "acme"
+    When the product calls GET "/api/platform/v1/authz/subject-resources?filter[type]=Notes&filter[permission]=view&filter[subject]=user:{alice}" on the platform for "acme"
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[type]"
     When the product calls GET "/api/platform/v1/authz/relationships?filter[resourceType]=Notes" on the platform for "acme"

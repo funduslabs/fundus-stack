@@ -3,9 +3,11 @@ import { deleteRelationships } from "../handlers/deleteRelationships.ts";
 import { getAuthorizedResources } from "../handlers/getAuthorizedResources.ts";
 import { getJwks } from "../handlers/getJwks.ts";
 import { getRelationships } from "../handlers/getRelationships.ts";
+import { getSubjectResources } from "../handlers/getSubjectResources.ts";
 import { postEvaluations } from "../handlers/postEvaluations.ts";
 import { postEvents } from "../handlers/postEvents.ts";
 import { postRelationshipUpdates } from "../handlers/postRelationshipUpdates.ts";
+import { postSubjectEvaluations } from "../handlers/postSubjectEvaluations.ts";
 import { postToken } from "../handlers/postToken.ts";
 import { proxyToProduct } from "../handlers/proxyToProduct.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
@@ -23,6 +25,8 @@ const OPERATIONS: Readonly<Record<string, (input: FakeRequest) => Promise<void>>
   [`POST ${PLATFORM_API}/auth/oauth/token`]: postToken,
   [`POST ${PLATFORM_API}/authz/evaluations`]: postEvaluations,
   [`GET ${PLATFORM_API}/authz/resources`]: getAuthorizedResources,
+  [`POST ${PLATFORM_API}/authz/subject-evaluations`]: postSubjectEvaluations,
+  [`GET ${PLATFORM_API}/authz/subject-resources`]: getSubjectResources,
   [`GET ${PLATFORM_API}/authz/relationships`]: getRelationships,
   [`POST ${PLATFORM_API}/authz/relationship-updates`]: postRelationshipUpdates,
   [`DELETE ${PLATFORM_API}/authz/relationships`]: deleteRelationships,

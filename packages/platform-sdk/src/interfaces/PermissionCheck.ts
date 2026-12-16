@@ -4,6 +4,6 @@ export interface PermissionCheck {
   readonly resource: string;
   /** The permission, e.g. `call`. */
   readonly permission: string;
-  /** `<type>:<id>` or `<type>:<id>#<relation>`; default: the caller. */
+  /** `<type>:<id>` or `<type>:<id>#<relation>`; default: the caller. Naming one needs `platform.check_access`. */
   readonly subject?: string;
 }

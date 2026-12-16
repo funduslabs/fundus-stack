@@ -1,9 +1,9 @@
 /**
- * Resource types to check against a product's namespace.
+ * Resource types to check against the namespaces of the caller.
  */
 export interface NamespaceTypesInput {
-  /** The product's namespace. */
-  readonly namespace: string;
+  /** The namespaces the caller may write. */
+  readonly namespaces: readonly string[];
   /** The resource types. */
   readonly types: readonly string[];
 }

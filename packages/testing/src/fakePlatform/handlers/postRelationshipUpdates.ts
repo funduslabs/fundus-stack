@@ -7,6 +7,7 @@ import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import type { IdempotentWrite } from "../interfaces/IdempotentWrite.ts";
 import type { RelationshipsWriteInput } from "../interfaces/RelationshipsWriteInput.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
+import { assertCallerPermission } from "../services/assertCallerPermission.ts";
 import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDroppedLast.ts";
 import { serializeWrite } from "../services/serializeWrite.ts";
 import { assertOwnNamespace } from "../services/assertOwnNamespace.ts";
@@ -34,7 +35,8 @@ const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d
 
 /**
  * `POST /api/platform/v1/authz/relationship-updates` (ADR G-0012 §6.3,
- * §6.5): the product applies the batch of `touch`, `create` and `delete` updates
+ * §6.5): the product, with its own JWT (`403` `permission_missing`
+ * otherwise), applies the batch of `touch`, `create` and `delete` updates
  * atomically, only to resources of its namespace and only in its token's
  * tenant: a `tenant` relation must name that tenant, a resource that joins
  * a tenant in the batch must not belong to another, every other resource
@@ -51,6 +53,7 @@ export async function postRelationshipUpdates(input: FakeRequest): Promise<void>
   const caller = await authenticateCaller(input);
   const { state } = input;
   readAuthzQuery(input.url, []);
+  await assertCallerPermission({ state, caller, permission: "platform_write_relationships" });
   const { text, attributes } = await readAttributes(input.request, "relationship-updates");
   const id = createUuidV7();
   const header = input.request.headers["idempotency-key"];
@@ -69,7 +72,7 @@ export async function postRelationshipUpdates(input: FakeRequest): Promise<void>
     send(input, { id, zedToken: await writeTenantRelationships(input, { caller, attributes }) });
     return;
   }
-  const storeKey = `${caller.tenantId}:${caller.subject === undefined ? "product" : formatSubjectReference(caller.subject)}:${key}`;
+  const storeKey = `${caller.tenantId}:${key}`;
   const stored = state.idempotentWrites.get(storeKey);
   if (stored !== undefined) {
     if (stored.fingerprint !== text) {

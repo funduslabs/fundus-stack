@@ -53,6 +53,7 @@ export function initializeWorld(
   delete world.installationConfigFile;
   delete world.lastCommand;
   world.pausedContainers = [];
+  world.removedRelationships = [];
   world.eventStreams = new Map();
   world.hostPages = [];
   world.browserContexts = new Map();

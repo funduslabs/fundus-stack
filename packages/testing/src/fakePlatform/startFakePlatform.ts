@@ -126,14 +126,21 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     subject: product,
   });
 
-  /** Enables or disables the product for an organisation and keeps the access relationship in step with it. */
+  /** The service account of the product as a subject. */
+  const service = { type: "service_account", id: manifest.slug };
+
+  /** Enables or disables the product for an organisation and keeps its relationships in step with it. */
   const setProductEnabled = async (tenantId: string, enabled: boolean): Promise<void> => {
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
     tenant.enabled = enabled;
+    const member = { resource: { type: "tenant", id: tenantId }, relation: "member", subject: service };
     unwrapSpiceDb(
       await writeRelationships(state, {
-        updates: [{ operation: enabled ? "touch" : "delete", relationship: enabledRelationship(tenantId) }],
+        updates: [enabledRelationship(tenantId), member].map((relationship) => ({
+          operation: enabled ? "touch" : "delete",
+          relationship,
+        })),
       }),
     );
   };
@@ -160,6 +167,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     addOrganization: async (enabled = false) => {
       const tenantId = createUuidV7();
       state.tenants.set(tenantId, { id: tenantId, enabled: false });
+      await touch([{ resource: { type: "tenant", id: tenantId }, relation: "service", subject: service }]);
       if (enabled) await setProductEnabled(tenantId, true);
       return { tenantId };
     },

@@ -39,6 +39,17 @@ Feature: The fake platform issues the JWTs of a service
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "true"
 
+  Scenario: An exchanged JWT gives the product no permission for the user
+    Given the relationship "notes/notebook:nbk_y#tenant@tenant:{acme}" exists
+    When the product exchanges the JWT of "alice" for a JWT of "platform"
+    And the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the issued JWT and:
+      """
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_y", "relation": "owner", "subject": "user:{alice}"}}]} } }
+      """
+    Then the response status is 403
+    And the response value "/errors/0/code" is "permission_missing"
+    And SpiceDB has no relationship "notes/notebook:nbk_y#owner@user:{alice}"
+
   Scenario: Only a JWT the product received can be exchanged
     When the product exchanges its own JWT for "acme" for a JWT of "platform"
     Then the response status is 400

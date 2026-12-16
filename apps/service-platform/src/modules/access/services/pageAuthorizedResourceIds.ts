@@ -1,0 +1,41 @@
+import { lookupResources } from "@fundusstack/authz";
+import type { ListPage } from "@fundusstack/server";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
+import { askSpiceDb } from "./askSpiceDb.ts";
+import { consistencyOf } from "./consistencyOf.ts";
+import { pageByIdentifier } from "./pageByIdentifier.ts";
+import { subjectsInTenant } from "./subjectsInTenant.ts";
+import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+
+/**
+ * Lists the ids of the resources of a type a subject has a permission on
+ * (SpiceDB `LookupResources`), sorted and paged by id. A subject of another
+ * tenant has none, and a type of a product that is not enabled for the
+ * tenant lists none (`typesOfEnabledProducts`). Unknown types or
+ * permissions are `400`.
+ */
+export async function pageAuthorizedResourceIds(
+  context: RequestContext,
+  input: SubjectResourcesInput,
+): Promise<ListPage<string>> {
+  const { query, subject } = input;
+  if (subject === undefined) return { rows: [] };
+  const consistency = consistencyOf(input.consistency);
+  const ids = await askSpiceDb(async () => {
+    const [inTenant] = await subjectsInTenant(context, { subjects: [subject], consistency });
+    if (inTenant !== true) return [];
+    const found = unwrapSpiceDb(
+      await lookupResources(context, {
+        resourceType: query["filter[type]"],
+        permission: query["filter[permission]"],
+        subject,
+        consistency,
+      }),
+    );
+    const [enabled] = await typesOfEnabledProducts(context, [query["filter[type]"]]);
+    return enabled === true ? found : [];
+  });
+  return pageByIdentifier({ items: [...new Set(ids)], idOf: (id) => id, query });
+}

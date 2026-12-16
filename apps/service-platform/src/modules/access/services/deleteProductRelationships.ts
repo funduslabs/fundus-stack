@@ -1,22 +1,24 @@
 import { readRelationships, writeRelationships } from "@fundusstack/authz";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
-import { productNamespaceOf } from "./productNamespaceOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { writableNamespacesOf } from "./writableNamespacesOf.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
 
 /**
- * Deletes every relationship of the product's namespace that matches the
- * filters and whose resource belongs to the token's tenant, and returns
- * the ZedToken of the write. Only product principals delete, only in
- * their namespace (`403`); `filter[resourceType]` is required, so a call
- * never empties a namespace by accident. Relationships of the same type
+ * Deletes every relationship of a definition that matches the filters and
+ * whose resource belongs to the token's tenant, and returns the ZedToken of
+ * the write. It needs `platform.write_relationships` (`403`
+ * `permission_missing`) and a namespace the caller may write (`403`);
+ * `filter[resourceType]` is required, so a call never empties a namespace
+ * by accident. Relationships of the same type
  * in other tenants stay. With nothing to delete, an empty write still
  * yields a ZedToken.
  */
@@ -24,9 +26,10 @@ export async function deleteProductRelationships(
   context: RequestContext,
   input: ProductRelationshipFilterInput,
 ): Promise<string> {
-  const namespace = productNamespaceOf(context);
+  await assertTenantPermission(context, { permission: "platform.write_relationships" });
+  const namespaces = await writableNamespacesOf(context);
   const { query } = input;
-  assertOwnNamespace({ namespace, types: [query["filter[resourceType]"]] });
+  assertOwnNamespace({ namespaces, types: [query["filter[resourceType]"]] });
   const subject =
     query["filter[subject]"] === undefined ? undefined : toSubjectReference(query["filter[subject]"]);
   return askSpiceDb(async () => {

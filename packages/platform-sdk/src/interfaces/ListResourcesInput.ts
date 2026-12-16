@@ -6,7 +6,7 @@ export interface ListResourcesInput {
   readonly type: string;
   /** The permission the subject holds on them. */
   readonly permission: string;
-  /** `<type>:<id>` or `<type>:<id>#<relation>`; default: the caller. */
+  /** `<type>:<id>` or `<type>:<id>#<relation>`; default: the caller. Naming one needs `platform.check_access`. */
   readonly subject?: string;
   /** Freshness of the answer; default `minimizeLatency`. */
   readonly consistency?: Consistency;

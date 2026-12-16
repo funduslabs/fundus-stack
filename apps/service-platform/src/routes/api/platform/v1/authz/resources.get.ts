@@ -13,9 +13,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "listAuthorizedResources",
     tags: ["authz"],
-    summary: "List resource ids a subject has a permission on",
+    summary: "List resource ids the caller has a permission on",
     description:
-      "Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
+      "Lists the ids the caller itself, the `sub` of its token, has the permission on. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Another subject is asked about with `GET /authz/subject-resources`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       {
@@ -29,12 +29,6 @@ defineRouteMeta({
         in: "query",
         required: true,
         schema: { type: "string", pattern: "^[a-z0-9_]+$" },
-      },
-      {
-        name: "filter[subject]",
-        in: "query",
-        schema: { $ref: "#/components/schemas/SubjectRef" },
-        description: "Defaults to the caller.",
       },
       { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
@@ -51,7 +45,6 @@ defineRouteMeta({
       },
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
-      "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
@@ -59,7 +52,7 @@ defineRouteMeta({
   },
 });
 
-/** `GET /authz/resources`: List resource ids a subject has a permission on. */
+/** `GET /authz/resources`: List resource ids the caller has a permission on. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

@@ -74,16 +74,16 @@ Feature: A product that is not enabled grants nothing on its own resources
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
       """
-      { "data": { "type": "evaluations", "attributes": { "checks": [
+      { "data": { "type": "subject-evaluations", "attributes": { "checks": [
         { "resource": "notes/label:lbl_a_{scenario}", "permission": "read", "subject": "user:{bob.id}" },
         { "resource": "notes/label:lbl_a_{scenario}", "permission": "reader", "subject": "user:{bob.id}" }
       ] } } }
       """
-    When "wiki" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
     Given the request header "Fundus-Consistency" is "full"
-    When "wiki" sends GET "/api/platform/v1/authz/resources?filter[type]=notes/label&filter[permission]=read&filter[subject]=user:{bob.id}" to tenant "acme"
+    When "wiki" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/label&filter[permission]=read&filter[subject]=user:{bob.id}" to tenant "acme"
     Then the response status is 200
     And the response value "/data" is "[]"
     Given the request header "Content-Type" is "application/vnd.api+json"

@@ -745,8 +745,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Evaluate permissions
-     * @description Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.
+     * Evaluate permissions of the caller
+     * @description Evaluates the 1 to 500 checks of one `evaluations` resource for the caller itself, the `sub` of its token, and returns one result per check, in order; nothing is stored, so the answer is `200`. A check names no subject (`400`); ask about another subject with `POST /authz/subject-evaluations`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed.
      */
     post: operations["evaluate"];
     delete?: never;
@@ -765,8 +765,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Change relationships in the product's namespace
-     * @description One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.
+     * Change relationships in the service's namespace
+     * @description One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Only the service account of a service holds `platform.write_relationships`, and only for the namespace of its slug: a user's JWT writes nothing, whichever service exchanged it. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.
      */
     post: operations["createRelationshipUpdate"];
     delete?: never;
@@ -784,14 +784,14 @@ export interface paths {
     };
     /**
      * List relationships
-     * @description For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.
+     * @description For debugging and reconciling a product's relationships with its data. It needs `platform.read_relationships`, which holders of `platform.view_access` and the service accounts of services have. With `platform.view_access` it lists every namespace of the tenant, including the platform's base schema; a service lists only its own namespace.
      */
     get: operations["listRelationships"];
     put?: never;
     post?: never;
     /**
      * Delete the relationships matching a filter
-     * @description Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.
+     * @description Deletes every relationship in the service's namespace that matches all given filters, e.g. all relationships of a deleted resource. It needs `platform.write_relationships`, which only the service accounts of services hold. `filter[resourceType]` is required so a call never empties a namespace by accident.
      */
     delete: operations["deleteRelationships"];
     options?: never;
@@ -807,10 +807,50 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List resource ids a subject has a permission on
-     * @description Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).
+     * List resource ids the caller has a permission on
+     * @description Lists the ids the caller itself, the `sub` of its token, has the permission on. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Another subject is asked about with `GET /authz/subject-resources`.
      */
     get: operations["listAuthorizedResources"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/authz/subject-evaluations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Evaluate permissions of any subject
+     * @description Like `POST /authz/evaluations`, but every check may name a `subject` (default: the caller). The checks of one `subject-evaluations` resource are answered in order; nothing is stored, so the answer is `200`. A subject of another tenant is never allowed, and neither is a check on a resource of a product that is not enabled for the tenant. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
+     */
+    post: operations["createSubjectEvaluation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/authz/subject-resources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List resource ids any subject has a permission on
+     * @description Like `GET /authz/resources`, for the subject of `filter[subject]`. A subject of another tenant has none, and a type of a product that is not enabled for the tenant lists none. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
+     */
+    get: operations["listSubjectResources"];
     put?: never;
     post?: never;
     delete?: never;
@@ -2581,8 +2621,6 @@ export interface components {
     EvaluationItem: {
       resource: components["schemas"]["ObjectRef"];
       permission: string;
-      /** @description Defaults to the caller. */
-      subject?: components["schemas"]["SubjectRef"];
     };
     EvaluationsCreateDocument: {
       data: {
@@ -3696,12 +3734,54 @@ export interface components {
         };
       };
     };
+    SubjectEvaluationItem: {
+      resource: components["schemas"]["ObjectRef"];
+      permission: string;
+      /** @description Defaults to the caller. */
+      subject?: components["schemas"]["SubjectRef"];
+    };
+    SubjectEvaluationsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "subject-evaluations";
+        attributes: {
+          checks: components["schemas"]["SubjectEvaluationItem"][];
+        };
+      };
+    };
+    SubjectEvaluationsDocument: {
+      data: {
+        /** @constant */
+        type: "subject-evaluations";
+        /** Format: uuid */
+        id: string;
+        attributes: {
+          /** @description One per check, in the order of `checks`. */
+          results: {
+            allowed: boolean;
+          }[];
+        };
+      };
+    };
     /**
      * @description `<type>:<id>` or `<type>:<id>#<relation>`.
      * @example user:usr_1
      * @example team:tea_1#member
      */
     SubjectRef: string;
+    SubjectResourcesListDocument: {
+      data: {
+        /** @constant */
+        type: "subject-resources";
+        /** @description The id of the resource within `resourceType`. */
+        id: string;
+        attributes?: {
+          /** @example mcp_gateway/server */
+          resourceType?: string;
+        };
+      }[];
+      links: components["schemas"]["ListLinks"];
+    };
     TeamIdentifier: {
       /** @constant */
       type: "teams";
@@ -4261,7 +4341,7 @@ export interface components {
         "application/vnd.api+json": components["schemas"]["ErrorDocument"];
       };
     };
-    /** @description Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`). */
+    /** @description The permission of the operation is missing (`code`: `permission_missing`), or a resource type outside the caller's namespaces or an object of another organization (`code`: `permission_not_held`). */
     AuthzForbidden: {
       headers: {
         [name: string]: unknown;
@@ -5635,7 +5715,6 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
-      403: components["responses"]["AuthzForbidden"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -5735,8 +5814,6 @@ export interface operations {
       query: {
         "filter[type]": string;
         "filter[permission]": string;
-        /** @description Defaults to the caller. */
-        "filter[subject]"?: components["schemas"]["SubjectRef"];
         "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
@@ -5760,6 +5837,73 @@ export interface operations {
         };
         content: {
           "application/vnd.api+json": components["schemas"]["ResourcesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSubjectEvaluation: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`. */
+        "Fundus-Consistency"?: components["parameters"]["Consistency"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SubjectEvaluationsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SubjectEvaluationsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["AuthzForbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSubjectResources: {
+    parameters: {
+      query: {
+        "filter[type]": string;
+        "filter[permission]": string;
+        "filter[subject]": components["schemas"]["SubjectRef"];
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[subject-resources]"?: string;
+      };
+      header?: {
+        /** @description Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`. */
+        "Fundus-Consistency"?: components["parameters"]["Consistency"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SubjectResourcesListDocument"];
         };
       };
       400: components["responses"]["BadRequest"];

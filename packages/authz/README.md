@@ -28,7 +28,8 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 ## Schema composition
 
 The platform owns the base schema (`tenant`, `role`, `user`,
-`service_account`, `team`, `product`, `operator`, `installation`). The
+`service_account`, `team`, `product`, `product_namespace`, `operator`,
+`installation`). The
 operators of an installation are `operator` objects that are a `member` of
 the one `installation`, which gives them its permission `operator`.
 `composeSchema({ permissions, products })` writes one `tenant` permission
@@ -36,7 +37,22 @@ per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the
 assignees of roles that contain it; a product's permissions also need the
 product being enabled for the tenant (`enabled_<namespace>->principal`). The products'
-fragments follow the base schema unchanged.
+fragments follow the base schema unchanged. The catalogue must contain
+`platform.view_access`, to which the base schema refers.
+
+The base schema also holds the permissions of services, which are no
+permissions of the catalogue, so no tenant can give them to anyone. The
+platform writes `tenant#service@service_account:<slug>` for the service
+account of each service, and `product_namespace:<namespace>#writer` for the
+service that writes a namespace:
+
+| Permission                            | Held by                                                    |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `tenant#platform_check_access`        | `platform_view_access`, and a `service` that is a `member` |
+| `tenant#platform_read_relationships`  | `platform_view_access` and every `service`                 |
+| `tenant#platform_write_relationships` | every `service`                                            |
+| `tenant#platform_publish_events`      | every `service`                                            |
+| `product_namespace#write`             | the `writer` of the namespace                              |
 
 `schemaFragmentProblemOf({ namespace, fragment })` checks a product's
 fragment before it is composed. It returns why the fragment is refused:

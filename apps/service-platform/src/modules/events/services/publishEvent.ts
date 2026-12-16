@@ -1,6 +1,6 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import {
-  hasResourcePermission,
+  assertTenantPermission,
   permissionMissingError,
   subjectOf,
 } from "../../../shared/authorization/index.ts";
@@ -19,7 +19,7 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 
 /**
  * Accepts an event a service delivers from its outbox: the service account
- * needs `platform_publish_events` in the tenant of its token (`403`
+ * needs `platform.publish_events` in the tenant of its token (`403`
  * `permission_missing`), which the services of the installation and the
  * accounts of the customer services hold. The type starts with the slug of
  * the producing service (`422`; § 8.11). The platform assigns the id. The
@@ -32,13 +32,10 @@ export async function publishEvent(
   context: RequestContext,
   input: PublishEventInput,
 ): Promise<Exclude<EventIntake, { kind: "conflict" }>> {
+  await assertTenantPermission(context, { permission: "platform.publish_events" });
   const tenantId = requestTenantOf(context).id;
-  const allowed = await hasResourcePermission(context, {
-    resource: { type: "tenant", id: tenantId },
-    permission: "platform_publish_events",
-  });
   const subject = subjectOf(context);
-  if (!allowed || subject === undefined) throw permissionMissingError();
+  if (subject === undefined) throw permissionMissingError();
   const producer = await producingServiceOf(context, { serviceAccountId: subject.id });
   if (producer === undefined) throw permissionMissingError();
   const { attributes } = input.document.data;

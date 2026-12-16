@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { subjectRefSchema } from "./subjectRefSchema.ts";
 
 /**
  * Query parameters of `listAuthorizedResources` (GET /authz/resources).
@@ -10,10 +9,6 @@ export const listAuthorizedResourcesQuerySchema = z.object({
    */
   "filter[type]": z.string().regex(new RegExp("^[a-z0-9_/]+$", "u")),
   "filter[permission]": z.string().regex(new RegExp("^[a-z0-9_]+$", "u")),
-  /**
-   * Defaults to the caller.
-   */
-  "filter[subject]": subjectRefSchema.optional(),
   /**
    * @default 50
    */
