@@ -3,6 +3,7 @@ import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
 import type { PlatformOperations } from "../exchange/interfaces/PlatformOperations.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import type { TenantTransport } from "../transport/interfaces/TenantTransport.ts";
 
 /**
  * What the gateway creates once at start. It holds no state of its own
@@ -17,4 +18,6 @@ export interface ApplicationContext extends ServerApplication {
   readonly platformOperations: PlatformOperations;
   /** How the gateway reaches the services of the installation: over mutual TLS with `gateway.tls`. */
   readonly transport: InternalTransport;
+  /** How the gateway reaches the servers of a tenant: with the tenant's client certificate. */
+  readonly tenantTransport: TenantTransport;
 }

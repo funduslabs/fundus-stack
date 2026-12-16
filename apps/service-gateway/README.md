@@ -74,6 +74,24 @@ operators and public operations of products (the rest of FUN-189), rate limits (
 (FUN-160), the module proxy and the CSP (FUN-157), the client certificates of tenants and the customer services
 (FUN-154, part B) and the way out for calls to customer URLs (FUN-191).
 
+## Customer services
+
+A call to `/api/x-<name>/…` is admitted by `service-platform` like a call to a product; the answer names the customer
+service the tenant of the host registered (`404` for any other slug, also one of another tenant), its tenant and the
+authority of its server certificate. The gateway then reaches it over mutual TLS with a client certificate of the
+tenant's own authority (`src/transport/createTenantTransport.ts`):
+
+- **Keys stay here.** Every replica creates its own key per tenant at the first call and has the platform sign a
+  request for it (`POST /_internal/client-certificates` over mutual TLS with the gateway's certificate, with
+  `X-Fundus-Admission: 1`). The key is never stored or sent. Clients get `404` for `/_internal/…`.
+- **Renewal.** After two thirds of its life (`durations.tenantClientCertificate` of the platform, `1d`) the
+  certificate is renewed with a new key while the old one is still used, so no request waits.
+- **Pools.** One agent per tenant, server authority and certificate: a connection never carries the certificate of
+  another tenant, and requests on an older certificate finish before its agent closes.
+- **The server.** Trusted only with the authority the registration names; the JWT's `aud` is the slug.
+
+It needs `tls`: without it a call to a customer service is `502`.
+
 ## Latency
 
 A forwarded request to a local echo server (Node 24, one process each, keep-alive) took 0.12 ms at the median and 0.46 ms

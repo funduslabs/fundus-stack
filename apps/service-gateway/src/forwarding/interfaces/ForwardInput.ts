@@ -1,3 +1,4 @@
+import type { Agent } from "node:https";
 import type { RequestFields } from "@fundusstack/server";
 import type { GatewayConfig } from "../../config/interfaces/GatewayConfig.ts";
 import type { InternalTransport } from "../../transport/interfaces/InternalTransport.ts";
@@ -9,6 +10,8 @@ export interface ForwardInput {
   readonly durations: GatewayConfig["durations"];
   /** How the service is reached: over mutual TLS with `gateway.tls`, which refuses a plain `http:` base. */
   readonly transport: InternalTransport;
+  /** The agent of a server of a tenant, with the tenant's client certificate, instead of the transport's. */
+  readonly agent?: Agent;
   /** Base address of the service: origin and, for a product, the path it is served below. */
   readonly base: string;
   /** Path and query of the request, as the client sent them; they are not parsed again. */

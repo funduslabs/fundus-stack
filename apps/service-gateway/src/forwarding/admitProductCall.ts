@@ -33,9 +33,15 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
     readonly base?: unknown;
     readonly path?: unknown;
     readonly token?: unknown;
+    readonly tenantId?: unknown;
+    readonly certificateAuthority?: unknown;
   };
   if (typeof body.base !== "string" || typeof body.path !== "string" || typeof body.token !== "string") {
     throw new FundusError("bad_gateway", "service-platform sent no admission.", { status: 502 });
   }
-  return { granted: true, base: body.base, path: body.path, token: body.token };
+  const tenant =
+    typeof body.tenantId === "string" && typeof body.certificateAuthority === "string"
+      ? { tenant: { id: body.tenantId, authority: body.certificateAuthority } }
+      : {};
+  return { granted: true, base: body.base, path: body.path, token: body.token, ...tenant };
 }

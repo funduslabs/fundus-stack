@@ -9,6 +9,8 @@ export type Admission =
       readonly path: string;
       /** The product JWT to send as bearer token. */
       readonly token: string;
+      /** For a customer service: its tenant and the authority of its server certificate. */
+      readonly tenant?: { readonly id: string; readonly authority: string };
     }
   | {
       /** The call may not go on. */
