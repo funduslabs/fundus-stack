@@ -8,6 +8,7 @@ export { createRenewingCertificate } from "./createRenewingCertificate.ts";
 export { isAuthorizedPeer } from "./isAuthorizedPeer.ts";
 export { issueCertificate } from "./issueCertificate.ts";
 export { loadTlsIdentity } from "./loadTlsIdentity.ts";
+export { peerCommonNameOf } from "./peerCommonNameOf.ts";
 export { readPrivateKey } from "./readPrivateKey.ts";
 export { revealPrivateKey } from "./revealPrivateKey.ts";
 export { signCertificateRequest } from "./signCertificateRequest.ts";

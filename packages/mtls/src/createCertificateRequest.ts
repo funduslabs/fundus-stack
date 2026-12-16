@@ -1,10 +1,9 @@
-import "reflect-metadata";
 import { KeyObject } from "node:crypto";
-import { Pkcs10CertificateRequestGenerator } from "@peculiar/x509";
 import { generateKeyPair } from "./generateKeyPair.ts";
 import type { ICertificateRequest } from "./interfaces/ICertificateRequest.ts";
 import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
+import { loadX509 } from "./loadX509.ts";
 
 /**
  * Creates a new ECDSA P-256 key and a certificate request for it, signed
@@ -14,6 +13,7 @@ import { wrapPrivateKey } from "./wrapPrivateKey.ts";
  * @returns The request and its private key.
  */
 export async function createCertificateRequest(commonName: string): Promise<ICertificateRequest> {
+  const { Pkcs10CertificateRequestGenerator } = await loadX509();
   const keys = await generateKeyPair();
   const request = await Pkcs10CertificateRequestGenerator.create({
     name: [{ CN: [commonName] }],

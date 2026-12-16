@@ -1,9 +1,8 @@
-import "reflect-metadata";
-import { Pkcs10CertificateRequest } from "@peculiar/x509";
 import { err, type IError, type IResult } from "@fundusstack/core";
 import type { ISignCertificateRequestArgs } from "./interfaces/ISignCertificateRequestArgs.ts";
 import type { ISignedCertificate } from "./interfaces/ISignedCertificate.ts";
 import { signPublicKey } from "./signPublicKey.ts";
+import { loadX509 } from "./loadX509.ts";
 
 /**
  * Signs a certificate request with the authority: only a request for an
@@ -23,6 +22,7 @@ export async function signCertificateRequest(
     detail: "The certificate request is not a signed ECDSA P-256 request.",
   });
   try {
+    const { Pkcs10CertificateRequest } = await loadX509();
     const request = new Pkcs10CertificateRequest(args.request);
     const algorithm = request.publicKey.algorithm;
     const isP256 =

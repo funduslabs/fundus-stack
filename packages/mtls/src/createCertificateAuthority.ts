@@ -1,12 +1,4 @@
-import "reflect-metadata";
 import { KeyObject } from "node:crypto";
-import {
-  BasicConstraintsExtension,
-  KeyUsageFlags,
-  KeyUsagesExtension,
-  SubjectKeyIdentifierExtension,
-  X509CertificateGenerator,
-} from "@peculiar/x509";
 import { CLOCK_SKEW_MS } from "./clockSkewMs.ts";
 import { generateKeyPair } from "./generateKeyPair.ts";
 import type { ICertificateAuthority } from "./interfaces/ICertificateAuthority.ts";
@@ -14,6 +6,7 @@ import type { ICreateCertificateAuthorityArgs } from "./interfaces/ICreateCertif
 import { randomSerialNumber } from "./randomSerialNumber.ts";
 import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
+import { loadX509 } from "./loadX509.ts";
 
 /**
  * Creates a certificate authority: a new ECDSA P-256 key and a self-signed
@@ -27,6 +20,13 @@ import { wrapPrivateKey } from "./wrapPrivateKey.ts";
 export async function createCertificateAuthority(
   args: ICreateCertificateAuthorityArgs,
 ): Promise<ICertificateAuthority> {
+  const {
+    BasicConstraintsExtension,
+    KeyUsageFlags,
+    KeyUsagesExtension,
+    SubjectKeyIdentifierExtension,
+    X509CertificateGenerator,
+  } = await loadX509();
   const now = args.now ?? new Date();
   const keys = await generateKeyPair();
   const certificate = await X509CertificateGenerator.createSelfSigned({

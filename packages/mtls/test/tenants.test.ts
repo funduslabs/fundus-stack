@@ -114,17 +114,16 @@ describe("client certificates of tenants", () => {
     const tenantA = await tenantAuthority("A");
     const tenantB = await tenantAuthority("B");
     const { url, serverAuthority } = await serverOfTenant(tenantA);
-    const now = (): number => Date.now();
     const forA = valueOf(
       await createRenewingCertificate({
         commonName: "a",
-        requestCertificate: signerFor(tenantA, () => "tenant-a", now),
+        requestCertificate: signerFor(tenantA, () => "tenant-a", Date.now),
       }).current(),
     );
     const forB = valueOf(
       await createRenewingCertificate({
         commonName: "b",
-        requestCertificate: signerFor(tenantB, () => "tenant-b", now),
+        requestCertificate: signerFor(tenantB, () => "tenant-b", Date.now),
       }).current(),
     );
     const agentA = createClientAgent({ certificate: forA, authorities: [serverAuthority] }) ?? fail();

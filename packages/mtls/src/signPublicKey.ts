@@ -1,5 +1,3 @@
-import "reflect-metadata";
-import { X509Certificate, X509CertificateGenerator } from "@peculiar/x509";
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
 import { CLOCK_SKEW_MS } from "./clockSkewMs.ts";
 import { endEntityExtensionsOf } from "./endEntityExtensionsOf.ts";
@@ -9,6 +7,7 @@ import { privateKeyMaterial } from "./privateKeyMaterial.ts";
 import { randomSerialNumber } from "./randomSerialNumber.ts";
 import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
 import { signingKeyOf } from "./signingKeyOf.ts";
+import { loadX509 } from "./loadX509.ts";
 
 /**
  * Signs an end-entity certificate for a public key with the authority: the
@@ -32,6 +31,7 @@ export async function signPublicKey(
   const now = args.now ?? new Date();
   const expiresAt = new Date(now.getTime() + args.validForMs);
   try {
+    const { X509Certificate, X509CertificateGenerator } = await loadX509();
     const issuer = new X509Certificate(args.authority.certificate);
     const certificate = await X509CertificateGenerator.create({
       serialNumber: randomSerialNumber(),
