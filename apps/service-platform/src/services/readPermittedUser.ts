@@ -1,5 +1,5 @@
-import { hasResourcePermission, permissionMissingError } from "../../../shared/authorization/index.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hasResourcePermission, permissionMissingError } from "../shared/authorization/index.ts";
+import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import type { User } from "../interfaces/User.ts";
 import type { UserPermissionInput } from "../interfaces/UserPermissionInput.ts";
 import { readExistingUser } from "./readExistingUser.ts";

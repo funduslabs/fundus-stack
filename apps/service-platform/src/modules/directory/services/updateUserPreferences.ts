@@ -2,7 +2,7 @@ import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { UpdateUserPreferencesInput } from "../interfaces/UpdateUserPreferencesInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserChanges } from "../interfaces/UserChanges.ts";
 import { toUserResource } from "../mappers/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";

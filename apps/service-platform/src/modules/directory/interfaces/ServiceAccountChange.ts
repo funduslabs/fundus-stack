@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "./ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountRefusal } from "./ServiceAccountRefusal.ts";
 
 /**

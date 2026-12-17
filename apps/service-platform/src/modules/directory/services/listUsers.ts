@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { findUserIdsWithRoles } from "../../access/index.ts";
 import type { ListUsersInput } from "../interfaces/ListUsersInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import { userSortValueOf } from "../mappers/userSortValueOf.ts";
 import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";

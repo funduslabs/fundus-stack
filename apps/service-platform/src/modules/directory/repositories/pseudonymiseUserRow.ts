@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import { deletedAddressOf } from "../../../shared/deletedAddressOf.ts";
-import type { UserIdInput } from "../interfaces/UserIdInput.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import type { UserIdInput } from "../../../interfaces/UserIdInput.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Pseudonymises a user of the transaction's tenant (GDPR erasure): the

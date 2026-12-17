@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { User } from "../interfaces/User.ts";
-import type { UserIdInput } from "../interfaces/UserIdInput.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import type { User } from "../../../interfaces/User.ts";
+import type { UserIdInput } from "../../../interfaces/UserIdInput.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Finds a user of the transaction's tenant and locks it until the

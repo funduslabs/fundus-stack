@@ -1,8 +1,8 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { HolderInTransactionInput } from "../interfaces/HolderInTransactionInput.ts";
-import { findServiceAccountById } from "../repositories/findServiceAccountById.ts";
+import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";
-import { findUserById } from "../repositories/findUserById.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 
 /**
  * Whether the user, team or service account exists in the transaction's

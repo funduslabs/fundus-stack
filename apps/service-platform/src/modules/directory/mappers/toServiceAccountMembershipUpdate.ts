@@ -1,5 +1,5 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 
 /**
  * The change of a service account's tenant membership for its stored

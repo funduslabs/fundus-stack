@@ -2,7 +2,7 @@ import { createUuidV7 } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { recordUserSignIn } from "../../directory/index.ts";
+import { recordUserSignIn } from "../../../repositories/recordUserSignIn.ts";
 import type { CreateSessionInput } from "../interfaces/CreateSessionInput.ts";
 import type { IssuedSession } from "../interfaces/IssuedSession.ts";
 import { shortenAddress } from "../mappers/shortenAddress.ts";

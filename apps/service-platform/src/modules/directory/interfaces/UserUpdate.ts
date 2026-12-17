@@ -1,4 +1,4 @@
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * The result of a user change inside its transaction: the user as stored

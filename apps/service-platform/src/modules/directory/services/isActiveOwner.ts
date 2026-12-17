@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { NewOwnerInput } from "../interfaces/NewOwnerInput.ts";
-import { findUserById } from "../repositories/findUserById.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 
 /**
  * Whether the owner a document names is an active user of the

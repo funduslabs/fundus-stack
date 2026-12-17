@@ -1,4 +1,4 @@
-import type { User } from "../../directory/index.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { RealmTransactionStep } from "./RealmTransactionStep.ts";
 
 /**

@@ -6,7 +6,7 @@ import { defineConfig } from "drizzle-kit";
  */
 export default defineConfig({
   dialect: "postgresql",
-  schema: ["./src/shared/**/tables/*.ts", "./src/modules/**/tables/*.ts"],
+  schema: ["./src/tables/*.ts", "./src/shared/**/tables/*.ts", "./src/modules/**/tables/*.ts"],
   out: "./migrations",
   schemaFilter: ["platform"],
 });

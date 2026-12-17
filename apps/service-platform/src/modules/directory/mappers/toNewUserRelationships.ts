@@ -1,5 +1,5 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * The SpiceDB relationships of a new user: its tenant, itself (a user may

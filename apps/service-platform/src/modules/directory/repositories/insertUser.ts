@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { InsertUserInput } from "../interfaces/InsertUserInput.ts";
-import type { User } from "../interfaces/User.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import type { User } from "../../../interfaces/User.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Inserts a user into the transaction's tenant, active unless the input

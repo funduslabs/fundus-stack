@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { UpdateServiceAccountRowInput } from "../interfaces/UpdateServiceAccountRowInput.ts";
-import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
+import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
  * Changes a service account of the transaction's tenant, sets `updatedAt`

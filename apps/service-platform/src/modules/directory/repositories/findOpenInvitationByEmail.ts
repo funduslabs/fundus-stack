@@ -1,6 +1,6 @@
 import { and, eq, gt } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { EmailInput } from "../interfaces/EmailInput.ts";
+import type { EmailInput } from "../../../interfaces/EmailInput.ts";
 import type { Invitation } from "../interfaces/Invitation.ts";
 import { directoryInvitation } from "../tables/directoryInvitation.ts";
 

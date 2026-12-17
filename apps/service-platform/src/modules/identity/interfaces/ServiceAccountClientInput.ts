@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "../../directory/index.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ClientAuthenticationFields } from "./ClientAuthenticationFields.ts";
 
 /**

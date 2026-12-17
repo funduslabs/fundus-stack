@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "./ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 
 /**
  * A service account to insert into the transaction's tenant.

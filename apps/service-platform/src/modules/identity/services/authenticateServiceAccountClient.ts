@@ -4,7 +4,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import { serviceAccountStatusOf } from "../../directory/index.ts";
+import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 import type { PresentedClient } from "../interfaces/PresentedClient.ts";
 import type { ServiceAccountClientInput } from "../interfaces/ServiceAccountClientInput.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";

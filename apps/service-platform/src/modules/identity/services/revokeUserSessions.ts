@@ -3,7 +3,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
-import { readPermittedUser } from "../../directory/index.ts";
+import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 

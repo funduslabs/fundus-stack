@@ -1,4 +1,4 @@
-import type { User } from "../../directory/index.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * The identity claims of a user a grant covers.

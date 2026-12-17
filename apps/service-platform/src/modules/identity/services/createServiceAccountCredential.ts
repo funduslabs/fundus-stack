@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { loadManageableServiceAccount } from "../../directory/index.ts";
+import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import type { CreatedCredential } from "../interfaces/CreatedCredential.ts";
 import type { CreateCredentialInput } from "../interfaces/CreateCredentialInput.ts";
 import type { CredentialCreation } from "../interfaces/CredentialCreation.ts";

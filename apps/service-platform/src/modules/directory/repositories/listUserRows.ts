@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserListQuery } from "../interfaces/UserListQuery.ts";
 import type { UserSortField } from "../interfaces/UserSortField.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 import { userSortColumns } from "./userSortColumns.ts";
 
 /** Sort fields whose cursor values are timestamps. */

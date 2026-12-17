@@ -1,7 +1,7 @@
 import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";
 import { invalidTokenError } from "./invalidTokenError.ts";
 

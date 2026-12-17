@@ -1,5 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { findServiceAccountById, findUserById, serviceAccountStatusOf } from "../../directory/index.ts";
+import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
+import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 import type { ActivePrincipalInput } from "../interfaces/ActivePrincipalInput.ts";
 import type { Principal } from "../interfaces/Principal.ts";
 

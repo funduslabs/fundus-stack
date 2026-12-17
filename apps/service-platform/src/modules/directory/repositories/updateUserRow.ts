@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { UpdateUserRowInput } from "../interfaces/UpdateUserRowInput.ts";
-import type { User } from "../interfaces/User.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import type { User } from "../../../interfaces/User.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Changes a user of the transaction's tenant, sets `updatedAt` and returns

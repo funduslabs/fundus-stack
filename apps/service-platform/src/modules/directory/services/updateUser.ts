@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserUpdate } from "../interfaces/UserUpdate.ts";
 import { applyUserUpdate } from "./applyUserUpdate.ts";
 

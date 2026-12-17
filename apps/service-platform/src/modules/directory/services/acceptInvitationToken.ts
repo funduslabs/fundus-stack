@@ -9,7 +9,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { giveInvitedRoles } from "../../access/index.ts";
 import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
 import type { Invitation } from "../interfaces/Invitation.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";

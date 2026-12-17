@@ -1,6 +1,6 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toUserResource } from "../mappers/toUserResource.ts";
-import { readPermittedUser } from "../services/readPermittedUser.ts";
+import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { singleUserIncludes } from "../services/singleUserIncludes.ts";
 import { userIncludesOf } from "../services/userIncludesOf.ts";

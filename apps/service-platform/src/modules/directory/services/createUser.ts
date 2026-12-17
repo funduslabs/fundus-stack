@@ -16,7 +16,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { giveAssignments } from "../../access/index.ts";
 import type { CreateUserInput } from "../interfaces/CreateUserInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserCreation } from "../interfaces/UserCreation.ts";
 import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";

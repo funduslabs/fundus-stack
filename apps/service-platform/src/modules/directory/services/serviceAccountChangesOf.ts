@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountChanges } from "../interfaces/ServiceAccountChanges.ts";
 import type { UpdateServiceAccountInput } from "../interfaces/UpdateServiceAccountInput.ts";
 
@@ -25,5 +25,5 @@ export function serviceAccountChangesOf(
     const expiresAt = attributes.expiresAt === null ? null : new Date(attributes.expiresAt);
     if (expiresAt?.getTime() !== serviceAccount.expiresAt?.getTime()) changes["expiresAt"] = expiresAt;
   }
-  return changes as ServiceAccountChanges;
+  return changes;
 }

@@ -3,7 +3,7 @@ import { notFoundError } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";

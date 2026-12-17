@@ -10,7 +10,7 @@ import { findServiceAccountByName } from "../repositories/findServiceAccountByNa
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";
 import { emitServiceAccountChangeEvents } from "./emitServiceAccountChangeEvents.ts";
 import { expiryOf } from "./expiryOf.ts";
-import { loadManageableServiceAccount } from "./loadManageableServiceAccount.ts";
+import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { serviceAccountChangesOf } from "./serviceAccountChangesOf.ts";
 
 /**

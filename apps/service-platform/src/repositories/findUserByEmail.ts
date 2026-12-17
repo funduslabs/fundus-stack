@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 import type { EmailInput } from "../interfaces/EmailInput.ts";
 import type { User } from "../interfaces/User.ts";
 import { directoryUser } from "../tables/directoryUser.ts";

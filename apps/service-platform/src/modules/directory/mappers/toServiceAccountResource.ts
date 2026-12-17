@@ -1,7 +1,7 @@
 import type { JsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
-import { serviceAccountStatusOf } from "./serviceAccountStatusOf.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 
 /**
  * Turns a service account into its `service-accounts` resource, with the

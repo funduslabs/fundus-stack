@@ -4,7 +4,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import { oauthError } from "../services/oauthError.ts";
 import type { Grant } from "../interfaces/Grant.ts";
 import type { RefreshInput } from "../interfaces/RefreshInput.ts";

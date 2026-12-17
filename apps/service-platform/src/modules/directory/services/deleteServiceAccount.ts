@@ -16,7 +16,7 @@ import { removeSubjectAssignments } from "../../access/index.ts";
 import type { DeleteServiceAccountInput } from "../interfaces/DeleteServiceAccountInput.ts";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
-import { loadManageableServiceAccount } from "./loadManageableServiceAccount.ts";
+import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { removeMemberships } from "./removeMemberships.ts";
 
 /**

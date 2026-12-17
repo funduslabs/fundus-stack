@@ -1,7 +1,7 @@
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
-import { findServiceAccountById } from "../../directory/index.ts";
+import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
