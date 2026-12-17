@@ -14,7 +14,9 @@ import { tenantOrigin } from "./tenantOrigin.ts";
  * each request to the origin of the credential's tenant (with `internalUrl`
  * to the platform's internal address, still only for a credential of a
  * tenant of the platform) with `Authorization: Bearer`, and, when the platform answers `401` and the
- * transport can renew its credential, once more with a new one. A
+ * transport can renew its credential, once more with a new one. Each
+ * request of a credential transport carries the caller's `traceparent`
+ * when the input reads one. A
  * credential rejected twice is dropped as well. With `moduleFetch` it sends
  * the request through the module's `fetch` to the origin the module runs
  * on, never elsewhere. A request pinned to a tenant (event delivery) needs
@@ -78,6 +80,8 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
     const sendWith = async (credential: PlatformCredential): Promise<Response> => {
       const headers = new Headers(request.headers);
       headers.set("authorization", `Bearer ${credential.token}`);
+      const traceparent = input.traceparent?.();
+      if (traceparent !== undefined) headers.set("traceparent", traceparent);
       // The issuer must be a tenant of the platform even when the request goes to the internal address.
       const origin = tenantOrigin(input.platformUrl, credential.issuer);
       if (!origin.isOk) return toErrorResponse(origin.error);
