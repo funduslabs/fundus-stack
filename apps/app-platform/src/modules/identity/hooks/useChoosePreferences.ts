@@ -1,6 +1,6 @@
 import { toast } from "@fundusstack/ui";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { IHostPreferences } from "../../../interfaces/IHostPreferences.ts";
 import { useIdentityText } from "./useIdentityText.ts";
 import { useSaveAccountPreferences } from "./useSaveAccountPreferences.ts";

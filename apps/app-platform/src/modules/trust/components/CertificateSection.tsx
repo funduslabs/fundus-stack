@@ -1,8 +1,8 @@
 import { Button, CodeBlock, CopyButton, DescriptionList, PageSection } from "@fundusstack/ui";
 import { Download } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useTrustText } from "../hooks/useTrustText.ts";
 import type { ICertificateSectionProps } from "../interfaces/ICertificateSectionProps.ts";
 import { downloadPem } from "../services/downloadPem.ts";

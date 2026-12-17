@@ -12,9 +12,9 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { useMemo } from "react";
-import type { HostModule, HostModuleStatus } from "../bootstrap/interfaces.ts";
-import { useHost } from "../host/HostContext.tsx";
-import { Shell } from "../layout/Shell.tsx";
+import type { HostModule, HostModuleStatus } from "../interfaces/hostState.ts";
+import { useHost } from "../providers/HostProvider.tsx";
+import { Shell } from "../components/Shell.tsx";
 import { ModuleStatusPage } from "../pages/ModuleStatusPage.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { hostPages } from "./hostPages.tsx";

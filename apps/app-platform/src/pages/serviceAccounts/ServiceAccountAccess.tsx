@@ -11,9 +11,9 @@ import {
 import { Alert, PageSection, Skeleton, toast } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type AssignmentEditorLabels, AssignmentEditor } from "../../access/AssignmentEditor.tsx";
-import { errorText } from "../../api/errorText.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { useAllItems } from "../../host/useAllItems.ts";
+import { errorText } from "../../services/errorText.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { useAllItems } from "../../hooks/useAllItems.ts";
 
 /** A change of the account's direct roles or permissions. */
 interface AccessChange {

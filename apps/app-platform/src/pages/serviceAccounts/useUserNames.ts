@@ -1,6 +1,6 @@
 import type { User } from "@fundusstack/platform-sdk";
 import { useUsers } from "@fundusstack/platform-sdk/react";
-import { useAllItems } from "../../host/useAllItems.ts";
+import { useAllItems } from "../../hooks/useAllItems.ts";
 
 /**
  * The users of the organisation, to pick and to name owners. Without

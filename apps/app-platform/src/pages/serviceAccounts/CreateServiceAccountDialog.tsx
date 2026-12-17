@@ -19,11 +19,11 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { expiryOf } from "../../host/expiryOf.ts";
-import { isInvalidDate } from "../../host/isInvalidDate.ts";
-import { errorText } from "../../api/errorText.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { invalidFieldsOf } from "../../host/invalidFieldsOf.ts";
+import { expiryOf } from "../../services/expiryOf.ts";
+import { isInvalidDate } from "../../services/isInvalidDate.ts";
+import { errorText } from "../../services/errorText.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { invalidFieldsOf } from "../../services/invalidFieldsOf.ts";
 import { useUserNames } from "./useUserNames.ts";
 
 /**

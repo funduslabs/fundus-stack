@@ -16,7 +16,7 @@ import {
 } from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { fieldErrorsOf, type WebhookFieldErrors } from "./fieldErrorsOf.ts";
 
 /** The entries of the event types field: one per line or separated by commas. */

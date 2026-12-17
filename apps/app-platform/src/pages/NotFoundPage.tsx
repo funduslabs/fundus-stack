@@ -1,7 +1,7 @@
 import { Button, EmptyState, Page } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { MapPinOff } from "lucide-react";
-import { useHost } from "../host/HostContext.tsx";
+import { useHost } from "../providers/HostProvider.tsx";
 
 /** Any path no route matches, products the user may not use among them. */
 export function NotFoundPage() {

@@ -1,6 +1,6 @@
 import { Badge, type IDataTableColumn } from "@fundusstack/ui";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { EndSessionButton } from "../components/EndSessionButton.tsx";
 import type { IOwnSession } from "../interfaces/IOwnSession.ts";
 import { useIdentityText } from "./useIdentityText.ts";

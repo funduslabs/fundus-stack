@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useScopedQueryKey } from "../../../api/useScopedQueryKey.ts";
+import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
 
 /**
  * Reads the user's authenticator apps or sessions again after a change.

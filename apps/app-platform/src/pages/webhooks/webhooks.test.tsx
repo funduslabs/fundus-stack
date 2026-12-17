@@ -5,9 +5,9 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostSession } from "../../bootstrap/interfaces.ts";
-import { HostProvider } from "../../host/HostContext.tsx";
-import { createHostI18n } from "../../i18n/createHostI18n.ts";
+import type { HostSession } from "../../interfaces/hostState.ts";
+import { HostProvider } from "../../providers/HostProvider.tsx";
+import { createHostI18n } from "../../services/createHostI18n.ts";
 import { createHostRouter } from "../../router/createHostRouter.tsx";
 
 afterEach(cleanup);

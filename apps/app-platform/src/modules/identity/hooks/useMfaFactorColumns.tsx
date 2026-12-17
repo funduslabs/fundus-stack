@@ -1,6 +1,6 @@
 import { Badge, type IDataTableColumn } from "@fundusstack/ui";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { MfaFactorActions } from "../components/MfaFactorActions.tsx";
 import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 import { isLastFactorLocked } from "../services/isLastFactorLocked.ts";

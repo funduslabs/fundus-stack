@@ -16,10 +16,10 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { errorText } from "../../api/errorText.ts";
-import { writeDocument } from "../../api/platformDocuments.ts";
-import { useScopedQueryKey } from "../../api/useScopedQueryKey.ts";
-import { useHost } from "../../host/HostContext.tsx";
+import { errorText } from "../../services/errorText.ts";
+import { writeDocument } from "../../services/platformDocuments.ts";
+import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
 
 /**
  * Invites someone by email (`POST /organization/invitations`,

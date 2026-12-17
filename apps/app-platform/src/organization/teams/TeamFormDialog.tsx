@@ -14,12 +14,12 @@ import {
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { createTeam, updateTeam } from "../api/organizationWrites.ts";
-import { useIdempotencyKey } from "../api/useIdempotencyKey.ts";
-import { CHANGES, useOrganizationWrite } from "../api/useOrganizationWrite.ts";
-import { describeWriteError } from "../describeWriteError.ts";
-import { useDialogReturnFocus } from "../useDialogReturnFocus.ts";
+import { useIdempotencyKey } from "../../hooks/useIdempotencyKey.ts";
+import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { describeWriteError } from "../../services/describeWriteError.ts";
+import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 
 /** The longest name and description the API takes. */
 const MAX_NAME = 120;

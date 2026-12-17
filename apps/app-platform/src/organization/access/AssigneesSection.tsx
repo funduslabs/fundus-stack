@@ -3,15 +3,15 @@ import { usePermissionAssignees, useRoleAssignees } from "@fundusstack/platform-
 import { Badge, Button, DataTable, type IDataTableColumn, IconButton, PageSection } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 import { unassignAccess } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
-import { usePrincipalNames } from "../api/usePrincipalNames.ts";
-import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
+import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import { usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
+import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
 import { PrincipalLink } from "./PrincipalLink.tsx";
-import { InlineReadError } from "../InlineReadError.tsx";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 interface AssigneesSectionProps {
   readonly kind: "roles" | "permissions";

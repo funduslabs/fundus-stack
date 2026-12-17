@@ -1,6 +1,6 @@
 import type { ServiceAccount } from "@fundusstack/platform-sdk";
 import { Badge } from "@fundusstack/ui";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { serviceAccountStatus, STATUS_TONE } from "./serviceAccountStatus.ts";
 
 /** The status of a service account: active, suspended or expired. */

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { INotificationsTranslate } from "../interfaces/INotificationsTranslate.ts";
 import { createNotificationsTranslate } from "../services/createNotificationsTranslate.ts";
 

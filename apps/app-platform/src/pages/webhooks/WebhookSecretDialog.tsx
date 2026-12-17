@@ -13,7 +13,7 @@ import {
   Input,
 } from "@fundusstack/ui";
 import type { RefObject } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 
 /**
  * Shows a new signing secret, which the platform answers only once (after

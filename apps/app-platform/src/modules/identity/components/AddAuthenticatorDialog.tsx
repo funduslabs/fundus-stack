@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, toast } from "@fundusstack/ui";
 import { type JSX, useState } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { useRemoveMfaFactor } from "../hooks/useRemoveMfaFactor.ts";
 import type { IAddAuthenticatorDialogProps } from "../interfaces/IAddAuthenticatorDialogProps.ts";

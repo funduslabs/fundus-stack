@@ -1,7 +1,7 @@
 import { Alert, DataTable, PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useCurrentSession } from "../hooks/useCurrentSession.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { useIsMfaRequiredByOrganization } from "../hooks/useIsMfaRequiredByOrganization.ts";

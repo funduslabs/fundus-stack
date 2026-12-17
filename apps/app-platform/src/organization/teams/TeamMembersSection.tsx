@@ -18,16 +18,16 @@ import {
 } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 import { PrincipalLink } from "../access/PrincipalLink.tsx";
 import { PrincipalPicker, principalKey } from "../access/PrincipalPicker.tsx";
 import { addTeamMembers, removeTeamMembers } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
-import { type PrincipalReference, usePrincipalNames } from "../api/usePrincipalNames.ts";
-import { describeWriteError } from "../describeWriteError.ts";
-import { InlineReadError } from "../InlineReadError.tsx";
-import { useDialogReturnFocus } from "../useDialogReturnFocus.ts";
+import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import { type PrincipalReference, usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
+import { describeWriteError } from "../../services/describeWriteError.ts";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
+import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 
 interface TeamMembersSectionProps {
   readonly team: { readonly id: string; readonly name: string };

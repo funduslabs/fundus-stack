@@ -3,7 +3,7 @@ import { Alert, AuthLayout, Button, Field, Input } from "@fundusstack/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { hasSavedSignIn } from "../auth/useSignInFlow.ts";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 import { SignInPage } from "./SignInPage.tsx";
 
 export interface AcceptInvitationPageProps {

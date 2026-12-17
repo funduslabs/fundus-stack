@@ -1,9 +1,9 @@
 import { toast } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { errorText } from "../../../api/errorText.ts";
+import { errorText } from "../../../services/errorText.ts";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useEndSession } from "../hooks/useEndSession.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IEndSessionButtonProps } from "../interfaces/IEndSessionButtonProps.ts";

@@ -23,9 +23,9 @@ import {
 } from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { errorText } from "../../api/errorText.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { invalidFieldsOf } from "../../host/invalidFieldsOf.ts";
+import { errorText } from "../../services/errorText.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { invalidFieldsOf } from "../../services/invalidFieldsOf.ts";
 
 /** A public key as the platform takes it. */
 type PublicJwk = NonNullable<NewServiceAccountCredential["publicKey"]>;

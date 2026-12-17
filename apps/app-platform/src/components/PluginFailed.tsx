@@ -1,5 +1,5 @@
 import { Alert, Button } from "@fundusstack/ui";
-import { useHost } from "../host/HostContext.tsx";
+import { useHost } from "../providers/HostProvider.tsx";
 
 /**
  * The place of a plugin that failed to load or crashed; the rest of the

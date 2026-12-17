@@ -1,4 +1,4 @@
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 
 /** A timestamp of the API as date and time in the page's language; a dash without one. */
 export function formatTime(i18n: HostI18n, timestamp: string | null | undefined): string {

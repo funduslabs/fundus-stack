@@ -1,5 +1,5 @@
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { isWrongCode } from "../services/isWrongCode.ts";
 import { useIdentityText } from "./useIdentityText.ts";
 

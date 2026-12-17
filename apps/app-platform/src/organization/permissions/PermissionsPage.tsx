@@ -11,12 +11,12 @@ import {
   TableCellText,
 } from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
-import { useHost } from "../../host/HostContext.tsx";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 import { groupPermissions } from "../access/groupPermissions.ts";
 import { useNamespaceName } from "../access/useNamespaceName.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
-import { ReadFailure } from "../ReadFailure.tsx";
+import { ReadFailure } from "../../components/ReadFailure.tsx";
 
 /**
  * Every permission the organisation can give: the platform's and, per

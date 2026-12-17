@@ -1,4 +1,4 @@
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 
 /**
  * The name of a permission namespace in the page's language: the platform,

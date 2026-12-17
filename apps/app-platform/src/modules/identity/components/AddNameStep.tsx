@@ -8,8 +8,8 @@ import {
   Input,
 } from "@fundusstack/ui";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useAddMfaFactor } from "../hooks/useAddMfaFactor.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IAddNameStepProps } from "../interfaces/IAddNameStepProps.ts";

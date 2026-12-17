@@ -13,13 +13,13 @@ import {
 } from "@fundusstack/ui";
 import { Ban, Send } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorText, isHidden } from "../../api/errorText.ts";
-import { readDocument, writeDocument } from "../../api/platformDocuments.ts";
-import { useCollection } from "../../api/useCollection.ts";
-import { useScopedQueryKey } from "../../api/useScopedQueryKey.ts";
+import { errorText, isHidden } from "../../services/errorText.ts";
+import { readDocument, writeDocument } from "../../services/platformDocuments.ts";
+import { useCollection } from "../../hooks/useCollection.ts";
+import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
 import { ConfirmButton } from "../../components/ConfirmButton.tsx";
-import { useHost } from "../../host/HostContext.tsx";
-import { formatDateTime } from "../../i18n/formatDateTime.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../services/formatDateTime.ts";
 
 /** Attributes of an invitation (`invitations`). */
 interface InvitationAttributes {

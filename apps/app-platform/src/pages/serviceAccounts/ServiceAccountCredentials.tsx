@@ -28,10 +28,10 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileKey, KeyRound, Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import { errorText } from "../../api/errorText.ts";
-import { formatDate } from "../../i18n/formatDate.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { useReturnFocus } from "../../host/useReturnFocus.ts";
+import { errorText } from "../../services/errorText.ts";
+import { formatDate } from "../../services/formatDate.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { useReturnFocus } from "../../hooks/useReturnFocus.ts";
 import { CreateCredentialDialog } from "./CreateCredentialDialog.tsx";
 
 /**

@@ -12,11 +12,11 @@ import {
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 import { useAllRoles } from "../api/useCatalogue.ts";
-import { ReadFailure } from "../ReadFailure.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
+import { ReadFailure } from "../../components/ReadFailure.tsx";
+import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
 import { RoleFormDialog } from "./RoleFormDialog.tsx";
 import { RoleKindBadge } from "./RoleKindBadge.tsx";
 

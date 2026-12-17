@@ -7,9 +7,9 @@ import { action } from "storybook/actions";
 import { authPageOf } from "../auth/authPaths.ts";
 import { createAuthPage } from "../auth/renderAuthPage.tsx";
 import { signInPathFor } from "../auth/returnTargetOf.ts";
-import { type BootedHost, bootHost } from "../bootstrap/bootHost.ts";
-import { HostConsole } from "../host/HostConsole.tsx";
-import { createHostI18n } from "../i18n/createHostI18n.ts";
+import { type BootedHost, bootHost } from "../services/bootHost.ts";
+import { HostConsole } from "../components/HostConsole.tsx";
+import { createHostI18n } from "../services/createHostI18n.ts";
 import { StartupErrorPage } from "../pages/StartupErrorPage.tsx";
 import { sampleFederation } from "./sampleModules.tsx";
 

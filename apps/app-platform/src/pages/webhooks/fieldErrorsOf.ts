@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 
 /** Errors of the webhook form by field, as the platform points at them. */
 export interface WebhookFieldErrors {

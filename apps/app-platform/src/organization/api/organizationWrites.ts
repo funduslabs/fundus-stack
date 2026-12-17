@@ -4,8 +4,8 @@
  * itself; each function takes the host's `fetch` and one input.
  */
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import type { PrincipalReference } from "./usePrincipalNames.ts";
-import { segment, sendJsonApi } from "./sendJsonApi.ts";
+import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { segment, sendJsonApi } from "../../services/sendJsonApi.ts";
 
 /** A resource read before, to change it with `If-Match`. */
 interface ResourceVersion {
