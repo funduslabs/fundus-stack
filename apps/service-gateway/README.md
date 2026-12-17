@@ -2,7 +2,7 @@
 
 The single entry point of an installation (policy § 9.1, § 9.5; note "API gateway" in the vault). Every request
 from outside passes it, and `service-platform` is reachable from it alone. It is a Nitro service of our own, not an
-existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for every version of this package.
+existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for every version of this package, and its chart is [`deploy/charts/service-gateway`](../../deploy/charts/service-gateway/README.md), installed through the platform chart `fundus-platform`.
 
 ## What it does
 

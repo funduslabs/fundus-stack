@@ -1,4 +1,4 @@
 {
   "extends": "@fundusstack/tsconfig/library.json",
-  "include": ["src", "nitro.config.ts"]
+  "include": ["src", "scripts", "nitro.config.ts"]
 }
