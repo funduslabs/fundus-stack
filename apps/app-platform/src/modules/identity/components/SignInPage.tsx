@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { ISignInPageProps } from "../interfaces/ISignInPageProps.ts";
+import { AuthQueryProvider } from "../providers/AuthQueryProvider.tsx";
 import { SignInScreen } from "./SignInScreen.tsx";
 
 /**
@@ -7,11 +8,15 @@ import { SignInScreen } from "./SignInScreen.tsx";
  * the `LoginScreen` of `@fundusstack/ui` with the email, the 6-digit code,
  * the authenticator code or its first enrolment and the recovery codes,
  * then back to the return target. It never says whether an address
- * exists.
+ * exists. It runs without the console, with a query client of its own.
  *
  * @param props See {@link ISignInPageProps}.
  * @returns The page.
  */
 export function SignInPage(props: ISignInPageProps): JSX.Element {
-  return <SignInScreen {...props} />;
+  return (
+    <AuthQueryProvider>
+      <SignInScreen {...props} />
+    </AuthQueryProvider>
+  );
 }
