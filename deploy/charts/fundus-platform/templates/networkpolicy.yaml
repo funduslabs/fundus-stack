@@ -1,9 +1,11 @@
 {{- if .Values.networkPolicy.enabled }}
-{{- $platform := include "fundus-platform.selectorLabels" . | fromYaml }}
+{{- $platform := include "fundus-platform.deployableSelector" (dict "root" . "name" "service-platform") | fromYaml }}
+{{- $gateway := include "fundus-platform.deployableSelector" (dict "root" . "name" "service-gateway") | fromYaml }}
 {{/*
 The bundled services accept connections only from the pods that need them,
 on clusters whose network plugin enforces NetworkPolicy: Mailpit holds
-sign-in codes, and PostgreSQL, SpiceDB and Valkey are the platform's.
+sign-in codes, PostgreSQL and SpiceDB are the platform's, and Valkey is the
+platform's and the gateway's.
 */}}
 {{- range $service := list "spicedb" "valkey" "mailpit" }}
 {{- if (get $.Values $service).enabled }}
@@ -25,6 +27,11 @@ spec:
         - podSelector:
             matchLabels:
               {{- toYaml $platform | nindent 14 }}
+        {{- if eq $service "valkey" }}
+        - podSelector:
+            matchLabels:
+              {{- toYaml $gateway | nindent 14 }}
+        {{- end }}
 {{- end }}
 {{- end }}
 {{- if .Values.postgresql.enabled }}

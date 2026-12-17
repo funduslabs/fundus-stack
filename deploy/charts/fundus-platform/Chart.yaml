@@ -1,13 +1,15 @@
 apiVersion: v2
 name: fundus-platform
 description: >-
-  The Fundus platform on Kubernetes: service-platform with
-  several replicas, its fundus.config.yaml, and optional PostgreSQL, SpiceDB,
-  Valkey and Mailpit for evaluation. Product charts fundus-<slug> depend on it.
+  The Fundus platform on Kubernetes: the charts of its deployables
+  service-gateway, service-platform and app-platform, the Ingress to the
+  gateway, the internal authority, and optional PostgreSQL, SpiceDB, Valkey
+  and Mailpit for evaluation. Product charts fundus-<slug> depend on it.
 type: application
-# Both follow apps/service-platform/package.json: `pnpm changeset:version`
+# `version` and `appVersion` follow apps/service-platform/package.json, the
+# dependencies the versions of their deployables: `pnpm changeset:version`
 # sets them (scripts/syncChartVersion.ts), and the release workflow publishes
-# the chart with the image of the same version.
+# every chart with the image of the same version.
 version: 0.22.0
 appVersion: "0.22.0"
 kubeVersion: ">=1.29.0-0"
@@ -21,3 +23,15 @@ keywords:
   - platform
 annotations:
   org.opencontainers.image.licenses: Apache-2.0
+# From this repository (`helm dependency build`); the published chart
+# carries them.
+dependencies:
+  - name: service-platform
+    version: 0.22.0
+    repository: file://../service-platform
+  - name: service-gateway
+    version: 0.22.0
+    repository: file://../service-gateway
+  - name: app-platform
+    version: 0.12.0
+    repository: file://../app-platform

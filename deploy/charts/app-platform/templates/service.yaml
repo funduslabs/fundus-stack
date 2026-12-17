@@ -1,0 +1,16 @@
+# The host's files inside the cluster, for service-gateway only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "app-platform.fullname" . }}
+  labels:
+    {{- include "app-platform.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "app-platform.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP

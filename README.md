@@ -33,9 +33,10 @@ Each deployable ships as an image named after it:
 develop a product against it, run it locally with
 [`deploy/compose/`](./deploy/compose/README.md):
 `./generate-env.sh && docker compose up -d` in that folder. On Kubernetes,
-install the Helm chart
+install the platform chart
 [`deploy/charts/fundus-platform/`](./deploy/charts/fundus-platform/README.md)
-(`oci://ghcr.io/funduslabs/charts/fundus-platform`).
+(`oci://ghcr.io/funduslabs/charts/fundus-platform`), which includes the chart
+of each deployable (`deploy/charts/<deployable>/`).
 
 ## Packages
 

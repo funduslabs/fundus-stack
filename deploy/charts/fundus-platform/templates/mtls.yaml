@@ -1,13 +1,9 @@
-{{- if .Values.mtls.enabled }}
-{{- if .Values.ingress.enabled }}
-{{- fail "mtls.enabled needs the Ingress to point to service-gateway, which this chart does not include yet; turn ingress.enabled off (README: Mutual TLS)" }}
-{{- end }}
+{{- if and .Values.global.fundus.mtls.enabled .Values.mtls.createAuthority }}
 {{- $fullname := include "fundus-platform.fullname" . }}
-{{- $issuerRef := .Values.mtls.issuerRef }}
-{{- if not $issuerRef.name }}
-{{- $issuerRef = dict "kind" "Issuer" "name" (printf "%s-internal" $fullname) }}
 # The internal authority of the installation: a self-signed root that stays
-# the same while the certificates it issues rotate.
+# the same while the certificates it issues rotate. Its Issuer issues the
+# certificates of service-platform, service-gateway (CN service-gateway) and
+# the products.
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
@@ -44,34 +40,7 @@ metadata:
 spec:
   ca:
     secretName: {{ $fullname }}-internal-authority
----
+{{- if ne (tpl .Values.global.fundus.mtls.issuerRef.name .) (printf "%s-internal" $fullname) }}
+{{- fail (printf "global.fundus.mtls.issuerRef names %s, not the issuer %s-internal of mtls.createAuthority; turn createAuthority off for an issuer of your own" (tpl .Values.global.fundus.mtls.issuerRef.name .) $fullname) }}
 {{- end }}
-# The platform's certificate of the internal authority, for its server and
-# for its calls to the products. cert-manager renews it `renewBefore` its
-# end with a new key; the platform reads the files again without a restart.
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: {{ $fullname }}-internal-tls
-  labels:
-    {{- include "fundus-platform.labels" . | nindent 4 }}
-spec:
-  secretName: {{ $fullname }}-internal-tls
-  commonName: service-platform
-  dnsNames:
-    - {{ $fullname }}
-    - {{ $fullname }}.{{ .Release.Namespace }}.svc
-    - {{ $fullname }}.{{ .Release.Namespace }}.svc.cluster.local
-  duration: {{ .Values.mtls.duration }}
-  renewBefore: {{ .Values.mtls.renewBefore }}
-  usages:
-    - digital signature
-    - server auth
-    - client auth
-  privateKey:
-    algorithm: ECDSA
-    size: 256
-    rotationPolicy: Always
-  issuerRef:
-    {{- toYaml $issuerRef | nindent 4 }}
 {{- end }}

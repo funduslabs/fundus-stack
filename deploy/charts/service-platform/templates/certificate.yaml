@@ -1,0 +1,32 @@
+{{- if .Values.global.fundus.mtls.enabled }}
+{{- $fullname := include "service-platform.fullname" . }}
+# The platform's certificate of the internal authority, for its server and
+# for its calls to the products and the way out. cert-manager renews it
+# `renewBefore` its end with a new key; the platform reads the files again
+# without a restart.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $fullname }}-internal-tls
+  labels:
+    {{- include "service-platform.labels" . | nindent 4 }}
+spec:
+  secretName: {{ $fullname }}-internal-tls
+  commonName: service-platform
+  dnsNames:
+    - {{ $fullname }}
+    - {{ $fullname }}.{{ .Release.Namespace }}.svc
+    - {{ $fullname }}.{{ .Release.Namespace }}.svc.cluster.local
+  duration: {{ .Values.global.fundus.mtls.duration }}
+  renewBefore: {{ .Values.global.fundus.mtls.renewBefore }}
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    {{- include "service-platform.issuerRef" . | nindent 4 }}
+{{- end }}

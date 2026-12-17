@@ -1,0 +1,22 @@
+# The images CI builds from this checkout and loads into kind (ci.yml, job
+# `chart`), for an install with ci/evaluation-values.yaml.
+service-platform:
+  image:
+    repository: service-platform
+    tag: ci
+    pullPolicy: Never
+  hostPage:
+    image:
+      repository: app-platform
+      tag: ci
+      pullPolicy: Never
+service-gateway:
+  image:
+    repository: service-gateway
+    tag: ci
+    pullPolicy: Never
+app-platform:
+  image:
+    repository: app-platform
+    tag: ci
+    pullPolicy: Never

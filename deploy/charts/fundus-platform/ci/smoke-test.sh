@@ -1,15 +1,19 @@
 #!/bin/sh
 # Checks an evaluation install of the chart (CI runs it on kind after
 # `helm install -f ci/evaluation-values.yaml`): `helm test` passes, every
-# platform replica is ready, the platform is ready and serves /metrics, the
-# tenant of `setup` answers at its address, its owner's invitation arrived in
-# Mailpit and the server command sends it again. Arguments: the release
-# name (default `fundus`); KUBECTL_NAMESPACE sets the namespace.
+# deployable runs at least two ready replicas, the platform is ready through
+# the gateway and serves /metrics, the tenant of `setup` answers at its
+# address and serves the sign-in page through the gateway, its owner's
+# invitation arrived in Mailpit and the server command sends it again.
+# Arguments: the release name (default `fundus`); KUBECTL_NAMESPACE sets the
+# namespace.
 set -eu
 
 release=${1:-fundus}
 namespace=${KUBECTL_NAMESPACE:-default}
-platform="$release-fundus-platform"
+platform="$release-service-platform"
+gateway="$release-service-gateway"
+bundled="$release-fundus-platform"
 owner="owner@example.com"
 base="http://localhost:3000"
 metrics="http://localhost:9464"
@@ -28,18 +32,21 @@ retry() {
 
 helm test "$release" --namespace "$namespace"
 
-replicas=$(kubectl --namespace "$namespace" get deployment "$platform" -o jsonpath='{.spec.replicas}')
-ready=$(kubectl --namespace "$namespace" get deployment "$platform" -o jsonpath='{.status.readyReplicas}')
-if [ "$replicas" -lt 2 ] || [ "$ready" != "$replicas" ]; then
-  echo "$ready of $replicas platform replicas are ready; expected at least 2." >&2
-  exit 1
-fi
+for deployment in "$platform" "$gateway" "$release-app-platform"; do
+  replicas=$(kubectl --namespace "$namespace" get deployment "$deployment" -o jsonpath='{.spec.replicas}')
+  ready=$(kubectl --namespace "$namespace" get deployment "$deployment" -o jsonpath='{.status.readyReplicas}')
+  if [ "$replicas" -lt 2 ] || [ "$ready" != "$replicas" ]; then
+    echo "$ready of $replicas replicas of $deployment are ready; expected at least 2." >&2
+    exit 1
+  fi
+done
 
-kubectl --namespace "$namespace" port-forward "service/$platform" 3000:3000 > /dev/null &
+# Every request from outside passes the gateway, as through the Ingress.
+kubectl --namespace "$namespace" port-forward "service/$gateway" 3000:3000 > /dev/null &
 forwards=$!
 kubectl --namespace "$namespace" port-forward "service/$platform-metrics" 9464:9464 > /dev/null &
 forwards="$forwards $!"
-kubectl --namespace "$namespace" port-forward "deployment/$platform-mailpit" 8025:8025 > /dev/null &
+kubectl --namespace "$namespace" port-forward "deployment/$bundled-mailpit" 8025:8025 > /dev/null &
 forwards="$forwards $!"
 # shellcheck disable=SC2086
 trap 'kill $forwards 2> /dev/null || true' EXIT
@@ -56,6 +63,16 @@ if [ "$status" != 401 ]; then
   echo "The tenant of the setup section does not answer at $base: $status." >&2
   exit 1
 fi
+
+# The sign-in page through the gateway, with its Content Security Policy and
+# the nonce filled in.
+page=$(curl -sf -D - "$base/sign-in") || { echo "No sign-in page at $base/sign-in." >&2; exit 1; }
+echo "$page" | grep -qi '^content-security-policy: .*nonce-' || { echo "The sign-in page has no Content Security Policy." >&2; exit 1; }
+if echo "$page" | grep -q '__FUNDUS_CSP_NONCE__'; then
+  echo "The sign-in page still holds the nonce placeholder." >&2
+  exit 1
+fi
+echo "The sign-in page is served through the gateway."
 
 invitations() {
   curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22You%20are%20invited%22" |

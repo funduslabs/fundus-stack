@@ -1,32 +1,36 @@
-{{- $secret := include "fundus-platform.secretName" . }}
+{{- $secret := include "service-platform.secretName" . }}
+{{- $mtls := .Values.global.fundus.mtls.enabled }}
 # service-platform: stateless replicas that share PostgreSQL,
 # SpiceDB and Valkey and apply the migrations once under an advisory lock.
+# Only service-gateway, and the pods of the installation with a client
+# certificate, reach it (NetworkPolicy, mutual TLS).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "fundus-platform.fullname" . }}
+  name: {{ include "service-platform.fullname" . }}
   labels:
-    {{- include "fundus-platform.labels" . | nindent 4 }}
+    {{- include "service-platform.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "fundus-platform.selectorLabels" . | nindent 6 }}
+      {{- include "service-platform.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         # A changed configuration rolls the replicas.
-        checksum/config: {{ include "fundus-platform.config" . | sha256sum }}
+        checksum/config: {{ include "service-platform.config" . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels:
-        {{- include "fundus-platform.selectorLabels" . | nindent 8 }}
+        {{- include "service-platform.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/part-of: fundus
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
-      serviceAccountName: {{ include "fundus-platform.serviceAccountName" . }}
+      serviceAccountName: {{ include "service-platform.serviceAccountName" . }}
       # The platform never calls the Kubernetes API.
       automountServiceAccountToken: false
       {{- with .Values.imagePullSecrets }}
@@ -39,9 +43,30 @@ spec:
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.hostPage.enabled }}
+      # The host page: the build of app-platform, copied from its own image
+      # (no image holds the build of another), served by the platform until
+      # the gateway forwards it to app-platform (FUN-157).
+      initContainers:
+        - name: host-page
+          image: {{ include "service-platform.image" (dict "image" .Values.hostPage.image "default" "") }}
+          imagePullPolicy: {{ .Values.hostPage.image.pullPolicy }}
+          command: ["cp", "-R", "/srv/.", "/app/app-platform/"]
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: host-page
+              mountPath: /app/app-platform
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      {{- end }}
       containers:
         - name: platform
-          image: {{ include "fundus-platform.image" . }}
+          image: {{ include "service-platform.image" (dict "image" .Values.image "default" .Chart.AppVersion) }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
@@ -59,6 +84,8 @@ spec:
               value: "3000"
             - name: FUNDUS_CONFIG
               value: /etc/fundus/fundus.config.yaml
+            - name: FUNDUS_APP_PLATFORM_DIR
+              value: /app/app-platform
             # Referenced by fundus.config.yaml (README: Secrets).
             - name: PLATFORM_DATABASE_URL
               valueFrom:
@@ -72,10 +99,10 @@ spec:
             - name: PLATFORM_VALKEY_URL
               valueFrom:
                 secretKeyRef: { name: {{ $secret | quote }}, key: valkey-url }
-            {{- with include "fundus-platform.productEnv" . | trim }}
+            {{- with include "service-platform.productEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}
-            {{- with include "fundus-platform.subscriberEnv" . | trim }}
+            {{- with include "service-platform.subscriberEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}
             {{- with .Values.extraEnv }}
@@ -94,7 +121,7 @@ spec:
               mountPath: /etc/fundus-master-key
               readOnly: true
             {{- end }}
-            {{- if .Values.mtls.enabled }}
+            {{- if $mtls }}
             # Not a subPath: renewed files reach the running container.
             - name: internal-tls
               mountPath: /etc/fundus-tls
@@ -102,6 +129,11 @@ spec:
             {{- end }}
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.hostPage.enabled }}
+            - name: host-page
+              mountPath: /app/app-platform
+              readOnly: true
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -109,7 +141,7 @@ spec:
           {{- with get $.Values $name }}
           {{- $probe := deepCopy . }}
           {{- /* The health checks need no client certificate, only HTTPS. */}}
-          {{- if and $.Values.mtls.enabled $probe.httpGet }}
+          {{- if and $mtls $probe.httpGet }}
           {{- $_ := set $probe.httpGet "scheme" "HTTPS" }}
           {{- end }}
           {{ $name }}:
@@ -123,7 +155,7 @@ spec:
       volumes:
         - name: config
           configMap:
-            name: {{ include "fundus-platform.configMapName" . }}
+            name: {{ include "service-platform.configMapName" . }}
         {{- if eq (dig "keyManagement" "type" "file" .Values.config.platform) "file" }}
         - name: master-key
           secret:
@@ -132,13 +164,18 @@ spec:
               - key: master-key
                 path: master-key
         {{- end }}
-        {{- if .Values.mtls.enabled }}
+        {{- if $mtls }}
         - name: internal-tls
           secret:
-            secretName: {{ include "fundus-platform.fullname" . }}-internal-tls
+            secretName: {{ include "service-platform.fullname" . }}-internal-tls
         {{- end }}
         - name: tmp
           emptyDir: {}
+        {{- if .Values.hostPage.enabled }}
+        - name: host-page
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -149,7 +186,7 @@ spec:
           {{- if not .labelSelector }}
           labelSelector:
             matchLabels:
-              {{- include "fundus-platform.selectorLabels" $ | nindent 14 }}
+              {{- include "service-platform.selectorLabels" $ | nindent 14 }}
           {{- end }}
         {{- end }}
       {{- end }}

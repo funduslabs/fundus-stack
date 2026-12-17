@@ -1,17 +1,31 @@
 # Evaluation install, used by CI on kind (deploy/charts/fundus-platform/ci/
-# smoke-test.sh): everything in the cluster, generated secrets, a self-hosted
-# installation with its one tenant on http://localhost:3000 (a port-forward),
-# Mailpit for the owner's invitation and sign-in codes.
-config:
-  platform:
-    # The tenant is served over plain HTTP, so its issuer is http:// (the default is https).
-    publicScheme: http
-    setup:
-      address: localhost:3000
-      organisation: Acme
-      ownerEmail: owner@example.com
-    mail:
-      from: Fundus <no-reply@example.com>
+# smoke-test.sh): everything in the cluster, generated secrets, mutual TLS
+# with the chart's own authority (cert-manager), a self-hosted installation
+# with its one tenant on http://localhost:3000 (a port-forward to the
+# gateway), Mailpit for the owner's invitation and sign-in codes.
+global:
+  fundus:
+    # kind's pod and service networks, and the Docker network of its nodes.
+    clusterNetworks:
+      - 10.244.0.0/16
+      - 10.96.0.0/12
+      - 172.16.0.0/12
+service-platform:
+  config:
+    platform:
+      # The tenant is served over plain HTTP, so its issuer is http:// (the default is https).
+      publicScheme: http
+      setup:
+        address: localhost:3000
+        organisation: Acme
+        ownerEmail: owner@example.com
+      spiceDb:
+        url: "http://{{ .Release.Name }}-fundus-platform-spicedb:8443"
+      mail:
+        from: Fundus <no-reply@example.com>
+        smtp:
+          host: "{{ .Release.Name }}-fundus-platform-mailpit"
+          port: 1025
 secrets:
   generate: true
 postgresql:
