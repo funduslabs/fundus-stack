@@ -7,8 +7,10 @@
 // fundus/no-module-import: no file in `src/modules/<a>/` imports a file in `src/modules/<b>/`, and no file in a
 // folder at the top of `src/` other than `modules/`, `routes/`, `middleware/`, `plugins/` and `commands/` imports
 // a file in `src/modules/` (§ 7.8 (4) and (5)).
+// fundus/file-layout and fundus/one-export: the folders and files of § 7.2 to § 7.4, in oxlintLayout.ts.
 
 import { posix } from "node:path";
+import { fileLayout, oneExport } from "./oxlintLayout.ts";
 
 type Node = { type: string; parent?: Node; [key: string]: unknown };
 type Context = {
@@ -211,5 +213,11 @@ const noModuleImport = {
 
 export default {
   meta: { name: "fundus" },
-  rules: { "no-throw": noThrow, "catch-returns-err": catchReturnsErr, "no-module-import": noModuleImport },
+  rules: {
+    "no-throw": noThrow,
+    "catch-returns-err": catchReturnsErr,
+    "no-module-import": noModuleImport,
+    "file-layout": fileLayout,
+    "one-export": oneExport,
+  },
 };

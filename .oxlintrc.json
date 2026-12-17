@@ -371,6 +371,49 @@
       "rules": {
         "fundus/no-module-import": "error"
       }
+    },
+    {
+      "files": ["apps/service-platform/src/**/*.ts"],
+      "rules": {
+        "fundus/file-layout": "error",
+        "fundus/one-export": "error",
+        "max-lines": [
+          "error",
+          {
+            "max": 200
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/service-platform/src/shared/**",
+        "apps/service-platform/src/http/**",
+        "apps/service-platform/src/modules/*/handlers/**",
+        "apps/service-platform/src/modules/*/mappers/**",
+        "apps/service-platform/src/modules/*/*.ts",
+        "apps/service-platform/src/commands/**",
+        "apps/service-platform/src/config/interfaces/**",
+        "apps/service-platform/src/routes/_openapi/**",
+        "apps/service-platform/src/applicationContextKey.ts",
+        "apps/service-platform/src/httpOperations.ts",
+        "apps/service-platform/src/outboxConsumers.ts",
+        "apps/service-platform/src/readApplicationContext.ts",
+        "apps/service-platform/src/tenantDataTables.ts"
+      ],
+      "rules": {
+        "fundus/file-layout": "off",
+        "fundus/one-export": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/service-platform/src/config/platformConfigSchema.ts",
+        "apps/service-platform/src/routes/_openapi/**"
+      ],
+      "rules": {
+        "max-lines": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]
