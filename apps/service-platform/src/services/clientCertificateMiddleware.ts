@@ -3,7 +3,7 @@ import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { z } from "zod";
 import { findTenantById } from "../repositories/findTenantById.ts";
-import { GATEWAY_NAME } from "../constants/gatewayName.ts";
+import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */

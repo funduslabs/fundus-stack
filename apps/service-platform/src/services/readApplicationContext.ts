@@ -1,5 +1,5 @@
 import type { H3Event } from "nitro";
-import { APPLICATION_CONTEXT_KEY } from "../constants/applicationContextKey.ts";
+import { APPLICATION_CONTEXT_KEY } from "../constants/APPLICATION_CONTEXT_KEY.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 
 /**

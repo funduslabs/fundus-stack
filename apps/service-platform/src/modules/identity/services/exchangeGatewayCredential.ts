@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { GATEWAY_NAME } from "../../../constants/gatewayName.ts";
+import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";

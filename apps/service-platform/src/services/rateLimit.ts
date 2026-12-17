@@ -1,6 +1,6 @@
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
-import { GATEWAY_NAME } from "../constants/gatewayName.ts";
+import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 import { enforceClientRateLimit } from "./enforceClientRateLimit.ts";
 
