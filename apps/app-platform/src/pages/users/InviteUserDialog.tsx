@@ -38,7 +38,9 @@ export function InviteUserDialog() {
   const input = useRef<HTMLInputElement>(null);
   const invite = useMutation({
     mutationFn: (address: string) =>
-      writeDocument(fetch, "POST", "/api/platform/v1/organization/invitations", {
+      writeDocument(fetch, {
+        method: "POST",
+        path: "/api/platform/v1/organization/invitations",
         body: { data: { type: "invitations", attributes: { email: address } } },
         idempotent: true,
       }),

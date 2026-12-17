@@ -41,7 +41,8 @@ export async function sendJsonApi<TDocument>(
   });
   const etag = response.headers.get("etag") ?? undefined;
   if (response.status === 204) return { document: undefined, etag };
-  return { document: (await response.json()) as TDocument, etag };
+  const document: TDocument = await response.json();
+  return { document, etag };
 }
 
 /** A path segment from an id; ids never need it, but nothing else reaches the path. */

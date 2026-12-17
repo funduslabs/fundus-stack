@@ -28,7 +28,7 @@ export async function readDocument<TAttributes>(
   signal?: AbortSignal,
 ): Promise<ReadDocument<TAttributes>> {
   const response = await fetch(path, { headers: { accept: JSON_API }, ...(signal ? { signal } : {}) });
-  const body = (await response.json()) as { data: ResourceObject<TAttributes> };
+  const body: { data: ResourceObject<TAttributes> } = await response.json();
   return { data: body.data, etag: response.headers.get("etag") ?? undefined };
 }
 
@@ -39,16 +39,18 @@ export async function readCollection<TAttributes>(
   signal?: AbortSignal,
 ): Promise<ReadCollection<TAttributes>> {
   const response = await fetch(path, { headers: { accept: JSON_API }, ...(signal ? { signal } : {}) });
-  const body = (await response.json()) as {
-    data: ResourceObject<TAttributes>[];
-    links?: { next?: string | null };
-  };
+  const body: { data: ResourceObject<TAttributes>[]; links?: { next?: string | null } } =
+    await response.json();
   const next = body.links?.next ?? undefined;
   return { data: body.data, next: next === undefined ? undefined : nextPathOf(path, next) };
 }
 
-/** Options of a write. */
-interface WriteOptions {
+/** A write: its method and path, and its options. */
+interface WriteRequest {
+  /** The method of the write. */
+  readonly method: "POST" | "PATCH" | "DELETE";
+  /** The path of the resource or collection. */
+  readonly path: string;
   /** The JSON:API request document. */
   readonly body?: unknown;
   /** The resource's `ETag`, sent as `If-Match`. */
@@ -63,21 +65,19 @@ interface WriteOptions {
  */
 export async function writeDocument<TAttributes = unknown>(
   fetch: PlatformFetch,
-  method: "POST" | "PATCH" | "DELETE",
-  path: string,
-  options: WriteOptions = {},
+  options: WriteRequest,
 ): Promise<ReadDocument<TAttributes> | undefined> {
   const headers = new Headers({ accept: JSON_API });
   if (options.body !== undefined) headers.set("content-type", JSON_API);
   if (options.etag !== undefined) headers.set("if-match", options.etag);
   if (options.idempotent === true) headers.set("idempotency-key", crypto.randomUUID());
-  const response = await fetch(path, {
-    method,
+  const response = await fetch(options.path, {
+    method: options.method,
     headers,
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
   if (response.status === 204) return undefined;
-  const body = (await response.json()) as { data: ResourceObject<TAttributes> };
+  const body: { data: ResourceObject<TAttributes> } = await response.json();
   return { data: body.data, etag: response.headers.get("etag") ?? undefined };
 }
 

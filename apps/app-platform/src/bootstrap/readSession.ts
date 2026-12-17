@@ -46,5 +46,6 @@ function languageOf(locale: string | undefined, browserLanguage: string): Langua
 /** The JSON:API document of a `GET`. */
 export async function readJson<T>(fetch: PlatformFetch, path: string): Promise<T> {
   const response = await fetch(path, { headers: { accept: "application/vnd.api+json" } });
-  return (await response.json()) as T;
+  const document: T = await response.json();
+  return document;
 }
