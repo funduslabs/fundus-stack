@@ -5,6 +5,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { MfaStatus } from "../components/MfaStatus.tsx";
 import { UserStatusBadge } from "../components/UserStatusBadge.tsx";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * The columns of the users: the name as a link with the email address, the
@@ -14,10 +15,11 @@ import { UserStatusBadge } from "../components/UserStatusBadge.tsx";
  */
 export function useUserColumns(): IDataTableColumn<User>[] {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   return [
     {
       id: "displayName",
-      header: i18n.t("users.name"),
+      header: t("usersName"),
       isSortable: true,
       cell: (user) => (
         <TableCellText
@@ -32,17 +34,17 @@ export function useUserColumns(): IDataTableColumn<User>[] {
     },
     {
       id: "status",
-      header: i18n.t("users.status"),
+      header: t("usersStatus"),
       cell: (user) => <UserStatusBadge status={user.status} />,
     },
     {
       id: "mfa",
-      header: i18n.t("users.mfa"),
+      header: t("usersMfa"),
       cell: (user) => <MfaStatus isEnabled={user.mfaEnabled === true} />,
     },
     {
       id: "lastSignInAt",
-      header: i18n.t("users.lastSignIn"),
+      header: t("usersLastSignIn"),
       isSortable: true,
       align: "end",
       cell: (user) => (

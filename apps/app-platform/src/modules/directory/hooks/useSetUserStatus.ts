@@ -7,6 +7,7 @@ import { writeDocument } from "../../../services/writeDocument.ts";
 import type { IUserStatusChange } from "../interfaces/IUserStatusChange.ts";
 import { USERS_API_PATH } from "../constants/USERS_API_PATH.ts";
 import { useRefreshUsers } from "./useRefreshUsers.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Deactivates or reactivates a user (`PATCH /organization/users/{id}` with
@@ -21,6 +22,7 @@ export function useSetUserStatus(
   name: string,
 ): UseMutationResult<IReadDocument<unknown> | undefined, Error, IUserStatusChange> {
   const { i18n, fetch } = useHost();
+  const t = useDirectoryText();
   const refresh = useRefreshUsers();
   return useMutation({
     mutationFn: ({ status, etag }: IUserStatusChange) =>
@@ -31,7 +33,7 @@ export function useSetUserStatus(
         etag,
       }),
     onSuccess: (_, { status }) =>
-      toast(i18n.t(status === "active" ? "user.reactivated" : "user.deactivated", { name }), {
+      toast(t(status === "active" ? "userReactivated" : "userDeactivated", { name }), {
         variant: "success",
       }),
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),

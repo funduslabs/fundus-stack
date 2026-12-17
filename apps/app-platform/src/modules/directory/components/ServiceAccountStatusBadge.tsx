@@ -1,9 +1,10 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";
 import { SERVICE_ACCOUNT_STATUS_TONES } from "../constants/SERVICE_ACCOUNT_STATUS_TONES.ts";
 import { serviceAccountStatus } from "../services/serviceAccountStatus.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { SERVICE_ACCOUNT_STATUS_TEXTS } from "../constants/SERVICE_ACCOUNT_STATUS_TEXTS.ts";
 
 /**
  * The status of a service account: active, suspended or expired.
@@ -12,11 +13,11 @@ import { serviceAccountStatus } from "../services/serviceAccountStatus.ts";
  * @returns The badge.
  */
 export function ServiceAccountStatusBadge({ serviceAccount }: IServiceAccountProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const status = serviceAccountStatus(serviceAccount);
   return (
     <Badge tone={SERVICE_ACCOUNT_STATUS_TONES[status]} hasDot>
-      {i18n.t(`serviceAccounts.status.${status}`)}
+      {t(SERVICE_ACCOUNT_STATUS_TEXTS[status])}
     </Badge>
   );
 }

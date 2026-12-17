@@ -7,6 +7,7 @@ import { MutedText } from "../components/MutedText.tsx";
 import { ServiceAccountName } from "../components/ServiceAccountName.tsx";
 import { ServiceAccountStatusBadge } from "../components/ServiceAccountStatusBadge.tsx";
 import { useUserNames } from "./useUserNames.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * The columns of the service accounts: the name as a link with the
@@ -16,22 +17,23 @@ import { useUserNames } from "./useUserNames.ts";
  */
 export function useServiceAccountColumns(): IDataTableColumn<ServiceAccount>[] {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { nameOf } = useUserNames();
-  const never = i18n.t("serviceAccounts.never");
+  const never = t("serviceAccountsNever");
   return [
     {
       id: "name",
-      header: i18n.t("serviceAccounts.columns.name"),
+      header: t("serviceAccountsColumnsName"),
       cell: (account) => <ServiceAccountName serviceAccount={account} />,
     },
     {
       id: "status",
-      header: i18n.t("serviceAccounts.columns.status"),
+      header: t("serviceAccountsColumnsStatus"),
       cell: (account) => <ServiceAccountStatusBadge serviceAccount={account} />,
     },
     {
       id: "owner",
-      header: i18n.t("serviceAccounts.columns.owner"),
+      header: t("serviceAccountsColumnsOwner"),
       cell: (account) =>
         account.ownerId === undefined ? null : (
           <PrincipalLink principal={{ type: "users", id: account.ownerId }} name={nameOf(account.ownerId)} />
@@ -39,12 +41,12 @@ export function useServiceAccountColumns(): IDataTableColumn<ServiceAccount>[] {
     },
     {
       id: "expiresAt",
-      header: i18n.t("serviceAccounts.columns.expires"),
+      header: t("serviceAccountsColumnsExpires"),
       cell: (account) => <MutedText text={formatDate(i18n, account.expiresAt, never)} />,
     },
     {
       id: "createdAt",
-      header: i18n.t("serviceAccounts.columns.created"),
+      header: t("serviceAccountsColumnsCreated"),
       align: "end",
       cell: (account) => <MutedText text={formatDate(i18n, account.createdAt, "")} />,
     },

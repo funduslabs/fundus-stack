@@ -6,6 +6,8 @@ import { ClientCredentialName } from "../components/ClientCredentialName.tsx";
 import type { IClientCredentialsTableProps } from "../interfaces/IClientCredentialsTableProps.ts";
 import { MutedText } from "../components/MutedText.tsx";
 import { RevokeClientCredentialButton } from "../components/RevokeClientCredentialButton.tsx";
+import { useDirectoryText } from "./useDirectoryText.ts";
+import { CREDENTIAL_KIND_TEXTS } from "../constants/CREDENTIAL_KIND_TEXTS.ts";
 
 /**
  * The columns of a service account's client credentials: name and id,
@@ -20,28 +22,27 @@ export function useClientCredentialColumns(
   onRevoke: IClientCredentialsTableProps["onRevoke"],
 ): IDataTableColumn<ServiceAccountCredential>[] {
   const { i18n } = useHost();
-  const neverUsed = i18n.t("serviceAccounts.credentials.neverUsed");
+  const t = useDirectoryText();
+  const neverUsed = t("serviceAccountsCredentialsNeverUsed");
   const columns: IDataTableColumn<ServiceAccountCredential>[] = [
     {
       id: "name",
-      header: i18n.t("serviceAccounts.credentials.columns.name"),
+      header: t("serviceAccountsCredentialsColumnsName"),
       cell: (credential) => <ClientCredentialName credential={credential} />,
     },
     {
       id: "kind",
-      header: i18n.t("serviceAccounts.credentials.columns.kind"),
-      cell: (credential) => (
-        <MutedText text={i18n.t(`serviceAccounts.credentials.kinds.${credential.kind ?? "secret"}`)} />
-      ),
+      header: t("serviceAccountsCredentialsColumnsKind"),
+      cell: (credential) => <MutedText text={t(CREDENTIAL_KIND_TEXTS[credential.kind ?? "secret"])} />,
     },
     {
       id: "createdAt",
-      header: i18n.t("serviceAccounts.credentials.columns.created"),
+      header: t("serviceAccountsCredentialsColumnsCreated"),
       cell: (credential) => <MutedText text={formatDate(i18n, credential.createdAt, "")} />,
     },
     {
       id: "lastUsedAt",
-      header: i18n.t("serviceAccounts.credentials.columns.lastUsed"),
+      header: t("serviceAccountsCredentialsColumnsLastUsed"),
       cell: (credential) => <MutedText text={formatDate(i18n, credential.lastUsedAt, neverUsed)} />,
     },
   ];

@@ -4,6 +4,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import type { IEndUserSessionButtonProps } from "../interfaces/IEndUserSessionButtonProps.ts";
 import { userApiPathOf } from "../hooks/userApiPathOf.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Ends one browser session of a user, after asking.
@@ -18,11 +19,12 @@ export function EndUserSessionButton({
   session,
 }: IEndUserSessionButtonProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleConfirm(): void {
     act.mutate({
       method: "DELETE",
       path: `${userApiPathOf(userId)}/sessions/${session.id}`,
-      done: i18n.t("credentials.sessionEnded"),
+      done: t("credentialsSessionEnded"),
     });
   }
   return (
@@ -31,15 +33,15 @@ export function EndUserSessionButton({
       variant="danger-ghost"
       tone="danger"
       disabled={act.isPending}
-      aria-label={i18n.t("credentials.endSessionFor", {
+      aria-label={t("credentialsEndSessionFor", {
         time: formatDateTime(i18n.language, session.attributes.lastActiveAt),
       })}
-      title={i18n.t("credentials.endSessionTitle")}
-      description={i18n.t("credentials.endSessionDescription", { name })}
-      confirm={i18n.t("credentials.endSession")}
+      title={t("credentialsEndSessionTitle")}
+      description={t("credentialsEndSessionDescription", { name })}
+      confirm={t("credentialsEndSession")}
       onConfirm={handleConfirm}
     >
-      {i18n.t("credentials.endSession")}
+      {t("credentialsEndSession")}
     </ConfirmButton>
   );
 }

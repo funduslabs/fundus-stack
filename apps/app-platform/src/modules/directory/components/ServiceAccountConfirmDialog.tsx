@@ -10,7 +10,9 @@ import {
 } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 import type { IServiceAccountDialogProps } from "../interfaces/IServiceAccountDialogProps.ts";
+import { SERVICE_ACCOUNT_CONFIRMATION_TEXTS } from "../constants/SERVICE_ACCOUNT_CONFIRMATION_TEXTS.ts";
 
 /**
  * The question before suspending or deleting a service account.
@@ -23,17 +25,14 @@ export function ServiceAccountConfirmDialog({
   actions,
 }: IServiceAccountDialogProps): JSX.Element {
   const { i18n } = useHost();
-  const action = actions.confirming ?? "suspend";
+  const t = useDirectoryText();
+  const texts = SERVICE_ACCOUNT_CONFIRMATION_TEXTS[actions.confirming ?? "suspend"];
   return (
     <AlertDialog open={actions.confirming !== null} onOpenChange={actions.handleOpenChange}>
       <AlertDialogContent onCloseAutoFocus={actions.returnFocus.onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {i18n.t(`serviceAccounts.detail.${action}Title`, { name: serviceAccount.name })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {i18n.t(`serviceAccounts.detail.${action}Description`)}
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t(texts.title, { name: serviceAccount.name })}</AlertDialogTitle>
+          <AlertDialogDescription>{t(texts.description)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
@@ -42,7 +41,7 @@ export function ServiceAccountConfirmDialog({
             disabled={actions.update.isPending || actions.remove.isPending}
             onClick={actions.handleConfirm}
           >
-            {i18n.t(`serviceAccounts.detail.${action}`)}
+            {t(texts.confirm)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

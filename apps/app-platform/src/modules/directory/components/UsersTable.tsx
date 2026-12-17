@@ -4,6 +4,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IUserListProps } from "../interfaces/IUserListProps.ts";
 import { UsersDataTable } from "./UsersDataTable.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The users in a card, with why they could not be read and a button for
@@ -14,6 +15,7 @@ import { UsersDataTable } from "./UsersDataTable.tsx";
  */
 export function UsersTable({ list }: IUserListProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { users, rows } = list;
   function handleMore(): void {
     void users.fetchNextPage();
@@ -35,7 +37,7 @@ export function UsersTable({ list }: IUserListProps): JSX.Element {
       {users.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle px-5 py-3">
           <Button size="sm" variant="ghost" disabled={users.isFetchingNextPage} onClick={handleMore}>
-            {i18n.t("users.more")}
+            {t("usersMore")}
           </Button>
         </div>
       )}

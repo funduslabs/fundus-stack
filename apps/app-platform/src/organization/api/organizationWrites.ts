@@ -1,5 +1,5 @@
 /**
- * @file The changes the organisation screens make through the platform API
+ * @file The changes the access screens make through the platform API
  * (ADR 0010, ADR G-0012 §6.6). The SDK reads only, so the host writes
  * itself; each function takes the host's `fetch` and one input.
  */
@@ -14,7 +14,7 @@ interface ResourceVersion {
   readonly etag: string | undefined;
 }
 
-/** Name and description of a team or role as the forms edit them. */
+/** Name and description of a role as the form edits them. */
 interface NamedInput {
   readonly name: string;
   readonly description: string;
@@ -24,69 +24,6 @@ interface NamedInput {
 interface CreateInput {
   /** Kept for retries of the same submission (`useIdempotencyKey`). */
   readonly idempotencyKey: string;
-}
-
-/** Creates a team, below `parentId` when given; returns its id. */
-export async function createTeam(
-  fetch: PlatformFetch,
-  input: NamedInput & CreateInput & { readonly parentId?: string },
-): Promise<string> {
-  const answer = await sendJsonApi<{ data: { id: string } }>(fetch, {
-    method: "POST",
-    path: "/teams",
-    idempotencyKey: input.idempotencyKey,
-    body: {
-      data: {
-        type: "teams",
-        attributes: { name: input.name, description: input.description },
-        ...(input.parentId === undefined
-          ? {}
-          : { relationships: { parent: { data: { type: "teams", id: input.parentId } } } }),
-      },
-    },
-  });
-  return requireCreatedId(answer.document);
-}
-
-/** Renames a team and changes its description. */
-export async function updateTeam(fetch: PlatformFetch, input: ResourceVersion & NamedInput): Promise<void> {
-  await sendJsonApi(fetch, {
-    method: "PATCH",
-    path: `/teams/${segment(input.id)}`,
-    ...ifMatch(input),
-    body: {
-      data: { type: "teams", id: input.id, attributes: { name: input.name, description: input.description } },
-    },
-  });
-}
-
-/** Deletes a team; the API refuses one that still has subteams. */
-export async function deleteTeam(fetch: PlatformFetch, input: ResourceVersion): Promise<void> {
-  await sendJsonApi(fetch, { method: "DELETE", path: `/teams/${segment(input.id)}`, ...ifMatch(input) });
-}
-
-/** Users and service accounts added to or removed from a team. */
-interface TeamMembersInput {
-  readonly teamId: string;
-  readonly members: readonly IPrincipalReference[];
-}
-
-/** Adds users and service accounts to a team. */
-export async function addTeamMembers(fetch: PlatformFetch, input: TeamMembersInput): Promise<void> {
-  await sendJsonApi(fetch, {
-    method: "POST",
-    path: `/teams/${segment(input.teamId)}/relationships/members`,
-    body: { data: input.members.map(({ type, id }) => ({ type, id })) },
-  });
-}
-
-/** Removes users and service accounts from a team. */
-export async function removeTeamMembers(fetch: PlatformFetch, input: TeamMembersInput): Promise<void> {
-  await sendJsonApi(fetch, {
-    method: "DELETE",
-    path: `/teams/${segment(input.teamId)}/relationships/members`,
-    body: { data: input.members.map(({ type, id }) => ({ type, id })) },
-  });
 }
 
 /** Roles or permissions given to, or taken from, a user, team or service account. */

@@ -8,6 +8,7 @@ import { errorText } from "../../../services/errorText.ts";
 import { writeDocument } from "../../../services/writeDocument.ts";
 import { USERS_API_PATH } from "../constants/USERS_API_PATH.ts";
 import { useRefreshUsers } from "./useRefreshUsers.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Deletes a user (`DELETE /organization/users/{id}` with `If-Match`, GDPR
@@ -22,6 +23,7 @@ export function useDeleteUser(
   name: string,
 ): UseMutationResult<IReadDocument<unknown> | undefined, Error, string | undefined> {
   const { i18n, fetch } = useHost();
+  const t = useDirectoryText();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const key = useScopedQueryKey();
@@ -30,7 +32,7 @@ export function useDeleteUser(
     mutationFn: (etag: string | undefined) =>
       writeDocument(fetch, { method: "DELETE", path: `${USERS_API_PATH}/${userId}`, etag }),
     onSuccess: async () => {
-      toast(i18n.t("user.deleted", { name }), { variant: "success" });
+      toast(t("userDeleted", { name }), { variant: "success" });
       queryClient.removeQueries({ queryKey: key("users", userId) });
       await navigate({ to: "/organization/users" });
       await refresh();

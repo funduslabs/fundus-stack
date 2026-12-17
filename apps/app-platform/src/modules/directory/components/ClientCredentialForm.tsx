@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { ClientCredentialFields } from "./ClientCredentialFields.tsx";
 import type { IClientCredentialFormProps } from "../interfaces/IClientCredentialFormProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The name of a new client secret, or the name and public key of a key to register.
@@ -16,18 +17,17 @@ export function ClientCredentialForm({
   issue,
 }: IClientCredentialFormProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const isSecret = kind === "secret";
   const isIncomplete = issue.name.trim() === "" || (kind === "key" && issue.publicKeyText.trim() === "");
   return (
     <form className="contents" onSubmit={issue.handleSubmit}>
       <DialogHeader>
         <DialogTitle>
-          {i18n.t(
-            isSecret ? "serviceAccounts.credentials.create" : "serviceAccounts.credentials.registerKey",
-          )}
+          {t(isSecret ? "serviceAccountsCredentialsCreate" : "serviceAccountsCredentialsRegisterKey")}
         </DialogTitle>
         <DialogDescription>
-          {i18n.t(isSecret ? "serviceAccounts.credentials.intro" : "serviceAccounts.credentials.keyIntro", {
+          {t(isSecret ? "serviceAccountsCredentialsIntro" : "serviceAccountsCredentialsKeyIntro", {
             name: serviceAccount.name,
           })}
         </DialogDescription>
@@ -38,10 +38,10 @@ export function ClientCredentialForm({
           {i18n.t("common.cancel")}
         </Button>
         <Button type="submit" variant="primary" disabled={isIncomplete || issue.isPending}>
-          {i18n.t(
+          {t(
             isSecret
-              ? "serviceAccounts.credentials.form.submit"
-              : "serviceAccounts.credentials.form.registerSubmit",
+              ? "serviceAccountsCredentialsFormSubmit"
+              : "serviceAccountsCredentialsFormRegisterSubmit",
           )}
         </Button>
       </DialogFooter>

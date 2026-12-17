@@ -3,11 +3,11 @@ import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import { type JSX, type MouseEvent, useState } from "react";
 import { useHolds } from "../../../hooks/useHolds.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useReturnFocus } from "../../../hooks/useReturnFocus.ts";
 import { CreateServiceAccountDialog } from "./CreateServiceAccountDialog.tsx";
 import { MANAGE_SERVICE_ACCOUNTS } from "../constants/MANAGE_SERVICE_ACCOUNTS.ts";
 import { ServiceAccountsList } from "./ServiceAccountsList.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * `/organization/service-accounts`: the service accounts of the
@@ -18,7 +18,7 @@ import { ServiceAccountsList } from "./ServiceAccountsList.tsx";
  * @returns The page.
  */
 export function ServiceAccountsPage(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const canManage = useHolds(MANAGE_SERVICE_ACCOUNTS);
   const [isCreating, setIsCreating] = useState(false);
   useRequestedAction("create", () => setIsCreating(canManage));
@@ -29,12 +29,12 @@ export function ServiceAccountsPage(): JSX.Element {
   }
   const createButton = canManage && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {i18n.t("serviceAccounts.create")}
+      <Plus /> {t("serviceAccountsCreate")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={i18n.t("serviceAccounts.title")} actions={createButton} />
+      <PageHeader title={t("serviceAccountsTitle")} actions={createButton} />
       <ServiceAccountsList />
       {/* Mounted while open, so every opening starts with an empty form. */}
       {canManage && isCreating && (

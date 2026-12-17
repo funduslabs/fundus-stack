@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamSubteamsProps } from "../interfaces/ITeamSubteamsProps.ts";
 import { TeamList } from "./TeamList.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The direct subteams of a team, each with its own subteams on demand.
@@ -13,18 +14,18 @@ import { TeamList } from "./TeamList.tsx";
  */
 export function TeamSubteams({ team }: ITeamSubteamsProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const subteams = useTeams({ filter: { parent: [team.id] }, sort: "name" });
   function handleMore(): void {
     void subteams.fetchNextPage();
   }
   if (subteams.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   const items = subteams.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0)
-    return <p className="text-base text-fg-muted">{i18n.t("orgAccess.teams.noSubteams")}</p>;
+  if (items.length === 0) return <p className="text-base text-fg-muted">{t("teamsNoSubteams")}</p>;
   return (
     <TeamList
       teams={items}
-      label={i18n.t("orgAccess.teams.subteamsOf", { name: team.name })}
+      label={t("teamsSubteamsOf", { name: team.name })}
       isExpandable
       hasMore={subteams.hasNextPage}
       isLoadingMore={subteams.isFetchingNextPage}

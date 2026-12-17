@@ -3,9 +3,9 @@ import { DataTable, EmptyState } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Users } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserListProps } from "../interfaces/IUserListProps.ts";
 import { useUserColumns } from "../hooks/useUserColumns.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The table of the users read so far; a row opens the user.
@@ -14,7 +14,7 @@ import { useUserColumns } from "../hooks/useUserColumns.tsx";
  * @returns The table.
  */
 export function UsersDataTable({ list }: IUserListProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const navigate = useNavigate();
   const columns = useUserColumns();
   function handleRowClick(user: User): void {
@@ -22,7 +22,7 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
   }
   return (
     <DataTable
-      caption={i18n.t("users.title")}
+      caption={t("usersTitle")}
       columns={columns}
       rows={list.rows}
       getRowId={(user) => user.id}
@@ -31,9 +31,7 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
       sort={list.sort}
       onSortChange={list.handleSortChange}
       isLoading={list.users.isPending}
-      emptyState={
-        <EmptyState icon={<Users />} title={i18n.t("users.empty")} description={i18n.t("users.emptyHint")} />
-      }
+      emptyState={<EmptyState icon={<Users />} title={t("usersEmpty")} description={t("usersEmptyHint")} />}
     />
   );
 }

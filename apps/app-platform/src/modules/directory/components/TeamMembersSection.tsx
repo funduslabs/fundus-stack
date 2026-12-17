@@ -2,10 +2,10 @@ import { useTeamMembers } from "@fundusstack/platform-sdk/react";
 import { Button, PageSection } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import { AddTeamMembersDialog } from "./AddTeamMembersDialog.tsx";
 import type { ITeamMembersSectionProps } from "../interfaces/ITeamMembersSectionProps.ts";
 import { TeamMembersList } from "./TeamMembersList.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The direct members of a team (users and service accounts), with the
@@ -16,7 +16,7 @@ import { TeamMembersList } from "./TeamMembersList.tsx";
  * @returns The section.
  */
 export function TeamMembersSection({ team, canManage }: ITeamMembersSectionProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const [isAdding, setIsAdding] = useState(false);
   const members = useTeamMembers(team.id);
   const rows = members.data?.pages.flatMap((page) => page.items) ?? [];
@@ -25,15 +25,11 @@ export function TeamMembersSection({ team, canManage }: ITeamMembersSectionProps
   }
   const addButton = canManage && (
     <Button onClick={handleAdd}>
-      <Plus /> {i18n.t("orgAccess.members.add")}
+      <Plus /> {t("membersAdd")}
     </Button>
   );
   return (
-    <PageSection
-      title={i18n.t("orgAccess.members.title")}
-      description={i18n.t("orgAccess.members.description")}
-      actions={addButton}
-    >
+    <PageSection title={t("membersTitle")} description={t("membersDescription")} actions={addButton}>
       <TeamMembersList team={team} canManage={canManage} members={members} rows={rows} />
       <AddTeamMembersDialog team={team} members={rows} open={isAdding} onOpenChange={setIsAdding} />
     </PageSection>

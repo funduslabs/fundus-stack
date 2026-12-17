@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";
 import { MANAGE_SERVICE_ACCOUNTS } from "../constants/MANAGE_SERVICE_ACCOUNTS.ts";
 import { ServiceAccountAccess } from "../../../organization/access/ServiceAccountAccess.tsx";
@@ -14,6 +13,7 @@ import { ServiceAccountCredentials } from "./ServiceAccountCredentials.tsx";
 import { ServiceAccountOverview } from "./ServiceAccountOverview.tsx";
 import { serviceAccountStatus } from "../services/serviceAccountStatus.ts";
 import { useServiceAccountActions } from "../hooks/useServiceAccountActions.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * A service account as read: the header with its changes, the overview,
@@ -23,7 +23,7 @@ import { useServiceAccountActions } from "../hooks/useServiceAccountActions.ts";
  * @returns The page.
  */
 export function ServiceAccountDetails({ serviceAccount }: IServiceAccountProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const canManage = useHolds(MANAGE_SERVICE_ACCOUNTS);
   const canViewAccess = useHolds(PLATFORM_PERMISSIONS.viewAccess);
   const canManageAccess = useHolds(PLATFORM_PERMISSIONS.manageAccess);
@@ -31,7 +31,7 @@ export function ServiceAccountDetails({ serviceAccount }: IServiceAccountProps):
   return (
     <Page>
       <PageHeader
-        back={{ label: i18n.t("serviceAccounts.title"), link: <Link to="/organization/service-accounts" /> }}
+        back={{ label: t("serviceAccountsTitle"), link: <Link to="/organization/service-accounts" /> }}
         breadcrumb={<ServiceAccountBreadcrumb name={serviceAccount.name} />}
         title={serviceAccount.name}
         description={serviceAccount.description === "" ? undefined : serviceAccount.description}

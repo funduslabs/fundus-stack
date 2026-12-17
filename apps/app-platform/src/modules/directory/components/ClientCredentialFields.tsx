@@ -5,6 +5,7 @@ import { errorText } from "../../../services/errorText.ts";
 import { credentialErrorsOf } from "../services/credentialErrorsOf.ts";
 import type { IClientCredentialFormProps } from "../interfaces/IClientCredentialFormProps.ts";
 import { PublicKeyField } from "./PublicKeyField.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The fields of a new client credential, with the refusals at them.
@@ -14,6 +15,7 @@ import { PublicKeyField } from "./PublicKeyField.tsx";
  */
 export function ClientCredentialFields({ kind, issue }: IClientCredentialFormProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const errors = credentialErrorsOf({
     error: issue.error,
     kind,
@@ -28,13 +30,9 @@ export function ClientCredentialFields({ kind, issue }: IClientCredentialFormPro
         </Alert>
       )}
       <Field
-        label={i18n.t("serviceAccounts.credentials.form.name")}
-        description={i18n.t("serviceAccounts.credentials.form.nameDescription")}
-        error={
-          errors.isNameInvalid && !errors.isNameTaken
-            ? i18n.t("serviceAccounts.form.invalid.name")
-            : nameError
-        }
+        label={t("serviceAccountsCredentialsFormName")}
+        description={t("serviceAccountsCredentialsFormNameDescription")}
+        error={errors.isNameInvalid && !errors.isNameTaken ? t("serviceAccountsFormInvalidName") : nameError}
         required
       >
         <Input

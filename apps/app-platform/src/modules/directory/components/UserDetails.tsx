@@ -9,6 +9,7 @@ import { UserActions } from "./UserActions.tsx";
 import { UserBreadcrumb } from "./UserBreadcrumb.tsx";
 import { UserCredentials } from "./UserCredentials.tsx";
 import { UserProfileSection } from "./UserProfileSection.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * A user as read: the header with the admin's actions, the profile and the
@@ -19,7 +20,8 @@ import { UserProfileSection } from "./UserProfileSection.tsx";
  * @returns The page.
  */
 export function UserDetails({ userId, document }: IUserDetailsProps): JSX.Element {
-  const { i18n, session } = useHost();
+  const { session } = useHost();
+  const t = useDirectoryText();
   const canManage = useHolds(MANAGE_USERS);
   const { attributes } = document.data;
   const name = attributes.displayName ?? userId;
@@ -33,14 +35,14 @@ export function UserDetails({ userId, document }: IUserDetailsProps): JSX.Elemen
     <Page>
       <PageHeader
         breadcrumb={<UserBreadcrumb name={name} />}
-        back={{ label: i18n.t("users.title"), link: <Link to="/organization/users" /> }}
+        back={{ label: t("usersTitle"), link: <Link to="/organization/users" /> }}
         title={name}
         description={attributes.email}
         actions={actions}
       />
       {isManaged && (
         <Alert tone="info" className="mb-6">
-          {i18n.t("user.managed", { connector: attributes.managedBy })}
+          {t("userManaged", { connector: attributes.managedBy })}
         </Alert>
       )}
       <UserProfileSection userId={userId} attributes={attributes} />

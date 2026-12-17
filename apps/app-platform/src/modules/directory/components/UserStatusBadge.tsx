@@ -1,8 +1,9 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserStatusBadgeProps } from "../interfaces/IUserStatusBadgeProps.ts";
 import { userStatusTone } from "../hooks/userStatusTone.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { USER_STATUS_TEXTS } from "../constants/USER_STATUS_TEXTS.ts";
 
 /**
  * The status of a user: active or deactivated.
@@ -11,10 +12,10 @@ import { userStatusTone } from "../hooks/userStatusTone.ts";
  * @returns The badge.
  */
 export function UserStatusBadge({ status }: IUserStatusBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Badge tone={userStatusTone(status)} hasDot>
-      {i18n.t(`users.statuses.${status ?? "active"}`)}
+      {t(USER_STATUS_TEXTS[status ?? "active"])}
     </Badge>
   );
 }

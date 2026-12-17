@@ -8,9 +8,9 @@ import {
 } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamBreadcrumbProps } from "../interfaces/ITeamBreadcrumbProps.ts";
 import { teamPathOf } from "../services/teamPathOf.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The way from the teams, through the team's parent, to the team.
@@ -19,13 +19,13 @@ import { teamPathOf } from "../services/teamPathOf.ts";
  * @returns The breadcrumb.
  */
 export function TeamBreadcrumb({ name, parent }: ITeamBreadcrumbProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <RouterLink to="/organization/teams">{i18n.t("orgAccess.teams.title")}</RouterLink>
+            <RouterLink to="/organization/teams">{t("teamsTitle")}</RouterLink>
           </BreadcrumbLink>
         </BreadcrumbItem>
         {parent !== undefined && (

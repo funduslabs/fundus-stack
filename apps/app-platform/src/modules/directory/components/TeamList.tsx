@@ -1,12 +1,14 @@
-import type { Team } from "@fundusstack/platform-sdk";
 import { useTeams } from "@fundusstack/platform-sdk/react";
 import { Badge, Button, IconButton, Link, Spinner } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { type JSX, useId, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
+import type { ISubteamsToggleProps } from "../interfaces/ISubteamsToggleProps.ts";
+import type { ITeamItemProps } from "../interfaces/ITeamItemProps.ts";
 import type { ITeamListProps } from "../interfaces/ITeamListProps.ts";
 import { teamPathOf } from "../services/teamPathOf.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Teams as a nested list: each links to its page and, when expandable, has
@@ -46,14 +48,8 @@ export function TeamList({
  * @param props The team and whether it can show its subteams.
  * @returns The item of the list.
  */
-function TeamItem({
-  team,
-  isExpandable,
-}: {
-  readonly team: Team;
-  readonly isExpandable: boolean;
-}): JSX.Element {
-  const { i18n } = useHost();
+function TeamItem({ team, isExpandable }: ITeamItemProps): JSX.Element {
+  const t = useDirectoryText();
   const [isOpen, setIsOpen] = useState(false);
   const subteamsId = useId();
   const name = team.name ?? team.id;
@@ -72,7 +68,7 @@ function TeamItem({
           </Link>
           {team.description && <span className="truncate text-sm text-fg-muted">{team.description}</span>}
         </span>
-        {team.managedBy != null && <Badge tone="info">{i18n.t("orgAccess.teams.managed")}</Badge>}
+        {team.managedBy != null && <Badge tone="info">{t("teamsManaged")}</Badge>}
       </div>
       {isOpen && (
         <div id={subteamsId} className="ms-5 border-s border-border ps-3">
@@ -89,21 +85,11 @@ function TeamItem({
  * @param props The team's name, whether its subteams show, their element and the toggle.
  * @returns The disclosure button.
  */
-function SubteamsToggle({
-  name,
-  isOpen,
-  controls,
-  onToggle,
-}: {
-  readonly name: string;
-  readonly isOpen: boolean;
-  readonly controls: string;
-  readonly onToggle: () => void;
-}): JSX.Element {
-  const { i18n } = useHost();
+function SubteamsToggle({ name, isOpen, controls, onToggle }: ISubteamsToggleProps): JSX.Element {
+  const t = useDirectoryText();
   return (
     <IconButton
-      label={i18n.t(isOpen ? "orgAccess.teams.hideSubteams" : "orgAccess.teams.showSubteams", { name })}
+      label={t(isOpen ? "teamsHideSubteams" : "teamsShowSubteams", { name })}
       icon={isOpen ? <ChevronDown /> : <ChevronRight />}
       size="sm"
       aria-expanded={isOpen}
@@ -119,20 +105,20 @@ function SubteamsToggle({
  * @param props The team.
  * @returns The subteams, or that there are none.
  */
-function SubteamList({ team }: { readonly team: Team }): JSX.Element {
+function SubteamList({ team }: Pick<ITeamItemProps, "team">): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const subteams = useTeams({ filter: { parent: [team.id] }, sort: "name" });
   function handleMore(): void {
     void subteams.fetchNextPage();
   }
   if (subteams.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   const items = subteams.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0)
-    return <p className="py-1.5 text-sm text-fg-muted">{i18n.t("orgAccess.teams.noSubteams")}</p>;
+  if (items.length === 0) return <p className="py-1.5 text-sm text-fg-muted">{t("teamsNoSubteams")}</p>;
   return (
     <TeamList
       teams={items}
-      label={i18n.t("orgAccess.teams.subteamsOf", { name: team.name ?? team.id })}
+      label={t("teamsSubteamsOf", { name: team.name ?? team.id })}
       isExpandable
       hasMore={subteams.hasNextPage}
       isLoadingMore={subteams.isFetchingNextPage}

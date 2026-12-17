@@ -1,8 +1,8 @@
 import { Button } from "@fundusstack/ui";
 import { FileKey, Plus } from "lucide-react";
 import type { JSX, MouseEvent } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IClientCredentialButtonsProps } from "../interfaces/IClientCredentialButtonsProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Registers a public key or creates a client secret of a service account.
@@ -14,7 +14,7 @@ export function ClientCredentialButtons({
   createButton,
   onCreate,
 }: IClientCredentialButtonsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleRegisterKey(event: MouseEvent<HTMLButtonElement>): void {
     onCreate("key", event.currentTarget);
   }
@@ -24,10 +24,10 @@ export function ClientCredentialButtons({
   return (
     <>
       <Button size="sm" onClick={handleRegisterKey}>
-        <FileKey /> {i18n.t("serviceAccounts.credentials.registerKey")}
+        <FileKey /> {t("serviceAccountsCredentialsRegisterKey")}
       </Button>
       <Button ref={createButton} size="sm" onClick={handleCreateSecret}>
-        <Plus /> {i18n.t("serviceAccounts.credentials.create")}
+        <Plus /> {t("serviceAccountsCredentialsCreate")}
       </Button>
     </>
   );

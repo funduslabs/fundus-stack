@@ -16,6 +16,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
 import type { IDeleteTeamButtonProps } from "../interfaces/IDeleteTeamButtonProps.ts";
 import { useDeleteTeam } from "../hooks/useDeleteTeam.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Deletes a team after asking; a refusal shows in a toast.
@@ -25,6 +26,7 @@ import { useDeleteTeam } from "../hooks/useDeleteTeam.ts";
  */
 export function DeleteTeamButton({ version, name }: IDeleteTeamButtonProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const remove = useDeleteTeam(name);
   const onError = useWriteErrorToast();
   function handleConfirm(): void {
@@ -34,13 +36,13 @@ export function DeleteTeamButton({ version, name }: IDeleteTeamButtonProps): JSX
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="danger">
-          <Trash2 /> {i18n.t("orgAccess.teams.delete")}
+          <Trash2 /> {t("teamsDelete")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{i18n.t("orgAccess.teams.deleteTitle", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{i18n.t("orgAccess.teams.deleteDescription")}</AlertDialogDescription>
+          <AlertDialogTitle>{t("teamsDeleteTitle", { name })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("teamsDeleteDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{i18n.t("orgAccess.cancel")}</AlertDialogCancel>

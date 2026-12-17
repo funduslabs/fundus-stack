@@ -1,8 +1,8 @@
 import { IconButton } from "@fundusstack/ui";
 import { X } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRemoveTeamMemberButtonProps } from "../interfaces/IRemoveTeamMemberButtonProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Removes a member from a team.
@@ -16,13 +16,13 @@ export function RemoveTeamMemberButton({
   isRemoving,
   onRemove,
 }: IRemoveTeamMemberButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleClick(): void {
     onRemove(member);
   }
   return (
     <IconButton
-      label={i18n.t("orgAccess.members.remove", { name })}
+      label={t("membersRemove", { name })}
       icon={<X />}
       variant="danger-ghost"
       size="sm"

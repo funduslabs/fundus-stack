@@ -3,10 +3,10 @@ import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/
 import { toast } from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IClientCredentialRequest } from "../interfaces/IClientCredentialRequest.ts";
 import type { IPublicJwk } from "../interfaces/IPublicJwk.ts";
 import type { IUseClientCredentialRequestArgs } from "../interfaces/IUseClientCredentialRequestArgs.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Creates a client credential of a service account. The secret stays in
@@ -21,7 +21,7 @@ export function useClientCredentialRequest({
   kind,
   onRegistered,
 }: IUseClientCredentialRequestArgs): IClientCredentialRequest {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const [created, setCreated] = useState<CreatedServiceAccountCredential | undefined>();
@@ -43,7 +43,7 @@ export function useClientCredentialRequest({
         queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", serviceAccount.id),
       });
       if (kind === "secret") return setCreated(credential);
-      toast(i18n.t("serviceAccounts.credentials.registered", { name: credential.credential.name }), {
+      toast(t("serviceAccountsCredentialsRegistered", { name: credential.credential.name }), {
         variant: "success",
       });
       onRegistered();

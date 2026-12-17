@@ -1,7 +1,7 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountActionsProps } from "../interfaces/IServiceAccountActionsProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Suspends an active service account, reactivates a suspended one, and
@@ -11,12 +11,12 @@ import type { IServiceAccountActionsProps } from "../interfaces/IServiceAccountA
  * @returns The buttons.
  */
 export function ServiceAccountActions({ status, actions }: IServiceAccountActionsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <>
       {status === "active" && (
         <Button ref={actions.statusButton} onClick={actions.handleSuspend}>
-          {i18n.t("serviceAccounts.detail.suspend")}
+          {t("serviceAccountsDetailSuspend")}
         </Button>
       )}
       {status === "suspended" && (
@@ -25,11 +25,11 @@ export function ServiceAccountActions({ status, actions }: IServiceAccountAction
           disabled={actions.update.isPending}
           onClick={actions.handleReactivate}
         >
-          {i18n.t("serviceAccounts.detail.reactivate")}
+          {t("serviceAccountsDetailReactivate")}
         </Button>
       )}
       <Button variant="danger" onClick={actions.handleDelete}>
-        {i18n.t("serviceAccounts.detail.delete")}
+        {t("serviceAccountsDetailDelete")}
       </Button>
     </>
   );

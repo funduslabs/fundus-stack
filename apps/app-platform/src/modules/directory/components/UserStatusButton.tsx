@@ -1,8 +1,8 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserStatusButtonProps } from "../interfaces/IUserStatusButtonProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Deactivates an active user after asking, or reactivates a deactivated one.
@@ -17,7 +17,7 @@ export function UserStatusButton({
   isBusy,
   setStatus,
 }: IUserStatusButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleDeactivate(): void {
     setStatus.mutate({ status: "deactivated", etag: document.etag });
   }
@@ -27,19 +27,19 @@ export function UserStatusButton({
   if (document.data.attributes.status === "deactivated") {
     return (
       <Button disabled={isBusy} onClick={handleReactivate}>
-        {i18n.t("user.reactivate")}
+        {t("userReactivate")}
       </Button>
     );
   }
   return (
     <ConfirmButton
       disabled={isBusy || isSelf}
-      title={i18n.t("user.deactivateTitle", { name })}
-      description={i18n.t("user.deactivateDescription")}
-      confirm={i18n.t("user.deactivate")}
+      title={t("userDeactivateTitle", { name })}
+      description={t("userDeactivateDescription")}
+      confirm={t("userDeactivate")}
       onConfirm={handleDeactivate}
     >
-      {i18n.t("user.deactivate")}
+      {t("userDeactivate")}
     </ConfirmButton>
   );
 }

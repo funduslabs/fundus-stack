@@ -6,6 +6,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import { isHidden } from "../../../services/isHidden.ts";
 import type { IUserReadErrorProps } from "../interfaces/IUserReadErrorProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * A user's page when the user could not be read: not found for a user the
@@ -16,17 +17,18 @@ import type { IUserReadErrorProps } from "../interfaces/IUserReadErrorProps.ts";
  */
 export function UserReadError({ error }: IUserReadErrorProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Page>
-      <h1 className="sr-only">{i18n.t("user.notFoundTitle")}</h1>
+      <h1 className="sr-only">{t("userNotFoundTitle")}</h1>
       {isHidden(error) ? (
         <EmptyState
           icon={<UserX />}
-          title={i18n.t("user.notFoundTitle")}
-          description={i18n.t("user.notFound")}
+          title={t("userNotFoundTitle")}
+          description={t("userNotFound")}
           actions={
             <Button asChild>
-              <Link to="/organization/users">{i18n.t("user.backToUsers")}</Link>
+              <Link to="/organization/users">{t("userBackToUsers")}</Link>
             </Button>
           }
         />

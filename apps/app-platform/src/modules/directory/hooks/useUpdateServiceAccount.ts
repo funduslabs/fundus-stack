@@ -4,6 +4,7 @@ import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Suspends or reactivates a service account (`PATCH
@@ -19,6 +20,7 @@ export function useUpdateServiceAccount(
   onSettled: () => void,
 ): UseMutationResult<ServiceAccount, Error, ServiceAccountChanges> {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const itemKey = platformQueryKey(scope, "serviceAccounts", "get", serviceAccount.id);
@@ -31,8 +33,11 @@ export function useUpdateServiceAccount(
       queryClient.setQueryData(itemKey, updated);
       // The list reads again when it is shown; this account only when it is unknown how it is now.
       await queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
-      const key = updated.status === "suspended" ? "suspended" : "reactivated";
-      toast(i18n.t(`serviceAccounts.detail.${key}`, { name: updated.name }), { variant: "success" });
+      const key =
+        updated.status === "suspended"
+          ? "serviceAccountsDetailSuspended"
+          : "serviceAccountsDetailReactivated";
+      toast(t(key, { name: updated.name }), { variant: "success" });
     },
     onError: async (error) => {
       toast(errorText(i18n, error), { variant: "error" });

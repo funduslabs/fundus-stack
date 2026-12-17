@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountNameProps } from "../interfaces/IServiceAccountNameProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The way from the service accounts to one of them.
@@ -18,13 +18,13 @@ import type { IServiceAccountNameProps } from "../interfaces/IServiceAccountName
  * @returns The breadcrumb.
  */
 export function ServiceAccountBreadcrumb({ name }: IServiceAccountNameProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link to="/organization/service-accounts">{i18n.t("serviceAccounts.title")}</Link>
+            <Link to="/organization/service-accounts">{t("serviceAccountsTitle")}</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />

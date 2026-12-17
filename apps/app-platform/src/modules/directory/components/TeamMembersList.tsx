@@ -7,6 +7,7 @@ import type { IPrincipalReference } from "../../../interfaces/IPrincipalReferenc
 import { principalKey } from "../../../services/principalKey.ts";
 import type { ITeamMembersListProps } from "../interfaces/ITeamMembersListProps.ts";
 import { useTeamMemberColumns } from "../hooks/useTeamMemberColumns.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The members of a team read so far, by name and kind, or why they could not be read.
@@ -16,6 +17,7 @@ import { useTeamMemberColumns } from "../hooks/useTeamMemberColumns.tsx";
  */
 export function TeamMembersList({ team, canManage, members, rows }: ITeamMembersListProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const names = usePrincipalNames(rows);
   const nameOf = (member: IPrincipalReference): string => names.get(member.id) ?? member.id;
   const columns = useTeamMemberColumns({ team, canManage, nameOf });
@@ -31,12 +33,12 @@ export function TeamMembersList({ team, canManage, members, rows }: ITeamMembers
         <InlineReadError error={members.error} onRetry={handleRetry} />
       ) : (
         <DataTable
-          caption={i18n.t("orgAccess.members.title")}
+          caption={t("membersTitle")}
           columns={columns}
           rows={rows}
           getRowId={principalKey}
           isLoading={members.isPending}
-          emptyState={i18n.t("orgAccess.members.empty")}
+          emptyState={t("membersEmpty")}
         />
       )}
       {members.hasNextPage && (

@@ -6,6 +6,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountsTableProps } from "../interfaces/IServiceAccountsTableProps.ts";
 import { useServiceAccountColumns } from "../hooks/useServiceAccountColumns.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The service accounts read so far; a row opens the account.
@@ -14,7 +15,8 @@ import { useServiceAccountColumns } from "../hooks/useServiceAccountColumns.tsx"
  * @returns The table.
  */
 export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): JSX.Element {
-  const { i18n, session } = useHost();
+  const { session } = useHost();
+  const t = useDirectoryText();
   const navigate = useNavigate();
   const columns = useServiceAccountColumns();
   function handleRowClick(account: ServiceAccount): void {
@@ -22,7 +24,7 @@ export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): 
   }
   return (
     <DataTable
-      caption={i18n.t("serviceAccounts.caption", { tenant: session.tenant.name })}
+      caption={t("serviceAccountsCaption", { tenant: session.tenant.name })}
       columns={columns}
       rows={accounts.data?.pages.flatMap((page) => page.items) ?? []}
       getRowId={(account) => account.id}
@@ -31,8 +33,8 @@ export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): 
       emptyState={
         <EmptyState
           icon={<Bot />}
-          title={i18n.t("serviceAccounts.empty")}
-          description={i18n.t("serviceAccounts.emptyDescription")}
+          title={t("serviceAccountsEmpty")}
+          description={t("serviceAccountsEmptyDescription")}
         />
       }
     />
