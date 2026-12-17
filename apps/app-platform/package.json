@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/app-platform",
-  "version": "0.14.7",
+  "version": "0.14.8",
   "private": true,
   "description": "The Module Federation host of the Fundus platform: layout, navigation, product switcher, its extension points and the loading of every module of the tenant by its module configuration.",
   "license": "Apache-2.0",

@@ -1,5 +1,37 @@
 # @fundusstack/service-gateway
 
+## 0.31.0
+
+### Minor Changes
+
+- fca06f6: `service-gateway` serves the host page (`FUN-157`, part B): with the new `appPlatformUrl`, every `GET` and `HEAD` at a
+  tenant's address outside the API, the module files and the services' own paths goes to the image of `app-platform`.
+  The gateway sets the Content Security Policy with a fresh style nonce, `no-store` and the security headers of the
+  page, and the browser cookie for the sign-in API. A user with an active local module gets its address, with its
+  WebSocket, in the policy; no other user of the tenant does. Without `appPlatformUrl` the host page still comes from
+  `service-platform`.
+- 15562cb: `service-gateway` serves the files of modules (`FUN-157`, part A): `/_modules/<slug>/<path>` comes from the module's
+  server, for the user session of the tenant of the host, for every module of the tenant's module list, customer modules
+  included (with the tenant's client certificate, behind the address guard of the way out). The gateway checks no
+  permission, version or license. The entry and every other file without a content hash in its name are fetched every
+  time, so a new build is live on the next page load; a file with one is kept in Valkey per tenant and module.
+  `service-platform` no longer serves module files (`moduleAssetsMiddleware` and `serveModuleAsset` are removed), and its
+  unused `durations.proxyTimeout` and `durations.proxyIdleTimeout` are gone.
+- ace8786: `service-platform` no longer serves the host page (`FUN-157`, part C): `hostPageMiddleware` and the variable
+  `FUNDUS_APP_PLATFORM_DIR` are gone, and its image and chart hold no build of `app-platform` (the chart's `hostPage`
+  values are removed). `service-gateway` requires `appPlatformUrl` and is ready only while `app-platform` answers, so
+  `app-platform` runs first. The charts set `appPlatformUrl` to the Service of `app-platform`; Compose runs
+  `app-platform` on its own network with the gateway, before the gateway.
+
+### Patch Changes
+
+- Updated dependencies [4b1a73e]
+  - @fundusstack/core@0.8.0
+  - @fundusstack/config@0.3.4
+  - @fundusstack/manifest@0.8.3
+  - @fundusstack/mtls@0.3.3
+  - @fundusstack/server@0.16.1
+
 ## 0.30.1
 
 No changes in this release.

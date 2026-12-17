@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/testing",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Black-box test setup of Fundus services: Testcontainers environment, PostgreSQL roles and tenant queries, service process, HTTP exchanges, Mailpit, generic Cucumber steps, the API coverage gate the fake platform for product services, and the contract test suite every service runs.",
   "license": "Apache-2.0",
   "repository": {
