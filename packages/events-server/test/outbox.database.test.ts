@@ -2,7 +2,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createLogger, type EventEnvelope, type IResult, type LogEntry, ok } from "@fundusstack/core";
 import {
-  createProductCredentials,
+  createServiceCredentials,
   type DeleteRelationshipsInput,
   type RelationshipUpdate,
 } from "@fundusstack/platform-sdk";
@@ -671,14 +671,14 @@ describe("delivery to the platform and to subscribers", () => {
   /** The platform targets with the product credential of the stub. */
   function platformInput(): {
     platformUrl: string;
-    credentials: ReturnType<typeof createProductCredentials>;
+    credentials: ReturnType<typeof createServiceCredentials>;
   } {
     return {
       platformUrl: url,
-      credentials: createProductCredentials({
+      credentials: createServiceCredentials({
         platformUrl: url,
-        productSlug: "product",
-        clientSecret: "secret",
+        serviceSlug: "product",
+        authentication: { clientSecret: "secret" },
       }),
     };
   }
