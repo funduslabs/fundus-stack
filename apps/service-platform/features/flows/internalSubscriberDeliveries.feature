@@ -9,8 +9,9 @@ Feature: Deliver platform events to internal subscribers
   The test subscriber `wiki` subscribes to `platform.user.deleted`,
   `platform.user.deactivated`, `platform.product.*` and
   `platform.tenant.purge_due`, the test subscriber
-  `service-operator`, which is no product, to `platform.user.deactivated` and
-  `platform.tenant.*`.
+  `service-operator`, which is no product, to `platform.user.deactivated`,
+  `platform.tenant.*` and the events of the operators' own sessions, sign-ins
+  and authenticator apps.
 
   Background:
     Given an organization "acme" with the owner "alice"

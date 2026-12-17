@@ -4,7 +4,9 @@ import { internalSubscriberSecretOf } from "../webhooks/internalSubscriberSecret
 /**
  * The internal subscribers of the test installation, all served by the stub
  * product: `wiki` (the test product of that name) and `service-operator`
- * (a service that is no product). The secrets are test values only.
+ * (a service that is no product), which also gets the events of the
+ * operators' own sessions, sign-ins and authenticator apps. The secrets are
+ * test values only.
  */
 export function testInternalSubscribers(stubProductUrl: string): Record<string, unknown>[] {
   return [
@@ -22,7 +24,13 @@ export function testInternalSubscribers(stubProductUrl: string): Record<string, 
     {
       name: "service-operator",
       url: `${stubProductUrl}${internalSubscriberPathOf("service-operator")}`,
-      eventTypes: ["platform.user.deactivated", "platform.tenant.*"],
+      eventTypes: [
+        "platform.user.deactivated",
+        "platform.tenant.*",
+        "platform.operator_session.*",
+        "platform.operator_sign_in.*",
+        "platform.operator_mfa_factor.*",
+      ],
       secret: internalSubscriberSecretOf("service-operator"),
     },
   ];
