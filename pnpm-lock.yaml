@@ -706,6 +706,9 @@ importers:
       '@fundusstack/platform-sdk':
         specifier: workspace:^
         version: link:../platform-sdk
+      '@fundusstack/server':
+        specifier: workspace:^
+        version: link:../server
     devDependencies:
       '@fundusstack/testing':
         specifier: workspace:*
@@ -713,6 +716,9 @@ importers:
       '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
+      '@opentelemetry/sdk-trace':
+        specifier: 'catalog:'
+        version: 3.1.1(@opentelemetry/api@1.10.0)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

@@ -103,6 +103,12 @@ await outbox.enqueueRelationshipWrite(transaction, {
 message id; pass the ids to `applyQueuedRelationships` to learn whether
 exactly those changes were applied.
 
+Give the transaction the `traceparent` of the request span
+(`traceparent: formatTraceparent(fields.trace)` of `@fundusstack/server`):
+every event `emitEvent` creates then carries it, so whoever handles the
+event continues the trace (policy § 10.7 (3)). The platform removes it
+before an event leaves the installation.
+
 Every message carries the transaction's `tenantId`; `enqueueEvent` refuses
 an event of another tenant. Queue relationship updates as `touch` where you
 can: delivery is at least once, and a repeated `create` fails.
@@ -137,6 +143,7 @@ const dispatcher = createOutboxDispatcher({
     }),
   },
   logger,
+  telemetry, // `createTelemetry` of `@fundusstack/server`: a span per round and per message
 });
 const worker = dispatcher.start(); // every replica runs one; worker.stop() at shutdown
 
@@ -177,6 +184,13 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
 - **Retries:** a failed delivery is due again after `retryMs` (default five
   seconds), doubled with every attempt; after `maxAttempts` (default 10) it
   is `dead` and stays for inspection with its `last_error`.
+- **Spans:** with `telemetry`, every round and every message runs in a
+  span of its own (policy § 10.7 (4)). An event's span (`outbox.event`)
+  continues the event's `traceparent` and links to it; a relationship
+  message's continues the round. A target gets the span as
+  `delivery.trace`; `platformEventTarget` sends it as `traceparent` with
+  the event's own in the body. `startPollingWorker` takes `telemetry` as
+  well and gives `runRound` and `whenIdle` the trace context of their span.
 - **Retention:** `processed` messages are deleted after `retentionMs`
   (default seven days), at most once a minute, busy or idle.
 - **Targets:** every event is queued once per name in `eventTargets`. An
@@ -238,6 +252,11 @@ return new Response(null, { status: 204 });
   answer `2xx` to a repeat without handling it again.
 - **Answer quickly** with `2xx`; anything else, a timeout or a redirect
   counts as a failure and is retried with exponential backoff.
+- **Continue the trace.** The delivery's `traceparent` header is the
+  span of the platform's attempt, so the request span of the route is
+  already in the event's trace; the body's `traceparent` names the span
+  that published the event. Handle it later with `runInSpan` of
+  `@fundusstack/server` and `traceparent: event.traceparent`.
 - **Scope by `tenantId`.** Every event carries the tenant it belongs to;
   apply it only to that tenant's data.
 - **Expect any order.** Deliveries are retried independently, so an older

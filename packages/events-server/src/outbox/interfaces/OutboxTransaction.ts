@@ -9,4 +9,10 @@ export interface OutboxTransaction {
   readonly tenantId: string;
   /** Runs a statement inside that transaction. */
   readonly execute: OutboxExecute;
+  /**
+   * W3C `traceparent` of the span that makes the state change (the request
+   * span, `formatTraceparent(trace)` of `@fundusstack/server`); every event
+   * `emitEvent` creates in the transaction carries it (policy § 10.7 (3)).
+   */
+  readonly traceparent?: string;
 }

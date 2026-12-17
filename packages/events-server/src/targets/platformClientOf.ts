@@ -6,9 +6,13 @@ import type { PlatformTargetInput } from "./interfaces/PlatformTargetInput.ts";
  * A platform client with the product credential of one tenant. Every
  * credential is checked to belong to that tenant before it is used, also
  * one from a custom `credentials`, so a message never acts in another
- * tenant.
+ * tenant. With `traceparent` every request sends it.
  */
-export function platformClientOf(input: PlatformTargetInput, tenantId: string): PlatformClient {
+export function platformClientOf(
+  input: PlatformTargetInput,
+  tenantId: string,
+  traceparent?: string,
+): PlatformClient {
   const transport = input.credentials.forTenant(tenantId);
   return createPlatformClient({
     platformUrl: input.platformUrl,
@@ -26,5 +30,6 @@ export function platformClientOf(input: PlatformTargetInput, tenantId: string): 
       },
     },
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+    ...(traceparent === undefined ? {} : { traceparent: () => traceparent }),
   });
 }

@@ -1,4 +1,5 @@
 import type { Logger } from "@fundusstack/core";
+import type { Telemetry } from "@fundusstack/server";
 import type { Outbox } from "./Outbox.ts";
 import type { OutboxExecute } from "./OutboxExecute.ts";
 import type { OutboxTargets } from "./OutboxTargets.ts";
@@ -19,6 +20,13 @@ export interface OutboxDispatcherInput<TUpdate, TFilter> {
   readonly targets: OutboxTargets<TUpdate, TFilter>;
   /** Where failures are reported (`warn`). */
   readonly logger: Logger;
+  /**
+   * The tracer of the service: every round and every message gets a span of
+   * its own (policy § 10.7 (4)), an event's linked to the event's
+   * `traceparent`. Without it the targets still get trace ids that continue
+   * the event's trace.
+   */
+  readonly telemetry?: Pick<Telemetry, "tracer">;
   /** Messages one replica claims at once; default 20. */
   readonly batchSize?: number;
   /** Attempts before a message is `dead`; default 10. */

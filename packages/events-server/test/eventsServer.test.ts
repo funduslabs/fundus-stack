@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { createLogger, type LogEntry, ok } from "@fundusstack/core";
 import { http, HttpResponse } from "msw";
 import { type SetupServer, setupServer } from "msw/node";
+import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { describe, expect, it } from "vitest";
 import {
   createWebhookSecret,
@@ -233,6 +234,31 @@ describe("startPollingWorker", () => {
     const after = rounds;
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(rounds).toBe(after);
+  });
+
+  it("runs every round and every idle step in a span of its own, the root of a new trace", async () => {
+    const exporter = new InMemorySpanExporter();
+    const provider = new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter })] });
+    const traceIds: string[] = [];
+    const worker = startPollingWorker({
+      runRound: async (trace) => {
+        traceIds.push(trace.traceId);
+        return traceIds.length === 1 ? "more" : "idle";
+      },
+      whenIdle: async () => {},
+      intervalMs: 1000,
+      logger: recordingLogger().logger,
+      name: "purge",
+      telemetry: { tracer: provider.getTracer("test") },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await worker.stop();
+    await provider.forceFlush();
+    const spans = exporter.getFinishedSpans();
+    expect(spans.map((span) => span.name)).toEqual(["purge round", "purge round", "purge idle"]);
+    expect(spans.slice(0, 2).map((span) => span.spanContext().traceId)).toEqual(traceIds);
+    expect(new Set(spans.map((span) => span.spanContext().traceId)).size).toBe(3);
+    expect(spans.every((span) => span.parentSpanContext === undefined)).toBe(true);
   });
 });
 

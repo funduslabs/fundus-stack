@@ -10,6 +10,7 @@ import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fu
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import postgres, { type Sql } from "postgres";
+import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createOutboxDispatcher as createOutboxDispatcherResult,
@@ -78,12 +79,19 @@ function executorOf(connection: Sql | postgres.TransactionSql): OutboxExecute {
     (await connection.unsafe(statement.text, [...statement.values])) as unknown as readonly TRow[];
 }
 
-/** Runs work in a tenant transaction, as a product's service does. */
+/** Runs work in a tenant transaction, as a product's service does, in the span of `traceparent` when given. */
 function inTenantTransaction<TResult>(
   tenantId: string,
   work: (transaction: OutboxTransaction) => Promise<TResult>,
+  traceparent?: string,
 ): Promise<TResult> {
-  return sql.begin((transaction) => work({ tenantId, execute: executorOf(transaction) })) as Promise<TResult>;
+  return sql.begin((transaction) =>
+    work({
+      tenantId,
+      execute: executorOf(transaction),
+      ...(traceparent === undefined ? {} : { traceparent }),
+    }),
+  ) as Promise<TResult>;
 }
 
 /** The stored messages, oldest first. */
@@ -727,6 +735,46 @@ describe("delivery to the platform and to subscribers", () => {
       keyOf(1),
     ]);
     expect((await storedMessages()).every((message) => message.status === "processed")).toBe(true);
+  });
+
+  it("carries the trace of the publishing span over the outbox to the platform", async () => {
+    answer = (request) => ({
+      status: 201,
+      body: { data: { type: "events", id: request.headers["idempotency-key"] } },
+    });
+    const exporter = new InMemorySpanExporter();
+    const provider = new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter })] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
+    const dispatcher = dispatcherOf({
+      outbox,
+      targets: { events: { platform: platformEventTarget(platformInput()) } },
+      telemetry: { tracer: provider.getTracer("test") },
+    });
+    const traceparent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    const event = await inTenantTransaction(
+      TENANT_A,
+      (transaction) =>
+        outbox.emitEvent(transaction, { type: "product.server_created", actor: ACTOR, data: {} }),
+      traceparent,
+    );
+
+    expect(event.traceparent).toBe(traceparent);
+    expect(await dispatcher.dispatchBatch()).toBe(1);
+
+    await provider.forceFlush();
+    const [span] = exporter.getFinishedSpans();
+    expect(span).toMatchObject({
+      name: "outbox.event",
+      attributes: { "fundus.event.type": "product.server_created" },
+    });
+    expect(span?.spanContext().traceId).toBe("4bf92f3577b34da6a3ce929d0e0e4736");
+    expect(span?.links.map((link) => link.context.spanId)).toEqual(["00f067aa0ba902b7"]);
+    const [post] = requests.filter((request) => request.path === "/api/platform/v1/events");
+    // The request continues the span of the delivery, the body names the span that published the event.
+    expect(post?.headers["traceparent"]).toBe(
+      `00-4bf92f3577b34da6a3ce929d0e0e4736-${span?.spanContext().spanId}-01`,
+    );
+    expect(JSON.parse(post?.body ?? "{}")).toMatchObject({ data: { attributes: { traceparent } } });
   });
 
   it("fails a delivery the platform answers with 409 until it is dead", async () => {

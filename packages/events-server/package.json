@@ -34,11 +34,13 @@
   },
   "dependencies": {
     "@fundusstack/core": "workspace:^",
-    "@fundusstack/platform-sdk": "workspace:^"
+    "@fundusstack/platform-sdk": "workspace:^",
+    "@fundusstack/server": "workspace:^"
   },
   "devDependencies": {
     "@fundusstack/testing": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
+    "@opentelemetry/sdk-trace": "catalog:",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "postgres": "catalog:",
