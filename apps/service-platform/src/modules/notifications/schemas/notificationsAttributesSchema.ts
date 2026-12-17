@@ -9,6 +9,8 @@ export const notificationsAttributesSchema = z.object({
   title: z.string().optional(),
   /** Read-only: in the language of the reader. */
   body: z.string().optional(),
+  /** Read-only: the path in the console of what it is about, `/<slug>/…`; absent when the product names none. */
+  link: z.string().optional(),
   read: z.boolean().optional(),
   /** Read-only. */
   createdAt: timestampSchema.optional(),

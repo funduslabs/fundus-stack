@@ -20,6 +20,12 @@ defineRouteMeta({
               },
               title: { type: "string", description: "In the language of the reader.", readOnly: true },
               body: { type: "string", description: "In the language of the reader.", readOnly: true },
+              link: {
+                type: "string",
+                description:
+                  "The path in the console of the page the notification is about, `/<slug>/…`; absent when the product names none.",
+                readOnly: true,
+              },
               read: { type: "boolean", description: "Whether the receiver marked it as read." },
               createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
             },

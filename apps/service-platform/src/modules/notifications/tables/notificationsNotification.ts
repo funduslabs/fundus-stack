@@ -27,6 +27,8 @@ export const notificationsNotification = platformSchema
       title: jsonb("title").$type<LocalizedText>().notNull(),
       /** The body by language. */
       body: jsonb("body").$type<LocalizedText>().notNull(),
+      /** The path in the console of what it is about, `/<slug>/…`; `null` when the template names none. */
+      link: text("link"),
       /** Whether the receiver marked it as read. */
       read: boolean("read").notNull().default(false),
       /** When it was created. */
