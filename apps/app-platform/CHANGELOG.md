@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.15.2
+
+### Patch Changes
+
+- 39356b5: The sign-in, consent and invitation screens live in the identity domain (`src/modules/identity/`) and follow policy 07: one export per file, their texts in the domain's locales, and every request in a TanStack Query hook under a query client of their own. `src/index.tsx` renders a screen without the console itself and hands `startHost` the sign-in for a missing session as a callback, so the shared code imports no domain.
+- cbe7e3b: Every route of the host is a file of its own in `src/routes/` (policy 07 § 7.5): the root, the layout, each host page and the page not found are module-level routes, and the factories of the modules' `/<slug>` routes live there too. The tree is assembled and the router created in `services/`, the sidebar entries are data in `constants/HOST_NAVIGATION.ts`, and the layout gets the notifications through a slot instead of importing them.
+
 ## 0.15.1
 
 ### Patch Changes
