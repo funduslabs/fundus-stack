@@ -2,7 +2,8 @@
  * @file `Given` steps for webhooks: subscriptions of the scenario's URLs
  * at the webhook receiver, created through the API, and the status the
  * receiver answers with, in general or at one path below the scenario's,
- * and failing deliveries to an internal subscriber.
+ * answers it holds at such a path, and failing deliveries to an internal
+ * subscriber.
  */
 import { interpolate } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
@@ -59,6 +60,17 @@ Given(
   "the webhook receiver answers {int} at {string}",
   function (this: PlatformWorld, status: number, path: string) {
     this.environment.webhookReceiver.respondAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`, status);
+  },
+);
+
+Given("the webhook receiver holds its answers at {string}", function (this: PlatformWorld, path: string) {
+  this.environment.webhookReceiver.holdAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`);
+});
+
+Given(
+  "the webhook receiver answers the held requests at {string} with {int}",
+  function (this: PlatformWorld, path: string, status: number) {
+    this.environment.webhookReceiver.answerHeld(`${webhookReceiverPathOf(this.scenarioId)}${path}`, status);
   },
 );
 
