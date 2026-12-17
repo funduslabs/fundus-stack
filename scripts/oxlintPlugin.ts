@@ -5,8 +5,8 @@
 // fundus/catch-returns-err: every `catch` block and `.catch` callback returns `err(…)`, or, in a place of
 // § 7.10 (2), throws (§ 7.10 (3)).
 // fundus/no-module-import: no file in `src/modules/<a>/` imports a file in `src/modules/<b>/`, and no file in a
-// folder at the top of `src/` other than `modules/`, `routes/`, `middleware/` and `plugins/` imports a file in
-// `src/modules/` (§ 7.8 (4) and (5)).
+// folder at the top of `src/` other than `modules/`, `routes/`, `middleware/`, `plugins/` and `commands/` imports
+// a file in `src/modules/` (§ 7.8 (4) and (5)).
 
 import { posix } from "node:path";
 
@@ -159,7 +159,7 @@ const catchReturnsErr = {
 };
 
 /** Top folders of `src/` whose files may import a file in `src/modules/` (§ 7.8 (5)). */
-const COMBINING_FOLDERS = new Set(["modules", "routes", "middleware", "plugins"]);
+const COMBINING_FOLDERS = new Set(["modules", "routes", "middleware", "plugins", "commands"]);
 
 /** The path of a file inside the `src/` of its deployable or package, split into folders and file name. */
 function partsInSource(path: string): string[] | undefined {
@@ -179,7 +179,7 @@ function moduleImportProblem(from: string[], to: string[]): string | undefined {
   const source = moduleOf(from);
   if (source === undefined) {
     if (from.length < 2 || COMBINING_FOLDERS.has(from[0] ?? "")) return undefined;
-    return `Only modules/, routes/, middleware/ and plugins/ may import from src/modules/ (07 Code style § 7.8 (5)).`;
+    return `Only modules/, routes/, middleware/, plugins/ and commands/ may import from src/modules/ (07 Code style § 7.8 (5)).`;
   }
   if (source === target) return undefined;
   return `The module ${source} must not import from the module ${target} (07 Code style § 7.8 (4)).`;

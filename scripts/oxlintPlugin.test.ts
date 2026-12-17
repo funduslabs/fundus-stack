@@ -92,10 +92,11 @@ void describe("fundus/no-module-import", () => {
     deepStrictEqual(reported("no-module-import", "service/src/shared/x.ts", importsFrom(1)), [1, 2, 4]);
   });
 
-  void it("allows routes, middleware, plugins and files directly in src to import a module", () => {
+  void it("allows routes, middleware, plugins, commands and files directly in src to import a module", () => {
     deepStrictEqual(reported("no-module-import", "service/src/routes/x.get.ts", importsFrom(1)), []);
     deepStrictEqual(reported("no-module-import", "service/src/middleware/01.x.ts", importsFrom(1)), []);
     deepStrictEqual(reported("no-module-import", "service/src/plugins/x.ts", importsFrom(1)), []);
+    deepStrictEqual(reported("no-module-import", "service/src/commands/x.ts", importsFrom(1)), []);
     deepStrictEqual(reported("no-module-import", "service/src/x.ts", importsFrom(0)), []);
   });
 });
