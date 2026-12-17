@@ -1,7 +1,7 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { listActiveUserIds } from "../../directory/index.ts";
-import { holdersOfProduct } from "../../registry/index.ts";
+import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
+import { holdersOfProduct } from "./holdersOfProduct.ts";
 import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**

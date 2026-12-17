@@ -21,8 +21,6 @@ export { updateInvitationHandler } from "./handlers/updateInvitationHandler.ts";
 export { updateTeamHandler } from "./handlers/updateTeamHandler.ts";
 export { updateUserHandler } from "./handlers/updateUserHandler.ts";
 export type { InvitedUser } from "./interfaces/InvitedUser.ts";
-export { listActiveUserIds } from "./repositories/listActiveUserIds.ts";
-export { listEveryActiveUserId } from "./repositories/listEveryActiveUserId.ts";
 export { acceptInvitationToken } from "./services/acceptInvitationToken.ts";
 export { inviteUser } from "./services/inviteUser.ts";
 export { reissueOpenInvitation } from "./services/reissueOpenInvitation.ts";

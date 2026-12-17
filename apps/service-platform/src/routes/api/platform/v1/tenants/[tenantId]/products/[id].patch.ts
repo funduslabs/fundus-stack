@@ -13,8 +13,8 @@ import {
   tenantProductsDocumentSchema,
   tenantProductsUpdateDocumentSchema,
   updateTenantProductHeadersSchema,
+  updateTenantProductHandler,
 } from "../../../../../../../modules/registry/index.ts";
-import { updateTenantProductHandler } from "../../../../../../../modules/tenancy/index.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
