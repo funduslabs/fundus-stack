@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { createBuiltInRoles } from "../../access/index.ts";
 import { inviteUser } from "../../directory/index.ts";
@@ -12,7 +12,9 @@ import { insertTenant } from "../repositories/insertTenant.ts";
  * (`queueServiceGrants`) and the invitation of its
  * owner in one transaction and emits `platform.tenant.created`. Returns
  * `undefined` when the slug or the address is taken. The caller ends the
- * setup (`completeTenantSetup`) and mails the invitation after the commit.
+ * setup (`completeTenantSetup`) and mails the invitation after the commit;
+ * the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
+ * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
  */
 export async function insertTenantWithOwner(
   context: ApplicationContext,
@@ -35,5 +37,6 @@ export async function insertTenantWithOwner(
     actor,
     data: { tenantId: tenant.id, invitationId: invited.invitation.id },
   });
+  await reserveQueuedRelationships(transaction);
   return { tenant, invitationToken: invited.token };
 }

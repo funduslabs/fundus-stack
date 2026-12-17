@@ -1,12 +1,14 @@
 /**
  * @file `Given` steps that prepare PostgreSQL: an empty database of the
- * scenario, and many outbox messages at once, written the way the
- * service writes them, for the replica scenario.
+ * scenario, many outbox messages at once, written the way the
+ * service writes them, for the replica scenario, and a busy replica that
+ * claims every outbox message the moment it is committed.
  */
 import { createUuidV7 } from "@fundusstack/core";
 import { useDatabase, waitUntil } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
+import { claimOutboxAtCommit } from "../../support/database/claimOutboxAtCommit.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { insertOutboxRelationship } from "../../support/database/insertOutboxRelationship.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -98,5 +100,13 @@ Given(
         await transaction`insert into platform.outbox_message (tenant_id, id, payload) values (${tenantId}, ${createUuidV7()}, ${transaction.json({ kind: "event", target: "consumers", event })})`;
       }),
     );
+  },
+);
+
+Given(
+  "another replica claims every outbox message the moment it is committed and stays busy",
+  async function (this: PlatformWorld) {
+    this.outboxClaimedAtCommit = true;
+    await claimOutboxAtCommit(this, "on");
   },
 );

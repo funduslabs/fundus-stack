@@ -52,6 +52,7 @@ export function initializeWorld(
   delete world.startFailure;
   delete world.installationConfigFile;
   delete world.lastCommand;
+  world.outboxClaimedAtCommit = false;
   world.pausedContainers = [];
   world.removedRelationships = [];
   world.eventStreams = new Map();
