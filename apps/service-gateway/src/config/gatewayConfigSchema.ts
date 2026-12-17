@@ -43,8 +43,17 @@ export const gatewayConfigSchema = z
       .object({
         /** How long a service may take to send the status and headers of its answer. */
         forwardTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("30s"),
-        /** How long a streamed answer may stay silent before the gateway closes it; the whole stream has no limit. */
+        /**
+         * How long a streamed answer may stay silent before the gateway closes it; the whole stream has no limit.
+         * Server-sent events have `eventStreamIdleTimeout` instead.
+         */
         forwardIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("1m"),
+        /**
+         * How long a stream of server-sent events (`text/event-stream`) may stay silent before the gateway closes
+         * it. Its service sends keep-alive comments, so silence this long means the service hangs. The default is
+         * three heartbeats of `service-platform`'s event stream (`durations.eventStreamHeartbeat`, 25 s).
+         */
+        eventStreamIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("75s"),
         /** How long `service-platform` may take to answer a readiness check. */
         readinessTimeout: durationSchema.prefault("2s"),
       })

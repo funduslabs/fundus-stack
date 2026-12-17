@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
 import type { ForwardInput } from "./interfaces/ForwardInput.ts";
+import { isEventStream } from "./isEventStream.ts";
 import { sendHeadersAtOnce } from "./sendHeadersAtOnce.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
@@ -44,8 +45,11 @@ const DROPPED_RESPONSE_HEADERS: ReadonlySet<string> = new Set([
  * `bad_gateway`, one that sends no status and headers within
  * `durations.forwardTimeout` `504` `gateway_timeout`. A streamed answer has
  * no total limit; it is closed when the service stays silent for
- * `durations.forwardIdleTimeout`. A client that goes away cancels the
- * request to the service.
+ * `durations.forwardIdleTimeout`. A stream of server-sent events may be
+ * silent between two events for long; its service sends keep-alive
+ * comments instead, and the gateway closes it only after
+ * `durations.eventStreamIdleTimeout` without them, when the service
+ * hangs. A client that goes away cancels the request to the service.
  *
  * It uses `node:http` rather than `fetch`, which does not let the gateway
  * keep the `Host` of the client for `service-platform`, and passes the
@@ -113,14 +117,14 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
     return new Response(null, { status, headers: answer });
   }
   const stream = Readable.toWeb(upstream) as ReadableStream<Uint8Array>;
-  return new Response(
-    sendHeadersAtOnce(limitIdleTime(stream, { idleTimeoutMs: input.durations.forwardIdleTimeout })),
-    {
-      status,
-      statusText: upstream.statusMessage ?? "",
-      headers: answer,
-    },
-  );
+  const idleTimeoutMs = isEventStream(answer)
+    ? input.durations.eventStreamIdleTimeout
+    : input.durations.forwardIdleTimeout;
+  return new Response(sendHeadersAtOnce(limitIdleTime(stream, { idleTimeoutMs })), {
+    status,
+    statusText: upstream.statusMessage ?? "",
+    headers: answer,
+  });
 }
 
 /**
