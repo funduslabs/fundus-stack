@@ -36,7 +36,9 @@ export function useSaveRole(
       }
       const permissionIds = [...selected].toSorted();
       const key = idempotencyKey({ ...input, permissionIds });
-      return createRole(fetch, { ...input, permissionIds, idempotencyKey: key });
+      const created = await createRole(fetch, { ...input, permissionIds, idempotencyKey: key });
+      if (!created.isOk) throw created.error;
+      return created.value;
     },
     success: (input) =>
       t(props.mode === "edit" ? "rolesSaved" : "rolesCreated", {

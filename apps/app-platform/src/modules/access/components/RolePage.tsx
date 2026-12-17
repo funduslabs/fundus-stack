@@ -3,9 +3,8 @@ import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useOrganizationResource } from "../../../hooks/useOrganizationResource.ts";
-import type { IRoleAttributes } from "../interfaces/IRoleAttributes.ts";
 import { RoleDetails } from "./RoleDetails.tsx";
+import { useRoleResource } from "../hooks/useRoleResource.ts";
 
 /**
  * A role: its permissions and who holds it directly. Holders of
@@ -18,7 +17,7 @@ import { RoleDetails } from "./RoleDetails.tsx";
 export function RolePage(): JSX.Element {
   const { i18n } = useHost();
   const { roleId = "" } = useParams({ strict: false });
-  const role = useOrganizationResource<IRoleAttributes>(`/roles/${encodeURIComponent(roleId)}`);
+  const role = useRoleResource(roleId);
   if (role.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   if (role.data === undefined) return <ReadFailure error={role.error} />;
   return <RoleDetails key={role.data.resource.id} role={role.data} />;
