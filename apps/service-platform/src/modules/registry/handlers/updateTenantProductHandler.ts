@@ -1,13 +1,11 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { assertTenantActive } from "../services/assertTenantActive.ts";
-import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
-import { readTenant } from "../services/readTenant.ts";
-import {
-  toTenantProductResult,
-  updateTenantProduct,
-  type UpdateTenantProductRequest,
-} from "../../registry/index.ts";
+import { assertTenantActive } from "../../tenancy/services/assertTenantActive.ts";
+import { assertTenantChangeable } from "../../tenancy/services/assertTenantChangeable.ts";
+import { readTenant } from "../../tenancy/services/readTenant.ts";
+import { toTenantProductResult } from "../mappers/toTenantProductResult.ts";
+import { updateTenantProduct } from "../services/updateTenantProduct.ts";
+import type { UpdateTenantProductRequest } from "../interfaces/UpdateTenantProductRequest.ts";
 import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
 
 /**

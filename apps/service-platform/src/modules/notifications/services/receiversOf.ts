@@ -2,7 +2,8 @@ import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
 import type { EventAudience, EventEnvelope } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { listActiveUserIds, listEveryActiveUserId } from "../../directory/index.ts";
+import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
+import { listEveryActiveUserId } from "../../../repositories/listEveryActiveUserId.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**

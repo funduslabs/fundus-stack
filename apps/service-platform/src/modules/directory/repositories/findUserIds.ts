@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { UserIdsInput } from "../interfaces/UserIdsInput.ts";
+import type { UserIdsInput } from "../../../interfaces/UserIdsInput.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**

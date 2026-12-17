@@ -41,9 +41,6 @@ export { getDeletionConfirmationPathSchema } from "./schemas/getDeletionConfirma
 export { getDeletionConfirmationQuerySchema } from "./schemas/getDeletionConfirmationQuerySchema.ts";
 export { reissueOwnerInvitationOfTenant } from "./services/reissueOwnerInvitationOfTenant.ts";
 export { resetOwnerAccessOfTenant } from "./services/resetOwnerAccessOfTenant.ts";
-export { getTenantProductHandler } from "./handlers/getTenantProductHandler.ts";
-export { listTenantProductsHandler } from "./handlers/listTenantProductsHandler.ts";
-export { updateTenantProductHandler } from "./handlers/updateTenantProductHandler.ts";
 export { resendTenantOwnerInvitationHandler } from "./handlers/resendTenantOwnerInvitationHandler.ts";
 export { resetTenantOwnerAccessHandler } from "./handlers/resetTenantOwnerAccessHandler.ts";
 export { resetTenantOwnerAccessHeadersSchema } from "./schemas/resetTenantOwnerAccessHeadersSchema.ts";

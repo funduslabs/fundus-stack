@@ -93,3 +93,6 @@ export { updateProductDeletion } from "./repositories/updateProductDeletion.ts";
 export { lockTenantProducts } from "./repositories/lockTenantProducts.ts";
 export { emitProductPurgeDue } from "./services/emitProductPurgeDue.ts";
 export type { TenantProductDeletion } from "./interfaces/TenantProductDeletion.ts";
+export { getTenantProductHandler } from "./handlers/getTenantProductHandler.ts";
+export { listTenantProductsHandler } from "./handlers/listTenantProductsHandler.ts";
+export { updateTenantProductHandler } from "./handlers/updateTenantProductHandler.ts";
