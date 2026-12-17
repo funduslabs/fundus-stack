@@ -1,5 +1,33 @@
 # @fundusstack/service-platform
 
+## 0.25.0
+
+### Minor Changes
+
+- 7cf367a: Breaking: every operation of the platform that is neither public nor of the authorisation server accepts only a JWT of
+  policy § 9.6 (`productJwt`), no session cookie, operator session or opaque token any more (§ 9.5 (3), (4), `FUN-189`);
+  `openapi:export` refuses an operation that does. A client reaches them through `service-gateway`, which exchanges its
+  cookie or token. The gateway now exchanges the session of an operator too: on the operator address the token endpoint
+  issues the operator's JWT (no `tenantId`, the operator address as `iss`), which the platform accepts while the operator
+  is listed in `platform.operators`. The gateway's own token exchange (its client certificate and `X-Fundus-Admission: 1`)
+  is no longer counted against the client's rate limit; the request it serves is.
+- 1deeb51: Delegations and the `jwt-bearer` grant (RFC 7523, policy § 9.7 (2), `FUN-218`). A user lets a service of the
+  installation act for them outside a request with `POST /auth/delegations` (`service`, `receivers`, `expiresAt` at most
+  90 days away; a recent session only, so no service can grant itself one), lists them with `GET /auth/delegations` and
+  revokes one with `DELETE /auth/delegations/{id}`; events `platform.delegation.created` and `platform.delegation.revoked`.
+  A delegation takes effect only as SpiceDB relationships, written before the answer, and its `delegate` expires with it.
+  The token endpoint accepts `urn:ietf:params:oauth:grant-type:jwt-bearer` from a service that authenticates with
+  `private_key_jwt` (with its secret it is `unauthorized_client`) and presents an assertion it signed for the user; it
+  issues a JWT with the user as `sub` and the service in `act` only while SpiceDB holds the delegation for the requested
+  receiver, else `invalid_grant`. Delegations end when the user is deactivated or deleted and when the organization
+  disables the product of the service. The metadata lists the grant.
+
+### Patch Changes
+
+- Updated dependencies [b3c8393]
+  - @fundusstack/authz@0.6.0
+  - @fundusstack/events-server@0.8.2
+
 ## 0.24.0
 
 ### Minor Changes
