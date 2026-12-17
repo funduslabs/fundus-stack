@@ -264,7 +264,8 @@ The signed-in user's own notifications, which the platform derives from the even
 | `notifications.get(id)`                    | `GET /auth/notifications/{id}`, with its `etag`                              |
 | `notifications.update(id, { etag, read })` | `PATCH /auth/notifications/{id}` with `If-Match`; marks it as read or unread |
 
-`title` and `body` are in the user's language. `filter: { read: false }` lists the unread ones. Another user's
+`title` and `body` are in the user's language, and `link`, when the product names one, is the path of the page in
+the console the notification is about. `filter: { read: false }` lists the unread ones. Another user's
 notification is `404`; a change in between is `412`.
 
 The operations accept a session only, so only a client with the `moduleFetch` transport can call them; with
