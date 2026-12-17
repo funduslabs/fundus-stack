@@ -1,4 +1,4 @@
-import type { Invitation } from "./Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 
 /**
  * The columns a change of an invitation sets.

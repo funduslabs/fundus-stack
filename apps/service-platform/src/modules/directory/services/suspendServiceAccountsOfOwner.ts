@@ -1,7 +1,7 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
-import type { OwnedServiceAccountsInput } from "../interfaces/OwnedServiceAccountsInput.ts";
+import type { OwnedServiceAccountsInput } from "../../../interfaces/OwnedServiceAccountsInput.ts";
 import { toServiceAccountMembershipUpdate } from "../mappers/toServiceAccountMembershipUpdate.ts";
 import { lockActiveServiceAccountsOfOwner } from "../repositories/lockActiveServiceAccountsOfOwner.ts";
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";

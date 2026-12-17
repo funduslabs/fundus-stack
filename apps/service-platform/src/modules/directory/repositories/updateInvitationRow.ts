@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { UpdateInvitationRowInput } from "../interfaces/UpdateInvitationRowInput.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Changes an invitation and returns it as stored.

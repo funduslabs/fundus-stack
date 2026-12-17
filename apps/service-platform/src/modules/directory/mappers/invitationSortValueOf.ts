@@ -1,4 +1,4 @@
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationSortField } from "../interfaces/InvitationSortField.ts";
 
 /**

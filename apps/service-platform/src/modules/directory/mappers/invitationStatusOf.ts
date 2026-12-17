@@ -1,4 +1,4 @@
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 
 /**
  * The status of an invitation as shown: a pending one past its expiry is

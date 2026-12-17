@@ -9,7 +9,7 @@ import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateInvitationInput } from "../interfaces/CreateInvitationInput.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationChange } from "../interfaces/InvitationChange.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";

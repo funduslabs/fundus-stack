@@ -1,8 +1,8 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { InvitedUser } from "../interfaces/InvitedUser.ts";
-import type { InviteUserInput } from "../interfaces/InviteUserInput.ts";
+import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
+import type { InviteUserInput } from "../../../interfaces/InviteUserInput.ts";
 import { insertInvitation } from "../repositories/insertInvitation.ts";
 
 /**

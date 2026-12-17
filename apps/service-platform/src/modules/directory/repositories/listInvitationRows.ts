@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gt, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationListQuery } from "../interfaces/InvitationListQuery.ts";
 import type { InvitationSortField } from "../interfaces/InvitationSortField.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 import { invitationSortColumns } from "./invitationSortColumns.ts";
 
 /**

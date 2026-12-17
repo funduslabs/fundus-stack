@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { TokenHashInput } from "../interfaces/TokenHashInput.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds an invitation of the transaction's tenant by the hash of its token

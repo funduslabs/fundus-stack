@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds the owner invitation of an operator, the newest one that is

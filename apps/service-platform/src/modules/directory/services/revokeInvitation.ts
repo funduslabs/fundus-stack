@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationRevocation } from "../interfaces/InvitationRevocation.ts";
 import type { UpdateInvitationInput } from "../interfaces/UpdateInvitationInput.ts";
 import { toInvitationResource } from "../mappers/toInvitationResource.ts";

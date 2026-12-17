@@ -1,5 +1,5 @@
 import type { Actor } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 
 /**
  * Where the built-in roles of a new organization are created.
