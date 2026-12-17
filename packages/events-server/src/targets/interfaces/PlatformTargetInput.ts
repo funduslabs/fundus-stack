@@ -7,10 +7,7 @@ import type { FetchFunction, ServiceCredentials } from "@fundusstack/platform-sd
 export interface PlatformTargetInput {
   /** The platform's base URL. */
   readonly platformUrl: string;
-  /**
-   * The product's credentials (`createServiceCredentials`, or the deprecated
-   * `createProductCredentials`), created once per process.
-   */
+  /** The product's credentials (`createServiceCredentials`), created once per process. */
   readonly credentials: Pick<ServiceCredentials, "forTenant">;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: FetchFunction;
