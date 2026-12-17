@@ -1,5 +1,20 @@
 # @fundusstack/module-platform
 
+## 0.10.0
+
+### Minor Changes
+
+- ab4ac0d: Show in-app notifications in the top bar: a bell with the number of unread notifications opens their list, newest
+  first, ten at a time with "Show older", in the user's language. A notification's title opens the page it is about and
+  marks it as read; one or all can be marked as read. The list follows `platform.notification.created` on the realtime
+  channel and reads again whenever the page becomes visible, since the channel may lose an announcement. Loading, empty
+  and error states show in the list.
+
+### Patch Changes
+
+- Updated dependencies [b3c0a8b]
+  - @fundusstack/ui@3.1.0
+
 ## 0.9.1
 
 ### Patch Changes
