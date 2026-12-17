@@ -91,6 +91,7 @@ export const eventEnvelopeSchema: z.ZodObject<
         >
       >
     >;
+    traceparent: z.ZodOptional<z.ZodString>;
   },
   z.core.$strict
 > = z.strictObject({
@@ -101,4 +102,8 @@ export const eventEnvelopeSchema: z.ZodObject<
   actor: actorSchema,
   data: z.record(z.string(), z.unknown()),
   audience: z.array(eventAudienceSchema).optional(),
+  traceparent: z
+    .string()
+    .regex(/^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/u)
+    .optional(),
 });

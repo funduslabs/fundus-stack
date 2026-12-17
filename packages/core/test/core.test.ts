@@ -218,13 +218,16 @@ describe("eventEnvelopeSchema", () => {
 
   it("takes an event with exactly the members of the envelope", () => {
     expect(eventEnvelopeSchema.parse(event)).toEqual(event);
+    const traced = { ...event, traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" };
+    expect(eventEnvelopeSchema.parse(traced)).toEqual(traced);
   });
 
-  it("refuses another member, a name in the actor and a type without a resource", () => {
+  it("refuses another member, a name in the actor, a type without a resource and a broken traceparent", () => {
     for (const other of [
       { ...event, source: "fundus-platform" },
       { ...event, actor: { type: "user", id: "usr_1", displayName: "Ada" } },
       { ...event, type: "user.deleted" },
+      { ...event, traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736" },
     ]) {
       expect(eventEnvelopeSchema.safeParse(other).success).toBe(false);
     }
