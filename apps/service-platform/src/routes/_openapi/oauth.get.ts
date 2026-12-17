@@ -2,7 +2,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { answerNotFound } from "../../http/answerNotFound.ts";
 
 // The OpenAPI components only the operations of the module `oauth` use
-// (see `components.get.ts`); zod twins in `src/modules/oauth/schemas/`.
+// (see `components.get.ts`); zod twins in `src/modules/identity/schemas/`.
 defineRouteMeta({
   openAPI: {
     tags: ["internal"],

@@ -1,6 +1,6 @@
 import type { OpenIdConfiguration } from "../interfaces/OpenIdConfiguration.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { authorizationServerMetadataOf } from "../../identity/index.ts";
+import { authorizationServerMetadataOf } from "../services/authorizationServerMetadataOf.ts";
 
 /**
  * OpenID Connect Discovery of the host's tenant: the Authorization Server

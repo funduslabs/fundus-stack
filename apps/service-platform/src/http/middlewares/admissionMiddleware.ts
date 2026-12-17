@@ -1,9 +1,8 @@
 import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { authenticateReceiverJwt } from "../../modules/identity/index.ts";
+import { authenticateReceiverJwt, resourceMetadataChallengeOf } from "../../modules/identity/index.ts";
 import { isProductEnabled } from "../../modules/registry/index.ts";
-import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";

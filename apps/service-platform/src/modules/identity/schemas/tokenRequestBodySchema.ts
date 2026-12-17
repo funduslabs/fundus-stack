@@ -1,10 +1,8 @@
 import { z } from "zod";
 import { authorizationCodeRequestSchema } from "./authorizationCodeRequestSchema.ts";
-import {
-  clientCredentialsRequestSchema,
-  jwtBearerRequestSchema,
-  tokenExchangeRequestSchema,
-} from "../../identity/index.ts";
+import { clientCredentialsRequestSchema } from "../schemas/clientCredentialsRequestSchema.ts";
+import { jwtBearerRequestSchema } from "../schemas/jwtBearerRequestSchema.ts";
+import { tokenExchangeRequestSchema } from "../schemas/tokenExchangeRequestSchema.ts";
 import { refreshTokenRequestSchema } from "./refreshTokenRequestSchema.ts";
 
 /**

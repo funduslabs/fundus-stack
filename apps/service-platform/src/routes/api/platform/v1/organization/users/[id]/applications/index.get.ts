@@ -8,7 +8,7 @@ import {
   listUserApplicationsHandler,
   listUserApplicationsPathSchema,
   listUserApplicationsQuerySchema,
-} from "../../../../../../../../modules/oauth/index.ts";
+} from "../../../../../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {

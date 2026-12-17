@@ -1,4 +1,4 @@
-import type { UserPrincipal } from "../../identity/index.ts";
+import type { UserPrincipal } from "../interfaces/UserPrincipal.ts";
 import type { GrantPrincipalInput } from "../interfaces/GrantPrincipalInput.ts";
 
 /**

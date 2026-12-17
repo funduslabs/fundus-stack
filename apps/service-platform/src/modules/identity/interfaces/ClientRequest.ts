@@ -1,4 +1,4 @@
-import type { ClientAuthenticationFields } from "../../identity/index.ts";
+import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
 
 /**
  * A request of the token or revocation endpoint, which authenticates the client.

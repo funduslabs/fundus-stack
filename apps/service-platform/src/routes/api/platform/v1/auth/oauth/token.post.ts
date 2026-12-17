@@ -12,7 +12,7 @@ import {
   tokenHandler,
   tokenRequestBodySchema,
   tokenResponse200Schema,
-} from "../../../../../../modules/oauth/index.ts";
+} from "../../../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {

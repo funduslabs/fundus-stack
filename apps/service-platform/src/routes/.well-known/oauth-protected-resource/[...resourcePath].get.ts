@@ -6,7 +6,7 @@ import {
   getProtectedResourceMetadataHandler,
   getProtectedResourceMetadataPathSchema,
   protectedResourceMetadataSchema,
-} from "../../../modules/oauth/index.ts";
+} from "../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -4,7 +4,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { oauthError } from "../../identity/index.ts";
+import { oauthError } from "../services/oauthError.ts";
 import type { RevokeTokenInput } from "../interfaces/RevokeTokenInput.ts";
 import { lockGrant } from "../repositories/lockGrant.ts";
 import { lockTokenByHash } from "../repositories/lockTokenByHash.ts";
