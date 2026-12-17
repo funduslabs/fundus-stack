@@ -140,6 +140,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/auth/delegations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the services that may act for you
+     * @description Your own delegations that have not expired, oldest first. A delegation ends when you revoke it, when it expires, when you are deactivated or deleted, and when the organization disables the product of its service.
+     */
+    get: operations["listDelegations"];
+    put?: never;
+    /**
+     * Let a service act for you outside a request
+     * @description The `service` may then get a JWT for you with the `jwt-bearer` grant at `/auth/oauth/token` (policy § 9.7 (2)), for each of the `receivers` (`platform` or other services), until `expiresAt`. It works in your name, with your permissions; `act` in its JWTs names it. The delegation is a SpiceDB relationship, written before the answer.
+     *
+     *     Bounded: `service` must be a service of the installation that the organization has enabled, every receiver `platform` or another such service, and `expiresAt` in the future and at most 90 days away (422 otherwise). One delegation per service: a second one is 409 while the first has not expired (revoke it first). The session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot hand your rights to a service. Only a session of yours creates one: no service, not even one acting for you, can grant itself a delegation.
+     */
+    post: operations["createDelegation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/auth/delegations/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Stop a service from acting for you
+     * @description Deletes the delegation and its SpiceDB relationships before it answers, so the `jwt-bearer` grant refuses the service at once. A JWT it got before stays valid until its `exp`, at most 60 seconds. Another user's delegation is 404.
+     */
+    delete: operations["revokeDelegation"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/auth/invitations/accept": {
     parameters: {
       query?: never;
@@ -516,7 +562,7 @@ export interface paths {
     put?: never;
     /**
      * Exchange a code, refresh a token, or get the JWT of a service
-     * @description One endpoint, four grants (`grant_type`):
+     * @description One endpoint, five grants (`grant_type`):
      *
      *     - **`authorization_code`**: `code`, `redirect_uri` and
      *       `code_verifier`. Codes are single-use and valid for 60 seconds; a
@@ -548,6 +594,15 @@ export interface paths {
      *       certificate of its mutual TLS connection alone (`tls_client_auth`,
      *       RFC 8705); no other client may present a session ID or an opaque token.
      *       The JWT has the client's principal as `sub` and no `act`.
+     *     - **`urn:ietf:params:oauth:grant-type:jwt-bearer`** (RFC 7523): a service
+     *       of the installation gets a JWT for a user outside a request (policy
+     *       § 9.7 (2)), see `JwtBearerRequest`. It authenticates with
+     *       `private_key_jwt` only, presents an assertion for the user, and gets the
+     *       JWT only while SpiceDB holds the user's delegation to it for the
+     *       requested receiver (`POST /auth/delegations`): `sub` the user, `act` the
+     *       service. Without a delegation, after its revocation or expiry, for a
+     *       deactivated user or a user of another tenant, and for an assertion that
+     *       is not valid or was used before, it is `invalid_grant`.
      *
      *     Client authentication: public clients send `client_id` in the body
      *     (`token_endpoint_auth_method: none`); confidential applications use
@@ -2703,6 +2758,51 @@ export interface components {
         relationships?: components["schemas"]["CustomerServicesRelationships"];
       };
     };
+    Delegations: {
+      /** @constant */
+      type: "delegations";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["DelegationsAttributes"];
+    };
+    DelegationsAttributes: {
+      /**
+       * @description Slug of the service of the installation that may act for you.
+       * @example notes
+       */
+      service?: string;
+      /** @description Slugs of the services the service may call for you; `platform` for the platform. */
+      receivers?: string[];
+      /** @description When the delegation ends by itself; at most 90 days after it was created. */
+      expiresAt?: components["schemas"]["Timestamp"];
+      readonly createdAt?: components["schemas"]["Timestamp"];
+    };
+    DelegationsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "delegations";
+        attributes: {
+          /**
+           * @description Slug of the service of the installation that may act for you.
+           * @example notes
+           */
+          service: string;
+          /** @description Slugs of the services the service may call for you; `platform` for the platform. */
+          receivers: string[];
+          /** @description When the delegation ends by itself; at most 90 days away. */
+          expiresAt: components["schemas"]["Timestamp"];
+        };
+      };
+    };
+    DelegationsDocument: {
+      data: components["schemas"]["Delegations"];
+      included?: Record<string, unknown>[];
+    };
+    DelegationsListDocument: {
+      data: components["schemas"]["Delegations"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
     DeletionConfirmationStatesDocument: {
       data: {
         /** @constant */
@@ -2984,6 +3084,34 @@ export interface components {
         n: string;
         e: string;
       }[];
+    };
+    /**
+     * @description A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.
+     *
+     *     **The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.
+     */
+    JwtBearerRequest: {
+      /**
+       * @description The discriminator.
+       * @enum {string}
+       */
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer";
+      /** @description The JWT the calling service signed: `iss` its slug, `sub` the id of the user, `tenantId`, `aud`, `exp` and `jti`. */
+      assertion: string;
+      /**
+       * @description The slug of the receiver: `platform` or another service of the installation.
+       * @example platform
+       */
+      audience: string;
+      /**
+       * @description Optional next to `client_assertion`.
+       * @example notes
+       */
+      client_id?: string;
+      /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
+      client_assertion_type?: string;
+      /** @description The signed assertion of the service with `private_key_jwt` (RFC 7523). */
+      client_assertion?: string;
     };
     ListLinks: {
       self?: string;
@@ -3345,10 +3473,10 @@ export interface components {
       meta?: components["schemas"]["ListMeta"];
     };
     /**
-     * @description Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,
+     * @description Payload of the JWT of a service (`client_credentials`, `token-exchange` or `jwt-bearer`). Header: `alg: RS256`,
      *     `typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;
      *     what the principal in `sub` may do is evaluated in SpiceDB. After a token
-     *     exchange `sub` is the principal the service acts for, and `act.sub` the service.
+     *     exchange or a jwt-bearer grant `sub` is the principal the service acts for, and `act.sub` the service.
      * @example {
      *       "iss": "https://acme.example.com/",
      *       "aud": "platform",
@@ -3393,7 +3521,7 @@ export interface components {
       /** @description `iat` + 60. */
       exp: number;
     };
-    /** @description Response to `client_credentials` and `token-exchange`; no refresh token. */
+    /** @description Response to `client_credentials`, `token-exchange` and `jwt-bearer`; no refresh token. */
     ProductCredentialResponse: {
       /** @description A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). A service account of a tenant gets an opaque `fcat_…` token instead (security scheme `bearerToken`). */
       access_token: string;
@@ -4869,6 +4997,86 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listDelegations: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[delegations]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DelegationsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createDelegation: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["DelegationsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DelegationsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["ReauthenticationRequired"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  revokeDelegation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   acceptInvitation: {
     parameters: {
       query?: never;
@@ -5551,7 +5759,8 @@ export interface operations {
           | components["schemas"]["AuthorizationCodeRequest"]
           | components["schemas"]["RefreshTokenRequest"]
           | components["schemas"]["ClientCredentialsRequest"]
-          | components["schemas"]["TokenExchangeRequest"];
+          | components["schemas"]["TokenExchangeRequest"]
+          | components["schemas"]["JwtBearerRequest"];
       };
     };
     responses: {
@@ -5573,11 +5782,11 @@ export interface operations {
        *     | `error` | When |
        *     | --- | --- |
        *     | `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |
-       *     | `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform |
-       *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` and `token-exchange` for an application) |
+       *     | `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform; `assertion` not valid, used before, or for a user who does not delegate to the service for the receiver |
+       *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials`, `token-exchange` and `jwt-bearer` for an application, `jwt-bearer` for a service with `client_secret_basic`) |
        *     | `unsupported_grant_type` | any other `grant_type` |
        *     | `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |
-       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials` and `token-exchange`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |
+       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, `token-exchange` and `jwt-bearer`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |
        *
        *     For the JWT of a service, an unknown or suspended tenant and a tenant that
        *     has not enabled the product are the same `invalid_target`, with the
