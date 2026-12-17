@@ -1,9 +1,15 @@
-import type { WebhookSubscription } from "@fundusstack/platform-sdk";
 import { Badge } from "@fundusstack/ui";
+import type { JSX } from "react";
 import { useHost } from "../../hooks/useHost.ts";
+import type { IWebhookStatusBadgeProps } from "./IWebhookStatusBadgeProps.ts";
 
-/** Whether a subscription delivers, is disabled, or disabled itself after failures. */
-export function WebhookStatusBadge({ subscription }: { subscription: WebhookSubscription }) {
+/**
+ * Whether a subscription delivers, is disabled, or disabled itself after failures.
+ *
+ * @param props The subscription.
+ * @returns The badge.
+ */
+export function WebhookStatusBadge({ subscription }: IWebhookStatusBadgeProps): JSX.Element {
   const { i18n } = useHost();
   if (subscription.status === "active") {
     return (

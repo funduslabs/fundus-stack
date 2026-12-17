@@ -1,8 +1,7 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
-import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
-import { WEBHOOKS_PATH } from "../pages/webhooks/webhooksPath.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
 import { PLATFORM_PERMISSIONS } from "./PLATFORM_PERMISSIONS.ts";
+import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
  * The sidebar entries of the host's own pages, in the order the sidebar and
@@ -111,6 +110,6 @@ export const HOST_NAVIGATION = [
     path: WEBHOOKS_PATH,
     icon: "webhook",
     label: "webhooks.title",
-    permission: MANAGE_WEBHOOKS,
+    permission: PLATFORM_PERMISSIONS.manageWebhooks,
   },
 ] as const satisfies readonly IHostNavigationEntry[];

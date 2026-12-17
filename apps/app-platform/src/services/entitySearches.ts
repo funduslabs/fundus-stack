@@ -1,8 +1,7 @@
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
+import { WEBHOOKS_PATH } from "../constants/WEBHOOKS_PATH.ts";
 import type { IEntitySearch } from "../interfaces/IEntitySearch.ts";
-import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
-import { webhookPath } from "../pages/webhooks/webhooksPath.ts";
 
 /** Objects per kind in the menu. */
 const HITS = 5;
@@ -148,7 +147,7 @@ function webhookSearch(): IEntitySearch {
     id: "webhooks",
     heading: (i18n) => i18n.t("webhooks.title"),
     icon: "webhook",
-    permission: MANAGE_WEBHOOKS,
+    permission: PLATFORM_PERMISSIONS.manageWebhooks,
     find: async (client, text, signal) => {
       const page = await client.webhookSubscriptions
         .page({ pageSize: WEBHOOKS_READ, signal })
@@ -161,7 +160,7 @@ function webhookSearch(): IEntitySearch {
           id: webhook.id,
           label: webhook.url ?? webhook.id,
           ...optional(webhook.description),
-          path: webhookPath(webhook.id),
+          path: pathOf(WEBHOOKS_PATH, webhook.id),
         }));
     },
   };
