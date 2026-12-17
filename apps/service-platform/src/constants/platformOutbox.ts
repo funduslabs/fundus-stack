@@ -2,9 +2,7 @@ import type { RelationshipFilter, RelationshipUpdate } from "@fundusstack/authz"
 import type { IError, IResult } from "@fundusstack/core";
 import { defineOutbox } from "@fundusstack/events-server";
 import { platformAudienceOf } from "../services/platformAudienceOf.ts";
-
-/** The one event target of the platform: its modules' event consumers. */
-export const CONSUMERS_TARGET = "consumers";
+import { CONSUMERS_TARGET } from "./CONSUMERS_TARGET.ts";
 
 /**
  * The platform's outbox (`platform.outbox_message`, ADR G-0011 §8.2) on the

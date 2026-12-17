@@ -1,5 +1,5 @@
 import { type ListPage, parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/serverReaders.ts";
+import { readListPage } from "../../../services/readListPage.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";

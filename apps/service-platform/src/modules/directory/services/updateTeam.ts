@@ -1,4 +1,4 @@
-import { assertDocumentId } from "../../../services/serverReaders.ts";
+import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";

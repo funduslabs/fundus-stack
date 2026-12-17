@@ -1,6 +1,7 @@
 import { createLogger, FundusError } from "@fundusstack/core";
 import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
-import { orThrow, throwingDataKeys } from "./secretsBridge.ts";
+import { orThrow } from "./orThrow.ts";
+import { throwingDataKeys } from "./throwingDataKeys.ts";
 import {
   createTelemetry,
   createValkeyIdempotencyStore,

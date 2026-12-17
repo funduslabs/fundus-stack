@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { type CryptoKey, importJWK, SignJWT } from "jose";
 import { installationKeyOwner } from "@fundusstack/secrets";
-import { decryptSecret } from "./secretsBridge.ts";
+import { decryptSecret } from "./decryptSecret.ts";
 import type { SignedJwt } from "../interfaces/SignedJwt.ts";
 import type { SigningContext } from "../interfaces/SigningContext.ts";
 import type { SigningKeyRow } from "../interfaces/SigningKeyRow.ts";

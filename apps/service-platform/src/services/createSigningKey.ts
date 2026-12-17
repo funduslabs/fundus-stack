@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { exportJWK, generateKeyPair } from "jose";
 import { type KeyRing } from "@fundusstack/secrets";
-import { encryptSecret } from "./secretsBridge.ts";
+import { encryptSecret } from "./encryptSecret.ts";
 import type { NewSigningKey } from "../interfaces/NewSigningKey.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 

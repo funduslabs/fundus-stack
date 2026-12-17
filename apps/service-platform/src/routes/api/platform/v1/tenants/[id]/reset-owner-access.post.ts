@@ -1,10 +1,8 @@
 import { jsonApiMediaType } from "@fundusstack/server";
-import {
-  readValidatedHeaders,
-  readValidatedPath,
-  readValidatedQuery,
-  readValidatedRequestBody,
-} from "../../../../../../services/serverReaders.ts";
+import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
+import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
+import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";

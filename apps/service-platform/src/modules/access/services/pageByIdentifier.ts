@@ -1,5 +1,5 @@
 import { pageRowsInMemory, type ListPage, type PageQuery } from "@fundusstack/server";
-import { readListPage } from "../../../services/serverReaders.ts";
+import { readListPage } from "../../../services/readListPage.ts";
 
 /**
  * One page, by the cursor pagination profile, of a list that SpiceDB

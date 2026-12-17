@@ -1,4 +1,4 @@
-import type { ThrowingDataKeys } from "../services/secretsBridge.ts";
+import type { ThrowingDataKeys } from "./ThrowingDataKeys.ts";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { DatabaseContext } from "./DatabaseContext.ts";
 import type { SigningKeyCache } from "./SigningKeyCache.ts";

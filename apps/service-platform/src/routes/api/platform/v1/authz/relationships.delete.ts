@@ -1,4 +1,4 @@
-import { readValidatedQuery } from "../../../../../services/serverReaders.ts";
+import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";

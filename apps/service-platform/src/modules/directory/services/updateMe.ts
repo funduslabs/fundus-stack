@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { assertDocumentId } from "../../../services/serverReaders.ts";
+import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { updateUserPreferences } from "./updateUserPreferences.ts";
 import type { User } from "../../../interfaces/User.ts";

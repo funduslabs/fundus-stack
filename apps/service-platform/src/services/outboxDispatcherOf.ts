@@ -4,7 +4,8 @@ import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/even
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
-import { CONSUMERS_TARGET, platformOutbox } from "../constants/platformOutbox.ts";
+import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
+import { platformOutbox } from "../constants/platformOutbox.ts";
 import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 
