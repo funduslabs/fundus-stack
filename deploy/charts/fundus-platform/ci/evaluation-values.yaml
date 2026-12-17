@@ -4,6 +4,8 @@
 # Mailpit for the owner's invitation and sign-in codes.
 config:
   platform:
+    # The tenant is served over plain HTTP, so its issuer is http:// (the default is https).
+    publicScheme: http
     setup:
       address: localhost:3000
       organisation: Acme

@@ -119,6 +119,11 @@
             "operatorAddress": {
               "type": "string"
             },
+            "publicScheme": {
+              "type": "string",
+              "enum": ["https", "http"],
+              "description": "The scheme of every issuer: https (the default), or http when the tenants are served over plain HTTP."
+            },
             "setup": {
               "type": "object",
               "description": "The one tenant of a self-hosted installation (README: First run).",
