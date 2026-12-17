@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListServiceAccountsInput } from "../interfaces/ListServiceAccountsInput.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import { serviceAccountSortValueOf } from "../mappers/serviceAccountSortValueOf.ts";
+import { serviceAccountSortValueOf } from "./serviceAccountSortValueOf.ts";
 import { listServiceAccountRows } from "../repositories/listServiceAccountRows.ts";
 import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
 

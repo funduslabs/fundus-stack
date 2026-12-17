@@ -8,7 +8,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { addTeamRolesHandler } from "../../../../../../../../modules/directory/handlers/addTeamRolesHandler.ts";
+import { addTeamRolesHandler } from "../../../../../../../../modules/directory/services/addTeamRolesHandler.ts";
 import { addTeamRolesPathSchema } from "../../../../../../../../modules/directory/schemas/addTeamRolesPathSchema.ts";
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";

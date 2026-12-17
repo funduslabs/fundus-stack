@@ -11,7 +11,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteServiceAccountInput } from "../interfaces/DeleteServiceAccountInput.ts";
-import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
+import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { removeMemberships } from "./removeMemberships.ts";

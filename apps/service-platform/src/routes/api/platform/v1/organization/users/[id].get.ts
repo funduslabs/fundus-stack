@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getUserHandler } from "../../../../../../modules/directory/handlers/getUserHandler.ts";
+import { getUserHandler } from "../../../../../../modules/directory/services/getUserHandler.ts";
 import { getUserPathSchema } from "../../../../../../modules/directory/schemas/getUserPathSchema.ts";
 import { getUserQuerySchema } from "../../../../../../modules/directory/schemas/getUserQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";

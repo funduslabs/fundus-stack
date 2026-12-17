@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { listTeamsHandler } from "../../../../../../modules/directory/handlers/listTeamsHandler.ts";
+import { listTeamsHandler } from "../../../../../../modules/directory/services/listTeamsHandler.ts";
 import { listTeamsQuerySchema } from "../../../../../../modules/directory/schemas/listTeamsQuerySchema.ts";
 import { teamsListDocumentSchema } from "../../../../../../modules/directory/schemas/teamsListDocumentSchema.ts";
 

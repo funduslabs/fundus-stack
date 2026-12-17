@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { invitationsListDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsListDocumentSchema.ts";
-import { listInvitationsHandler } from "../../../../../../modules/directory/handlers/listInvitationsHandler.ts";
+import { listInvitationsHandler } from "../../../../../../modules/directory/services/listInvitationsHandler.ts";
 import { listInvitationsQuerySchema } from "../../../../../../modules/directory/schemas/listInvitationsQuerySchema.ts";
 
 defineRouteMeta({

@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListTeamMembersInput } from "../interfaces/ListTeamMembersInput.ts";
 import type { TeamMember } from "../interfaces/TeamMember.ts";
-import { teamMemberSortValueOf } from "../mappers/teamMemberSortValueOf.ts";
+import { teamMemberSortValueOf } from "./teamMemberSortValueOf.ts";
 import { listTeamMemberRows } from "../repositories/listTeamMemberRows.ts";
 import { readTeam } from "./readTeam.ts";
 

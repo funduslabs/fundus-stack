@@ -7,7 +7,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
-import { invitationSortValueOf } from "../mappers/invitationSortValueOf.ts";
+import { invitationSortValueOf } from "./invitationSortValueOf.ts";
 import { listInvitationRows } from "../repositories/listInvitationRows.ts";
 
 /**

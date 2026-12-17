@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { teamsDocumentSchema } from "../../../../../../modules/directory/schemas/teamsDocumentSchema.ts";
 import { teamsUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/teamsUpdateDocumentSchema.ts";
-import { updateTeamHandler } from "../../../../../../modules/directory/handlers/updateTeamHandler.ts";
+import { updateTeamHandler } from "../../../../../../modules/directory/services/updateTeamHandler.ts";
 import { updateTeamHeadersSchema } from "../../../../../../modules/directory/schemas/updateTeamHeadersSchema.ts";
 import { updateTeamPathSchema } from "../../../../../../modules/directory/schemas/updateTeamPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

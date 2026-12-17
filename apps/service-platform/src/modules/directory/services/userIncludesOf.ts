@@ -12,7 +12,7 @@ import { toIncludedPermissions } from "../../../services/toIncludedPermissions.t
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import type { UserIncludes } from "../interfaces/UserIncludes.ts";
 import type { UserIncludesInput } from "../interfaces/UserIncludesInput.ts";
-import { toTeamResource } from "../mappers/toTeamResource.ts";
+import { toTeamResource } from "./toTeamResource.ts";
 import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
 

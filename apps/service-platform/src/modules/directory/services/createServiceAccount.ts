@@ -11,7 +11,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateServiceAccountInput } from "../interfaces/CreateServiceAccountInput.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
-import { toNewServiceAccountRelationships } from "../mappers/toNewServiceAccountRelationships.ts";
+import { toNewServiceAccountRelationships } from "./toNewServiceAccountRelationships.ts";
 import { insertServiceAccount } from "../repositories/insertServiceAccount.ts";
 import { expiryOf } from "./expiryOf.ts";
 import { isActiveOwner } from "./isActiveOwner.ts";

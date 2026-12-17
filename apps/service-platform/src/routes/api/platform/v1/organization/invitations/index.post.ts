@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createInvitationHandler } from "../../../../../../modules/directory/handlers/createInvitationHandler.ts";
+import { createInvitationHandler } from "../../../../../../modules/directory/services/createInvitationHandler.ts";
 import { createInvitationHeadersSchema } from "../../../../../../modules/directory/schemas/createInvitationHeadersSchema.ts";
 import { invitationsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsCreateDocumentSchema.ts";
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";

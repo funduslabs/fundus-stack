@@ -7,8 +7,8 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ApplyTeamUpdateInput } from "../interfaces/ApplyTeamUpdateInput.ts";
 import type { TeamChange } from "../interfaces/TeamChange.ts";
-import { toTeamParentUpdates } from "../mappers/toTeamParentUpdates.ts";
-import { toTeamResource } from "../mappers/toTeamResource.ts";
+import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
+import { toTeamResource } from "./toTeamResource.ts";
 import { findTeamByExternalId } from "../repositories/findTeamByExternalId.ts";
 import { updateTeamRow } from "../repositories/updateTeamRow.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";

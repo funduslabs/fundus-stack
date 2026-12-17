@@ -11,7 +11,7 @@ import { readRequestContext } from "../../../../../services/readRequestContext.t
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../schemas/usersDocumentSchema.ts";
 import { meUpdateDocumentSchema } from "../../../../../modules/directory/schemas/meUpdateDocumentSchema.ts";
-import { updateMeHandler } from "../../../../../modules/directory/handlers/updateMeHandler.ts";
+import { updateMeHandler } from "../../../../../modules/directory/services/updateMeHandler.ts";
 import { updateMeHeadersSchema } from "../../../../../modules/directory/schemas/updateMeHeadersSchema.ts";
 
 defineRouteMeta({

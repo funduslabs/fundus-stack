@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { User } from "../../../interfaces/User.ts";
-import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
+import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";
 import { markInvitationAccepted } from "../repositories/markInvitationAccepted.ts";

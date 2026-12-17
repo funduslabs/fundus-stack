@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
 import { invitationsUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsUpdateDocumentSchema.ts";
-import { updateInvitationHandler } from "../../../../../../modules/directory/handlers/updateInvitationHandler.ts";
+import { updateInvitationHandler } from "../../../../../../modules/directory/services/updateInvitationHandler.ts";
 import { updateInvitationHeadersSchema } from "../../../../../../modules/directory/schemas/updateInvitationHeadersSchema.ts";
 import { updateInvitationPathSchema } from "../../../../../../modules/directory/schemas/updateInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

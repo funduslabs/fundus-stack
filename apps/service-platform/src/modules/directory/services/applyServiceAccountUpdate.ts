@@ -5,8 +5,8 @@ import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelations
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";
 import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
-import { toServiceAccountMembershipUpdate } from "../mappers/toServiceAccountMembershipUpdate.ts";
-import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
+import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
+import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { findServiceAccountByName } from "../repositories/findServiceAccountByName.ts";
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";
 import { emitServiceAccountChangeEvents } from "./emitServiceAccountChangeEvents.ts";

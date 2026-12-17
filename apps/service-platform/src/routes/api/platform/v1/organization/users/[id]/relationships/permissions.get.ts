@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { listUserPermissionsHandler } from "../../../../../../../../modules/directory/handlers/listUserPermissionsHandler.ts";
+import { listUserPermissionsHandler } from "../../../../../../../../modules/directory/services/listUserPermissionsHandler.ts";
 import { listUserPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listUserPermissionsPathSchema.ts";
 import { listUserPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listUserPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../schemas/permissionLinkageListDocumentSchema.ts";
