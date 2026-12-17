@@ -1,10 +1,25 @@
+import type { Page } from "playwright/test";
 import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+
+/** Checks the page once dialogs, the product switcher and theme colours finished moving; axe measures still frames. */
+async function expectSettledAccessible(page: Page): Promise<void> {
+  // Looping animations (spinners, pulses) never finish; only those that end are waited for.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+        .map((animation) => animation.finished),
+    ),
+  );
+  await expectAccessible(page);
+}
 
 test("a member sets up an authenticator app voluntarily and saves its recovery codes", async ({ page }) => {
   await openStory(page, "routes--profile-as-member");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   await expect(page.getByText("No authenticator app yet.", { exact: false })).toBeVisible();
-  await expectAccessible(page);
+  await expectSettledAccessible(page);
 
   await page.getByRole("button", { name: "Add authenticator app" }).click();
   const dialog = page.getByRole("dialog", { name: "Add an authenticator app" });
@@ -15,7 +30,7 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
 
   await expect(dialog.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
   await expect(dialog.getByText("JBSW Y3DP EHPK 3PXP")).toBeVisible();
-  await expectAccessible(page);
+  await expectSettledAccessible(page);
   const code = dialog.getByRole("textbox", { name: "Code from the app" });
   await code.fill("000000");
   await dialog.getByRole("button", { name: "Confirm" }).click();
@@ -60,7 +75,7 @@ test("new recovery codes ask for a new proof of identity and are shown once", as
 
   const stepUp = page.getByRole("dialog", { name: "Confirm it is you" });
   await expect(stepUp).toBeVisible();
-  await expectAccessible(page);
+  await expectSettledAccessible(page);
   await stepUp.getByRole("textbox", { name: "Code from the app" }).fill("000000");
   await stepUp.getByRole("button", { name: "Confirm" }).click();
   await expect(stepUp.getByText("That code is not right.", { exact: false })).toBeVisible();
@@ -92,9 +107,7 @@ test("a new language and theme apply at once, to the console and the modules, wi
 
   await page.getByRole("radio", { name: "Dunkel" }).click();
   await expect(frame).toHaveAttribute("data-theme", "dark");
-  // The product switcher's name turns and the colours fade to the new theme; check once they settled.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
-  await expectAccessible(page);
+  await expectSettledAccessible(page);
 
   // The sample module `notes` speaks the new language on the overview.
   await page.getByRole("link", { name: "Übersicht" }).click();
