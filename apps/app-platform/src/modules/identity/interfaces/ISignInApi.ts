@@ -1,0 +1,24 @@
+import type { IMfaSubmission } from "@fundusstack/ui";
+import type { ISignInDocument } from "./ISignInDocument.ts";
+
+/** The platform's sign-in interaction API, as the sign-in and invitation screens call it. */
+export interface ISignInApi {
+  /** Starts a sign-in with an email address (`POST /auth/sign-ins`). */
+  readonly start: (email: string) => Promise<ISignInDocument>;
+  /** Reads a sign-in (`GET /auth/sign-ins/{id}`). */
+  readonly read: (id: string) => Promise<ISignInDocument>;
+  /** Checks the code of the email. */
+  readonly verifyEmailCode: (id: string, code: string) => Promise<ISignInDocument>;
+  /** Sends the code of the email again. */
+  readonly resendCode: (id: string) => Promise<ISignInDocument>;
+  /** Starts the enrolment of an authenticator app with its name. */
+  readonly enrollMfa: (id: string, name: string) => Promise<ISignInDocument>;
+  /** Checks a code of an authenticator app or a recovery code. */
+  readonly verifyMfa: (id: string, submission: IMfaSubmission) => Promise<ISignInDocument>;
+  /** Accepts an invitation with the name others see. */
+  readonly acceptInvitation: (token: string, displayName: string) => Promise<ISignInDocument>;
+  /** Whether the browser has a session (`GET /auth/sessions/current`). */
+  readonly hasSession: () => Promise<boolean>;
+  /** The address of the session's user (`GET /auth/me`); `undefined` without a session. */
+  readonly sessionEmail: () => Promise<string | undefined>;
+}
