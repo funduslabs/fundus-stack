@@ -1,6 +1,6 @@
 import { createRoute } from "@tanstack/react-router";
 import { CERTIFICATE_AUTHORITY_PATH } from "../constants/CERTIFICATE_AUTHORITY_PATH.ts";
-import { CertificateAuthorityPage } from "../modules/trust/components/CertificateAuthorityPage.tsx";
+import { CertificateAuthorityPage } from "../modules/registry/components/CertificateAuthorityPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The organization's certificate authority, `/organization/certificate-authority`. */

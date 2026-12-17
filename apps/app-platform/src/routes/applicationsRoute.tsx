@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { ApplicationsPage } from "../organization/ApplicationsPage.tsx";
+import { ApplicationsPage } from "../modules/registry/components/ApplicationsPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The organization's applications, `/organization/applications`. */

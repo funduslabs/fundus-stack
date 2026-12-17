@@ -2,7 +2,7 @@ import { type AnyRoute, createRoute } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { IHostModule } from "../interfaces/IHostModule.ts";
 import type { IHostModuleStatus } from "../interfaces/IHostModuleStatus.ts";
-import { ModuleStatusPage } from "../pages/ModuleStatusPage.tsx";
+import { ModuleStatusPage } from "../components/ModuleStatusPage.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { moduleAnyAddressRoute } from "./moduleAnyAddressRoute.tsx";
 import { shellRoute } from "./shellRoute.tsx";

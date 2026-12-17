@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { ProductsPage } from "../organization/ProductsPage.tsx";
+import { ProductsPage } from "../modules/registry/components/ProductsPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The products of the organization, `/organization/products`. */
