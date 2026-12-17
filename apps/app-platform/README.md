@@ -179,9 +179,12 @@ image is `node /app/serve.mjs health`.
 
 ## Screens before the console
 
-Some addresses start without the console (`src/auth/`): they load no
-product and need no session to start, and leave with a full navigation, so
-the console starts afresh with the new session.
+Some addresses start without the console (the identity domain,
+`src/modules/identity/`): `src/index.tsx` renders them with
+`renderAuthPage` instead of starting the console. They load no product and
+need no session to start, make their requests through TanStack Query with a
+query client of their own (`AuthQueryProvider`), and leave with a full
+navigation, so the console starts afresh with the new session.
 
 | Path                          | Screen                                                                                                                                                                                                                                                                                                                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -189,7 +192,9 @@ the console starts afresh with the new session.
 | `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint: application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                        |
 | `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                 |
 
-Any other address without a session shows the sign-in, which returns to it.
+Any other address without a session shows the sign-in, which returns to it:
+`startHost` gets that from `src/index.tsx` as a callback (`renderSignIn`), as
+shared code imports no domain.
 "My applications" (`/account/applications`, from the user menu) lists the
 applications the user allowed to act as them and revokes them.
 
@@ -327,22 +332,22 @@ are the same route objects in every router of the page.
 
 The layout follows policy 07 § 7.2: shared code in the top-level folders,
 each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
-folders `auth/`, `pages/`, `organization/` and `access/` there).
+folders `pages/`, `organization/` and `access/` there).
 
-| Path                                                          | Contents                                                                                      |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/index.tsx`                                               | The entry: fonts, styles and `startHost`, after `src/cspNonce.ts` (first entry of the build)  |
-| `src/components/`                                             | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share     |
-| `src/hooks/`                                                  | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys     |
-| `src/providers/`                                              | The host's context and the product focus                                                      |
-| `src/services/`                                               | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API |
-| `src/interfaces/`                                             | The interfaces of the shared code                                                             |
-| `src/constants/`                                              | Shared constants: permissions, paths, limits                                                  |
-| `src/locales/`                                                | The host's English and German texts                                                           |
-| `src/modules/`                                                | Host domains named after the modules of `service-platform`                                    |
-| `src/routes/`                                                 | One file per route: the root, the layout, the host's pages, the factories of module routes    |
-| `src/auth/`, `src/pages/`, `src/organization/`, `src/access/` | Screens that move to their domains                                                            |
-| `src/testing/`                                                | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`               |
+| Path                                             | Contents                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.tsx`                                  | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
+| `src/components/`                                | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
+| `src/hooks/`                                     | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
+| `src/providers/`                                 | The host's context and the product focus                                                                                       |
+| `src/services/`                                  | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
+| `src/interfaces/`                                | The interfaces of the shared code                                                                                              |
+| `src/constants/`                                 | Shared constants: permissions, paths, limits                                                                                   |
+| `src/locales/`                                   | The host's English and German texts                                                                                            |
+| `src/modules/`                                   | Host domains named after the modules of `service-platform`                                                                     |
+| `src/routes/`                                    | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
+| `src/pages/`, `src/organization/`, `src/access/` | Screens that move to their domains                                                                                             |
+| `src/testing/`                                   | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
 ## Development
 
