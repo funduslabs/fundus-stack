@@ -9,7 +9,7 @@
     "apps/service-platform": {
       "entry": [
         "src/plugins/*.ts",
-        "src/commands/index.ts",
+        "src/commands.ts",
         "rolldown.commands.config.ts",
         "src/errorHandler.ts",
         "src/middleware/*.ts",

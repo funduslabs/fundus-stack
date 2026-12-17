@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "./ApplicationContext.ts";
 
 /**
  * A server command: gets the arguments after its name and returns what it
