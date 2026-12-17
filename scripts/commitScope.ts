@@ -71,11 +71,58 @@ function isDependencyChange(change: Change, parent: string, commit: string): boo
   return onlyLines(change, parent, commit, allowed);
 }
 
-/** Whether a change is one of a commit scoped `release` (§ 3.2 (5)). */
-function isReleaseChange(change: Change): boolean {
+/** A chart without the fields a release writes: its versions and those of its dependencies. */
+function chartWithoutVersions(content: string): unknown {
+  const { version: _version, appVersion: _appVersion, ...chart } = parse(content) as Record<string, unknown>;
+  if (Array.isArray(chart["dependencies"])) {
+    chart["dependencies"] = chart["dependencies"].map((dependency: unknown) => {
+      const { version: _dependencyVersion, ...rest } = dependency as Record<string, unknown>;
+      return rest;
+    });
+  }
+  return chart;
+}
+
+/** Helm values without the `tag` of every `image`, which a release writes (scripts/syncChartVersion.ts). */
+function valuesWithoutImageTags(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(valuesWithoutImageTags);
+  if (value === null || typeof value !== "object") return value;
+  const result: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "image" && child !== null && typeof child === "object" && !Array.isArray(child)) {
+      const { tag: _tag, ...image } = child as Record<string, unknown>;
+      result[key] = valuesWithoutImageTags(image);
+    } else {
+      result[key] = valuesWithoutImageTags(child);
+    }
+  }
+  return result;
+}
+
+/**
+ * Whether a change is one of a commit scoped `release` (§ 3.2 (5)): with the
+ * versions of package.json files and changelogs, the versions the release
+ * writes into the charts (scripts/syncChartVersion.ts): `version` and
+ * `appVersion` of a Chart.yaml, the `version` of its dependencies, and the
+ * `tag` of an `image` in a values.yaml, on lines of its own.
+ */
+function isReleaseChange(change: Change, parent: string, commit: string): boolean {
   const name = change.path.slice(change.path.lastIndexOf("/") + 1);
   if (name === "package.json") return onlyFields(change, ["version"]);
-  if (name === "Chart.yaml") return onlyFields(change, ["version", "appVersion"]);
+  if (name === "Chart.yaml") {
+    if (change.before === undefined || change.after === undefined) return false;
+    return isDeepStrictEqual(chartWithoutVersions(change.before), chartWithoutVersions(change.after));
+  }
+  if (/^deploy\/charts\/[^/]+\/values\.yaml$/.test(change.path)) {
+    if (change.before === undefined || change.after === undefined) return false;
+    return (
+      onlyLines(change, parent, commit, /^\s*tag: "?[\w.+-]+"?$/) &&
+      isDeepStrictEqual(
+        valuesWithoutImageTags(parse(change.before)),
+        valuesWithoutImageTags(parse(change.after)),
+      )
+    );
+  }
   if (name === "CHANGELOG.md") return change.status !== "D";
   return /^\.changeset\/[^/]+\.md$/.test(change.path) && change.status === "D";
 }
@@ -97,14 +144,14 @@ export function checkScope(commit: string, parent: string): string[] {
   const paths = gitList("diff", "--name-status", "--no-renames", "-z", parent, commit);
   const changes: Change[] = [];
   for (let index = 0; index < paths.length; index += 2) {
-    const status = paths[index]!;
-    const path = paths[index + 1]!;
+    const status = paths[index];
+    const path = paths[index + 1];
     changes.push({ path, status, before: fileAt(parent, path), after: fileAt(commit, path) });
   }
 
   if (scope === undefined) {
     const inside = changes.filter((change) => packageFolder.test(change.path));
-    return inside.length === 0 ? [] : [`changes ${inside[0]!.path} and therefore needs a scope.`];
+    return inside.length === 0 ? [] : [`changes ${inside[0].path} and therefore needs a scope.`];
   }
   if (scope === "deps") {
     return changes
@@ -113,7 +160,7 @@ export function checkScope(commit: string, parent: string): string[] {
   }
   if (scope === "release") {
     return changes
-      .filter((change) => !isReleaseChange(change))
+      .filter((change) => !isReleaseChange(change, parent, commit))
       .map((change) => `scope release, but ${change.path} changes more than a release does.`);
   }
   if (!new Set([...folderNames(commit), ...folderNames(parent)]).has(scope)) {
