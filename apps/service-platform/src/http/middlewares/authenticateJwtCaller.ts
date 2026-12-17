@@ -1,10 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
-import {
-  authenticateOperatorJwt,
-  authenticateProductJwt,
-  type Principal,
-} from "../../modules/identity/index.ts";
+import { authenticateOperatorJwt, authenticateProductJwt } from "../../modules/identity/index.ts";
+import type { Principal } from "../../interfaces/Principal.ts";
 import type { Tenant } from "../../interfaces/Tenant.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { isInternalHost } from "../../shared/isInternalHost.ts";

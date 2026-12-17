@@ -46,7 +46,6 @@ export { reauthenticateCurrentSessionHandler } from "./handlers/reauthenticateCu
 export { resendSignInCodeHandler } from "./handlers/resendSignInCodeHandler.ts";
 export { verifySignInEmailCodeHandler } from "./handlers/verifySignInEmailCodeHandler.ts";
 export { verifySignInMfaHandler } from "./handlers/verifySignInMfaHandler.ts";
-export type { Principal } from "./interfaces/Principal.ts";
 export { authenticateSession } from "./services/authenticateSession.ts";
 export { isCredentialOpen } from "./services/isCredentialOpen.ts";
 export { resetOperatorAccess } from "./services/resetOperatorAccess.ts";

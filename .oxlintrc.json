@@ -361,7 +361,6 @@
     {
       "files": [
         "apps/service-platform/src/http/idempotencyScopeOf.ts",
-        "apps/service-platform/src/http/interfaces/PlatformRequestState.ts",
         "apps/service-platform/src/http/middlewares/admissionMiddleware.ts",
         "apps/service-platform/src/http/middlewares/admitCustomerService.ts",
         "apps/service-platform/src/http/middlewares/authenticateCredential.ts",
@@ -420,8 +419,7 @@
         "apps/service-platform/src/modules/tenancy/services/resetTenantOwnerAccess.ts",
         "apps/service-platform/src/modules/tenancy/services/sendDeletionReminders.ts",
         "apps/service-platform/src/modules/tenancy/services/startDataDeletionWorker.ts",
-        "apps/service-platform/src/modules/tenancy/services/suspendServiceAccountsOfDeactivatedOwner.ts",
-        "apps/service-platform/src/shared/interfaces/RequestContext.ts"
+        "apps/service-platform/src/modules/tenancy/services/suspendServiceAccountsOfDeactivatedOwner.ts"
       ],
       "rules": {
         "fundus/no-module-import": "off"

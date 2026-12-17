@@ -1,5 +1,5 @@
-import type { ExchangedJwtCredential } from "./ExchangedJwtCredential.ts";
-import type { ProductJwtCredential } from "./ProductJwtCredential.ts";
+import type { ExchangedJwtCredential } from "../../../interfaces/ExchangedJwtCredential.ts";
+import type { ProductJwtCredential } from "../../../interfaces/ProductJwtCredential.ts";
 
 /**
  * A user or service account a credential names, to be loaded as a principal.

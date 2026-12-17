@@ -1,4 +1,4 @@
-import type { Principal } from "../../modules/identity/index.ts";
+import type { Principal } from "../../interfaces/Principal.ts";
 import type { Tenant } from "../../interfaces/Tenant.ts";
 
 /**

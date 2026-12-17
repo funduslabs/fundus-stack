@@ -1,4 +1,4 @@
-import type { Principal } from "./Principal.ts";
+import type { Principal } from "../../../interfaces/Principal.ts";
 
 /**
  * A principal whose credential is checked again, and when.

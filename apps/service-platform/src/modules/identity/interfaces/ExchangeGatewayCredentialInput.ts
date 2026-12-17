@@ -1,6 +1,6 @@
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TokenExchangeRequest } from "./TokenExchangeRequest.ts";
-import type { UserPrincipal } from "./UserPrincipal.ts";
+import type { UserPrincipal } from "../../../interfaces/UserPrincipal.ts";
 
 /**
  * A token exchange request of `service-gateway` for a credential of a client.

@@ -1,4 +1,4 @@
-import type { SessionCredential } from "../interfaces/SessionCredential.ts";
+import type { SessionCredential } from "../../../interfaces/SessionCredential.ts";
 
 /**
  * The authentication methods of a session (RFC 8176): `otp` for the email
