@@ -49,7 +49,7 @@ image is `node /app/serve.mjs health`.
 2. **Loading.** Registers every module's remote (`fundus_<slug>`,
    `/_modules/<slug>/mf-manifest.json` on the tenant's own origin) with the
    Module Federation runtime and loads every `./module` in parallel
-   (`src/bootstrap/createModuleHost.ts`). Each configuration is checked in
+   (`src/services/createModuleHost.ts`). Each configuration is checked in
    the registry of plugins of `@fundusstack/module-sdk/host`
    (`createPluginRegistry`, the checks of the vault note _Module
    federation_) in the order of the list, so the winner of a conflict does
@@ -61,7 +61,7 @@ image is `node /app/serve.mjs health`.
    administration; nothing is logged or reported.
 3. **Loading screen and later modules.** A full-page loading screen waits
    until every module has loaded or failed, for at most 3 s
-   (`src/host/useIsStarting.ts`). A page of a module opened directly waits
+   (`src/hooks/useIsStarting.ts`). A page of a module opened directly waits
    only for that module. A module that arrives later adds its plugins and
    pages then: the router's tree is replaced (`mountModules`), and every
    route id of the old tree stays in the new one (each listed module keeps
@@ -89,7 +89,7 @@ image is `node /app/serve.mjs health`.
    language and theme are shared (`createPlatformRuntime`), with the
    realtime channel over `GET /api/platform/v1/events` (one stream per page).
 6. **Changes while the page is open.** The access check
-   (`src/bootstrap/watchAccess.ts`) runs every minute while visible, when the
+   (`src/services/watchAccess.ts`) runs every minute while visible, when the
    page becomes visible and at once on product, module and access events
    (`platform.product.*`, `platform.customer_module.*`, permission, role and
    team membership changes). Other permissions update the console in place:
@@ -271,8 +271,8 @@ Pages of the host below `/organization/`, in
 - **Reads** use the hooks of `@fundusstack/platform-sdk/react` through a
   `PlatformClientProvider` the host sets up with its session `fetch`.
   Writes, and reads that need an `ETag` for `If-Match`, are the host's own
-  (`src/organization/api/`), since the SDK reads only; after each change
-  the queries it made stale are read again (`CHANGES`). Creating sends an
+  (`src/hooks/useOrganizationWrite.ts`), since the SDK reads only; after each change
+  the queries it made stale are read again (`src/constants/CHANGES.ts`). Creating sends an
   `Idempotency-Key`, the same one for a retry of the same payload.
 - End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
 
@@ -280,7 +280,7 @@ Pages of the host below `/organization/`, in
 
 The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
 opens the command menu (`CommandMenu` of `@fundusstack/ui`, wired in
-[`src/commands/`](./src/commands/)). It offers, filtered by what the user
+[`src/hooks/useCommandGroups.ts`](./src/hooks/useCommandGroups.ts)). It offers, filtered by what the user
 types and by the permissions that show each entry:
 
 - **Actions**: the platform's own (`hostActions.ts`: invite user, create
@@ -307,28 +307,30 @@ a route factory below the layout and, optionally, a sidebar entry
 (`group` `main` or `organization`, icon, label from the host's i18n, and the
 tenant-wide permission that shows it). Pages read the session with
 `useHost()` and the platform API with the hooks of
-`@fundusstack/platform-sdk/react`, add their texts to `src/i18n/locales/{en,de}.json` and are
+`@fundusstack/platform-sdk/react`, add their texts to `src/locales/{en,de}/host.json` and are
 built from `@fundusstack/ui` only. A page path must not be a module slug.
 
 ## Layout
 
-| Path                | Contents                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| `src/startHost.tsx` | Bootstrap: session, modules, router, the access check and its consequences                       |
-| `src/host/`         | `HostConsole` (the providers, the loading screen and the router), host context and helpers       |
-| `src/bootstrap/`    | Reading the platform API, loading and checking the modules, their routes, the access check       |
-| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                     |
-| `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                                   |
-| `src/modules/`      | Host domains named after the modules of `service-platform`: `identity`, `notifications`          |
-| `src/commands/`     | The command menu: its groups, the platform's actions and searches                                |
-| `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                         |
-| `src/pages/`        | Overview, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
-| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                                 |
-| `src/components/`   | Compositions of `@fundusstack/ui` the host's pages share                                         |
-| `src/access/`       | Assigning roles and permissions                                                                  |
-| `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                          |
-| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                  |
-| `src/i18n/`         | The host's English and German texts                                                              |
+The layout follows policy 07 § 7.2: shared code in the top-level folders,
+each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
+folders `auth/`, `pages/`, `organization/`, `access/` and `router/` there).
+
+| Path                                                          | Contents                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/index.tsx`                                               | The entry: fonts, styles and `startHost`, after `src/cspNonce.ts` (first entry of the build)  |
+| `src/components/`                                             | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share     |
+| `src/hooks/`                                                  | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys     |
+| `src/providers/`                                              | The host's context and the product focus                                                      |
+| `src/services/`                                               | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API |
+| `src/interfaces/`                                             | The interfaces of the shared code                                                             |
+| `src/constants/`                                              | Shared constants: permissions, paths, limits                                                  |
+| `src/locales/`                                                | The host's English and German texts                                                           |
+| `src/modules/`                                                | Host domains named after the modules of `service-platform`                                    |
+| `src/routes/`                                                 | One file per route                                                                            |
+| `src/router/`                                                 | The route tree and the host's own pages, until they move to `routes/`                         |
+| `src/auth/`, `src/pages/`, `src/organization/`, `src/access/` | Screens that move to their domains                                                            |
+| `src/testing/`                                                | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`               |
 
 ## Development
 
