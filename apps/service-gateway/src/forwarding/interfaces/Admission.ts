@@ -9,8 +9,14 @@ export type Admission =
       readonly path: string;
       /** The receiver's JWT the gateway got by token exchange, to send as bearer token. */
       readonly token: string;
-      /** For a customer service: its tenant and the authority of its server certificate. */
-      readonly tenant?: { readonly id: string; readonly authority: string };
+      /**
+       * For a customer service or a gateway route: the tenant, and the
+       * authority of the server certificate; a gateway route without one
+       * trusts the public authorities.
+       */
+      readonly tenant?: { readonly id: string; readonly authority?: string };
+      /** Whether the call goes through a gateway route to a target outside the installation. */
+      readonly isRoute: boolean;
     }
   | {
       /** The call may not go on. */

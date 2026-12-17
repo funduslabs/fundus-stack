@@ -14,6 +14,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
 | `/api/<slug>/…` of a product (every slug but `platform`)                         | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
 | `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
+| `/api/<slug>/v1/proxy/<target>/…` of a service                                   | admitted by `service-platform`, then forwarded to the target of the [gateway route](#gateway-routes) over mutual TLS with the tenant's client certificate                |
 | `/_modules/<slug>/<path>`                                                        | a file of a module of the tenant, from the module's server ([below](#module-proxy))                                                                                      |
 | everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                |
 
@@ -179,6 +180,34 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
 
 It needs `tls` and `wayOut`, whose networks it must not reach: without either a call to a customer service is `502`.
 
+## Gateway routes
+
+A service of the installation opens a target outside the installation to the signed-in users and service accounts of a
+tenant: it registers a route with `service-platform` (`/api/platform/v1/gateway-routes`), and the gateway forwards
+`/api/<slug>/v1/proxy/<target>/…` to the route's URL (note "Connector request flow", Route through the API gateway;
+`src/forwarding/forwardThroughRoute.ts`). The gateway holds no code for the service, and the path is reserved for routes
+in every service.
+
+- **Lookup.** The token exchange (`audience` `<slug>/<target>`) and the admission read the route from `service-platform`
+  for every call, so a route that is switched on works with the next call, without a restart, and one that is switched
+  off, removed, of another tenant or of a service the tenant did not enable answers `404` like an unknown path. Nothing
+  about a route is cached but the exchanged JWT, and the admission refuses a route that is off whatever the JWT.
+- **Credentials.** The target gets the JWT for `<slug>/<target>` as bearer token (policy § 9.6 (2), (3)) and nothing
+  else of the client's credentials: no cookie, no other `Authorization`, no `Proxy-Authorization` and none of the
+  gateway's `X-Fundus-*` headers. It checks no permission: the target verifies the JWT against the JWKS of the tenant's
+  issuer and decides itself. A write with a session cookie whose `Origin` is not the requested host never reaches it
+  (`403`, policy § 9.4 (2)).
+- **Connection.** Over TLS with the client certificate of the tenant, from the pools of the
+  [customer services](#customer-services), and only to an address the address guard of the [way out](#way-out)
+  allows, checked on the address dialled after the name is resolved (DNS rebinding). The server certificate is checked
+  against the authority of the route, or the public ones when it names none. No redirect is followed: it is the answer.
+- **Answers.** Streamed in both directions, server-sent events included. Every answer of the target, an error included,
+  goes back unchanged but for `Set-Cookie`, which is dropped: a target never sets a cookie on the tenant's origin. What
+  the gateway answers itself because the target cannot be reached or its address is refused is `502` `bad_gateway` with
+  `X-Fundus-<Slug>-Error: <slug>_unreachable` (`X-Fundus-Connector-Error: connector_unreachable` for `connector`); the
+  log names the cause.
+- **Access log.** `/api/<slug>/v1/proxy/{target}/{path}`: a tenant chose the target and the path.
+
 ## Module proxy
 
 The browser loads every file of a module from the tenant's own origin, at `/_modules/<slug>/<path>`, never from the
@@ -297,7 +326,7 @@ The Cucumber features of `service-platform` run through the gateway: the test en
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
 Streamable HTTP and timeouts; `tenantHosts.feature` and `suspendedTenant.feature` the addresses; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
-out; `customerServiceProxy.feature` the customer services and the addresses they must not have).
+out; `customerServiceProxy.feature` the customer services and the addresses they must not have; `gatewayRouteProxy.feature` the gateway routes).
 
 ## Commands
 
