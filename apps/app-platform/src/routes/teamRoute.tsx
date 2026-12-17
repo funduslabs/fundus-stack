@@ -7,5 +7,5 @@ import { shellRoute } from "./shellRoute.tsx";
 export const teamRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/organization/teams/$teamId",
-  component: () => <TeamPage accessSection={<TeamAccessSection />} />,
+  component: () => <TeamPage getAccessSection={(team) => <TeamAccessSection team={team} />} />,
 });
