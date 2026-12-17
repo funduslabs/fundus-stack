@@ -5,7 +5,8 @@ import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { Tenant } from "../../tenancy/index.ts";
-import { isProductEnabled } from "../../registry/index.ts";
+import { isProductEnabled, lookupCustomerServices } from "../../registry/index.ts";
+import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { ServiceToken } from "../interfaces/ServiceToken.ts";
@@ -19,8 +20,11 @@ import { servesOperators } from "./servesOperators.ts";
 /** The `subject_token_type` of a session ID, which only the gateway presents. */
 const SESSION_ID_TOKEN_TYPE = "urn:fundus:params:oauth:token-type:session_id";
 
-/** Prefix of the access tokens of service accounts, the opaque tokens the gateway exchanges. */
+/** Prefix of the access tokens of service accounts. */
 const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
+
+/** Prefix of the OAuth access tokens of users. */
+const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
 
 /** The `client_id` of a JWT for a browser session. */
 const SESSION_CLIENT_ID = "platform";
@@ -52,7 +56,11 @@ export async function exchangeGatewayCredential(
   }
   const tenant = context.tenant;
   if (tenant === undefined) return exchangeOperatorSession(context, body);
-  const principal = await principalOf(context, { tenant, body });
+  const principal = await principalOf(context, {
+    tenant,
+    body,
+    authenticateOAuthAccessToken: input.authenticateOAuthAccessToken,
+  });
   if (principal === undefined || principal.type === "operator") throw refusedSubject();
   await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
   context.identifyCaller({ sub: principal.id, tenantId: tenant.id });
@@ -61,7 +69,7 @@ export async function exchangeGatewayCredential(
     audience: body.audience,
     subject: principal.id,
     tenantId: tenant.id,
-    clientId: principal.credential.type === "session" ? SESSION_CLIENT_ID : principal.id,
+    clientId: clientIdOf(principal),
   });
   return serviceTokenOf(jwt.token);
 }
@@ -112,31 +120,58 @@ function serviceTokenOf(token: string): ServiceToken {
   };
 }
 
-/** The principal of the presented session ID or service account token, in the tenant of the host. */
+/**
+ * The principal of the presented session ID, service account token (issued
+ * for the receiver) or OAuth access token (of a grant for the receiver), in
+ * the tenant of the host.
+ */
 async function principalOf(
   context: RequestContext,
-  input: { readonly tenant: Tenant; readonly body: TokenExchangeRequest },
+  input: {
+    readonly tenant: Tenant;
+    readonly body: TokenExchangeRequest;
+    readonly authenticateOAuthAccessToken: ExchangeGatewayCredentialInput["authenticateOAuthAccessToken"];
+  },
 ): Promise<Principal | undefined> {
   const { tenant, body } = input;
   const token = body.subject_token;
   if (body.subject_token_type === SESSION_ID_TOKEN_TYPE) {
     return authenticateSession(context, { realm: { kind: "user", tenant }, token });
   }
-  if (
-    body.subject_token_type !== "urn:ietf:params:oauth:token-type:access_token" ||
-    !token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)
-  ) {
-    return undefined;
+  if (body.subject_token_type !== "urn:ietf:params:oauth:token-type:access_token") return undefined;
+  if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) {
+    return authenticateServiceAccountToken(context, { tenant, token, audience: body.audience });
   }
-  return authenticateServiceAccountToken(context, { tenant, token, audience: body.audience });
+  if (!token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return undefined;
+  const principal = await input.authenticateOAuthAccessToken({ tenant, token });
+  const credential = principal?.credential;
+  // An OAuth access token works only for the product of its grant.
+  return credential?.type === "oauthAccessToken" && credential.product === body.audience
+    ? principal
+    : undefined;
 }
 
-/** `invalid_target` unless the receiver is the platform or a service of the installation the tenant enabled. */
+/** The `client_id` of the JWT: the platform for a browser session, the application of an OAuth grant, else the caller. */
+function clientIdOf(principal: Exclude<Principal, { type: "operator" }>): string {
+  const { credential } = principal;
+  if (credential.type === "session") return SESSION_CLIENT_ID;
+  return credential.type === "oauthAccessToken" ? credential.applicationId : principal.id;
+}
+
+/**
+ * `invalid_target` unless the receiver is the platform, a service of the
+ * installation the tenant enabled, or an active customer service of the tenant.
+ */
 async function assertGatewayReceiver(
   context: RequestContext,
   input: { readonly tenantId: string; readonly audience: string },
 ): Promise<void> {
   if (input.audience === "platform") return;
+  if (isCustomerServiceSlug(input.audience)) {
+    const services = await lookupCustomerServices(context);
+    if (services.some((service) => service.slug === input.audience && service.status === "active")) return;
+    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+  }
   const receiver = findRegisteredProduct(context, input.audience);
   if (
     receiver !== undefined &&

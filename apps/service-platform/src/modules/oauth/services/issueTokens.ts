@@ -16,6 +16,7 @@ import {
 } from "../../identity/index.ts";
 import type { ServiceAccountAccessToken } from "../../identity/index.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";
+import { authenticateOAuthAccessToken } from "./authenticateOAuthAccessToken.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
 import { refreshTokens } from "./refreshTokens.ts";
 
@@ -62,7 +63,13 @@ export async function issueTokens(
     }
     case "urn:ietf:params:oauth:grant-type:token-exchange": {
       assertActiveHost(context);
-      if (body.client_id === GATEWAY_NAME) return exchangeGatewayCredential(context, { body, peerName });
+      if (body.client_id === GATEWAY_NAME) {
+        return exchangeGatewayCredential(context, {
+          body,
+          peerName,
+          authenticateOAuthAccessToken: (input) => authenticateOAuthAccessToken(context, input),
+        });
+      }
       await refuseApplication(context, body);
       return exchangeToken(context, { body });
     }

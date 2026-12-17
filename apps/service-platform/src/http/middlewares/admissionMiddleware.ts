@@ -1,14 +1,14 @@
 import { FundusError } from "@fundusstack/core";
+import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import type { Principal } from "../../modules/identity/index.ts";
-import { isProductEnabled, mintProductJwt } from "../../modules/registry/index.ts";
+import { authenticateReceiverJwt } from "../../modules/identity/index.ts";
+import { isProductEnabled } from "../../modules/registry/index.ts";
 import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
-import { authenticateCredential } from "./authenticateCredential.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
 
 /** The header with which `service-gateway` asks whether it may forward a request. */
@@ -17,28 +17,25 @@ const ADMISSION_HEADER = "x-fundus-admission";
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
 
-/** Credentials a call to a product may carry. */
-const PRODUCT_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken", "oauthAccessToken"]);
-
 /**
  * The admission of a call to a product, for `service-gateway`. The gateway
- * sends the request it received (same method, host, path, query, cookies
- * and headers, but no body) with the header `X-Fundus-Admission: 1` and
- * forwards the original itself when the answer is `200`; every other
- * answer is the answer to the client.
+ * gets the JWT of the product for the client's session or token by token
+ * exchange (policy § 9.2 (6)), sends the request it received (same method,
+ * host, path and query, but no body, no cookie and no other credential) with
+ * that JWT and the header `X-Fundus-Admission: 1`, and forwards the original
+ * itself with the JWT when the answer is `200`; every other answer is the
+ * answer to the client. It reads no cookie and no opaque token (§ 9.5 (3)).
  *
  * It resolves the tenant from the host (`404` elsewhere), authenticates the
- * session cookie, the access token of a service account issued for this
- * product or an OAuth access token of a grant for this product (`401`, with `resource_metadata` on a path a
- * manifest declares as an OAuth resource), refuses unknown products and
- * products that are not enabled for the tenant (`404`, the same answer),
- * applies the product's rate limits per tenant and per credential
- * (`429`), checks that the product is available (`503`) and mints the
- * product JWT. It checks no permission: the product does that itself.
+ * JWT for this product (`authenticateReceiverJwt`; `401`, with
+ * `resource_metadata` on a path a manifest declares as an OAuth resource),
+ * refuses unknown products and products that are not enabled for the tenant
+ * (`404`, the same answer), applies the product's rate limits per tenant and
+ * per caller (`429`) and checks that the product is available (`503`). It
+ * checks no permission: the product does that itself.
  *
- * The answer names the product's address (`base`), the path below it with the
- * query (`path`) and the product JWT (`token`), which the
- * gateway sends as the bearer token. Every other request, a request for a
+ * The answer names the product's address (`base`) and the path below it with
+ * the query (`path`). Every other request, a request for a
  * path outside `/api/<slug>/` and one without the header included, goes
  * on to the routes. It runs as a Nitro middleware
  * (`src/middleware/05.admission.ts`), after request id and error hand-over.
@@ -58,9 +55,12 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   if (slug === undefined || slug === "platform") return next();
   const tenant = await hostTenantOf(context);
   const tenanted: RequestContext = { ...context, tenant };
-  const principal = await authenticateCredential(tenanted, PRODUCT_SCHEMES, slug);
-  const credential = principal?.credential;
-  if (principal === undefined || (credential?.type === "oauthAccessToken" && credential.product !== slug)) {
+  const token = readBearerToken(context.request);
+  const principal =
+    token === undefined
+      ? undefined
+      : await authenticateReceiverJwt(tenanted, { tenant, token, receiver: slug });
+  if (principal === undefined) {
     const challenge = resourceMetadataChallengeOf(tenanted, { path: context.url.pathname });
     throw new FundusError("unauthenticated", "A valid credential is required.", {
       status: 401,
@@ -85,7 +85,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   });
   await enforceRateLimit(caller, {
     policy: "credential",
-    key: `proxy:${slug}:credential:${credentialKeyOf(principal)}`,
+    key: `proxy:${slug}:credential:${principal.id}`,
     limit: product.config.rateLimits.perCredential,
     windowMs,
   });
@@ -94,18 +94,5 @@ export const admissionMiddleware: Middleware = async (event, next) => {
       status: 503,
     });
   }
-  const token = await mintProductJwt(caller, { product: slug });
-  return Response.json({
-    base: product.config.origin,
-    path: `${match?.[2] ?? "/"}${context.url.search}`,
-    token,
-  });
+  return Response.json({ base: product.config.origin, path: `${match?.[2] ?? "/"}${context.url.search}` });
 };
-
-/** What identifies the credential of a principal for its rate limit. */
-function credentialKeyOf(principal: Principal): string {
-  const credential = principal.credential;
-  return credential.type === "session"
-    ? `session:${credential.sessionId}`
-    : `${credential.type}:${credential.tokenId}`;
-}

@@ -32,7 +32,8 @@ Feature: The gateway looks up the modules of a tenant
 
   Scenario: The gateway gets the active modules of the tenant in the order of the module list
     Given the request header "X-Fundus-Lookup" is "modules"
-    When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
+    And "bobJwt" carries the gateway's JWT for the session of "bob" in "acme"
+    When "bobJwt" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 200
     And the response value "/modules/0/slug" is "notes"
     And the response value "/modules/0/source" is "installation"
@@ -59,7 +60,8 @@ Feature: The gateway looks up the modules of a tenant
     And "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
     And the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "modules"
-    When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
+    And "bobJwt" carries the gateway's JWT for the session of "bob" in "acme"
+    When "bobJwt" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 200
     And the response value "/localModules/0/slug" is "x-invoices"
     And the response value "/localModules/0/url" is "http://localhost:5173"
@@ -77,20 +79,23 @@ Feature: The gateway looks up the modules of a tenant
     Then the response status is 201
     Given the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "modules"
-    When "alice" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
+    And "aliceJwt" carries the gateway's JWT for the session of "alice" in "acme"
+    When "aliceJwt" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 200
     And the response has no value "/localModules/0"
 
   Scenario: Another tenant sees only its own modules
     Given the request header "X-Fundus-Lookup" is "modules"
-    When "gary" sends GET "/api/platform/v1/organization/modules" to tenant "globex"
+    And "garyJwt" carries the gateway's JWT for the session of "gary" in "globex"
+    When "garyJwt" sends GET "/api/platform/v1/organization/modules" to tenant "globex"
     Then the response status is 200
     And the response value "/modules/0/slug" is "x-globex"
     And the response has no value "/modules/1"
 
   Scenario: A user of another tenant is not signed in here
     Given the request header "X-Fundus-Lookup" is "modules"
-    When "gary" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
+    And "garyJwt" carries the gateway's JWT for the session of "gary" in "globex"
+    When "garyJwt" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 

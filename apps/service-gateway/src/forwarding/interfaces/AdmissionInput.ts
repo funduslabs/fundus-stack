@@ -8,4 +8,6 @@ export interface AdmissionInput {
   readonly fields: RequestFields;
   /** The path of the request as the client sent it. */
   readonly rawPath: string;
+  /** The slug of the product or customer service, the `audience` of its JWT. */
+  readonly receiver: string;
 }

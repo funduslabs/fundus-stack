@@ -54,11 +54,14 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
 
 ## Forwarding
 
-- **Admission.** For a call to a product the gateway sends `service-platform` the request it received, without the
-  body, with the header `X-Fundus-Admission: 1`. The platform resolves the tenant from the host, authenticates the
-  credential, checks that the product is enabled for the tenant, applies the rate limits and mints the product JWT
-  (`aud` the product, 60 s). It answers `200` with `{ base, path, token }`; every other answer (`401`, `404`, `429`,
-  `503`) is the answer to the client. The cookie and the credential of the client never reach the product.
+- **Admission.** For a call to a product or a customer service the gateway first gets the receiver's JWT (`aud` its
+  slug, 60 s) for the client's session cookie, service account token or OAuth access token (only for the product of its
+  grant) by token exchange, cached like the platform's; a receiver the tenant has not enabled or registered is `404`.
+  Then it sends `service-platform` the request it received, without the body, the cookie and the client's
+  `Authorization`, with that JWT and the header `X-Fundus-Admission: 1`. The platform resolves the tenant from the host,
+  verifies the JWT, checks that the product is enabled for the tenant and applies the rate limits. It answers `200`
+  with `{ base, path }`; every other answer (`401`, `404`, `429`, `503`) is the answer to the client. The cookie and the
+  credential of the client never reach the platform's admission or the product.
 - **No permission check.** The gateway and the platform's admission check no permission. A product checks
   `<slug>.use` and the permission of every route itself (§ 9.8 (7)).
 - **Streaming.** Request and answer are streamed in both directions: server-sent events and the streams of the MCP

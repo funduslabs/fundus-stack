@@ -22,13 +22,16 @@ Feature: Signing keys of platform JWTs
     Then the response status is 200
 
   Scenario: Keys rotate with an overlap
+    # The gateway keeps a JWT for its caller while it is valid, so each call that must be signed comes from another user.
+    Given the organization "acme" has the member "bob"
+    And the organization "acme" has the member "carol"
     When "alice" sends GET "/api/notes/first" to tenant "acme"
     Then the stub product received GET "/notes/first" with a valid platform JWT
     And I remember the key of the platform JWT as "firstKey"
     When 5 seconds pass
-    And "alice" sends GET "/api/notes/between" to tenant "acme"
+    And "bob" sends GET "/api/notes/between" to tenant "acme"
     And 3 seconds pass
-    And "alice" sends GET "/api/notes/second" to tenant "acme"
+    And "carol" sends GET "/api/notes/second" to tenant "acme"
     Then the stub product received GET "/notes/second" with a valid platform JWT
     And I remember the key of the platform JWT as "secondKey"
     And the value "secondKey" differs from the value "firstKey"
