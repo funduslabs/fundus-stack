@@ -164,6 +164,32 @@ Given(
   },
 );
 
+Given(
+  "the service runs with the public scheme {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, scheme: string) {
+    const { environment } = this;
+    const name = `scheme-${this.scenarioId}`;
+    const service = await startReplica(this, {
+      name,
+      port: await findFreePort(),
+      configFile: writeTestConfig({
+        ...environment,
+        servicePort: environment.service.port,
+        ...(this.database === undefined ? {} : { database: this.database }),
+        directory: environment.runDirectory,
+        fileName: `${name}.yaml`,
+        setting: { path: ["platform", "publicScheme"], value: scheme },
+      }),
+      runDirectory: environment.runDirectory,
+      v8CoverageDirectory: environment.v8CoverageDirectory,
+    });
+    await waitForReadiness(service.port, 120_000);
+    // Its addresses are those of the shared service, so the tenants of the scenario are found there; it still listens over plain HTTP.
+    this.servicePort = service.port;
+  },
+);
+
 When(
   "the service is started with the setting {string} set to {string}",
   { timeout: 60_000 },

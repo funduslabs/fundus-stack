@@ -5,6 +5,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { platformSlug } from "../../../shared/outbox/index.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
+import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import { findTenantById } from "../../tenancy/index.ts";
 
 /**
@@ -22,15 +23,15 @@ export async function authenticateWayOutCaller(
   context: RequestContext,
   token: string,
 ): Promise<{ readonly tenantId: string } | undefined> {
-  const claimed = unverifiedIssuerOf(token);
-  if (claimed === undefined) return undefined;
-  const tenant = await findTenantById(context, { tenantId: claimed.tenantId });
+  const tenantId = unverifiedTenantOf(token);
+  if (tenantId === undefined) return undefined;
+  const tenant = await findTenantById(context, { tenantId });
   if (tenant === undefined) return undefined;
   const claims = await verifyServiceJwt(context, {
     token,
     audience: WAY_OUT_AUDIENCE,
     tenantId: tenant.id,
-    issuer: `${claimed.protocol}//${tenant.host}/`,
+    issuer: tenantIssuerOf(context, tenant),
     origin: context.url.origin,
   });
   if (claims === undefined) return undefined;
@@ -39,17 +40,10 @@ export async function authenticateWayOutCaller(
   return { tenantId: tenant.id };
 }
 
-/**
- * The tenant and the scheme of the issuer as the token claims them, only to
- * choose what to verify it against: the scheme is the one the service got its
- * JWT with, which need not be the one the gateway asks with.
- */
-function unverifiedIssuerOf(
-  token: string,
-): { readonly tenantId: string; readonly protocol: "http:" | "https:" } | undefined {
+/** The tenant the token claims, only to choose the issuer it is verified against. */
+function unverifiedTenantOf(token: string): string | undefined {
   const decoded = attemptSync(() => decodeJwt(token));
   if (!decoded.isOk) return undefined;
-  const { tenantId, iss } = decoded.value;
-  if (typeof tenantId !== "string" || !isUuid(tenantId) || typeof iss !== "string") return undefined;
-  return { tenantId, protocol: iss.startsWith("http:") ? "http:" : "https:" };
+  const { tenantId } = decoded.value;
+  return typeof tenantId === "string" && isUuid(tenantId) ? tenantId : undefined;
 }

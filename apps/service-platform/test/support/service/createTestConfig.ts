@@ -10,7 +10,7 @@ import { testProducts } from "./testProducts.ts";
 /**
  * The test `fundus.config.yaml` of the service, as an object: the operator
  * address and the base domain on the test operator address and the port of the
- * service, the PostgreSQL roles, SpiceDB and Mailpit
+ * service, the public scheme `http`, the PostgreSQL roles, SpiceDB and Mailpit
  * of the run, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
  * has its own address), small rate limits, a longest token lifetime, the
@@ -29,6 +29,8 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         ? {}
         : { operatorAddress: `${testBaseHost}:${input.servicePort}` }),
       baseDomain: `${testBaseHost}:${input.servicePort}`,
+      // The tenants of the test run are served over plain HTTP.
+      publicScheme: "http",
       database: {
         url: postgresUrl({ endpoint: postgres, role: postgres.application, database }),
         ownerUrl: postgresUrl({ endpoint: postgres, role: postgres.owner, database }),
