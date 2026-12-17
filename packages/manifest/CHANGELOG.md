@@ -1,5 +1,16 @@
 # @fundusstack/manifest
 
+## 0.9.0
+
+### Minor Changes
+
+- ee3ace6: A permission of the manifest takes `isPeopleOnly` (default `false`): no service account may hold it, neither directly, through a role, a team nor as owner (FUN-272).
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+  - @fundusstack/core@0.9.0
+
 ## 0.8.3
 
 ### Patch Changes

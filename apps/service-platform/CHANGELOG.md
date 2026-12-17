@@ -1,5 +1,25 @@
 # @fundusstack/service-platform
 
+## 0.36.0
+
+### Minor Changes
+
+- ee3ace6: Permissions a product's manifest marks `isPeopleOnly` are for people only (FUN-272): a role grants them only to the users among its assignees, giving one directly to a service account or team is `422` `people_only_permission`, and a service account that is an owner or a team member does not hold them either. The catalogue shows `isPeopleOnly`. When a permission becomes people-only, the platform deletes the grants to service accounts and teams before it writes the schema, and the stored direct assignments at the next start (`platform.permission.unassigned`).
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+- Updated dependencies [ee3ace6]
+- Updated dependencies [ee3ace6]
+  - @fundusstack/authz@0.9.0
+  - @fundusstack/core@0.9.0
+  - @fundusstack/manifest@0.9.0
+  - @fundusstack/config@0.3.5
+  - @fundusstack/events-server@0.8.7
+  - @fundusstack/mtls@0.3.4
+  - @fundusstack/secrets@0.8.4
+  - @fundusstack/server@0.16.2
+
 ## 0.35.0
 
 ### Minor Changes

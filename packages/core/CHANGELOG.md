@@ -1,5 +1,11 @@
 # @fundusstack/core
 
+## 0.9.0
+
+### Minor Changes
+
+- ee3ace6: The error code `people_only_permission` (`422`): a permission only people may hold was given to a service account or team (FUN-272).
+
 ## 0.8.0
 
 ### Minor Changes

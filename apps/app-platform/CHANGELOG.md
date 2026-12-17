@@ -1,5 +1,16 @@
 # @fundusstack/module-platform
 
+## 0.15.6
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+- Updated dependencies [ee3ace6]
+  - @fundusstack/core@0.9.0
+  - @fundusstack/platform-sdk@0.21.0
+  - @fundusstack/module-sdk@0.36.0
+  - @fundusstack/ui@3.1.5
+
 ## 0.15.5
 
 ### Patch Changes

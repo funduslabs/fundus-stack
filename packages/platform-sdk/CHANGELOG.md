@@ -1,5 +1,17 @@
 # @fundusstack/platform-sdk
 
+## 0.21.0
+
+### Minor Changes
+
+- ee3ace6: A permission of the catalogue has the attribute `isPeopleOnly` (FUN-272).
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+  - @fundusstack/core@0.9.0
+  - @fundusstack/api-client@0.3.5
+
 ## 0.20.0
 
 ### Minor Changes
