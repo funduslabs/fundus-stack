@@ -19,7 +19,6 @@ export { findNotificationTemplate } from "./services/findNotificationTemplate.ts
 export { queueServiceGrants } from "./services/queueServiceGrants.ts";
 export { refreshProducts } from "./services/refreshProducts.ts";
 export { syncEnabledProducts } from "./services/syncEnabledProducts.ts";
-export { producingServiceOf } from "./services/producingServiceOf.ts";
 export { unlinkDeletedServiceAccount } from "./services/unlinkDeletedServiceAccount.ts";
 export { getProductPathSchema } from "./schemas/getProductPathSchema.ts";
 export { getProductQuerySchema } from "./schemas/getProductQuerySchema.ts";

@@ -10,7 +10,7 @@ import {
   revokeSessionsOfDeactivatedUser,
   revokeSessionsOfTenant,
 } from "./modules/identity/index.ts";
-import { unlinkDeletedServiceAccount } from "./modules/registry/index.ts";
+import { findNotificationTemplate, unlinkDeletedServiceAccount } from "./modules/registry/index.ts";
 import {
   completeSetupOfCreatedTenant,
   suspendServiceAccountsOfDeactivatedOwner,
@@ -52,6 +52,6 @@ export const outboxConsumers: OutboxConsumers = {
     scheduleWebhookDeliveries,
     scheduleInternalDeliveries,
     publishRealtimeEvent,
-    createNotifications,
+    (context, event) => createNotifications(context, { event, findNotificationTemplate }),
   ],
 };

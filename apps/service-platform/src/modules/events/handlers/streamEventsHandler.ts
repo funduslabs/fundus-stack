@@ -13,6 +13,9 @@ export async function streamEventsHandler(
 ): Promise<OperationResult> {
   return {
     status: 200,
-    stream: await openEventStream(context, { types: input.query.types }),
+    stream: await openEventStream(context, {
+      types: input.query.types,
+      isCredentialOpen: input.isCredentialOpen,
+    }),
   };
 }

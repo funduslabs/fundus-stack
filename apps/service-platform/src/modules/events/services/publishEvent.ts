@@ -9,7 +9,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enqueueEvent, serviceOfEventType } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { producingServiceOf } from "../../registry/index.ts";
+import { producingServiceOf } from "../../../services/producingServiceOf.ts";
 import type { EventIntake } from "../interfaces/EventIntake.ts";
 import type { PublishEventInput } from "../interfaces/PublishEventInput.ts";
 import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";

@@ -14,7 +14,7 @@ import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceChange } from "../interfaces/CustomerServiceChange.ts";
 import type { UpdateCustomerServiceInput } from "../interfaces/UpdateCustomerServiceInput.ts";
 import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
-import { findCustomerServiceOfAccount } from "../repositories/findCustomerServiceOfAccount.ts";
+import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { lockCustomerServiceAccounts } from "../repositories/lockCustomerServiceAccounts.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";

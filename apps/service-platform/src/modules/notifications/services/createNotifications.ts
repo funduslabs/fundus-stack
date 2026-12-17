@@ -1,12 +1,8 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
-import {
-  type EventConsumer,
-  isOperatorEvent,
-  platformSlug,
-  serviceOfEventType,
-} from "../../../shared/outbox/index.ts";
-import { findNotificationTemplate } from "../../registry/index.ts";
+import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { isOperatorEvent, platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
+import type { CreateNotificationsInput } from "../interfaces/CreateNotificationsInput.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { fillLink } from "../mappers/fillLink.ts";
 import { fillTemplate } from "../mappers/fillTemplate.ts";
@@ -21,10 +17,14 @@ import { receiversOf } from "./receiversOf.ts";
  * event's `audience` (none for an event about the work of operators), with the link to what it is about, and announces each new one on the realtime channel. This
  * is the only way a notification is created.
  */
-export const createNotifications: EventConsumer = async (context, event) => {
+export async function createNotifications(
+  context: ApplicationContext,
+  input: CreateNotificationsInput,
+): Promise<void> {
+  const { event } = input;
   const product = serviceOfEventType(event.type);
   if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) return;
-  const template = await findNotificationTemplate(context, { product, eventType: event.type });
+  const template = await input.findNotificationTemplate(context, { product, eventType: event.type });
   if (template === undefined) return;
   if (!(await isProductEnabled(context, { tenantId: event.tenantId, product }))) return;
   const title = fillTemplate(template.title, event.data);
@@ -48,4 +48,4 @@ export const createNotifications: EventConsumer = async (context, event) => {
       ),
   });
   await Promise.all(created.map((notification) => announceNotification(context, notification)));
-};
+}

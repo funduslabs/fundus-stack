@@ -8,6 +8,7 @@ import {
   streamEventsQuerySchema,
   streamEventsResponse200Schema,
 } from "../../../../modules/events/index.ts";
+import { isStreamCredentialOpen } from "../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -61,6 +62,9 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: streamEventsQuerySchema });
-    return streamEventsHandler(readRequestContext(event), { query });
+    return streamEventsHandler(readRequestContext(event), {
+      query,
+      isCredentialOpen: isStreamCredentialOpen,
+    });
   },
 });

@@ -11,7 +11,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateCustomerServiceInput } from "../interfaces/CreateCustomerServiceInput.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import { findCustomerServiceOfAccount } from "../repositories/findCustomerServiceOfAccount.ts";
+import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { insertCustomerService } from "../repositories/insertCustomerService.ts";
 import { lockCustomerServiceAccounts } from "../repositories/lockCustomerServiceAccounts.ts";
 import { assertCustomerServiceAccount } from "./assertCustomerServiceAccount.ts";
