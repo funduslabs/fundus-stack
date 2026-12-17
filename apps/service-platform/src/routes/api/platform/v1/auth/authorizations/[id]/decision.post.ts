@@ -9,7 +9,7 @@ import { operationMiddleware } from "../../../../../../../services/operationMidd
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { authorizationDecisionsCreateDocumentSchema } from "../../../../../../../modules/identity/schemas/authorizationDecisionsCreateDocumentSchema.ts";
-import { decideAuthorizationHandler } from "../../../../../../../modules/identity/handlers/decideAuthorizationHandler.ts";
+import { decideAuthorizationHandler } from "../../../../../../../modules/identity/services/decideAuthorizationHandler.ts";
 import { decideAuthorizationPathSchema } from "../../../../../../../modules/identity/schemas/decideAuthorizationPathSchema.ts";
 import { decideAuthorizationResponse200Schema } from "../../../../../../../modules/identity/schemas/decideAuthorizationResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";

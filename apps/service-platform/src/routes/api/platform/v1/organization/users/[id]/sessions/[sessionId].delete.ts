@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { revokeUserSessionHandler } from "../../../../../../../../modules/identity/handlers/revokeUserSessionHandler.ts";
+import { revokeUserSessionHandler } from "../../../../../../../../modules/identity/services/revokeUserSessionHandler.ts";
 import { revokeUserSessionHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionHeadersSchema.ts";
 import { revokeUserSessionPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";

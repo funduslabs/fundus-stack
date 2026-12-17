@@ -3,7 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
-import { toAuthorizedApplications } from "../mappers/toAuthorizedApplications.ts";
+import { toAuthorizedApplications } from "./toAuthorizedApplications.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
 
 /**

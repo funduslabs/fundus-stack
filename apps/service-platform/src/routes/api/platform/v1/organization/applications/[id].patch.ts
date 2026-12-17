@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { applicationsDocumentSchema } from "../../../../../../modules/identity/schemas/applicationsDocumentSchema.ts";
 import { applicationsUpdateDocumentSchema } from "../../../../../../modules/identity/schemas/applicationsUpdateDocumentSchema.ts";
-import { updateApplicationHandler } from "../../../../../../modules/identity/handlers/updateApplicationHandler.ts";
+import { updateApplicationHandler } from "../../../../../../modules/identity/services/updateApplicationHandler.ts";
 import { updateApplicationHeadersSchema } from "../../../../../../modules/identity/schemas/updateApplicationHeadersSchema.ts";
 import { updateApplicationPathSchema } from "../../../../../../modules/identity/schemas/updateApplicationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

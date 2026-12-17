@@ -3,7 +3,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { signPlatformJwt } from "../../../services/signPlatformJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IdTokenInput } from "../interfaces/IdTokenInput.ts";
-import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";
+import { userinfoClaimsOf } from "./userinfoClaimsOf.ts";
 
 /** Lifetime of an ID token (`IdTokenClaims`). */
 const ID_TOKEN_SECONDS = 300;

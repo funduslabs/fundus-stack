@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { mfaFactorsDocumentSchema } from "../../../../../../modules/identity/schemas/mfaFactorsDocumentSchema.ts";
-import { getUserMfaFactorHandler } from "../../../../../../modules/identity/handlers/getUserMfaFactorHandler.ts";
+import { getUserMfaFactorHandler } from "../../../../../../modules/identity/services/getUserMfaFactorHandler.ts";
 import { getUserMfaFactorPathSchema } from "../../../../../../modules/identity/schemas/getUserMfaFactorPathSchema.ts";
 import { getUserMfaFactorQuerySchema } from "../../../../../../modules/identity/schemas/getUserMfaFactorQuerySchema.ts";
 

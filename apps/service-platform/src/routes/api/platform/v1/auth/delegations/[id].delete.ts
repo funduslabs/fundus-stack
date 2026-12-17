@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { revokeDelegationHandler } from "../../../../../../modules/identity/handlers/revokeDelegationHandler.ts";
+import { revokeDelegationHandler } from "../../../../../../modules/identity/services/revokeDelegationHandler.ts";
 import { revokeDelegationHeadersSchema } from "../../../../../../modules/identity/schemas/revokeDelegationHeadersSchema.ts";
 import { revokeDelegationPathSchema } from "../../../../../../modules/identity/schemas/revokeDelegationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

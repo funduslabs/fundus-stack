@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createUserMfaFactorHandler } from "../../../../../../modules/identity/handlers/createUserMfaFactorHandler.ts";
+import { createUserMfaFactorHandler } from "../../../../../../modules/identity/services/createUserMfaFactorHandler.ts";
 import { createUserMfaFactorHeadersSchema } from "../../../../../../modules/identity/schemas/createUserMfaFactorHeadersSchema.ts";
 import { createUserMfaFactorResponse201Schema } from "../../../../../../modules/identity/schemas/createUserMfaFactorResponse201Schema.ts";
 import { mfaFactorsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/mfaFactorsCreateDocumentSchema.ts";

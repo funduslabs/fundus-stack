@@ -10,7 +10,7 @@ import { withRealmTransaction } from "../../../services/withRealmTransaction.ts"
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toSessionResource } from "../mappers/toSessionResource.ts";
+import { toSessionResource } from "./toSessionResource.ts";
 /**
  * Signs out: revokes the session of the request and emits
  * `platform.session.revoked` (`platform.operator_session.revoked`). Returns the realm, whose

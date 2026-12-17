@@ -16,7 +16,7 @@ import { withRealmTransaction } from "../../../services/withRealmTransaction.ts"
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
+import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 /**
  * Removes one of the caller's authenticator apps with its recovery codes
  * and emits `platform.mfa_factor.deleted`; `mfaEnabled` follows. An active app needs

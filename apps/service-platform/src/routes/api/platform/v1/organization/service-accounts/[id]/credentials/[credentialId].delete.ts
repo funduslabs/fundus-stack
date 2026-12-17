@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { revokeServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/handlers/revokeServiceAccountCredentialHandler.ts";
+import { revokeServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/services/revokeServiceAccountCredentialHandler.ts";
 import { revokeServiceAccountCredentialHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialHeadersSchema.ts";
 import { revokeServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";

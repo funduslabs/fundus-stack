@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { delegationsListDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsListDocumentSchema.ts";
-import { listDelegationsHandler } from "../../../../../../modules/identity/handlers/listDelegationsHandler.ts";
+import { listDelegationsHandler } from "../../../../../../modules/identity/services/listDelegationsHandler.ts";
 import { listDelegationsQuerySchema } from "../../../../../../modules/identity/schemas/listDelegationsQuerySchema.ts";
 
 defineRouteMeta({

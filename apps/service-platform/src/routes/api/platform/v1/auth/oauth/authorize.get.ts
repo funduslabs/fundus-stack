@@ -3,7 +3,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { authorizeHandler } from "../../../../../../modules/identity/handlers/authorizeHandler.ts";
+import { authorizeHandler } from "../../../../../../modules/identity/services/authorizeHandler.ts";
 import { authorizeQuerySchema } from "../../../../../../modules/identity/schemas/authorizeQuerySchema.ts";
 
 defineRouteMeta({

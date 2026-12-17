@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListUserMfaFactorsInput } from "../interfaces/ListUserMfaFactorsInput.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import { mfaFactorSortValueOf } from "../mappers/mfaFactorSortValueOf.ts";
+import { mfaFactorSortValueOf } from "./mfaFactorSortValueOf.ts";
 import { listMfaFactorRows } from "../repositories/listMfaFactorRows.ts";
 
 /**

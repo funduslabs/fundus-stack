@@ -10,7 +10,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { ApplicationUpdate } from "../interfaces/ApplicationUpdate.ts";
 import type { UpdateApplicationInput } from "../interfaces/UpdateApplicationInput.ts";
-import { toApplicationResource } from "../mappers/toApplicationResource.ts";
+import { toApplicationResource } from "./toApplicationResource.ts";
 import { lockApplication } from "../repositories/lockApplication.ts";
 import { setApplicationStatus } from "../repositories/setApplicationStatus.ts";
 import { canManageApplications } from "./canManageApplications.ts";

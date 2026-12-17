@@ -8,7 +8,7 @@ import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelat
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import { operatorSyncLockKey } from "../operatorSyncLockKey.ts";
+import { operatorSyncLockKey } from "../constants/operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";

@@ -9,7 +9,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
 import type { Delegation } from "../interfaces/Delegation.ts";
-import { toDelegationRelationships } from "../mappers/toDelegationRelationships.ts";
+import { toDelegationRelationships } from "./toDelegationRelationships.ts";
 import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
 import { insertDelegation } from "../repositories/insertDelegation.ts";

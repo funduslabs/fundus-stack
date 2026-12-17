@@ -11,7 +11,7 @@ import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts"
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toCredentialResource } from "../mappers/toCredentialResource.ts";
+import { toCredentialResource } from "./toCredentialResource.ts";
 /**
  * Revokes one credential of a service account at once, with the access
  * tokens it got, and emits `platform.service_account_credential.revoked`

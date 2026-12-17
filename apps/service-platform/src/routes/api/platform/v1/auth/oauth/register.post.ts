@@ -6,7 +6,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { clientRegistrationRequestSchema } from "../../../../../../modules/identity/schemas/clientRegistrationRequestSchema.ts";
 import { clientRegistrationResponseSchema } from "../../../../../../modules/identity/schemas/clientRegistrationResponseSchema.ts";
-import { registerClientHandler } from "../../../../../../modules/identity/handlers/registerClientHandler.ts";
+import { registerClientHandler } from "../../../../../../modules/identity/services/registerClientHandler.ts";
 
 defineRouteMeta({
   openAPI: {

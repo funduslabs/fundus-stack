@@ -4,7 +4,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { UserPrincipal } from "../../../interfaces/UserPrincipal.ts";
 import type { AuthenticateAccessTokenInput } from "../../../interfaces/AuthenticateAccessTokenInput.ts";
-import { toGrantPrincipal } from "../mappers/toGrantPrincipal.ts";
+import { toGrantPrincipal } from "./toGrantPrincipal.ts";
 import { findActiveAccessToken } from "../repositories/findActiveAccessToken.ts";
 
 /**

@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { deleteUserMfaFactorHandler } from "../../../../../../modules/identity/handlers/deleteUserMfaFactorHandler.ts";
+import { deleteUserMfaFactorHandler } from "../../../../../../modules/identity/services/deleteUserMfaFactorHandler.ts";
 import { deleteUserMfaFactorHeadersSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorHeadersSchema.ts";
 import { deleteUserMfaFactorPathSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

@@ -2,7 +2,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getUserinfoHandler } from "../../../../../../modules/identity/handlers/getUserinfoHandler.ts";
+import { getUserinfoHandler } from "../../../../../../modules/identity/services/getUserinfoHandler.ts";
 import { userinfoClaimsSchema } from "../../../../../../modules/identity/schemas/userinfoClaimsSchema.ts";
 
 defineRouteMeta({

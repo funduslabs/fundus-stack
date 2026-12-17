@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListUserSessionsInput } from "../interfaces/ListUserSessionsInput.ts";
 import type { Session } from "../interfaces/Session.ts";
-import { sessionSortValueOf } from "../mappers/sessionSortValueOf.ts";
+import { sessionSortValueOf } from "./sessionSortValueOf.ts";
 import { listActiveSessionRows } from "../repositories/listActiveSessionRows.ts";
 
 /**

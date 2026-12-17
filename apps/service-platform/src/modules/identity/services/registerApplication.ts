@@ -9,9 +9,9 @@ import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
-import { claimsOfScope } from "../mappers/claimsOfScope.ts";
-import { clientKeysProblemOf } from "../mappers/clientKeysProblemOf.ts";
-import { redirectUriProblemOf } from "../mappers/redirectUriProblemOf.ts";
+import { claimsOfScope } from "./claimsOfScope.ts";
+import { clientKeysProblemOf } from "./clientKeysProblemOf.ts";
+import { redirectUriProblemOf } from "./redirectUriProblemOf.ts";
 import { insertApplication } from "../repositories/insertApplication.ts";
 
 /** Grants of a registration without `grant_types`. */

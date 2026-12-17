@@ -1,0 +1,22 @@
+import { readCookie, type OperationResult } from "@fundusstack/server";
+import { interactionCookieName } from "./interactionCookieName.ts";
+import { toSignInResult } from "./toSignInResult.ts";
+import { verifySignInEmailCode } from "./verifySignInEmailCode.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { VerifySignInEmailCodeRequest } from "../interfaces/VerifySignInEmailCodeRequest.ts";
+
+/**
+ * `POST /auth/sign-ins/{id}/verify-email-code`: verifies the emailed code;
+ * sets the session cookie when the sign-in completes.
+ */
+export async function verifySignInEmailCodeHandler(
+  context: RequestContext,
+  input: VerifySignInEmailCodeRequest,
+): Promise<OperationResult> {
+  const outcome = await verifySignInEmailCode(context, {
+    signInId: input.path.id,
+    interactionSecret: readCookie(context.request, interactionCookieName),
+    code: input.body.data.attributes.code,
+  });
+  return toSignInResult(context, { outcome, status: 200 });
+}

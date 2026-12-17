@@ -16,7 +16,7 @@ import { sessionIdOf } from "./sessionIdOf.ts";
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toUserSessionResource } from "../mappers/toUserSessionResource.ts";
+import { toUserSessionResource } from "./toUserSessionResource.ts";
 /**
  * Revokes one session of a user at once and emits `platform.session.revoked`.
  * Needs `user#manage_credentials` (`403`). A session of someone else, or one

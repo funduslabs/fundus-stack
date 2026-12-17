@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { recordUserSignIn } from "../../../repositories/recordUserSignIn.ts";
 import type { CreateSessionInput } from "../interfaces/CreateSessionInput.ts";
 import type { IssuedSession } from "../interfaces/IssuedSession.ts";
-import { shortenAddress } from "../mappers/shortenAddress.ts";
+import { shortenAddress } from "./shortenAddress.ts";
 import { insertSession } from "../repositories/insertSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 

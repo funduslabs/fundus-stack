@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { getUserMfaRecoveryCodesHandler } from "../../../../../../../modules/identity/handlers/getUserMfaRecoveryCodesHandler.ts";
+import { getUserMfaRecoveryCodesHandler } from "../../../../../../../modules/identity/services/getUserMfaRecoveryCodesHandler.ts";
 import { getUserMfaRecoveryCodesPathSchema } from "../../../../../../../modules/identity/schemas/getUserMfaRecoveryCodesPathSchema.ts";
 import { getUserMfaRecoveryCodesQuerySchema } from "../../../../../../../modules/identity/schemas/getUserMfaRecoveryCodesQuerySchema.ts";
 import { recoveryCodeSetsDocumentSchema } from "../../../../../../../modules/identity/schemas/recoveryCodeSetsDocumentSchema.ts";

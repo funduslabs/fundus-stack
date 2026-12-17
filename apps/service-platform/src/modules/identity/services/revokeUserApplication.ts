@@ -10,7 +10,7 @@ import { endAuthorizations } from "./endAuthorizations.ts";
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toAuthorizedApplicationResource } from "../mappers/toAuthorizedApplicationResource.ts";
+import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
 /**
  * Revokes a user's authorisation of an application: every consent of the

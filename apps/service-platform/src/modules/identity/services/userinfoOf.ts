@@ -2,7 +2,7 @@ import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";
+import { userinfoClaimsOf } from "./userinfoClaimsOf.ts";
 import { invalidTokenError } from "../../../errors/invalidTokenError.ts";
 
 /**

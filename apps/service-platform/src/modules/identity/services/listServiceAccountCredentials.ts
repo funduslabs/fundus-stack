@@ -8,7 +8,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListCredentialsInput } from "../interfaces/ListCredentialsInput.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
-import { credentialSortValueOf } from "../mappers/credentialSortValueOf.ts";
+import { credentialSortValueOf } from "./credentialSortValueOf.ts";
 import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.ts";
 
 /**
