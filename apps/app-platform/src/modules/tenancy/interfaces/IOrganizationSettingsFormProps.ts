@@ -1,4 +1,4 @@
-import type { IReadDocument } from "../../interfaces/IReadDocument.ts";
+import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
 import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
 
 /** The props of `OrganizationSettingsForm`. */

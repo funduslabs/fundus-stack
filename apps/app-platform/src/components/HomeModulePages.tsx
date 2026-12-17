@@ -2,7 +2,7 @@ import { NavigationIcon } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
-import type { IHomeModulePagesProps } from "./IHomeModulePagesProps.ts";
+import type { IHomeModulePagesProps } from "../interfaces/IHomeModulePagesProps.ts";
 
 /**
  * The links to the pages of one module on its card of the overview.

@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { HomePage } from "../pages/HomePage.tsx";
+import { HomePage } from "../components/HomePage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The home page of the console, `/`: the overview of the products and their widgets. */

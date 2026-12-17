@@ -1,5 +1,5 @@
-import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
-import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
+import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
+import type { IOrganizationSettingsDraft } from "../interfaces/IOrganizationSettingsDraft.ts";
 
 /**
  * The form's start: the settings as read.

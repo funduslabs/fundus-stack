@@ -7,7 +7,7 @@ import type { JSX } from "react";
 import { useIsStarting } from "../hooks/useIsStarting.ts";
 import { useHostContextValue } from "../hooks/useHostContextValue.ts";
 import type { IHostConsoleProps } from "../interfaces/IHostConsoleProps.ts";
-import { StartupLoadingPage } from "../pages/StartupLoadingPage.tsx";
+import { StartupLoadingPage } from "./StartupLoadingPage.tsx";
 import { HostProvider } from "../providers/HostProvider.tsx";
 
 /**

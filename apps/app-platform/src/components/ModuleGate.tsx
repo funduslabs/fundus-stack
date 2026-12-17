@@ -4,7 +4,7 @@ import { Outlet } from "@tanstack/react-router";
 import { type JSX, useMemo } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IModuleGateProps } from "../interfaces/IModuleGateProps.ts";
-import { NotFoundPage } from "../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "./NotFoundPage.tsx";
 
 /**
  * The pages of a module, only while the module has an enabled plugin of

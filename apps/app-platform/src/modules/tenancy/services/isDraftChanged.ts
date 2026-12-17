@@ -1,6 +1,6 @@
 import { draftOf } from "./draftOf.ts";
-import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
-import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
+import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
+import type { IOrganizationSettingsDraft } from "../interfaces/IOrganizationSettingsDraft.ts";
 
 /**
  * Whether saving `draft` would change the organisation.

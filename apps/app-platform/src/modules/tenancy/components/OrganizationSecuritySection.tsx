@@ -1,7 +1,7 @@
 import { Field, PageSection, Switch } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../hooks/useHost.ts";
-import type { IOrganizationSecuritySectionProps } from "./IOrganizationSecuritySectionProps.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import type { IOrganizationSecuritySectionProps } from "../interfaces/IOrganizationSecuritySectionProps.ts";
 
 /**
  * Whether everyone who signs in with an email code needs an

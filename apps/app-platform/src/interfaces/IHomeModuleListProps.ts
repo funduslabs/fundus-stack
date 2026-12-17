@@ -1,4 +1,4 @@
-import type { IHostModule } from "../interfaces/IHostModule.ts";
+import type { IHostModule } from "./IHostModule.ts";
 
 /** The props of `HomeModuleList`. */
 export interface IHomeModuleListProps {

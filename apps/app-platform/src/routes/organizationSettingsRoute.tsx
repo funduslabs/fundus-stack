@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { OrganizationSettingsPage } from "../pages/organization/OrganizationSettingsPage.tsx";
+import { OrganizationSettingsPage } from "../modules/tenancy/components/OrganizationSettingsPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The organization's settings, `/organization/settings`. */

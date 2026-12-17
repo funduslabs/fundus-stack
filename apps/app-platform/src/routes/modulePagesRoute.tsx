@@ -4,7 +4,7 @@ import { createModulePagesRoute } from "@fundusstack/module-sdk/host";
 import type { AnyRoute } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ModuleGate } from "../components/ModuleGate.tsx";
-import { NotFoundPage } from "../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "../components/NotFoundPage.tsx";
 import { moduleAnyAddressRoute } from "./moduleAnyAddressRoute.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 

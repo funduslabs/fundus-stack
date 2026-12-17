@@ -1,5 +1,5 @@
-import type { IHostModule } from "../interfaces/IHostModule.ts";
-import type { IModuleNavigationEntry } from "../interfaces/IModuleNavigationEntry.ts";
+import type { IHostModule } from "./IHostModule.ts";
+import type { IModuleNavigationEntry } from "./IModuleNavigationEntry.ts";
 
 /** The props of `HomeModulePages`. */
 export interface IHomeModulePagesProps {

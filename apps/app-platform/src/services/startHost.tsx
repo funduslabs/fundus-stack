@@ -12,7 +12,7 @@ import { watchAccess } from "./watchAccess.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "./createHostI18n.ts";
 import { fallbackLanguageOf } from "./fallbackLanguageOf.ts";
-import { StartupErrorPage } from "../pages/StartupErrorPage.tsx";
+import { StartupErrorPage } from "../components/StartupErrorPage.tsx";
 
 /**
  * Events after which the host checks access at once: enablement, module

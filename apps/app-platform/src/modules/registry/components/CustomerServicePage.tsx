@@ -2,7 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";
 
 /**

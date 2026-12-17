@@ -1,18 +1,18 @@
 import { toast } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { useHost } from "../../hooks/useHost.ts";
-import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
-import type { IReadDocument } from "../../interfaces/IReadDocument.ts";
-import { errorText } from "../../services/errorText.ts";
-import { writeDocument } from "../../services/writeDocument.ts";
-import { draftOf } from "./draftOf.ts";
-import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
-import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
-import type { IOrganizationSettingsForm } from "./IOrganizationSettingsForm.ts";
-import { isDraftChanged } from "./isDraftChanged.ts";
-import { ORGANIZATION_API_PATH } from "./ORGANIZATION_API_PATH.ts";
-import { organizationPatchOf } from "./organizationPatchOf.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
+import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
+import { errorText } from "../../../services/errorText.ts";
+import { writeDocument } from "../../../services/writeDocument.ts";
+import { draftOf } from "../services/draftOf.ts";
+import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
+import type { IOrganizationSettingsDraft } from "../interfaces/IOrganizationSettingsDraft.ts";
+import type { IOrganizationSettingsForm } from "../interfaces/IOrganizationSettingsForm.ts";
+import { isDraftChanged } from "../services/isDraftChanged.ts";
+import { ORGANIZATION_API_PATH } from "../constants/ORGANIZATION_API_PATH.ts";
+import { organizationPatchOf } from "../services/organizationPatchOf.ts";
 
 /**
  * The form of the organisation's settings, started from the organisation

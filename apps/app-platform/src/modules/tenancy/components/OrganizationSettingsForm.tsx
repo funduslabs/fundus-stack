@@ -1,11 +1,11 @@
 import { Alert, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
-import { useHost } from "../../hooks/useHost.ts";
-import type { IOrganizationSettingsFormProps } from "./IOrganizationSettingsFormProps.ts";
+import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import type { IOrganizationSettingsFormProps } from "../interfaces/IOrganizationSettingsFormProps.ts";
 import { OrganizationGeneralSection } from "./OrganizationGeneralSection.tsx";
 import { OrganizationSecuritySection } from "./OrganizationSecuritySection.tsx";
-import { useOrganizationSettingsForm } from "./useOrganizationSettingsForm.ts";
+import { useOrganizationSettingsForm } from "../hooks/useOrganizationSettingsForm.ts";
 
 /**
  * The form of the organisation's settings; read-only without

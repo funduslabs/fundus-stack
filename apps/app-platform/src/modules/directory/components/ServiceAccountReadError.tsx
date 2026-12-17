@@ -3,7 +3,7 @@ import { Alert, Button, Page } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
-import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import type { IServiceAccountReadErrorProps } from "../interfaces/IServiceAccountReadErrorProps.ts";
 
 /**
