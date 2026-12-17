@@ -1,28 +1,21 @@
-import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
-import { err, type IResult, ok } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { type IResult, ok } from "@fundusstack/core";
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
-import { answerOf, malformedAnswer, toPlatformError } from "./platformJsonApi.ts";
-import { toDirectAssignment } from "./toDirectAssignment.ts";
+import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import { readPages } from "./platformJsonApi.ts";
 
-/** Sends the read of a to-many linkage (`relationships/roles`, `/permissions`) and returns its identifiers. *
- * @param request - Sends the read.
- * @param reading - The operation and the type of the linked resources.
- * @returns The assignments, or the error of the answer.
+/**
+ * Reads every page of a to-many linkage (`relationships/roles`,
+ * `/permissions`) and returns its identifiers.
+ *
+ * @param readPage - Reads the page after a cursor, the first without one.
+ * @returns The assignments, or the error of the first answer that failed.
  */
 export async function readLinkage(
-  request: () => Promise<JsonApiAnswer>,
-  reading: { readonly operation: string; readonly type: "roles" | "permissions" },
+  readPage: (after: string | undefined) => Promise<IResult<PlatformPage<DirectAssignment>, ApiError>>,
 ): Promise<IResult<readonly DirectAssignment[], ApiError>> {
-  const answer = await answerOf(request());
-  if (!answer.isOk) return answer;
-  const { data, error, response } = answer.value;
-  if (!response.ok) return err(toPlatformError(response, error));
-  if (typeof data !== "object" || data === null || !("data" in data) || !Array.isArray(data.data)) {
-    return err(malformedAnswer(reading.operation));
-  }
   const assignments: DirectAssignment[] = [];
-  for (const value of data.data) {
-    const assignment = toDirectAssignment(value, reading);
+  for await (const assignment of readPages(readPage)) {
     if (!assignment.isOk) return assignment;
     assignments.push(assignment.value);
   }

@@ -297,14 +297,14 @@ function ownMfaHandlers(factors: Resource[], isMfaRequired: () => boolean): Requ
       if (factor === undefined) return notFound();
       if ((await bodyOf(request)).data?.attributes?.code === WRONG_CODE) return wrongCode();
       factor.attributes = { ...factor.attributes, status: "active" };
-      return document({ data: factor, meta: { recoveryCodes: RECOVERY_CODES } });
+      return document({ data: factor, meta: { secret: RECOVERY_CODES } });
     }),
     http.post(`${API}/auth/mfa-factors/:id/codes`, ({ params }) => {
       const factor = find(params["id"]);
       if (factor === undefined) return notFound();
       if (needsConfirmation()) return unconfirmed();
       const data = { type: "recovery-code-sets", id: factor.id, attributes: { remaining: 10 } };
-      return document({ data, meta: { recoveryCodes: RECOVERY_CODES } }, { status: 201 });
+      return document({ data, meta: { secret: RECOVERY_CODES } }, { status: 201 });
     }),
     http.delete(`${API}/auth/mfa-factors/:id`, ({ params }) => {
       const factor = find(params["id"]);

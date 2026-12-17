@@ -7,7 +7,7 @@ import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFact
 
 /**
  * `POST /auth/mfa-factors/{id}/verify`: activates a pending
- * authenticator app; its recovery codes are in `meta.recoveryCodes`, once.
+ * authenticator app; its recovery codes are in `meta.secret`, once.
  */
 export async function verifyUserMfaFactorHandler(
   context: RequestContext,
@@ -21,6 +21,6 @@ export async function verifyUserMfaFactorHandler(
   return createResourceResult({
     status: 200,
     resource: toMfaFactorResource(context, activated.factor),
-    meta: { recoveryCodes: activated.recoveryCodes },
+    meta: { secret: activated.recoveryCodes },
   });
 }

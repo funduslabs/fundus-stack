@@ -25,6 +25,7 @@ defineRouteMeta({
     responses: {
       "200": {
         description: "OK",
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
         content: {
           "application/vnd.api+json": { schema: { $ref: "#/components/schemas/AuthorizationsDocument" } },
         },
@@ -47,7 +48,9 @@ export default defineHandler({
       servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
-    operationResponses({ "200": { contentType: jsonApiMediaType, schema: authorizationsDocumentSchema } }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: authorizationsDocumentSchema, headers: ["ETag"] },
+    }),
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, getAuthorizationPathSchema);

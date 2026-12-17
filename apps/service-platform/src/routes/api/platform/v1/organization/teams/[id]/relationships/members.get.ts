@@ -20,6 +20,7 @@ defineRouteMeta({
       { $ref: "#/components/parameters/Id" },
       { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
     ],
     responses: {
       "200": {

@@ -29,7 +29,8 @@ export async function finishMfaStep(input: MfaStepInput): Promise<AuthenticatorA
     body: { data: { type: "mfa-codes", attributes: { code: await nextAuthenticatorCode(authenticator) } } },
     expectedStatus: 200,
   })) as SignInState;
-  authenticator.recoveryCodes.push(...(verified.meta?.recoveryCodes ?? []));
+  const recoveryCodes = verified.meta?.secret;
+  if (Array.isArray(recoveryCodes)) authenticator.recoveryCodes.push(...recoveryCodes);
   return authenticator;
 }
 
@@ -42,6 +43,6 @@ async function enrol(call: HostPathCall): Promise<AuthenticatorApp> {
     expectedStatus: 200,
   })) as SignInState;
   const uri = enrolled.meta?.secret;
-  if (uri === undefined) throw new Error("enroll-mfa returned no secret.");
+  if (typeof uri !== "string") throw new Error("enroll-mfa returned no secret.");
   return { secret: secretOfOtpauthUri(uri), lastCounter: -1, recoveryCodes: [] };
 }

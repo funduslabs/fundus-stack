@@ -40,6 +40,7 @@ export { listOwnerAssignments } from "./services/listOwnerAssignments.ts";
 export { listSubjectAssignments } from "./services/listSubjectAssignments.ts";
 export { loadRoles } from "./services/loadRoles.ts";
 export { ownerRoleIdOf } from "./services/ownerRoleIdOf.ts";
+export { readSubjectAssignmentPage } from "./services/readSubjectAssignmentPage.ts";
 export { removeSubjectAssignments } from "./services/removeSubjectAssignments.ts";
 export { takeAssignments } from "./services/takeAssignments.ts";
 export { assigneeLinkageDocumentSchema } from "./schemas/assigneeLinkageDocumentSchema.ts";

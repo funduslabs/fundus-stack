@@ -15,8 +15,12 @@ import { requirePermissionId } from "../http/requirePermissionId.ts";
 import { sendWithoutContent } from "../http/sendWithoutContent.ts";
 import { signalOption } from "@fundusstack/api-client";
 import { toPlatformError } from "../http/platformJsonApi.ts";
+import { toDirectAssignment } from "../http/toDirectAssignment.ts";
 import { toServiceAccount } from "../http/toServiceAccount.ts";
-import type { JsonApiAnswer } from "@fundusstack/api-client";
+import type { JsonApiAnswer, RequestOptions } from "@fundusstack/api-client";
+import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
+import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
+import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
 import type { ServiceAccountsResource } from "../interfaces/ServiceAccountsResource.ts";
@@ -41,6 +45,50 @@ interface VersionedServiceAccount {
 export function createServiceAccountsResource(api: PlatformApi): ServiceAccountsResource {
   const operation = "GET /organization/service-accounts";
   const itemOperation = "GET /organization/service-accounts/{id}";
+  const rolesOperation = "GET /organization/service-accounts/{id}/relationships/roles";
+  const permissionsOperation = "GET /organization/service-accounts/{id}/relationships/permissions";
+  /** One page of the roles given to an account directly. */
+  const rolesPage = async (
+    id: string,
+    input: (PageSizeInput & RequestOptions) | undefined,
+    after: string | undefined,
+  ): Promise<IResult<PlatformPage<DirectAssignment>, ApiError>> => {
+    const checkedId = requireId(id, "service account");
+    if (!checkedId.isOk) return checkedId;
+    const query = listQuery(input, after);
+    if (!query.isOk) return query;
+    return readResourcePage(
+      () =>
+        api.GET(`${ITEM}/relationships/roles`, {
+          params: { path: { id: checkedId.value }, query: query.value },
+          headers: jsonApiAccept,
+          ...signalOption(input?.signal),
+        }),
+      rolesOperation,
+      (value) => toDirectAssignment(value, { operation: rolesOperation, type: "roles" }),
+    );
+  };
+  /** One page of the permissions given to an account directly. */
+  const permissionsPage = async (
+    id: string,
+    input: (PageSizeInput & RequestOptions) | undefined,
+    after: string | undefined,
+  ): Promise<IResult<PlatformPage<DirectAssignment>, ApiError>> => {
+    const checkedId = requireId(id, "service account");
+    if (!checkedId.isOk) return checkedId;
+    const query = listQuery(input, after);
+    if (!query.isOk) return query;
+    return readResourcePage(
+      () =>
+        api.GET(`${ITEM}/relationships/permissions`, {
+          params: { path: { id: checkedId.value }, query: query.value },
+          headers: jsonApiAccept,
+          ...signalOption(input?.signal),
+        }),
+      permissionsOperation,
+      (value) => toDirectAssignment(value, { operation: permissionsOperation, type: "permissions" }),
+    );
+  };
   /** Reads a service account and the answer it came in, for its `ETag`. */
   const read = async (
     id: string,
@@ -155,19 +203,8 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
       );
     },
     credentials: createServiceAccountCredentialsResource(api),
-    roles: async (id, options) => {
-      const checkedId = requireId(id, "service account");
-      if (!checkedId.isOk) return checkedId;
-      return readLinkage(
-        () =>
-          api.GET(`${ITEM}/relationships/roles`, {
-            params: { path: { id: checkedId.value } },
-            headers: jsonApiAccept,
-            ...signalOption(options?.signal),
-          }),
-        { operation: "GET /organization/service-accounts/{id}/relationships/roles", type: "roles" },
-      );
-    },
+    roles: (id, options) => readLinkage((after) => rolesPage(id, options, after)),
+    rolesPage: (id, input) => rolesPage(id, input, input?.after),
     addRoles: async ({ serviceAccountId, ids }) => {
       const checkedServiceAccountId = requireId(serviceAccountId, "service account");
       if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
@@ -194,22 +231,8 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
         }),
       );
     },
-    permissions: async (id, options) => {
-      const checkedId = requireId(id, "service account");
-      if (!checkedId.isOk) return checkedId;
-      return readLinkage(
-        () =>
-          api.GET(`${ITEM}/relationships/permissions`, {
-            params: { path: { id: checkedId.value } },
-            headers: jsonApiAccept,
-            ...signalOption(options?.signal),
-          }),
-        {
-          operation: "GET /organization/service-accounts/{id}/relationships/permissions",
-          type: "permissions",
-        },
-      );
-    },
+    permissions: (id, options) => readLinkage((after) => permissionsPage(id, options, after)),
+    permissionsPage: (id, input) => permissionsPage(id, input, input?.after),
     addPermissions: async ({ serviceAccountId, ids }) => {
       const checkedServiceAccountId = requireId(serviceAccountId, "service account");
       if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;

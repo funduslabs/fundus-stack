@@ -6,9 +6,9 @@ import { readRequestContext } from "../../../../../../../../http/readRequestCont
 import {
   listTeamPermissionsHandler,
   listTeamPermissionsPathSchema,
+  listTeamPermissionsQuerySchema,
 } from "../../../../../../../../modules/directory/index.ts";
-import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import { permissionLinkageListDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -17,12 +17,19 @@ defineRouteMeta({
     summary: "List the permissions given directly to a team (linkage)",
     description: "Direct assignments of the team, each with `meta.includeSubteams`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
-    parameters: [{ $ref: "#/components/parameters/Id" }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+    ],
     responses: {
       "200": {
         description: "OK",
         content: {
-          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/PermissionLinkageDocument" } },
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/PermissionLinkageListDocument" },
+          },
         },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
@@ -43,11 +50,13 @@ export default defineHandler({
       servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
-    operationResponses({ "200": { contentType: jsonApiMediaType, schema: permissionLinkageDocumentSchema } }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: permissionLinkageListDocumentSchema },
+    }),
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, listTeamPermissionsPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return listTeamPermissionsHandler(readRequestContext(event), { path });
+    const query = await readValidatedQuery(event, { schema: listTeamPermissionsQuerySchema });
+    return listTeamPermissionsHandler(readRequestContext(event), { path, query });
   },
 });

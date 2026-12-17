@@ -12,7 +12,7 @@ Feature: Generate new recovery codes for an authenticator app
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/codes" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/remaining" is "10"
-    And the response has the value "/meta/recoveryCodes/9"
+    And the response has the value "/meta/secret/9"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.recovery_codes.generated"
 

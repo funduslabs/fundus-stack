@@ -1,9 +1,4 @@
-import {
-  applySparseFieldsets,
-  createResourceDocument,
-  parseFieldsets,
-  type OperationResult,
-} from "@fundusstack/server";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toPermissionResource } from "../mappers/toPermissionResource.ts";
 import { readPermission } from "../services/readPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -18,13 +13,9 @@ export async function getPermissionHandler(
   input: GetPermissionRequest,
 ): Promise<OperationResult> {
   const permission = await readPermission(context, { permissionId: input.path.id });
-  return {
+  return createResourceResult({
     status: 200,
-    document: createResourceDocument({
-      resource: applySparseFieldsets({
-        resource: toPermissionResource(context, permission),
-        fieldsets: parseFieldsets(input.query),
-      }),
-    }),
-  };
+    resource: toPermissionResource(context, permission),
+    fieldsets: parseFieldsets(input.query),
+  });
 }

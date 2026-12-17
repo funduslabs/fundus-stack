@@ -22,6 +22,7 @@ defineRouteMeta({
       { name: "id", in: "path", required: true, schema: { $ref: "#/components/schemas/PermissionId" } },
       { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
     ],
     responses: {
       "200": {

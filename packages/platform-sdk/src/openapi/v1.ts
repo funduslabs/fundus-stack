@@ -354,7 +354,7 @@ export interface paths {
     put?: never;
     /**
      * Activate an authenticator app with its first code
-     * @description Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.
+     * @description Activating an authenticator app generates its recovery codes, returned once in `meta.secret`. An app that is already active is 409; a code that is not the app's current one is 422.
      */
     post: operations["verifyUserMfaFactor"];
     delete?: never;
@@ -798,7 +798,7 @@ export interface paths {
     put?: never;
     /**
      * Verify an authenticator code or a recovery code
-     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifySignInMfa"];
     delete?: never;
@@ -2855,7 +2855,7 @@ export interface components {
        */
       code: string;
       title: string;
-      detail?: string;
+      detail: string;
       source?: {
         pointer?: string;
         parameter?: string;
@@ -3436,6 +3436,10 @@ export interface components {
     PermissionLinkageDocument: {
       data: components["schemas"]["PermissionIdentifier"][];
     };
+    PermissionLinkageListDocument: {
+      data: components["schemas"]["PermissionIdentifier"][];
+      links?: components["schemas"]["ListLinks"];
+    };
     Permissions: {
       /** @constant */
       type: "permissions";
@@ -3629,7 +3633,7 @@ export interface components {
     };
     RecoveryCodesMeta: {
       /** @description Single-use recovery codes of one authenticator app, shown exactly once. Generating new ones invalidates the old codes of that app. At sign-in, a recovery code of any of the user's apps is accepted. */
-      recoveryCodes: string[];
+      secret: string[];
     };
     RefreshTokenRequest: {
       /**
@@ -3721,6 +3725,10 @@ export interface components {
     };
     RoleLinkageDocument: {
       data: components["schemas"]["RoleIdentifier"][];
+    };
+    RoleLinkageListDocument: {
+      data: components["schemas"]["RoleIdentifier"][];
+      links?: components["schemas"]["ListLinks"];
     };
     Roles: {
       /** @constant */
@@ -4364,7 +4372,11 @@ export interface components {
         };
       };
     };
-    /** Format: date-time */
+    /**
+     * Format: date-time
+     * @description RFC 3339 in UTC, ending in `Z`.
+     * @example 2026-01-31T09:30:00.000Z
+     */
     Timestamp: string;
     ToMany: {
       data?: components["schemas"]["ResourceIdentifier"][];
@@ -4950,6 +4962,7 @@ export interface operations {
       /** @description OK */
       200: {
         headers: {
+          ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
@@ -6704,6 +6717,7 @@ export interface operations {
       /** @description OK */
       200: {
         headers: {
+          ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
@@ -7292,6 +7306,7 @@ export interface operations {
       /** @description OK */
       200: {
         headers: {
+          ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
@@ -7310,6 +7325,8 @@ export interface operations {
         "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
       };
       header?: never;
       path: {
@@ -7571,6 +7588,8 @@ export interface operations {
         "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
       };
       header?: never;
       path: {
@@ -7856,7 +7875,13 @@ export interface operations {
   };
   listServiceAccountPermissions: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -7871,7 +7896,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["PermissionLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["PermissionLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];
@@ -7928,7 +7953,13 @@ export interface operations {
   };
   listServiceAccountRoles: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -7943,7 +7974,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["RoleLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["RoleLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];
@@ -8174,6 +8205,8 @@ export interface operations {
         "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
       };
       header?: never;
       path: {
@@ -8245,7 +8278,13 @@ export interface operations {
   };
   listTeamPermissions: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -8260,7 +8299,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["PermissionLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["PermissionLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];
@@ -8317,7 +8356,13 @@ export interface operations {
   };
   listTeamRoles: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -8332,7 +8377,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["RoleLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["RoleLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];
@@ -8622,6 +8667,7 @@ export interface operations {
       /** @description OK */
       200: {
         headers: {
+          ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
@@ -8720,7 +8766,13 @@ export interface operations {
   };
   listUserPermissions: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -8735,7 +8787,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["PermissionLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["PermissionLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];
@@ -8792,7 +8844,13 @@ export interface operations {
   };
   listUserRoles: {
     parameters: {
-      query?: never;
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+      };
       header?: never;
       path: {
         id: components["parameters"]["Id"];
@@ -8807,7 +8865,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["RoleLinkageDocument"];
+          "application/vnd.api+json": components["schemas"]["RoleLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];

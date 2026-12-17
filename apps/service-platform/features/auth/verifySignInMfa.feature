@@ -23,7 +23,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 200
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "completed"
-    And the response has the value "/meta/recoveryCodes/9"
+    And the response has the value "/meta/secret/9"
     And the response sets the cookie "__Host-fundus_operator_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When I send GET "/api/platform/v1/auth/sessions/current"
     Then the response status is 200

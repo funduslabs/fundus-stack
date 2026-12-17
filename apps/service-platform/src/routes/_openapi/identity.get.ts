@@ -38,9 +38,9 @@ defineRouteMeta({
           },
           RecoveryCodesMeta: {
             type: "object",
-            required: ["recoveryCodes"],
+            required: ["secret"],
             properties: {
-              recoveryCodes: {
+              secret: {
                 type: "array",
                 items: { type: "string" },
                 minItems: 10,

@@ -79,7 +79,13 @@ defineRouteMeta({
             description: "Globally unique id of a resource (UUIDv7).",
             format: "uuid",
           },
-          Timestamp: { type: "string", format: "date-time" },
+          Timestamp: {
+            type: "string",
+            format: "date-time",
+            pattern: "Z$",
+            description: "RFC 3339 in UTC, ending in `Z`.",
+            examples: ["2026-01-31T09:30:00.000Z"],
+          },
           ResourceIdentifier: {
             type: "object",
             required: ["type", "id"],
@@ -116,7 +122,7 @@ defineRouteMeta({
           },
           Error: {
             type: "object",
-            required: ["status", "code", "title"],
+            required: ["status", "code", "title", "detail"],
             properties: {
               id: { type: "string" },
               status: { type: "string", examples: ["404"] },
@@ -352,6 +358,14 @@ defineRouteMeta({
             required: ["data"],
             properties: {
               data: { type: "array", items: { $ref: "#/components/schemas/PermissionIdentifier" } },
+            },
+          },
+          PermissionLinkageListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/PermissionIdentifier" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
             },
           },
           ObjectRef: {

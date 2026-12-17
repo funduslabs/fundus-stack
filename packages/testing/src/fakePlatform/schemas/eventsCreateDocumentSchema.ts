@@ -104,7 +104,7 @@ export const eventsCreateDocumentSchema: z.ZodObject<{
     attributes: z.strictObject({
       type: z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/u),
       actor: actorSchema,
-      occurredAt: z.iso.datetime({ offset: true }),
+      occurredAt: z.iso.datetime(),
       data: z.record(z.string(), z.unknown()),
       audience: z.array(audienceSchema).optional(),
       traceparent: z

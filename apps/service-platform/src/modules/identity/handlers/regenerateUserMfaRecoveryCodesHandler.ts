@@ -7,7 +7,7 @@ import type { RegenerateUserMfaRecoveryCodesRequest } from "../interfaces/Regene
 
 /**
  * `POST /auth/mfa-factors/{id}/codes`: replaces the app's
- * recovery codes; the new ones are in `meta.recoveryCodes`, once.
+ * recovery codes; the new ones are in `meta.secret`, once.
  */
 export async function regenerateUserMfaRecoveryCodesHandler(
   context: RequestContext,
@@ -19,7 +19,7 @@ export async function regenerateUserMfaRecoveryCodesHandler(
     status: 201,
     document: createResourceDocument({
       resource: toRecoveryCodeSetResource(context, { ...target, set: regenerated.set }),
-      meta: { recoveryCodes: regenerated.recoveryCodes },
+      meta: { secret: regenerated.recoveryCodes },
     }),
   };
 }

@@ -17,6 +17,22 @@ Feature: List the roles of a team
     And the response value "/data/0/meta/includeSubteams" is "true"
     And the response matches the documented schema
 
+  Scenario: Roles are paged
+    Given "alice" created the role "Auditors" with the permissions "platform.view_access" in "acme"
+    And "alice" gave the role "Auditors" to the team "platform" in "acme"
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles?page[size]=1" to tenant "acme"
+    Then the response lists 1 resource
+    And I remember the response value "/data/0/id" as "first"
+    And I remember the response value "/links/next" as "next"
+    When "alice" sends GET "{next}" to tenant "acme"
+    Then the response lists 1 resource
+    And the response does not list the resource "{first}"
+    And the response value "/links/next" is "null"
+    And I remember the response value "/links/prev" as "prev"
+    When "alice" sends GET "{prev}" to tenant "acme"
+    Then the response lists the resource "{first}"
+    And the response matches the documented schema
+
   Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 403

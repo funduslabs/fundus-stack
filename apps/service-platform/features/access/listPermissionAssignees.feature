@@ -15,6 +15,20 @@ Feature: List who was given a permission
     And the response has the value "/data/0/meta/assignedAt"
     And the response matches the documented schema
 
+  Scenario: Assignees are paged
+    Given the organization "acme" has the member "carol"
+    And "alice" gave the permission "platform.manage_teams" to "carol" in "acme"
+    When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees?page[size]=1" to tenant "acme"
+    Then the response lists 1 resource
+    And I remember the response value "/data/0/id" as "first"
+    And I remember the response value "/links/next" as "next"
+    When "alice" sends GET "{next}" to tenant "acme"
+    Then the response lists 1 resource
+    And the response does not list the resource "{first}"
+    And I remember the response value "/links/prev" as "prev"
+    When "alice" sends GET "{prev}" to tenant "acme"
+    Then the response lists the resource "{first}"
+
   Scenario: Permissions held through roles are not listed
     When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_users/relationships/assignees" to tenant "acme"
     Then the response lists 0 resources

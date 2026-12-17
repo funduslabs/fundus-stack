@@ -26,6 +26,11 @@ Feature: List team members (linkage)
     And I remember the response value "/links/next" as "next"
     When "bob" sends GET "{next}" to tenant "acme"
     Then the response lists 1 resource
+    And I remember the response value "/data/0/id" as "second"
+    And I remember the response value "/links/prev" as "prev"
+    When "bob" sends GET "{prev}" to tenant "acme"
+    Then the response lists 1 resource
+    And the response does not list the resource "{second}"
 
   Scenario: The members of an unknown team are not found
     When "bob" sends GET "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f{scenario}/relationships/members" to tenant "acme"
