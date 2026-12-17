@@ -52,8 +52,12 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
   `<slug>.use` and the permission of every route itself (§ 9.8 (7)).
 - **Streaming.** Request and answer are streamed in both directions: server-sent events and the streams of the MCP
   protocol pass through. Only the status and headers must arrive within `durations.forwardTimeout`; a streamed
-  answer has no total limit and is closed after `durations.forwardIdleTimeout` of silence; a client that goes away
-  cancels the request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
+  answer has no total limit and is closed after `durations.forwardIdleTimeout` of silence. A stream of server-sent
+  events (`text/event-stream`) may be silent between two events for long, so it has its own limit,
+  `durations.eventStreamIdleTimeout`: its service sends keep-alive comments (`service-platform`'s event stream
+  `: ping` every `durations.eventStreamHeartbeat`, 25 s), and silence longer than three of them means the service
+  hangs. Keep the limit above the heartbeat of every service behind the gateway. A client that goes away cancels the
+  request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
 - **Trace and request id.** The gateway takes the request id and `traceparent` of the client or creates them,
   passes them on and returns `X-Request-Id` and `traceresponse`.
 - **State.** None of its own: what it keeps (the platform's operations, the path templates, the exchanged JWTs) it can
@@ -177,23 +181,24 @@ measurement is FUN-165.
 
 The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.config.yaml` in this folder):
 
-| Key                            | Default | Meaning                                                            |
-| ------------------------------ | ------- | ------------------------------------------------------------------ |
-| `platformUrl`                  | —       | Base URL of `service-platform`, e.g. `http://platform:3000`        |
-| `valkey.url`                   | —       | The platform's Valkey; without it no exchanged JWT is cached       |
-| `logLevel`                     | `info`  | Minimum level of the JSON log lines                                |
-| `http.trustedProxies`          | `[]`    | Addresses whose `X-Forwarded-For` names the client                 |
-| `durations.forwardTimeout`     | `30s`   | Time for status and headers of an answer (at most `4m`)            |
-| `durations.forwardIdleTimeout` | `1m`    | Silence after which a streamed answer is closed (at most `4m`)     |
-| `durations.readinessTimeout`   | `2s`    | Time `service-platform` has to answer the readiness check          |
-| `telemetry`                    | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
-| `tls`                          | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
-| `wayOut.port`                  | —       | Port of the [way out](#way-out); without `wayOut` there is none    |
-| `wayOut.host`                  | all     | Address it listens on                                              |
-| `wayOut.clusterNetworks`       | —       | Networks of the installation's cluster, never reached; required    |
-| `wayOut.blockedNetworks`       | `[]`    | Further addresses and networks never reached                       |
-| `wayOut.blockPrivateNetworks`  | `false` | Whether all private networks are blocked too                       |
-| `wayOut.nat64Prefixes`         | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4          |
+| Key                                | Default | Meaning                                                            |
+| ---------------------------------- | ------- | ------------------------------------------------------------------ |
+| `platformUrl`                      | —       | Base URL of `service-platform`, e.g. `http://platform:3000`        |
+| `valkey.url`                       | —       | The platform's Valkey; without it no exchanged JWT is cached       |
+| `logLevel`                         | `info`  | Minimum level of the JSON log lines                                |
+| `http.trustedProxies`              | `[]`    | Addresses whose `X-Forwarded-For` names the client                 |
+| `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)            |
+| `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)       |
+| `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)              |
+| `durations.readinessTimeout`       | `2s`    | Time `service-platform` has to answer the readiness check          |
+| `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
+| `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
+| `wayOut.port`                      | —       | Port of the [way out](#way-out); without `wayOut` there is none    |
+| `wayOut.host`                      | all     | Address it listens on                                              |
+| `wayOut.clusterNetworks`           | —       | Networks of the installation's cluster, never reached; required    |
+| `wayOut.blockedNetworks`           | `[]`    | Further addresses and networks never reached                       |
+| `wayOut.blockPrivateNetworks`      | `false` | Whether all private networks are blocked too                       |
+| `wayOut.nat64Prefixes`             | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4          |
 
 ## Tests
 
