@@ -1,7 +1,8 @@
 Feature: The fake platform's API keeps a product inside its namespace and tenant
-  The product calls the platform API directly, with its credential or a
-  forwarded product JWT, as the real platform allows it: the credential has
-  the permissions of services, the JWT of a user only what the user holds.
+  The product calls the platform API directly, with its own JWT or one it
+  exchanged for a user, as the real platform allows it: its own JWT has the
+  permissions of services, the JWT of a user only what the user holds. The
+  JWT the product received is refused, as on the platform.
 
   Background:
     Given the product "notes" is enabled for the organization "acme"
@@ -9,7 +10,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And "alice" is a user of "acme"
     And "bob" is a user of "acme"
 
-  Scenario: A forwarded JWT carries the user's rights only, with the user as subject
+  Scenario: An exchanged JWT carries the user's rights only, with the user as subject
     Given the relationship "notes/notebook:nbk_fwd#tenant@tenant:{acme}" exists
     And the relationship "notes/notebook:nbk_fwd#owner@user:{bob}" exists
     When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the JWT of "alice" and:
@@ -48,7 +49,11 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "true"
 
-  Scenario: A forwarded JWT does not deliver events
+  Scenario: The JWT the product received is no credential for the platform
+    When the product sends on the JWT it received for "alice" with GET "/api/platform/v1/authz/relationships"
+    Then the response status is 401
+
+  Scenario: An exchanged JWT does not deliver events
     When the product calls POST "/api/platform/v1/events" on the platform with the JWT of "alice" and:
       """
       {"data": {"type": "events", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
@@ -76,6 +81,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
   Scenario: No permission on the product's resources holds while the product is not enabled
     Given the relationship "notes/notebook:nbk_off#tenant@tenant:{acme}" exists
     And the relationship "notes/notebook:nbk_off#owner@user:{alice}" exists
+    And the product holds a JWT of "alice"
     And the product is not enabled any more for the organization "acme"
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
       """

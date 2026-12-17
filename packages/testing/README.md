@@ -161,8 +161,8 @@ coverage gate; calls are recorded with the path the product receives.
 As on the platform, SpiceDB decides for the `sub` of the JWT at `/authz/*`
 and `/events`: only the product's own JWT writes and deletes relationships
 and delivers events, and reads them or asks about other subjects (the latter
-while the organisation has enabled the product). An exchanged or forwarded
-JWT of a user holds only what the user holds (`403` `permission_missing`
+while the organisation has enabled the product). An exchanged JWT of a
+user holds only what the user holds (`403` `permission_missing`
 otherwise). A check whose resource or subject is outside
 the token's tenant is never allowed, and listed resources are those of the
 tenant. Relationship writes run one after another, so two tenants
