@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { InternalAttemptResultInput } from "../interfaces/InternalAttemptResultInput.ts";
 import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";

@@ -1,6 +1,6 @@
 import { composeSchema } from "@fundusstack/authz";
-import { catalogPermissions } from "../../../shared/authorization/catalogPermissions.ts";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import { catalogPermissions } from "../../../services/catalogPermissions.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
  * The SpiceDB schema for these products: the base schema with the

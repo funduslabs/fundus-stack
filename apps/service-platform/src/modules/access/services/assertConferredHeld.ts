@@ -1,7 +1,7 @@
-import { heldTenantPermissions } from "../../../shared/authorization/heldTenantPermissions.ts";
-import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
-import type { TenantPermission } from "../../../shared/authorization/interfaces/TenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { heldTenantPermissions } from "../../../services/heldTenantPermissions.ts";
+import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
+import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
 
 /**

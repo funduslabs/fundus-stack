@@ -1,9 +1,9 @@
-import { readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
+import { readValidatedRequestBody } from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { clientRegistrationRequestSchema } from "../../../../../../modules/identity/schemas/clientRegistrationRequestSchema.ts";
 import { clientRegistrationResponseSchema } from "../../../../../../modules/identity/schemas/clientRegistrationResponseSchema.ts";
 import { registerClientHandler } from "../../../../../../modules/identity/handlers/registerClientHandler.ts";

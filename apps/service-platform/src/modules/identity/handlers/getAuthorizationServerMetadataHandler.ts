@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { authorizationServerMetadataOf } from "../services/authorizationServerMetadataOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * `GET /.well-known/oauth-authorization-server`: the tenant's

@@ -1,8 +1,8 @@
 import { FundusError } from "@fundusstack/core";
 import type { ProtectedResourceMetadata } from "../interfaces/ProtectedResourceMetadata.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { ResourcePathInput } from "../../../interfaces/ResourcePathInput.ts";
 import { findOAuthResource } from "../../../services/findOAuthResource.ts";
 

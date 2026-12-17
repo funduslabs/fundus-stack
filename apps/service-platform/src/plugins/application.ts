@@ -1,6 +1,6 @@
 import { definePlugin, type H3Event } from "nitro";
-import { createApplicationContext } from "../shared/createApplicationContext.ts";
-import { startApplication } from "../shared/startup/startApplication.ts";
+import { createApplicationContext } from "../services/createApplicationContext.ts";
+import { startApplication } from "../services/startApplication.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { registryOperations } from "../modules/registry/services/registryOperations.ts";
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
@@ -18,8 +18,8 @@ import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWe
 import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
 import { outboxConsumers } from "../outboxConsumers.ts";
 import { httpOperations } from "../httpOperations.ts";
-import { tenantDataTables } from "../tenantDataTables.ts";
-import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
+import { tenantDataTables } from "../constants/tenantDataTables.ts";
+import { APPLICATION_CONTEXT_KEY } from "../constants/applicationContextKey.ts";
 
 /**
  * The one Nitro plugin of the service: creates the application context at

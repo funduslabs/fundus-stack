@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 import { customerModuleSlugSchema } from "./customerModuleSlugSchema.ts";
 
 /**

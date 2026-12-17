@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 

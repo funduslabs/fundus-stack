@@ -1,8 +1,8 @@
 import type { ObjectReference } from "@fundusstack/authz";
 import type { EventAudience } from "@fundusstack/core";
-import { hasResourcePermission } from "../../../shared/authorization/hasResourcePermission.ts";
-import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
+import { subjectOf } from "../../../services/subjectOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * Whether the stream's principal is one entry of an event's audience: any

@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RevokeServiceAccountCredentialRequest } from "../interfaces/RevokeServiceAccountCredentialRequest.ts";
 import { revokeServiceAccountCredential } from "../services/revokeServiceAccountCredential.ts";
 

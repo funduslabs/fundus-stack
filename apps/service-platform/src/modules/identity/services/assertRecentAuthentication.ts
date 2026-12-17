@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * Throws `403` `reauthentication_required` unless the session of the

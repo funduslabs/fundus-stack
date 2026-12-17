@@ -2,7 +2,7 @@ import { describeOperation } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { z } from "zod";
 import document from "../../../../openapi/v1.json" with { type: "json" };
-import { operationResponses } from "../../../http/middlewares/operationResponses.ts";
+import { operationResponses } from "../../../services/operationResponses.ts";
 
 defineRouteMeta({
   openAPI: {

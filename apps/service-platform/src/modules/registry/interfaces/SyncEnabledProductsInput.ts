@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 
 /**

@@ -1,7 +1,7 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";

@@ -1,6 +1,6 @@
 import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListedSubjectResourcesInput } from "../interfaces/ListedSubjectResourcesInput.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";

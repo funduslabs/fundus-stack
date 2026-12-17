@@ -1,7 +1,7 @@
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import { formatTraceparent } from "@fundusstack/server";
-import { withoutTraceContext } from "../../../shared/outbox/withoutTraceContext.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";
 import { postThroughWayOut } from "./postThroughWayOut.ts";

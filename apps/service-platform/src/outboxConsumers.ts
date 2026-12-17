@@ -18,7 +18,7 @@ import { scheduleWebhookDeliveries } from "./modules/webhooks/services/scheduleW
 import { createNotifications } from "./modules/notifications/services/createNotifications.ts";
 import { removeNotificationsOfDeletedUser } from "./modules/notifications/services/removeNotificationsOfDeletedUser.ts";
 import { createAuthorityOfCreatedTenant } from "./modules/trust/services/createAuthorityOfCreatedTenant.ts";
-import type { OutboxConsumers } from "./shared/outbox/interfaces/OutboxConsumers.ts";
+import type { OutboxConsumers } from "./interfaces/OutboxConsumers.ts";
 
 /**
  * What the modules do with the outbox's events, after the commit

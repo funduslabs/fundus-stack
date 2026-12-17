@@ -1,6 +1,6 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
 import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmation.ts";
 

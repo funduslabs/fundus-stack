@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { publicJwkSchema } from "../../../shared/clientKeys/publicJwkSchema.ts";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { publicJwkSchema } from "../../../schemas/publicJwkSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `ServiceAccountCredentialsAttributes`.

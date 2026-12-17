@@ -1,8 +1,8 @@
 import { lookupResources } from "@fundusstack/authz";
 import type { ListPage } from "@fundusstack/server";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
 import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "../mappers/customerResourceTypeOf.ts";

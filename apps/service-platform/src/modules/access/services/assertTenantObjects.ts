@@ -1,6 +1,6 @@
 import type { SubjectReference } from "@fundusstack/authz";
-import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 
 /**

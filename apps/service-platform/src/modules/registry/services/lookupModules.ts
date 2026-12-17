@@ -1,7 +1,7 @@
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ModuleLookupAnswer } from "../../../interfaces/ModuleLookupAnswer.ts";
 import { listEnabledLocalModuleRows } from "../repositories/listEnabledLocalModuleRows.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";

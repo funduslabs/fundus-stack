@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "./TenantTransaction.ts";
 
 /**
  * A team whose new members get what it confers.

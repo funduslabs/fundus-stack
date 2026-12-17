@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 import { signInsAttributesSchema } from "./signInsAttributesSchema.ts";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `SignIns`.

@@ -1,7 +1,7 @@
 import { checkPermission } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { OwnerCheckInput } from "../interfaces/OwnerCheckInput.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Whether a user is an active owner of the tenant (`tenant#is_owner`:

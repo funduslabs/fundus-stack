@@ -3,17 +3,17 @@ import {
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../../http/serverReaders.ts";
+} from "../../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { idempotency } from "../../../../../../../http/middlewares/idempotency.ts";
-import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import { idempotency } from "../../../../../../../services/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { reauthenticateCurrentSessionHandler } from "../../../../../../../modules/identity/handlers/reauthenticateCurrentSessionHandler.ts";
 import { reauthenticateCurrentSessionHeadersSchema } from "../../../../../../../modules/identity/schemas/reauthenticateCurrentSessionHeadersSchema.ts";
 import { reauthenticateCurrentSessionRequestBodySchema } from "../../../../../../../modules/identity/schemas/reauthenticateCurrentSessionRequestBodySchema.ts";
 import { sessionsDocumentSchema } from "../../../../../../../modules/identity/schemas/sessionsDocumentSchema.ts";
-import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

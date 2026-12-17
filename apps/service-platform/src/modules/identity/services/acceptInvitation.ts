@@ -1,8 +1,8 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
-import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import type { AcceptInvitationInput } from "../interfaces/AcceptInvitationInput.ts";
 import type { InvitedSignInInput } from "../interfaces/InvitedSignInInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";

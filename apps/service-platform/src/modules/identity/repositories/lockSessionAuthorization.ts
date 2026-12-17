@@ -1,5 +1,5 @@
 import { and, eq, gt } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { PendingAuthorization } from "../interfaces/PendingAuthorization.ts";
 import type { SessionAuthorizationInput } from "../interfaces/SessionAuthorizationInput.ts";
 import { oauthAuthorization } from "../tables/oauthAuthorization.ts";

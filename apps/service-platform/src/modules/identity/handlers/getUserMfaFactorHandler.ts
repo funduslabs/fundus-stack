@@ -2,7 +2,7 @@ import { createResourceResult, parseFieldsets, type OperationResult } from "@fun
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { readUserMfaFactor } from "../services/readUserMfaFactor.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserMfaFactorRequest } from "../interfaces/GetUserMfaFactorRequest.ts";
 
 /**

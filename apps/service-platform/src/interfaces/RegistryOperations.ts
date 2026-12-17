@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+import type { TenantTransaction } from "./TenantTransaction.ts";
+import type { ApplicationContext } from "./ApplicationContext.ts";
 
 /**
  * The steps of registry that tenancy runs when it creates a tenant.

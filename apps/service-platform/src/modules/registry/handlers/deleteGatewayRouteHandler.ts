@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteGatewayRouteRequest } from "../interfaces/DeleteGatewayRouteRequest.ts";
 import { deleteGatewayRoute } from "../services/deleteGatewayRoute.ts";
 

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * The id of the user whose session made the request: the operations of the

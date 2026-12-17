@@ -1,5 +1,5 @@
 import { readCookie, sessionCookieNames } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { authenticateSession } from "../services/authenticateSession.ts";
 import type { BrowserSession } from "../interfaces/BrowserSession.ts";
 

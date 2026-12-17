@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";

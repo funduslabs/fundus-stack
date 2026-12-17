@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `ServiceAccountsCreateDocument`.

@@ -1,4 +1,4 @@
-import type { ResourceIdentifier } from "../../../shared/interfaces/ResourceIdentifier.ts";
+import type { ResourceIdentifier } from "../../../interfaces/ResourceIdentifier.ts";
 import type { TeamMemberReference } from "../interfaces/TeamMemberReference.ts";
 
 /**

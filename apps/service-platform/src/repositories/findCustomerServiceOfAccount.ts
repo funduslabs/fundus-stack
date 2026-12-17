@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import type { CustomerService } from "../interfaces/CustomerService.ts";
 import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
 import { registryCustomerService } from "../tables/registryCustomerService.ts";

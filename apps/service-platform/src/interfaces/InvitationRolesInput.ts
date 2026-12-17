@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "./TenantTransaction.ts";
 import type { LinkageEntry } from "./LinkageEntry.ts";
 
 /**

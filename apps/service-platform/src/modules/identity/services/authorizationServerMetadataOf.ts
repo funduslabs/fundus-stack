@@ -1,8 +1,8 @@
-import type { AuthorizationServerMetadata } from "../../../shared/interfaces/AuthorizationServerMetadata.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { clientAssertionAlgorithms } from "../../../shared/clientKeys/clientAssertionAlgorithms.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { AuthorizationServerMetadata } from "../../../interfaces/AuthorizationServerMetadata.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 
 /**
  * The Authorization Server Metadata (RFC 8414) of the host's tenant: its

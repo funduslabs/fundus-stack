@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
-import { objectRefSchema } from "../../../shared/schemas/objectRefSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
+import { objectRefSchema } from "../../../schemas/objectRefSchema.ts";
 
 /**
  * The OpenAPI component `Audience`.

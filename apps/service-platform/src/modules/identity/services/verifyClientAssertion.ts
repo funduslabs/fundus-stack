@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
-import { clientAssertionAlgorithms } from "../../../shared/clientKeys/clientAssertionAlgorithms.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { VerifyClientAssertionInput } from "../interfaces/VerifyClientAssertionInput.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

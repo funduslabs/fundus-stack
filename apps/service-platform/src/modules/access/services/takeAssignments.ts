@@ -1,5 +1,5 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
 import type { TakenAssignments } from "../../../interfaces/TakenAssignments.ts";

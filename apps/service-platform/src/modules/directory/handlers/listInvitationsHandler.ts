@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import { toInvitationResource } from "../mappers/toInvitationResource.ts";
 import { listInvitations } from "../services/listInvitations.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListInvitationsRequest } from "../interfaces/ListInvitationsRequest.ts";
 
 /**

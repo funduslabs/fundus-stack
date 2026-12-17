@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { setUserMfaEnabled } from "../../../repositories/setUserMfaEnabled.ts";
 import type { UserInTransactionInput } from "../interfaces/UserInTransactionInput.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";

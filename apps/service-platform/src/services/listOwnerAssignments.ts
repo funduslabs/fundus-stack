@@ -1,4 +1,4 @@
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listTargetAssignmentRows } from "../repositories/listTargetAssignmentRows.ts";

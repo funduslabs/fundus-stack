@@ -1,7 +1,7 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toCredentialResource } from "../mappers/toCredentialResource.ts";
 import { readServiceAccountCredential } from "../services/readServiceAccountCredential.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetServiceAccountCredentialRequest } from "../interfaces/GetServiceAccountCredentialRequest.ts";
 
 /**

@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
 import type { AuthorizeOutcome } from "../interfaces/AuthorizeOutcome.ts";
 import type { GrantDraft } from "../interfaces/GrantDraft.ts";

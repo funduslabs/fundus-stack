@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult, parseFieldsets } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetOrganizationRequest } from "../interfaces/GetOrganizationRequest.ts";
 import { toOrganizationResource } from "../mappers/toOrganizationResource.ts";
 import { readOrganization } from "../services/readOrganization.ts";

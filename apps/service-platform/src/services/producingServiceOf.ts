@@ -1,7 +1,7 @@
-import { withTenantTransaction } from "../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../shared/products/findRegisteredProduct.ts";
-import { requestTenantOf } from "../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { findRegisteredProduct } from "./findRegisteredProduct.ts";
+import { requestTenantOf } from "./requestTenantOf.ts";
 import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
 import { findCustomerServiceOfAccount } from "../repositories/findCustomerServiceOfAccount.ts";
 

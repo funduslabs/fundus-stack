@@ -1,9 +1,9 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { RevokedSession } from "../interfaces/RevokedSession.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
@@ -14,8 +14,8 @@ import { userRealmOf } from "./userRealmOf.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toUserSessionResource } from "../mappers/toUserSessionResource.ts";
 /**
  * Revokes one session of a user at once and emits `platform.session.revoked`.

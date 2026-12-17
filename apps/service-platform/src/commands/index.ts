@@ -14,7 +14,7 @@ import { telemetryConfigSchema } from "@fundusstack/server";
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { outboxConsumers } from "../outboxConsumers.ts";
 import { httpOperations } from "../httpOperations.ts";
-import { createApplicationContext } from "../shared/createApplicationContext.ts";
+import { createApplicationContext } from "../services/createApplicationContext.ts";
 import { resetOperatorAccess } from "./resetOperatorAccess.ts";
 import { resetOwnerAccess } from "./resetOwnerAccess.ts";
 import { sendOwnerInvitation } from "./sendOwnerInvitation.ts";

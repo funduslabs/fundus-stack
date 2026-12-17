@@ -1,8 +1,8 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationIdInput } from "../interfaces/InvitationIdInput.ts";
 import { findInvitationById } from "../repositories/findInvitationById.ts";

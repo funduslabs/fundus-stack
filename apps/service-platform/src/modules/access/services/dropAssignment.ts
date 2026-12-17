@@ -1,6 +1,6 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { DropAssignmentInput } from "../interfaces/DropAssignmentInput.ts";
 import { toAssignmentRelationship } from "../mappers/toAssignmentRelationship.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";

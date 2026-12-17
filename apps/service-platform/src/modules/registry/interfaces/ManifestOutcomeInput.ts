@@ -1,5 +1,5 @@
-import type { ProductConfig } from "../../../shared/products/interfaces/ProductConfig.ts";
-import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
+import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { ManifestReading } from "./ManifestReading.ts";
 import type { StoredProduct } from "./StoredProduct.ts";
 

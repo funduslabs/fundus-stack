@@ -1,7 +1,7 @@
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 

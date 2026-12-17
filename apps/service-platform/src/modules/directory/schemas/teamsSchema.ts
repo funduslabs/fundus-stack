@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 import { teamsAttributesSchema } from "./teamsAttributesSchema.ts";
-import { toManySchema } from "../../../shared/schemas/toManySchema.ts";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { toManySchema } from "../../../schemas/toManySchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `Teams`.

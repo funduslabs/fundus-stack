@@ -1,0 +1,15 @@
+import type { PlatformConfig } from "./PlatformConfig.ts";
+import type { OutboxConsumers } from "./OutboxConsumers.ts";
+import type { HttpOperations } from "./HttpOperations.ts";
+
+/**
+ * What the composition root (`src/plugins/application.ts`) hands to `createApplicationContext`.
+ */
+export interface ApplicationContextInput {
+  /** The modules' consumers of outbox events (`src/outboxConsumers.ts`). */
+  readonly outboxConsumers: OutboxConsumers;
+  /** What the HTTP layer runs of the modules (`src/httpOperations.ts`). */
+  readonly httpOperations: HttpOperations;
+  /** The `platform` section to use; read from `fundus.config.yaml` when absent. */
+  readonly config?: PlatformConfig;
+}

@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { openIdConfigurationOf } from "../services/openIdConfigurationOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * `GET /.well-known/openid-configuration`: OpenID Connect Discovery of the

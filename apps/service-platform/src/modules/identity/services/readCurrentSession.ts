@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";

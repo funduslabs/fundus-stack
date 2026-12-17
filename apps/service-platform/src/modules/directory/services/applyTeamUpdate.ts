@@ -1,10 +1,10 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
-import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ApplyTeamUpdateInput } from "../interfaces/ApplyTeamUpdateInput.ts";
 import type { TeamChange } from "../interfaces/TeamChange.ts";
 import { toTeamParentUpdates } from "../mappers/toTeamParentUpdates.ts";

@@ -1,7 +1,7 @@
 import { integer, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
-import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
+import { platformSchema } from "../../../tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
  * The certificate authority of each tenant (note "API gateway", section

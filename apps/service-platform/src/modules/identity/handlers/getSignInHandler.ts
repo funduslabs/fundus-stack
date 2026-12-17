@@ -8,7 +8,7 @@ import {
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResource } from "../mappers/toSignInResource.ts";
 import { readSignIn } from "../services/readSignIn.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
 
 /**

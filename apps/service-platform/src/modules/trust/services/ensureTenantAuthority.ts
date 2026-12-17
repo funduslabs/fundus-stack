@@ -5,9 +5,9 @@ import {
   revealPrivateKey,
   type ICertificateAuthority,
 } from "@fundusstack/mtls";
-import { decryptSecret, encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { decryptSecret, encryptSecret } from "../../../services/secretsBridge.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";
 import { tenantAuthorityBindingOf } from "./tenantAuthorityBindingOf.ts";

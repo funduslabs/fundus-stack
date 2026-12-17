@@ -1,5 +1,5 @@
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
-import type { TenantDataTable } from "../../../shared/database/interfaces/TenantDataTable.ts";
+import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
 
 /**
  * The tenant to delete and the tables its rows are in.

@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 

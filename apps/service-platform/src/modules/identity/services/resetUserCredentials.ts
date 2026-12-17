@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ResetCredentialsInput } from "../interfaces/ResetCredentialsInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";

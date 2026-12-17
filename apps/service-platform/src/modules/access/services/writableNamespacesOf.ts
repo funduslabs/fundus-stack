@@ -1,5 +1,5 @@
-import { lookupPermittedIds } from "../../../shared/authorization/lookupPermittedIds.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
 
 /**

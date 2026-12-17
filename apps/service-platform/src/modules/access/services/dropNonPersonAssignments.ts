@@ -1,6 +1,6 @@
-import { peopleOnlyPermissionIds } from "../../../shared/authorization/peopleOnlyPermissionIds.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 import { deleteNonPersonAssignmentRows } from "../repositories/deleteNonPersonAssignmentRows.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";

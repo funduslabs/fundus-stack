@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { directoryUser } from "../tables/directoryUser.ts";
 
 /** The ids of every active user of the transaction's tenant. */

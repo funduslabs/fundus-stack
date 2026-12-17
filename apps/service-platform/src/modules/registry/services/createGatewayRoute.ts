@@ -1,9 +1,9 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { CreateGatewayRouteInput } from "../interfaces/CreateGatewayRouteInput.ts";
 import { insertGatewayRoute } from "../repositories/insertGatewayRoute.ts";

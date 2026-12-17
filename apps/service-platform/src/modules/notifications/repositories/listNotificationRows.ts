@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../shared/database/keysetCondition.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 import type { NotificationListQuery } from "../interfaces/NotificationListQuery.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";

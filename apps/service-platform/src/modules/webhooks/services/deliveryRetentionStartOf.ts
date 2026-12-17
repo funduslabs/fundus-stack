@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 
 /**
  * The oldest moment whose deliveries are still kept and shown

@@ -4,7 +4,7 @@ import { readServiceAccount } from "../services/readServiceAccount.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { serviceAccountIncludesOf } from "../services/serviceAccountIncludesOf.ts";
 import { singleServiceAccountIncludes } from "../services/singleServiceAccountIncludes.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetServiceAccountRequest } from "../interfaces/GetServiceAccountRequest.ts";
 
 /**

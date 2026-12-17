@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListDelegationsRequest } from "../interfaces/ListDelegationsRequest.ts";
 import { toDelegationResource } from "../mappers/toDelegationResource.ts";
 import { listDelegations } from "../services/listDelegations.ts";

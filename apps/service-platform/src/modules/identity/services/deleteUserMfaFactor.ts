@@ -1,8 +1,8 @@
 import { FundusError } from "@fundusstack/core";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
@@ -14,8 +14,8 @@ import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 /**
  * Removes one of the caller's authenticator apps with its recovery codes

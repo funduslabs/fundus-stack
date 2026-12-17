@@ -1,5 +1,5 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { answerNotFound } from "../../http/answerNotFound.ts";
+import { answerNotFound } from "../../services/answerNotFound.ts";
 
 // The OpenAPI components only the operations of the module `webhooks` use
 // (see `components.get.ts`); zod twins in `src/modules/webhooks/schemas/`.

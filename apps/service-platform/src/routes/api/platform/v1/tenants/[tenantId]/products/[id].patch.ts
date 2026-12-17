@@ -4,17 +4,17 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../../http/serverReaders.ts";
+} from "../../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { tenantProductPathSchema } from "../../../../../../../modules/registry/schemas/tenantProductPathSchema.ts";
 import { tenantProductsDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsDocumentSchema.ts";
 import { tenantProductsUpdateDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsUpdateDocumentSchema.ts";
 import { updateTenantProductHeadersSchema } from "../../../../../../../modules/registry/schemas/updateTenantProductHeadersSchema.ts";
 import { updateTenantProductHandler } from "../../../../../../../modules/registry/handlers/updateTenantProductHandler.ts";
-import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 import { assertTenantActive } from "../../../../../../../modules/tenancy/services/assertTenantActive.ts";
 import { assertTenantChangeable } from "../../../../../../../modules/tenancy/services/assertTenantChangeable.ts";
 import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";

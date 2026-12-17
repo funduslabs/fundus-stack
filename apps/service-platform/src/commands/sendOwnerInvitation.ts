@@ -2,7 +2,7 @@ import { sendInvitationMail } from "../modules/directory/services/sendInvitation
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { reissueOwnerInvitationOfTenant } from "../modules/tenancy/services/reissueOwnerInvitationOfTenant.ts";
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 
 /**
  * The command `send-owner-invitation`: sends the invitation of the owner of

@@ -1,7 +1,7 @@
 import { runInSpan } from "@fundusstack/server";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { tracedContextOf } from "../../../services/tracedContextOf.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
 import type { ClaimedDeliveryAttempt } from "../interfaces/ClaimedDeliveryAttempt.ts";
 import { findDeliveryTarget } from "../repositories/findDeliveryTarget.ts";

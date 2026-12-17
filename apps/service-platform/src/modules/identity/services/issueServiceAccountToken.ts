@@ -1,10 +1,10 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { IssueServiceAccountTokenInput } from "../interfaces/IssueServiceAccountTokenInput.ts";
 import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";

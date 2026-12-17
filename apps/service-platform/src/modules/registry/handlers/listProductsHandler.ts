@@ -6,8 +6,8 @@ import {
 } from "@fundusstack/server";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { listProducts } from "../services/listProducts.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
 
 /**

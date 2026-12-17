@@ -1,7 +1,7 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../services/operationMiddleware.ts";
+import { operationResponses } from "../../services/operationResponses.ts";
+import { readRequestContext } from "../../services/readRequestContext.ts";
 import { getOpenIdConfigurationHandler } from "../../modules/identity/handlers/getOpenIdConfigurationHandler.ts";
 import { openIdConfigurationSchema } from "../../modules/identity/schemas/openIdConfigurationSchema.ts";
 

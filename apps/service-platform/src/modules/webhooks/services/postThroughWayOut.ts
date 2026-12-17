@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { createWayOutFetch } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { signWayOutJwt } from "../../../shared/signing/signWayOutJwt.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
 

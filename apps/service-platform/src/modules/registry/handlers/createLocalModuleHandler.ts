@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateLocalModuleRequest } from "../interfaces/CreateLocalModuleRequest.ts";
 import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
 import { createLocalModule } from "../services/createLocalModule.ts";

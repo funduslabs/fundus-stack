@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { startSignIn } from "../services/startSignIn.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateSignInRequest } from "../interfaces/CreateSignInRequest.ts";
 
 /**

@@ -1,10 +1,10 @@
 import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../http/serverReaders.ts";
+import { readListPage } from "../../../services/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
 import type { Role } from "../../../interfaces/Role.ts";
 import { roleSortValueOf } from "../mappers/roleSortValueOf.ts";

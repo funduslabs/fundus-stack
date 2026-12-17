@@ -1,5 +1,5 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";

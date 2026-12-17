@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import type { TenantProductDeletion } from "../../../interfaces/TenantProductDeletion.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";

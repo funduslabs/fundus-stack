@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authorizedApplicationAccessSchema } from "./authorizedApplicationAccessSchema.ts";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `AuthorizedApplicationsAttributes`.

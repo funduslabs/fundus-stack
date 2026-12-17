@@ -1,9 +1,9 @@
 import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductRelationshipsInput } from "../interfaces/ProductRelationshipsInput.ts";
 import { customerResourceTypeOf } from "../mappers/customerResourceTypeOf.ts";
 import { toCustomerTenantLinks } from "../mappers/toCustomerTenantLinks.ts";
@@ -15,7 +15,7 @@ import { invalidRequestError } from "./invalidRequestError.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { assertTenantObjects } from "./assertTenantObjects.ts";
 import { relationshipConflictError } from "./relationshipConflictError.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
 
 /**

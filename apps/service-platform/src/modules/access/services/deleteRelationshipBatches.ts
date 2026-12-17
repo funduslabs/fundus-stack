@@ -1,6 +1,6 @@
 import { writeRelationships, type StoredRelationship } from "@fundusstack/authz";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;

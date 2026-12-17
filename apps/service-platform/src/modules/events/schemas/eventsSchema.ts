@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { eventsAttributesSchema } from "./eventsAttributesSchema.ts";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 
 /**
  * The OpenAPI component `Events`.

@@ -1,6 +1,6 @@
 import { deleteRelationships, readSchema } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * SpiceDB names of platform permissions that are gone: `platform_manage_licenses`,

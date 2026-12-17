@@ -1,7 +1,7 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { updateServiceAccount } from "../services/updateServiceAccount.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateServiceAccountRequest } from "../interfaces/UpdateServiceAccountRequest.ts";
 
 /**

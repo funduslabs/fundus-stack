@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /** The ids of every role of the transaction's tenant. */

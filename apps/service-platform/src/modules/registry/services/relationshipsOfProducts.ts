@@ -1,7 +1,7 @@
 import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Reads from SpiceDB which tenants hold the relationships of which

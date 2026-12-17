@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { HolderInTransactionInput } from "../interfaces/HolderInTransactionInput.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";

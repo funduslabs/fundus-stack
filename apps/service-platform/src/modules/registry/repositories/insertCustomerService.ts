@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { NewCustomerService } from "../interfaces/NewCustomerService.ts";
 import { registryCustomerService } from "../../../tables/registryCustomerService.ts";

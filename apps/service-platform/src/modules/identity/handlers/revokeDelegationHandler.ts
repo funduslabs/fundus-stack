@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RevokeDelegationRequest } from "../interfaces/RevokeDelegationRequest.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
 import { revokeDelegation } from "../services/revokeDelegation.ts";

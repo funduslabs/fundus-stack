@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import { toSessionCookie } from "../mappers/toSessionCookie.ts";
 import { endCurrentSession } from "../services/endCurrentSession.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteCurrentSessionRequest } from "../interfaces/DeleteCurrentSessionRequest.ts";
 
 /**

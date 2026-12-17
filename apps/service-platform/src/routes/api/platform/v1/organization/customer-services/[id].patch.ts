@@ -4,17 +4,17 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../http/serverReaders.ts";
+} from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { customerServicesDocumentSchema } from "../../../../../../modules/registry/schemas/customerServicesDocumentSchema.ts";
 import { customerServicesUpdateDocumentSchema } from "../../../../../../modules/registry/schemas/customerServicesUpdateDocumentSchema.ts";
 import { updateCustomerServiceHandler } from "../../../../../../modules/registry/handlers/updateCustomerServiceHandler.ts";
 import { updateCustomerServiceHeadersSchema } from "../../../../../../modules/registry/schemas/updateCustomerServiceHeadersSchema.ts";
 import { updateCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/updateCustomerServicePathSchema.ts";
-import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -2,15 +2,15 @@ import {
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
-} from "../../../../../../http/serverReaders.ts";
+} from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { deleteRoleHandler } from "../../../../../../modules/access/handlers/deleteRoleHandler.ts";
 import { deleteRoleHeadersSchema } from "../../../../../../modules/access/schemas/deleteRoleHeadersSchema.ts";
 import { deleteRolePathSchema } from "../../../../../../modules/access/schemas/deleteRolePathSchema.ts";
-import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

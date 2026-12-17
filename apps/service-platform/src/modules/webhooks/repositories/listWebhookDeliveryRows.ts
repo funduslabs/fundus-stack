@@ -1,5 +1,5 @@
 import { and, eq, gt, inArray, isNotNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { DeliveryListQuery } from "../interfaces/DeliveryListQuery.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";

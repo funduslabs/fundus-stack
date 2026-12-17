@@ -1,7 +1,7 @@
 import { index, jsonb, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
-import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
+import { platformSchema } from "../../../tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
  * The delegations of a tenant's users (policy § 9.7 (2)): a user lets a

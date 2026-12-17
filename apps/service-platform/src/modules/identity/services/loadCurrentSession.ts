@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import { findSession } from "../repositories/findSession.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";

@@ -1,7 +1,7 @@
 import { actorSchema } from "@fundusstack/core";
 import { z } from "zod";
 import { audienceSchema } from "./audienceSchema.ts";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `EventsCreateDocument`.

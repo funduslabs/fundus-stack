@@ -3,17 +3,17 @@ import {
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
-} from "../../../../../../../../../http/serverReaders.ts";
+} from "../../../../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { idempotency } from "../../../../../../../../../http/middlewares/idempotency.ts";
-import { operationMiddleware } from "../../../../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../../../../http/readRequestContext.ts";
+import { idempotency } from "../../../../../../../../../services/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../../../../services/readRequestContext.ts";
 import { resetUserMfaFactorHandler } from "../../../../../../../../../modules/identity/handlers/resetUserMfaFactorHandler.ts";
 import { resetUserMfaFactorHeadersSchema } from "../../../../../../../../../modules/identity/schemas/resetUserMfaFactorHeadersSchema.ts";
 import { resetUserMfaFactorPathSchema } from "../../../../../../../../../modules/identity/schemas/resetUserMfaFactorPathSchema.ts";
-import { emptyQuerySchema } from "../../../../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { usersDocumentSchema } from "../../../../../../../../../shared/schemas/usersDocumentSchema.ts";
+import { emptyQuerySchema } from "../../../../../../../../../schemas/emptyQuerySchema.ts";
+import { usersDocumentSchema } from "../../../../../../../../../schemas/usersDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -1,9 +1,9 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryIdInput } from "../interfaces/DeliveryIdInput.ts";
 import type { Redelivery } from "../interfaces/Redelivery.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";

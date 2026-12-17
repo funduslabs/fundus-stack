@@ -1,5 +1,5 @@
-import { catalogPermissions } from "../shared/authorization/catalogPermissions.ts";
-import type { RegistryContext } from "../shared/products/interfaces/RegistryContext.ts";
+import { catalogPermissions } from "./catalogPermissions.ts";
+import type { RegistryContext } from "../interfaces/RegistryContext.ts";
 import type { Role } from "../interfaces/Role.ts";
 import type { RoleRowInput } from "../interfaces/RoleRowInput.ts";
 

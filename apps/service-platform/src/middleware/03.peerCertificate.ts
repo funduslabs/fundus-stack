@@ -1,5 +1,5 @@
 import { defineMiddleware } from "nitro";
-import { peerCertificateMiddleware } from "../http/middlewares/peerCertificateMiddleware.ts";
+import { peerCertificateMiddleware } from "../services/peerCertificateMiddleware.ts";
 
 /**
  * Refuses every request without a client certificate of the internal

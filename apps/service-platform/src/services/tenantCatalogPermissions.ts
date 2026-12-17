@@ -1,8 +1,8 @@
-import { catalogPermissions } from "../shared/authorization/catalogPermissions.ts";
-import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
-import { withTenantTransaction } from "../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../shared/requestTenantOf.ts";
+import { catalogPermissions } from "./catalogPermissions.ts";
+import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { requestTenantOf } from "./requestTenantOf.ts";
 import type { CatalogueInput } from "../interfaces/CatalogueInput.ts";
 import { customerPermissionsOf } from "./customerPermissionsOf.ts";
 

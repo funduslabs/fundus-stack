@@ -1,8 +1,8 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import { authorizationConsistency } from "../../../shared/authorization/authorizationConsistency.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { authorizationConsistency } from "../../../constants/authorizationConsistency.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DelegatedCallInput } from "../interfaces/DelegatedCallInput.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

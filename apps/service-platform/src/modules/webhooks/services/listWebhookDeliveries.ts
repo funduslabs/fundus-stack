@@ -1,10 +1,10 @@
-import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
+import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { parseFilters } from "@fundusstack/server";
-import { parseInclude, readListPage } from "../../../http/serverReaders.ts";
+import { parseInclude, readListPage } from "../../../services/serverReaders.ts";
 import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryPage } from "../interfaces/DeliveryPage.ts";
 import { deliverySortValueOf } from "../mappers/deliverySortValueOf.ts";
 import { listWebhookDeliveryRows } from "../repositories/listWebhookDeliveryRows.ts";

@@ -1,6 +1,6 @@
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 import type { AuthenticateServiceAccountTokenInput } from "../../../interfaces/AuthenticateServiceAccountTokenInput.ts";

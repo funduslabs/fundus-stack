@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { TeamAccessInput } from "../../../interfaces/TeamAccessInput.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";

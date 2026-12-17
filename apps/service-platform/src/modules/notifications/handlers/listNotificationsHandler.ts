@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
 import { toNotificationResource } from "../mappers/toNotificationResource.ts";
 import { listNotifications } from "../services/listNotifications.ts";

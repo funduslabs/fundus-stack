@@ -3,15 +3,15 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../../../http/serverReaders.ts";
+} from "../../../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
 import { removeServiceAccountPermissionsHandler } from "../../../../../../../../modules/directory/handlers/removeServiceAccountPermissionsHandler.ts";
 import { removeServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/removeServiceAccountPermissionsPathSchema.ts";
-import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({

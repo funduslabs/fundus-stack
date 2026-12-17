@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { CatalogueEntriesInput } from "../interfaces/CatalogueEntriesInput.ts";
 import { validationError } from "./validationError.ts";

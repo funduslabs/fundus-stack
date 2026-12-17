@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ParentCheckInput } from "../interfaces/ParentCheckInput.ts";
 import type { TeamRefusal } from "../interfaces/TeamRefusal.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";

@@ -3,17 +3,17 @@ import {
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../http/serverReaders.ts";
+} from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { idempotency } from "../../../../../../services/idempotency.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { createUserHandler } from "../../../../../../modules/directory/handlers/createUserHandler.ts";
 import { createUserHeadersSchema } from "../../../../../../modules/directory/schemas/createUserHeadersSchema.ts";
 import { usersCreateDocumentSchema } from "../../../../../../modules/directory/schemas/usersCreateDocumentSchema.ts";
-import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { usersDocumentSchema } from "../../../../../../shared/schemas/usersDocumentSchema.ts";
+import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({

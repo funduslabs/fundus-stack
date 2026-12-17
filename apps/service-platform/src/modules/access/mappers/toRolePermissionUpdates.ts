@@ -1,5 +1,5 @@
 import { type RelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { customerPermissionObjectOf } from "../../../shared/authorization/customerPermissionObjectOf.ts";
+import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
 import type { RolePermissionUpdatesInput } from "../interfaces/RolePermissionUpdatesInput.ts";
 
 /** The wildcards a role's permission relation holds, so that every assignee gains it. */

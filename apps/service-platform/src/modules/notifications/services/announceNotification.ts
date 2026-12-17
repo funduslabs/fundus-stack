@@ -1,5 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 
 /**

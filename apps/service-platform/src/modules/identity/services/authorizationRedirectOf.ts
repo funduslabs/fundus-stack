@@ -1,6 +1,6 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { RedirectInput } from "../interfaces/RedirectInput.ts";
 
 /**

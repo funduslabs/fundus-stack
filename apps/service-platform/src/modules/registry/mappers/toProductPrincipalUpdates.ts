@@ -1,5 +1,5 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /** The relations of a product and the wildcards they hold: every principal, and every person for people-only permissions. */
 const PRODUCT_SUBJECTS = [

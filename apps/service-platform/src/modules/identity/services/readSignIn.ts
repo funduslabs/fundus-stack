@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { loadSignIn } from "./loadSignIn.ts";

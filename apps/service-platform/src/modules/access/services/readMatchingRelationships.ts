@@ -1,9 +1,9 @@
 import { readRelationships, readSchema } from "@fundusstack/authz";
 import type { StoredRelationship } from "@fundusstack/authz";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { MatchingRelationshipsInput } from "../interfaces/MatchingRelationshipsInput.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Reads the relationships matching a filter. SpiceDB needs the resource

@@ -1,7 +1,7 @@
 import { splitList } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { matchesEventType } from "../../../shared/matchesEventType.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { matchesEventType } from "../../../services/matchesEventType.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { OpenEventStreamInput } from "../interfaces/OpenEventStreamInput.ts";
 import { toServerSentEvent } from "../mappers/toServerSentEvent.ts";
 import { reachesStream } from "./reachesStream.ts";

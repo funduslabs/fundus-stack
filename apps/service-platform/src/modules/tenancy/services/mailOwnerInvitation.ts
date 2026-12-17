@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
 
 /** Mails the owner invitation; a failure is logged, the invitation can be sent again. */

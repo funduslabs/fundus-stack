@@ -1,6 +1,6 @@
 import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
 import type { OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CredentialListResultInput } from "../interfaces/CredentialListResultInput.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
 

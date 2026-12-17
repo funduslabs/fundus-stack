@@ -1,11 +1,11 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertDocumentId, assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { OrganizationUpdate } from "../interfaces/OrganizationUpdate.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";

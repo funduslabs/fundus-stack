@@ -1,7 +1,7 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import type { PermissionDefinition } from "../../../shared/authorization/interfaces/PermissionDefinition.ts";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findTenantPermission } from "../../../services/findTenantPermission.ts";
 import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
 

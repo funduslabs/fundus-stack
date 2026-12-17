@@ -1,8 +1,8 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import { isTenantAddressChangedEvent } from "../../../shared/isTenantAddressChangedEvent.ts";
-import { isTenantSuspendedEvent } from "../../../shared/isTenantSuspendedEvent.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
+import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenSessionsOfTenant } from "../repositories/lockOpenSessionsOfTenant.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 

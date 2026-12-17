@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { OtpauthUriInput } from "../interfaces/OtpauthUriInput.ts";
 
 /**

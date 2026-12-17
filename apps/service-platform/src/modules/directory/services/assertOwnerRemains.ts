@@ -1,10 +1,10 @@
 import { lookupSubjects } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Throws `409` `last_owner` unless the organization still has an active

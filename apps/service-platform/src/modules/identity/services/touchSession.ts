@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { TouchSessionInput } from "../interfaces/TouchSessionInput.ts";
 import { shortenAddress } from "../mappers/shortenAddress.ts";

@@ -1,7 +1,7 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../services/tracedContextOf.ts";
+import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIdsBeingDeleted } from "../repositories/listTenantIdsBeingDeleted.ts";
 import { deleteConfirmedTenant } from "./deleteConfirmedTenant.ts";
 import type { TenantDeletionWorkerInput } from "../interfaces/TenantDeletionWorkerInput.ts";

@@ -1,13 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath, readValidatedQuery } from "../../../../../http/serverReaders.ts";
+import { readValidatedPath, readValidatedQuery } from "../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { getTenantHandler } from "../../../../../modules/tenancy/handlers/getTenantHandler.ts";
 import { getTenantPathSchema } from "../../../../../modules/tenancy/schemas/getTenantPathSchema.ts";
 import { getTenantQuerySchema } from "../../../../../modules/tenancy/schemas/getTenantQuerySchema.ts";
-import { tenantsDocumentSchema } from "../../../../../shared/schemas/tenantsDocumentSchema.ts";
+import { tenantsDocumentSchema } from "../../../../../schemas/tenantsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import { toRelationshipResource } from "../mappers/toRelationshipResource.ts";
 import { listTenantRelationships } from "../services/listTenantRelationships.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListRelationshipsRequest } from "../interfaces/ListRelationshipsRequest.ts";
 
 /**

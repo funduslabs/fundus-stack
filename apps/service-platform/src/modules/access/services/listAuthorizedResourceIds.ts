@@ -1,6 +1,6 @@
 import type { ListPage } from "@fundusstack/server";
-import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { subjectOf } from "../../../services/subjectOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";
 import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
 

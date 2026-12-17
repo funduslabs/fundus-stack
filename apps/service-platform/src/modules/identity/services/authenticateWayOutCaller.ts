@@ -1,11 +1,11 @@
 import { attemptSync, isUuid } from "@fundusstack/core";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { decodeJwt } from "jose";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
-import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
-import { verifyServiceJwt } from "../../../shared/signing/verifyServiceJwt.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { platformSlug } from "../../../constants/platformSlug.ts";
+import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
+import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 
 /**

@@ -1,6 +1,6 @@
 import { createErrorMiddleware } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
-import { readApplicationContext } from "../readApplicationContext.ts";
+import { readApplicationContext } from "../services/readApplicationContext.ts";
 
 /**
  * Hands errors of routes, route middleware and the proxy to the

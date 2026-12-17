@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
-import { permissionLinkageDocumentSchema } from "../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../schemas/permissionLinkageDocumentSchema.ts";
 
 /**
  * The OpenAPI component `RolesUpdateDocument`.

@@ -1,9 +1,9 @@
 import { pageRowsInMemory } from "@fundusstack/server";
-import { readListPage } from "../../../http/serverReaders.ts";
+import { readListPage } from "../../../services/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListModulesQuery } from "../interfaces/ListModulesQuery.ts";
 import type { PositionedModule } from "../interfaces/PositionedModule.ts";
 import { moduleSortValueOf } from "../mappers/moduleSortValueOf.ts";

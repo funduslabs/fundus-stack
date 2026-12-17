@@ -1,14 +1,14 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
 import { toNamespaceWriterUpdates } from "../mappers/toNamespaceWriterUpdates.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
 import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs

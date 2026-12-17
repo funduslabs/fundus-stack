@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { confirmingServiceOf } from "./confirmingServiceOf.ts";

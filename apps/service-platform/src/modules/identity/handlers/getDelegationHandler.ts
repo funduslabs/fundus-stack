@@ -2,7 +2,7 @@ import { createResourceResult, parseFieldsets, type OperationResult } from "@fun
 import { toDelegationResource } from "../mappers/toDelegationResource.ts";
 import { readDelegation } from "../services/readDelegation.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetDelegationRequest } from "../interfaces/GetDelegationRequest.ts";
 
 /**

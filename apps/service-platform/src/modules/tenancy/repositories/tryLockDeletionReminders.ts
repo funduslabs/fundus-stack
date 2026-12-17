@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { PlatformTransaction } from "../../../shared/database/interfaces/PlatformTransaction.ts";
+import type { PlatformTransaction } from "../../../interfaces/PlatformTransaction.ts";
 
 /**
  * Takes the lock of the reminders until the transaction ends, so one replica

@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import { isTenantSuspendedEvent } from "../../../shared/isTenantSuspendedEvent.ts";
-import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
+import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
 
 /**

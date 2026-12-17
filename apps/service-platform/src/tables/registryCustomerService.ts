@@ -1,9 +1,9 @@
 import { check, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { FundusManifest } from "@fundusstack/manifest";
-import { platformSchema } from "../shared/database/tables/platformSchema.ts";
-import { tenantIsolationPolicy } from "../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../shared/database/uuidColumn.ts";
+import { platformSchema } from "./platformSchema.ts";
+import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "./uuidColumn.ts";
 
 /**
  * The customer services of a tenant (`Customer services.md`): a service a

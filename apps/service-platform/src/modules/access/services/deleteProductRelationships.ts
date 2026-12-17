@@ -1,7 +1,7 @@
 import { type ReadRelationshipsFilter, readRelationships, writeRelationships } from "@fundusstack/authz";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
 import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "../mappers/customerResourceTypeOf.ts";
@@ -10,7 +10,7 @@ import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
 
 /** Most updates of one SpiceDB write. */

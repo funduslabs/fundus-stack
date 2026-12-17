@@ -1,7 +1,7 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toInvitationResource } from "../mappers/toInvitationResource.ts";
 import { revokeInvitation } from "../services/revokeInvitation.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateInvitationRequest } from "../interfaces/UpdateInvitationRequest.ts";
 
 /**

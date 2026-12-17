@@ -2,7 +2,7 @@ import { createResourceResult, type OperationResult } from "@fundusstack/server"
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { verifyUserMfaFactor } from "../services/verifyUserMfaFactor.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFactorRequest.ts";
 
 /**

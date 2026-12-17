@@ -1,5 +1,5 @@
-import { isOperatorHost } from "../../../shared/isOperatorHost.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { isOperatorHost } from "../../../services/isOperatorHost.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * Whether operators sign in and work on the host of the request: only the

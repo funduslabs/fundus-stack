@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { authorize } from "../services/authorize.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizeRequest } from "../interfaces/AuthorizeRequest.ts";
 
 /**

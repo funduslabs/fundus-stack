@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { NewWebhookDelivery } from "../interfaces/NewWebhookDelivery.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";

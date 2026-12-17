@@ -1,5 +1,5 @@
 import { defineMiddleware } from "nitro";
-import { lookupMiddleware } from "../http/middlewares/lookupMiddleware.ts";
+import { lookupMiddleware } from "../services/lookupMiddleware.ts";
 
 /**
  * The lookups of `service-gateway`: answers the request with the header

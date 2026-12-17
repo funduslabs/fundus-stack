@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { serviceAccountCredentialsAttributesSchema } from "./serviceAccountCredentialsAttributesSchema.ts";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `ServiceAccountCredentials`.

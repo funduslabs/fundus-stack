@@ -1,8 +1,8 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { readProduct } from "../services/readProduct.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
 
 /**

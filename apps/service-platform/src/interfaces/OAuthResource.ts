@@ -1,4 +1,4 @@
-import type { RegisteredProduct } from "../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "./RegisteredProduct.ts";
 
 /**
  * A product path a manifest declares as an OAuth protected resource.

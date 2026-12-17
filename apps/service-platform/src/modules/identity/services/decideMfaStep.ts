@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { MfaStep } from "../interfaces/MfaStep.ts";
 import type { MfaStepInput } from "../interfaces/MfaStepInput.ts";

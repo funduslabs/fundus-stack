@@ -3,16 +3,16 @@ import {
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../http/serverReaders.ts";
+} from "../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { createSubjectEvaluationHandler } from "../../../../../modules/access/handlers/createSubjectEvaluationHandler.ts";
 import { evaluateHeadersSchema } from "../../../../../modules/access/schemas/evaluateHeadersSchema.ts";
 import { subjectEvaluationsCreateDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsCreateDocumentSchema.ts";
 import { subjectEvaluationsDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsDocumentSchema.ts";
-import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
+import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

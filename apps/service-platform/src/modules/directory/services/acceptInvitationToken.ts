@@ -1,9 +1,9 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
-import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { User } from "../../../interfaces/User.ts";

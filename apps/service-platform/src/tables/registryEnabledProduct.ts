@@ -1,7 +1,7 @@
 import { primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema } from "../shared/database/tables/platformSchema.ts";
-import { tenantIsolationPolicy } from "../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../shared/database/uuidColumn.ts";
+import { platformSchema } from "./platformSchema.ts";
+import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "./uuidColumn.ts";
 
 /**
  * The products and enterprise extensions enabled for a tenant: one row per

@@ -1,7 +1,7 @@
 import { boolean, index, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema } from "../shared/database/tables/platformSchema.ts";
-import { tenantIsolationPolicy } from "../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../shared/database/uuidColumn.ts";
+import { platformSchema } from "./platformSchema.ts";
+import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "./uuidColumn.ts";
 
 /**
  * Direct assignments of roles and permissions to users, teams and service

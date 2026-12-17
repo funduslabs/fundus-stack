@@ -1,5 +1,5 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
  * The relationships that say which namespace each service writes:

@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { deleteUser } from "../services/deleteUser.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EraseUserData } from "../interfaces/EraseUserData.ts";
 import type { DeleteUserRequest } from "../interfaces/DeleteUserRequest.ts";
 

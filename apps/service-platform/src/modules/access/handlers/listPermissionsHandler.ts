@@ -4,11 +4,11 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../http/serverReaders.ts";
+import { parseInclude } from "../../../services/serverReaders.ts";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "../services/listPermissions.ts";
 import { permissionIncludes } from "../services/permissionIncludes.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListPermissionsRequest } from "../interfaces/ListPermissionsRequest.ts";
 
 /**

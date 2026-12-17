@@ -1,6 +1,6 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
 
 /**
  * Turns a permission of the catalogue into its `permissions` resource.

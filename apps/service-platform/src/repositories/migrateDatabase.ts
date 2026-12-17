@@ -1,0 +1,32 @@
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import { grantApplicationRole } from "./grantApplicationRole.ts";
+import { migrationLockKey } from "../constants/migrationLockKey.ts";
+import { migrationsDirectory } from "../constants/migrationsDirectory.ts";
+import { migrationsTable } from "../constants/migrationsTable.ts";
+import { platformSchema } from "../tables/platformSchema.ts";
+import { readRoleName } from "./readRoleName.ts";
+
+/**
+ * Brings the `platform` schema up to date at start, as the owner role:
+ * takes the migration advisory lock (replicas that start together wait for
+ * each other), applies the Drizzle migrations not applied yet (forward
+ * only) and grants the application role its rights on the tables.
+ */
+export async function migrateDatabase(config: PlatformConfig): Promise<void> {
+  const owner = postgres(config.database.ownerUrl, { max: 1, onnotice: () => {} });
+  try {
+    await owner`select pg_advisory_lock(${migrationLockKey})`;
+    await migrate(drizzle({ client: owner }), {
+      migrationsFolder: migrationsDirectory,
+      migrationsSchema: platformSchema.schemaName,
+      migrationsTable,
+    });
+    await grantApplicationRole({ owner, applicationRole: readRoleName(config.database.url) });
+    await owner`select pg_advisory_unlock(${migrationLockKey})`;
+  } finally {
+    await owner.end();
+  }
+}

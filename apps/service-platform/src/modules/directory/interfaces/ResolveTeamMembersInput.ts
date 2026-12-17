@@ -1,5 +1,5 @@
-import type { ToMany } from "../../../shared/interfaces/ToMany.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { ToMany } from "../../../interfaces/ToMany.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
  * The linkage document of members to add, read inside the transaction.

@@ -1,8 +1,8 @@
 import { boolean, index, integer, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
-import { sessionPurgePolicies } from "../../../shared/database/sessionPurgePolicies.ts";
-import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
-import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
+import { platformSchema } from "../../../tables/platformSchema.ts";
+import { sessionPurgePolicies } from "../../../repositories/sessionPurgePolicies.ts";
+import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
  * Browser sessions of users (in their tenant) and of operators (in the

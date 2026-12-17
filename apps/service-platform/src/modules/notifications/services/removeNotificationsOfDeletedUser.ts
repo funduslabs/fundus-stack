@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { deleteUserNotifications } from "../repositories/deleteUserNotifications.ts";
 
 /** Outbox consumer of `platform.user.deleted`: deletes the user's notifications. */

@@ -1,8 +1,8 @@
-import { decryptSecret } from "../../../shared/secrets/secretsBridge.ts";
-import { findTotpCounter } from "../../../shared/crypto/findTotpCounter.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { normalizeRecoveryCode } from "../../../shared/crypto/normalizeRecoveryCode.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { decryptSecret } from "../../../services/secretsBridge.ts";
+import { findTotpCounter } from "../../../services/findTotpCounter.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { normalizeRecoveryCode } from "../../../services/normalizeRecoveryCode.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CheckMfaCodeInput } from "../interfaces/CheckMfaCodeInput.ts";
 import { findUnusedRecoveryCode } from "../repositories/findUnusedRecoveryCode.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";

@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
 import { evaluatePermissions } from "../services/evaluatePermissions.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";
 
 /**

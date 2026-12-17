@@ -1,5 +1,5 @@
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { toDeletionConfirmationResource } from "../mappers/toDeletionConfirmationResource.ts";
 import { confirmDeletion } from "../services/confirmDeletion.ts";

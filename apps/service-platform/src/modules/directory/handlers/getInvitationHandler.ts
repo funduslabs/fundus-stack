@@ -1,8 +1,8 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../http/serverReaders.ts";
+import { parseInclude } from "../../../services/serverReaders.ts";
 import { toInvitationResource } from "../mappers/toInvitationResource.ts";
 import { readInvitation } from "../services/readInvitation.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetInvitationRequest } from "../interfaces/GetInvitationRequest.ts";
 
 /**

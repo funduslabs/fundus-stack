@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import { deleteUserMfaFactor } from "../services/deleteUserMfaFactor.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteUserMfaFactorRequest } from "../interfaces/DeleteUserMfaFactorRequest.ts";
 
 /**

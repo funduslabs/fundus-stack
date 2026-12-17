@@ -1,7 +1,7 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { RegistryOperations } from "../../../interfaces/RegistryOperations.ts";
-import type { PlatformConfig } from "../../../config/interfaces/PlatformConfig.ts";
+import type { PlatformConfig } from "../../../interfaces/PlatformConfig.ts";
 
 /**
  * The section `platform.setup` to create the tenant from.

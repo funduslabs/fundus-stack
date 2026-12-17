@@ -1,13 +1,13 @@
 import { checkPermission } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
@@ -17,7 +17,7 @@ import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Resets an authenticator app of a user who lost the device: deletes it

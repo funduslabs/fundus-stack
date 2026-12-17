@@ -1,5 +1,5 @@
-import { verifyCode } from "../../../shared/crypto/verifyCode.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { verifyCode } from "../../../services/verifyCode.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { VerificationResult } from "../interfaces/VerificationResult.ts";
 import type { VerifyEmailCodeInput } from "../interfaces/VerifyEmailCodeInput.ts";

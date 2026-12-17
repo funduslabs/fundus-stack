@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

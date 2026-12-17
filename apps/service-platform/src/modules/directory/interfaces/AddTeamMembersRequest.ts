@@ -1,7 +1,7 @@
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { z } from "zod";
 import type { addTeamMembersPathSchema } from "../schemas/addTeamMembersPathSchema.ts";
-import type { toManySchema } from "../../../shared/schemas/toManySchema.ts";
+import type { toManySchema } from "../../../schemas/toManySchema.ts";
 
 /**
  * What `addTeamMembersHandler` reads from the request.

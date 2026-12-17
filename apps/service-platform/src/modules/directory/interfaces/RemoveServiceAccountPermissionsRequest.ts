@@ -1,7 +1,7 @@
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { z } from "zod";
 import type { removeServiceAccountPermissionsPathSchema } from "../schemas/removeServiceAccountPermissionsPathSchema.ts";
-import type { permissionLinkageDocumentSchema } from "../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import type { permissionLinkageDocumentSchema } from "../../../schemas/permissionLinkageDocumentSchema.ts";
 
 /**
  * What `removeServiceAccountPermissionsHandler` reads from the request.

@@ -1,5 +1,5 @@
 import type { Actor } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
 import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
 import type { AssignmentTarget } from "./AssignmentTarget.ts";

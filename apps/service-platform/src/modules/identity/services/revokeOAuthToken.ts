@@ -1,9 +1,9 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import type { RevokeTokenInput } from "../interfaces/RevokeTokenInput.ts";
 import { lockGrant } from "../repositories/lockGrant.ts";

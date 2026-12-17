@@ -1,6 +1,6 @@
 import { readRelationships, readSchema } from "@fundusstack/authz";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { TenantRelationshipsInput } from "../../../interfaces/TenantRelationshipsInput.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";

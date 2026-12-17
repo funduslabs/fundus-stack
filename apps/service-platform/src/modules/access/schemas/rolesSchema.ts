@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 import { rolesAttributesSchema } from "./rolesAttributesSchema.ts";
-import { toManySchema } from "../../../shared/schemas/toManySchema.ts";
+import { toManySchema } from "../../../schemas/toManySchema.ts";
 
 /**
  * The OpenAPI component `Roles`.

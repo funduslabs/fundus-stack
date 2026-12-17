@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { DeliveryToInternalSubscriberInput } from "../interfaces/DeliveryToInternalSubscriberInput.ts";
 import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { postSignedDelivery } from "./postSignedDelivery.ts";

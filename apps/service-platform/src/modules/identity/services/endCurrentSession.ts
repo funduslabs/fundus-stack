@@ -1,5 +1,5 @@
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
@@ -8,8 +8,8 @@ import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toSessionResource } from "../mappers/toSessionResource.ts";
 /**
  * Signs out: revokes the session of the request and emits

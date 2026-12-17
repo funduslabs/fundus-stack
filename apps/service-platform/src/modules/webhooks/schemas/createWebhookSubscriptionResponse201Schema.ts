@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { secretMetaSchema } from "../../../shared/schemas/secretMetaSchema.ts";
+import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
 import { webhookSubscriptionsDocumentSchema } from "./webhookSubscriptionsDocumentSchema.ts";
 
 /**

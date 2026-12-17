@@ -1,5 +1,5 @@
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleInTransactionInput } from "../interfaces/RoleInTransactionInput.ts";
 import { lockRoleRow } from "../repositories/lockRoleRow.ts";

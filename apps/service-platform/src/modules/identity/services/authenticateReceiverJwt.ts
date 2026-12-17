@@ -1,8 +1,8 @@
 import { isUuid } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { verifyServiceJwt } from "../../../shared/signing/verifyServiceJwt.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";

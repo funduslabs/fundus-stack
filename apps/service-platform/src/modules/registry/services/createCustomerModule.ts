@@ -1,10 +1,10 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateCustomerModuleInput } from "../interfaces/CreateCustomerModuleInput.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import { insertCustomerModule } from "../repositories/insertCustomerModule.ts";

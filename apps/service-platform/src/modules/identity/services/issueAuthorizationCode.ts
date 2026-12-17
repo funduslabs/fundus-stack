@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { IssueCodeInput } from "../interfaces/IssueCodeInput.ts";
 import { insertAuthorizationCode } from "../repositories/insertAuthorizationCode.ts";
 import { insertGrant } from "../repositories/insertGrant.ts";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { resetOperatorAccess as resetAccess } from "../modules/identity/services/resetOperatorAccess.ts";
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 
 /** How the command is called. */
 const USAGE = "Usage: reset-operator-access <email>";
