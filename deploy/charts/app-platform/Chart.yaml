@@ -6,8 +6,8 @@ description: >-
   platform chart fundus-platform.
 type: application
 # Both follow apps/app-platform/package.json (scripts/syncChartVersion.ts).
-version: 0.14.2
-appVersion: "0.14.2"
+version: 0.14.3
+appVersion: "0.14.3"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/app-platform
 sources:

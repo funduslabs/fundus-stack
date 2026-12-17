@@ -1,5 +1,12 @@
 # @fundusstack/core
 
+## 0.7.0
+
+### Minor Changes
+
+- 0021684: The error code registry has `tenant_suspended` (`403`), with which `service-gateway` answers an API call at the address
+  of a suspended tenant (`FUN-168`).
+
 ## 0.6.0
 
 ### Minor Changes

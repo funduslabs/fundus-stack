@@ -1,5 +1,19 @@
 # @fundusstack/testing
 
+## 0.15.0
+
+### Minor Changes
+
+- 7b44bec: `saveOpenApiDocument` takes an optional `path` and `host`, for a service behind a gateway that serves only the addresses
+  of the installation (`FUN-168`).
+
+### Patch Changes
+
+- Updated dependencies [0021684]
+  - @fundusstack/core@0.7.0
+  - @fundusstack/authz@0.6.1
+  - @fundusstack/manifest@0.8.2
+
 ## 0.14.1
 
 ### Patch Changes
