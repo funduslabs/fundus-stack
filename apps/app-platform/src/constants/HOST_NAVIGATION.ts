@@ -1,5 +1,4 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
-import { MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
 import { WEBHOOKS_PATH } from "../pages/webhooks/webhooksPath.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
@@ -10,8 +9,7 @@ import { PLATFORM_PERMISSIONS } from "./PLATFORM_PERMISSIONS.ts";
  * the command menu list them; the user's own pages are in the user menu
  * instead. The organization's screens for teams, roles and permissions (ADR
  * G-0012 §6.6) show to holders of the permission that reads them; the API
- * decides every change. `platform.manage_services` is `MANAGE_SERVICES` of
- * the registry, which shared code does not import (policy 07 § 7.8 (5)).
+ * decides every change.
  */
 export const HOST_NAVIGATION = [
   { id: "home", group: "main", path: "/", icon: "layout-dashboard", label: "shell.home" },
@@ -85,7 +83,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/applications",
     icon: "app-window",
     label: "shell.applications",
-    permission: MANAGE_APPLICATIONS,
+    permission: PLATFORM_PERMISSIONS.manageApplications,
   },
   {
     id: "customer-services",
@@ -94,7 +92,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/customer-services",
     icon: "server",
     label: "shell.customerServices",
-    permission: "platform.manage_services",
+    permission: PLATFORM_PERMISSIONS.manageServices,
   },
   {
     id: "certificate-authority",
@@ -104,7 +102,7 @@ export const HOST_NAVIGATION = [
     icon: "shield-check",
     label: "shell.certificateAuthority",
     // Whoever configures the server of a customer service or customer module.
-    anyPermission: ["platform.manage_services", "platform.manage_modules"],
+    anyPermission: [PLATFORM_PERMISSIONS.manageServices, PLATFORM_PERMISSIONS.manageModules],
   },
   {
     id: "webhooks",

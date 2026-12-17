@@ -1,8 +1,8 @@
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
-import { MANAGE_SERVICES } from "../constants/MANAGE_SERVICES.ts";
 import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";
 
 /**
@@ -16,7 +16,7 @@ import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";
 export function CustomerServicePage(): JSX.Element {
   const { session } = useHost();
   const { customerServiceId } = useParams({ strict: false });
-  if (!session.permissions.includes(MANAGE_SERVICES) || customerServiceId === undefined)
+  if (!session.permissions.includes(PLATFORM_PERMISSIONS.manageServices) || customerServiceId === undefined)
     return <NotFoundPage />;
   return <CustomerServiceDetail id={customerServiceId} />;
 }
