@@ -18,6 +18,7 @@ import { createHostRouter, mountModules } from "../router/createHostRouter.tsx";
 import { createHostPreferences } from "../services/createHostPreferences.ts";
 import { createModuleHost, type ModuleHost } from "./createModuleHost.ts";
 import type { FederationRuntime, HostModule, HostSession } from "./interfaces.ts";
+import { readAccountPreferences } from "./readAccountPreferences.ts";
 import { readModules } from "./readModules.ts";
 import { readSession } from "./readSession.ts";
 import { watchModuleRoutes } from "./watchModuleRoutes.ts";
@@ -79,16 +80,18 @@ const FALLBACKS: IPluginFallbacks = { Loading: PluginLoading, Failed: PluginFail
  */
 export async function bootHost(input: BootHostInput): Promise<BootedHost> {
   const { fetch, federation, history } = input;
-  const [initial, moduleList] = await Promise.all([
+  const [initial, account, moduleList] = await Promise.all([
     readSession(fetch, input.browserLanguage),
+    readAccountPreferences(fetch),
     readModules(fetch),
   ]);
   const events = createEventStream({ tenantId: initial.tenant.id });
   const runtime = createPlatformRuntime({ server: events, language: initial.language, theme: "light" });
-  // The user's choices in this browser win over the account's language; they reach every module.
+  // The choices saved on the account win over those of this browser; they reach every module.
   const preferences = createHostPreferences({
     userId: initial.principal.id,
     language: initial.language,
+    account,
     runtime,
   });
   const i18n = createHostI18n(preferences.get().language);

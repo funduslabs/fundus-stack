@@ -394,12 +394,20 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     Object.entries(fixtures.authorizedApplications).map(([id, items]) => [id, copyOf(items)]),
   );
 
+  // The persona's language and theme are those of its account, which `PATCH /auth/me` changes.
+  const self = users.find(persona.userId);
+  if (self !== undefined) {
+    self.attributes = {
+      ...self.attributes,
+      ...(persona.locale === undefined ? {} : { locale: persona.locale }),
+      ...(persona.theme === undefined ? {} : { theme: persona.theme }),
+    };
+  }
   const me = () => {
     const found = users.find(persona.userId) ?? fixtures.users[0];
     if (found === undefined) throw new Error("The fixtures hold no user.");
     return {
       ...found,
-      attributes: { ...found.attributes, locale: persona.locale ?? found.attributes?.["locale"] },
       relationships: {
         effectivePermissions: { data: persona.permissions.map((id) => ({ type: "permissions", id })) },
       },
@@ -416,9 +424,31 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       }));
   return [
     // The session and the screens before the console.
-    http.get(`${API}/auth/me`, () =>
-      signedIn ? document({ data: me() }) : refuse(401, "unauthenticated", "Sign in first."),
-    ),
+    http.get(`${API}/auth/me`, () => {
+      if (!signedIn) return refuse(401, "unauthenticated", "Sign in first.");
+      const data = me();
+      return document({ data }, { etag: users.etagOf(data.id) });
+    }),
+    // Only the user's own language and theme change, with `If-Match` as the platform demands.
+    http.patch(`${API}/auth/me`, async ({ request }) => {
+      if (!signedIn) return refuse(401, "unauthenticated", "Sign in first.");
+      const found = users.find(persona.userId);
+      if (found === undefined) return notFound();
+      if (request.headers.get("if-match") === null)
+        return refuse(428, "precondition_required", "Send If-Match.");
+      if (!users.current(request, found.id))
+        return refuse(412, "precondition_failed", "It changed meanwhile.");
+      const { data } = await bodyOf(request);
+      if (data?.id !== found.id) return refuse(422, "id_mismatch", "data.id is not your own id.");
+      const { locale, theme } = data?.attributes ?? {};
+      users.update(found, {
+        attributes: {
+          ...(locale === undefined ? {} : { locale }),
+          ...(theme === undefined ? {} : { theme }),
+        },
+      });
+      return document({ data: me() }, { etag: users.etagOf(found.id) });
+    }),
     http.get(`${API}/auth/sessions/current`, () =>
       signedIn
         ? document({

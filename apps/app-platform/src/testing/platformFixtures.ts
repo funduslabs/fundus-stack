@@ -10,6 +10,8 @@ export interface Persona {
   readonly permissions: readonly string[];
   /** The user's `locale`; the console speaks it. */
   readonly locale?: "en" | "de";
+  /** The theme saved on the user's account; the console starts with it. */
+  readonly theme?: "system" | "light" | "dark";
 }
 
 /** The platform's own permissions (`platform.*`), with their catalogue labels. */

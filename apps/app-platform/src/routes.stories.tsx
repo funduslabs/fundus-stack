@@ -192,6 +192,11 @@ export const ApplicationsSearched = at({
 export const Profile = at({ path: "/account/profile", heading: "Profile" });
 /** A member without an authenticator app, who may add one. */
 export const ProfileAsMember = at({ path: "/account/profile", heading: "Profile" }, { persona: MEMBER });
+/** A user who saved German and the dark theme on the account: a browser that kept nothing starts with both. */
+export const ProfileFromAccount = at(
+  { path: "/account/profile", heading: "Profil" },
+  { persona: { ...ADMIN, theme: "dark", locale: "de" } },
+);
 export const MyApplications = at({ path: "/account/applications", heading: "My applications" });
 export const Webhooks = at({ path: "/organization/webhooks", heading: "Webhooks" });
 export const CreateWebhook = at({

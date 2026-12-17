@@ -3,23 +3,26 @@ import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../../../host/HostContext.tsx";
 import { isThemeChoice } from "../../../services/isThemeChoice.ts";
+import { useChoosePreferences } from "../hooks/useChoosePreferences.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { ChoiceControl } from "./ChoiceControl.tsx";
 
 /**
  * The language and theme of the console. A change applies at once to the
- * console and every module, without a reload, and is kept in this browser.
+ * console and every module, without a reload, is kept in this browser and
+ * is saved on the account, from where every browser takes it at sign-in.
  *
  * @returns The section with both choices.
  */
 export function AppearanceSection(): JSX.Element {
   const t = useIdentityText();
-  const { preferences, setPreferences } = useHost();
+  const { preferences } = useHost();
+  const choose = useChoosePreferences();
   function handleLanguageChange(value: string): void {
-    if (isLanguage(value)) setPreferences({ language: value });
+    if (isLanguage(value)) choose({ language: value });
   }
   function handleThemeChange(value: string): void {
-    if (isThemeChoice(value)) setPreferences({ theme: value });
+    if (isThemeChoice(value)) choose({ theme: value });
   }
   return (
     <PageSection title={t("appearanceTitle")} description={t("appearanceDescription")}>
