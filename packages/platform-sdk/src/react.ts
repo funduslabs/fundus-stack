@@ -14,6 +14,7 @@ export { useApplication } from "./hooks/useApplication.ts";
 export { useApplications } from "./hooks/useApplications.ts";
 export { useCustomerModule } from "./hooks/useCustomerModule.ts";
 export { useCustomerModules } from "./hooks/useCustomerModules.ts";
+export { useCertificateAuthority } from "./hooks/useCertificateAuthority.ts";
 export { useCustomerService } from "./hooks/useCustomerService.ts";
 export { useCustomerServices } from "./hooks/useCustomerServices.ts";
 export { useLocalModules } from "./hooks/useLocalModules.ts";

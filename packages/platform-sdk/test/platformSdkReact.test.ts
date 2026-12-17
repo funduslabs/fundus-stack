@@ -13,6 +13,7 @@ import {
   useApplications,
   useCustomerModule,
   useCustomerModules,
+  useCertificateAuthority,
   useCustomerService,
   useCustomerServices,
   useLocalModules,
@@ -100,6 +101,14 @@ function answerTo(url: URL): unknown {
       ],
     };
   }
+  if (url.pathname === "/api/platform/v1/organization/certificate-authority")
+    return {
+      data: {
+        type: "certificate-authorities",
+        id: "01900000-0001-7413-8100-000000000000",
+        attributes: { certificate: "-----BEGIN CERTIFICATE-----" },
+      },
+    };
   if (url.pathname === "/api/platform/v1/auth/local-modules")
     return { data: [{ ...LOCAL_MODULE, attributes: { name: "local-modules" } }], links: { next: null } };
   const path = url.pathname.replace("/api/platform/v1/organization", "");
@@ -341,6 +350,7 @@ describe("@fundusstack/platform-sdk/react", () => {
         teams: useTeams(),
         customerServices: useCustomerServices(),
         customerService: useCustomerService("01900000-0005-7310-8000-000000000000"),
+        certificateAuthority: useCertificateAuthority(),
         modules: useModules(),
         customerModules: useCustomerModules(),
         customerModule: useCustomerModule("01900000-0007-7310-8000-000000000000"),
@@ -399,6 +409,10 @@ describe("@fundusstack/platform-sdk/react", () => {
     expect(result.current.customerService.data).toMatchObject({
       id: "01900000-0005-7310-8000-000000000000",
       name: "customer-services",
+    });
+    expect(result.current.certificateAuthority.data).toEqual({
+      id: "01900000-0001-7413-8100-000000000000",
+      certificate: "-----BEGIN CERTIFICATE-----",
     });
     expect(result.current.assignees.data?.pages[0]?.items).toMatchObject([
       { type: "teams", id: "01900000-0003-7310-8000-000000000000" },

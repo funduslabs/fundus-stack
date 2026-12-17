@@ -2,6 +2,8 @@
 export interface CreateCustomerServiceInput {
   /** `x-` and a name of lower-case letters, digits and hyphens; unique in the organisation, never changes. */
   readonly slug: string;
+  /** Name the administration shows; the slug when left out. */
+  readonly name?: string;
   /** Base URL of the service: `https`, without user name, password, query or fragment. */
   readonly url: string;
   /** PEM of the certificate authority (or authorities) of the service's server certificate. */

@@ -1,6 +1,7 @@
 import type { ApplicationsResource } from "./ApplicationsResource.ts";
 import type { AuthzResource } from "./AuthzResource.ts";
 import type { CustomerModulesResource } from "./CustomerModulesResource.ts";
+import type { CertificateAuthorityResource } from "./CertificateAuthorityResource.ts";
 import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
 import type { DeletionConfirmationsResource } from "./DeletionConfirmationsResource.ts";
 import type { LocalModulesResource } from "./LocalModulesResource.ts";
@@ -35,6 +36,8 @@ export interface PlatformClient {
   readonly permissions: PermissionsResource;
   /** Roles and their assignees, `/organization/roles`. */
   readonly roles: RolesResource;
+  /** The certificate authority of the organisation, `/organization/certificate-authority`. */
+  readonly certificateAuthority: CertificateAuthorityResource;
   /** Customer services of the organisation, `/organization/customer-services`. */
   readonly customerServices: CustomerServicesResource;
   /** The customer modules of the organisation, `/organization/customer-modules`. */

@@ -1,0 +1,10 @@
+import type { components } from "../openapi/v1.ts";
+
+/**
+ * The certificate of the organisation's own authority (`certificate-authorities`):
+ * the servers of its customer services and customer modules trust it for the
+ * gateway's client certificates. It never holds the private key.
+ */
+export type CertificateAuthority = { readonly id: string } & Readonly<
+  components["schemas"]["CertificateAuthoritiesAttributes"]
+>;

@@ -231,6 +231,7 @@ The organisation's customer services (services it runs itself, registered with t
 | `customerServices.list`, `.page`                    | `GET /organization/customer-services`, by slug                                             |
 | `customerServices.get(id)`                          | `GET /organization/customer-services/{id}`, with its `etag`                                |
 | `customerServices.create(input)`                    | `POST /organization/customer-services`; `409` `customer_service_slug_taken`, `422`         |
+| `certificateAuthority.get()`                        | `GET /organization/certificate-authority`: the certificate of the organisation's authority |
 | `customerServices.update(id, { etag, ...changes })` | `PATCH /organization/customer-services/{id}` with `If-Match`; `status` disables or enables |
 | `customerServices.delete(id, { etag })`             | `DELETE /organization/customer-services/{id}` with `If-Match`                              |
 
@@ -403,6 +404,7 @@ function UserPicker() {
 | `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries                  |
 | `useCustomerServices`                                             | Customer services, paged                                   |
 | `useCustomerService`                                              | One customer service with its `etag`                       |
+| `useCertificateAuthority`                                         | The certificate of the organisation's authority            |
 | `useCustomerModules`, `useLocalModules`, `useModules`             | Customer modules, local modules and the module list, paged |
 | `useCustomerModule`                                               | One customer module with its `etag`                        |
 | `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged                |

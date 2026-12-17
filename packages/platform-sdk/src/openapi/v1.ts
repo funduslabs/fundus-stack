@@ -990,6 +990,26 @@ export interface paths {
     patch: operations["updateApplication"];
     trace?: never;
   };
+  "/api/platform/v1/organization/certificate-authority": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the certificate authority of your organization
+     * @description The certificate of the organization's own authority, which signs the client certificates the gateway presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.
+     */
+    get: operations["getCertificateAuthority"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/organization/customer-modules": {
     parameters: {
       query?: never;
@@ -2394,6 +2414,28 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
+    CertificateAuthorities: {
+      /** @constant */
+      type: "certificate-authorities";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["CertificateAuthoritiesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    CertificateAuthoritiesAttributes: {
+      /** @description The self-signed certificate of the authority as PEM. */
+      readonly certificate?: string;
+      /** @description The subject of the certificate. */
+      readonly subject?: string;
+      /** @description The SHA-256 fingerprint of the certificate, as colon-separated hex. */
+      readonly fingerprintSha256?: string;
+      readonly validFrom?: components["schemas"]["Timestamp"];
+      readonly validUntil?: components["schemas"]["Timestamp"];
+    };
+    CertificateAuthoritiesDocument: {
+      data: components["schemas"]["CertificateAuthorities"];
+    };
     /**
      * @description A service's JWT for itself and one tenant (policy § 9.7 (3)). The service
      *     authenticates as its own service account: `client_id` is its slug, and it
@@ -2585,6 +2627,8 @@ export interface components {
     CustomerServicesAttributes: {
       /** @description `x-` and a name, unique in the organization; set when registering, never changes. */
       slug?: string;
+      /** @description Name the administration shows; the slug when none was given at registration. */
+      name?: string;
       /**
        * Format: uri
        * @description Base URL of the service, `https`.
@@ -2603,6 +2647,8 @@ export interface components {
         type: "customer-services";
         attributes: {
           slug: string;
+          /** @description The slug when left out. */
+          name?: string;
           /** Format: uri */
           url: string;
           certificateAuthority: string;
@@ -2638,6 +2684,7 @@ export interface components {
         type: "customer-services";
         id: components["schemas"]["Id"];
         attributes?: {
+          name?: string;
           /** Format: uri */
           url?: string;
           certificateAuthority?: string;
@@ -6414,6 +6461,32 @@ export interface operations {
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getCertificateAuthority: {
+    parameters: {
+      query?: {
+        "fields[certificate-authorities]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CertificateAuthoritiesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };

@@ -1835,6 +1835,7 @@ describe("customer services", () => {
 
     const created = await forwardingClient().customerServices.create({
       slug: "x-invoices",
+      name: "Invoices",
       url: "https://invoices.test",
       certificateAuthority: "-----BEGIN CERTIFICATE-----",
     });
@@ -1855,6 +1856,7 @@ describe("customer services", () => {
         type: "customer-services",
         attributes: {
           slug: "x-invoices",
+          name: "Invoices",
           url: "https://invoices.test",
           certificateAuthority: "-----BEGIN CERTIFICATE-----",
         },
@@ -1953,6 +1955,46 @@ describe("customer services", () => {
     expect((await rejectionOf(client.customerServices.delete("../x", { etag: '"v"' }))).code).toBe(
       "bad_request",
     );
+  });
+});
+
+const CERTIFICATE_AUTHORITY = "/api/platform/v1/organization/certificate-authority";
+
+describe("certificate authority", () => {
+  it("reads the certificate of the organisation's authority", async () => {
+    platform.answer(CERTIFICATE_AUTHORITY, () => ({
+      status: 200,
+      body: {
+        data: {
+          type: "certificate-authorities",
+          id: "01900000-0001-7310-8000-000000000000",
+          attributes: {
+            certificate: "-----BEGIN CERTIFICATE-----",
+            fingerprintSha256: "AB:CD",
+            validUntil: "2046-12-17T00:00:00.000Z",
+          },
+        },
+      },
+    }));
+
+    const authority = await forwardingClient().certificateAuthority.get();
+
+    expect(authority).toEqual({
+      id: "01900000-0001-7310-8000-000000000000",
+      certificate: "-----BEGIN CERTIFICATE-----",
+      fingerprintSha256: "AB:CD",
+      validUntil: "2046-12-17T00:00:00.000Z",
+    });
+    expect(requestsTo(CERTIFICATE_AUTHORITY)[0]?.method).toBe("GET");
+  });
+
+  it("refuses an answer of another type", async () => {
+    platform.answer(CERTIFICATE_AUTHORITY, () => ({
+      status: 200,
+      body: { data: { type: "organizations", id: "01900000-0001-7310-8000-000000000000", attributes: {} } },
+    }));
+
+    expect((await rejectionOf(forwardingClient().certificateAuthority.get())).status).toBe(502);
   });
 });
 
