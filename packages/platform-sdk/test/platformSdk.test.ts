@@ -1751,6 +1751,35 @@ describe("service account management", () => {
     });
   });
 
+  it("reads the roles of an account over every page", async () => {
+    platform.answer(`${ACCOUNT}/relationships/roles`, (request) =>
+      request.url.searchParams.get("page[after]") === "c1"
+        ? {
+            status: 200,
+            body: {
+              data: [{ type: "roles", id: "01900000-0002-7320-8000-000000000000" }],
+              links: { next: null },
+            },
+          }
+        : {
+            status: 200,
+            body: {
+              data: [{ type: "roles", id: "01900000-0002-7310-8000-000000000000" }],
+              links: { next: `${ACCOUNT}/relationships/roles?page%5Bsize%5D=1&page%5Bafter%5D=c1` },
+            },
+          },
+    );
+    const accounts = forwardingClient().serviceAccounts;
+
+    expect(await accounts.roles("01900000-0004-7310-8000-000000000000", { pageSize: 1 })).toEqual([
+      { id: "01900000-0002-7310-8000-000000000000" },
+      { id: "01900000-0002-7320-8000-000000000000" },
+    ]);
+    const page = await accounts.rolesPage("01900000-0004-7310-8000-000000000000", { pageSize: 1 });
+    expect(page.items).toEqual([{ id: "01900000-0002-7310-8000-000000000000" }]);
+    expect(page.after).toBe("c1");
+  });
+
   it("refuses empty or malformed ids before anything is sent", async () => {
     const accounts = forwardingClient().serviceAccounts;
 

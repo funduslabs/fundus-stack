@@ -12,4 +12,8 @@ export const listTeamMembersQuerySchema = z.object({
    * Cursor from `links.next`.
    */
   "page[after]": z.string().optional(),
+  /**
+   * Cursor from `links.prev`.
+   */
+  "page[before]": z.string().optional(),
 });

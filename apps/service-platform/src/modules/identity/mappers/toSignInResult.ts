@@ -8,7 +8,7 @@ import { toSignInResource } from "./toSignInResource.ts";
 
 /**
  * The response of a sign-in operation: the `sign-ins` document, the
- * enrolment secret or recovery codes in `meta` (shown once), the
+ * enrolment secret or the recovery codes in `meta.secret` (shown once), the
  * interaction cookie of a new sign-in and the session cookie of a
  * completed one. Never cached (`Cache-Control: no-store`, ADR 0014 §6.3).
  */
@@ -16,7 +16,7 @@ export function toSignInResult(context: RequestContext, input: SignInResultInput
   const { outcome } = input;
   const meta = {
     ...(outcome.otpauthUri === undefined ? {} : { secret: outcome.otpauthUri }),
-    ...(outcome.recoveryCodes === undefined ? {} : { recoveryCodes: outcome.recoveryCodes }),
+    ...(outcome.recoveryCodes === undefined ? {} : { secret: outcome.recoveryCodes }),
   };
   const resource = toSignInResource(context, { signIn: outcome.signIn, at: new Date() });
   const issued = outcome.issuedSession;

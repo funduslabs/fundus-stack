@@ -10,6 +10,7 @@ Feature: Get a permission
     Then the response status is 200
     And the response value "/data/attributes/name" is "Manage users"
     And the response value "/data/relationships/assignees/links/related" is "/api/platform/v1/organization/permissions/platform.manage_users/relationships/assignees"
+    And the response has the header "ETag"
     And the response matches the documented schema
 
   Scenario: An unknown permission is not found

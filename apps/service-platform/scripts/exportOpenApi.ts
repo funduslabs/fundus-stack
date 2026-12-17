@@ -12,7 +12,9 @@
  * component names, and fails when an operation lacks an `operationId` or a
  * tag, an `operationId` is used twice, or `x-fundus-protocol` is wrong or
  * missing, `x-fundus-permission` is not of a form of policy 08 § 8.5 (3), or
- * the root `x-fundus-events` lacks a type an operation publishes. Run with `pnpm openapi:export`
+ * the root `x-fundus-events` lacks a type an operation publishes, a list
+ * lacks `page[size]`, `page[after]` or `page[before]` or a single resource
+ * its `ETag` (policy 08 § 8.9). Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -27,6 +29,7 @@ import { findEventProblems, type EventsOfOperation } from "./findEventProblems.t
 import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
 import { findCredentialProblems, type CredentialOfOperation } from "./findCredentialProblems.ts";
 import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
+import { findReadProblems, type Components, type ReadOfOperation } from "./findReadProblems.ts";
 
 /** Directory of the service (`apps/service-platform`). */
 const serviceDirectory = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -61,7 +64,8 @@ interface OpenApiDocument {
       FormatOfOperation &
         PermissionOfOperation &
         CredentialOfOperation &
-        EventsOfOperation & { operationId?: string; tags?: string[] }
+        EventsOfOperation &
+        ReadOfOperation & { operationId?: string; tags?: string[] }
     >
   >;
   /** Shared components by kind and name. */
@@ -163,10 +167,11 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
 /**
  * Problems that fail the export: operations without `operationId` or tag,
  * duplicate ids, a wrong or missing `x-fundus-protocol`, a missing or
- * malformed `x-fundus-permission` and an `x-fundus-credential` on the wrong
- * operations.
+ * malformed `x-fundus-permission`, an `x-fundus-credential` on the wrong
+ * operations, and a list without the page parameters or a single resource
+ * without `ETag`.
  */
-function findProblems(paths: OpenApiDocument["paths"]): string[] {
+function findProblems(paths: OpenApiDocument["paths"], components: Components): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
   for (const [path, item] of Object.entries(paths)) {
@@ -181,6 +186,11 @@ function findProblems(paths: OpenApiDocument["paths"]): string[] {
       problems.push(...findProtocolProblems(path, operation).map((problem) => `${name} ${problem}`));
       problems.push(...findPermissionProblems(operation).map((problem) => `${name} ${problem}`));
       problems.push(...findCredentialProblems(path, operation).map((problem) => `${name} ${problem}`));
+      if (method === "get") {
+        problems.push(
+          ...findReadProblems(path, operation, components).map((problem) => `${name} ${problem}`),
+        );
+      }
     }
   }
   return problems;
@@ -205,7 +215,7 @@ function toSnapshot(document: OpenApiDocument): OpenApiDocument {
 
 const snapshot = toSnapshot(await readServiceDocument());
 const problems = [
-  ...findProblems(snapshot.paths),
+  ...findProblems(snapshot.paths, snapshot.components ?? {}),
   ...findEventProblems(
     snapshot["x-fundus-events"],
     new Map(

@@ -2,7 +2,7 @@ import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/r
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useHost } from "../../host/HostContext.tsx";
 import { retryServerErrors } from "./retryServerErrors.ts";
-import { sendJsonApi } from "./sendJsonApi.ts";
+import { type JsonApiAnswer, sendJsonApi } from "./sendJsonApi.ts";
 
 /** A resource of the organisation API as JSON:API returns it. */
 interface OrganizationResource<TAttributes> {
@@ -54,15 +54,30 @@ export interface Linkage {
   readonly meta?: { readonly includeSubteams?: boolean; readonly assignedAt?: string };
 }
 
-/** The linkage of a relationship that is not paginated (`…/relationships/roles`, `…/permissions`). */
+/** One page of a linkage, with the link of the next one. */
+interface LinkagePage {
+  readonly data: readonly Linkage[];
+  readonly links?: { readonly next?: string | null };
+}
+
+/** The whole linkage of a relationship (`…/relationships/roles`, `…/permissions`), read page by page. */
 export function useOrganizationLinkage(path: string): UseQueryResult<readonly Linkage[]> {
   const { fetch } = useHost();
   const { client: _client, ...scope } = usePlatformClient();
   return useQuery({
     queryKey: platformQueryKey(scope, "organization", path),
     queryFn: async () => {
-      const answer = await sendJsonApi<{ data: readonly Linkage[] }>(fetch, { method: "GET", path });
-      return answer.document?.data ?? [];
+      const linkage: Linkage[] = [];
+      const read = new Set<string>();
+      let next: string | null | undefined = path;
+      // A link read before ends the loop, so a wrong `next` cannot repeat it forever.
+      while (typeof next === "string" && !read.has(next)) {
+        read.add(next);
+        const answer: JsonApiAnswer<LinkagePage> = await sendJsonApi(fetch, { method: "GET", path: next });
+        linkage.push(...(answer.document?.data ?? []));
+        next = answer.document?.links?.next;
+      }
+      return linkage;
     },
     retry: retryServerErrors,
   });

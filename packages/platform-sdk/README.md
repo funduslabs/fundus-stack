@@ -205,7 +205,7 @@ permissions need `platform.manage_access`):
 | `serviceAccounts.credentials.list(id)`, `.page(id, input?)`                            | `GET …/{id}/credentials`: the client secrets and public keys not revoked, never their secrets |
 | `serviceAccounts.credentials.create({ serviceAccountId, name, kind?, publicKey? })`    | `POST …/{id}/credentials` → `{ credential, secret? }`; a client secret is shown this once     |
 | `serviceAccounts.credentials.revoke({ serviceAccountId, credentialId })`               | `DELETE …/{id}/credentials/{credentialId}`                                                    |
-| `serviceAccounts.roles(id)`, `.permissions(id)`                                        | `GET …/{id}/relationships/roles`, `/permissions`: direct assignments `{ id }`                 |
+| `serviceAccounts.roles(id)`, `.permissions(id)`, `.rolesPage`, `.permissionsPage`      | `GET …/{id}/relationships/roles`, `/permissions`: direct assignments `{ id }`, paged          |
 | `serviceAccounts.addRoles`, `.removeRoles`, `.addPermissions`, `.removePermissions`    | `POST`/`DELETE` of the same linkage, `{ serviceAccountId, ids }`                              |
 
 `update` and `delete` take the account as the caller last read it: the

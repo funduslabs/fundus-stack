@@ -21,6 +21,7 @@ defineRouteMeta({
     responses: {
       "200": {
         description: "OK",
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
         content: {
           "application/vnd.api+json": {
             schema: { $ref: "#/components/schemas/CertificateAuthoritiesDocument" },
@@ -46,7 +47,11 @@ export default defineHandler({
       security: [["productJwt"]],
     }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: certificateAuthoritiesDocumentSchema },
+      "200": {
+        contentType: jsonApiMediaType,
+        schema: certificateAuthoritiesDocumentSchema,
+        headers: ["ETag"],
+      },
     }),
   ],
   handler: async (event) => {

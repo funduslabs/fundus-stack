@@ -27,7 +27,7 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Verify an authenticator code or a recovery code",
     description:
-      "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+      "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {

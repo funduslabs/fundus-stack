@@ -6,9 +6,9 @@ import { readRequestContext } from "../../../../../../../../http/readRequestCont
 import {
   listTeamRolesHandler,
   listTeamRolesPathSchema,
-  roleLinkageDocumentSchema,
+  listTeamRolesQuerySchema,
+  roleLinkageListDocumentSchema,
 } from "../../../../../../../../modules/directory/index.ts";
-import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -17,12 +17,17 @@ defineRouteMeta({
     summary: "List the roles of a team (linkage)",
     description: "Direct assignments of the team, each with `meta.includeSubteams`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
-    parameters: [{ $ref: "#/components/parameters/Id" }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+    ],
     responses: {
       "200": {
         description: "OK",
         content: {
-          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/RoleLinkageDocument" } },
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/RoleLinkageListDocument" } },
         },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
@@ -43,11 +48,11 @@ export default defineHandler({
       servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
-    operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageDocumentSchema } }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageListDocumentSchema } }),
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, listTeamRolesPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return listTeamRolesHandler(readRequestContext(event), { path });
+    const query = await readValidatedQuery(event, { schema: listTeamRolesQuerySchema });
+    return listTeamRolesHandler(readRequestContext(event), { path, query });
   },
 });

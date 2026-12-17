@@ -158,6 +158,19 @@ Feature: Deliver an event of a service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  Scenario: A time with an offset is refused, since every timestamp is UTC
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "outbox-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T11:00:00.000+01:00", "data": {} } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/occurredAt"
+    And the response matches the documented schema
+
   Scenario: A malformed event is a bad request
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"

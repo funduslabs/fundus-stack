@@ -27,7 +27,7 @@ defineRouteMeta({
     tags: ["mfa"],
     summary: "Activate an authenticator app with its first code",
     description:
-      "Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.",
+      "Activating an authenticator app generates its recovery codes, returned once in `meta.secret`. An app that is already active is 409; a code that is not the app's current one is 422.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {

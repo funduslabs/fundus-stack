@@ -4,7 +4,9 @@ import type { AssignmentChange } from "./AssignmentChange.ts";
 import type { DirectAssignment } from "./DirectAssignment.ts";
 import type { ListOperations } from "@fundusstack/api-client";
 import type { NewServiceAccount } from "./NewServiceAccount.ts";
-import type { RequestOptions } from "@fundusstack/api-client";
+import type { PageCursor, RequestOptions } from "@fundusstack/api-client";
+import type { PageSizeInput } from "./PageSizeInput.ts";
+import type { PlatformPage } from "./PlatformPage.ts";
 import type { ServiceAccount } from "./ServiceAccount.ts";
 import type { ServiceAccountFilter } from "./ServiceAccountFilter.ts";
 import type { ServiceAccountCredentialsResource } from "./ServiceAccountCredentialsResource.ts";
@@ -32,20 +34,30 @@ export interface ServiceAccountsResource extends ListOperations<
   readonly delete: (serviceAccount: ServiceAccount) => Promise<IResult<void, ApiError>>;
   /** The account's client secrets and public keys. */
   readonly credentials: ServiceAccountCredentialsResource;
-  /** `GET …/{id}/relationships/roles`: the roles given to the account directly. */
+  /** `GET …/{id}/relationships/roles`: every role given to the account directly, read page by page. */
   readonly roles: (
     id: string,
-    options?: RequestOptions,
+    options?: PageSizeInput & RequestOptions,
   ) => Promise<IResult<readonly DirectAssignment[], ApiError>>;
+  /** One page of the roles given to the account directly. */
+  readonly rolesPage: (
+    id: string,
+    input?: PageSizeInput & PageCursor & RequestOptions,
+  ) => Promise<IResult<PlatformPage<DirectAssignment>, ApiError>>;
   /** `POST …/{id}/relationships/roles`: gives roles; needs `platform.manage_access`. */
   readonly addRoles: (input: AssignmentChange) => Promise<IResult<void, ApiError>>;
   /** `DELETE …/{id}/relationships/roles`: takes roles away. */
   readonly removeRoles: (input: AssignmentChange) => Promise<IResult<void, ApiError>>;
-  /** `GET …/{id}/relationships/permissions`: the permissions given to the account directly. */
+  /** `GET …/{id}/relationships/permissions`: every permission given to the account directly, read page by page. */
   readonly permissions: (
     id: string,
-    options?: RequestOptions,
+    options?: PageSizeInput & RequestOptions,
   ) => Promise<IResult<readonly DirectAssignment[], ApiError>>;
+  /** One page of the permissions given to the account directly. */
+  readonly permissionsPage: (
+    id: string,
+    input?: PageSizeInput & PageCursor & RequestOptions,
+  ) => Promise<IResult<PlatformPage<DirectAssignment>, ApiError>>;
   /** `POST …/{id}/relationships/permissions`: gives permissions; needs `platform.manage_access`. */
   readonly addPermissions: (input: AssignmentChange) => Promise<IResult<void, ApiError>>;
   /** `DELETE …/{id}/relationships/permissions`: takes permissions away. */

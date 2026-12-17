@@ -23,10 +23,8 @@ export interface SignInDocument {
     };
   };
   readonly meta?: {
-    /** The `otpauth://` URI after `enroll-mfa`. */
-    readonly secret?: string;
-    /** After an enrolment's `verify-mfa`. */
-    readonly recoveryCodes?: readonly string[];
+    /** The `otpauth://` URI after `enroll-mfa`, the recovery codes after an enrolment's `verify-mfa`. */
+    readonly secret?: string | readonly string[];
   };
 }
 

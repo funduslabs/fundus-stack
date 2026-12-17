@@ -145,18 +145,19 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
           remember({ id, email: address });
           setStep({ kind: "mfa" });
           return;
-        case "mfa_enrollment_required":
+        case "mfa_enrollment_required": {
           remember({ id, email: address, enrolling: true });
+          const secret = document.meta?.secret;
           // A wrong first code answers without the URI; the QR code stays until the enrolment ends.
-          setStep((current) => ({
-            kind: "mfa-enrollment",
-            otpauthUri:
-              document.meta?.secret ?? (current?.kind === "mfa-enrollment" ? current.otpauthUri : undefined),
-          }));
+          setStep((current) => {
+            const shown = current?.kind === "mfa-enrollment" ? current.otpauthUri : undefined;
+            return { kind: "mfa-enrollment", otpauthUri: typeof secret === "string" ? secret : shown };
+          });
           return;
+        }
         case "completed": {
-          const recoveryCodes = document.meta?.recoveryCodes;
-          if (recoveryCodes !== undefined && recoveryCodes.length > 0) {
+          const recoveryCodes = document.meta?.secret;
+          if (typeof recoveryCodes === "object" && recoveryCodes.length > 0) {
             // Kept until confirmed: a reload then says the codes are lost instead of going on silently.
             remember({ id, email: address, enrolling: true });
             setStep({ kind: "recovery-codes", recoveryCodes });

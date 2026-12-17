@@ -11,7 +11,7 @@ export interface ErrorObject {
   /** The reason phrase of the status. */
   readonly title: string;
   /** Human-readable explanation. */
-  readonly detail?: string;
+  readonly detail: string;
   /** Where in the request the problem is. */
   readonly source?: ErrorSource;
   /** The trace id of the request. */

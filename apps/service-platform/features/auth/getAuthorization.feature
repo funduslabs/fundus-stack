@@ -20,6 +20,7 @@ Feature: Get a pending authorization for the consent screen
     And the response value "/data/attributes/productName" is "Notes"
     And the response value "/data/attributes/claims" is "[\"openid\",\"email\"]"
     And the response value "/data/relationships/application/data/id" is "{Claude.clientId}"
+    And the response has the header "ETag"
     And the response matches the documented schema
 
   Scenario: Another session of the same user does not find it

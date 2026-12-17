@@ -11,6 +11,7 @@ Feature: Get an application a user has authorised
     And the response value "/data/id" is "{Claude.clientId}"
     And the response value "/data/attributes/access" is "[]"
     And the response value "/data/relationships/user/data/id" is "{alice.id}"
+    And the response has the header "ETag"
     And the response matches the documented schema
 
   Scenario: An application not authorised is not found

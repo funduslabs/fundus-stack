@@ -239,6 +239,11 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -1462,7 +1467,7 @@
         },
         "operationId": "verifyUserMfaFactor",
         "summary": "Activate an authenticator app with its first code",
-        "description": "Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.",
+        "description": "Activating an authenticator app generates its recovery codes, returned once in `meta.secret`. An app that is already active is 409; a code that is not the app's current one is 422.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3028,7 +3033,7 @@
         },
         "operationId": "verifySignInMfa",
         "summary": "Verify an authenticator code or a recovery code",
-        "description": "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+        "description": "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4313,6 +4318,11 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -5653,6 +5663,11 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -5711,6 +5726,9 @@
           },
           {
             "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -6319,6 +6337,9 @@
           },
           {
             "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -7046,6 +7067,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -7054,7 +7084,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionLinkageDocument"
+                  "$ref": "#/components/schemas/PermissionLinkageListDocument"
                 }
               }
             }
@@ -7215,6 +7245,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -7223,7 +7262,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleLinkageDocument"
+                  "$ref": "#/components/schemas/RoleLinkageListDocument"
                 }
               }
             }
@@ -7795,6 +7834,9 @@
           },
           {
             "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -7960,6 +8002,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -7968,7 +8019,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionLinkageDocument"
+                  "$ref": "#/components/schemas/PermissionLinkageListDocument"
                 }
               }
             }
@@ -8132,6 +8183,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -8140,7 +8200,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleLinkageDocument"
+                  "$ref": "#/components/schemas/RoleLinkageListDocument"
                 }
               }
             }
@@ -8864,6 +8924,11 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -9120,6 +9185,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -9128,7 +9202,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionLinkageDocument"
+                  "$ref": "#/components/schemas/PermissionLinkageListDocument"
                 }
               }
             }
@@ -9292,6 +9366,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
           }
         ],
         "responses": {
@@ -9300,7 +9383,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleLinkageDocument"
+                  "$ref": "#/components/schemas/RoleLinkageListDocument"
                 }
               }
             }
@@ -13157,7 +13240,7 @@
       },
       "Error": {
         "type": "object",
-        "required": ["status", "code", "title"],
+        "required": ["status", "code", "title", "detail"],
         "properties": {
           "id": {
             "type": "string"
@@ -14605,6 +14688,21 @@
           }
         }
       },
+      "PermissionLinkageListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionIdentifier"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          }
+        }
+      },
       "Permissions": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -15032,9 +15130,9 @@
       },
       "RecoveryCodesMeta": {
         "type": "object",
-        "required": ["recoveryCodes"],
+        "required": ["secret"],
         "properties": {
-          "recoveryCodes": {
+          "secret": {
             "type": "array",
             "items": {
               "type": "string"
@@ -15272,6 +15370,21 @@
             "items": {
               "$ref": "#/components/schemas/RoleIdentifier"
             }
+          }
+        }
+      },
+      "RoleLinkageListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleIdentifier"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
           }
         }
       },
@@ -16947,7 +17060,10 @@
       },
       "Timestamp": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "pattern": "Z$",
+        "description": "RFC 3339 in UTC, ending in `Z`.",
+        "examples": ["2026-01-31T09:30:00.000Z"]
       },
       "ToMany": {
         "type": "object",

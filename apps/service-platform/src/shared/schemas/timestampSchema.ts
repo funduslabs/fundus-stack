@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 /**
- * An ISO 8601 date-time with offset; the OpenAPI component `Timestamp`.
+ * An RFC 3339 date-time in UTC, ending in `Z` (policy 08 § 8.7 (2)); the
+ * OpenAPI component `Timestamp`.
  */
-export const timestampSchema = z.iso.datetime({ offset: true });
+export const timestampSchema = z.iso.datetime();

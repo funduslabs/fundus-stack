@@ -19,6 +19,7 @@ Feature: Get the certificate authority of your organization
     And the response has the value "/data/attributes/fingerprintSha256"
     And the response has the value "/data/attributes/validUntil"
     And the response contains no private key
+    And the response has the header "ETag"
     And the response matches the documented schema
 
   Scenario: Every organization has an authority of its own

@@ -253,6 +253,14 @@ defineRouteMeta({
             required: ["data"],
             properties: { data: { type: "array", items: { $ref: "#/components/schemas/RoleIdentifier" } } },
           },
+          RoleLinkageListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/RoleIdentifier" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
           TeamsAttributes: {
             type: "object",
             properties: {

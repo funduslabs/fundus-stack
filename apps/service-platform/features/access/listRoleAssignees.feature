@@ -27,6 +27,10 @@ Feature: List who holds a role
     And I remember the response value "/links/next" as "next"
     When "alice" sends GET "{next}" to tenant "acme"
     Then the response lists the resource "{carol.id}"
+    And I remember the response value "/links/prev" as "prev"
+    When "alice" sends GET "{prev}" to tenant "acme"
+    Then the response lists 1 resource
+    And the response value "/data/0/type" is "teams"
 
   Scenario: The member role lists nobody
     Given I remember the member role of "acme" as "memberRole"

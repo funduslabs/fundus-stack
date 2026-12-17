@@ -237,7 +237,9 @@ describe("the sign-in", () => {
           { secret: "otpauth://totp/Fundus:ada?secret=JBSWY3DPEHPK3PXP" },
         ),
       ),
-      verifyMfa: vi.fn<SignInApi["verifyMfa"]>(async () => signIn("completed", {}, { recoveryCodes })),
+      verifyMfa: vi.fn<SignInApi["verifyMfa"]>(async () =>
+        signIn("completed", {}, { secret: recoveryCodes }),
+      ),
     });
     const { onComplete } = await renderSignIn(api);
     await type("Email", "ada@example.com");
