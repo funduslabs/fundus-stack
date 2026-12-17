@@ -11,7 +11,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { resetUserCredentials } from "../../../../../../modules/identity/services/resetUserCredentials.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { resetTenantOwnerAccessHandler } from "../../../../../../modules/tenancy/handlers/resetTenantOwnerAccessHandler.ts";
+import { resetTenantOwnerAccessHandler } from "../../../../../../modules/tenancy/services/resetTenantOwnerAccessHandler.ts";
 import { resetTenantOwnerAccessHeadersSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessHeadersSchema.ts";
 import { resetTenantOwnerAccessPathSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessPathSchema.ts";
 import { resetTenantOwnerAccessRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessRequestBodySchema.ts";

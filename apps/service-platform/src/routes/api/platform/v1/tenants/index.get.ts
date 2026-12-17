@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { listTenantsHandler } from "../../../../../modules/tenancy/handlers/listTenantsHandler.ts";
+import { listTenantsHandler } from "../../../../../modules/tenancy/services/listTenantsHandler.ts";
 import { listTenantsQuerySchema } from "../../../../../modules/tenancy/schemas/listTenantsQuerySchema.ts";
 import { tenantsListDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsListDocumentSchema.ts";
 

@@ -4,9 +4,9 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { CreateSetupTenantInput } from "../interfaces/CreateSetupTenantInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
-import { slugOfOrganisation } from "../mappers/slugOfOrganisation.ts";
+import { slugOfOrganisation } from "./slugOfOrganisation.ts";
 import { readSetupState } from "../repositories/readSetupState.ts";
-import { setupLockKey } from "../setupLockKey.ts";
+import { setupLockKey } from "../constants/setupLockKey.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";

@@ -1,8 +1,8 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetDeletionConfirmationRequest } from "../interfaces/GetDeletionConfirmationRequest.ts";
-import { toDeletionConfirmationResource } from "../mappers/toDeletionConfirmationResource.ts";
-import { readDeletionConfirmation } from "../services/readDeletionConfirmation.ts";
+import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
+import { readDeletionConfirmation } from "./readDeletionConfirmation.ts";
 
 /**
  * `GET /deletion-confirmations/{eventType}`: whether the platform waits for

@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { deletionConfirmationStatesDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationStatesDocumentSchema.ts";
-import { getDeletionConfirmationHandler } from "../../../../../modules/tenancy/handlers/getDeletionConfirmationHandler.ts";
+import { getDeletionConfirmationHandler } from "../../../../../modules/tenancy/services/getDeletionConfirmationHandler.ts";
 import { getDeletionConfirmationPathSchema } from "../../../../../modules/tenancy/schemas/getDeletionConfirmationPathSchema.ts";
 import { getDeletionConfirmationQuerySchema } from "../../../../../modules/tenancy/schemas/getDeletionConfirmationQuerySchema.ts";
 

@@ -10,7 +10,7 @@ import { operationResponses } from "../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { organizationsDocumentSchema } from "../../../../modules/tenancy/schemas/organizationsDocumentSchema.ts";
 import { organizationsUpdateDocumentSchema } from "../../../../modules/tenancy/schemas/organizationsUpdateDocumentSchema.ts";
-import { updateOrganizationHandler } from "../../../../modules/tenancy/handlers/updateOrganizationHandler.ts";
+import { updateOrganizationHandler } from "../../../../modules/tenancy/services/updateOrganizationHandler.ts";
 import { updateOrganizationHeadersSchema } from "../../../../modules/tenancy/schemas/updateOrganizationHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../schemas/emptyQuerySchema.ts";
 

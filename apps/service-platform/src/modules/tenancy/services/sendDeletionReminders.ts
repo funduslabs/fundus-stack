@@ -3,7 +3,7 @@ import { sendMail } from "../../../services/sendMail.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
-import { deletionReminderPeriodMs } from "../deletionReminderPeriodMs.ts";
+import { deletionReminderPeriodMs } from "../constants/deletionReminderPeriodMs.ts";
 import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
 import { tryLockDeletionReminders } from "../repositories/tryLockDeletionReminders.ts";
 import { listWaitingDeletions } from "./listWaitingDeletions.ts";

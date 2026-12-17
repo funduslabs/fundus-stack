@@ -4,7 +4,7 @@ import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import { tenantSortValueOf } from "../mappers/tenantSortValueOf.ts";
+import { tenantSortValueOf } from "./tenantSortValueOf.ts";
 import { listTenantRows } from "../repositories/listTenantRows.ts";
 import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
 
