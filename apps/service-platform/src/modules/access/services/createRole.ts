@@ -30,7 +30,9 @@ export async function createRole(context: RequestContext, input: CreateRoleInput
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.manage_access" });
   const { attributes, relationships } = input.document.data;
-  const permissionIds = catalogPermissionIdsOf(context, relationships?.permissions?.data ?? []);
+  const permissionIds = await catalogPermissionIdsOf(context, {
+    entries: relationships?.permissions?.data ?? [],
+  });
   await assertConferredHeld(context, { permissionIds, owner: false });
   const role = await withTenantTransaction(context, {
     tenantId,

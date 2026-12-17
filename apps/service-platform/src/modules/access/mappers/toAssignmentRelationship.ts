@@ -1,11 +1,14 @@
 import { type Relationship, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { customerPermissionObjectOf } from "../../../shared/authorization/index.ts";
 import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 
 /**
  * The SpiceDB relationship of an assignment: `tenant#owner` for the
- * built-in `owner`, `role#assignee` for another role, and
- * `tenant#assigned_<permission>` for a permission.
+ * built-in `owner`, `role#assignee` for another role,
+ * `tenant#assigned_<permission>` for a permission, and
+ * `customer_permission:<object>#assignee` for a permission of a customer
+ * service.
  */
 export function toAssignmentRelationship(input: AssignmentRelationshipInput): Relationship {
   const { assignment } = input;
@@ -15,6 +18,12 @@ export function toAssignmentRelationship(input: AssignmentRelationshipInput): Re
   });
   const tenant = { type: "tenant", id: assignment.tenantId };
   if (assignment.kind === "permission") {
+    const customerPermission = customerPermissionObjectOf({
+      tenantId: assignment.tenantId,
+      permission: assignment.targetId,
+    });
+    if (customerPermission !== undefined)
+      return { resource: customerPermission, relation: "assignee", subject };
     return {
       resource: tenant,
       relation: `assigned_${spiceDbPermissionNameOf(assignment.targetId)}`,

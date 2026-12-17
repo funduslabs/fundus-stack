@@ -2,6 +2,7 @@ import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import { assertTeamAccessHeld } from "./assertTeamAccessHeld.ts";
 import { checkInvitationRoles } from "./checkInvitationRoles.ts";
 import { createBuiltInRoles } from "./createBuiltInRoles.ts";
+import { deleteCustomerServiceAccess } from "./deleteCustomerServiceAccess.ts";
 import { deleteProductAccess } from "./deleteProductAccess.ts";
 import { deleteTenantRelationships } from "./deleteTenantRelationships.ts";
 import { giveAssignments } from "./giveAssignments.ts";
@@ -10,7 +11,7 @@ import { removeSubjectAssignments } from "./removeSubjectAssignments.ts";
 import { takeAssignments } from "./takeAssignments.ts";
 
 /**
- * The writes of access that directory and tenancy run, for the routes, commands and plugins to pass on.
+ * The writes of access that directory, registry and tenancy run, for the routes, commands and plugins to pass on.
  */
 export const accessOperations: AccessOperations = {
   giveAssignments,
@@ -22,4 +23,5 @@ export const accessOperations: AccessOperations = {
   createBuiltInRoles,
   deleteTenantRelationships,
   deleteProductAccess,
+  deleteCustomerServiceAccess,
 };

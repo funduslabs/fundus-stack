@@ -1,18 +1,17 @@
 import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import {
-  catalogPermissions,
-  type PermissionDefinition,
-  assertTenantPermission,
-} from "../../../shared/authorization/index.ts";
+import { type PermissionDefinition, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
- * platform's own and those of the products whose manifests are known.
- * `filter[namespace]` keeps namespaces (`platform` or a product's),
+ * platform's own, those of the products whose manifests are known and
+ * those of the organization's own customer services, which no other
+ * organization sees. `filter[namespace]` keeps namespaces (`platform`, a
+ * product's or a customer service's slug),
  * `filter[product]` the permissions of products by slug. Needs
  * `platform.view_directory` (`403`).
  */
@@ -24,7 +23,7 @@ export async function listPermissions(
   await assertTenantPermission(context, { permission: "platform.view_directory" });
   const namespaces = filters["namespace"];
   const products = filters["product"];
-  const catalogue = catalogPermissions(context).filter(
+  const catalogue = (await tenantCatalogPermissions(context, {})).filter(
     (permission) =>
       (namespaces === undefined || namespaces.includes(permission.namespace)) &&
       (products === undefined || (permission.product !== undefined && products.includes(permission.product))),

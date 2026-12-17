@@ -58,6 +58,13 @@ export async function deleteRole(context: RequestContext, input: DeleteRoleInput
         ],
       });
       await enqueueRelationshipDelete(transaction, { filter: { resourceType: "role", resourceId: role.id } });
+      await enqueueRelationshipDelete(transaction, {
+        filter: {
+          resourceType: "customer_permission",
+          relation: "role",
+          subject: { type: "role", id: role.id },
+        },
+      });
       await reserveQueuedRelationships(transaction);
       await emitEvent(transaction, { type: "platform.role.deleted", actor, data: { roleId: role.id } });
     },

@@ -1,4 +1,5 @@
 import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { customerPermissionObjectOf } from "../../../shared/authorization/index.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
@@ -14,7 +15,9 @@ import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
  * stored. A subject of another tenant is never allowed, nor is a permission
  * on a resource of a product that is not enabled for the tenant
  * (`typesOfEnabledProducts`). A permission is named as the schema names it
- * or by its id (`<slug>.<name>`). Unknown types or permissions are `400`,
+ * or by its id (`<slug>.<name>`); a permission of a customer service on
+ * `tenant` (`x-invoices.approve`) is asked on its `customer_permission`
+ * object. Unknown types or permissions are `400`,
  * and so are the relations internal to the schema (`assertNoSchemaInternal`).
  */
 export async function answerChecks(context: RequestContext, input: SubjectChecksInput): Promise<boolean[]> {
@@ -33,9 +36,16 @@ export async function answerChecks(context: RequestContext, input: SubjectChecks
     const resources = input.checks.map((item) => toObjectReference(item.resource));
     const checks = input.checks.flatMap((item, index) => {
       const resource = resources[index];
-      return inTenant[index] === true && item.subject !== undefined && resource !== undefined
-        ? [{ resource, permission: spiceDbPermissionNameOf(item.permission), subject: item.subject }]
-        : [];
+      if (inTenant[index] !== true || item.subject === undefined || resource === undefined) return [];
+      const customerPermission =
+        resource.type === "tenant"
+          ? customerPermissionObjectOf({ tenantId: resource.id, permission: item.permission })
+          : undefined;
+      return [
+        customerPermission === undefined
+          ? { resource, permission: spiceDbPermissionNameOf(item.permission), subject: item.subject }
+          : { resource: customerPermission, permission: "held", subject: item.subject },
+      ];
     });
     const result = unwrapSpiceDb(await checkBulkPermissions(context, { checks, consistency }));
     // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.

@@ -1,7 +1,7 @@
 import { parseFilters } from "@fundusstack/server";
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { findCatalogPermission, assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -10,6 +10,7 @@ import type { Role } from "../../../interfaces/Role.ts";
 import { roleSortValueOf } from "../mappers/roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
+import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 
 /**
  * Lists the roles of the organization with their permissions, filtered,
@@ -21,13 +22,14 @@ export async function listRoles(context: RequestContext, query: ListRolesInput):
   const tenantId = requestTenantOf(context).id;
   const filters = parseFilters(query);
   await assertTenantPermission(context, { permission: "platform.view_access" });
-  const permissions = (filters["permission"] ?? []).filter(
-    (id) => findCatalogPermission(context, id) !== undefined,
-  );
-  const impossible = filters["permission"] !== undefined && permissions.length === 0;
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
+      const known = new Set(
+        (await tenantCatalogPermissions(context, { transaction })).map((permission) => permission.id),
+      );
+      const permissions = (filters["permission"] ?? []).filter((id) => known.has(id));
+      const impossible = filters["permission"] !== undefined && permissions.length === 0;
       const page = await readListPage({
         query,
         sortable: ["name", "createdAt"],

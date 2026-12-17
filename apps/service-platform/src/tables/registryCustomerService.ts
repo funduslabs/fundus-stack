@@ -1,5 +1,6 @@
-import { check, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { check, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { FundusManifest } from "@fundusstack/manifest";
 import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 
 /**
@@ -31,6 +32,11 @@ export const registryCustomerService = platformSchema
       status: text("status", { enum: ["active", "disabled"] })
         .notNull()
         .default("active"),
+      /**
+       * The last valid manifest of the service; its permissions are the customer service's in the tenant's
+       * catalogue. `null` until one was fetched.
+       */
+      manifest: jsonb("manifest").$type<FundusManifest>(),
       /** When the service was registered. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it last changed. */

@@ -1,4 +1,4 @@
-import type { RegistryContext } from "../../../shared/products/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
 import type { RoleChangesInput } from "../interfaces/RoleChangesInput.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
@@ -8,11 +8,14 @@ import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
  * the permissions `relationships.permissions` adds and removes (it
  * replaces the whole set).
  */
-export function roleChangesOf(context: RegistryContext, input: RoleChangesInput): RoleChanges {
-  const { role, document } = input;
+export async function roleChangesOf(context: RequestContext, input: RoleChangesInput): Promise<RoleChanges> {
+  const { role, document, transaction } = input;
   const { attributes, relationships } = document.data;
   const linkage = relationships?.permissions;
-  const wanted = linkage === undefined ? undefined : catalogPermissionIdsOf(context, linkage.data);
+  const wanted =
+    linkage === undefined
+      ? undefined
+      : await catalogPermissionIdsOf(context, { transaction, entries: linkage.data });
   return {
     ...(attributes?.name === undefined || attributes.name === role.name ? {} : { name: attributes.name }),
     ...(attributes?.description === undefined || attributes.description === role.description

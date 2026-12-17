@@ -77,6 +77,6 @@ export async function serviceAccountIncludesOf(
       for (const role of roles) included.push(toRoleResource(context, role));
     },
   });
-  included.push(...toIncludedPermissions(context, permissionIds));
+  included.push(...(await toIncludedPermissions(context, { permissionIds })));
   return { relationships, included };
 }

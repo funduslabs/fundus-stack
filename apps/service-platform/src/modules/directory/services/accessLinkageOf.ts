@@ -27,7 +27,7 @@ export async function accessLinkageOf(
     (kind === "role" ? roleIds : permissionIds).push(...ids);
   }
   if (wanted.has("effectivePermissions")) {
-    const ids = await effectivePermissionIdsOf(context, subject);
+    const ids = await effectivePermissionIdsOf(context, { subject, transaction });
     linkage["effectivePermissions"] = { data: ids.map((id) => ({ type: "permissions", id })) };
     permissionIds.push(...ids);
   }
