@@ -1,8 +1,8 @@
 import { FundusError } from "@fundusstack/core";
 import { Alert, AuthLayout, Button, Field, Input } from "@fundusstack/ui";
-import { type FormEvent, useEffect, useState } from "react";
+import { type ChangeEvent, type FormEvent, type ReactElement, useEffect, useState } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
-import { hasSavedSignIn } from "../auth/useSignInFlow.ts";
+import { hasSavedSignIn } from "../auth/signInHistory.ts";
 import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import { SignInPage } from "./SignInPage.tsx";
 
@@ -24,25 +24,9 @@ export interface AcceptInvitationPageProps {
  * token stays in the fragment and in memory: it never reaches a server
  * log or the URL of a request.
  */
-export function AcceptInvitationPage({
-  i18n,
-  api,
-  retryAfter,
-  token,
-  onComplete,
-}: AcceptInvitationPageProps) {
-  const [displayName, setDisplayName] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | undefined>(undefined);
+export function AcceptInvitationPage(props: AcceptInvitationPageProps): ReactElement {
+  const { i18n, api, retryAfter, token, onComplete } = props;
   const [signIn, setSignIn] = useState<SignInDocument | undefined>(undefined);
-  // After a `429`, accepting stays off until `Retry-After`.
-  const [blockedFor, setBlockedFor] = useState(0);
-  useEffect(() => {
-    if (blockedFor === 0) return;
-    const timer = setTimeout(() => setBlockedFor(0), blockedFor * 1000);
-    return () => clearTimeout(timer);
-  }, [blockedFor]);
-
   if (signIn !== undefined) {
     return (
       <SignInPage i18n={i18n} api={api} retryAfter={retryAfter} initial={signIn} onComplete={onComplete} />
@@ -60,55 +44,41 @@ export function AcceptInvitationPage({
       />
     );
   }
+  return <AcceptInvitationForm {...props} token={token} onSignIn={setSignIn} />;
+}
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+/** The props of the form that accepts an invitation. */
+interface AcceptInvitationFormProps extends AcceptInvitationPageProps {
+  readonly token: string;
+  /** The sign-in continues after accepting. */
+  readonly onSignIn: (signIn: SignInDocument) => void;
+}
+
+/** The name others see, and the button that accepts the invitation with it. */
+function AcceptInvitationForm(props: AcceptInvitationFormProps): ReactElement {
+  const { i18n } = props;
+  const [displayName, setDisplayName] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [blockedFor, setBlockedFor] = useBlockedFor();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const name = displayName.trim();
-    if (pending || blockedFor > 0 || name === "") return;
-    setPending(true);
-    setError(undefined);
-    try {
-      const accepted = await api.acceptInvitation(token, name);
-      if (accepted.data.attributes.status === "completed") onComplete();
-      else setSignIn(accepted);
-    } catch (failure) {
-      setPending(false);
-      if (failure instanceof FundusError && failure.status === 429) {
-        setBlockedFor(retryAfter() ?? 30);
-        setError(i18n.t("signIn.rateLimited"));
-      } else if (failure instanceof FundusError && failure.status === 422)
-        setError(i18n.t("invitation.invalid"));
-      else setError(i18n.t("signIn.unavailable"));
-    }
+    if (pending || blockedFor > 0 || displayName.trim() === "") return;
+    void accept({ ...props, name: displayName.trim(), setPending, setError, setBlockedFor });
   };
-
   return (
     <AuthLayout
       data-page="accept-invitation"
       title={i18n.t("invitation.title")}
       description={i18n.t("invitation.description")}
     >
-      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {error !== undefined && (
           <Alert tone="danger" role="alert">
             {error}
           </Alert>
         )}
-        <Field
-          label={i18n.t("invitation.displayName")}
-          description={i18n.t("invitation.displayNameDescription")}
-        >
-          <Input
-            name="display-name"
-            autoComplete="name"
-            maxLength={120}
-            required
-            size="lg"
-            disabled={pending}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-          />
-        </Field>
+        <DisplayNameField i18n={i18n} value={displayName} disabled={pending} onChange={setDisplayName} />
         <Button
           type="submit"
           variant="primary"
@@ -122,4 +92,71 @@ export function AcceptInvitationPage({
       </form>
     </AuthLayout>
   );
+}
+
+/** The name others in the organization see. */
+function DisplayNameField({
+  i18n,
+  value,
+  disabled,
+  onChange,
+}: {
+  readonly i18n: IHostI18n;
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly onChange: (value: string) => void;
+}): ReactElement {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.value);
+  return (
+    <Field label={i18n.t("invitation.displayName")} description={i18n.t("invitation.displayNameDescription")}>
+      <Input
+        name="display-name"
+        autoComplete="name"
+        maxLength={120}
+        required
+        size="lg"
+        disabled={disabled}
+        value={value}
+        onChange={handleChange}
+      />
+    </Field>
+  );
+}
+
+/** Seconds accepting stays off after a `429`, until `Retry-After`; `0` when it is on. */
+function useBlockedFor(): readonly [number, (seconds: number) => void] {
+  const [blockedFor, setBlockedFor] = useState(0);
+  useEffect(() => {
+    if (blockedFor === 0) return undefined;
+    const timer = setTimeout(() => setBlockedFor(0), blockedFor * 1000);
+    return () => clearTimeout(timer);
+  }, [blockedFor]);
+  return [blockedFor, setBlockedFor];
+}
+
+/** Accepts the invitation and goes on, or says why it failed. */
+async function accept(
+  input: AcceptInvitationFormProps & {
+    readonly name: string;
+    readonly setPending: (pending: boolean) => void;
+    readonly setError: (error: string | undefined) => void;
+    readonly setBlockedFor: (seconds: number) => void;
+  },
+): Promise<void> {
+  const { i18n } = input;
+  input.setPending(true);
+  input.setError(undefined);
+  try {
+    const accepted = await input.api.acceptInvitation(input.token, input.name);
+    if (accepted.data.attributes.status === "completed") input.onComplete();
+    else input.onSignIn(accepted);
+  } catch (failure) {
+    input.setPending(false);
+    if (failure instanceof FundusError && failure.status === 429) {
+      input.setBlockedFor(input.retryAfter() ?? 30);
+      input.setError(i18n.t("signIn.rateLimited"));
+    } else if (failure instanceof FundusError && failure.status === 422) {
+      input.setError(i18n.t("invitation.invalid"));
+    } else input.setError(i18n.t("signIn.unavailable"));
+  }
 }

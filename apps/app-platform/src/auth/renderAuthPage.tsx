@@ -2,6 +2,7 @@ import type { Language } from "@fundusstack/module-sdk";
 import { UiTranslationProvider } from "@fundusstack/ui";
 import { type ReactElement, StrictMode } from "react";
 import type { Root } from "react-dom/client";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import { createHostI18n } from "../services/createHostI18n.ts";
 import { AcceptInvitationPage } from "../pages/AcceptInvitationPage.tsx";
 import { ConsentPage } from "../pages/ConsentPage.tsx";
@@ -46,24 +47,34 @@ export interface AuthPageInput {
 export function createAuthPage(input: AuthPageInput): { title: string; element: ReactElement } {
   const { page, language } = input;
   const i18n = createHostI18n(language);
-  const { fetch, retryAfter } = createAuthFetch(language);
+  return {
+    title: i18n.t(`signIn.titles.${page}`),
+    element: (
+      <UiTranslationProvider language={language}>{authPageElementOf(input, i18n)}</UiTranslationProvider>
+    ),
+  };
+}
+
+/** The screen of `input.page`, with the platform's `fetch` of the screens. */
+function authPageElementOf(input: AuthPageInput, i18n: IHostI18n): ReactElement {
+  const { fetch, retryAfter } = createAuthFetch(input.language);
   const api = createSignInApi(fetch);
   const parameters = new URLSearchParams(input.search);
-  let element: ReactElement;
-  switch (page) {
+  const handleSignedIn = (): void => input.leave(returnTargetOf(parameters.get("returnTo")));
+  const handleAccepted = (): void => input.leave("/");
+  switch (input.page) {
     case "signIn":
-      element = (
+      return (
         <SignInPage
           i18n={i18n}
           api={api}
           retryAfter={retryAfter}
           forceSignIn={parameters.get("prompt") === "login"}
-          onComplete={() => input.leave(returnTargetOf(parameters.get("returnTo")))}
+          onComplete={handleSignedIn}
         />
       );
-      break;
     case "consent":
-      element = (
+      return (
         <ConsentPage
           i18n={i18n}
           fetch={fetch}
@@ -71,23 +82,17 @@ export function createAuthPage(input: AuthPageInput): { title: string; element: 
           navigate={input.leave}
         />
       );
-      break;
     case "acceptInvitation":
-      element = (
+      return (
         <AcceptInvitationPage
           i18n={i18n}
           api={api}
           retryAfter={retryAfter}
           token={invitationTokenOf(input.hash ?? "")}
-          onComplete={() => input.leave("/")}
+          onComplete={handleAccepted}
         />
       );
-      break;
   }
-  return {
-    title: i18n.t(`signIn.titles.${page}`),
-    element: <UiTranslationProvider language={language}>{element}</UiTranslationProvider>,
-  };
 }
 
 /** Leaves the screen with a full navigation. */

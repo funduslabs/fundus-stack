@@ -1,6 +1,7 @@
 import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@fundusstack/ui";
+import type { ReactElement } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
-import { useSignInFlow } from "../auth/useSignInFlow.ts";
+import { type SignInFlow, useSignInFlow } from "../auth/useSignInFlow.ts";
 import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 
 /**
@@ -28,7 +29,14 @@ export interface SignInPageProps {
  * the authenticator code or its first enrolment and the recovery codes,
  * then back to the return target. It never says whether an address exists.
  */
-export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComplete }: SignInPageProps) {
+export function SignInPage({
+  i18n,
+  api,
+  retryAfter,
+  forceSignIn,
+  initial,
+  onComplete,
+}: SignInPageProps): ReactElement {
   const flow = useSignInFlow({
     api,
     retryAfter,
@@ -37,49 +45,10 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
     ...(forceSignIn === undefined ? {} : { forceSignIn }),
     ...(initial === undefined ? {} : { initial }),
   });
-  if (flow.recoveryCodesLost) {
-    return (
-      <AuthLayout
-        title={i18n.t("signIn.recoveryCodesLostTitle")}
-        description={i18n.t("signIn.recoveryCodesLostDescription")}
-      >
-        <Button variant="primary" size="lg" className="w-full" onClick={flow.onContinue}>
-          {i18n.t("signIn.continue")}
-        </Button>
-      </AuthLayout>
-    );
-  }
+  if (flow.recoveryCodesLost) return <RecoveryCodesLost i18n={i18n} onContinue={flow.onContinue} />;
   // A read failed: the form would act on a state that may have moved on.
-  if (flow.stalled) {
-    return (
-      <AuthLayout title={i18n.t("signIn.loading")}>
-        <div className="flex flex-col gap-4">
-          <Alert tone="danger" role="alert">
-            {flow.error}
-          </Alert>
-          <Button
-            variant="primary"
-            size="lg"
-            className="w-full"
-            isLoading={flow.pending}
-            disabled={flow.disabledActions.includes("submit")}
-            onClick={() => void flow.retry()}
-          >
-            {i18n.t("signIn.retry")}
-          </Button>
-        </div>
-      </AuthLayout>
-    );
-  }
-  if (flow.step === undefined) {
-    return (
-      <AuthLayout title={i18n.t("signIn.loading")}>
-        <div className="flex justify-center">
-          <Spinner label={i18n.t("signIn.loading")} />
-        </div>
-      </AuthLayout>
-    );
-  }
+  if (flow.stalled) return <SignInStalled i18n={i18n} flow={flow} />;
+  if (flow.step === undefined) return <SignInLoading i18n={i18n} />;
   return (
     <LoginScreen
       productName={i18n.t("signIn.productName")}
@@ -96,5 +65,66 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
       onRecoveryCodesSaved={flow.onRecoveryCodesSaved}
       onRestart={flow.onRestart}
     />
+  );
+}
+
+/** The enrolment completed, but its recovery codes cannot be shown again. */
+function RecoveryCodesLost({
+  i18n,
+  onContinue,
+}: {
+  readonly i18n: IHostI18n;
+  readonly onContinue: () => void;
+}): ReactElement {
+  return (
+    <AuthLayout
+      title={i18n.t("signIn.recoveryCodesLostTitle")}
+      description={i18n.t("signIn.recoveryCodesLostDescription")}
+    >
+      <Button variant="primary" size="lg" className="w-full" onClick={onContinue}>
+        {i18n.t("signIn.continue")}
+      </Button>
+    </AuthLayout>
+  );
+}
+
+/** The state of the sign-in could not be read: why, and a button to read it again. */
+function SignInStalled({
+  i18n,
+  flow,
+}: {
+  readonly i18n: IHostI18n;
+  readonly flow: SignInFlow;
+}): ReactElement {
+  const handleRetry = (): void => void flow.retry();
+  return (
+    <AuthLayout title={i18n.t("signIn.loading")}>
+      <div className="flex flex-col gap-4">
+        <Alert tone="danger" role="alert">
+          {flow.error}
+        </Alert>
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          isLoading={flow.pending}
+          disabled={flow.disabledActions.includes("submit")}
+          onClick={handleRetry}
+        >
+          {i18n.t("signIn.retry")}
+        </Button>
+      </div>
+    </AuthLayout>
+  );
+}
+
+/** The sign-in while it resumes or completes. */
+function SignInLoading({ i18n }: { readonly i18n: IHostI18n }): ReactElement {
+  return (
+    <AuthLayout title={i18n.t("signIn.loading")}>
+      <div className="flex justify-center">
+        <Spinner label={i18n.t("signIn.loading")} />
+      </div>
+    </AuthLayout>
   );
 }
