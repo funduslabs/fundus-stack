@@ -128,9 +128,10 @@ function pageItems(
   return [...hostItems("main"), ...modulePages, ...hostItems("organization")];
 }
 
-/** What the user menu offers: the user's applications and signing out. */
+/** What the user menu offers: the user's profile, applications and signing out. */
 function accountItems({ i18n, signOut }: HostContextValue, go: Go): ICommandMenuItem[] {
   return [
+    { id: "account:profile", label: i18n.t("shell.profile"), icon: "user", onSelect: go("/account/profile") },
     {
       id: "account:applications",
       label: i18n.t("shell.myApplications"),

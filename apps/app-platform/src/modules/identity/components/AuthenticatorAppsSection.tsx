@@ -1,0 +1,54 @@
+import { Alert, DataTable, PageSection } from "@fundusstack/ui";
+import type { JSX } from "react";
+import { errorText } from "../../../api/errorText.ts";
+import { useHost } from "../../../host/HostContext.tsx";
+import { useCurrentSession } from "../hooks/useCurrentSession.ts";
+import { useIdentityText } from "../hooks/useIdentityText.ts";
+import { useIsMfaRequiredByOrganization } from "../hooks/useIsMfaRequiredByOrganization.ts";
+import { useMfaFactorColumns } from "../hooks/useMfaFactorColumns.tsx";
+import { useMfaFactors } from "../hooks/useMfaFactors.ts";
+import { AddAuthenticatorButton } from "./AddAuthenticatorButton.tsx";
+import { AuthenticatorAppsNotes } from "./AuthenticatorAppsNotes.tsx";
+
+/**
+ * The user's authenticator apps: add one, new recovery codes, remove one.
+ * The last active app has no removal where the platform keeps it (an
+ * emergency account, or an organization that requires MFA).
+ *
+ * @returns The section with the apps.
+ */
+export function AuthenticatorAppsSection(): JSX.Element {
+  const t = useIdentityText();
+  const { i18n } = useHost();
+  const factors = useMfaFactors();
+  const session = useCurrentSession().data;
+  const isOrganizationRequired = useIsMfaRequiredByOrganization().data === true;
+  const rows = factors.data ?? [];
+  const isBreakGlass = session?.isBreakGlass === true;
+  const hasPending = rows.some((factor) => factor.status === "pending");
+  const columns = useMfaFactorColumns(rows, isBreakGlass || isOrganizationRequired);
+  const add = <AddAuthenticatorButton disabled={hasPending || factors.isPending} />;
+  return (
+    <PageSection title={t("appsTitle")} description={t("appsDescription")} actions={add}>
+      <div className="flex flex-col gap-3">
+        <AuthenticatorAppsNotes
+          isSso={session?.method === "sso"}
+          isBreakGlass={isBreakGlass}
+          isOrganizationRequired={isOrganizationRequired}
+          hasPending={hasPending}
+        />
+        {factors.isError && <Alert tone="danger">{errorText(i18n, factors.error)}</Alert>}
+        {!factors.isError && (
+          <DataTable
+            columns={columns}
+            rows={rows}
+            getRowId={(factor) => factor.id}
+            caption={t("appsTitle")}
+            isLoading={factors.isPending}
+            emptyState={t("appsEmpty")}
+          />
+        )}
+      </div>
+    </PageSection>
+  );
+}

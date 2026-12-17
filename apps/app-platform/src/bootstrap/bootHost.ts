@@ -13,7 +13,9 @@ import type { RouterHistory } from "@tanstack/react-router";
 import { PluginFailed } from "../components/PluginFailed.tsx";
 import { PluginLoading } from "../components/PluginLoading.tsx";
 import { createHostI18n, type HostI18n } from "../i18n/createHostI18n.ts";
+import type { IHostPreferencesStore } from "../interfaces/IHostPreferencesStore.ts";
 import { createHostRouter, mountModules } from "../router/createHostRouter.tsx";
+import { createHostPreferences } from "../services/createHostPreferences.ts";
 import { createModuleHost, type ModuleHost } from "./createModuleHost.ts";
 import type { FederationRuntime, HostModule, HostSession } from "./interfaces.ts";
 import { readModules } from "./readModules.ts";
@@ -50,7 +52,10 @@ export interface BootedHost {
   readonly modules: ModuleHost;
   /** The address the page was opened at: it waits only for its own module. */
   readonly openedAt: string;
+  /** The texts in the language the page started with; `HostConsole` follows `preferences`. */
   readonly i18n: HostI18n;
+  /** The language and theme the user chose, which change while the page is open. */
+  readonly preferences: IHostPreferencesStore;
   readonly fetch: PlatformFetch;
   readonly events: PlatformEventStream;
   /** The event bus, language and theme every module of the page shares. */
@@ -78,14 +83,18 @@ export async function bootHost(input: BootHostInput): Promise<BootedHost> {
     readSession(fetch, input.browserLanguage),
     readModules(fetch),
   ]);
-  const i18n = createHostI18n(initial.language);
-  document.documentElement.lang = initial.language;
   const events = createEventStream({ tenantId: initial.tenant.id });
-  // The host has one theme so far; `runtime.preferences.set` changes it for every module.
   const runtime = createPlatformRuntime({ server: events, language: initial.language, theme: "light" });
+  // The user's choices in this browser win over the account's language; they reach every module.
+  const preferences = createHostPreferences({
+    userId: initial.principal.id,
+    language: initial.language,
+    runtime,
+  });
+  const i18n = createHostI18n(preferences.get().language);
   const queryClient = new QueryClient();
   const { router } = createHostRouter({ queryClient, ...(history === undefined ? {} : { history }) });
-  let session = initial;
+  let session: HostSession = { ...initial, language: preferences.get().language };
   let granted = new Set(session.permissions);
   const listeners = new Set<() => void>();
   const modules = createModuleHost({
@@ -133,6 +142,7 @@ export async function bootHost(input: BootHostInput): Promise<BootedHost> {
     modules,
     openedAt: router.latestLocation.pathname,
     i18n,
+    preferences,
     fetch,
     events,
     runtime,

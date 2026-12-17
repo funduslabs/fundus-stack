@@ -81,7 +81,9 @@ export async function startHost(element: HTMLElement): Promise<void> {
 /** Reads the platform, starts loading the modules and renders the console; throws when it cannot start. */
 async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
   const host = await bootHost({ fetch, federation, browserLanguage });
-  const { i18n, events } = host;
+  const { events } = host;
+  // The texts in the language of the moment: the user may have changed it on their profile.
+  const i18n = { t: (key: string) => createHostI18n(host.preferences.get().language).t(key) };
   // jsdom and old browsers have no EventSource; the access check below still runs.
   const streaming = typeof EventSource === "function";
   if (streaming) {

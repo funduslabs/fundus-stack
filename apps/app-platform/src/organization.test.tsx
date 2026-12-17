@@ -140,6 +140,8 @@ async function renderPage(input: {
           session,
           modules: [],
           i18n: createHostI18n(session.language),
+          preferences: { language: session.language, theme: "system" },
+          setPreferences: () => {},
           fetch: platform.fetch,
           signOut: vi.fn<() => void>(),
         }}

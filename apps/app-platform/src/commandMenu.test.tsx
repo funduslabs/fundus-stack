@@ -67,7 +67,7 @@ describe("the command menu", () => {
       "ApplicationsOrganization",
       "WebhooksOrganization",
     ]);
-    expect(optionsOf("Account")).toEqual(["My applications", "Sign out"]);
+    expect(optionsOf("Account")).toEqual(["Profile", "My applications", "Sign out"]);
     act(() => void fireEvent.keyDown(document, { key: "k", ctrlKey: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
     openWithKeyboard();
@@ -169,6 +169,6 @@ describe("the command menu", () => {
     expect(screen.getByRole("dialog", { name: "Befehlsmenü" })).toBeTruthy();
     expect(optionsOf("Aktionen")).toContain("Benutzer einladen");
     expect(optionsOf("Gehe zu")).toContain("BenutzerOrganisation");
-    expect(optionsOf("Konto")).toEqual(["Meine Anwendungen", "Abmelden"]);
+    expect(optionsOf("Konto")).toEqual(["Profil", "Meine Anwendungen", "Abmelden"]);
   });
 });

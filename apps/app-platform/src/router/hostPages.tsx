@@ -12,6 +12,7 @@ import { OrganizationSettingsPage } from "../pages/organization/OrganizationSett
 import { UserPage } from "../pages/users/UserPage.tsx";
 import { UsersPage } from "../pages/users/UsersPage.tsx";
 import { webhookPages } from "../pages/webhooks/webhookPages.tsx";
+import { profileRoute } from "../routes/profileRoute.tsx";
 
 /** Groups of the host's own pages in the sidebar. */
 export type HostPageGroup = "main" | "organization";
@@ -161,7 +162,8 @@ export const hostPages: readonly HostPage[] = [
       permission: MANAGE_APPLICATIONS,
     },
   },
-  // In the user menu, not the sidebar: the user's own applications.
+  // In the user menu, not the sidebar: the user's own profile and applications.
+  { createRoute: profileRoute },
   {
     createRoute: (parentRoute) =>
       createRoute({

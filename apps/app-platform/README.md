@@ -165,6 +165,32 @@ Any other address without a session shows the sign-in, which returns to it.
 "My applications" (`/account/applications`, from the user menu) lists the
 applications the user allowed to act as them and revokes them.
 
+## Profile
+
+"Profile" (`/account/profile`, from the user menu and the command menu) is
+the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
+(the host domain of the `identity` module of `service-platform`):
+
+- **Account**: name and email address, read-only (administrators or the
+  identity provider maintain them).
+- **Language and theme**: English or German, and System, Light or Dark.
+  A change applies at once, without a reload: the host's texts, `<html
+  lang data-theme>`, and every module through `runtime.preferences`
+  (`useLanguage`, `useTheme`; a `system` theme as the `light` or `dark` it
+  resolves to, again when the system changes). The choice is kept in this
+  browser per user (`localStorage`, `src/services/createHostPreferences.ts`)
+  and wins over the account's `locale`.
+- **Authenticator apps** (`/auth/mfa-factors`): add one (name, QR code and
+  first code, then ten recovery codes shown once; leaving before the first
+  code removes the pending app), new recovery codes, remove one. Where the
+  platform answers `403 reauthentication_required`, a dialog asks for a code
+  of an app or a recovery code (`/auth/sessions/current/reauthenticate`) and
+  the change is sent again. The last active app has no removal for an
+  emergency account or when the organization requires MFA; after single
+  sign-on a note says that the identity provider asks for the second factor.
+- **Sessions**: the user's browsers, the most recently active first; any
+  but the current one can be signed out.
+
 ## Organisation screens: teams, roles and permissions
 
 Pages of the host below `/organization/`, in
@@ -213,7 +239,7 @@ types and by the permissions that show each entry:
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
 - **Go to**: every page of the console: the host's pages and every module's navigation, whichever the sidebar shows.
-- **Account**: my applications and sign out.
+- **Account**: profile, my applications and sign out.
 - **Search results**: from two characters on, users, teams, roles, service
   accounts, applications and webhooks the platform finds
   (`entitySearches.ts`, five of each, only of the kinds whose permission the

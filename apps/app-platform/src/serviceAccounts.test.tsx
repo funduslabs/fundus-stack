@@ -206,6 +206,8 @@ async function renderScreens(input: { path: string; permissions?: string[]; lang
           session,
           modules: [],
           i18n: createHostI18n(session.language),
+          preferences: { language: session.language, theme: "system" },
+          setPreferences: () => {},
           signOut: vi.fn<() => void>(),
           fetch: (input, init) =>
             platform.fetch(
