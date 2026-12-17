@@ -40,6 +40,7 @@ export const ERROR_CODES = {
   reauthentication_required: { status: 403, title: "Reauthentication required" },
   reidentification_not_approved: { status: 403, title: "Re-identification not approved" },
   secret_forbidden: { status: 403, title: "Secret access forbidden" },
+  tenant_suspended: { status: 403, title: "Tenant suspended" },
   method_not_found: { status: 404, title: "Method not found" },
   not_found: { status: 404, title: "Not found" },
   pseudonym_not_found: { status: 404, title: "Pseudonym not found" },
