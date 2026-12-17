@@ -3,12 +3,12 @@ import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { type JSX, useMemo, useSyncExternalStore } from "react";
+import type { JSX } from "react";
 import { useIsStarting } from "../hooks/useIsStarting.ts";
+import { useHostContextValue } from "../hooks/useHostContextValue.ts";
 import type { IHostConsoleProps } from "../interfaces/IHostConsoleProps.ts";
 import { StartupLoadingPage } from "../pages/StartupLoadingPage.tsx";
 import { HostProvider } from "../providers/HostProvider.tsx";
-import { createHostI18n } from "../services/createHostI18n.ts";
 
 /**
  * The console of a booted host: its providers, the plugins and the event
@@ -20,23 +20,11 @@ import { createHostI18n } from "../services/createHostI18n.ts";
  * @param props See {@link IHostConsoleProps}.
  * @returns The console.
  */
-export function HostConsole({ host, onSignOut }: IHostConsoleProps): JSX.Element {
-  const { fetch, events } = host;
-  const session = useSyncExternalStore(host.access.subscribe, host.access.session);
-  const modules = useSyncExternalStore(host.modules.subscribe, host.modules.states);
-  const preferences = useSyncExternalStore(host.preferences.subscribe, host.preferences.get);
-  const i18n = useMemo(() => createHostI18n(preferences.language), [preferences.language]);
+export function HostConsole(props: IHostConsoleProps): JSX.Element {
+  const { host } = props;
+  const value = useHostContextValue(props);
+  const { session, modules, i18n } = value;
   const isStarting = useIsStarting(host.openedAt, modules);
-  const value = {
-    session,
-    modules,
-    i18n,
-    preferences,
-    setPreferences: host.preferences.set,
-    fetch,
-    events,
-    signOut: onSignOut,
-  };
   return (
     <HostProvider value={value}>
       <QueryClientProvider client={host.queryClient}>

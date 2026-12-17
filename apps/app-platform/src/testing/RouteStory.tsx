@@ -71,7 +71,7 @@ export function RouteStory({
   parameters: Record<string, unknown>;
 }) {
   const { path, language = "en" } = routeOf(parameters);
-  if ("host" in loaded) return <HostConsole host={loaded.host} onSignOut={action("signOut")} />;
+  if ("host" in loaded) return <HostConsole host={loaded.host} onSignedOut={action("signedOut")} />;
   if ("startupError" in loaded) {
     if (loaded.startupError instanceof FundusError && loaded.startupError.code === "unauthenticated") {
       return <AuthPage path={signInPathFor(path)} language={language} />;

@@ -4,6 +4,6 @@ import type { IBootedHost } from "./IBootedHost.ts";
 export interface IHostConsoleProps {
   /** The booted host. */
   readonly host: IBootedHost;
-  /** Ends the session and leaves the console. */
-  readonly onSignOut: () => void;
+  /** Leaves the console once the user signed out and the session has ended. */
+  readonly onSignedOut: () => void;
 }

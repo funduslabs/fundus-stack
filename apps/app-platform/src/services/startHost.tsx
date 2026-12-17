@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, FundusError, ok } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 import { toast } from "@fundusstack/ui";
@@ -9,6 +9,7 @@ import { authPageOf } from "../auth/authPaths.ts";
 import { renderAuthPage } from "../auth/renderAuthPage.tsx";
 import { signInPathFor } from "../auth/returnTargetOf.ts";
 import { bootHost } from "./bootHost.ts";
+import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
 import { watchAccess } from "./watchAccess.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
@@ -66,21 +67,27 @@ export async function startHost(element: HTMLElement): Promise<void> {
   const fallbackLanguage = browserLanguage.toLowerCase().startsWith("de") ? "de" : "en";
   const authPage = authPageOf(location.pathname);
   if (authPage !== undefined) return renderAuthPage(root, authPage, fallbackLanguage);
-  try {
-    await start(root, createPlatformFetch({ language: fallbackLanguage }), browserLanguage);
-  } catch (error) {
-    // Without a session: sign in here and come back to this address.
-    if (error instanceof FundusError && error.code === "unauthenticated") {
-      history.replaceState(null, "", signInPathFor(`${location.pathname}${location.search}${location.hash}`));
-      return renderAuthPage(root, "signIn", fallbackLanguage);
-    }
-    console.error(error);
-    root.render(
-      <StrictMode>
-        <StartupErrorPage i18n={createHostI18n(fallbackLanguage)} onRetry={() => location.reload()} />
-      </StrictMode>,
-    );
+  const started = await start(
+    root,
+    createPlatformFetch({ language: fallbackLanguage }),
+    browserLanguage,
+  ).then(
+    () => ok(undefined),
+    (error: unknown) => err(error),
+  );
+  if (started.isOk) return undefined;
+  // Without a session: sign in here and come back to this address.
+  if (started.error instanceof FundusError && started.error.code === "unauthenticated") {
+    history.replaceState(null, "", signInPathFor(`${location.pathname}${location.search}${location.hash}`));
+    return renderAuthPage(root, "signIn", fallbackLanguage);
   }
+  // The browser's own report: the console of its developer tools shows it.
+  reportError(started.error);
+  return root.render(
+    <StrictMode>
+      <StartupErrorPage i18n={createHostI18n(fallbackLanguage)} onRetry={handleRetry} />
+    </StrictMode>,
+  );
 }
 
 /** Reads the platform, starts loading the modules and renders the console; throws when it cannot start. */
@@ -94,6 +101,36 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   if (isStreaming) {
     for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
   }
+  watchHostAccess(host, fetch, i18n);
+  const handleSignedOut = (): void => {
+    host.runtime.bus.close();
+    events.close();
+    location.assign("/");
+  };
+  root.render(
+    <StrictMode>
+      <HostConsole host={host} onSignedOut={handleSignedOut} />
+    </StrictMode>,
+  );
+}
+
+/**
+ * Checks the user's access while the page is open: another user, tenant or
+ * an ended session loads the page again, other permissions update the
+ * console, and a changed list of modules offers to reload.
+ *
+ * @param host The booted host.
+ * @param fetch The platform API with the session of the page.
+ * @param i18n The texts in the language of the moment.
+ */
+function watchHostAccess(
+  host: IBootedHost,
+  fetch: PlatformFetch,
+  i18n: { readonly t: (key: string) => string },
+): void {
+  const { events } = host;
+  // jsdom and old browsers have no EventSource; the access check still runs.
+  const isStreaming = typeof EventSource === "function";
   watchAccess({
     fetch,
     session: host.access.session(),
@@ -110,23 +147,9 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
       ? { checkOn: (check: () => void) => ACCESS_EVENTS.forEach((type) => events.subscribe(type, check)) }
       : {}),
   });
-  const handleSignOut = () => {
-    fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" }).then(
-      () => {
-        host.runtime.bus.close();
-        events.close();
-        location.assign("/");
-      },
-      (error: unknown) => {
-        // A session that already ended is signed out; anything else can be retried.
-        if (error instanceof FundusError && error.code === "unauthenticated") location.assign("/");
-        else toast(i18n.t("shell.signOutFailed"), { variant: "error" });
-      },
-    );
-  };
-  root.render(
-    <StrictMode>
-      <HostConsole host={host} onSignOut={handleSignOut} />
-    </StrictMode>,
-  );
+}
+
+/** Loads the page again, to start the console once more. */
+function handleRetry(): void {
+  location.reload();
 }

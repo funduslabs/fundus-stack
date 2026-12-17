@@ -62,6 +62,7 @@
         "apps/app-platform/src/providers/**/*.ts",
         "apps/app-platform/src/providers/**/*.tsx",
         "apps/app-platform/src/services/**/*.ts",
+        "apps/app-platform/src/services/**/*.tsx",
         "apps/app-platform/src/index.tsx",
         "apps/app-platform/src/routes/**/*.tsx"
       ],
