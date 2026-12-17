@@ -18,7 +18,7 @@ import { createHostI18n } from "./services/createHostI18n.ts";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage.tsx";
 import { ConsentPage } from "./pages/ConsentPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
-import { createHostRouter } from "./router/createHostRouter.tsx";
+import { createHostRouter } from "./services/createHostRouter.ts";
 
 beforeEach(() => history.replaceState(null, "", "/sign-in"));
 afterEach(() => {

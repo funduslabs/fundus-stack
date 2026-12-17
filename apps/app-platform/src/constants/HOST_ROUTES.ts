@@ -1,0 +1,52 @@
+import { applicationsRoute } from "../routes/applicationsRoute.tsx";
+import { certificateAuthorityRoute } from "../routes/certificateAuthorityRoute.tsx";
+import { customerServiceRoute } from "../routes/customerServiceRoute.tsx";
+import { customerServicesRoute } from "../routes/customerServicesRoute.tsx";
+import { homeRoute } from "../routes/homeRoute.tsx";
+import { myApplicationsRoute } from "../routes/myApplicationsRoute.tsx";
+import { organizationSettingsRoute } from "../routes/organizationSettingsRoute.tsx";
+import { permissionRoute } from "../routes/permissionRoute.tsx";
+import { permissionsRoute } from "../routes/permissionsRoute.tsx";
+import { productsRoute } from "../routes/productsRoute.tsx";
+import { profileRoute } from "../routes/profileRoute.tsx";
+import { roleRoute } from "../routes/roleRoute.tsx";
+import { rolesRoute } from "../routes/rolesRoute.tsx";
+import { serviceAccountRoute } from "../routes/serviceAccountRoute.tsx";
+import { serviceAccountsRoute } from "../routes/serviceAccountsRoute.tsx";
+import { teamRoute } from "../routes/teamRoute.tsx";
+import { teamsRoute } from "../routes/teamsRoute.tsx";
+import { userRoute } from "../routes/userRoute.tsx";
+import { usersRoute } from "../routes/usersRoute.tsx";
+import { webhookRoute } from "../routes/webhookRoute.tsx";
+import { webhooksRoute } from "../routes/webhooksRoute.tsx";
+
+/**
+ * The routes of the host's own pages below the layout (home, the
+ * organization's screens, the user's own pages). A new screen of the
+ * platform is a route file in `routes/` and an entry here; its path must not
+ * be a module slug, which the registry never configures for `organization`
+ * or `account`.
+ */
+export const HOST_ROUTES = [
+  homeRoute,
+  usersRoute,
+  userRoute,
+  teamsRoute,
+  teamRoute,
+  rolesRoute,
+  roleRoute,
+  permissionsRoute,
+  permissionRoute,
+  serviceAccountsRoute,
+  serviceAccountRoute,
+  organizationSettingsRoute,
+  productsRoute,
+  applicationsRoute,
+  customerServicesRoute,
+  customerServiceRoute,
+  certificateAuthorityRoute,
+  profileRoute,
+  myApplicationsRoute,
+  webhooksRoute,
+  webhookRoute,
+] as const;

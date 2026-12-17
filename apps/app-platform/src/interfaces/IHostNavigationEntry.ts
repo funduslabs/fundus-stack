@@ -1,0 +1,22 @@
+import type { IHostNavigationGroup } from "./IHostNavigationGroup.ts";
+import type { IHostNavigationSection } from "./IHostNavigationSection.ts";
+
+/** The sidebar entry of a page of the host (`HOST_NAVIGATION`). */
+export interface IHostNavigationEntry {
+  /** The entry's id, unique among the host's entries. */
+  readonly id: string;
+  /** The sidebar group the entry is listed in. */
+  readonly group: IHostNavigationGroup;
+  /** Within the organization's pages, the section the entry is listed in. */
+  readonly section?: IHostNavigationSection;
+  /** Absolute path, e.g. `/organization/users`. */
+  readonly path: string;
+  /** A name of the `@fundusstack/ui` icon set. */
+  readonly icon: string;
+  /** The key of its label among the host's texts, e.g. `users.title`. */
+  readonly label: string;
+  /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
+  readonly permission?: string;
+  /** Tenant-wide permissions of which the entry needs at least one; hiding only. */
+  readonly anyPermission?: readonly string[];
+}

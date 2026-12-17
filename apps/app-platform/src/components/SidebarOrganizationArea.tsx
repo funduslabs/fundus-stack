@@ -2,7 +2,8 @@ import { SidebarGroup } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { ISidebarOrganizationAreaProps } from "../interfaces/ISidebarOrganizationAreaProps.ts";
-import { hostNavigationOf, sectionsOf } from "../router/hostNavigationOf.ts";
+import { hostNavigationOf } from "../services/hostNavigationOf.ts";
+import { sectionsOf } from "../services/sectionsOf.ts";
 import { SidebarBackItem } from "./SidebarBackItem.tsx";
 import { SidebarHostItem } from "./SidebarHostItem.tsx";
 

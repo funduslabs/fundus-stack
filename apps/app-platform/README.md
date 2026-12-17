@@ -297,24 +297,37 @@ types and by the permissions that show each entry:
   user holds). Applications have no page of their own, so one opens its list
   searched for its name (`?search=<name>`).
 
-A new action of the platform is an entry in `hostActions.ts` and a
+A new action of the platform is an entry in `constants/HOST_ACTIONS.ts` and a
 `useRequestedAction` call on its page.
 
 ## Adding a screen of the platform
 
-The host's own pages are listed in [`src/router/hostPages.tsx`](./src/router/hostPages.tsx):
-a route factory below the layout and, optionally, a sidebar entry
-(`group` `main` or `organization`, icon, label from the host's i18n, and the
-tenant-wide permission that shows it). Pages read the session with
-`useHost()` and the platform API with the hooks of
+Every route of the host is a file in [`src/routes/`](./src/routes/), named
+`<name>Route.tsx`, that creates exactly one route at module level
+(`export const usersRoute = createRoute({ getParentRoute: () => shellRoute, … })`).
+A new screen of the platform is such a file below `shellRoute` (the layout)
+and an entry in [`src/constants/HOST_ROUTES.ts`](./src/constants/HOST_ROUTES.ts);
+its sidebar entry, if any, goes into
+[`src/constants/HOST_NAVIGATION.ts`](./src/constants/HOST_NAVIGATION.ts)
+(`group` `main` or `organization`, section, icon, the key of its label among
+the host's texts, and the tenant-wide permission that shows it). Pages read
+the session with `useHost()` and the platform API with the hooks of
 `@fundusstack/platform-sdk/react`, add their texts to `src/locales/{en,de}/host.json` and are
 built from `@fundusstack/ui` only. A page path must not be a module slug.
+
+The modules' routes are created at runtime, one `/<slug>` route per module
+(`routes/moduleStatusRoute.tsx`, `routes/modulePagesRoute.tsx`, each with a
+child `$` of `routes/moduleAnyAddressRoute.tsx`). `services/assembleRouteTree.ts`
+puts them below the layout, after the host's pages and before the page not
+found; `createHostRouter` and `mountModules` in `services/` read that tree
+right after it is assembled, since the root, the layout and the host's pages
+are the same route objects in every router of the page.
 
 ## Layout
 
 The layout follows policy 07 § 7.2: shared code in the top-level folders,
 each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
-folders `auth/`, `pages/`, `organization/`, `access/` and `router/` there).
+folders `auth/`, `pages/`, `organization/` and `access/` there).
 
 | Path                                                          | Contents                                                                                      |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -327,8 +340,7 @@ folders `auth/`, `pages/`, `organization/`, `access/` and `router/` there).
 | `src/constants/`                                              | Shared constants: permissions, paths, limits                                                  |
 | `src/locales/`                                                | The host's English and German texts                                                           |
 | `src/modules/`                                                | Host domains named after the modules of `service-platform`                                    |
-| `src/routes/`                                                 | One file per route                                                                            |
-| `src/router/`                                                 | The route tree and the host's own pages, until they move to `routes/`                         |
+| `src/routes/`                                                 | One file per route: the root, the layout, the host's pages, the factories of module routes    |
 | `src/auth/`, `src/pages/`, `src/organization/`, `src/access/` | Screens that move to their domains                                                            |
 | `src/testing/`                                                | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`               |
 
@@ -377,7 +389,7 @@ startup error are stories too.
 - **One story per route.** `src/stories.test.tsx` renders each story,
   waits for `parameters.route.heading` and the page's reads, and runs axe;
   it fails for a route of the router without a story (`uncoveredRoutes`). A
-  new page in `hostPages` needs a story there.
+  new route in `routes/` needs a story there.
 - **Module tests.** `test/*.spec.ts` are Playwright tests against the
   built Storybook (`storybook-static/`, with MSW's worker), set up by
   `playwright.config.ts` with `@fundusstack/module-sdk/playwright`: a test

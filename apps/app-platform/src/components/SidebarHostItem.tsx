@@ -15,7 +15,7 @@ export function SidebarHostItem({ entry, currentPath }: ISidebarHostItemProps): 
     <SidebarNavigationItem
       path={entry.path}
       icon={entry.icon}
-      label={entry.label(i18n)}
+      label={i18n.t(entry.label)}
       isActive={entry.path === currentPath}
     />
   );

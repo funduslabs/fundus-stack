@@ -1,9 +1,9 @@
 import { AppShell, AppShellBody, AppShellTopBar } from "@fundusstack/ui";
 import { Outlet } from "@tanstack/react-router";
 import type { JSX } from "react";
+import type { IShellProps } from "../interfaces/IShellProps.ts";
 import { useHost } from "../hooks/useHost.ts";
 import { useUnavailableModule } from "../hooks/useUnavailableModule.ts";
-import { NotificationsMenu } from "../modules/notifications/components/NotificationsMenu.tsx";
 import { ProductFocusProvider } from "../providers/ProductFocusProvider.tsx";
 import { AreaName } from "./AreaName.tsx";
 import { HostCommandMenu } from "./HostCommandMenu.tsx";
@@ -15,13 +15,14 @@ import { UserMenu } from "./UserMenu.tsx";
 /**
  * The frame of the console (`AppShell` of `@fundusstack/ui`): a bar across
  * the whole window with the organization menu and the product switcher
- * on the left, the command menu (⌘K) in its middle and the notifications
- * and the user menu on the right; the sidebar with the navigation of what the switcher selected,
+ * on the left, the command menu (⌘K) in its middle and the actions of the
+ * layout route (the notifications) and the user menu on the right; the sidebar with the navigation of what the switcher selected,
  * none for a product that could not be loaded; and the page of the route.
  *
+ * @param props See {@link IShellProps}.
  * @returns The frame.
  */
-export function Shell(): JSX.Element {
+export function Shell({ actions }: IShellProps): JSX.Element {
   const { i18n } = useHost();
   // An unavailable module has no pages to navigate: its page fills the whole width.
   const unavailable = useUnavailableModule();
@@ -44,7 +45,7 @@ export function Shell(): JSX.Element {
             center={<HostCommandMenu />}
             end={
               <>
-                <NotificationsMenu />
+                {actions}
                 <UserMenu />
               </>
             }

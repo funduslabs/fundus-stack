@@ -1,0 +1,10 @@
+import { createRoute } from "@tanstack/react-router";
+import { TeamsPage } from "../organization/teams/TeamsPage.tsx";
+import { shellRoute } from "./shellRoute.tsx";
+
+/** The organization's teams as a tree, `/organization/teams`. */
+export const teamsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/organization/teams",
+  component: TeamsPage,
+});

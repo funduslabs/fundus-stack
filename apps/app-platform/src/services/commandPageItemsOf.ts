@@ -2,7 +2,7 @@ import type { ICommandMenuItem } from "@fundusstack/ui";
 import type { IHostContextValue } from "../interfaces/IHostContextValue.ts";
 import type { IModuleCommands } from "../interfaces/IModuleCommands.ts";
 import type { IOpenPath } from "../interfaces/IOpenPath.ts";
-import { hostNavigationOf } from "../router/hostNavigationOf.ts";
+import { hostNavigationOf } from "./hostNavigationOf.ts";
 
 /**
  * The pages of the sidebar: the platform's main pages, the modules', then the organization's.
@@ -21,7 +21,7 @@ export function commandPageItemsOf(
   const hostItems = (group: "main" | "organization"): ICommandMenuItem[] =>
     hostNavigationOf(group, session.permissions).map((entry) => ({
       id: `page:${entry.id}`,
-      label: entry.label(i18n),
+      label: i18n.t(entry.label),
       ...(group === "organization" ? { description: organization } : {}),
       icon: entry.icon,
       onSelect: go(entry.path),
