@@ -1,0 +1,19 @@
+apiVersion: v2
+name: app-platform
+description: >-
+  app-platform of the Fundus platform on Kubernetes: the host app, served as
+  static files, reached only through service-gateway. Installed through the
+  platform chart fundus-platform.
+type: application
+# Both follow apps/app-platform/package.json (scripts/syncChartVersion.ts).
+version: 0.12.0
+appVersion: "0.12.0"
+kubeVersion: ">=1.29.0-0"
+home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/app-platform
+sources:
+  - https://github.com/funduslabs/fundusstack
+keywords:
+  - fundus
+  - host
+annotations:
+  org.opencontainers.image.licenses: Apache-2.0

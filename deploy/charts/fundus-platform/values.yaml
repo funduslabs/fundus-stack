@@ -1,119 +1,63 @@
 # Values of the fundus-platform chart. README.md describes every key. The
-# defaults are for production: the operator brings PostgreSQL, SpiceDB and
-# Valkey and a Secret with the platform's secrets. ci/evaluation-values.yaml
-# runs everything in the cluster instead.
+# defaults are for production: the operator brings PostgreSQL, SpiceDB,
+# Valkey and cert-manager and a Secret with the installation's secrets.
+# ci/evaluation-values.yaml runs everything in the cluster instead.
 
 # Overrides the chart name in resource names.
 nameOverride: ""
-# Overrides `<release>-fundus-platform` as the name of the platform's resources.
+# Overrides `<release>-fundus-platform` as the name of the shared resources.
 fullnameOverride: ""
 
-image:
-  repository: ghcr.io/funduslabs/service-platform
-  # Defaults to the chart's appVersion.
-  tag: ""
-  # `sha256:…`; when set, the image is pulled by digest.
-  digest: ""
-  pullPolicy: IfNotPresent
-# The image is private until the move to public registries:
-# a docker-registry Secret for ghcr.io with a token that has `read:packages`.
-imagePullSecrets: []
+# Settings every chart of the platform reads (README: Global values).
+# `{{ … }}` is rendered.
+global:
+  fundus:
+    # The Secret with the installation's secrets (README: Secrets): the
+    # operator's, or the one `secrets.generate` creates under this name.
+    secretName: "{{ .Release.Name }}-fundus-platform-secrets"
+    # The pod, service and node networks of the cluster (CIDRs). The way
+    # out of the gateway never reaches them, and the platform trusts the
+    # X-Forwarded-For of the gateway's pods in them. Required.
+    clusterNetworks: []
+    # Mutual TLS inside the installation (README: Mutual TLS): the platform
+    # serves only HTTPS and answers no request without a client certificate
+    # of the internal authority but its health checks; the gateway and the
+    # products present one. Needs cert-manager.
+    mtls:
+      enabled: true
+      # The cert-manager issuer of the internal authority. The default is
+      # the one `mtls.createAuthority` creates; name your own, e.g.
+      # `{ kind: ClusterIssuer, name: fundus-internal }`, and turn that off.
+      issuerRef:
+        kind: Issuer
+        name: "{{ .Release.Name }}-fundus-platform-internal"
+      # How long a certificate is valid, and how long before its end
+      # cert-manager renews it: the overlap in which old and new are both
+      # valid. The services read renewed files without a restart.
+      duration: 2160h
+      renewBefore: 720h
 
-# Several replicas by default; the platform is stateless.
-replicaCount: 2
-
-# fundus.config.yaml, as a ConfigMap mounted read-only into
-# every platform container at /etc/fundus/fundus.config.yaml. `platform` is
-# merged over what the chart sets itself (connections, key rings,
-# telemetry, products; README: Configuration), so any key of the platform's
-# schema can be set or overridden here. Never put secrets here: reference
-# them as `${env:NAME}` or `${file:/path}` (README: Secrets).
-config:
-  platform:
-    # There is no tenancy mode: every tenant stores its full address.
-    # The address of the operators, `host` or `host:port`: a domain of its own
-    # that belongs to no tenant. Without it, or without `operators`, nothing
-    # answers there and the tenant endpoints answer 404.
-    # operatorAddress: operator.fundus-ops.example.com
-    # The domain an operator completes the first part of a tenant's address
-    # with: `acme` becomes `acme.<baseDomain>`.
-    # baseDomain: fundus.example.com
-    # Email addresses that sign in on the operator address to create tenants.
-    operators: []
-    # Self-hosted, without operators: the one tenant of the installation,
-    # created at the first start, whose owner is invited by mail. `address` is
-    # applied at every start, the other two only at the first (README: First run).
-    # setup:
-    #   address: fundus.example.com
-    #   organisation: Example GmbH
-    #   ownerEmail: owner@example.com
-    # mail:
-    #   from: Fundus <no-reply@example.com>
-    #   smtp:
-    #     host: smtp.example.com
-    #     port: 587
-    #     user: fundus
-    #     password: ${env:PLATFORM_SMTP_PASSWORD}
-    # spiceDb:
-    #   url: http://spicedb.spicedb.svc:8443
-    # http:
-    #   trustedProxies: []
-  # Further top-level sections of fundus.config.yaml, e.g. `products` with
-  # the `<slug>` sections of product charts, or `webhooks`. Copied as given.
-  sections: {}
-
-# The products of the installation, by
-# slug. A product chart fundus-<slug> adds its entry under
-# `fundus-platform.products.<slug>` (README: Adding a product). Rendered into
-# `platform.products` of fundus.config.yaml.
-products: {}
-#  example:
-#    origin: http://example-fundus-example:3000
-#    # Secret of its client credentials grant, from an existing Secret.
-#    secretRef:
-#      name: example-platform-credentials
-#      key: client-secret
-
-# The internal subscribers of the installation, by name: services that react
-# to the events of every tenant, whether or not they are products (the MCP
-# gateway, `service-operator`). Rendered into `platform.internalSubscribers`.
-# Every product subscribes to `platform.tenant.purge_due` and
-# `platform.product.purge_due`: a tenant, and the data of a disabled product, is
-# deleted only once each service concerned has confirmed.
-internalSubscribers: {}
-#  example:
-#    url: http://example-fundus-example:3000/webhooks/platform
-#    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
-#    # whsec_<base64 of at least 24 bytes>, from an existing Secret.
-#    secretRef:
-#      name: example-platform-credentials
-#      key: webhook-secret
+mtls:
+  # A self-signed root in the Secret `<fullname>-internal-authority` and the
+  # Issuer `<fullname>-internal` of it.
+  createAuthority: true
 
 secrets:
-  # Secret with the platform's secrets by key (README: Secrets). Required
-  # unless `generate` is on.
-  existingSecret: ""
-  # Evaluation only: the chart creates the Secret with random values and
-  # keeps them on upgrades. Needs the bundled PostgreSQL, SpiceDB and Valkey.
+  # Evaluation only: the chart creates the Secret `global.fundus.secretName`
+  # with random values and keeps them on upgrades. Needs the bundled
+  # PostgreSQL, SpiceDB and Valkey.
   generate: false
 
-# Extra environment of the platform containers, e.g. secrets referenced in
-# `config` as `${env:NAME}`:
-#   - name: PLATFORM_SMTP_PASSWORD
-#     valueFrom:
-#       secretKeyRef: { name: smtp, key: password }
-extraEnv: []
-extraEnvFrom: []
-# Extra volumes, e.g. Secrets mounted as files and referenced as `${file:/path}`.
-extraVolumes: []
-extraVolumeMounts: []
+# The charts of the deployables, each with its own values (README: Values).
+service-platform:
+  config:
+    platform: {}
+service-gateway: {}
+app-platform: {}
 
-service:
-  type: ClusterIP
-  port: 3000
-
-# One Ingress for the addresses of the tenants (`hosts`) and the operator
-# address (`config.platform.operatorAddress`).
+# One Ingress for the addresses of the tenants (`hosts`, `setup.address`) and
+# the operator address of service-platform. It names only the Service of
+# service-gateway (policy § 9.5 (1)).
 ingress:
   enabled: false
   # The addresses of the tenants; wildcards allowed, e.g. `*.fundus.example.com`.
@@ -127,109 +71,11 @@ ingress:
     # Secret with the certificate for every host of the Ingress.
     secretName: ""
 
-# The Prometheus endpoint `GET /metrics` on a port of its own
-# (`platform.telemetry.prometheus`, set from here). It has no
-# authentication: it listens on the pod's addresses, behind a ClusterIP
-# Service `<fullname>-metrics` of its own, whatever `service.type` is.
-metrics:
-  enabled: true
-  port: 9464
-  serviceMonitor:
-    # Needs the Prometheus Operator's CRDs.
-    enabled: false
-    interval: 30s
-    labels: {}
-
-podDisruptionBudget:
-  enabled: true
-  maxUnavailable: 1
-
-serviceAccount:
-  create: true
-  name: ""
-  annotations: {}
-
-podAnnotations: {}
-podLabels: {}
-
-podSecurityContext:
-  runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
-  fsGroup: 1000
-  seccompProfile:
-    type: RuntimeDefault
-
-securityContext:
-  allowPrivilegeEscalation: false
-  readOnlyRootFilesystem: true
-  capabilities:
-    drop: ["ALL"]
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    memory: 512Mi
-
-# The platform is ready once migrated, the manifests read and the SpiceDB
-# schema written (/health/ready); /health/live checks only the process.
-startupProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  periodSeconds: 2
-  failureThreshold: 30
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  periodSeconds: 10
-  timeoutSeconds: 3
-  failureThreshold: 3
-readinessProbe:
-  httpGet:
-    path: /health/ready
-    port: http
-  periodSeconds: 5
-  timeoutSeconds: 3
-  failureThreshold: 3
-
-# Replicas on different nodes where possible; set [] to turn it off.
-topologySpreadConstraints:
-  - maxSkew: 1
-    topologyKey: kubernetes.io/hostname
-    whenUnsatisfiable: ScheduleAnyway
-nodeSelector: {}
-tolerations: []
-affinity: {}
-priorityClassName: ""
-terminationGracePeriodSeconds: 30
-
-# NetworkPolicies that let only the platform (and SpiceDB, for PostgreSQL)
-# reach the bundled services; enforced where the network plugin supports it.
+# NetworkPolicies that let only the platform and the gateway (and SpiceDB,
+# for PostgreSQL) reach the bundled services; enforced where the network
+# plugin supports it.
 networkPolicy:
   enabled: true
-
-# Mutual TLS inside the installation (README: Mutual TLS): the platform
-# serves only HTTPS and answers no request without a client certificate of
-# the internal authority but its health checks. Needs cert-manager. Stays
-# off while the Ingress points to the platform: an Ingress controller has no
-# such certificate, only service-gateway does, and the chart does not
-# include it yet.
-mtls:
-  enabled: false
-  # The cert-manager issuer of the internal authority, e.g.
-  # `{ kind: ClusterIssuer, name: fundus-internal }`. Empty: the chart creates
-  # the authority itself, a self-signed root in a Secret
-  # `<fullname>-internal-authority`, and an Issuer of it.
-  issuerRef: {}
-  # How long a certificate is valid, and how long before its end
-  # cert-manager renews it: the overlap in which old and new are both valid.
-  # The platform reads renewed files without a restart.
-  duration: 2160h
-  renewBefore: 720h
 
 # Bundled services for evaluation: single instances without high
 # availability or backups. Production installations bring their own

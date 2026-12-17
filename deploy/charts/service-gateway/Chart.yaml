@@ -1,0 +1,20 @@
+apiVersion: v2
+name: service-gateway
+description: >-
+  service-gateway of the Fundus platform on Kubernetes: the single entry
+  point of an installation, which every Ingress names, and the way out for
+  calls to addresses that tenants entered. Installed through the platform
+  chart fundus-platform.
+type: application
+# Both follow apps/service-gateway/package.json (scripts/syncChartVersion.ts).
+version: 0.22.0
+appVersion: "0.22.0"
+kubeVersion: ">=1.29.0-0"
+home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/service-gateway
+sources:
+  - https://github.com/funduslabs/fundusstack
+keywords:
+  - fundus
+  - gateway
+annotations:
+  org.opencontainers.image.licenses: Apache-2.0

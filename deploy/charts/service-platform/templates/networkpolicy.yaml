@@ -1,0 +1,41 @@
+{{- if .Values.networkPolicy.enabled }}
+# Closes the platform (policy § 9.1, § 9.5): its port takes connections only
+# from service-gateway and from the pods of the installation
+# (`app.kubernetes.io/part-of: fundus`, such as the products), which also
+# need a client certificate of the internal authority with mutual TLS. Its
+# metrics port is open to `networkPolicy.metricsFrom`. Enforced where the
+# network plugin supports NetworkPolicy; the kubelet's probes pass.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "service-platform.fullname" . }}
+  labels:
+    {{- include "service-platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "service-platform.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: http
+      from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: service-gateway
+              app.kubernetes.io/instance: {{ .Release.Name }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: fundus
+        {{- with .Values.networkPolicy.extraFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    {{- if .Values.metrics.enabled }}
+    - ports:
+        - port: metrics
+      {{- with .Values.networkPolicy.metricsFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+{{- end }}

@@ -1,13 +1,20 @@
-The Fundus platform {{ .Chart.AppVersion }} runs with {{ .Values.replicaCount }} replicas.
+{{- $gateway := printf "%s-service-gateway" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- $platform := printf "%s-service-platform" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- $config := dig "config" "platform" dict (index .Values "service-platform") }}
+The Fundus platform {{ .Chart.AppVersion }}: service-gateway, service-platform and app-platform,
+each with two replicas by default.
 
-Inside the cluster: http://{{ include "fundus-platform.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
-fundus.config.yaml: ConfigMap {{ include "fundus-platform.configMapName" . }}
+Every request from outside passes the gateway: http://{{ $gateway }}.{{ .Release.Namespace }}.svc:3000
+fundus.config.yaml of the platform: ConfigMap {{ printf "%s-fundus-config" .Release.Name }}
+{{- if .Values.global.fundus.mtls.enabled }}
+Mutual TLS inside the installation; the internal authority's issuer: {{ tpl .Values.global.fundus.mtls.issuerRef.name . }}
+{{- end }}
 {{- if .Values.ingress.enabled }}
 Hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }}
 {{- else }}
 
 Without an Ingress, reach it with:
-  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "fundus-platform.fullname" . }} 3000:{{ .Values.service.port }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ $gateway }} 3000:3000
 {{- end }}
 {{- if .Values.mailpit.enabled }}
 
@@ -19,10 +26,10 @@ Mails (sign-in codes, invitations) are in Mailpit:
 PostgreSQL, SpiceDB or Valkey run bundled: for evaluation only, without high
 availability or backups (README: External services).
 {{- end }}
-{{ if dig "setup" "address" "" .Values.config.platform }}
-The first start creates the tenant of config.platform.setup at {{ .Values.config.platform.setup.address }}
+{{ if dig "setup" "address" "" $config }}
+The first start creates the tenant of service-platform.config.platform.setup at {{ $config.setup.address }}
 and mails its owner the invitation. Send it again:
-  kubectl --namespace {{ .Release.Namespace }} exec deployment/{{ include "fundus-platform.fullname" . }} -- node .output/commands/index.mjs send-owner-invitation
+  kubectl --namespace {{ .Release.Namespace }} exec deployment/{{ $platform }} -- node .output/commands/index.mjs send-owner-invitation
 {{- else }}
 Next: README "First run" creates the first tenant.
 {{- end }}

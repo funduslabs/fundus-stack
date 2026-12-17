@@ -1,0 +1,220 @@
+# Values of the service-platform chart. README.md of fundus-platform
+# describes every key; the platform chart sets them under `service-platform`.
+
+# Overrides the chart name in resource names.
+nameOverride: ""
+# Overrides `<release>-service-platform` as the name of the resources.
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/funduslabs/service-platform
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # `sha256:…`; when set, the image is pulled by digest.
+  digest: ""
+  pullPolicy: IfNotPresent
+# The image is private until the move to public registries:
+# a docker-registry Secret for ghcr.io with a token that has `read:packages`.
+imagePullSecrets: []
+
+# Several replicas by default; the platform is stateless.
+replicaCount: 2
+
+# fundus.config.yaml, as a ConfigMap mounted read-only into
+# every platform container at /etc/fundus/fundus.config.yaml. `platform` is
+# merged over what the chart sets itself (connections, key rings,
+# telemetry, products; README: Configuration), so any key of the platform's
+# schema can be set or overridden here. Never put secrets here: reference
+# them as `${env:NAME}` or `${file:/path}` (README: Secrets).
+config:
+  platform:
+    # There is no tenancy mode: every tenant stores its full address.
+    # The address of the operators, `host` or `host:port`: a domain of its own
+    # that belongs to no tenant. Without it, or without `operators`, nothing
+    # answers there and the tenant endpoints answer 404.
+    # operatorAddress: operator.fundus-ops.example.com
+    # The domain an operator completes the first part of a tenant's address
+    # with: `acme` becomes `acme.<baseDomain>`.
+    # baseDomain: fundus.example.com
+    # Email addresses that sign in on the operator address to create tenants.
+    operators: []
+    # Self-hosted, without operators: the one tenant of the installation,
+    # created at the first start, whose owner is invited by mail. `address` is
+    # applied at every start, the other two only at the first (README: First run).
+    # setup:
+    #   address: fundus.example.com
+    #   organisation: Example GmbH
+    #   ownerEmail: owner@example.com
+    # mail:
+    #   from: Fundus <no-reply@example.com>
+    #   smtp:
+    #     host: smtp.example.com
+    #     port: 587
+    #     user: fundus
+    #     password: ${env:PLATFORM_SMTP_PASSWORD}
+    # spiceDb:
+    #   url: http://spicedb.spicedb.svc:8443
+    # The gateway's X-Forwarded-For is trusted from global.fundus.clusterNetworks.
+    # http:
+    #   trustedProxies: []
+  # Further top-level sections of fundus.config.yaml, e.g. `products` with
+  # the `<slug>` sections of product charts, or `webhooks`. Copied as given.
+  sections: {}
+
+# The products of the installation, by
+# slug. A product chart fundus-<slug> adds its entry under
+# `fundus-platform.products.<slug>` (README: Adding a product). Rendered into
+# `platform.products` of fundus.config.yaml.
+products: {}
+#  example:
+#    origin: http://example-fundus-example:3000
+#    # Secret of its client credentials grant, from an existing Secret.
+#    secretRef:
+#      name: example-platform-credentials
+#      key: client-secret
+
+# The internal subscribers of the installation, by name: services that react
+# to the events of every tenant, whether or not they are products (the MCP
+# gateway, `service-operator`). Rendered into `platform.internalSubscribers`.
+# Every product subscribes to `platform.tenant.purge_due` and
+# `platform.product.purge_due`: a tenant, and the data of a disabled product, is
+# deleted only once each service concerned has confirmed.
+internalSubscribers: {}
+#  example:
+#    url: http://example-fundus-example:3000/webhooks/platform
+#    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
+#    # whsec_<base64 of at least 24 bytes>, from an existing Secret.
+#    secretRef:
+#      name: example-platform-credentials
+#      key: webhook-secret
+
+# Extra environment of the platform containers, e.g. secrets referenced in
+# `config` as `${env:NAME}`:
+#   - name: PLATFORM_SMTP_PASSWORD
+#     valueFrom:
+#       secretKeyRef: { name: smtp, key: password }
+extraEnv: []
+extraEnvFrom: []
+# Extra volumes, e.g. Secrets mounted as files and referenced as `${file:/path}`.
+extraVolumes: []
+extraVolumeMounts: []
+
+service:
+  type: ClusterIP
+  port: 3000
+
+# The Prometheus endpoint `GET /metrics` on a port of its own
+# (`platform.telemetry.prometheus`, set from here). It has no
+# authentication: it listens on the pod's addresses, behind a ClusterIP
+# Service `<fullname>-metrics` of its own, whatever `service.type` is.
+metrics:
+  enabled: true
+  port: 9464
+  serviceMonitor:
+    # Needs the Prometheus Operator's CRDs.
+    enabled: false
+    interval: 30s
+    labels: {}
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# The platform is ready once migrated, the manifests read and the SpiceDB
+# schema written (/health/ready); /health/live checks only the process.
+startupProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  periodSeconds: 2
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Replicas on different nodes where possible; set [] to turn it off.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+terminationGracePeriodSeconds: 30
+
+# The host page: the build of app-platform, copied from its image into the
+# pod at start, until service-gateway forwards it to app-platform (FUN-157).
+hostPage:
+  enabled: true
+  image:
+    repository: ghcr.io/funduslabs/app-platform
+    # The version of app-platform (scripts/syncChartVersion.ts).
+    tag: "0.12.0"
+    digest: ""
+    pullPolicy: IfNotPresent
+
+# The platform takes connections only from service-gateway and the pods of
+# the installation (`app.kubernetes.io/part-of: fundus`); enforced where the
+# network plugin supports NetworkPolicy.
+networkPolicy:
+  enabled: true
+  # Further peers (NetworkPolicyPeer) that may reach the platform's port.
+  extraFrom: []
+  # Peers that may scrape the metrics port; empty: every peer.
+  metricsFrom: []
+
+# Settings shared with the other charts of the platform; fundus-platform sets
+# them for all (README of fundus-platform: Global values). `{{ … }}` is
+# rendered.
+global:
+  fundus:
+    secretName: "{{ .Release.Name }}-fundus-platform-secrets"
+    clusterNetworks: []
+    mtls:
+      enabled: true
+      issuerRef:
+        kind: Issuer
+        name: "{{ .Release.Name }}-fundus-platform-internal"
+      duration: 2160h
+      renewBefore: 720h

@@ -1,0 +1,101 @@
+# Values of the app-platform chart. README.md of fundus-platform describes
+# every key; the platform chart sets them under `app-platform`.
+
+# Overrides the chart name in resource names.
+nameOverride: ""
+# Overrides `<release>-app-platform` as the name of the resources.
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/funduslabs/app-platform
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # `sha256:…`; when set, the image is pulled by digest.
+  digest: ""
+  pullPolicy: IfNotPresent
+# The image is private until the move to public registries:
+# a docker-registry Secret for ghcr.io with a token that has `read:packages`.
+imagePullSecrets: []
+
+# Several replicas by default; static files only.
+replicaCount: 2
+
+extraVolumes: []
+extraVolumeMounts: []
+
+# service-gateway reaches it here (FUN-157); no Ingress names it.
+service:
+  type: ClusterIP
+  port: 8080
+
+# Only service-gateway reaches it; enforced where the network plugin
+# supports NetworkPolicy.
+networkPolicy:
+  enabled: true
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+startupProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 2
+  failureThreshold: 15
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Replicas on different nodes where possible; set [] to turn it off.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+terminationGracePeriodSeconds: 30
+
+global: {}

@@ -105,13 +105,18 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  # The chart fundus-platform: linted, the production-like values
-  # validated by the API server, and the evaluation values installed on kind
-  # with the image built from this checkout, upgraded, and smoke-tested.
+  # The charts: each linted, the configurations the platform chart renders
+  # checked against the services' schemas, the production-like values
+  # validated by the API server, and the platform chart installed on kind
+  # with cert-manager (mutual TLS) and the images built from this checkout,
+  # upgraded, and smoke-tested through the gateway.
   chart:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
       CHART: deploy/charts/fundus-platform
+      # cert-manager v1.21.3: its chart and images, pinned to digests
+      # (05 Dependencies § 5.10 (2)).
+      CERT_MANAGER_CHART: oci://quay.io/jetstack/charts/cert-manager@sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -126,48 +131,81 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Chart version follows service-platform
+      - name: Chart versions follow the deployables
         run: node scripts/syncChartVersion.ts --check
-      # Lints the chart and checks the fundus.config.yaml it renders against
-      # the platform's schema, for every values file in ci/.
+      - run: helm dependency build "$CHART"
+      # Each chart of a deployable on its own, with the settings the platform
+      # chart gives it.
+      - name: Lint the charts of the deployables
+        run: |
+          helm lint --strict deploy/charts/service-platform --set config.platform.spiceDb.url=http://spicedb:8443
+          helm lint --strict deploy/charts/service-gateway --set 'global.fundus.clusterNetworks={10.0.0.0/8}'
+          helm lint --strict deploy/charts/app-platform
+      # Lints the platform chart and checks the fundus.config.yaml of the
+      # platform and of the gateway it renders against their schemas, for
+      # every values file in ci/.
       - name: Lint
         run: |
           for values in "$CHART"/ci/*-values.yaml; do
             helm lint --strict "$CHART" --values "$values"
-            config="$RUNNER_TEMP/$(basename "$values" -values.yaml).config.yaml"
-            helm template fundus "$CHART" --values "$values" --show-only templates/configmap.yaml |
-              yq '.data["fundus.config.yaml"]' > "$config"
-            # The variables the Deployment sets: every reference must be one.
-            env=$(helm template fundus "$CHART" --values "$values" --show-only templates/deployment.yaml |
-              yq '[.spec.template.spec.containers[0].env[].name] | join(",")')
-            pnpm --filter @fundusstack/service-platform config:check "$config" "$env"
+            name=$(basename "$values" -values.yaml)
+            manifests="$RUNNER_TEMP/$name.yaml"
+            helm template fundus "$CHART" --values "$values" > "$manifests"
+            for service in platform gateway; do
+              case $service in
+                platform) configmap=fundus-fundus-config ;;
+                gateway) configmap=fundus-service-gateway-config ;;
+              esac
+              config="$RUNNER_TEMP/$name.$service.config.yaml"
+              yq "select(.kind == \"ConfigMap\" and .metadata.name == \"$configmap\") | .data[\"fundus.config.yaml\"]" "$manifests" > "$config"
+              # The variables the Deployment sets: every reference must be one.
+              env=$(yq "select(.kind == \"Deployment\" and .metadata.name == \"fundus-service-$service\") | [.spec.template.spec.containers[0].env[].name] | join(\",\")" "$manifests")
+              pnpm --filter "@fundusstack/service-$service" config:check "$config" "$env"
+            done
+            # Every Ingress names only the Service of the gateway.
+            backends=$(yq 'select(.kind == "Ingress") | .spec.rules[].http.paths[].backend.service.name' "$manifests" | sort -u)
+            if [ -n "$backends" ] && [ "$backends" != fundus-service-gateway ]; then
+              echo "The Ingress of $values names $backends, not only fundus-service-gateway." >&2
+              exit 1
+            fi
           done
       - run: docker build -f apps/service-platform/Dockerfile -t service-platform:ci .
-      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
+      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix. The images
+      # of service-gateway and app-platform are scanned by their own jobs.
       - name: Scan the image with Trivy
         run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-platform:ci
+      - run: docker build -f apps/service-gateway/Dockerfile -t service-gateway:ci .
+      - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
       - run: kind create cluster --name fundus --wait 2m
-      - run: kind load docker-image service-platform:ci --name fundus
+      - run: kind load docker-image service-platform:ci service-gateway:ci app-platform:ci --name fundus
+      - name: Install cert-manager
+        run: |
+          helm install cert-manager "$CERT_MANAGER_CHART" --namespace cert-manager --create-namespace \
+            --set crds.enabled=true \
+            --set image.digest=sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc \
+            --set webhook.image.digest=sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458 \
+            --set cainjector.image.digest=sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f \
+            --set startupapicheck.image.digest=sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1 \
+            --set acmesolver.image.digest=sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7 \
+            --wait --timeout 4m
       - name: Validate the production-like manifests
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
       - name: Install
         run: |
-          helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
-            --set image.repository=service-platform --set image.tag=ci --set image.pullPolicy=Never \
-            --wait --timeout 6m
+          helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
+            --wait --timeout 8m
       - run: '"$CHART/ci/smoke-test.sh" fundus'
       # The generated secrets are kept, so a new replica still reaches
       # PostgreSQL with the passwords on its volume.
       - name: Upgrade to three replicas
         run: |
-          helm upgrade fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
-            --set image.repository=service-platform --set image.tag=ci --set image.pullPolicy=Never \
-            --set replicaCount=3 --wait --timeout 6m
+          helm upgrade fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
+            --set service-platform.replicaCount=3 --set service-gateway.replicaCount=3 --wait --timeout 6m
       - run: '"$CHART/ci/smoke-test.sh" fundus'
       - name: State and logs
         if: failure()
         run: |
-          kubectl get all,pvc,events
+          kubectl get all,pvc,certificates,networkpolicies,events
           kubectl logs --all-containers --prefix --tail=200 -l app.kubernetes.io/instance=fundus
       - if: always()
         run: kind delete cluster --name fundus

@@ -1,39 +1,81 @@
 # A production-like install: external PostgreSQL, SpiceDB and Valkey, the
-# operator's Secret, an Ingress with TLS for many tenants, and one
-# product. CI lints it and validates its manifests against the kind
+# operator's Secret and ClusterIssuer, an Ingress with TLS for many tenants,
+# and one product. CI lints it and validates its manifests against the kind
 # cluster's API server (`kubectl apply --dry-run=server`); it is not installed.
-config:
-  platform:
-    baseDomain: fundus.example.com
-    operatorAddress: operator.fundus-ops.example.com
-    operators:
-      - operator@example.com
-    spiceDb:
-      url: http://spicedb.authz.svc:8443
-    http:
-      trustedProxies:
-        - 10.0.0.10
-    mail:
-      from: Fundus <no-reply@example.com>
-      smtp:
-        host: smtp.example.com
-        user: fundus
-        password: ${env:PLATFORM_SMTP_PASSWORD}
-  sections:
-    products:
-      example:
-        logLevel: info
-secrets:
-  existingSecret: fundus-platform
-extraEnv:
-  - name: PLATFORM_SMTP_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: fundus-smtp
-        key: password
-replicaCount: 3
-imagePullSecrets:
-  - name: ghcr
+global:
+  fundus:
+    secretName: fundus-platform
+    clusterNetworks:
+      - 10.0.0.0/16
+      - 10.96.0.0/12
+      - 192.168.0.0/24
+    mtls:
+      enabled: true
+      issuerRef:
+        kind: ClusterIssuer
+        name: fundus-internal
+mtls:
+  createAuthority: false
+service-platform:
+  config:
+    platform:
+      baseDomain: fundus.example.com
+      operatorAddress: operator.fundus-ops.example.com
+      operators:
+        - operator@example.com
+      spiceDb:
+        url: http://spicedb.authz.svc:8443
+      mail:
+        from: Fundus <no-reply@example.com>
+        smtp:
+          host: smtp.example.com
+          user: fundus
+          password: ${env:PLATFORM_SMTP_PASSWORD}
+    sections:
+      products:
+        example:
+          logLevel: info
+  extraEnv:
+    - name: PLATFORM_SMTP_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: fundus-smtp
+          key: password
+  replicaCount: 3
+  imagePullSecrets:
+    - name: ghcr
+  hostPage:
+    image:
+      digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  products:
+    example:
+      origin: https://example-fundus-example:3000
+      secretRef:
+        name: example-platform-credentials
+        key: client-secret
+  internalSubscribers:
+    example:
+      url: https://example-fundus-example:3000/webhooks/platform
+      eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
+      secretRef:
+        name: example-platform-credentials
+        key: webhook-secret
+service-gateway:
+  replicaCount: 3
+  imagePullSecrets:
+    - name: ghcr
+  config:
+    gateway:
+      http:
+        # The Ingress controller's pods.
+        trustedProxies:
+          - 10.0.0.0/16
+  wayOut:
+    blockedNetworks:
+      - 192.168.10.0/24
+app-platform:
+  imagePullSecrets:
+    - name: ghcr
 ingress:
   enabled: true
   className: nginx
@@ -42,16 +84,3 @@ ingress:
   tls:
     enabled: true
     secretName: fundus-tls
-products:
-  example:
-    origin: http://example-fundus-example:3000
-    secretRef:
-      name: example-platform-credentials
-      key: client-secret
-internalSubscribers:
-  example:
-    url: http://example-fundus-example:3000/webhooks/platform
-    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
-    secretRef:
-      name: example-platform-credentials
-      key: webhook-secret

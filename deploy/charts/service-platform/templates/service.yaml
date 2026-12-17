@@ -1,0 +1,37 @@
+# The platform inside the cluster: service-gateway and the products reach it
+# at https://<fullname>:<service.port> (http:// without mutual TLS).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "service-platform.fullname" . }}
+  labels:
+    {{- include "service-platform.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "service-platform.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+{{- if .Values.metrics.enabled }}
+---
+# /metrics has no authentication: always ClusterIP, apart from the Service
+# of the platform, whatever `service.type` is.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "service-platform.suffixed" (dict "root" . "suffix" "metrics") }}
+  labels:
+    {{- include "service-platform.labels" . | replace "app.kubernetes.io/component: platform" "app.kubernetes.io/component: platform-metrics" | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "service-platform.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+      protocol: TCP
+{{- end }}
