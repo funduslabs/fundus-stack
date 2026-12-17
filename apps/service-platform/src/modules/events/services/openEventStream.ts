@@ -3,7 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { OpenEventStreamInput } from "../interfaces/OpenEventStreamInput.ts";
-import { toServerSentEvent } from "../mappers/toServerSentEvent.ts";
+import { toServerSentEvent } from "./toServerSentEvent.ts";
 import { reachesStream } from "./reachesStream.ts";
 
 /** Encodes the text of the stream. */

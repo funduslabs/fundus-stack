@@ -10,7 +10,7 @@ import { operationResponses } from "../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { eventsCreateDocumentSchema } from "../../../../modules/events/schemas/eventsCreateDocumentSchema.ts";
 import { eventsDocumentSchema } from "../../../../modules/events/schemas/eventsDocumentSchema.ts";
-import { publishEventHandler } from "../../../../modules/events/handlers/publishEventHandler.ts";
+import { publishEventHandler } from "../../../../modules/events/services/publishEventHandler.ts";
 import { publishEventHeadersSchema } from "../../../../modules/events/schemas/publishEventHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../schemas/emptyQuerySchema.ts";
 
