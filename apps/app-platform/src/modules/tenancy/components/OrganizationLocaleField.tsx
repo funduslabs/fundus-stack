@@ -1,7 +1,7 @@
 import { isLanguage } from "@fundusstack/module-sdk";
 import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationLocaleFieldProps } from "../interfaces/IOrganizationLocaleFieldProps.ts";
 
 /**
@@ -15,20 +15,20 @@ export function OrganizationLocaleField({
   canEdit,
   onChange,
 }: IOrganizationLocaleFieldProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useTenancyText();
   function handleValueChange(chosen: string): void {
     if (isLanguage(chosen)) onChange(chosen);
   }
   return (
-    <Fieldset legend={i18n.t("organization.defaultLocale")}>
+    <Fieldset legend={t("defaultLocaleLabel")}>
       <RadioGroup
         value={value}
         disabled={!canEdit}
-        aria-label={i18n.t("organization.defaultLocale")}
+        aria-label={t("defaultLocaleLabel")}
         onValueChange={handleValueChange}
       >
-        <RadioGroupItem value="en" label={i18n.t("languages.en")} />
-        <RadioGroupItem value="de" label={i18n.t("languages.de")} />
+        <RadioGroupItem value="en" label={t("languageEn")} />
+        <RadioGroupItem value="de" label={t("languageDe")} />
       </RadioGroup>
     </Fieldset>
   );

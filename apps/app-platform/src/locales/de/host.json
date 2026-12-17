@@ -153,21 +153,7 @@
     "title": "Benutzer"
   },
   "organization": {
-    "title": "Organisationseinstellungen",
-    "readOnly": "Nur Administratoren der Organisation können diese Einstellungen ändern.",
-    "general": "Allgemein",
-    "generalDescription": "Wie Ihre Organisation ihren Mitgliedern angezeigt wird und in welcher Sprache neue Mitglieder starten.",
-    "name": "Name",
-    "nameRequired": "Geben Sie einen Namen ein.",
-    "address": "Adresse",
-    "addressDescription": "Hier melden sich die Mitglieder an. Nur der Betreiber dieser Installation kann sie ändern.",
-    "defaultLocale": "Standardsprache",
-    "security": "Anmeldung",
-    "securityDescription": "Gilt für alle, die sich mit einem E-Mail-Code anmelden.",
-    "mfaRequired": "Authenticator-App verlangen",
-    "mfaRequiredDescription": "Wer noch keine hat, richtet sie bei der nächsten Anmeldung ein. Bei Single Sign-on entscheidet der Identity Provider.",
-    "save": "Änderungen speichern",
-    "saved": "Einstellungen gespeichert"
+    "title": "Organisationseinstellungen"
   },
   "serviceAccounts": {
     "title": "Dienstkonten"

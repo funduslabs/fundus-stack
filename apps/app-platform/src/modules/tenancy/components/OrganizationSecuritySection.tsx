@@ -1,6 +1,6 @@
 import { Field, PageSection, Switch } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationSecuritySectionProps } from "../interfaces/IOrganizationSecuritySectionProps.ts";
 
 /**
@@ -15,19 +15,15 @@ export function OrganizationSecuritySection({
   canEdit,
   onChange,
 }: IOrganizationSecuritySectionProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useTenancyText();
   function handleMfaChange(isChecked: boolean): void {
     onChange({ ...draft, isMfaRequired: isChecked });
   }
   return (
-    <PageSection
-      layout="split"
-      title={i18n.t("organization.security")}
-      description={i18n.t("organization.securityDescription")}
-    >
+    <PageSection layout="split" title={t("securityTitle")} description={t("securityDescription")}>
       <Field
-        label={i18n.t("organization.mfaRequired")}
-        description={i18n.t("organization.mfaRequiredDescription")}
+        label={t("mfaRequiredLabel")}
+        description={t("mfaRequiredDescription")}
         orientation="horizontal"
         controlPlacement="end"
         disabled={!canEdit}
