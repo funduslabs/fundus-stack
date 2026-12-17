@@ -36,6 +36,7 @@ export { singleUserIncludes } from "./services/singleUserIncludes.ts";
 export { userIncludesOf } from "./services/userIncludesOf.ts";
 export { acceptInvitationToken } from "./services/acceptInvitationToken.ts";
 export { inviteUser } from "./services/inviteUser.ts";
+export { reissueOpenInvitation } from "./services/reissueOpenInvitation.ts";
 export { reissueOwnerInvitation } from "./services/reissueOwnerInvitation.ts";
 export { sendInvitationMail } from "./services/sendInvitationMail.ts";
 

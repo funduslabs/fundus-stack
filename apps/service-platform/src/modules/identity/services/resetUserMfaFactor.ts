@@ -43,7 +43,12 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
       if (factor === undefined) throw notFoundError("The authenticator app");
       await deleteMfaFactor(transaction, { factorId: factor.id });
       await syncUserMfaEnabled(context, { transaction, userId: input.userId });
-      await revokeOpenSessions(context, { transaction, userId: input.userId, reason: "mfa_reset" });
+      await revokeOpenSessions(context, {
+        transaction,
+        userId: input.userId,
+        reason: "mfa_reset",
+        actor: principalActorOf(context),
+      });
       await emitEvent(transaction, {
         type: "platform.user.mfa_reset",
         actor: principalActorOf(context),

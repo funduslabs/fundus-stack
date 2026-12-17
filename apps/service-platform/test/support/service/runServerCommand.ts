@@ -8,17 +8,18 @@ const commandsEntry = join(appDirectory, ".output", "commands", "index.mjs");
 
 /**
  * Runs a server command of the platform as in its container: `node` on the
- * build output, with the configuration of the installation.
+ * build output, with its arguments and the configuration of the installation.
  */
 export function runServerCommand(input: {
   readonly command: string;
+  readonly args: readonly string[];
   readonly configFile: string;
   readonly v8CoverageDirectory: string;
 }): Promise<CommandResult> {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      ["--enable-source-maps", commandsEntry, input.command],
+      ["--enable-source-maps", commandsEntry, input.command, ...input.args],
       {
         cwd: appDirectory,
         env: {

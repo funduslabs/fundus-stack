@@ -29,6 +29,7 @@ defineRouteMeta({
         "platform.mfa_factor.activated",
         "platform.mfa_factor.created",
         "platform.mfa_factor.deleted",
+        "platform.operator.access_reset",
         "platform.operator_mfa_factor.activated",
         "platform.operator_mfa_factor.created",
         "platform.operator_mfa_factor.deleted",

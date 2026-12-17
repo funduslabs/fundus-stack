@@ -1,7 +1,8 @@
+import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 
 /**
- * A user whose authenticator apps and sessions an operator resets, inside
+ * A user whose authenticator apps and sessions an operator or a server command resets, inside
  * a transaction of its tenant.
  */
 export interface ResetCredentialsInput {
@@ -11,4 +12,6 @@ export interface ResetCredentialsInput {
   readonly userId: string;
   /** `reason` of the `platform.session.revoked` events. */
   readonly reason: string;
+  /** `actor` of the `platform.session.revoked` events: the operator, or `system` for a server command. */
+  readonly actor: Actor;
 }

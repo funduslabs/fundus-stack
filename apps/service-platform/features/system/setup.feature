@@ -129,7 +129,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
     And the server command "send-owner-invitation" runs in the installation
     Then the command fails and says "its owner accepted it"
     When the server command "unknown" runs in the installation
-    Then the command fails and says "Commands: send-owner-invitation"
+    Then the command fails and says "Commands: reset-operator-access, reset-owner-access, send-owner-invitation"
 
   Scenario: The start goes on when the invitation cannot be mailed
     When the self-hosted installation starts without a mail server with the setup section:

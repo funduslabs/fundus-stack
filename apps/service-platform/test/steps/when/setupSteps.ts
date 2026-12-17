@@ -161,11 +161,13 @@ When(
 When(
   "the server command {string} runs in the installation",
   { timeout: 30_000 },
-  async function (this: PlatformWorld, command: string) {
-    ok(this.installationConfigFile !== undefined, "The scenario started no installation.");
+  async function (this: PlatformWorld, line: string) {
+    const [command = "", ...args] = interpolate(line, this.values).split(" ");
     this.lastCommand = await runServerCommand({
       command,
-      configFile: this.installationConfigFile,
+      args,
+      // Without an installation of its own, the scenario runs the command beside the service of the run.
+      configFile: this.installationConfigFile ?? this.environment.configFile,
       v8CoverageDirectory: this.environment.v8CoverageDirectory,
     });
   },

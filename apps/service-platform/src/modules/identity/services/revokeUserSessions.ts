@@ -1,5 +1,6 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
 import { readPermittedUser } from "../../directory/index.ts";
@@ -23,6 +24,7 @@ export async function revokeUserSessions(context: RequestContext, input: UserIdI
         transaction,
         userId: input.userId,
         reason: "revoked",
+        actor: principalActorOf(context),
         ...(keepSessionId === undefined ? {} : { keepSessionId }),
       }),
   });
