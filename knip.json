@@ -14,10 +14,6 @@
         "src/errorHandler.ts",
         "src/middleware/*.ts",
         "src/routes/**/*.ts",
-        "src/http/middlewares/index.ts",
-        "src/shared/authorization/index.ts",
-        "src/shared/database/index.ts",
-        "src/shared/outbox/index.ts",
         "test/steps/**/*.ts",
         "test/fixtures/sample-remote/src/module.ts"
       ]
