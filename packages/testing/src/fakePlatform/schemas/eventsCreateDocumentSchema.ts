@@ -91,6 +91,7 @@ export const eventsCreateDocumentSchema: z.ZodObject<{
               >
             >
           >;
+          traceparent: z.ZodOptional<z.ZodString>;
         },
         z.core.$strict
       >;
@@ -106,6 +107,10 @@ export const eventsCreateDocumentSchema: z.ZodObject<{
       occurredAt: z.iso.datetime({ offset: true }),
       data: z.record(z.string(), z.unknown()),
       audience: z.array(audienceSchema).optional(),
+      traceparent: z
+        .string()
+        .regex(/^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/u)
+        .optional(),
     }),
   }),
 });
