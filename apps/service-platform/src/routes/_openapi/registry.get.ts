@@ -323,6 +323,119 @@ defineRouteMeta({
               },
             },
           },
+          GatewayRoutesAttributes: {
+            type: "object",
+            properties: {
+              service: {
+                type: "string",
+                readOnly: true,
+                description: "Slug of the service that registered the route: always the calling service.",
+              },
+              target: {
+                type: "string",
+                pattern: "^[a-z][a-z0-9-]{0,62}$",
+                description:
+                  "Name of the target, the path segment after `proxy/`, unique per service; set when registering, never changes.",
+              },
+              url: {
+                type: "string",
+                format: "uri",
+                maxLength: 2048,
+                description: "Base URL of the target, `https`.",
+              },
+              certificateAuthority: {
+                type: ["string", "null"],
+                minLength: 1,
+                maxLength: 65536,
+                description:
+                  "PEM of the certificate authority of the target's server certificate; `null` for a public one.",
+              },
+              isEnabled: {
+                type: "boolean",
+                description: "Whether the gateway forwards calls; a route that is off answers 404 there.",
+              },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          GatewayRoutes: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "gateway-routes" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/GatewayRoutesAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          GatewayRoutesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/GatewayRoutes" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          GatewayRoutesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/GatewayRoutes" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          GatewayRoutesCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "gateway-routes" },
+                  attributes: {
+                    type: "object",
+                    required: ["target", "url"],
+                    properties: {
+                      target: { type: "string", pattern: "^[a-z][a-z0-9-]{0,62}$" },
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      certificateAuthority: {
+                        type: "string",
+                        minLength: 1,
+                        maxLength: 65536,
+                        description: "A public authority when left out.",
+                      },
+                      isEnabled: { type: "boolean", description: "Off when left out." },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          GatewayRoutesUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id"],
+                properties: {
+                  type: { const: "gateway-routes" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      certificateAuthority: { type: ["string", "null"], minLength: 1, maxLength: 65536 },
+                      isEnabled: { type: "boolean" },
+                    },
+                  },
+                },
+              },
+            },
+          },
           CustomerModulesAttributes: {
             type: "object",
             properties: {

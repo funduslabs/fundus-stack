@@ -8,6 +8,7 @@ import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
+import { admitGatewayRoute } from "./admitGatewayRoute.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
 
@@ -16,6 +17,9 @@ const ADMISSION_HEADER = "x-fundus-admission";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
+
+/** `/api/<slug>/v1/proxy/<target>` and what follows it: a gateway route of a service. */
+const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
 
 /**
  * The admission of a call to a product, for `service-gateway`. The gateway
@@ -43,6 +47,11 @@ const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
  * A customer service (`x-<name>`) of the tenant is admitted the same way
  * (`admitCustomerService`), without the rate limits of a product; the
  * answer also names its tenant and the authority of its server certificate.
+ * `/api/<slug>/v1/proxy/<target>/…` of a service is a gateway route
+ * (`admitGatewayRoute`): its JWT is for `<slug>/<target>`, and the answer
+ * names the target's address, the tenant and, when the route has one, the
+ * authority of its server certificate. It counts towards the rate limits of
+ * the service.
  *
  * Only `service-gateway` may reach this service. The header is no secret:
  * whoever sends it gets what the call would have been allowed anyway.
@@ -53,6 +62,8 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const match = PRODUCT_PATH.exec(event.url.pathname);
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next();
+  const route = slug.startsWith("x-") ? null : ROUTE_PATH.exec(context.url.pathname);
+  const receiver = route === null ? slug : `${slug}/${route[1] ?? ""}`;
   const token = readBearerToken(context.request);
   const claimed =
     token === undefined ? undefined : await tenantOfJwt(context, { token, beingDeleted: false });
@@ -61,7 +72,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const principal =
     token === undefined || tenant === undefined
       ? undefined
-      : await context.httpOperations.authenticateReceiverJwt(tenanted, { tenant, token, receiver: slug });
+      : await context.httpOperations.authenticateReceiverJwt(tenanted, { tenant, token, receiver });
   if (tenant === undefined || principal === undefined) throw await unauthenticated(context);
   const caller: RequestContext = { ...tenanted, principal };
   if (slug.startsWith("x-")) {
@@ -85,6 +96,12 @@ export const admissionMiddleware: Middleware = async (event, next) => {
     limit: product.config.rateLimits.perCredential,
     windowMs,
   });
+  if (route !== null) {
+    return admitGatewayRoute(caller, {
+      route: { service: slug, target: route[1] ?? "" },
+      path: `${route[2] ?? "/"}${context.url.search}`,
+    });
+  }
   if (product.status !== "available") {
     throw new FundusError("product_unavailable", `${product.slug} cannot be reached right now.`, {
       status: 503,

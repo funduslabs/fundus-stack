@@ -84,14 +84,14 @@ When(
         ?.errors?.[0]?.code;
       answers.push(`${slug} ${response.status} ${code ?? ""} ${response.headers["x-request-id"] ?? ""}`);
     }
-    this.values.set("customerServiceAnswers", JSON.stringify(answers));
+    this.values.set("refusedAnswers", JSON.stringify(answers));
   },
 );
 
 Then(
   "each answered 502 {string}, and the gateway refused its address before connecting",
   async function (this: PlatformWorld, code: string) {
-    const answers = JSON.parse(this.values.get("customerServiceAnswers") ?? "[]") as string[];
+    const answers = JSON.parse(this.values.get("refusedAnswers") ?? "[]") as string[];
     ok(answers.length > 0, "No customer service was called.");
     deepEqual(
       answers.map((answer) => answer.split(" ").slice(0, 3).join(" ")),
