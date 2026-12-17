@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { rolesDocumentSchema } from "../../../../../../modules/access/schemas/rolesDocumentSchema.ts";
 import { rolesUpdateDocumentSchema } from "../../../../../../modules/access/schemas/rolesUpdateDocumentSchema.ts";
-import { updateRoleHandler } from "../../../../../../modules/access/handlers/updateRoleHandler.ts";
+import { updateRoleHandler } from "../../../../../../modules/access/services/updateRoleHandler.ts";
 import { updateRoleHeadersSchema } from "../../../../../../modules/access/schemas/updateRoleHeadersSchema.ts";
 import { updateRolePathSchema } from "../../../../../../modules/access/schemas/updateRolePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

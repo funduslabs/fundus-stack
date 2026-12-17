@@ -3,7 +3,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { deleteRelationshipsHandler } from "../../../../../modules/access/handlers/deleteRelationshipsHandler.ts";
+import { deleteRelationshipsHandler } from "../../../../../modules/access/services/deleteRelationshipsHandler.ts";
 import { deleteRelationshipsQuerySchema } from "../../../../../modules/access/schemas/deleteRelationshipsQuerySchema.ts";
 
 defineRouteMeta({

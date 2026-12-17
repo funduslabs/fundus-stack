@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { createRelationshipUpdateHandler } from "../../../../../modules/access/handlers/createRelationshipUpdateHandler.ts";
+import { createRelationshipUpdateHandler } from "../../../../../modules/access/services/createRelationshipUpdateHandler.ts";
 import { createRelationshipUpdateHeadersSchema } from "../../../../../modules/access/schemas/createRelationshipUpdateHeadersSchema.ts";
 import { relationshipUpdatesCreateDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesCreateDocumentSchema.ts";
 import { relationshipUpdatesDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesDocumentSchema.ts";

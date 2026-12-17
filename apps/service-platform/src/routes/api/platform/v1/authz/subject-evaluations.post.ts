@@ -8,7 +8,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { createSubjectEvaluationHandler } from "../../../../../modules/access/handlers/createSubjectEvaluationHandler.ts";
+import { createSubjectEvaluationHandler } from "../../../../../modules/access/services/createSubjectEvaluationHandler.ts";
 import { evaluateHeadersSchema } from "../../../../../modules/access/schemas/evaluateHeadersSchema.ts";
 import { subjectEvaluationsCreateDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsCreateDocumentSchema.ts";
 import { subjectEvaluationsDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsDocumentSchema.ts";

@@ -2,7 +2,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { StoreAssignmentInput } from "../interfaces/StoreAssignmentInput.ts";
-import { toAssignmentRelationship } from "../mappers/toAssignmentRelationship.ts";
+import { toAssignmentRelationship } from "./toAssignmentRelationship.ts";
 import { upsertAssignment } from "../repositories/upsertAssignment.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
 

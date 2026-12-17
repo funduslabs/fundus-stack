@@ -1,19 +1,19 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { evaluatePermissions } from "./evaluatePermissions.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EvaluateSubjectsRequest } from "../interfaces/EvaluateSubjectsRequest.ts";
-import { evaluateSubjectPermissions } from "../services/evaluateSubjectPermissions.ts";
+import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";
 
 /**
- * `POST /authz/subject-evaluations`: answers a batch of permission checks
- * about any subject. The evaluation is one resource, which is not stored.
+ * `POST /authz/evaluations`: answers a batch of permission checks. The
+ * evaluation is one resource, which is not stored.
  */
-export async function createSubjectEvaluationHandler(
+export async function evaluateHandler(
   context: RequestContext,
-  input: EvaluateSubjectsRequest,
+  input: EvaluateRequest,
 ): Promise<OperationResult> {
   const consistency = input.headers["fundus-consistency"];
-  const allowed = await evaluateSubjectPermissions(context, {
+  const allowed = await evaluatePermissions(context, {
     request: input.body.data.attributes,
     ...(consistency === undefined ? {} : { consistency }),
   });
@@ -21,7 +21,7 @@ export async function createSubjectEvaluationHandler(
     status: 200,
     document: createResourceDocument({
       resource: {
-        type: "subject-evaluations",
+        type: "evaluations",
         id: createUuidV7(),
         attributes: { results: allowed.map((value) => ({ allowed: value })) },
       },

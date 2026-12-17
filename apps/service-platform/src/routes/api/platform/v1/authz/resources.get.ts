@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { resourcesListDocumentSchema } from "../../../../../modules/access/schemas/resourcesListDocumentSchema.ts";
-import { listAuthorizedResourcesHandler } from "../../../../../modules/access/handlers/listAuthorizedResourcesHandler.ts";
+import { listAuthorizedResourcesHandler } from "../../../../../modules/access/services/listAuthorizedResourcesHandler.ts";
 import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
 import { listAuthorizedResourcesQuerySchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesQuerySchema.ts";
 

@@ -3,10 +3,10 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
-import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
-import { customerResourceTypeOf } from "../mappers/customerResourceTypeOf.ts";
-import { toInternalObject } from "../mappers/toInternalObject.ts";
-import { toSubjectReference } from "../mappers/toSubjectReference.ts";
+import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
+import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
+import { toInternalObject } from "./toInternalObject.ts";
+import { toSubjectReference } from "./toSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";

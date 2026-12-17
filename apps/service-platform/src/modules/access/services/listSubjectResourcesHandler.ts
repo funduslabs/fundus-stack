@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListSubjectResourcesRequest } from "../interfaces/ListSubjectResourcesRequest.ts";
-import { listSubjectResourceIds } from "../services/listSubjectResourceIds.ts";
+import { listSubjectResourceIds } from "./listSubjectResourceIds.ts";
 
 /**
  * `GET /authz/subject-resources`: a page of the resources the subject of
