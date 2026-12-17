@@ -46,6 +46,45 @@ Then(
   },
 );
 
+/** Waits for a span of a trace by name, and for one of these the parent and a link to it. */
+async function receiveLinkedSpan(
+  world: PlatformWorld,
+  input: { readonly name: string; readonly traceId: string; readonly parent?: string },
+): Promise<void> {
+  const traceId = interpolate(input.traceId, world.values);
+  const span = await waitUntil(
+    () =>
+      world.environment.otlpCollector
+        .spans()
+        .find(
+          (candidate) =>
+            candidate.traceId === traceId &&
+            candidate.name === input.name &&
+            (input.parent === undefined || candidate.parentSpanId === input.parent),
+        ),
+    { timeoutMs: 10_000, description: `the span ${input.name} of the trace ${traceId}` },
+  );
+  ok(span.parentSpanId, `The span ${input.name} has no parent.`);
+  ok(
+    span.links?.some((link) => link.traceId === traceId && link.spanId === span.parentSpanId),
+    `The span ${input.name} does not link to its parent ${span.parentSpanId}.`,
+  );
+}
+
+Then(
+  "the OTLP collector receives the span {string} of the trace {string} with a link to its parent",
+  async function (this: PlatformWorld, name: string, traceId: string) {
+    await receiveLinkedSpan(this, { name, traceId });
+  },
+);
+
+Then(
+  "the OTLP collector receives the span {string} of the trace {string} with the parent {string} and a link to it",
+  async function (this: PlatformWorld, name: string, traceId: string, parent: string) {
+    await receiveLinkedSpan(this, { name, traceId, parent });
+  },
+);
+
 Then(
   "the OTLP collector receives the metric {string} of the operation {string}",
   async function (this: PlatformWorld, name: string, operationId: string) {

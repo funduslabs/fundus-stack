@@ -16,4 +16,6 @@ export interface TenantTransaction {
    * the gateway cached for them is deleted before it commits.
    */
   readonly revokedCredentialHashes: string[];
+  /** W3C `traceparent` of the span the work runs in; every event emitted in the transaction carries it. */
+  readonly traceparent?: string;
 }

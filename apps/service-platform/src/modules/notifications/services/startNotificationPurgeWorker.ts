@@ -1,6 +1,7 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { listTenantIds } from "../../tenancy/index.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
@@ -13,13 +14,14 @@ import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotific
  */
 export function startNotificationPurgeWorker(context: ApplicationContext): BackgroundWorker {
   return startPollingWorker({
-    runRound: async () => {
-      await purgeExpired(context);
+    runRound: async (trace) => {
+      await purgeExpired(tracedContextOf(context, trace));
       return "idle";
     },
     intervalMs: context.config.durations.notificationPurge,
     logger: context.logger,
     name: "notification-purge",
+    telemetry: context.telemetry,
   });
 }
 

@@ -82,6 +82,20 @@ Then(
   },
 );
 
+Then("the delivery has no header {string}", function (this: PlatformWorld, name: string) {
+  ok(this.lastDelivery, "No webhook delivery was received yet.");
+  strictEqual(
+    this.lastDelivery.headers[name.toLowerCase()],
+    undefined,
+    `The delivery has the header ${name}.`,
+  );
+});
+
+Then("the delivery has no value {string}", function (this: PlatformWorld, pointer: string) {
+  ok(this.lastDelivery, "No webhook delivery was received yet.");
+  strictEqual(readJsonPointer(JSON.parse(this.lastDelivery.body), pointer), undefined);
+});
+
 Then(
   "the delivery object {string} has only the members {string}",
   function (this: PlatformWorld, pointer: string, members: string) {

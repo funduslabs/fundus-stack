@@ -1,4 +1,6 @@
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
+import { formatTraceparent } from "@fundusstack/server";
+import { withoutTraceContext } from "../../../shared/outbox/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";
@@ -8,7 +10,10 @@ import { postThroughWayOut } from "./postThroughWayOut.ts";
  * Posts an event with the Standard Webhooks headers (`webhook-id` = event
  * id, `webhook-timestamp`, `webhook-signature` with one signature per
  * secret) and tells how it went: a `2xx` succeeds, anything else, no
- * answer within `durations.webhookTimeout` or a refused address fails. With
+ * answer within `durations.webhookTimeout` or a refused address fails. A
+ * service of the operator gets the event's `traceparent` and the
+ * `traceparent` header of the delivery's span, so it continues the trace; a
+ * tenant's endpoint gets neither, nor `tracestate` (policy § 10.7 (2)). With
  * `platform.wayOut`, a tenant's endpoint is called through the way out of the
  * gateway; the services of the operator are called directly.
  */
@@ -16,7 +21,8 @@ export async function postSignedDelivery(
   context: ApplicationContext,
   input: SignedPostInput,
 ): Promise<AttemptOutcome> {
-  const body = JSON.stringify(input.event);
+  const internal = input.chosenBy === "operator";
+  const body = JSON.stringify(internal ? input.event : withoutTraceContext(input.event));
   const timestamp = Math.floor(Date.now() / 1000);
   const id = input.event.id;
   const signatures = input.secrets.map((secret) => signWebhook({ secret, id, timestamp, body }));
@@ -25,6 +31,7 @@ export async function postSignedDelivery(
     "webhook-id": id,
     "webhook-timestamp": String(timestamp),
     "webhook-signature": signatures.join(" "),
+    ...(internal && context.trace !== undefined ? { traceparent: formatTraceparent(context.trace) } : {}),
   };
   const wayOutUrl = input.chosenBy === "tenant" ? context.config.wayOut?.url : undefined;
   try {

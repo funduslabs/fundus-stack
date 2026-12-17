@@ -1,5 +1,6 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { listAllProductDeletions } from "../../registry/index.ts";
 import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
@@ -15,22 +16,26 @@ import { sendDeletionReminders } from "./sendDeletionReminders.ts";
  */
 export function startDataDeletionWorker(context: ApplicationContext): BackgroundWorker {
   return startPollingWorker({
-    runRound: async () => {
-      for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
-        if (purgeDueAt === null) continue;
-        try {
-          if (await deleteConfirmedProductData(context, { tenantId, product })) {
-            context.logger.info("product data deleted", { tenantId, product });
-          }
-        } catch (error) {
-          context.logger.warn("the deletion of a product's data failed", { tenantId, product, error });
-        }
-      }
-      await sendDeletionReminders(context);
-      return "idle";
-    },
+    runRound: (trace) => runDeletionRound(tracedContextOf(context, trace)),
     intervalMs: context.config.durations.tenantDeletionPoll,
     logger: context.logger,
     name: "data-deletion",
+    telemetry: context.telemetry,
   });
+}
+
+/** One round: the confirmed deletions of products' data and the reminders; a product that fails is logged. */
+async function runDeletionRound(context: ApplicationContext): Promise<"idle"> {
+  for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
+    if (purgeDueAt === null) continue;
+    try {
+      if (await deleteConfirmedProductData(context, { tenantId, product })) {
+        context.logger.info("product data deleted", { tenantId, product });
+      }
+    } catch (error) {
+      context.logger.warn("the deletion of a product's data failed", { tenantId, product, error });
+    }
+  }
+  await sendDeletionReminders(context);
+  return "idle";
 }

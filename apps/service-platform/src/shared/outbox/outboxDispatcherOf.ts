@@ -6,11 +6,13 @@ import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "./executeStatement.ts";
 import { CONSUMERS_TARGET, platformOutbox } from "./platformOutbox.ts";
 import { unwrapSpiceDb } from "../authorization/unwrapSpiceDb.ts";
+import { tracedContextOf } from "../tracedContextOf.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
  * transaction under the `outbox_dispatcher` policy; events go to the
- * modules' event consumers in order, relationship changes straight to
+ * modules' event consumers in order, in the span of the message, which
+ * continues the trace of the span that published the event, relationship changes straight to
  * SpiceDB. Settings from `outbox` and `durations` of the configuration.
  */
 export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatcher {
@@ -21,8 +23,9 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       withOutboxDispatcherTransaction(context, (database) => executeStatement(database, statement)),
     targets: {
       events: {
-        [CONSUMERS_TARGET]: async ({ event }) => {
-          for (const consume of context.outboxConsumers.events) await consume(context, event);
+        [CONSUMERS_TARGET]: async ({ event, trace }) => {
+          const traced = tracedContextOf(context, trace);
+          for (const consume of context.outboxConsumers.events) await consume(traced, event);
           return ok(undefined);
         },
       },
@@ -38,6 +41,7 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       },
     },
     logger: context.logger,
+    telemetry: context.telemetry,
     batchSize: config.outbox.batchSize,
     maxAttempts: config.outbox.maxAttempts,
     leaseMs: config.durations.outboxLease,

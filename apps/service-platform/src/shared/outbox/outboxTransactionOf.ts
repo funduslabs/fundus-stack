@@ -9,5 +9,6 @@ export function outboxTransactionOf(transaction: TenantTransaction): OutboxTrans
   return {
     tenantId: transaction.tenantId,
     execute: (statement) => executeStatement(transaction.database, statement),
+    ...(transaction.traceparent === undefined ? {} : { traceparent: transaction.traceparent }),
   };
 }

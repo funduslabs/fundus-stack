@@ -1,5 +1,6 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { claimDueDeliveries } from "../repositories/claimDueDeliveries.ts";
 import { purgeExpiredDeliveries } from "../repositories/purgeExpiredDeliveries.ts";
@@ -17,11 +18,12 @@ import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
  */
 export function startWebhookDeliveryWorker(context: ApplicationContext): BackgroundWorker {
   return startPollingWorker({
-    runRound: async () => ((await runRound(context)) > 0 ? "more" : "idle"),
-    whenIdle: () => purgeDeliveries(context),
+    runRound: async (trace) => ((await runRound(tracedContextOf(context, trace))) > 0 ? "more" : "idle"),
+    whenIdle: (trace) => purgeDeliveries(tracedContextOf(context, trace)),
     intervalMs: context.config.durations.webhookPoll,
     logger: context.logger,
     name: "webhookDelivery",
+    telemetry: context.telemetry,
   });
 }
 

@@ -1,6 +1,9 @@
+import { runInSpan } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
+import type { ClaimedDeliveryAttempt } from "../interfaces/ClaimedDeliveryAttempt.ts";
 import { findDeliveryTarget } from "../repositories/findDeliveryTarget.ts";
 import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { attemptDelivery } from "./attemptDelivery.ts";
@@ -13,7 +16,8 @@ import { recordAttemptResult } from "./recordAttemptResult.ts";
  * disabled, also one disabled while the delivery was claimed or on its way to
  * the post, or whose internal subscriber is no longer configured, gets no
  * attempt and is `dead`; one that is done, gone or claimed again by another
- * replica (its lease ran out) needs nothing.
+ * replica (its lease ran out) needs nothing. The attempt runs in a span of
+ * its own that continues the trace of the event.
  */
 export async function deliverClaimedDelivery(
   context: ApplicationContext,
@@ -25,6 +29,23 @@ export async function deliverClaimedDelivery(
   });
   if (target === undefined || target.delivery.nextAttemptAt === null) return;
   if (target.delivery.claimToken !== claimed.claimToken) return;
+  const span = {
+    name: "webhook.delivery",
+    kind: "producer" as const,
+    traceparent: target.delivery.event.traceparent,
+    attributes: { "fundus.webhook.delivery_id": claimed.id, "fundus.event.type": target.delivery.eventType },
+  };
+  await runInSpan(context.telemetry, span, (trace) =>
+    attemptClaimedDelivery(tracedContextOf(context, trace), { claimed, target }),
+  );
+}
+
+/** Makes and records the attempt of a claimed delivery whose target is loaded, in the span of the attempt. */
+async function attemptClaimedDelivery(
+  context: ApplicationContext,
+  input: ClaimedDeliveryAttempt,
+): Promise<void> {
+  const { claimed, target } = input;
   if (target.delivery.subscriber !== null) {
     await deliverToInternalSubscriber(context, { delivery: target.delivery, claimToken: claimed.claimToken });
     return;
