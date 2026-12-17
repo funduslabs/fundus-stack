@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.13.0
+
+### Minor Changes
+
+- 7e4b279: `Notification` has the optional `link`: the path in the console of the page the notification is about.
+
 ## 0.12.0
 
 ### Minor Changes
