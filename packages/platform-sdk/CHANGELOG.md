@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.17.0
+
+### Minor Changes
+
+- 18b93d5: The OpenAPI types include the delegations (`createDelegation`, `listDelegations`, `revokeDelegation`) and the
+  `JwtBearerRequest` of the token endpoint (`FUN-218`).
+
 ## 0.16.1
 
 ### Patch Changes
