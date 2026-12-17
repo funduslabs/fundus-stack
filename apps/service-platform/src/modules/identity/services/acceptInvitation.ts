@@ -2,7 +2,6 @@ import { createUuidV7, FundusError } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
-import { acceptInvitationToken } from "../../directory/index.ts";
 import type { AcceptInvitationInput } from "../interfaces/AcceptInvitationInput.ts";
 import type { InvitedSignInInput } from "../interfaces/InvitedSignInInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
@@ -31,7 +30,7 @@ export async function acceptInvitation(
   const outcome = await withRealmTransaction(context, {
     realm,
     work: async (transaction) => {
-      const user = await acceptInvitationToken(context, {
+      const user = await input.acceptInvitationToken(context, {
         transaction,
         token: input.token,
         displayName: input.displayName,
