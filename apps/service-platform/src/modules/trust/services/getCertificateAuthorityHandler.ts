@@ -2,8 +2,8 @@ import { createResourceResult, type OperationResult, parseFieldsets } from "@fun
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GetCertificateAuthorityRequest } from "../interfaces/GetCertificateAuthorityRequest.ts";
-import { toCertificateAuthorityResource } from "../mappers/toCertificateAuthorityResource.ts";
-import { readTenantAuthority } from "../services/readTenantAuthority.ts";
+import { toCertificateAuthorityResource } from "./toCertificateAuthorityResource.ts";
+import { readTenantAuthority } from "./readTenantAuthority.ts";
 
 /**
  * `GET /organization/certificate-authority`: the certificate of the
