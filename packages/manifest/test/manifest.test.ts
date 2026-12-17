@@ -36,6 +36,7 @@ const full = {
       event: "notes.note.shared",
       title: { en: "A note was shared", de: "Eine Notiz wurde geteilt" },
       body: { en: "Note {noteId} now has {count} readers.", de: "Notiz {noteId} hat {count} Leser." },
+      link: "/notes/{noteId}",
     },
   ],
   oauthResources: ["/mcp", "/mcp/{virtualServer}"],
@@ -130,6 +131,25 @@ describe("validateManifest", () => {
     expect(problemsOf(withTemplate({ body: { en: "{noteId", de: "Notiz {noteId}" } }))).toEqual([
       "notifications.0.body.en",
     ]);
+  });
+
+  it("accepts a notification link whose { and } only form whole {field} segments", () => {
+    const notification = full.notifications[0];
+    const withLink = (link: string) => ({ ...full, notifications: [{ ...notification, link }] });
+    for (const link of ["/", "/notes", "/notes/{noteId}/readers", "/{noteId}"]) {
+      expect(validateManifest(withLink(link)).isOk).toBe(true);
+    }
+    for (const link of [
+      "notes",
+      "/notes/x{noteId}",
+      "/notes/{note id}",
+      "/notes//a",
+      "/notes/../a",
+      "/notes?a=1",
+      "/a%20b",
+    ]) {
+      expect(problemsOf(withLink(link))).toEqual(["notifications.0.link"]);
+    }
   });
 
   it("limits permission descriptions to 200 characters", () => {

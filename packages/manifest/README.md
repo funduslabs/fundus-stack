@@ -21,20 +21,20 @@ it in its own build and tests.
 
 ## Members
 
-| Member                    | Required | Content                                                                                                     |
-| ------------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
-| `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                               |
-| `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters             |
-| `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                |
-| `permissions`             | no       | `{ name, title, description }` besides `<slug>.use`; `name` snake_case, not `use`                           |
-| `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                         |
-| `notifications`           | no       | `{ event, title, body }`: the event type `<slug>.<resource>.<event>` and templates with `{field}` of `data` |
-| `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value       |
+| Member                    | Required | Content                                                                                                                                                                  |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                                                                                            |
+| `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters                                                                          |
+| `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                                                                             |
+| `permissions`             | no       | `{ name, title, description }` besides `<slug>.use`; `name` snake_case, not `use`                                                                                        |
+| `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                                                                                      |
+| `notifications`           | no       | `{ event, title, body, link? }`: the event type `<slug>.<resource>.<event>`, templates with `{field}` of `data`, and the page it is about below `/<slug>` in the console |
+| `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value                                                                    |
 
 No other member is accepted. The members of the earlier format
 (`manifestVersion`, `id`, `version`, `eventPrefix`, `module`, `navigation`,
 `commands`, `events`, `apiRoutes`, `slots`, a permission's `label`, a
-notification's `fields` and `link`) are refused like any unknown member.
+notification's `fields`) are refused like any unknown member.
 Navigation, commands and plugins belong to the module configuration of
 `@fundusstack/module-sdk`; the events a service publishes and consumes, the
 webhooks it receives and its MCP tools are declared in its OpenAPI documents
@@ -68,6 +68,7 @@ export const manifest = defineManifest({
       event: "notes.notebook.shared",
       title: { en: "A notebook was shared with you", de: "Ein Notizbuch wurde mit dir geteilt" },
       body: { en: "Open it to read along.", de: "Öffne es, um mitzulesen." },
+      link: "/notebooks/{notebookId}",
     },
   ],
 });

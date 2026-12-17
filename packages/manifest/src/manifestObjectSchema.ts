@@ -75,6 +75,7 @@ export const manifestObjectSchema: z.ZodObject<
               },
               z.core.$catchall<z.ZodString>
             >;
+            link: z.ZodOptional<z.ZodString>;
           },
           z.core.$strict
         >
