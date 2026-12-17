@@ -92,9 +92,9 @@ becomes ready once it has migrated the database, read the products'
 manifests and written the composed SpiceDB schema (retried every
 `durations.startRetry`).
 
-The image `fundus-platform` ([`Dockerfile`](./Dockerfile)) is built from the
-repository root and published to `ghcr.io/funduslabs/fundus-platform` for
-every version of this package. It runs as uid 1000, listens on `PORT`
+The image `service-platform` ([`Dockerfile`](./Dockerfile)) is built from the
+repository root and published to `ghcr.io/funduslabs/service-platform` for
+every version of this package (until 0.20, as `fundus-platform`). It runs as uid 1000, listens on `PORT`
 (3000), reads `FUNDUS_CONFIG` (`/etc/fundus/fundus.config.yaml`, mounted),
 serves the build of [`app-platform`](../app-platform/README.md) from
 `FUNDUS_APP_PLATFORM_DIR` (`/app/app-platform`) and checks its health
@@ -103,7 +103,7 @@ on `/health/ready`.
 PostgreSQL, SpiceDB, Valkey and Mailpit.
 
 ```bash
-docker build -f apps/service-platform/Dockerfile -t fundus-platform .
+docker build -f apps/service-platform/Dockerfile -t service-platform .
 ```
 
 ### Mutual TLS

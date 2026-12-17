@@ -19,8 +19,8 @@ instances without high availability; production installations use the
 | Service    | What it is                                                                                 | Reached at                       |
 | ---------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
 | `proxy`    | Caddy: the one published port, in front of the gateway                                     | `http://localhost:3000`          |
-| `gateway`  | The image `fundus-gateway` (`apps/service-gateway`): every request passes it               | through `proxy`                  |
-| `platform` | The image `fundus-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)    | through `gateway`                |
+| `gateway`  | The image `service-gateway` (`apps/service-gateway`): every request passes it              | through `proxy`                  |
+| `platform` | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)   | through `gateway`                |
 | `postgres` | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb` | `docker compose exec postgres …` |
 | `spicedb`  | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                     | `http://spicedb:8443` inside     |
 | `valkey`   | Valkey: realtime fan-out between the replicas                                              | `redis://valkey:6379` inside     |
@@ -37,21 +37,22 @@ the containers' unpublished ports off your local network.
 ```bash
 cd deploy/compose
 ./generate-env.sh        # writes .env with random secrets (or: cp .env.example .env and fill it in)
-docker compose up -d     # builds fundus-platform:dev from this checkout on the first run
+docker compose up -d     # builds service-platform:dev and service-gateway:dev from this checkout on the first run
 curl -s http://localhost:3000/health/ready
 ```
 
-`docker compose up -d --build` rebuilds the image after a change.
+`docker compose up -d --build` rebuilds the images after a change.
 
-To run a published image instead, set `FUNDUS_PLATFORM_IMAGE` in `.env`,
-e.g. `ghcr.io/funduslabs/fundus-platform:0.1.0`, pull it, and start without
+To run published images instead, set `FUNDUS_PLATFORM_IMAGE` and
+`FUNDUS_GATEWAY_IMAGE` in `.env`, e.g. `ghcr.io/funduslabs/service-platform:0.21.0`
+and `ghcr.io/funduslabs/service-gateway:0.21.0`, pull them, and start without
 building, so that a failed pull is never replaced by a build of the
 checkout under the published name. The registry is private for now: log in with a
 classic personal access token with `read:packages`.
 
 ```bash
 docker login ghcr.io -u <github-user>   # password: the token
-docker compose pull platform
+docker compose pull platform gateway
 docker compose up -d --no-build
 ```
 

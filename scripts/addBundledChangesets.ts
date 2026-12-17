@@ -1,17 +1,22 @@
 /**
- * @file Runs before `changeset version`. The image
- * fundus-platform bundles every workspace package service-platform depends
- * on, but Changesets bumps a dependent only when the new version leaves its
- * range. So when the release plan of the pending changesets bumps such a
- * package but not service-platform, this adds a patch changeset for it, and
- * the release workflow publishes a new image with the change.
+ * @file Runs before `changeset version`. The image of every deployable
+ * bundles every workspace package the deployable depends on, but Changesets
+ * bumps a dependent only when the new version leaves its range. So when the
+ * release plan of the pending changesets bumps such a package but not the
+ * deployable, this adds a patch changeset for it, and the release workflow
+ * publishes a new image with the change.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const PLATFORM = "@fundusstack/service-platform";
+/** The deployables with an image (`apps/<name>/Dockerfile`). */
+const DEPLOYABLES = [
+  "@fundusstack/service-platform",
+  "@fundusstack/service-gateway",
+  "@fundusstack/app-platform",
+];
 const CHANGESET_DIRECTORY = ".changeset";
 const WORKSPACE_DIRECTORIES = ["apps", "packages", "tooling"];
 
@@ -68,14 +73,18 @@ function readBumpedPackages(): Set<string> {
 }
 
 const bumped = readBumpedPackages();
-const bundled = [...bundledPackagesOf(PLATFORM, readWorkspace())].filter((name) => bumped.has(name));
-if (bumped.has(PLATFORM) || bundled.length === 0) {
-  console.log(`No changeset needed for ${PLATFORM}.`);
-} else {
+const workspace = readWorkspace();
+for (const deployable of DEPLOYABLES) {
+  const bundled = [...bundledPackagesOf(deployable, workspace)].filter((name) => bumped.has(name));
+  if (bumped.has(deployable) || bundled.length === 0) {
+    console.log(`No changeset needed for ${deployable}.`);
+    continue;
+  }
   const list = bundled.toSorted().map((name) => `\`${name}\``);
+  const folder = deployable.slice(deployable.indexOf("/") + 1);
   writeFileSync(
-    join(CHANGESET_DIRECTORY, "service-platform-bundled-packages.md"),
-    `---\n"${PLATFORM}": patch\n---\n\nBundles the new versions of ${list.join(", ")}.\n`,
+    join(CHANGESET_DIRECTORY, `${folder}-bundled-packages.md`),
+    `---\n"${deployable}": patch\n---\n\nBundles the new versions of ${list.join(", ")}.\n`,
   );
-  console.log(`Added a patch changeset for ${PLATFORM}: ${list.join(", ")}.`);
+  console.log(`Added a patch changeset for ${deployable}: ${list.join(", ")}.`);
 }

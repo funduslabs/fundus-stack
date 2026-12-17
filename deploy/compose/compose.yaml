@@ -81,10 +81,11 @@ services:
   # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
   # the migrations once under an advisory lock when they start together.
   # `docker compose up --build` builds the image from this checkout. To run
-  # a published one, set FUNDUS_PLATFORM_IMAGE, then `docker compose pull
-  # platform` and `docker compose up -d --no-build` (README: Start).
+  # a published one, set FUNDUS_PLATFORM_IMAGE and FUNDUS_GATEWAY_IMAGE, then
+  # `docker compose pull platform gateway` and `docker compose up -d --no-build`
+  # (README: Start).
   platform:
-    image: ${FUNDUS_PLATFORM_IMAGE:-fundus-platform:dev}
+    image: ${FUNDUS_PLATFORM_IMAGE:-service-platform:dev}
     build:
       context: ../..
       dockerfile: apps/service-platform/Dockerfile
@@ -124,7 +125,7 @@ services:
   # trusted proxy in fundus.config.yaml). `docker compose up --build` builds
   # the image from this checkout.
   gateway:
-    image: ${FUNDUS_GATEWAY_IMAGE:-fundus-gateway:dev}
+    image: ${FUNDUS_GATEWAY_IMAGE:-service-gateway:dev}
     build:
       context: ../..
       dockerfile: apps/service-gateway/Dockerfile

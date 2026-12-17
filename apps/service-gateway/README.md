@@ -2,7 +2,7 @@
 
 The single entry point of an installation (policy § 9.1, § 9.5; note "API gateway" in the vault). Every request
 from outside passes it, and `service-platform` is reachable from it alone. It is a Nitro service of our own, not an
-existing proxy. The image is `fundus-gateway`.
+existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for every version of this package.
 
 ## What it does
 
@@ -213,5 +213,5 @@ out; `customerServiceProxy.feature` the customer services and the addresses they
 ```bash
 pnpm --filter @fundusstack/service-gateway build
 pnpm --filter @fundusstack/service-gateway start
-docker build -f apps/service-gateway/Dockerfile -t fundus-gateway .
+docker build -f apps/service-gateway/Dockerfile -t service-gateway .
 ```

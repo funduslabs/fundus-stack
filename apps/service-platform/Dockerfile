@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 #
-# The image fundus-platform: service-platform and the
-# build of app-platform, which the service serves as the host page.
+# The image service-platform: the service and, until the gateway serves it
+# (FUN-157), the build of app-platform as the host page.
 # Built from the repository root:
 #
-#   docker build -f apps/service-platform/Dockerfile -t fundus-platform .
+#   docker build -f apps/service-platform/Dockerfile -t service-platform .
 #
 # The image holds no installation configuration: mount
 # fundus.config.yaml at /etc/fundus/fundus.config.yaml (or set
@@ -36,7 +36,7 @@ FROM ${NODE_IMAGE}
 ARG VERSION=0.0.0-dev
 ARG REVISION=unknown
 ARG CREATED=unknown
-LABEL org.opencontainers.image.title="fundus-platform" \
+LABEL org.opencontainers.image.title="service-platform" \
       org.opencontainers.image.description="The Fundus platform: identity, tenants, authorisation API, registry, proxy, webhooks and realtime events." \
       org.opencontainers.image.source="https://github.com/funduslabs/fundusstack" \
       org.opencontainers.image.url="https://github.com/funduslabs/fundusstack/tree/main/apps/service-platform" \

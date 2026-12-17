@@ -61,18 +61,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # The image fundus-platform: published once per version of
-  # service-platform, like the packages after their version PR is merged.
-  platform-image:
+  # One image per deployable, named after it (Components and deployment,
+  # Packaging): published once per version of the deployable, like the
+  # packages after their version PR is merged.
+  image:
     needs: check
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        deployable: [service-platform, service-gateway, app-platform]
     env:
       REGISTRY: ghcr.io
-      REPOSITORY: funduslabs/fundus-platform
-      IMAGE: ghcr.io/funduslabs/fundus-platform
+      REPOSITORY: funduslabs/${{ matrix.deployable }}
+      IMAGE: ghcr.io/funduslabs/${{ matrix.deployable }}
+      DEPLOYABLE: ${{ matrix.deployable }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -87,9 +93,9 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(jq -r .version apps/service-platform/package.json)
+          version=$(jq -r .version "apps/$DEPLOYABLE/package.json")
           if [ "$version" = "0.0.0" ]; then
-            echo "service-platform has no version yet."
+            echo "$DEPLOYABLE has no version yet."
             exit 0
           fi
           {
@@ -110,6 +116,13 @@ jobs:
             echo "$IMAGE:$version is published already."
             echo "published=true" >> "$GITHUB_OUTPUT"
           elif [ "$status" = 404 ] && jq -e '[.errors[].code] | any(. == "MANIFEST_UNKNOWN" or . == "NAME_UNKNOWN")' lookup.json > /dev/null; then
+            # A pending changeset means the tree holds changes of the next
+            # version: the version is built only from a commit without one,
+            # such as the merged version PR.
+            if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
+              echo "::notice::$IMAGE:$version is not published, and changesets are pending: the version PR publishes the next version."
+              exit 0
+            fi
             echo "published=false" >> "$GITHUB_OUTPUT"
           else
             echo "Could not look up $IMAGE:$version (HTTP $status): $(cat lookup.json)" >&2
@@ -120,7 +133,7 @@ jobs:
           if [ "$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)" = "${{ github.sha }}" ]; then
             echo "aliases=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.version.outputs.version != ''
+      - if: steps.version.outputs.published != ''
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
@@ -130,14 +143,14 @@ jobs:
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           image: tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
-      - if: steps.version.outputs.version != ''
+      - if: steps.version.outputs.published != ''
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build and push the version
         if: steps.version.outputs.published == 'false'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: apps/service-platform/Dockerfile
+          file: apps/${{ matrix.deployable }}/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
@@ -145,8 +158,8 @@ jobs:
             VERSION=${{ steps.version.outputs.version }}
             REVISION=${{ github.sha }}
             CREATED=${{ steps.version.outputs.created }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.deployable }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.deployable }}
       # Separate from the push, so a run that failed after pushing the
       # version sets the aliases when it is run again.
       - name: Point <major>.<minor> and latest at the version
@@ -156,11 +169,16 @@ jobs:
             --tag "$IMAGE:${{ steps.version.outputs.minor }}" \
             --tag "$IMAGE:latest" \
             "$IMAGE:${{ steps.version.outputs.version }}"
+      - name: Name the digest
+        if: steps.version.outputs.published != ''
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:${{ steps.version.outputs.version }}" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "$IMAGE:${{ steps.version.outputs.version }}@$digest" >> "$GITHUB_STEP_SUMMARY"
 
   # The chart fundus-platform: published with the image of the
   # same version, as an OCI artifact next to it, private like the image.
   platform-chart:
-    needs: platform-image
+    needs: image
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: read

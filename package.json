@@ -27,7 +27,7 @@
     "test:lint-rules": "node --test scripts/oxlintPlugin.test.ts",
     "scan:dependencies": "node scripts/scanDependencies.ts",
     "changeset": "changeset",
-    "changeset:version": "node scripts/addPlatformChangeset.ts && changeset version && node scripts/syncChartVersion.ts && pnpm format",
+    "changeset:version": "node scripts/addBundledChangesets.ts && changeset version && node scripts/syncChartVersion.ts && pnpm format",
     "release": "scripts/release.sh",
     "format:check": "oxfmt --check",
     "knip": "knip",

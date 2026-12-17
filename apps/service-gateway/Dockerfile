@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 #
-# The image fundus-gateway: service-gateway, the single entry point of an
+# The image service-gateway: the single entry point of an
 # installation. Built from the repository root:
 #
-#   docker build -f apps/service-gateway/Dockerfile -t fundus-gateway .
+#   docker build -f apps/service-gateway/Dockerfile -t service-gateway .
 #
 # The image holds no installation configuration: mount
 # fundus.config.yaml at /etc/fundus/fundus.config.yaml (or set
@@ -29,7 +29,7 @@ FROM ${NODE_IMAGE}
 ARG VERSION=0.0.0-dev
 ARG REVISION=unknown
 ARG CREATED=unknown
-LABEL org.opencontainers.image.title="fundus-gateway" \
+LABEL org.opencontainers.image.title="service-gateway" \
       org.opencontainers.image.description="The Fundus gateway: the single entry point that forwards every request to the service that serves it." \
       org.opencontainers.image.source="https://github.com/funduslabs/fundusstack" \
       org.opencontainers.image.url="https://github.com/funduslabs/fundusstack/tree/main/apps/service-gateway" \
