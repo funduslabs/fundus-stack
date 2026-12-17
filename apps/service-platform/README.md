@@ -159,7 +159,7 @@ not have the host name of `platform.operatorAddress`.
 ### Server commands
 
 The image runs commands with the configuration of the installation
-(`src/commands/`, built to `.output/commands/` with rolldown):
+(`src/commands.ts` runs the command of `src/commands/<command>.ts` its first argument names, built to `.output/commands/` with rolldown):
 
 ```bash
 node .output/commands/index.mjs <command>   # in the container, e.g. docker compose exec platform node …

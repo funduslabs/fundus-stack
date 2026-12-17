@@ -22,7 +22,7 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
  * again. Throws with the reason when it cannot: a wrong call, no such
  * tenant, an address of a user who is no owner, or a failed mail.
  */
-export async function resetOwnerAccess(
+export default async function resetOwnerAccess(
   context: ApplicationContext,
   args: readonly string[],
 ): Promise<string> {

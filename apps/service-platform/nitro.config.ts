@@ -9,10 +9,10 @@ export default defineConfig({
   // (request id, error hand-over and the proxy to the products). The access
   // log is written by `service-gateway` alone (policy § 10.4 (1)).
   serverDir: "./src",
-  // `serverDir` makes Nitro scan more than routes: `src/modules/`
-  // would load as Nitro build modules, `src/plugins/` as plugins and
-  // `src/tasks/` as tasks. Only `routes/` and `middleware/` are Nitro's here.
-  ignore: ["modules/**", "plugins/**", "tasks/**", "api/**"],
+  // `serverDir` makes Nitro scan more than routes: `src/routes/`,
+  // `src/middleware/` and `src/plugins/` are Nitro's here; `src/modules/`
+  // would load as Nitro build modules and `src/tasks/` as tasks.
+  ignore: ["modules/**", "tasks/**", "api/**"],
   // No custom server entry: Nitro's own serves the routes. A server entry
   // would also be a catch-all route, which turns every 405 into a 404.
   serverEntry: false,
@@ -27,7 +27,6 @@ export const builtinWorkerExports = {};`,
   },
   noPublicDir: true,
   sourcemap: true,
-  plugins: ["./src/plugins/application.ts"],
   // Errors of file routes and middleware as JSON:API error documents.
   errorHandler: "./src/errorHandler.ts",
   experimental: { openAPI: true },

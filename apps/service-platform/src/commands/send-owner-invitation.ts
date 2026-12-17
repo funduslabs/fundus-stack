@@ -10,7 +10,7 @@ import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
  * tenant has now. Returns what it did; throws with the reason when it cannot:
  * no such tenant, the owner accepted the invitation, or the mail failed.
  */
-export async function sendOwnerInvitation(context: ApplicationContext): Promise<string> {
+export default async function sendOwnerInvitation(context: ApplicationContext): Promise<string> {
   const tenant = await findSetupTenant(context);
   if (tenant === undefined) {
     throw new Error("platform.setup has created no tenant. Operators send an invitation again with the API.");
