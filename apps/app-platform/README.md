@@ -122,7 +122,8 @@ image is `node /app/serve.mjs health`.
      `private_key_jwt`, refused in the browser when it has private members;
      revoking either); the roles
      and permissions given to it directly (`platform.view_access`, changes
-     with `platform.manage_access`, through `src/access/AssignmentEditor`).
+     with `platform.manage_access`, through the `AssignmentEditor` of the
+     access domain).
 
    Users, invitations and service accounts are the host domain
    [`src/modules/directory/`](./src/modules/directory/) (named after the
@@ -259,7 +260,12 @@ come from the platform in the user's language.
 Pages of the host below `/organization/` for admins of a self-hosted
 bundle: the teams in the directory domain
 ([`src/modules/directory/`](./src/modules/directory/)), roles,
-permissions and assignments in `src/organization/`:
+permissions and assignments in the access domain
+([`src/modules/access/`](./src/modules/access/), named after the `access`
+module of `service-platform`). Its texts are in its own locales
+(`useAccessText`); every request runs in a query hook of its `hooks/`
+(the catalogue of roles and permissions, a subject's direct access, a
+role with its `ETag`, and one hook per change):
 
 | Path                                      | Shows                                                                             | Sidebar needs             |
 | ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
@@ -281,7 +287,7 @@ permissions and assignments in `src/organization/`:
   (`AssigneesSection`). The team and service account pages of the
   directory take their access section as a slot (`accessSection`), which
   their routes (`routes/teamRoute.tsx`, `routes/serviceAccountRoute.tsx`)
-  fill from `src/organization/access/` (`TeamAccessSection`,
+  fill from `src/modules/access/` (`TeamAccessSection`,
   `ServiceAccountAccessSection`), so the directory imports no other domain.
   The principal picker and link that both use are shared
   (`src/components/PrincipalPicker.tsx`, `PrincipalLink.tsx`). `member` is never given or taken. Before giving,
@@ -347,22 +353,22 @@ are the same route objects in every router of the page.
 
 The layout follows policy 07 § 7.2: shared code in the top-level folders,
 each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
-folders `pages/`, `organization/` and `access/` there).
+folders `pages/` and `organization/` there).
 
-| Path                                             | Contents                                                                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/index.tsx`                                  | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
-| `src/components/`                                | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
-| `src/hooks/`                                     | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
-| `src/providers/`                                 | The host's context and the product focus                                                                                       |
-| `src/services/`                                  | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
-| `src/interfaces/`                                | The interfaces of the shared code                                                                                              |
-| `src/constants/`                                 | Shared constants: permissions, paths, limits                                                                                   |
-| `src/locales/`                                   | The host's English and German texts                                                                                            |
-| `src/modules/`                                   | Host domains named after the modules of `service-platform`                                                                     |
-| `src/routes/`                                    | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
-| `src/pages/`, `src/organization/`, `src/access/` | Screens that move to their domains                                                                                             |
-| `src/testing/`                                   | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
+| Path                              | Contents                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.tsx`                   | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
+| `src/components/`                 | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
+| `src/hooks/`                      | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
+| `src/providers/`                  | The host's context and the product focus                                                                                       |
+| `src/services/`                   | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
+| `src/interfaces/`                 | The interfaces of the shared code                                                                                              |
+| `src/constants/`                  | Shared constants: permissions, paths, limits                                                                                   |
+| `src/locales/`                    | The host's English and German texts                                                                                            |
+| `src/modules/`                    | Host domains named after the modules of `service-platform`                                                                     |
+| `src/routes/`                     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
+| `src/pages/`, `src/organization/` | Screens that move to their domains                                                                                             |
+| `src/testing/`                    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
 ## Development
 
