@@ -11,4 +11,6 @@ export interface Relationship {
   readonly relation: string;
   /** The subject, e.g. `user:usr_456`. */
   readonly subject: SubjectReference;
+  /** When the relationship expires (RFC 3339); only for a relation declared `with expiration`. */
+  readonly expiresAt?: string;
 }

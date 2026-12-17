@@ -32,12 +32,16 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * names it as `writer`. The operators of the
  * installation are no members of a tenant: each is an `operator` that is a
  * `member` of the one `installation`, which gives it the permission
- * `operator`.
+ * `operator`. A `delegation` lets the service account of a service act for a
+ * user outside a request (policy § 9.7 (2)): its `delegate` expires with
+ * it, and it holds only while the user and the service are members of the
+ * tenant, only for the receivers it names.
  */
 export function composeSchema(input: SchemaInput): string {
   const permissionNames = input.permissions.map((permission) => spiceDbPermissionNameOf(permission.id));
   const namespaces = [...new Set(input.products.map((product) => product.namespace))];
-  const base = `
+  const base = `use expiration
+
 /** A tenant; its members are every active user and service account, its owners hold every permission. */
 definition tenant {
   relation member: user | service_account
@@ -119,6 +123,25 @@ definition team {
   permission view = tenant->platform_view_directory & tenant->member
   /** Change or delete the team, add and remove its members. */
   permission manage = tenant->platform_manage_teams & tenant->member
+}
+
+/**
+ * A user's delegation to the service account of a service of the installation, which may then get a JWT for the
+ * user outside a request (jwt-bearer grant) until the delegation expires, for each receiver it names.
+ */
+definition delegation {
+  relation tenant: tenant
+  relation delegator: user
+  relation delegate: service_account with expiration
+  /** The service accounts of the services the delegate may call for the delegator (\`platform\` for the platform). */
+  relation receiver: service_account
+
+  /** The delegate may act for the delegator, until the delegation expires and while it is a member of the tenant. */
+  permission act = delegate & tenant->member
+  /** The delegator is still a member of the tenant. */
+  permission delegator_active = delegator & tenant->member
+  /** The receiver is one the delegate may call for the delegator. */
+  permission reach = receiver
 }
 
 /** A product of the installation; principal is every user and service account, reached while a tenant has it enabled. */

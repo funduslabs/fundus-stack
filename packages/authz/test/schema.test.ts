@@ -74,6 +74,15 @@ describe("composeSchema", () => {
     expect(schema).toMatch(/definition product_namespace \{[^}]*relation writer: service_account/u);
   });
 
+  it("lets a delegate act for its delegator only while both are members, until it expires", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema.startsWith("use expiration\n")).toBe(true);
+    expect(schema).toContain("relation delegate: service_account with expiration\n");
+    expect(schema).toContain("permission act = delegate & tenant->member\n");
+    expect(schema).toContain("permission delegator_active = delegator & tenant->member\n");
+    expect(schema).toContain("permission reach = receiver\n");
+  });
+
   it("appends the products' fragments after the base schema and skips empty ones", () => {
     const schema = composeSchema({
       permissions,
@@ -94,6 +103,7 @@ describe("composeSchema", () => {
       "operator",
       "installation",
       "product_namespace",
+      "delegation",
     ]) {
       expect(schema).toMatch(new RegExp(`definition ${definition} \\{`, "u"));
     }

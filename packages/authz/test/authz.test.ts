@@ -108,6 +108,26 @@ describe("writeRelationships", () => {
     expect(token).toEqual({ isOk: true, value: "zed3" });
     expect(sent[0]?.body).toMatchObject({ updates: [{ operation: "OPERATION_TOUCH" }] });
   });
+
+  it("sends the expiry of a relationship that has one", async () => {
+    const sent = answerWith(200, JSON.stringify({ writtenAt: { token: "zed4" } }));
+    await writeRelationships(context, {
+      updates: [
+        {
+          operation: "touch",
+          relationship: {
+            resource: { type: "delegation", id: "del_1" },
+            relation: "delegate",
+            subject: { type: "service_account", id: "wiki" },
+            expiresAt: "2027-01-01T00:00:00Z",
+          },
+        },
+      ],
+    });
+    expect(sent[0]?.body).toMatchObject({
+      updates: [{ relationship: { optionalExpiresAt: "2027-01-01T00:00:00Z" } }],
+    });
+  });
 });
 
 describe("lookupResources", () => {

@@ -36,6 +36,9 @@ export async function writeRelationships(
           resource: toApiObject(update.relationship.resource),
           relation: update.relationship.relation,
           subject: toApiSubject(update.relationship.subject),
+          ...(update.relationship.expiresAt === undefined
+            ? {}
+            : { optionalExpiresAt: update.relationship.expiresAt }),
         },
       })),
     },
