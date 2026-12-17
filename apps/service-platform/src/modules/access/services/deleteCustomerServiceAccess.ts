@@ -7,8 +7,9 @@ import { deleteProductPermissionRows } from "../repositories/deleteProductPermis
  * Deletes, in the transaction of the tenant, what its customer service
  * granted: the service's permissions in the tenant's roles and given to its
  * subjects, and through the outbox every relationship of the objects of
- * those permissions (`customer_permission:<tenant>/<slug>/…`). The same slug
- * in another tenant keeps its own.
+ * those permissions and of its resources (`customer_permission:` and
+ * `customer_resource:<tenant>/<slug>/…`). The same slug in another tenant
+ * keeps its own.
  */
 export async function deleteCustomerServiceAccess(
   _context: RequestContext,
@@ -16,7 +17,9 @@ export async function deleteCustomerServiceAccess(
 ): Promise<void> {
   const { transaction, slug } = input;
   await deleteProductPermissionRows(transaction, { product: slug });
-  await enqueueRelationshipDelete(transaction, {
-    filter: { resourceType: "customer_permission", resourceIdPrefix: `${transaction.tenantId}/${slug}/` },
-  });
+  for (const resourceType of ["customer_permission", "customer_resource"]) {
+    await enqueueRelationshipDelete(transaction, {
+      filter: { resourceType, resourceIdPrefix: `${transaction.tenantId}/${slug}/` },
+    });
+  }
 }
