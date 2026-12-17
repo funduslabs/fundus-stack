@@ -1,5 +1,5 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../services/serverReaders.ts";
+import { parseInclude } from "../../../services/parseInclude.ts";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";

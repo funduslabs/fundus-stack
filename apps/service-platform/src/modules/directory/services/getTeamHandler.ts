@@ -1,5 +1,5 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../services/serverReaders.ts";
+import { parseInclude } from "../../../services/parseInclude.ts";
 import { toTeamResource } from "./toTeamResource.ts";
 import { readTeam } from "./readTeam.ts";
 import { teamIncludes } from "./teamIncludes.ts";

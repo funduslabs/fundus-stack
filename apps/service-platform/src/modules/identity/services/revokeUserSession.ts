@@ -14,7 +14,7 @@ import { userRealmOf } from "./userRealmOf.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 /**

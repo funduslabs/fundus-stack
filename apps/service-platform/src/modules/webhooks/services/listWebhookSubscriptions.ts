@@ -1,6 +1,6 @@
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/serverReaders.ts";
+import { readListPage } from "../../../services/readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

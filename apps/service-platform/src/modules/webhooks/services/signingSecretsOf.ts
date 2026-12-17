@@ -1,4 +1,4 @@
-import { decryptSecret } from "../../../services/secretsBridge.ts";
+import { decryptSecret } from "../../../services/decryptSecret.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";

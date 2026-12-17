@@ -1,4 +1,4 @@
-import { readListPage } from "./serverReaders.ts";
+import { readListPage } from "./readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";

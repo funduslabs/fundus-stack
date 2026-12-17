@@ -9,7 +9,7 @@ import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
 /**

@@ -1,4 +1,4 @@
-import { readValidatedRequestBody } from "../../../../../../services/serverReaders.ts";
+import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";

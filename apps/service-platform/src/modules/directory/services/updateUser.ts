@@ -1,4 +1,4 @@
-import { assertDocumentId } from "../../../services/serverReaders.ts";
+import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

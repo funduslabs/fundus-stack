@@ -1,5 +1,5 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateUserPreferencesInput } from "../interfaces/UpdateUserPreferencesInput.ts";
 import type { User } from "../../../interfaces/User.ts";

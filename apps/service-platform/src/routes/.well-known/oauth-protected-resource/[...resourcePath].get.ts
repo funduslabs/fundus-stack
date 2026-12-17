@@ -1,4 +1,4 @@
-import { readValidatedPath } from "../../../services/serverReaders.ts";
+import { readValidatedPath } from "../../../services/readValidatedPath.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../services/operationResponses.ts";

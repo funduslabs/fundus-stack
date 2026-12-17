@@ -1,4 +1,4 @@
-import { readListPage } from "../../../services/serverReaders.ts";
+import { readListPage } from "../../../services/readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

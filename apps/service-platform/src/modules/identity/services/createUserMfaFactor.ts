@@ -1,5 +1,5 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
-import { encryptSecret } from "../../../services/secretsBridge.ts";
+import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";

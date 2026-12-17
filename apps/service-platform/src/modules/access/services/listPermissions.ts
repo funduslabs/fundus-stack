@@ -1,5 +1,5 @@
 import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/serverReaders.ts";
+import { readListPage } from "../../../services/readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

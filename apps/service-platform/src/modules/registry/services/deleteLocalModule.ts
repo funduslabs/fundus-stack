@@ -1,5 +1,5 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

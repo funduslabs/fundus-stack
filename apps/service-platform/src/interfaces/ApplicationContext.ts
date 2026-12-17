@@ -1,7 +1,7 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
 import type { HttpApplication, ServerApplication, Telemetry, TraceContext } from "@fundusstack/server";
 import type { IMtlsFetch } from "@fundusstack/mtls";
-import type { ThrowingDataKeys } from "../services/secretsBridge.ts";
+import type { ThrowingDataKeys } from "./ThrowingDataKeys.ts";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { MailTransport } from "./MailTransport.ts";

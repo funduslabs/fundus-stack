@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../services/serverReaders.ts";
+import { parseInclude } from "../../../services/parseInclude.ts";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { listServiceAccounts } from "./listServiceAccounts.ts";
 import { serviceAccountIncludes } from "./serviceAccountIncludes.ts";

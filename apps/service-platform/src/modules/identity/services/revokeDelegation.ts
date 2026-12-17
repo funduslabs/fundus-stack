@@ -9,7 +9,7 @@ import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { endDelegation } from "./endDelegation.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
 /**

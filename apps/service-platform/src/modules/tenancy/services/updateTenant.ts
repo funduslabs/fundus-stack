@@ -1,5 +1,6 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId, assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertDocumentId } from "../../../services/assertDocumentId.ts";
+import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";

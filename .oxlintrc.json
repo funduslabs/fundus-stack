@@ -394,18 +394,6 @@
     },
     {
       "files": [
-        "apps/service-platform/src/services/serverReaders.ts",
-        "apps/service-platform/src/services/secretsBridge.ts",
-        "apps/service-platform/src/constants/platformOutbox.ts",
-        "apps/service-platform/src/constants/GATEWAY_NAME.ts",
-        "apps/service-platform/src/constants/APPLICATION_CONTEXT_KEY.ts"
-      ],
-      "rules": {
-        "fundus/one-export": "off"
-      }
-    },
-    {
-      "files": [
         "apps/service-platform/src/schemas/platformConfigSchema.ts",
         "apps/service-platform/src/routes/_openapi/**"
       ],

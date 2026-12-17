@@ -1,4 +1,4 @@
-import { decryptSecret } from "../../../services/secretsBridge.ts";
+import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { normalizeRecoveryCode } from "../../../services/normalizeRecoveryCode.ts";
