@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { WebhooksPage } from "../pages/webhooks/WebhooksPage.tsx";
+import { WebhooksPage } from "../modules/webhooks/components/WebhooksPage.tsx";
 import { WEBHOOKS_PATH } from "../constants/WEBHOOKS_PATH.ts";
 import { shellRoute } from "./shellRoute.tsx";
 
