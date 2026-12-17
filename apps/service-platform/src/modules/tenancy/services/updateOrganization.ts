@@ -7,7 +7,7 @@ import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { OrganizationUpdate } from "../interfaces/OrganizationUpdate.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
 import { toOrganizationResource } from "../mappers/toOrganizationResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";

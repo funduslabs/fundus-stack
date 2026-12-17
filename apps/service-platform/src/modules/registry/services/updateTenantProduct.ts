@@ -6,7 +6,7 @@ import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../s
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
-import { findEnabledProduct } from "../repositories/findEnabledProduct.ts";
+import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { findProductDeletion } from "../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../repositories/lockTenantProducts.ts";
 import { tenantProductEtagOf } from "../mappers/tenantProductEtagOf.ts";

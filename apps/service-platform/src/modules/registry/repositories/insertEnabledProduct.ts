@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { EnabledProduct } from "../interfaces/EnabledProduct.ts";
-import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
-import { registryEnabledProduct } from "../tables/registryEnabledProduct.ts";
+import type { EnabledProduct } from "../../../interfaces/EnabledProduct.ts";
+import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
+import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.ts";
 
 /**
  * Enables a product for the transaction's tenant. Returns the new row, or

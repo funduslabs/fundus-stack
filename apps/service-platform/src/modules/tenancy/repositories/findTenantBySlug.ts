@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
-import { tenantColumns } from "./tenantColumns.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
 /**
  * Finds a tenant by its slug (`tenancy_tenant` has no row-level security).

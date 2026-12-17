@@ -1,5 +1,5 @@
 import type { Principal } from "../../modules/identity/index.ts";
-import type { Tenant } from "../../modules/tenancy/index.ts";
+import type { Tenant } from "../../interfaces/Tenant.ts";
 
 /**
  * What the platform's route middleware keep on the event of one request of

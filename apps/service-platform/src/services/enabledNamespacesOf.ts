@@ -1,8 +1,8 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 import type { EnabledNamespacesInput } from "../interfaces/EnabledNamespacesInput.ts";
-import { toEnabledRelationship } from "../mappers/toEnabledRelationship.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { toEnabledRelationship } from "./toEnabledRelationship.ts";
+import { unwrapSpiceDb } from "../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Which of the namespaces belong to an installed product that is enabled

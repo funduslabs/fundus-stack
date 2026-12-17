@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { z } from "zod";
-import { findTenantById } from "../../modules/tenancy/index.ts";
+import { findTenantById } from "../../repositories/findTenantById.ts";
 import { signTenantClientCertificate } from "../../modules/trust/index.ts";
 import { GATEWAY_NAME } from "../../shared/gatewayName.ts";
 import { readRequestContext } from "../readRequestContext.ts";

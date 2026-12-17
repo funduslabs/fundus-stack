@@ -2,7 +2,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { sendInvitationMail } from "../../directory/index.ts";
 import { readTenant } from "../services/readTenant.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { OwnerAccessResetInput } from "../interfaces/OwnerAccessResetInput.ts";
 import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
 

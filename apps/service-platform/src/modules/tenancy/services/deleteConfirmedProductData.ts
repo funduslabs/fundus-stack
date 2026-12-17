@@ -8,10 +8,10 @@ import { deleteProductAccess } from "../../access/index.ts";
 import {
   deleteProductDeletion,
   emitProductPurgeDue,
-  findEnabledProduct,
   findProductDeletion,
   lockTenantProducts,
 } from "../../registry/index.ts";
+import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { lockTenantStatus } from "../services/lockTenantStatus.ts";
 import type { DeleteConfirmedProductDataInput } from "../interfaces/DeleteConfirmedProductDataInput.ts";
 

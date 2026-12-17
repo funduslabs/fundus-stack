@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * Records that `platform.tenant.purge_due` was emitted now; the tenant's

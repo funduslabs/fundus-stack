@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { withWebhookWorkerTransaction } from "../../../shared/database/index.ts";
-import { activeTenantCondition } from "../../tenancy/index.ts";
+import { activeTenantCondition } from "../../../repositories/activeTenantCondition.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ClaimDeliveriesInput } from "../interfaces/ClaimDeliveriesInput.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";

@@ -1,6 +1,6 @@
 import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
+import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { productViewsOf } from "./productViewsOf.ts";
 import { usableProductsOf } from "./usableProductsOf.ts";

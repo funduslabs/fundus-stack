@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { productOfEventType } from "../../../shared/products/index.ts";
-import { isProductEnabled } from "../../registry/index.ts";
+import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInput.ts";
 
 /**

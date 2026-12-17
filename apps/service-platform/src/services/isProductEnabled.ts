@@ -1,4 +1,4 @@
-import { type DatabaseContext, withTenantTransaction } from "../../../shared/database/index.ts";
+import { type DatabaseContext, withTenantTransaction } from "../shared/database/index.ts";
 import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
 import { findEnabledProduct } from "../repositories/findEnabledProduct.ts";
 

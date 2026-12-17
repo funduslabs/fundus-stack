@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { enabledNamespacesOf } from "../../registry/index.ts";
+import { enabledNamespacesOf } from "../../../services/enabledNamespacesOf.ts";
 
 /**
  * Whether the authorisation API may allow a permission on a resource of

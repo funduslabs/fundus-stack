@@ -1,4 +1,4 @@
-import type { TenantProductInput } from "./TenantProductInput.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**
  * Counts the active users of a tenant who hold `<slug>.use`. The registry

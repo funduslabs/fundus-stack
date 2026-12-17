@@ -1,5 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import { findTenantByHost, type Tenant } from "../../modules/tenancy/index.ts";
+import { findTenantByHost } from "../../repositories/findTenantByHost.ts";
+import type { Tenant } from "../../interfaces/Tenant.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { isInternalHost } from "../../shared/isInternalHost.ts";
 import { isOperatorHost } from "../../shared/isOperatorHost.ts";

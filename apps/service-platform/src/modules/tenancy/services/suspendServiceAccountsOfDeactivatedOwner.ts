@@ -1,6 +1,6 @@
 import type { EventConsumer } from "../../../shared/outbox/index.ts";
 import { suspendServiceAccountsOfOwner } from "../../directory/index.ts";
-import { findTenantById } from "../repositories/findTenantById.ts";
+import { findTenantById } from "../../../repositories/findTenantById.ts";
 
 /**
  * Outbox consumer of `platform.user.deactivated` and `platform.user.deleted`: applies the organization's

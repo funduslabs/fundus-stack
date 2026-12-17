@@ -6,7 +6,8 @@ import {
   platformSlug,
   serviceOfEventType,
 } from "../../../shared/outbox/index.ts";
-import { findNotificationTemplate, isProductEnabled } from "../../registry/index.ts";
+import { findNotificationTemplate } from "../../registry/index.ts";
+import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { fillLink } from "../mappers/fillLink.ts";
 import { fillTemplate } from "../mappers/fillTemplate.ts";
 import { insertNotifications } from "../repositories/insertNotifications.ts";

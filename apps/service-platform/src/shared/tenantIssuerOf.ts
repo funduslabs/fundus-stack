@@ -1,4 +1,4 @@
-import type { Tenant } from "../modules/tenancy/index.ts";
+import type { Tenant } from "../interfaces/Tenant.ts";
 import type { RequestContext } from "./interfaces/RequestContext.ts";
 
 /**

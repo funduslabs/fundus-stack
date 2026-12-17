@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * Reads and locks the transaction's tenant for its final deletion, only while

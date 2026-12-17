@@ -1,5 +1,5 @@
 import { primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 
 /**
  * The products and enterprise extensions enabled for a tenant: one row per

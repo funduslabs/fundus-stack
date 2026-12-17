@@ -1,5 +1,5 @@
 import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
-import type { TenantSettings } from "../interfaces/TenantSettings.ts";
+import type { TenantSettings } from "../../../interfaces/TenantSettings.ts";
 
 /**
  * The settings of a new tenant: what the operator sent, defaults for the rest.

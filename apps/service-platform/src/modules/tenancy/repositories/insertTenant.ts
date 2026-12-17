@@ -1,8 +1,8 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { NewTenant } from "../interfaces/NewTenant.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
-import { tenantColumns } from "./tenantColumns.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
 /**
  * Inserts a tenant in the transaction that also writes its first rows.

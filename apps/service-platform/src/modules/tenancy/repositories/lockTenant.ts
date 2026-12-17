@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
-import { tenantColumns } from "./tenantColumns.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
 /**
  * Reads the transaction's tenant and locks it until the transaction ends,

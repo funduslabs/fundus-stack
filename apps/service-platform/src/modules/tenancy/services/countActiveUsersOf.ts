@@ -1,7 +1,8 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { listActiveUserIds } from "../../directory/index.ts";
-import { holdersOfProduct, type TenantProductInput } from "../../registry/index.ts";
+import { holdersOfProduct } from "../../registry/index.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**
  * How many active users of a tenant hold `<slug>.use`, as a number: the

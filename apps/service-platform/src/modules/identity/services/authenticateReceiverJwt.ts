@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { Principal } from "../interfaces/Principal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 

@@ -1,7 +1,7 @@
 import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * A break-glass reset of a tenant owner's access, by an operator or a

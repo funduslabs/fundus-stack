@@ -1,4 +1,4 @@
-import type { TenantSettings } from "./TenantSettings.ts";
+import type { TenantSettings } from "../../../interfaces/TenantSettings.ts";
 
 /**
  * Attributes of a tenant to change; absent members stay.

@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { uuidColumn } from "../../../shared/database/index.ts";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import { uuidColumn } from "../shared/database/index.ts";
+import { platformSchema } from "../shared/database/tables/platformSchema.ts";
 import type { TenantSettings } from "../interfaces/TenantSettings.ts";
 
 /**

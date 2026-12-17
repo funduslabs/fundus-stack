@@ -1,4 +1,4 @@
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantSortField } from "../interfaces/TenantSortField.ts";
 
 /**

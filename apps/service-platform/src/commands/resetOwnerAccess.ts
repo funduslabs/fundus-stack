@@ -1,11 +1,7 @@
 import { z } from "zod";
 import { sendInvitationMail } from "../modules/directory/index.ts";
-import {
-  findSetupTenant,
-  findTenantBySlug,
-  resetOwnerAccessOfTenant,
-  type Tenant,
-} from "../modules/tenancy/index.ts";
+import { findSetupTenant, findTenantBySlug, resetOwnerAccessOfTenant } from "../modules/tenancy/index.ts";
+import type { Tenant } from "../interfaces/Tenant.ts";
 import { resetUserCredentials } from "../modules/identity/index.ts";
 import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 
