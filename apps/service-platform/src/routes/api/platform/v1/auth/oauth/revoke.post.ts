@@ -63,7 +63,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "revokeToken",
-      servers: ["tenantHost"],
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
     }),

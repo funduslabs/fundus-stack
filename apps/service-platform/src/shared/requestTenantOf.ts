@@ -3,8 +3,9 @@ import type { Tenant } from "../modules/tenancy/index.ts";
 import type { RequestContext } from "./interfaces/RequestContext.ts";
 
 /**
- * The tenant of the request's host. Operations of the tenant host always
- * have one (`servesServers`); without it the answer is `404`.
+ * The tenant of the request: of its JWT, or of its host for a public
+ * operation or one of the authorisation server (`resolveTenant`). An
+ * operator has none; the answer is then `404`.
  */
 export function requestTenantOf(context: RequestContext): Tenant {
   const tenant = context.tenant;

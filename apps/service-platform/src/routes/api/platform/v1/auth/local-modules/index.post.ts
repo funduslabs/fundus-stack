@@ -62,7 +62,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createLocalModule",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

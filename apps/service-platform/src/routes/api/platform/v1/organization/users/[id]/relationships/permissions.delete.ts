@@ -46,7 +46,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "removeUserPermissions",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),

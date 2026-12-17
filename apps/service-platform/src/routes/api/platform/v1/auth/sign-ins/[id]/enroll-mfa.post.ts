@@ -104,7 +104,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "enrollSignInMfa",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency({ replay: "conflict" }),

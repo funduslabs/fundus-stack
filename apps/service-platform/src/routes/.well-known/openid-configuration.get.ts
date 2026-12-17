@@ -35,7 +35,7 @@ defineRouteMeta({
 /** `GET /.well-known/openid-configuration`: OpenID Connect Discovery. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "getOpenIdConfiguration", servers: ["tenantHost"], security: [] }),
+    ...operationMiddleware({ operationId: "getOpenIdConfiguration", security: [] }),
     operationResponses({
       "200": {
         contentType: "application/json",

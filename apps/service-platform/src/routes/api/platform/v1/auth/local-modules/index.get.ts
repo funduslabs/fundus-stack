@@ -53,7 +53,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listLocalModules",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

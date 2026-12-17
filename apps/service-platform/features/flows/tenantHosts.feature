@@ -67,6 +67,33 @@ Feature: Tenant hosts
     When "olga" sends GET "/.well-known/fundus-openapi/v1"
     Then the response status is 200
 
+  Scenario: A JWT reaches only the data of the tenant it names, and an unreadable one nothing
+    The services take the tenant from the JWT alone, so the gateway refuses
+    a JWT of another tenant and one whose payload it cannot read, with the
+    answer the platform gives to a request without a valid credential.
+
+    Given an organization "acme" with the owner "alice"
+    And an organization "globex" with the owner "gary"
+    And the product "notes" is enabled for the organization "acme"
+    And the product "notes" is enabled for the organization "globex"
+    And the product "notes" holds a credential for "acme"
+    When "notes" sends GET "/api/platform/v1/organization" to tenant "globex"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the response value "/errors/0/detail" is "A valid credential is required."
+    Given the request header "Authorization" is "Bearer header.payload.signature"
+    When I send GET "/api/platform/v1/organization" to tenant "globex"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the response value "/errors/0/detail" is "A valid credential is required."
+    Given the request header "Authorization" is "Bearer header.payload.signature"
+    When I send GET "/api/notes/notebooks" to tenant "globex"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    When I send GET "/api/platform/v1/organization" to tenant "globex"
+    Then the response status is 401
+    And the response value "/errors/0/detail" is "A valid credential is required."
+
   Scenario: Two tenants at unrelated addresses each have their own issuer
     Given a tenant "acme" at the address "intranet-{scenario}.acme.example:{servicePort}"
     And a tenant "globex" at the address "sso-{scenario}.globex.example:{servicePort}"

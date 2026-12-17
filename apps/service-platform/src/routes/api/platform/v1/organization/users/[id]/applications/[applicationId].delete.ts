@@ -47,7 +47,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "revokeUserApplication",
-      servers: ["tenantHost"],
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
     }),
     operationResponses({ "204": {} }),

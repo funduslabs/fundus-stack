@@ -69,7 +69,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listTenants",
-      servers: ["operatorHost"],
       security: [["productJwt"]],
       permission: "operator",
     }),

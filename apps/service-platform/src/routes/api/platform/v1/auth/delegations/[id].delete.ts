@@ -42,7 +42,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "revokeDelegation",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({ "204": {} }),

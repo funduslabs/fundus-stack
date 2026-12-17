@@ -47,7 +47,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getRole",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

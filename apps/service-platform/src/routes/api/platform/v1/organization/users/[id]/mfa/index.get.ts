@@ -49,7 +49,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listUserMfaFactors",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: mfaFactorsListDocumentSchema } }),

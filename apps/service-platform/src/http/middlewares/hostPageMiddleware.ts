@@ -8,8 +8,8 @@ import { browserCookieName } from "../../modules/identity/index.ts";
 import { createOpaqueToken } from "../../shared/crypto/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { rawPathOf } from "../rawPathOf.ts";
-import { hostTenantOf } from "./hostTenantOf.ts";
 import { isOperatorHost } from "../../shared/isOperatorHost.ts";
+import { tenantOfAddress } from "./tenantOfAddress.ts";
 
 /** Paths the host never answers: the API, module assets and the service's own endpoints. */
 const RESERVED_PATH = /^\/(?:api|_modules|_openapi|\.well-known|health)(?:[/.]|$)|^\/version$/u;
@@ -76,7 +76,9 @@ function hostDirectoryOf(): string | undefined {
 }
 
 /**
- * The host page `app-platform` (ADR G-0011 §2.2): on a tenant origin
+ * The host page `app-platform` (ADR G-0011 §2.2): on the address of an
+ * active tenant (`404` on any other host but the operator and internal
+ * addresses, where it goes on to the routes)
  * it answers `GET` and `HEAD` of every path outside the API, module assets
  * and the service's endpoints with a file of the host's build other than
  * HTML (files below `/static/` cached for good, as their names carry a
@@ -94,7 +96,8 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
   }
   const context = readRequestContext(event);
   if (isOperatorHost(context.config, context.url.host) || !isNormalizedPath(rawPathOf(event))) return next();
-  await hostTenantOf(context);
+  // A public page: the one place besides the authorisation server where the host names the tenant.
+  if ((await tenantOfAddress(context, { beingDeleted: false })) === undefined) return next();
   const file = resolve(directory, `.${path}`);
   const name = path.slice(path.lastIndexOf("/") + 1);
   const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : undefined;

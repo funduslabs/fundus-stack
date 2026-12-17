@@ -37,6 +37,10 @@ platform checks the tenant on every request anyway.
   operator console comes with `FUN-124`.
 - **The address of a tenant** reaches no operation whose `servers` name only `operatorHost` (`404`).
 - **A product or extension that is not enabled** answers exactly as one that does not exist and as an unknown path.
+- **A JWT of another address.** The services take the tenant from the JWT alone, never from `Host`. So a bearer JWT
+  a client sends whose `tenantId` is not the tenant of the address, one without `tenantId` at a tenant's address, or one
+  with `tenantId` at the operator address, or one whose payload cannot be read, is `401` `unauthenticated`, the body the
+  platform sends (`assertJwtOfAddress`; read, not verified: the platform verifies it).
 
 ## Credentials
 

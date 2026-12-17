@@ -72,7 +72,7 @@ defineRouteMeta({
 /** `POST /auth/invitations/accept`: Accept an invitation and sign in. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "acceptInvitation", servers: ["tenantHost"], security: [] }),
+    ...operationMiddleware({ operationId: "acceptInvitation", security: [] }),
     idempotency({ replay: "conflict" }),
     operationResponses({ "201": { contentType: jsonApiMediaType, schema: signInsDocumentSchema } }),
   ],

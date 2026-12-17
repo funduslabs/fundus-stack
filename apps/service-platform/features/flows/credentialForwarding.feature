@@ -48,9 +48,9 @@ Feature: What the platform receives of a request's credential
       | Authorization | Basic dXNlci17c2NlbmFyaW99OnNlYw== |
 
   Scenario: A JWT of a service stays
-    Given the request header "Authorization" is "Bearer header.payload.signature"
+    Given the request header "Authorization" is "Bearer eyJhbGciOiJSUzI1NiJ9.eyJ0ZW5hbnRJZCI6InN0dWIifQ.c2ln"
     When I send GET "/api/platform/v1/organization" through that gateway
-    Then the stub platform received the header "authorization" as "Bearer header.payload.signature"
+    Then the stub platform received the header "authorization" as "Bearer eyJhbGciOiJSUzI1NiJ9.eyJ0ZW5hbnRJZCI6InN0dWIifQ.c2ln"
 
   Scenario Outline: These operations get the request unchanged
     Given the request header "Cookie" is "__Host-fundus_session=user-{scenario}"
@@ -94,7 +94,7 @@ Feature: What the platform receives of a request's credential
     Examples:
       | authorization                   |
       | Bearer fcat_{scenario}          |
-      | Bearer header.payload.signature |
+      | Bearer eyJhbGciOiJSUzI1NiJ9.eyJ0ZW5hbnRJZCI6InN0dWIifQ.c2ln |
 
   Scenario: A client cannot make a request look like the gateway's own
     Given the request header "X-Fundus-Admission" is "1"

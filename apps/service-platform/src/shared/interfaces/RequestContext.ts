@@ -15,7 +15,7 @@ export interface RequestContext extends ApplicationContext, RequestFields {
   readonly logger: RequestFields["logger"];
   /** The request span's trace context, from `traceparent` or newly created. */
   readonly trace: RequestFields["trace"];
-  /** The tenant of a tenant host, set by `servesServers`; absent on the operator address. */
+  /** The tenant of the request (`resolveTenant`): of its JWT, or of its host; absent for an operator. */
   readonly tenant?: Tenant;
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
   readonly principal?: Principal;

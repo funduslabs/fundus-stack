@@ -49,7 +49,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getInvitation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

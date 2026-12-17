@@ -56,7 +56,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getDeletionConfirmation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
       servesTenantBeingDeleted: true,
     }),

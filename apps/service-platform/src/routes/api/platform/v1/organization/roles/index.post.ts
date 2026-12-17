@@ -58,7 +58,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createRole",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

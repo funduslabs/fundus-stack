@@ -54,7 +54,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getProtectedResourceMetadata",
-      servers: ["tenantHost"],
       security: [],
     }),
     operationResponses({

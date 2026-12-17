@@ -64,7 +64,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "rotateWebhookSecret",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

@@ -84,7 +84,7 @@ export async function issueTokens(
 /** `404` on the host of a tenant that is not active (on the operator address the grant checks the tenant). */
 function assertActiveHost(context: RequestContext): void {
   if (context.tenant === undefined || context.tenant.status === "active") return;
-  throw new FundusError("not_found", `${context.url.pathname} is not served at ${context.url.hostname}.`, {
+  throw new FundusError("not_found", `No operation has the path ${context.url.pathname}.`, {
     status: 404,
   });
 }

@@ -52,7 +52,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "evaluate",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: evaluationsDocumentSchema } }),

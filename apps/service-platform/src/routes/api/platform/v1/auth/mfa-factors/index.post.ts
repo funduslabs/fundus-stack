@@ -72,7 +72,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createUserMfaFactor",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     idempotency(),

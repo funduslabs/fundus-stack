@@ -62,7 +62,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateNotification",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

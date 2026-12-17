@@ -100,7 +100,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "authorize",
-      servers: ["tenantHost"],
       security: [],
       errorFormat: { kind: "html", contentType: "text/html; charset=utf-8" },
     }),

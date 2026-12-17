@@ -36,7 +36,7 @@ defineRouteMeta({
 /** `GET /auth/oauth/jwks`: Signing keys of product JWTs, product credentials and ID tokens. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "getJwks", servers: ["tenantHost", "operatorHost"], security: [] }),
+    ...operationMiddleware({ operationId: "getJwks", security: [] }),
     operationResponses({
       "200": { contentType: "application/jwk-set+json", schema: jwksSchema, headers: ["Cache-Control"] },
     }),

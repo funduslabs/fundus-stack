@@ -6,12 +6,12 @@ import type { Tenant } from "../../modules/tenancy/index.ts";
  * a file route, for `readRequestContext`.
  */
 export interface PlatformRequestState {
-  /** The tenant of a tenant host, set by `servesServers`; absent on the operator address. */
+  /** The tenant of the request, set by `resolveTenant` or `requireAuthentication`; absent for an operator. */
   tenant?: Tenant;
   /**
-   * Set by `servesServers` on the internal address: the tenant comes from the
-   * verified JWT (`requireAuthentication`), which also decides whether a tenant
-   * being deleted is served.
+   * Set by `resolveTenant` for an operation that takes only a platform JWT:
+   * the tenant comes from the verified JWT (`requireAuthentication`), which
+   * also decides whether a tenant being deleted is served.
    */
   tenantFromJwt?: { readonly beingDeleted: boolean };
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */

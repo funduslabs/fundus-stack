@@ -46,7 +46,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "revokeServiceAccountCredential",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),

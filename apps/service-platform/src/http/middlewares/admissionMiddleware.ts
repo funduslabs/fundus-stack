@@ -9,7 +9,8 @@ import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
-import { hostTenantOf } from "./hostTenantOf.ts";
+import { tenantOfAddress } from "./tenantOfAddress.ts";
+import { tenantOfJwt } from "./tenantOfJwt.ts";
 
 /** The header with which `service-gateway` asks whether it may forward a request. */
 const ADMISSION_HEADER = "x-fundus-admission";
@@ -26,7 +27,7 @@ const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
  * itself with the JWT when the answer is `200`; every other answer is the
  * answer to the client. It reads no cookie and no opaque token (§ 9.5 (3)).
  *
- * It resolves the tenant from the host (`404` elsewhere), authenticates the
+ * It takes the tenant from the JWT, never from the host, authenticates the
  * JWT for this product (`authenticateReceiverJwt`; `401`, with
  * `resource_metadata` on a path a manifest declares as an OAuth resource),
  * refuses unknown products and products that are not enabled for the tenant
@@ -53,20 +54,16 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const match = PRODUCT_PATH.exec(event.url.pathname);
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next();
-  const tenant = await hostTenantOf(context);
-  const tenanted: RequestContext = { ...context, tenant };
   const token = readBearerToken(context.request);
+  const claimed =
+    token === undefined ? undefined : await tenantOfJwt(context, { token, beingDeleted: false });
+  const tenant = claimed === "none" ? undefined : claimed;
+  const tenanted: RequestContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
   const principal =
-    token === undefined
+    token === undefined || tenant === undefined
       ? undefined
       : await authenticateReceiverJwt(tenanted, { tenant, token, receiver: slug });
-  if (principal === undefined) {
-    const challenge = resourceMetadataChallengeOf(tenanted, { path: context.url.pathname });
-    throw new FundusError("unauthenticated", "A valid credential is required.", {
-      status: 401,
-      details: challenge === undefined ? {} : { headers: { "www-authenticate": challenge } },
-    });
-  }
+  if (tenant === undefined || principal === undefined) throw await unauthenticated(context);
   const caller: RequestContext = { ...tenanted, principal };
   if (slug.startsWith("x-")) {
     return admitCustomerService(caller, { slug, path: `${match?.[2] ?? "/"}${context.url.search}` });
@@ -96,3 +93,21 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   }
   return Response.json({ base: product.config.origin, path: `${match?.[2] ?? "/"}${context.url.search}` });
 };
+
+/**
+ * The `401` of an admission without a JWT that checks out; on a path a
+ * manifest declares as an OAuth resource with `resource_metadata` of the
+ * tenant of the host, as the client finds it there (RFC 9728, an answer of
+ * the authorisation server).
+ */
+async function unauthenticated(context: RequestContext): Promise<FundusError> {
+  const tenant = await tenantOfAddress(context, { beingDeleted: false }).catch(() => undefined);
+  const challenge =
+    tenant === undefined
+      ? undefined
+      : resourceMetadataChallengeOf({ ...context, tenant }, { path: context.url.pathname });
+  return new FundusError("unauthenticated", "A valid credential is required.", {
+    status: 401,
+    details: challenge === undefined ? {} : { headers: { "www-authenticate": challenge } },
+  });
+}

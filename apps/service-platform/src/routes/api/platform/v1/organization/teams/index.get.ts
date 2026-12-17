@@ -79,7 +79,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listTeams",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: teamsListDocumentSchema } }),

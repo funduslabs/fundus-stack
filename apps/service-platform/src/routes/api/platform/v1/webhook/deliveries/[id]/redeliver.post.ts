@@ -53,7 +53,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "redeliverWebhook",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),
