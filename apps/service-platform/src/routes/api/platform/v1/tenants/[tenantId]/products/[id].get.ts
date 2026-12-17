@@ -7,7 +7,7 @@ import { readRequestContext } from "../../../../../../../services/readRequestCon
 import { getTenantProductQuerySchema } from "../../../../../../../modules/registry/schemas/getTenantProductQuerySchema.ts";
 import { tenantProductPathSchema } from "../../../../../../../modules/registry/schemas/tenantProductPathSchema.ts";
 import { tenantProductsDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsDocumentSchema.ts";
-import { getTenantProductHandler } from "../../../../../../../modules/registry/handlers/getTenantProductHandler.ts";
+import { getTenantProductHandler } from "../../../../../../../modules/registry/services/getTenantProductHandler.ts";
 import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";
 
 defineRouteMeta({

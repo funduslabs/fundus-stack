@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { customerServicesDocumentSchema } from "../../../../../../modules/registry/schemas/customerServicesDocumentSchema.ts";
-import { getCustomerServiceHandler } from "../../../../../../modules/registry/handlers/getCustomerServiceHandler.ts";
+import { getCustomerServiceHandler } from "../../../../../../modules/registry/services/getCustomerServiceHandler.ts";
 import { getCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/getCustomerServicePathSchema.ts";
 import { getCustomerServiceQuerySchema } from "../../../../../../modules/registry/schemas/getCustomerServiceQuerySchema.ts";
 

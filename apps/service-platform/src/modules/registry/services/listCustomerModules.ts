@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { ListCustomerModulesQuery } from "../interfaces/ListCustomerModulesQuery.ts";
-import { customerModuleSortValueOf } from "../mappers/customerModuleSortValueOf.ts";
+import { customerModuleSortValueOf } from "./customerModuleSortValueOf.ts";
 import { listCustomerModuleRows } from "../repositories/listCustomerModuleRows.ts";
 
 /**

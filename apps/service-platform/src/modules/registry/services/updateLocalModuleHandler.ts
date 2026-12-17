@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateLocalModuleRequest } from "../interfaces/UpdateLocalModuleRequest.ts";
-import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
-import { updateLocalModule } from "../services/updateLocalModule.ts";
+import { toLocalModuleResource } from "./toLocalModuleResource.ts";
+import { updateLocalModule } from "./updateLocalModule.ts";
 
 /**
  * `PATCH /auth/local-modules/{id}`: changes the address of a local module or

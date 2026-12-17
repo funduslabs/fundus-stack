@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateCustomerServiceRequest } from "../interfaces/UpdateCustomerServiceRequest.ts";
-import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
-import { updateCustomerService } from "../services/updateCustomerService.ts";
+import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { updateCustomerService } from "./updateCustomerService.ts";
 
 /**
  * `PATCH /organization/customer-services/{id}`: changes the URL, the

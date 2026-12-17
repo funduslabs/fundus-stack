@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteGatewayRouteRequest } from "../interfaces/DeleteGatewayRouteRequest.ts";
-import { deleteGatewayRoute } from "../services/deleteGatewayRoute.ts";
+import { deleteGatewayRoute } from "./deleteGatewayRoute.ts";
 
 /**
  * `DELETE /gateway-routes/{id}`: removes a gateway route of the calling service.

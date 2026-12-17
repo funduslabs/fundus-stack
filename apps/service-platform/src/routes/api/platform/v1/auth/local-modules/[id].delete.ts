@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { deleteLocalModuleHandler } from "../../../../../../modules/registry/handlers/deleteLocalModuleHandler.ts";
+import { deleteLocalModuleHandler } from "../../../../../../modules/registry/services/deleteLocalModuleHandler.ts";
 import { deleteLocalModuleHeadersSchema } from "../../../../../../modules/registry/schemas/deleteLocalModuleHeadersSchema.ts";
 import { deleteLocalModulePathSchema } from "../../../../../../modules/registry/schemas/deleteLocalModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

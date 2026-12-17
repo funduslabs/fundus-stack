@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateCustomerModuleRequest } from "../interfaces/UpdateCustomerModuleRequest.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
-import { updateCustomerModule } from "../services/updateCustomerModule.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
+import { updateCustomerModule } from "./updateCustomerModule.ts";
 
 /**
  * `PATCH /organization/customer-modules/{id}`: changes the name, the

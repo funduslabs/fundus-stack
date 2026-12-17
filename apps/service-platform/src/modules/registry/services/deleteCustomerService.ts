@@ -10,7 +10,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
-import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
+import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";

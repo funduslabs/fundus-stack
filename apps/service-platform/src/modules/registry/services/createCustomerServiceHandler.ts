@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateCustomerServiceRequest } from "../interfaces/CreateCustomerServiceRequest.ts";
-import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
-import { createCustomerService } from "../services/createCustomerService.ts";
+import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { createCustomerService } from "./createCustomerService.ts";
 
 /**
  * `POST /organization/customer-services`: registers a customer service.

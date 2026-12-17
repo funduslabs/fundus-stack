@@ -6,8 +6,8 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListModulesRequest } from "../interfaces/ListModulesRequest.ts";
-import { toModuleResource } from "../mappers/toModuleResource.ts";
-import { listModules } from "../services/listModules.ts";
+import { toModuleResource } from "./toModuleResource.ts";
+import { listModules } from "./listModules.ts";
 
 /**
  * `GET /organization/modules`: the modules of the organization's user

@@ -12,7 +12,7 @@ import { readRequestContext } from "../../../../../services/readRequestContext.t
 import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/gatewayRoutePathSchema.ts";
 import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
 import { gatewayRoutesUpdateDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesUpdateDocumentSchema.ts";
-import { updateGatewayRouteHandler } from "../../../../../modules/registry/handlers/updateGatewayRouteHandler.ts";
+import { updateGatewayRouteHandler } from "../../../../../modules/registry/services/updateGatewayRouteHandler.ts";
 import { updateGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/updateGatewayRouteHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 

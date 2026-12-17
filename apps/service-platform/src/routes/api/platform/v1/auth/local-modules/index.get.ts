@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { localModulesListDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesListDocumentSchema.ts";
-import { listLocalModulesHandler } from "../../../../../../modules/registry/handlers/listLocalModulesHandler.ts";
+import { listLocalModulesHandler } from "../../../../../../modules/registry/services/listLocalModulesHandler.ts";
 import { listLocalModulesQuerySchema } from "../../../../../../modules/registry/schemas/listLocalModulesQuerySchema.ts";
 
 defineRouteMeta({

@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createCustomerModuleHandler } from "../../../../../../modules/registry/handlers/createCustomerModuleHandler.ts";
+import { createCustomerModuleHandler } from "../../../../../../modules/registry/services/createCustomerModuleHandler.ts";
 import { createCustomerModuleHeadersSchema } from "../../../../../../modules/registry/schemas/createCustomerModuleHeadersSchema.ts";
 import { customerModulesCreateDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesCreateDocumentSchema.ts";
 import { customerModulesDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesDocumentSchema.ts";

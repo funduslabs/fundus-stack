@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteLocalModuleRequest } from "../interfaces/DeleteLocalModuleRequest.ts";
-import { deleteLocalModule } from "../services/deleteLocalModule.ts";
+import { deleteLocalModule } from "./deleteLocalModule.ts";
 
 /**
  * `DELETE /auth/local-modules/{id}`: removes a local module.

@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListLocalModulesQuery } from "../interfaces/ListLocalModulesQuery.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
-import { localModuleSortValueOf } from "../mappers/localModuleSortValueOf.ts";
+import { localModuleSortValueOf } from "./localModuleSortValueOf.ts";
 import { listLocalModuleRows } from "../repositories/listLocalModuleRows.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
 

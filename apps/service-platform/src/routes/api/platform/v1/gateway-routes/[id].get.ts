@@ -6,7 +6,7 @@ import { operationResponses } from "../../../../../services/operationResponses.t
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/gatewayRoutePathSchema.ts";
 import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
-import { getGatewayRouteHandler } from "../../../../../modules/registry/handlers/getGatewayRouteHandler.ts";
+import { getGatewayRouteHandler } from "../../../../../modules/registry/services/getGatewayRouteHandler.ts";
 import { getGatewayRouteQuerySchema } from "../../../../../modules/registry/schemas/getGatewayRouteQuerySchema.ts";
 
 defineRouteMeta({

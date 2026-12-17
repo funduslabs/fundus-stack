@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { deleteGatewayRouteHandler } from "../../../../../modules/registry/handlers/deleteGatewayRouteHandler.ts";
+import { deleteGatewayRouteHandler } from "../../../../../modules/registry/services/deleteGatewayRouteHandler.ts";
 import { deleteGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/deleteGatewayRouteHeadersSchema.ts";
 import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/gatewayRoutePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";

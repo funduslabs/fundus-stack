@@ -6,8 +6,8 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListLocalModulesRequest } from "../interfaces/ListLocalModulesRequest.ts";
-import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
-import { listLocalModules } from "../services/listLocalModules.ts";
+import { toLocalModuleResource } from "./toLocalModuleResource.ts";
+import { listLocalModules } from "./listLocalModules.ts";
 
 /**
  * `GET /auth/local-modules`: a page of the organization's local modules.

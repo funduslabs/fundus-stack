@@ -6,7 +6,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteLocalModuleInput } from "../interfaces/DeleteLocalModuleInput.ts";
-import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
+import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { deleteLocalModuleRow } from "../repositories/deleteLocalModuleRow.ts";
 import { lockLocalModule } from "../repositories/lockLocalModule.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";

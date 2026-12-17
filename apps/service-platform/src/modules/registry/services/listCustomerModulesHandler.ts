@@ -6,8 +6,8 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListCustomerModulesRequest } from "../interfaces/ListCustomerModulesRequest.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
-import { listCustomerModules } from "../services/listCustomerModules.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
+import { listCustomerModules } from "./listCustomerModules.ts";
 
 /**
  * `GET /organization/customer-modules`: a page of the organization's customer modules.

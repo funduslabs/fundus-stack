@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { customerServicesListDocumentSchema } from "../../../../../../modules/registry/schemas/customerServicesListDocumentSchema.ts";
-import { listCustomerServicesHandler } from "../../../../../../modules/registry/handlers/listCustomerServicesHandler.ts";
+import { listCustomerServicesHandler } from "../../../../../../modules/registry/services/listCustomerServicesHandler.ts";
 import { listCustomerServicesQuerySchema } from "../../../../../../modules/registry/schemas/listCustomerServicesQuerySchema.ts";
 
 defineRouteMeta({

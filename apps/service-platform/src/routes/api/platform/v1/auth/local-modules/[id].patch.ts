@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { localModulesDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesDocumentSchema.ts";
 import { localModulesUpdateDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesUpdateDocumentSchema.ts";
-import { updateLocalModuleHandler } from "../../../../../../modules/registry/handlers/updateLocalModuleHandler.ts";
+import { updateLocalModuleHandler } from "../../../../../../modules/registry/services/updateLocalModuleHandler.ts";
 import { updateLocalModuleHeadersSchema } from "../../../../../../modules/registry/schemas/updateLocalModuleHeadersSchema.ts";
 import { updateLocalModulePathSchema } from "../../../../../../modules/registry/schemas/updateLocalModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
