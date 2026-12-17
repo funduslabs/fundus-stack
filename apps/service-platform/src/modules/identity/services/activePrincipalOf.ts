@@ -3,7 +3,7 @@ import { findServiceAccountById } from "../../../repositories/findServiceAccount
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 import type { ActivePrincipalInput } from "../interfaces/ActivePrincipalInput.ts";
-import type { Principal } from "../interfaces/Principal.ts";
+import type { Principal } from "../../../interfaces/Principal.ts";
 
 /**
  * The principal a credential names, while it may still act: an active

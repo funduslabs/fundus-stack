@@ -4,7 +4,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { Principal } from "../interfaces/Principal.ts";
+import type { Principal } from "../../../interfaces/Principal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 
 /**

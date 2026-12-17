@@ -1,7 +1,7 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { operatorIssuerOf } from "../../../shared/operatorIssuerOf.ts";
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
-import type { OperatorPrincipal } from "../interfaces/OperatorPrincipal.ts";
+import type { OperatorPrincipal } from "../../../interfaces/OperatorPrincipal.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 
 /**

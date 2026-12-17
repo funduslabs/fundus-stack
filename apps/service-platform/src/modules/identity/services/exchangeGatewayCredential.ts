@@ -9,7 +9,7 @@ import { lookupCustomerServices } from "../../registry/index.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
-import type { Principal } from "../interfaces/Principal.ts";
+import type { Principal } from "../../../interfaces/Principal.ts";
 import type { ServiceToken } from "../interfaces/ServiceToken.ts";
 import type { TokenExchangeRequest } from "../interfaces/TokenExchangeRequest.ts";
 import { authenticateServiceAccountToken } from "./authenticateServiceAccountToken.ts";

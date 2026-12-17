@@ -6,8 +6,8 @@ import {
   authenticateServiceAccountToken,
   authenticateSession,
   servesOperators,
-  type Principal,
 } from "../../modules/identity/index.ts";
+import type { Principal } from "../../interfaces/Principal.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 
 /** Prefix of the OAuth access tokens of users. */

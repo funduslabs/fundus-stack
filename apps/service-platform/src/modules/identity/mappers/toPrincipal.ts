@@ -1,4 +1,4 @@
-import type { Principal } from "../interfaces/Principal.ts";
+import type { Principal } from "../../../interfaces/Principal.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { SignInRealm } from "../interfaces/SignInRealm.ts";
 
