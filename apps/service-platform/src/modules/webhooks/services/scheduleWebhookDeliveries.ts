@@ -2,7 +2,7 @@ import { createUuidV7 } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { EventConsumer } from "../../../shared/outbox/index.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
-import { platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
+import { isOperatorEvent, platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
@@ -11,7 +11,8 @@ import { isProductEnabled } from "../../registry/index.ts";
 /**
  * Outbox consumer of every event: schedules one delivery per active
  * subscription of the event's tenant whose event types match, due at
- * once. Events of a product (by the slug their type starts with, also of
+ * once. Events about the work of operators (`isOperatorEvent`) go to no
+ * subscription of a tenant, whatever its event types. Events of a product (by the slug their type starts with, also of
  * a product no longer configured) that is not enabled for the tenant
  * (`isProductEnabled`) are delivered to no subscription; those of the
  * platform and of the tenant's customer services are not of a product. The delivery worker (`startWebhookDeliveryWorker`) attempts them
@@ -19,6 +20,7 @@ import { isProductEnabled } from "../../registry/index.ts";
  * outbox nor other endpoints.
  */
 export const scheduleWebhookDeliveries: EventConsumer = async (context, event) => {
+  if (isOperatorEvent(event)) return;
   const producer = serviceOfEventType(event.type);
   if (
     producer !== platformSlug &&

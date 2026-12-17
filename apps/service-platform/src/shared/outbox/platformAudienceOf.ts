@@ -1,6 +1,6 @@
 import type { EventAudience, EventEnvelope } from "@fundusstack/core";
 import { spiceDbPermissionOf, type TenantPermission } from "../authorization/index.ts";
-import { operatorPartition } from "../operatorPartition.ts";
+import { isOperatorEvent } from "./isOperatorEvent.ts";
 
 /**
  * The tenant-wide right whose holders administer what the events of a
@@ -45,12 +45,12 @@ const OWN_RESOURCES = new Set([
  * enabled products, customer services, customer modules, the organization), and the users, service accounts and teams
  * it is about (`userId`, `serviceAccountId`, `ownerId`, `principalId`,
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,
- * sign-ins and authenticator apps). Events of another resource and of the
- * operator partition have none.
+ * sign-ins and authenticator apps). Events of another resource and events
+ * about the work of operators (`isOperatorEvent`) have none.
  */
 export function platformAudienceOf(event: EventEnvelope): readonly EventAudience[] | undefined {
-  // Events of the operator partition reach no stream.
-  if (event.tenantId === operatorPartition) return undefined;
+  // Events about the work of operators reach no stream.
+  if (isOperatorEvent(event)) return undefined;
   const resource = event.type.split(".")[1] ?? "";
   const data = isRecord(event.data) ? event.data : {};
   const permission = ADMIN_PERMISSION_OF_RESOURCE[resource];

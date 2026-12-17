@@ -1,13 +1,14 @@
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { type EventConsumer, isOperatorEvent } from "../../../shared/outbox/index.ts";
 
 /**
  * Outbox consumer of every event: publishes events with an `audience` to
  * every replica through Valkey (ADR G-0011 §8.7), where open event streams
- * pick them up. The realtime channel may lose events, so a failure is
+ * pick them up. Events about the work of operators (`isOperatorEvent`) reach
+ * no stream, even when a product gave them an audience. The realtime channel may lose events, so a failure is
  * logged and does not hold back the outbox.
  */
 export const publishRealtimeEvent: EventConsumer = async (context, event) => {
-  if (event.audience === undefined || event.audience.length === 0) return;
+  if (event.audience === undefined || event.audience.length === 0 || isOperatorEvent(event)) return;
   await context.realtime.publish(event).catch((error: unknown) => {
     context.logger.warn("realtime event not published", { eventId: event.id, error });
   });

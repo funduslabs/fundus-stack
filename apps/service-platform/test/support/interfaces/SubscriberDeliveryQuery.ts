@@ -6,6 +6,6 @@ export interface SubscriberDeliveryQuery {
   readonly subscriber: string;
   /** Type of the delivered event. */
   readonly eventType: string;
-  /** Ids of the tenants whose events count; the scenario's tenants when absent. */
+  /** Ids of the tenants whose events count; the scenario's tenants and the operators when absent. */
   readonly tenantIds?: readonly string[];
 }

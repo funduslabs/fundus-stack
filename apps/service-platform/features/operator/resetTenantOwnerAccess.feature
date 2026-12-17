@@ -3,7 +3,10 @@ Feature: Break-glass reset of a tenant owner's access
   no longer sign in: the owner with the address loses every authenticator
   app, its recovery codes and its sessions and signs in with an email code
   again; an address without a user is invited as a new owner. The event
-  carries the operator's reason and reaches the tenant's webhooks.
+  `platform.tenant.owner_access_reset` is the one event about the work of an
+  operator that reaches the tenant's webhooks as well as the internal
+  subscribers; the sessions the reset ends are the operator's work and reach
+  only the internal subscribers.
 
   Background:
     Given "olga" is signed in as an operator
@@ -22,7 +25,8 @@ Feature: Break-glass reset of a tenant owner's access
     And the response value "/data/id" is "{acme.id}"
     And the webhook receiver receives a delivery of "platform.tenant.owner_access_reset" whose "/data/userId" is "{alice.id}"
     And the delivery object "/data" has only the members "deletedFactorIds,tenantId,userId"
-    And the webhook receiver receives a delivery of "platform.session.revoked" whose "/data/reason" is "owner_access_reset"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.owner_access_reset" whose "/data/userId" is "{alice.id}"
+    And the webhook receiver receives no delivery of "platform.session.revoked"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     Given I started a sign-in of "alice" to tenant "acme"

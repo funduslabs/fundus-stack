@@ -9,10 +9,8 @@ import { Then } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
+import { operatorPartition } from "../../support/operatorPartition.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-
-/** The `tenant_id` of everything an operator owns (`src/shared/operatorPartition.ts`). */
-const OPERATOR_PARTITION = "00000000-0000-7000-8000-000000000000";
 
 Then(
   "the outbox of the operators holds {int} {string} event(s) about {string} by the system",
@@ -23,7 +21,7 @@ Then(
       (sql) =>
         sql<
           { id: string; actorType: string }[]
-        >`select distinct payload->'event'->>'id' as id, payload->'event'->'actor'->>'type' as "actorType" from platform.outbox_message where tenant_id = ${OPERATOR_PARTITION} and payload->'event'->>'type' = ${type} and payload->'event'->'data'->>'operatorId' = ${operatorId}`,
+        >`select distinct payload->'event'->>'id' as id, payload->'event'->'actor'->>'type' as "actorType" from platform.outbox_message where tenant_id = ${operatorPartition} and payload->'event'->>'type' = ${type} and payload->'event'->'data'->>'operatorId' = ${operatorId}`,
     );
     equal(events.length, count, `The outbox holds ${events.length} ${type} events, not ${count}.`);
     for (const event of events)
