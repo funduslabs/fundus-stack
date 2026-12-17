@@ -155,6 +155,17 @@ link:
 docker compose exec platform node .output/commands/index.mjs send-owner-invitation
 ```
 
+If the owner lost the authenticator app and the recovery codes, or left, reset
+the access with the owner's address: the owner signs in with an email code
+again, and an address without a user is invited as a new owner. An operator
+(see [Operators](#operators)) without authenticator app and recovery codes
+enrols a new one after the operator reset:
+
+```bash
+docker compose exec platform node .output/commands/index.mjs reset-owner-access owner@example.com
+docker compose exec platform node .output/commands/index.mjs reset-operator-access operator@example.com
+```
+
 **2. Every installed product is enabled for the tenant** at each start, and
 the owner can use it. The shipped `fundus.config.yaml` lists none
 ([Adding a product](#adding-a-product)). The owner reads which products are

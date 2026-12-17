@@ -2,8 +2,10 @@
 # Checks a running compose setup (CI runs it after `docker compose up`):
 # every platform replica is healthy, products' networks hold only what they
 # may reach, the platform is ready through the proxy, the tenant of `setup`
-# answers at its address, its owner's invitation arrived in Mailpit and the
-# server command sends it again. Honours FUNDUS_PORT and MAILPIT_PORT.
+# answers at its address, its owner's invitation arrived in Mailpit, the
+# server command sends it again, the owner reset invites the owner again and
+# the operator reset refuses an address that is no operator. Honours
+# FUNDUS_PORT and MAILPIT_PORT.
 set -eu
 
 base="http://localhost:${FUNDUS_PORT:-3000}"
@@ -70,3 +72,16 @@ echo "The owner invitation arrived in Mailpit."
 docker compose exec -T platform node .output/commands/index.mjs send-owner-invitation
 retry 30 has_invitations $((before + 1)) || { echo "The invitation was not sent again." >&2; exit 1; }
 echo "The command sent the invitation again."
+
+# The owner has not accepted yet, so the reset invites the address again.
+before=$(invitations)
+docker compose exec -T platform node .output/commands/index.mjs reset-owner-access "$owner"
+retry 30 has_invitations $((before + 1)) || { echo "The owner reset sent no invitation." >&2; exit 1; }
+echo "The owner reset invited the owner again."
+
+# The installation has no operators, so the operator reset refuses every address.
+if docker compose exec -T platform node .output/commands/index.mjs reset-operator-access "$owner"; then
+  echo "The operator reset accepted an address that is no operator." >&2
+  exit 1
+fi
+echo "The operator reset refused an address that is no operator."
