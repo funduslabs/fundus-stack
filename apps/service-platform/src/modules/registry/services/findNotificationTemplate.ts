@@ -1,5 +1,5 @@
 import type { ManifestNotification } from "@fundusstack/manifest";
-import type { DatabaseContext } from "../../../shared/database/index.ts";
+import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
 import { findStoredManifest } from "../repositories/findStoredManifest.ts";
 
 /**

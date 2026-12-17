@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { DatabaseContext } from "../../../shared/database/index.ts";
-import type { ProductManifest } from "../../../shared/products/index.ts";
+import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
+import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
 import { registryProduct } from "../tables/registryProduct.ts";
 
 /** The last manifest of a product that fitted, or `undefined`. */

@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import { isTenantAddressChangedEvent } from "../../../shared/isTenantAddressChangedEvent.ts";
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { revokeGrantsCreatedUntil } from "../repositories/revokeGrantsCreatedUntil.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 

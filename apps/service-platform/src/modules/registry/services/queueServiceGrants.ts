@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
 import { toServiceGrantRelationship } from "../mappers/toServiceGrantRelationship.ts";
 
 /**

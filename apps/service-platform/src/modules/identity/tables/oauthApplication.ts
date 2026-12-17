@@ -1,6 +1,8 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import type { ClientJwks } from "../../../shared/clientKeys/index.ts";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import type { ClientJwks } from "../../../shared/clientKeys/interfaces/ClientJwks.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
 
 /**
  * The applications (OAuth clients) of a tenant (ADR G-0012 §7.4): what an

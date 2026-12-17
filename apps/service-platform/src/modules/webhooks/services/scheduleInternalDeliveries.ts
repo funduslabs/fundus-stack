@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 
 /**

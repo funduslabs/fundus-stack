@@ -1,11 +1,10 @@
 import { readValidatedHeaders, readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  deleteCurrentSessionHandler,
-  deleteCurrentSessionHeadersSchema,
-} from "../../../../../../../modules/identity/index.ts";
+import { deleteCurrentSessionHandler } from "../../../../../../../modules/identity/handlers/deleteCurrentSessionHandler.ts";
+import { deleteCurrentSessionHeadersSchema } from "../../../../../../../modules/identity/schemas/deleteCurrentSessionHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

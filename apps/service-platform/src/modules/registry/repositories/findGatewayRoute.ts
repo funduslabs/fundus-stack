@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { GatewayRouteIdInput } from "../interfaces/GatewayRouteIdInput.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";

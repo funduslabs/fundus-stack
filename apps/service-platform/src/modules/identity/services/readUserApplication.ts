@@ -1,4 +1,4 @@
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";

@@ -1,5 +1,5 @@
 import { and, eq, lt } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /** Deletes the notifications of the transaction's tenant created before a time. */

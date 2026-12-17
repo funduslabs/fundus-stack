@@ -1,9 +1,10 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
 import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction, type TenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ChangeTenantInput } from "../interfaces/ChangeTenantInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";

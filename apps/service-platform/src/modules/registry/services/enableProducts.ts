@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { EnableProductsInput } from "../interfaces/EnableProductsInput.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";

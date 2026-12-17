@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enqueueRelationshipDelete } from "../../../shared/outbox/index.ts";
+import { enqueueRelationshipDelete } from "../../../shared/outbox/enqueueRelationshipDelete.ts";
 import type { CustomerServiceAccessInput } from "../../../interfaces/CustomerServiceAccessInput.ts";
 import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
 

@@ -1,5 +1,5 @@
 import { and, count, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 

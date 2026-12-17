@@ -1,7 +1,8 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { peopleOnlyPermissionIds } from "../../../shared/authorization/index.ts";
+import { peopleOnlyPermissionIds } from "../../../shared/authorization/peopleOnlyPermissionIds.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
 import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
 import type { CreateBuiltInRolesInput } from "../../../interfaces/CreateBuiltInRolesInput.ts";
 import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";

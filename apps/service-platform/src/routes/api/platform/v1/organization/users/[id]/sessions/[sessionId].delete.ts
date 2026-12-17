@@ -4,13 +4,12 @@ import {
   readValidatedQuery,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  revokeUserSessionHandler,
-  revokeUserSessionHeadersSchema,
-  revokeUserSessionPathSchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { revokeUserSessionHandler } from "../../../../../../../../modules/identity/handlers/revokeUserSessionHandler.ts";
+import { revokeUserSessionHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionHeadersSchema.ts";
+import { revokeUserSessionPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

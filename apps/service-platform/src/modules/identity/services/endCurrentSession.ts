@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { updateSession } from "../repositories/updateSession.ts";

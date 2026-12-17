@@ -1,7 +1,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { PermissionIdsInput } from "../../../shared/authorization/index.ts";
+import type { PermissionIdsInput } from "../../../shared/authorization/interfaces/PermissionIdsInput.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 
 /**

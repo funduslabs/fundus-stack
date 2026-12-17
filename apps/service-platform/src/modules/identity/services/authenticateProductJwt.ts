@@ -1,9 +1,9 @@
 import { isUuid } from "@fundusstack/core";
 import type { PlatformJwtClaims } from "@fundusstack/server";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
-import { verifyServiceJwt } from "../../../shared/signing/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
+import { verifyServiceJwt } from "../../../shared/signing/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { AuthenticateProductJwtInput } from "../../../interfaces/AuthenticateProductJwtInput.ts";
 import type { ExchangedJwtCredential } from "../../../interfaces/ExchangedJwtCredential.ts";

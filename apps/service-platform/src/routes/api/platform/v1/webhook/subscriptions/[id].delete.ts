@@ -4,13 +4,12 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  deleteWebhookSubscriptionHandler,
-  deleteWebhookSubscriptionHeadersSchema,
-  deleteWebhookSubscriptionPathSchema,
-} from "../../../../../../modules/webhooks/index.ts";
+import { deleteWebhookSubscriptionHandler } from "../../../../../../modules/webhooks/handlers/deleteWebhookSubscriptionHandler.ts";
+import { deleteWebhookSubscriptionHeadersSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionHeadersSchema.ts";
+import { deleteWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

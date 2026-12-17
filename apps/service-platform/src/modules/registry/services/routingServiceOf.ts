@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
 
 /**
  * The slug of the service of the installation whose own credential (client

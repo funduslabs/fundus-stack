@@ -4,14 +4,13 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  deleteCustomerServiceHandler,
-  deleteCustomerServiceHeadersSchema,
-  deleteCustomerServicePathSchema,
-} from "../../../../../../modules/registry/index.ts";
-import { accessOperations } from "../../../../../../modules/access/index.ts";
+import { deleteCustomerServiceHandler } from "../../../../../../modules/registry/handlers/deleteCustomerServiceHandler.ts";
+import { deleteCustomerServiceHeadersSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServiceHeadersSchema.ts";
+import { deleteCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServicePathSchema.ts";
+import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

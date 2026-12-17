@@ -1,6 +1,6 @@
-import { holdsPermission } from "../../../shared/authorization/index.ts";
+import { holdsPermission } from "../../../shared/authorization/holdsPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
 

@@ -6,14 +6,13 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  updateUserHandler,
-  updateUserHeadersSchema,
-  updateUserPathSchema,
-  usersUpdateDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { updateUserHandler } from "../../../../../../modules/directory/handlers/updateUserHandler.ts";
+import { updateUserHeadersSchema } from "../../../../../../modules/directory/schemas/updateUserHeadersSchema.ts";
+import { updateUserPathSchema } from "../../../../../../modules/directory/schemas/updateUserPathSchema.ts";
+import { usersUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/usersUpdateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../shared/schemas/usersDocumentSchema.ts";
 

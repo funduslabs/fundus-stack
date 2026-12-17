@@ -1,5 +1,6 @@
-import { catalogPermissions, type PermissionDefinition } from "../shared/authorization/index.ts";
-import { withTenantTransaction } from "../shared/database/index.ts";
+import { catalogPermissions } from "../shared/authorization/catalogPermissions.ts";
+import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
+import { withTenantTransaction } from "../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../shared/requestTenantOf.ts";
 import type { CatalogueInput } from "../interfaces/CatalogueInput.ts";

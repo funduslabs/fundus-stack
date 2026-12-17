@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import { index, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { JWK } from "jose";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
 
 /**
  * The credentials with which a service account of a tenant signs in as an

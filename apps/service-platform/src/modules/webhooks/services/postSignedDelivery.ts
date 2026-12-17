@@ -1,6 +1,6 @@
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import { formatTraceparent } from "@fundusstack/server";
-import { withoutTraceContext } from "../../../shared/outbox/index.ts";
+import { withoutTraceContext } from "../../../shared/outbox/withoutTraceContext.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";

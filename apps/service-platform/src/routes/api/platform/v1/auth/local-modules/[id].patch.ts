@@ -6,15 +6,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  localModulesDocumentSchema,
-  localModulesUpdateDocumentSchema,
-  updateLocalModuleHandler,
-  updateLocalModuleHeadersSchema,
-  updateLocalModulePathSchema,
-} from "../../../../../../modules/registry/index.ts";
+import { localModulesDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesDocumentSchema.ts";
+import { localModulesUpdateDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesUpdateDocumentSchema.ts";
+import { updateLocalModuleHandler } from "../../../../../../modules/registry/handlers/updateLocalModuleHandler.ts";
+import { updateLocalModuleHeadersSchema } from "../../../../../../modules/registry/schemas/updateLocalModuleHeadersSchema.ts";
+import { updateLocalModulePathSchema } from "../../../../../../modules/registry/schemas/updateLocalModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

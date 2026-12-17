@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { NewApplication } from "../interfaces/NewApplication.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";

@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";

@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 import type { StartProductPurgeInput } from "../interfaces/StartProductPurgeInput.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";

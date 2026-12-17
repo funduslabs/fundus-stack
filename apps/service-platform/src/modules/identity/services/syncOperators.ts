@@ -1,15 +1,13 @@
 import { readRelationships, type RelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { installationObject } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import { installationObject } from "../../../shared/authorization/installationObject.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { operatorPartition } from "../../../shared/operatorPartition.ts";
-import {
-  applyQueuedRelationships,
-  enqueueRelationshipDelete,
-  enqueueRelationshipWrite,
-  reserveQueuedRelationships,
-} from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { enqueueRelationshipDelete } from "../../../shared/outbox/enqueueRelationshipDelete.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import { operatorSyncLockKey } from "../operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";

@@ -1,5 +1,5 @@
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { RevokeSessionsInput } from "../interfaces/RevokeSessionsInput.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";

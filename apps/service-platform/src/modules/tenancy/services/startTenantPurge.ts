@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
-import type { RegistryContext } from "../../../shared/products/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import type { RegistryContext } from "../../../shared/products/interfaces/RegistryContext.ts";
 import type { StartTenantPurgeInput } from "../interfaces/StartTenantPurgeInput.ts";
 import { insertDeletionConfirmations } from "../repositories/insertDeletionConfirmations.ts";
 

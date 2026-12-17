@@ -1,14 +1,12 @@
 import { checkPermission } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
-import {
-  assertTenantPermission,
-  hasTenantPermission,
-  notFoundError,
-  permissionNotHeldError,
-} from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
+import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
+import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { User } from "../../../interfaces/User.ts";

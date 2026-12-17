@@ -5,14 +5,13 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  authorizationDecisionsCreateDocumentSchema,
-  decideAuthorizationHandler,
-  decideAuthorizationPathSchema,
-  decideAuthorizationResponse200Schema,
-} from "../../../../../../../modules/identity/index.ts";
+import { authorizationDecisionsCreateDocumentSchema } from "../../../../../../../modules/identity/schemas/authorizationDecisionsCreateDocumentSchema.ts";
+import { decideAuthorizationHandler } from "../../../../../../../modules/identity/handlers/decideAuthorizationHandler.ts";
+import { decideAuthorizationPathSchema } from "../../../../../../../modules/identity/schemas/decideAuthorizationPathSchema.ts";
+import { decideAuthorizationResponse200Schema } from "../../../../../../../modules/identity/schemas/decideAuthorizationResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

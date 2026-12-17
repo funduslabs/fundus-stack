@@ -1,8 +1,8 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { hasOpenRelationships } from "../../../shared/outbox/index.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { hasOpenRelationships } from "../../../shared/outbox/hasOpenRelationships.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";

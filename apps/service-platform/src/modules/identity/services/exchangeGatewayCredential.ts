@@ -1,8 +1,9 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { GATEWAY_NAME } from "../../../shared/gatewayName.ts";
 import { operatorIssuerOf } from "../../../shared/operatorIssuerOf.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
-import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
+import { SERVICE_JWT_SECONDS } from "../../../shared/signing/SERVICE_JWT_SECONDS.ts";
+import { signServiceJwt } from "../../../shared/signing/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { lookupCustomerServices } from "../../../services/lookupCustomerServices.ts";
@@ -44,8 +45,7 @@ const SESSION_CLIENT_ID = "platform";
  * or token that authenticates nobody here is `invalid_grant`, a receiver that
  * is neither the platform nor a service the tenant enabled `invalid_target`.
  * A receiver `<slug>/<target>` is a gateway route of the tenant that is
- * switched on (policy § 9.6 (2)); a credential for the service `<slug>`
- * also counts for its routes.
+ * switched on (policy § 9.6 (2)); a credential for the service `<slug>` also counts for its routes.
  * The JWT has the principal as `sub`, the tenant of the host, the receiver as
  * `aud`, no `act`, and is valid 60 seconds. On the operator address the
  * gateway exchanges the session of an operator (`exchangeOperatorSession`).

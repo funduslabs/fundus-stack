@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
 import type { NewMfaFactor } from "../interfaces/NewMfaFactor.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";

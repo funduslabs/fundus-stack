@@ -1,9 +1,7 @@
-import {
-  hasResourcePermission,
-  notFoundError,
-  permissionMissingError,
-} from "../../../shared/authorization/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { hasResourcePermission } from "../../../shared/authorization/hasResourcePermission.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
+import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";

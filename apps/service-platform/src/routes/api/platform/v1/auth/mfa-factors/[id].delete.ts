@@ -4,13 +4,12 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  deleteUserMfaFactorHandler,
-  deleteUserMfaFactorHeadersSchema,
-  deleteUserMfaFactorPathSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { deleteUserMfaFactorHandler } from "../../../../../../modules/identity/handlers/deleteUserMfaFactorHandler.ts";
+import { deleteUserMfaFactorHeadersSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorHeadersSchema.ts";
+import { deleteUserMfaFactorPathSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

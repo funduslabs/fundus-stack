@@ -2,7 +2,7 @@ import { pageRowsInMemory } from "@fundusstack/server";
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
-import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { productSortValueOf } from "../mappers/productSortValueOf.ts";

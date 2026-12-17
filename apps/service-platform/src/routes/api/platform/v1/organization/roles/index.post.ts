@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createRoleHandler,
-  createRoleHeadersSchema,
-  rolesCreateDocumentSchema,
-  rolesDocumentSchema,
-} from "../../../../../../modules/access/index.ts";
+import { createRoleHandler } from "../../../../../../modules/access/handlers/createRoleHandler.ts";
+import { createRoleHeadersSchema } from "../../../../../../modules/access/schemas/createRoleHeadersSchema.ts";
+import { rolesCreateDocumentSchema } from "../../../../../../modules/access/schemas/rolesCreateDocumentSchema.ts";
+import { rolesDocumentSchema } from "../../../../../../modules/access/schemas/rolesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

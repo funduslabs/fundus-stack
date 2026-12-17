@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  createDeletionConfirmationHandler,
-  createDeletionConfirmationHeadersSchema,
-  deletionConfirmationsCreateDocumentSchema,
-  deletionConfirmationsDocumentSchema,
-} from "../../../../../modules/tenancy/index.ts";
+import { createDeletionConfirmationHandler } from "../../../../../modules/tenancy/handlers/createDeletionConfirmationHandler.ts";
+import { createDeletionConfirmationHeadersSchema } from "../../../../../modules/tenancy/schemas/createDeletionConfirmationHeadersSchema.ts";
+import { deletionConfirmationsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsCreateDocumentSchema.ts";
+import { deletionConfirmationsDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

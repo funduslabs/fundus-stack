@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedHeaders, readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  listRelationshipsHandler,
-  listRelationshipsHeadersSchema,
-  listRelationshipsQuerySchema,
-  relationshipsListDocumentSchema,
-} from "../../../../../modules/access/index.ts";
+import { listRelationshipsHandler } from "../../../../../modules/access/handlers/listRelationshipsHandler.ts";
+import { listRelationshipsHeadersSchema } from "../../../../../modules/access/schemas/listRelationshipsHeadersSchema.ts";
+import { listRelationshipsQuerySchema } from "../../../../../modules/access/schemas/listRelationshipsQuerySchema.ts";
+import { relationshipsListDocumentSchema } from "../../../../../modules/access/schemas/relationshipsListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

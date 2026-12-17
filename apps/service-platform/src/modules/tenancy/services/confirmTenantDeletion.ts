@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
 import { confirmDeletionRow } from "../repositories/confirmDeletionRow.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";

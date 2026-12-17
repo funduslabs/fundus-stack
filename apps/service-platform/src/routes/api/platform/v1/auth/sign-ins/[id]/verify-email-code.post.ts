@@ -6,19 +6,15 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  signInsDocumentSchema,
-  verifySignInEmailCodeHandler,
-  verifySignInEmailCodeHeadersSchema,
-  verifySignInEmailCodePathSchema,
-  verifySignInEmailCodeRequestBodySchema,
-} from "../../../../../../../modules/identity/index.ts";
+import { signInsDocumentSchema } from "../../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
+import { verifySignInEmailCodeHandler } from "../../../../../../../modules/identity/handlers/verifySignInEmailCodeHandler.ts";
+import { verifySignInEmailCodeHeadersSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeHeadersSchema.ts";
+import { verifySignInEmailCodePathSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodePathSchema.ts";
+import { verifySignInEmailCodeRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

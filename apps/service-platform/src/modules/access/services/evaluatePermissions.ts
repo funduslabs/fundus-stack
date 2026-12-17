@@ -1,4 +1,4 @@
-import { subjectOf } from "../../../shared/authorization/index.ts";
+import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { EvaluateInput } from "../interfaces/EvaluateInput.ts";
 import { answerChecks } from "./answerChecks.ts";

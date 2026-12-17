@@ -1,6 +1,6 @@
 import type { AuthorizationServerMetadata } from "../../../shared/interfaces/AuthorizationServerMetadata.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { clientAssertionAlgorithms } from "../../../shared/clientKeys/index.ts";
+import { clientAssertionAlgorithms } from "../../../shared/clientKeys/clientAssertionAlgorithms.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 

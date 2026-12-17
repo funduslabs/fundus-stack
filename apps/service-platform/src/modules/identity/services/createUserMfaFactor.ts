@@ -1,8 +1,8 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import { encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
-import { createTotpSecret } from "../../../shared/crypto/index.ts";
+import { createTotpSecret } from "../../../shared/crypto/createTotpSecret.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { CreatedMfaFactor } from "../interfaces/CreatedMfaFactor.ts";
 import type { CreateUserMfaFactorInput } from "../interfaces/CreateUserMfaFactorInput.ts";
 import { toOtpauthUri } from "../mappers/toOtpauthUri.ts";

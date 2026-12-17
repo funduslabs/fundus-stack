@@ -1,7 +1,8 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enqueueRelationshipWrite, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";
 import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
 import { toServiceAccountMembershipUpdate } from "../mappers/toServiceAccountMembershipUpdate.ts";

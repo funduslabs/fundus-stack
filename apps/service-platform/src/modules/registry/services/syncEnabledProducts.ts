@@ -1,6 +1,7 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";

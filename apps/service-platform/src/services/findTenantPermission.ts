@@ -1,4 +1,5 @@
-import { findCatalogPermission, type PermissionDefinition } from "../shared/authorization/index.ts";
+import { findCatalogPermission } from "../shared/authorization/findCatalogPermission.ts";
+import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
 import { isCustomerServiceSlug } from "../shared/isCustomerServiceSlug.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import type { CataloguePermissionInput } from "../interfaces/CataloguePermissionInput.ts";

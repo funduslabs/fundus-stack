@@ -5,18 +5,14 @@ import {
   readValidatedQuery,
 } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  redeliverWebhookHandler,
-  redeliverWebhookHeadersSchema,
-  redeliverWebhookPathSchema,
-  webhookDeliveriesDocumentSchema,
-} from "../../../../../../../modules/webhooks/index.ts";
+import { redeliverWebhookHandler } from "../../../../../../../modules/webhooks/handlers/redeliverWebhookHandler.ts";
+import { redeliverWebhookHeadersSchema } from "../../../../../../../modules/webhooks/schemas/redeliverWebhookHeadersSchema.ts";
+import { redeliverWebhookPathSchema } from "../../../../../../../modules/webhooks/schemas/redeliverWebhookPathSchema.ts";
+import { webhookDeliveriesDocumentSchema } from "../../../../../../../modules/webhooks/schemas/webhookDeliveriesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

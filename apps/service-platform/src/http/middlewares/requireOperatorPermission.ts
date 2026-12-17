@@ -1,5 +1,5 @@
 import type { Middleware } from "nitro/h3";
-import { assertOperatorPermission } from "../../shared/authorization/index.ts";
+import { assertOperatorPermission } from "../../shared/authorization/assertOperatorPermission.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 
 /**

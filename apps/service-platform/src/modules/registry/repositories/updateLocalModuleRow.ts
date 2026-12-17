@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import type { LocalModuleChangesInput } from "../interfaces/LocalModuleChangesInput.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";

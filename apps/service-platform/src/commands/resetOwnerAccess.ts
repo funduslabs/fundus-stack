@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { sendInvitationMail, directoryOperations } from "../modules/directory/index.ts";
-import { findSetupTenant, findTenantBySlug, resetOwnerAccessOfTenant } from "../modules/tenancy/index.ts";
+import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
+import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
+import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
+import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySlug.ts";
+import { resetOwnerAccessOfTenant } from "../modules/tenancy/services/resetOwnerAccessOfTenant.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
-import { resetUserCredentials } from "../modules/identity/index.ts";
+import { resetUserCredentials } from "../modules/identity/services/resetUserCredentials.ts";
 import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 
 /** How the command is called. */

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { findCatalogPermission } from "../../../shared/authorization/index.ts";
+import { findCatalogPermission } from "../../../shared/authorization/findCatalogPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";

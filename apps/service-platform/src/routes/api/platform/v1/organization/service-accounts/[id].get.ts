@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  getServiceAccountHandler,
-  getServiceAccountPathSchema,
-  getServiceAccountQuerySchema,
-  serviceAccountsDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { getServiceAccountHandler } from "../../../../../../modules/directory/handlers/getServiceAccountHandler.ts";
+import { getServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/getServiceAccountPathSchema.ts";
+import { getServiceAccountQuerySchema } from "../../../../../../modules/directory/schemas/getServiceAccountQuerySchema.ts";
+import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

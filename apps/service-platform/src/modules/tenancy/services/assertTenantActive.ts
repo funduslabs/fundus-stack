@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**

@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedHeaders, readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  listAuthorizedResourcesHeadersSchema,
-  listSubjectResourcesHandler,
-  listSubjectResourcesQuerySchema,
-  subjectResourcesListDocumentSchema,
-} from "../../../../../modules/access/index.ts";
+import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
+import { listSubjectResourcesHandler } from "../../../../../modules/access/handlers/listSubjectResourcesHandler.ts";
+import { listSubjectResourcesQuerySchema } from "../../../../../modules/access/schemas/listSubjectResourcesQuerySchema.ts";
+import { subjectResourcesListDocumentSchema } from "../../../../../modules/access/schemas/subjectResourcesListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

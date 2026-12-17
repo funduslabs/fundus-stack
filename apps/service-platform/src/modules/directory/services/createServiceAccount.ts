@@ -1,13 +1,11 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { assertTenantPermission } from "../../../shared/authorization/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import {
-  applyQueuedRelationships,
-  emitEvent,
-  enqueueRelationshipWrite,
-  reserveQueuedRelationships,
-} from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateServiceAccountInput } from "../interfaces/CreateServiceAccountInput.ts";

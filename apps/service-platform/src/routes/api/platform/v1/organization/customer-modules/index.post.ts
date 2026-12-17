@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createCustomerModuleHandler,
-  createCustomerModuleHeadersSchema,
-  customerModulesCreateDocumentSchema,
-  customerModulesDocumentSchema,
-} from "../../../../../../modules/registry/index.ts";
+import { createCustomerModuleHandler } from "../../../../../../modules/registry/handlers/createCustomerModuleHandler.ts";
+import { createCustomerModuleHeadersSchema } from "../../../../../../modules/registry/schemas/createCustomerModuleHeadersSchema.ts";
+import { customerModulesCreateDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesCreateDocumentSchema.ts";
+import { customerModulesDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

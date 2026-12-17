@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { sendMail } from "../../../shared/clients/mailer/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import { sendMail } from "../../../shared/clients/mailer/sendMail.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";

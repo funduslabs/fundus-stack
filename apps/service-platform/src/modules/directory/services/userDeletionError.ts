@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
 import type { UserDeletion } from "../interfaces/UserDeletion.ts";
 
 /**

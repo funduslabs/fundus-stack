@@ -5,22 +5,18 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  createTenantHandler,
-  createTenantHeadersSchema,
-  tenantsCreateDocumentSchema,
-} from "../../../../../modules/tenancy/index.ts";
+import { createTenantHandler } from "../../../../../modules/tenancy/handlers/createTenantHandler.ts";
+import { createTenantHeadersSchema } from "../../../../../modules/tenancy/schemas/createTenantHeadersSchema.ts";
+import { tenantsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../shared/schemas/tenantsDocumentSchema.ts";
-import { accessOperations } from "../../../../../modules/access/index.ts";
-import { directoryOperations } from "../../../../../modules/directory/index.ts";
-import { registryOperations } from "../../../../../modules/registry/index.ts";
+import { accessOperations } from "../../../../../modules/access/services/accessOperations.ts";
+import { directoryOperations } from "../../../../../modules/directory/services/directoryOperations.ts";
+import { registryOperations } from "../../../../../modules/registry/services/registryOperations.ts";
 
 defineRouteMeta({
   openAPI: {

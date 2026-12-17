@@ -1,6 +1,6 @@
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import type { Tenant } from "../../interfaces/Tenant.ts";
-import { platformSlug } from "../outbox/index.ts";
+import { platformSlug } from "../outbox/platformSlug.ts";
 import { tenantIssuerOf } from "../tenantIssuerOf.ts";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";

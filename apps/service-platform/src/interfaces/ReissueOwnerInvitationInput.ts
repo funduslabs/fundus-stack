@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
 
 /**
  * The tenant whose owner invitation to send again, in an open transaction.

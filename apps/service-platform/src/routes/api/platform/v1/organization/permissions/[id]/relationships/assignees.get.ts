@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  assigneeLinkageDocumentSchema,
-  listPermissionAssigneesHandler,
-  listPermissionAssigneesPathSchema,
-  listPermissionAssigneesQuerySchema,
-} from "../../../../../../../../modules/access/index.ts";
+import { assigneeLinkageDocumentSchema } from "../../../../../../../../modules/access/schemas/assigneeLinkageDocumentSchema.ts";
+import { listPermissionAssigneesHandler } from "../../../../../../../../modules/access/handlers/listPermissionAssigneesHandler.ts";
+import { listPermissionAssigneesPathSchema } from "../../../../../../../../modules/access/schemas/listPermissionAssigneesPathSchema.ts";
+import { listPermissionAssigneesQuerySchema } from "../../../../../../../../modules/access/schemas/listPermissionAssigneesQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

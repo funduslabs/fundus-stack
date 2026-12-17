@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  createGatewayRouteHandler,
-  createGatewayRouteHeadersSchema,
-  gatewayRoutesCreateDocumentSchema,
-  gatewayRoutesDocumentSchema,
-} from "../../../../../modules/registry/index.ts";
+import { createGatewayRouteHandler } from "../../../../../modules/registry/handlers/createGatewayRouteHandler.ts";
+import { createGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/createGatewayRouteHeadersSchema.ts";
+import { gatewayRoutesCreateDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesCreateDocumentSchema.ts";
+import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

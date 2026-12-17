@@ -1,6 +1,7 @@
 import { isUuid } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent, type EventConsumer } from "../../../shared/outbox/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";

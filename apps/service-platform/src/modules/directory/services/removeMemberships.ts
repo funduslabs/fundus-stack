@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { MemberInTransactionInput } from "../interfaces/MemberInTransactionInput.ts";
 import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";

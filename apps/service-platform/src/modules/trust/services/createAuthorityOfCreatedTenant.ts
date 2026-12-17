@@ -1,4 +1,4 @@
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 
 /**

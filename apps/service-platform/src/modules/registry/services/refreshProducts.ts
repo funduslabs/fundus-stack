@@ -1,8 +1,9 @@
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
-import { manifestSchema } from "@fundusstack/manifest";
+import { manifestSchema, namespaceOf } from "@fundusstack/manifest";
 import { sql } from "drizzle-orm";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { namespaceOf, type ProductManifest, type RegisteredProduct } from "../../../shared/products/index.ts";
+import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
 import type { StoredProduct } from "../interfaces/StoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";

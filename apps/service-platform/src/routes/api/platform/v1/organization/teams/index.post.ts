@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createTeamHandler,
-  createTeamHeadersSchema,
-  teamsCreateDocumentSchema,
-  teamsDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { createTeamHandler } from "../../../../../../modules/directory/handlers/createTeamHandler.ts";
+import { createTeamHeadersSchema } from "../../../../../../modules/directory/schemas/createTeamHeadersSchema.ts";
+import { teamsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/teamsCreateDocumentSchema.ts";
+import { teamsDocumentSchema } from "../../../../../../modules/directory/schemas/teamsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

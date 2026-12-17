@@ -4,13 +4,12 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  revokeDelegationHandler,
-  revokeDelegationHeadersSchema,
-  revokeDelegationPathSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { revokeDelegationHandler } from "../../../../../../modules/identity/handlers/revokeDelegationHandler.ts";
+import { revokeDelegationHeadersSchema } from "../../../../../../modules/identity/schemas/revokeDelegationHeadersSchema.ts";
+import { revokeDelegationPathSchema } from "../../../../../../modules/identity/schemas/revokeDelegationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

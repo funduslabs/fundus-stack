@@ -1,13 +1,12 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  getCurrentSessionHandler,
-  getCurrentSessionQuerySchema,
-  sessionsDocumentSchema,
-} from "../../../../../../../modules/identity/index.ts";
+import { getCurrentSessionHandler } from "../../../../../../../modules/identity/handlers/getCurrentSessionHandler.ts";
+import { getCurrentSessionQuerySchema } from "../../../../../../../modules/identity/schemas/getCurrentSessionQuerySchema.ts";
+import { sessionsDocumentSchema } from "../../../../../../../modules/identity/schemas/sessionsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

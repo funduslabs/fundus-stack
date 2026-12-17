@@ -1,5 +1,5 @@
 import { type Relationship, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { customerPermissionObjectOf } from "../../../shared/authorization/index.ts";
+import { customerPermissionObjectOf } from "../../../shared/authorization/customerPermissionObjectOf.ts";
 import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 

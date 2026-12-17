@@ -1,7 +1,8 @@
 import { isUuid } from "@fundusstack/core";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
-import { clientAssertionAlgorithms, createClientKeysResolver } from "../../../shared/clientKeys/index.ts";
+import { clientAssertionAlgorithms } from "../../../shared/clientKeys/clientAssertionAlgorithms.ts";
+import { createClientKeysResolver } from "../../../shared/clientKeys/createClientKeysResolver.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { GrantAssertionInput } from "../interfaces/GrantAssertionInput.ts";
 import type { GrantAssertionSubject } from "../interfaces/GrantAssertionSubject.ts";

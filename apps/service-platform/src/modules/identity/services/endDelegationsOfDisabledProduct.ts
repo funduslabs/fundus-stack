@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 

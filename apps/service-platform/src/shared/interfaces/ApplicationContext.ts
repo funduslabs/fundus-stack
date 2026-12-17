@@ -4,15 +4,15 @@ import type { IMtlsFetch } from "@fundusstack/mtls";
 import type { ThrowingDataKeys } from "../secrets/secretsBridge.ts";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
-import type { MailTransport } from "../clients/mailer/index.ts";
-import type { ClientKeysCache } from "../clientKeys/index.ts";
+import type { MailTransport } from "../clients/mailer/interfaces/MailTransport.ts";
+import type { ClientKeysCache } from "../clientKeys/interfaces/ClientKeysCache.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
 import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
 import type { HttpOperations } from "../../interfaces/HttpOperations.ts";
-import type { ProductRegistry } from "../products/index.ts";
-import type { SigningKeyCache } from "../signing/index.ts";
-import type { RateLimitStore } from "../rateLimits/index.ts";
-import type { RealtimeHub } from "../realtime/index.ts";
+import type { ProductRegistry } from "../products/interfaces/ProductRegistry.ts";
+import type { SigningKeyCache } from "../signing/interfaces/SigningKeyCache.ts";
+import type { RateLimitStore } from "../rateLimits/interfaces/RateLimitStore.ts";
+import type { RealtimeHub } from "../realtime/interfaces/RealtimeHub.ts";
 import type { StartState } from "../startup/interfaces/StartState.ts";
 
 /**

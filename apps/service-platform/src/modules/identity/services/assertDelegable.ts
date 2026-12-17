@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
-import { platformSlug } from "../../../shared/outbox/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
+import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
 

@@ -1,5 +1,5 @@
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 
 /**
  * The acceptance of an invitation inside the caller's tenant transaction.

@@ -6,19 +6,15 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  enrollSignInMfaHandler,
-  enrollSignInMfaHeadersSchema,
-  enrollSignInMfaPathSchema,
-  enrollSignInMfaRequestBodySchema,
-  enrollSignInMfaResponse200Schema,
-} from "../../../../../../../modules/identity/index.ts";
+import { enrollSignInMfaHandler } from "../../../../../../../modules/identity/handlers/enrollSignInMfaHandler.ts";
+import { enrollSignInMfaHeadersSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaHeadersSchema.ts";
+import { enrollSignInMfaPathSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaPathSchema.ts";
+import { enrollSignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaRequestBodySchema.ts";
+import { enrollSignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

@@ -1,16 +1,12 @@
 import { readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
-import {
-  operationMiddleware,
-  operationResponses,
-  refuseSecretInBody,
-} from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
+import { refuseSecretInBody } from "../../../../../../http/middlewares/refuseSecretInBody.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  revokeTokenHandler,
-  revokeTokenRequestBodySchema,
-} from "../../../../../../modules/identity/index.ts";
+import { revokeTokenHandler } from "../../../../../../modules/identity/handlers/revokeTokenHandler.ts";
+import { revokeTokenRequestBodySchema } from "../../../../../../modules/identity/schemas/revokeTokenRequestBodySchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -5,20 +5,16 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  resendTenantOwnerInvitationHandler,
-  resendTenantOwnerInvitationHeadersSchema,
-  resendTenantOwnerInvitationPathSchema,
-} from "../../../../../../modules/tenancy/index.ts";
+import { resendTenantOwnerInvitationHandler } from "../../../../../../modules/tenancy/handlers/resendTenantOwnerInvitationHandler.ts";
+import { resendTenantOwnerInvitationHeadersSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationHeadersSchema.ts";
+import { resendTenantOwnerInvitationPathSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
-import { directoryOperations } from "../../../../../../modules/directory/index.ts";
+import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
 
 defineRouteMeta({
   openAPI: {

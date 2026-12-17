@@ -1,15 +1,14 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  getTenantProductQuerySchema,
-  tenantProductPathSchema,
-  tenantProductsDocumentSchema,
-  getTenantProductHandler,
-} from "../../../../../../../modules/registry/index.ts";
-import { readTenant } from "../../../../../../../modules/tenancy/index.ts";
+import { getTenantProductQuerySchema } from "../../../../../../../modules/registry/schemas/getTenantProductQuerySchema.ts";
+import { tenantProductPathSchema } from "../../../../../../../modules/registry/schemas/tenantProductPathSchema.ts";
+import { tenantProductsDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsDocumentSchema.ts";
+import { getTenantProductHandler } from "../../../../../../../modules/registry/handlers/getTenantProductHandler.ts";
+import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";
 
 defineRouteMeta({
   openAPI: {

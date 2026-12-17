@@ -5,15 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  addTeamPermissionsHandler,
-  addTeamPermissionsPathSchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { addTeamPermissionsHandler } from "../../../../../../../../modules/directory/handlers/addTeamPermissionsHandler.ts";
+import { addTeamPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/addTeamPermissionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
-import { accessOperations } from "../../../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

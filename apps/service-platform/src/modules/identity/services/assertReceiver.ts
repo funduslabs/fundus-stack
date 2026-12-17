@@ -1,6 +1,6 @@
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ReceiverInput } from "../interfaces/ReceiverInput.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
 import type { BuiltInRoleInput } from "../interfaces/BuiltInRoleInput.ts";
 import type { RoleRow } from "../interfaces/RoleRow.ts";
 import { accessRole } from "../tables/accessRole.ts";

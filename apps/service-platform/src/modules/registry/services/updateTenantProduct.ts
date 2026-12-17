@@ -1,8 +1,9 @@
 import { FundusError } from "@fundusstack/core";
 import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";

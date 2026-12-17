@@ -5,20 +5,16 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createInvitationHandler,
-  createInvitationHeadersSchema,
-  invitationsCreateDocumentSchema,
-  invitationsDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { createInvitationHandler } from "../../../../../../modules/directory/handlers/createInvitationHandler.ts";
+import { createInvitationHeadersSchema } from "../../../../../../modules/directory/schemas/createInvitationHeadersSchema.ts";
+import { invitationsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsCreateDocumentSchema.ts";
+import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -1,9 +1,10 @@
 import { createWebhookSecret } from "@fundusstack/events-server";
 import { encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
-import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
+import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RotatedWebhookSecret } from "../interfaces/RotatedWebhookSecret.ts";

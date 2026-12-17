@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedHeaders, readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  resourcesListDocumentSchema,
-  listAuthorizedResourcesHandler,
-  listAuthorizedResourcesHeadersSchema,
-  listAuthorizedResourcesQuerySchema,
-} from "../../../../../modules/access/index.ts";
+import { resourcesListDocumentSchema } from "../../../../../modules/access/schemas/resourcesListDocumentSchema.ts";
+import { listAuthorizedResourcesHandler } from "../../../../../modules/access/handlers/listAuthorizedResourcesHandler.ts";
+import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
+import { listAuthorizedResourcesQuerySchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

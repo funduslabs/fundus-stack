@@ -1,5 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { InsertRecoveryCodesInput } from "../interfaces/InsertRecoveryCodesInput.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 

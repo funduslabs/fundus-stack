@@ -1,4 +1,4 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";

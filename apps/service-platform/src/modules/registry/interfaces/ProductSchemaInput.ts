@@ -1,4 +1,5 @@
-import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
+import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 
 /**
  * What `writeProductSchema` writes the schema for.

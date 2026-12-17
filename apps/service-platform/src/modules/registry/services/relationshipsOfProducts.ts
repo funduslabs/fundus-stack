@@ -1,6 +1,6 @@
 import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { RegisteredProduct } from "../../../shared/products/index.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**

@@ -1,4 +1,5 @@
-import { applyQueuedRelationships, type EventConsumer } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { markTenantReady } from "./markTenantReady.ts";
 
 /**

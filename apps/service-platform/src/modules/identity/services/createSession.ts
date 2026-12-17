@@ -1,6 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { recordUserSignIn } from "../../../repositories/recordUserSignIn.ts";
 import type { CreateSessionInput } from "../interfaces/CreateSessionInput.ts";

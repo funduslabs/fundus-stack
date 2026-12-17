@@ -1,7 +1,7 @@
 import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { peopleOnlyPermissionIds } from "../../../shared/authorization/index.ts";
+import { peopleOnlyPermissionIds } from "../../../shared/authorization/peopleOnlyPermissionIds.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { RegisteredProduct } from "../../../shared/products/index.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /** The subjects a people-only relation no longer accepts. */

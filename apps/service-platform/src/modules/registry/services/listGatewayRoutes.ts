@@ -1,6 +1,6 @@
 import type { ListPage } from "@fundusstack/server";
 import { readListPage } from "../../../http/serverReaders.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";

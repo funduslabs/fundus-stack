@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  customerServicesDocumentSchema,
-  getCustomerServiceHandler,
-  getCustomerServicePathSchema,
-  getCustomerServiceQuerySchema,
-} from "../../../../../../modules/registry/index.ts";
+import { customerServicesDocumentSchema } from "../../../../../../modules/registry/schemas/customerServicesDocumentSchema.ts";
+import { getCustomerServiceHandler } from "../../../../../../modules/registry/handlers/getCustomerServiceHandler.ts";
+import { getCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/getCustomerServicePathSchema.ts";
+import { getCustomerServiceQuerySchema } from "../../../../../../modules/registry/schemas/getCustomerServiceQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

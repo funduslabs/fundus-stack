@@ -6,19 +6,15 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  verifySignInMfaHandler,
-  verifySignInMfaHeadersSchema,
-  verifySignInMfaPathSchema,
-  verifySignInMfaRequestBodySchema,
-  verifySignInMfaResponse200Schema,
-} from "../../../../../../../modules/identity/index.ts";
+import { verifySignInMfaHandler } from "../../../../../../../modules/identity/handlers/verifySignInMfaHandler.ts";
+import { verifySignInMfaHeadersSchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaHeadersSchema.ts";
+import { verifySignInMfaPathSchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaPathSchema.ts";
+import { verifySignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaRequestBodySchema.ts";
+import { verifySignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/verifySignInMfaResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
