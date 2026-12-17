@@ -50,6 +50,7 @@ export const manifestObjectSchema: z.ZodObject<
               },
               z.core.$catchall<z.ZodString>
             >;
+            isPeopleOnly: z.ZodDefault<z.ZodBoolean>;
           },
           z.core.$strict
         >

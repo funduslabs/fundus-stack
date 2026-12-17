@@ -31,6 +31,7 @@ export { lookupPermittedIds } from "./lookupPermittedIds.ts";
 export { notFoundError } from "./notFoundError.ts";
 export { permissionMissingError } from "./permissionMissingError.ts";
 export { permissionNotHeldError } from "./permissionNotHeldError.ts";
+export { peopleOnlyPermissionIds } from "./peopleOnlyPermissionIds.ts";
 export { platformPermissions } from "./platformPermissions.ts";
 export { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 export { subjectOf } from "./subjectOf.ts";

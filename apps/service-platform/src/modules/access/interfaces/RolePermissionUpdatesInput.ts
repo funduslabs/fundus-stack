@@ -8,6 +8,8 @@ export interface RolePermissionUpdatesInput {
   readonly roleId: string;
   /** Permission ids. */
   readonly permissionIds: readonly string[];
+  /** Ids of the permissions only people may hold, which a role grants only to users. */
+  readonly peopleOnlyIds: readonly string[];
   /** `touch` to add them, `delete` to remove them. */
   readonly operation: "touch" | "delete";
 }

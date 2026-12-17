@@ -5,6 +5,7 @@ import { createBuiltInRoles } from "./createBuiltInRoles.ts";
 import { deleteCustomerServiceAccess } from "./deleteCustomerServiceAccess.ts";
 import { deleteProductAccess } from "./deleteProductAccess.ts";
 import { deleteTenantRelationships } from "./deleteTenantRelationships.ts";
+import { dropNonPersonAssignments } from "./dropNonPersonAssignments.ts";
 import { giveAssignments } from "./giveAssignments.ts";
 import { giveInvitedRoles } from "./giveInvitedRoles.ts";
 import { removeSubjectAssignments } from "./removeSubjectAssignments.ts";
@@ -24,4 +25,5 @@ export const accessOperations: AccessOperations = {
   deleteTenantRelationships,
   deleteProductAccess,
   deleteCustomerServiceAccess,
+  dropNonPersonAssignments,
 };

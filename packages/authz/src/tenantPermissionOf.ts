@@ -1,0 +1,14 @@
+import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
+import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
+
+/**
+ * The `tenant` permission of a catalogue permission, gated by the product being enabled for product permissions,
+ * and for a people-only one by the holder being a user.
+ */
+export function tenantPermissionOf(permission: SchemaPermission): string {
+  const name = spiceDbPermissionNameOf(permission.id);
+  const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
+  if (permission.namespace === "platform") return `  permission ${name} = ${held}`;
+  const reached = permission.isPeopleOnly === true ? "person" : "principal";
+  return `  permission ${name} = ${held} & enabled_${spiceDbPermissionNameOf(permission.namespace)}->${reached}`;
+}

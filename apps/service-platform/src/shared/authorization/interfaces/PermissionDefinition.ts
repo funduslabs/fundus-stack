@@ -13,6 +13,8 @@ export interface PermissionDefinition {
   readonly namespace: string;
   /** Slug of the product it belongs to; absent for platform permissions. */
   readonly product?: string;
+  /** Only users may hold it: a product's permission its manifest marks `isPeopleOnly`. */
+  readonly isPeopleOnly?: boolean;
   /** Built-in roles (besides `owner`, which holds every permission) that hold it in a new organization. */
   readonly roles: readonly ("admin" | "member")[];
 }

@@ -39,7 +39,11 @@ export default definePlugin((nitroApp) => {
         registry: registryOperations,
       }),
     syncEnabledProducts: async (context) =>
-      syncEnabledProducts(context, { tenantIds: await listTenantIds(context), isTenantChangeable }),
+      syncEnabledProducts(context, {
+        tenantIds: await listTenantIds(context),
+        isTenantChangeable,
+        dropNonPersonAssignments: accessOperations.dropNonPersonAssignments,
+      }),
     syncOperators,
     rewrapDataKeys: async (context) => {
       const owners = [installationKeyOwner, ...(await listTenantIds(context))];

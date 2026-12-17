@@ -5,6 +5,7 @@ import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 /**
  * Turns a permission of the catalogue into its `permissions` resource.
  * Platform permissions have no product; product permissions link theirs.
+ * `isPeopleOnly` tells whether only users may hold it.
  */
 export function toPermissionResource(
   _context: RequestContext,
@@ -18,6 +19,7 @@ export function toPermissionResource(
       name: permission.name,
       description: permission.description,
       namespace: permission.namespace,
+      isPeopleOnly: permission.isPeopleOnly === true,
     },
     relationships: {
       product: {

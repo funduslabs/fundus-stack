@@ -28,7 +28,8 @@ const TENANT_CONCURRENCY = 6;
  * product that has no row for the tenant (a disable whose relationships
  * were not removed). It also queues the permissions of services of every
  * installed product, enabled or not (`queueServiceGrants`), so a tenant that
- * existed before has them. A product that is no longer installed keeps its row,
+ * existed before has them, and takes the people-only permissions from the
+ * service accounts and teams given them before they became people-only. A product that is no longer installed keeps its row,
  * so enabling it again restores its data.
  *
  * It never writes to SpiceDB directly. Per tenant it holds
@@ -62,6 +63,7 @@ export async function syncEnabledProducts(
           const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
           const held = found.get(tenantId);
           const disabled = installed.filter((slug) => !enabled.includes(slug) && held?.has(slug) === true);
+          await input.dropNonPersonAssignments(context, { transaction });
           await queueServiceGrants(context, transaction);
           await queueEnabledRelationships(transaction, { enabled, disabled });
           await reserveQueuedRelationships(transaction);

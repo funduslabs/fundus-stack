@@ -53,6 +53,22 @@ describe("composeSchema", () => {
     expect(schema).toContain("permission grants_notes_use = notes_use & assignee");
   });
 
+  it("lets only users hold a people-only permission of a product", () => {
+    const schema = composeSchema({
+      permissions: [...permissions, { id: "notes.reveal", namespace: "notes", isPeopleOnly: true }],
+      products: [{ namespace: "notes", fragment: "" }],
+    });
+    expect(schema).toContain("relation assigned_notes_reveal: user\n");
+    expect(schema).toContain("relation notes_reveal: user:*\n");
+    expect(schema).toContain(
+      "permission notes_reveal = (owner + assigned_notes_reveal + role->grants_notes_reveal) & member & enabled_notes->person\n",
+    );
+    expect(schema).toContain(
+      "relation assigned_notes_use: user | service_account | team#member | team#all_members\n",
+    );
+    expect(schema).toMatch(/definition product \{[^}]*relation person: user:\*\n/u);
+  });
+
   it("gives the operators of the installation the permission operator on the installation", () => {
     const schema = composeSchema({ permissions: [], products: [] });
     expect(schema).toMatch(

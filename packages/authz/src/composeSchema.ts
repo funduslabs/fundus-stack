@@ -1,8 +1,10 @@
 import { ASSIGNEE_TYPES } from "./assigneeTypes.ts";
+import { assignedRelationOf } from "./assignedRelationOf.ts";
 import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
 import type { SchemaInput } from "./interfaces/SchemaInput.ts";
-import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
+import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
+import { tenantPermissionOf } from "./tenantPermissionOf.ts";
 
 /**
  * Composes the SpiceDB schema (ADR G-0011 §7.2, ADR G-0012 §6.6) the
@@ -17,7 +19,11 @@ import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
  * its owners (the built-in role `owner`), by whoever was given it directly
  * (`assigned_<permission>`), and by the assignees of every role of the
  * tenant that contains it (`role#<permission>` holds the wildcards
- * `user:*` and `service_account:*`). The built-in role `member` has the
+ * `user:*` and `service_account:*`). A people-only permission of a
+ * product accepts only users: `assigned_<permission>` takes `user`,
+ * `role#<permission>` only `user:*`, and the tenant's permission also
+ * needs the product's `person` (every user), so neither an owner nor a
+ * team gives it to a service account. The built-in role `member` has the
  * assignee `user:*`, so every active user holds it. Assigned to a team, a
  * role or permission reaches `team#member`, or with subteams
  * `team#all_members`. A product's permissions hold only while the product is
@@ -59,7 +65,7 @@ definition tenant {
   /** The service accounts of the tenant's customer services, each writing only below its own slug. */
   relation event_publisher: service_account
 ${namespaces.map((namespace) => `  relation enabled_${namespace}: product`).join("\n")}
-${permissionNames.map((name) => `  relation assigned_${name}: ${ASSIGNEE_TYPES}`).join("\n")}
+${input.permissions.map((permission) => assignedRelationOf(permission)).join("\n")}
 
   /** An active holder of the built-in role owner. */
   permission is_owner = owner & member
@@ -86,7 +92,7 @@ definition product_namespace {
 definition role {
   relation tenant: tenant
   relation assignee: user | user:* | ${ASSIGNEE_TYPES.replace("user | ", "")}
-${permissionNames.map((name) => `  relation ${name}: user:* | service_account:*`).join("\n")}
+${input.permissions.map((permission) => rolePermissionRelationOf(permission)).join("\n")}
 
 ${permissionNames.map((name) => `  permission grants_${name} = ${name} & assignee`).join("\n")}
 }
@@ -153,9 +159,13 @@ definition delegation {
   permission reach = receiver
 }
 
-/** A product of the installation; principal is every user and service account, reached while a tenant has it enabled. */
+/**
+ * A product of the installation, reached while a tenant has it enabled: principal is every user and service
+ * account, person every user, which its people-only permissions need.
+ */
 definition product {
   relation principal: user:* | service_account:*
+  relation person: user:*
 }
 
 /** An operator of the installation: a person who runs it, listed in its configuration and in no tenant. */
@@ -172,13 +182,4 @@ definition installation {
 `;
   const fragments = input.products.map((product) => product.fragment.trim()).filter((text) => text !== "");
   return [base, ...fragments].join("\n\n");
-}
-
-/** The `tenant` permission of a catalogue permission, gated by the product being enabled for product permissions. */
-function tenantPermissionOf(permission: SchemaPermission): string {
-  const name = spiceDbPermissionNameOf(permission.id);
-  const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
-  return permission.namespace === "platform"
-    ? `  permission ${name} = ${held}`
-    : `  permission ${name} = ${held} & enabled_${spiceDbPermissionNameOf(permission.namespace)}->principal`;
 }

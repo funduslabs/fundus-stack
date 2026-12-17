@@ -11,7 +11,7 @@ Feature: List the permissions that can be given
   Scenario: A member lists the catalogue
     When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
     Then the response status is 200
-    And the response lists 18 resources
+    And the response lists 19 resources
     And the response value "/data/0/id" is "notes.edit"
     And the response value "/data/0/attributes/name" is "Edit notebooks"
     And the response value "/data/0/attributes/namespace" is "notes"
@@ -23,6 +23,9 @@ Feature: List the permissions that can be given
     And the response value "/data/16/id" is "work-log.read_records"
     And the response value "/data/16/attributes/namespace" is "work-log"
     And the response value "/data/16/relationships/product/data/id" is "work-log"
+    And the response value "/data/16/attributes/isPeopleOnly" is "false"
+    And the response value "/data/17/id" is "work-log.sign_off"
+    And the response value "/data/17/attributes/isPeopleOnly" is "true"
     And the response matches the documented schema
 
   Scenario: The catalogue is filtered by namespace and product
@@ -41,7 +44,7 @@ Feature: List the permissions that can be given
     And the response has no value "/data/0/attributes/namespace"
     And I remember the response value "/links/next" as "next"
     When "bob" sends GET "{next}" to tenant "acme"
-    Then the response lists the resources "platform.manage_teams,platform.manage_users,platform.manage_webhooks,platform.view_access,platform.view_directory,wiki.use,work-log.read_records,work-log.use" in this order
+    Then the response lists the resources "platform.manage_teams,platform.manage_users,platform.manage_webhooks,platform.view_access,platform.view_directory,wiki.use,work-log.read_records,work-log.sign_off,work-log.use" in this order
     And I remember the response value "/links/prev" as "prev"
     When "bob" sends GET "{prev}" to tenant "acme"
     Then the response lists 10 resources

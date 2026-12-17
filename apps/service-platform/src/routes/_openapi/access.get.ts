@@ -152,6 +152,12 @@ defineRouteMeta({
                 examples: ["platform", "mcp_gateway"],
                 readOnly: true,
               },
+              isPeopleOnly: {
+                type: "boolean",
+                description:
+                  "Only users may hold it: it cannot be given to a service account or team, and a role grants it only to the users among its assignees.",
+                readOnly: true,
+              },
             },
           },
           Permissions: {

@@ -11,6 +11,7 @@ import type { InvitedRolesInput } from "./InvitedRolesInput.ts";
 import type { SubjectInTransactionInput } from "./SubjectInTransactionInput.ts";
 import type { TakenAssignments } from "./TakenAssignments.ts";
 import type { TeamAccessInput } from "./TeamAccessInput.ts";
+import type { TransactionInput } from "./TransactionInput.ts";
 
 /**
  * The writes of access that directory, registry and tenancy run inside their own
@@ -54,4 +55,6 @@ export interface AccessOperations {
     context: RequestContext,
     input: CustomerServiceAccessInput,
   ) => Promise<void>;
+  /** Takes people-only permissions from the service accounts and teams they were given to before. */
+  readonly dropNonPersonAssignments: (context: ApplicationContext, input: TransactionInput) => Promise<void>;
 }

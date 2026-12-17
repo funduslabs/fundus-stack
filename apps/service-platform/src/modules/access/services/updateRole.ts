@@ -1,6 +1,6 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, peopleOnlyPermissionIds } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
@@ -63,18 +63,21 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
       if (row === undefined) throw notFoundError("The role");
       await insertRolePermissions(transaction, { roleId: role.id, permissionIds: changes.added });
       await deleteRolePermissions(transaction, { roleId: role.id, permissionIds: changes.removed });
+      const peopleOnlyIds = peopleOnlyPermissionIds(context);
       await enqueueRelationshipWrite(transaction, {
         updates: [
           ...toRolePermissionUpdates({
             tenantId,
             roleId: role.id,
             permissionIds: changes.added,
+            peopleOnlyIds,
             operation: "touch",
           }),
           ...toRolePermissionUpdates({
             tenantId,
             roleId: role.id,
             permissionIds: changes.removed,
+            peopleOnlyIds,
             operation: "delete",
           }),
         ],
