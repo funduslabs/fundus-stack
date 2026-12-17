@@ -49,6 +49,19 @@ function openCommandMenu(search = "", group?: string): NonNullable<Story["play"]
   };
 }
 
+/**
+ * Opens the notifications in the top bar as a user does and waits until
+ * `shown` is in their panel: a notification, the empty state or the error.
+ */
+function openNotifications(shown: string): NonNullable<Story["play"]> {
+  return async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByRole("button", { name: /^(Notifications|Benachrichtigungen)/u }));
+    const panel = await page.findByRole("dialog", { name: /^(Notifications|Benachrichtigungen)$/u });
+    await within(panel).findByText(shown, {}, { timeout: 3000 });
+  };
+}
+
 export const Home = at({ path: "/", heading: "Welcome, Ada" });
 export const HomeAsMember = at({ path: "/", heading: "Welcome, Bob" }, { persona: MEMBER });
 /** A product's own address only leads to its first page. */
@@ -190,6 +203,26 @@ export const Webhook = at({
   path: "/organization/webhooks/01900000-000f-7736-8965-6d0000000000",
   heading: "https://siem.kestrel.example/fundus",
 });
+
+/** The notifications in the top bar: 3 unread of 23, newest first, 10 a page; most link to the page they are about. */
+export const Notifications: Story = {
+  ...at({ path: "/", heading: "Welcome, Ada" }),
+  play: openNotifications("Grace shared “Quarterly plan” with you"),
+};
+/** A user without notifications. */
+export const NotificationsEmpty: Story = {
+  ...at({ path: "/", heading: "Welcome, Ada" }, { notifications: "none" }),
+  play: openNotifications("No notifications"),
+};
+/** The notifications cannot be read: the panel says so and offers to try again. */
+export const NotificationsFailing: Story = {
+  ...at({ path: "/", heading: "Welcome, Ada" }, { notifications: "failing" }),
+  play: openNotifications("Try again"),
+};
+export const NotificationsInGerman: Story = {
+  ...at({ path: "/", heading: "Willkommen, Ada" }, { persona: { ...ADMIN, locale: "de" } }),
+  play: openNotifications("Alle als gelesen markieren"),
+};
 
 /** The command menu (⌘K or Ctrl+K): actions, pages and the account. */
 export const CommandMenu: Story = { ...at({ path: "/", heading: "Welcome, Ada" }), play: openCommandMenu() };

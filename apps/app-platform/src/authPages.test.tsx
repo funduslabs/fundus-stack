@@ -722,6 +722,7 @@ describe("my applications", () => {
             preferences: { language: "en", theme: "system" },
             setPreferences: () => {},
             signOut: () => {},
+            events: { subscribe: () => () => {} },
             fetch,
           }}
         >

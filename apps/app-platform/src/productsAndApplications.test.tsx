@@ -164,6 +164,7 @@ async function renderPage(
           setPreferences: () => {},
           fetch,
           signOut: vi.fn<() => void>(),
+          events: { subscribe: () => () => {} },
         }}
       >
         <QueryClientProvider client={queryClient}>
@@ -421,7 +422,9 @@ describe("applications", () => {
     const send = vi.fn<(request: Request) => Promise<Response>>(platform.send);
     await renderPage("/organization/applications", { ...platform, send }, { ...owner, permissions: [] });
     expect(screen.getByText("You may not manage applications")).toBeTruthy();
-    expect(send).not.toHaveBeenCalled();
+    // The top bar reads the user's notifications; the page reads nothing.
+    const paths = send.mock.calls.map(([request]) => new URL(request.url).pathname);
+    expect(paths.filter((path) => !path.endsWith("/auth/notifications"))).toEqual([]);
     expect(screen.queryByRole("link", { name: "Applications" })).toBeNull();
   });
 

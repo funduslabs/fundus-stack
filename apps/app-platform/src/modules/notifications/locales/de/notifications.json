@@ -1,0 +1,14 @@
+{
+  "menuLabel": "Benachrichtigungen",
+  "menuLabelUnread": "Benachrichtigungen, {{count}} ungelesen",
+  "title": "Benachrichtigungen",
+  "markAllRead": "Alle als gelesen markieren",
+  "markReadFor": "„{{title}}“ als gelesen markieren",
+  "unread": "Ungelesen",
+  "emptyTitle": "Keine Benachrichtigungen",
+  "emptyDescription": "Wenn etwas Ihre Aufmerksamkeit braucht, erscheint es hier.",
+  "loading": "Benachrichtigungen werden geladen",
+  "showOlder": "Ältere anzeigen",
+  "retry": "Erneut versuchen",
+  "markFailed": "Die Benachrichtigung konnte nicht als gelesen markiert werden."
+}

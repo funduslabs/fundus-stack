@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
 
@@ -22,7 +23,7 @@ interface Linkage {
   readonly meta?: Record<string, unknown>;
 }
 
-export interface PlatformHandlersOptions {
+export interface PlatformHandlersOptions extends NotificationHandlersOptions {
   /** Who is signed in; the owner `ADMIN` by default. */
   readonly persona?: Persona;
   /** No session: `/auth/me` and `/auth/sessions/current` answer `401`, as before the sign-in. */
@@ -355,7 +356,8 @@ function signIn(status: string, meta?: Record<string, unknown>) {
  * The platform API below `/api/platform/v1` as MSW handlers, in memory
  * from `platformFixtures.ts`: the session of a persona, the organisation's
  * directory, teams, roles, permissions and assignments, service accounts
- * and their client secrets, products, applications, webhooks, and the
+ * and their client secrets, products, applications, webhooks, the user's
+ * notifications and the realtime channel (`notificationHandlers.ts`), and the
  * screens before the console (sign-in, consent, invitation). Writes change
  * the lists they belong to, so each call starts from the fixtures again;
  * an unknown id is a JSON:API `404`.
@@ -427,6 +429,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         : refuse(401, "unauthenticated", "Sign in first."),
     ),
     http.delete(`${API}/auth/sessions/current`, () => noContent()),
+    ...notificationHandlers(options),
     ...ownMfaHandlers(
       (credentials[persona.userId] ??= { mfa: [], sessions: [] }).mfa,
       () =>

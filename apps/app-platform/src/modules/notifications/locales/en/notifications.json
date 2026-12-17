@@ -1,0 +1,14 @@
+{
+  "menuLabel": "Notifications",
+  "menuLabelUnread": "Notifications, {{count}} unread",
+  "title": "Notifications",
+  "markAllRead": "Mark all as read",
+  "markReadFor": "Mark “{{title}}” as read",
+  "unread": "Unread",
+  "emptyTitle": "No notifications",
+  "emptyDescription": "When something needs your attention, it shows up here.",
+  "loading": "Loading notifications",
+  "showOlder": "Show older",
+  "retry": "Try again",
+  "markFailed": "The notification could not be marked as read."
+}
