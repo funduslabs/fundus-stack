@@ -3,9 +3,12 @@
 The Module Federation host of the Fundus platform (`fundus_platform`).
 It owns the router, the layout, the navigation, the product switcher and the
 extension points of the platform; every module of a tenant runs inside it. It is not published as
-a package. It is a deployable of its own with its own image, and
-`service-platform` still serves its build on every tenant origin from the image
-`fundus-platform`, until `service-gateway` forwards the page.
+a package. It is a deployable of its own with its own image,
+`ghcr.io/funduslabs/app-platform`, and its own chart,
+[`deploy/charts/app-platform`](../../deploy/charts/app-platform/README.md).
+Until `service-gateway` forwards the page (FUN-157), `service-platform` serves
+its build on every tenant origin, copied from this image by the chart and the
+compose setup.
 
 This README describes the code as it is today. The target architecture of the
 platform differs in places (among them a gateway service of its own and a module

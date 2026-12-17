@@ -94,11 +94,17 @@ manifests and written the composed SpiceDB schema (retried every
 
 The image `service-platform` ([`Dockerfile`](./Dockerfile)) is built from the
 repository root and published to `ghcr.io/funduslabs/service-platform` for
-every version of this package (until 0.20, as `fundus-platform`). It runs as uid 1000, listens on `PORT`
-(3000), reads `FUNDUS_CONFIG` (`/etc/fundus/fundus.config.yaml`, mounted),
-serves the build of [`app-platform`](../app-platform/README.md) from
-`FUNDUS_APP_PLATFORM_DIR` (`/app/app-platform`) and checks its health
-on `/health/ready`.
+every version of this package (until 0.20, as `fundus-platform`). It runs as
+uid 1000, listens on `PORT` (3000), reads `FUNDUS_CONFIG`
+(`/etc/fundus/fundus.config.yaml`, mounted) and checks its health on
+`/health/ready`. It holds the service alone: the host page it serves until
+the gateway forwards it (FUN-157) is the build of
+[`app-platform`](../app-platform/README.md), which the chart and the compose
+setup copy from the image `app-platform` to `FUNDUS_APP_PLATFORM_DIR`
+(`/app/app-platform`). Without it there, the service serves no host page.
+Its chart is [`deploy/charts/service-platform`](../../deploy/charts/service-platform/),
+installed through the platform chart
+[`fundus-platform`](../../deploy/charts/fundus-platform/README.md).
 [`deploy/compose/`](../../deploy/compose/README.md) runs it with
 PostgreSQL, SpiceDB, Valkey and Mailpit.
 

@@ -2,8 +2,8 @@
 # Checks a running compose setup (CI runs it after `docker compose up`):
 # every platform replica is healthy, products' networks hold only what they
 # may reach, the platform is ready through the proxy, the tenant of `setup`
-# answers at its address, its owner's invitation arrived in Mailpit, the
-# server command sends it again, the owner reset invites the owner again and
+# answers at its address and serves the sign-in page, its owner's invitation
+# arrived in Mailpit, the server command sends it again, the owner reset invites the owner again and
 # the operator reset refuses an address that is no operator. Honours
 # FUNDUS_PORT and MAILPIT_PORT.
 set -eu
@@ -57,6 +57,16 @@ if [ "$status" != 401 ]; then
   echo "The tenant of the setup section does not answer at $base: $status." >&2
   exit 1
 fi
+
+# The sign-in page: the build of app-platform from its own image, through the
+# gateway, with its Content Security Policy and the nonce filled in.
+page=$(curl -sf -D - "$base/sign-in") || { echo "No sign-in page at $base/sign-in." >&2; exit 1; }
+echo "$page" | grep -qi '^content-security-policy: .*nonce-' || { echo "The sign-in page has no Content Security Policy." >&2; exit 1; }
+if echo "$page" | grep -q '__FUNDUS_CSP_NONCE__'; then
+  echo "The sign-in page still holds the nonce placeholder." >&2
+  exit 1
+fi
+echo "The sign-in page is served through the gateway."
 
 invitations() {
   curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22You%20are%20invited%22" |
