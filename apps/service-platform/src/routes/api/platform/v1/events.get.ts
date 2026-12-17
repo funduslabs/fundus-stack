@@ -38,7 +38,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "self",
     "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
   },
@@ -50,7 +50,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "streamEvents",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": {

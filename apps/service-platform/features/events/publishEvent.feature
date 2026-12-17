@@ -53,7 +53,6 @@ Feature: Deliver an event of a service
   Scenario: A customer service delivers to the platform with its access token
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
-    And the requests of the scenario go to the platform behind the gateway
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
     And the request body is:

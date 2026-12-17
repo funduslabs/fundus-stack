@@ -58,7 +58,7 @@ defineRouteMeta({
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-events": [],
     "x-fundus-permission": "platform.publish_events",
   },
@@ -70,7 +70,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "publishEvent",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: eventsDocumentSchema },

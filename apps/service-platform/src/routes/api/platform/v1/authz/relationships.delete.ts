@@ -28,7 +28,7 @@ defineRouteMeta({
       "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-events": [],
     "x-fundus-permission": "platform.write_relationships",
   },
@@ -40,7 +40,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "deleteRelationships",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "204": { headers: ["Fundus-ZedToken"] } }),
   ],

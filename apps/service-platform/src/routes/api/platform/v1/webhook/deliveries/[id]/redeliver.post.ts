@@ -42,7 +42,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-events": [],
     "x-fundus-permission": "platform.manage_webhooks",
   },
@@ -54,7 +54,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "redeliverWebhook",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({

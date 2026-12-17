@@ -31,7 +31,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_modules",
     "x-fundus-events": ["platform.customer_module.deleted"],
   },
@@ -43,7 +43,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "deleteCustomerModule",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
   ],

@@ -25,12 +25,22 @@ const SESSION_FACTOR_CONSENT_PATHS: readonly RegExp[] = [
   /^\/api\/platform\/v1\/organization\/users\/\{id\}\/(?:sessions|mfa|applications)(?:\/|$)/u,
 ];
 
+/** The security schemes of a session cookie or an opaque token, which only the authorisation server reads. */
+const SESSION_OR_OPAQUE_SCHEMES: readonly string[] = [
+  "sessionCookie",
+  "operatorSession",
+  "bearerToken",
+  "oauthAccessToken",
+];
+
 /** The parts of an operation that say how the gateway forwards its credential. */
 export interface CredentialOfOperation {
   /** The protocol the operation implements instead of JSON:API. */
   "x-fundus-protocol"?: string;
   /** `forwarded` on an operation of the authorisation server. */
   "x-fundus-credential"?: string;
+  /** The accepted credentials, as alternatives of security schemes. */
+  security?: Record<string, unknown>[];
 }
 
 /**
@@ -38,7 +48,8 @@ export interface CredentialOfOperation {
  * § 9.5 (2)): an operation of the authorisation server, an endpoint of an
  * OAuth or OpenID Connect protocol or an operation that issues, reads, steps
  * up or ends a session, an MFA factor or a consent, must declare
- * `forwarded`, and no other operation may declare it.
+ * `forwarded`, and no other operation may declare it or accept a session
+ * cookie or an opaque token (§ 9.5 (3), (4)): it takes the gateway's JWT.
  */
 export function findCredentialProblems(path: string, operation: CredentialOfOperation): string[] {
   const credential = operation["x-fundus-credential"];
@@ -54,6 +65,13 @@ export function findCredentialProblems(path: string, operation: CredentialOfOper
   }
   if (!ofAuthorisationServer && credential !== undefined) {
     return ["declares x-fundus-credential but is no operation of the authorisation server."];
+  }
+  const schemes = (operation.security ?? []).flatMap((alternative) => Object.keys(alternative));
+  const read = SESSION_OR_OPAQUE_SCHEMES.filter((scheme) => schemes.includes(scheme));
+  if (!ofAuthorisationServer && read.length > 0) {
+    return [
+      `accepts ${read.join(", ")} but is no operation of the authorisation server; it takes the JWT of the gateway.`,
+    ];
   }
   return [];
 }

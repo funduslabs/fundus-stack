@@ -51,7 +51,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.develop_modules",
     "x-fundus-events": [],
   },
@@ -63,7 +63,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateLocalModule",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: localModulesDocumentSchema, headers: ["ETag"] },

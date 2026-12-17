@@ -17,6 +17,7 @@ const GATEWAY_CLIENT_ID = "service-gateway";
 /** The `subject_token_type` of each kind of credential (RFC 8693 §3). */
 const SUBJECT_TOKEN_TYPES: Readonly<Record<PresentedCredential["kind"], string>> = {
   session: "urn:fundus:params:oauth:token-type:session_id",
+  operator: "urn:fundus:params:oauth:token-type:session_id",
   bearer: "urn:ietf:params:oauth:token-type:access_token",
 };
 
@@ -75,7 +76,12 @@ export async function exchangeCredential(
       audience: receiver,
     }).toString(),
     withhold: WITHHELD,
-    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+    // Its own request, which the platform does not count against the client's rate limit.
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      accept: "application/json",
+      "x-fundus-admission": "1",
+    },
   });
   if (answer.status >= 500) return { kind: "failed", answer };
   if (answer.status === 429) {

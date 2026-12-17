@@ -1,3 +1,4 @@
+import type { ExchangedJwtCredential } from "./ExchangedJwtCredential.ts";
 import type { SessionCredential } from "./SessionCredential.ts";
 
 /**
@@ -11,6 +12,6 @@ export interface OperatorPrincipal {
   readonly id: string;
   /** The operator's mail address. */
   readonly email: string;
-  /** How the request was authenticated. */
-  readonly credential: SessionCredential;
+  /** How the request was authenticated: the operator session, or the JWT the gateway got for it. */
+  readonly credential: SessionCredential | ExchangedJwtCredential;
 }

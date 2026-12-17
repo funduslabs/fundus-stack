@@ -77,7 +77,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
     "x-fundus-events": ["platform.tenant.owner_access_reset"],
   },
@@ -89,7 +89,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "resetTenantOwnerAccess",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     idempotency(),

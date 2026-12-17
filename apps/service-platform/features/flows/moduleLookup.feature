@@ -45,7 +45,8 @@ Feature: The gateway looks up the modules of a tenant
     And the response has no value "/localModules/0"
 
   Scenario: The gateway gets the active local modules of the user who is allowed to have them
-    Given "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
+    Given the requests of the scenario go through the gateway again
+    And "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
     And the request body is:
       """
       { "data": { "type": "local-modules", "attributes": { "slug": "x-invoices", "url": "http://localhost:5173" } } }
@@ -56,6 +57,7 @@ Feature: The gateway looks up the modules of a tenant
       { "data": { "type": "local-modules", "attributes": { "slug": "notes", "url": "http://127.0.0.1:5174", "enabled": false } } }
       """
     And "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
+    And the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "modules"
     When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 200
@@ -65,12 +67,15 @@ Feature: The gateway looks up the modules of a tenant
     And the response value "/modules/2/url" is "https://invoices.acme.example.com"
 
   Scenario: A local module is only for the user who entered it
-    Given "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
+    Given the requests of the scenario go through the gateway again
+    And "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
     And the request body is:
       """
       { "data": { "type": "local-modules", "attributes": { "slug": "x-invoices", "url": "http://localhost:5173" } } }
       """
     And "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
+    Then the response status is 201
+    Given the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "modules"
     When "alice" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 200

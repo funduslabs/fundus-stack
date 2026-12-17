@@ -1,5 +1,6 @@
 import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
 import {
+  authenticateOperatorJwt,
   authenticateProductJwt,
   authenticateServiceAccountToken,
   authenticateSession,
@@ -24,7 +25,8 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * cookie, a bearer token (a platform JWT for `productJwt`, an OAuth access
  * token `foat_…` for `oauthAccessToken`, the access token `fcat_…` of a
  * service account for `bearerToken`) on a tenant host, or the operator
- * session cookie on the operator address. `undefined` when there is none.
+ * session cookie or the JWT the gateway got for it (`productJwt`) on the
+ * operator address. `undefined` when there is none.
  * A credential of another tenant is not found in this tenant, and an access
  * token of a service account only works for the `audience` it was issued
  * for (the platform's own API by default, or the slug of a product).
@@ -55,7 +57,7 @@ async function authenticateUserSession(
   return authenticateSession(context, { realm: { kind: "user", tenant: context.tenant }, token });
 }
 
-/** The principal of an `Authorization: Bearer` token on a tenant host. */
+/** The principal of an `Authorization: Bearer` token on a tenant host, or of an operator's JWT on the operator address. */
 async function authenticateBearer(
   context: RequestContext,
   schemes: ReadonlySet<string>,
@@ -63,7 +65,11 @@ async function authenticateBearer(
 ): Promise<Principal | undefined> {
   const token = readBearerToken(context.request);
   const tenant = context.tenant;
-  if (tenant === undefined || token === undefined) return undefined;
+  if (token === undefined) return undefined;
+  if (tenant === undefined) {
+    const isOperatorJwt = JWT_PATTERN.test(token) && schemes.has("productJwt") && servesOperators(context);
+    return isOperatorJwt ? authenticateOperatorJwt(context, { token }) : undefined;
+  }
   if (JWT_PATTERN.test(token)) {
     return schemes.has("productJwt") ? authenticateProductJwt(context, { tenant, token }) : undefined;
   }

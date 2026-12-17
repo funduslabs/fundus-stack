@@ -18,8 +18,9 @@ Every request but its own gets one entry in the [access log](#access-log).
 
 ## Credentials
 
-On an operation of `/api/platform/…` that accepts a session cookie, a service account's access token and a JWT alike,
-the gateway replaces the credential (policy § 9.5 (2)): it gets a platform JWT by token exchange at the token endpoint
+On every operation of the platform that takes a JWT, which is every one that is neither public nor of its
+authorisation server, the gateway replaces the user's or operator's session cookie or a service account's access token
+(policy § 9.5 (2)): it gets a platform JWT by token exchange at the token endpoint
 of `service-platform` (policy § 9.2 (6), RFC 8693: `POST /api/platform/v1/auth/oauth/token` with `client_id`
 `service-gateway`, the session ID or token as `subject_token` and `audience=platform`), authenticated by its client
 certificate of the internal authority alone (`tls_client_auth`, RFC 8705), and sends that as the bearer token. No session cookie and no opaque token goes on, also when none authenticates anybody: the platform then answers as
@@ -30,11 +31,12 @@ The operations of the authorisation server get the request unchanged: every oper
 `x-fundus-credential: forwarded`, which the platform declares on exactly its OAuth and OpenID Connect endpoints and the
 operations that issue, read, step up or end a session, an MFA factor or a consent (policy § 9.5 (2); `openapi:export`
 of the platform checks it). A public operation (`x-fundus-permission: public`, such as the platform's OpenAPI
-document) gets no session cookie and no `Authorization`. The operations for operators and every path the document does
-not contain (the host page, the files of modules) still get the request unchanged. The JWT never reaches a client. The exchange needs
+document) gets no session cookie and no `Authorization`. On the operator address the operator's session becomes the
+operator's JWT (no `tenantId`, the operator address as `iss`). Every path the document does not contain (the host page,
+the files of modules) still gets the request unchanged (FUN-157). The JWT never reaches a client. The exchange needs
 `tls` (mutual TLS to the platform): without it, or with another certificate, the platform answers `invalid_client`, and
 the gateway answers `502` and logs an error instead of passing the credential on. A `429` of the token endpoint is the
-client's `429`. Neither the credential nor the JWT is logged.
+client's `429`; the exchange itself, sent with `X-Fundus-Admission: 1`, is not counted against the client's rate limit. Neither the credential nor the JWT is logged.
 
 **Cache.** The JWT is kept in the Valkey of `valkey.url` for at most 55 seconds, under the hash of the credential, for
 one kind of credential, host and receiver. The platform deletes it when it revokes the session or token (sign-out,

@@ -51,7 +51,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "self",
     "x-fundus-events": [],
   },
@@ -63,7 +63,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateNotification",
       servers: ["tenantHost"],
-      security: [["sessionCookie"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: notificationsDocumentSchema, headers: ["ETag"] },

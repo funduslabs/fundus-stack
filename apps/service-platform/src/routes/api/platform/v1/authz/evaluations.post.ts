@@ -41,7 +41,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-events": [],
     "x-fundus-permission": "self",
   },
@@ -53,7 +53,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "evaluate",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: evaluationsDocumentSchema } }),
   ],

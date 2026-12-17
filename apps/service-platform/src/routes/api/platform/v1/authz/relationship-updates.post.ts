@@ -52,7 +52,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/AuthzConflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-events": [],
     "x-fundus-permission": "platform.write_relationships",
   },
@@ -64,7 +64,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createRelationshipUpdate",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({
