@@ -7,6 +7,7 @@ import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
 import { errorText } from "../../../services/errorText.ts";
 import { writeDocument } from "../../../services/writeDocument.ts";
 import { draftOf } from "../services/draftOf.ts";
+import { useTenancyText } from "./useTenancyText.ts";
 import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
 import type { IOrganizationSettingsDraft } from "../interfaces/IOrganizationSettingsDraft.ts";
 import type { IOrganizationSettingsForm } from "../interfaces/IOrganizationSettingsForm.ts";
@@ -26,6 +27,7 @@ export function useOrganizationSettingsForm(
   organization: IReadDocument<IOrganizationAttributes>,
 ): IOrganizationSettingsForm {
   const { i18n, fetch } = useHost();
+  const t = useTenancyText();
   const queryClient = useQueryClient();
   const key = useScopedQueryKey();
   const { attributes } = organization.data;
@@ -39,7 +41,7 @@ export function useOrganizationSettingsForm(
         etag: organization.etag,
       }),
     onSuccess: (saved) => {
-      toast(i18n.t("organization.saved"), { variant: "success" });
+      toast(t("saved"), { variant: "success" });
       if (saved !== undefined) queryClient.setQueryData(key("organization"), saved);
     },
     onError: async (error) => {

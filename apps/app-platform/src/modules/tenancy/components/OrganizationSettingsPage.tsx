@@ -1,6 +1,7 @@
 import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
+import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
 import { errorText } from "../../../services/errorText.ts";
@@ -20,6 +21,7 @@ import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
  */
 export function OrganizationSettingsPage(): JSX.Element {
   const { i18n, fetch } = useHost();
+  const t = useTenancyText();
   const key = useScopedQueryKey();
   const organization = useQuery({
     queryKey: key("organization"),
@@ -30,7 +32,7 @@ export function OrganizationSettingsPage(): JSX.Element {
   });
   return (
     <Page>
-      <PageHeader title={i18n.t("organization.title")} />
+      <PageHeader title={t("title")} />
       {organization.isError ? (
         <Alert tone="danger">{errorText(i18n, organization.error)}</Alert>
       ) : organization.isPending ? (

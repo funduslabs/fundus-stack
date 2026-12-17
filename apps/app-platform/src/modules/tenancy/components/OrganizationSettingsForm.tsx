@@ -1,5 +1,6 @@
 import { Alert, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
+import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IOrganizationSettingsFormProps } from "../interfaces/IOrganizationSettingsFormProps.ts";
@@ -15,14 +16,15 @@ import { useOrganizationSettingsForm } from "../hooks/useOrganizationSettingsFor
  * @returns The form.
  */
 export function OrganizationSettingsForm({ organization }: IOrganizationSettingsFormProps): JSX.Element {
-  const { i18n, session } = useHost();
+  const { session } = useHost();
+  const t = useTenancyText();
   const canEdit = session.permissions.includes(PLATFORM_PERMISSIONS.manageOrganization);
   const form = useOrganizationSettingsForm(organization);
   return (
     <form onSubmit={form.submit} noValidate>
       {!canEdit && (
         <Alert tone="info" className="mb-6">
-          {i18n.t("organization.readOnly")}
+          {t("readOnly")}
         </Alert>
       )}
       <OrganizationGeneralSection
@@ -36,7 +38,7 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
       {canEdit && (
         <div className="flex justify-end gap-2">
           <Button type="submit" variant="primary" disabled={!form.canSave}>
-            {i18n.t("organization.save")}
+            {t("save")}
           </Button>
         </div>
       )}

@@ -1,0 +1,19 @@
+{
+  "title": "Organization settings",
+  "readOnly": "Only administrators of the organization can change these settings.",
+  "generalTitle": "General",
+  "generalDescription": "How your organization appears to its members, and the language new members start with.",
+  "nameLabel": "Name",
+  "nameRequired": "Enter a name.",
+  "addressLabel": "Address",
+  "addressDescription": "Members sign in here. Only the operator of this installation can change it.",
+  "defaultLocaleLabel": "Default language",
+  "languageEn": "English",
+  "languageDe": "German",
+  "securityTitle": "Sign-in",
+  "securityDescription": "Applies to everyone who signs in with an email code.",
+  "mfaRequiredLabel": "Require an authenticator app",
+  "mfaRequiredDescription": "Users without one set it up at their next sign-in. Single sign-on leaves this to the identity provider.",
+  "save": "Save changes",
+  "saved": "Settings saved"
+}
