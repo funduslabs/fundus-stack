@@ -1,3 +1,4 @@
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { sendJsonApi } from "../../../services/sendJsonApi.ts";
 import type { ICreateRoleArgs } from "../interfaces/ICreateRoleArgs.ts";
@@ -8,9 +9,12 @@ import { permissionLinkageOf } from "./permissionLinkageOf.ts";
  *
  * @param fetch The platform API with the session of the page.
  * @param input The name, description, permissions and idempotency key.
- * @returns The id of the new role.
+ * @returns The id of the new role, or an error when the platform names none; a refusal rejects.
  */
-export async function createRole(fetch: PlatformFetch, input: ICreateRoleArgs): Promise<string> {
+export async function createRole(
+  fetch: PlatformFetch,
+  input: ICreateRoleArgs,
+): Promise<IResult<string, Error>> {
   const answer = await sendJsonApi<{ data: { id: string } }>(fetch, {
     method: "POST",
     path: "/roles",
@@ -24,6 +28,5 @@ export async function createRole(fetch: PlatformFetch, input: ICreateRoleArgs): 
     },
   });
   const id = answer.document?.data.id;
-  if (id === undefined) throw new Error("The platform created the resource but returned no id.");
-  return id;
+  return id === undefined ? err(new Error("The platform created the resource but returned no id.")) : ok(id);
 }

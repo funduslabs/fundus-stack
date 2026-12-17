@@ -1,8 +1,7 @@
-import { useOrganizationLinkage } from "../../../hooks/useOrganizationLinkage.ts";
 import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
-import { accessPathOf } from "../services/accessPathOf.ts";
 import { useAllPermissions } from "./useAllPermissions.ts";
 import { useAllRoles } from "./useAllRoles.ts";
+import { useDirectAccess } from "./useDirectAccess.ts";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 import type { IAccessRows } from "../interfaces/IAccessRows.ts";
 import { accessRowOf } from "../services/accessRowOf.ts";
@@ -18,8 +17,8 @@ import { useNamespaceName } from "./useNamespaceName.ts";
  * @returns The rows of its roles and of its permissions.
  */
 export function useAccessRows(subject: IPrincipalReference): Readonly<Record<IAccessKind, IAccessRows>> {
-  const roles = useOrganizationLinkage(accessPathOf({ subject, kind: "roles" }));
-  const permissions = useOrganizationLinkage(accessPathOf({ subject, kind: "permissions" }));
+  const roles = useDirectAccess({ subject, kind: "roles" });
+  const permissions = useDirectAccess({ subject, kind: "permissions" });
   const allRoles = useAllRoles();
   const allPermissions = useAllPermissions();
   const namespaceName = useNamespaceName();
