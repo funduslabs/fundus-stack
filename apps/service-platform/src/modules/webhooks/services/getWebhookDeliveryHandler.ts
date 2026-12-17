@@ -1,6 +1,6 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { toWebhookDeliveryResource } from "../mappers/toWebhookDeliveryResource.ts";
-import { readWebhookDelivery } from "../services/readWebhookDelivery.ts";
+import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
+import { readWebhookDelivery } from "./readWebhookDelivery.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDeliveryRequest.ts";
 

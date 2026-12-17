@@ -4,8 +4,8 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
-import { listWebhookSubscriptions } from "../services/listWebhookSubscriptions.ts";
+import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
+import { listWebhookSubscriptions } from "./listWebhookSubscriptions.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookSubscriptionsRequest.ts";
 

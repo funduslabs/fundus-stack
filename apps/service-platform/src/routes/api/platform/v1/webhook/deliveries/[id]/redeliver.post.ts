@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { redeliverWebhookHandler } from "../../../../../../../modules/webhooks/handlers/redeliverWebhookHandler.ts";
+import { redeliverWebhookHandler } from "../../../../../../../modules/webhooks/services/redeliverWebhookHandler.ts";
 import { redeliverWebhookHeadersSchema } from "../../../../../../../modules/webhooks/schemas/redeliverWebhookHeadersSchema.ts";
 import { redeliverWebhookPathSchema } from "../../../../../../../modules/webhooks/schemas/redeliverWebhookPathSchema.ts";
 import { webhookDeliveriesDocumentSchema } from "../../../../../../../modules/webhooks/schemas/webhookDeliveriesDocumentSchema.ts";

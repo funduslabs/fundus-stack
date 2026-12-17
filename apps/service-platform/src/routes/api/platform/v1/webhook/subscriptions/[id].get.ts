@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getWebhookSubscriptionHandler } from "../../../../../../modules/webhooks/handlers/getWebhookSubscriptionHandler.ts";
+import { getWebhookSubscriptionHandler } from "../../../../../../modules/webhooks/services/getWebhookSubscriptionHandler.ts";
 import { getWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/getWebhookSubscriptionPathSchema.ts";
 import { getWebhookSubscriptionQuerySchema } from "../../../../../../modules/webhooks/schemas/getWebhookSubscriptionQuerySchema.ts";
 import { webhookSubscriptionsDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsDocumentSchema.ts";

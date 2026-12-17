@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import { deleteWebhookSubscription } from "../services/deleteWebhookSubscription.ts";
+import { deleteWebhookSubscription } from "./deleteWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebhookSubscriptionRequest.ts";
 
