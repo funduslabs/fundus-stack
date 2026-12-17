@@ -1,5 +1,26 @@
 # @fundusstack/service-platform
 
+## 0.29.0
+
+### Minor Changes
+
+- 0257013: A `DELETE` that ends access accepts `If-Match` without requiring it (policy 08 § 8.10 (4), § 8.5 (7), `FUN-252` part
+  B): sign-out, revoking a session, delegation, service account credential or authorized application, and removing an
+  authenticator app. When sent, `If-Match` is compared with the `ETag` of the resource and a mismatch is `412`; the
+  operations declare `x-fundus-ends-access: true`. New single-resource reads with `ETag`: `getDelegation`,
+  `getUserMfaFactor`, `getServiceAccountCredential` and `getUserSession`. The OpenAPI export fails on a single-resource
+  `PATCH` or `DELETE` without a required `If-Match` and `412` that does not declare `x-fundus-ends-access`.
+
+  - `platform-sdk`: the generated types follow the API.
+
+- 68c1efa: `service-platform` takes the tenant of every operation that takes only a platform JWT from that JWT, whatever the host
+  (`FUN-168`, part B). A JWT without `tenantId` is an operator's. Only the public operations and those of the
+  authorisation server, the host page and the module files take it from the stored address of the host. The admission of
+  a product call and the lookups `modules` and `customer-services` take it from the JWT too. `servesServers`,
+  `resolveHostTenant` and `hostTenantOf` are gone, and so is the `servers` input of `operationMiddleware`: which
+  operations an address reaches is decided by `service-gateway`, from the `servers` of the API document.
+  `service-gateway` refuses a bearer JWT whose `tenantId` does not belong to the address (`401`).
+
 ## 0.28.0
 
 ### Minor Changes
