@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * The OpenAPI document of version 1 of this API
-     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication, and not counted against rate limits.
      */
     get: operations["getOpenApiDocument"];
     put?: never;
