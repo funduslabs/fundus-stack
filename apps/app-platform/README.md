@@ -111,7 +111,13 @@ image is `node /app/serve.mjs health`.
      sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
      sidebar): name, default language and whether an authenticator app is
-     required; read-only for everyone else.
+     required; read-only for everyone else. The host domain
+     [`src/modules/tenancy/`](./src/modules/tenancy/) (named after the
+     `tenancy` module of `service-platform`), with its own texts
+     (`useTenancyText`); `useOrganizationSettings` reads the organisation
+     once with its `ETag` and `useSaveOrganizationSettings` sends the
+     `PATCH` with `If-Match`. `platform.manage_organization` is in the shared
+     `PLATFORM_PERMISSIONS`.
    - `/organization/service-accounts` (`platform.manage_service_accounts`
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).
@@ -373,13 +379,12 @@ are the same route objects in every router of the page.
 ## Layout
 
 The layout follows policy 07 § 7.2: shared code in the top-level folders,
-each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
-folder `pages/` there).
+each domain in `src/modules/<domain>/`.
 
 | Path              | Contents                                                                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `src/index.tsx`   | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
-| `src/components/` | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
+| `src/components/` | `HostConsole`, the shell, sidebar, menus, the home, not-found and startup pages, compositions of `@fundusstack/ui` they share  |
 | `src/hooks/`      | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
 | `src/providers/`  | The host's context and the product focus                                                                                       |
 | `src/services/`   | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
@@ -388,7 +393,6 @@ folder `pages/` there).
 | `src/locales/`    | The host's English and German texts                                                                                            |
 | `src/modules/`    | Host domains named after the modules of `service-platform`                                                                     |
 | `src/routes/`     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
-| `src/pages/`      | Screens that move to their domains                                                                                             |
 | `src/testing/`    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
 ## Development
