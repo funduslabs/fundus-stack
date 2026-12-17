@@ -10,7 +10,8 @@ import { recordAttemptResult } from "./recordAttemptResult.ts";
 /**
  * Makes one attempt of a claimed delivery, to a tenant subscription or to an
  * internal subscriber, and records it. A delivery whose subscription is
- * disabled, or whose internal subscriber is no longer configured, gets no
+ * disabled, also one disabled while the delivery was claimed or on its way to
+ * the post, or whose internal subscriber is no longer configured, gets no
  * attempt and is `dead`; one that is done, gone or claimed again by another
  * replica (its lease ran out) needs nothing.
  */
@@ -29,21 +30,30 @@ export async function deliverClaimedDelivery(
     return;
   }
   if (target.subscription?.status !== "active") {
-    await withTenantTransaction(context, {
-      tenantId: claimed.tenantId,
-      work: (transaction) =>
-        markDeliveryDead(transaction, {
-          deliveryId: claimed.id,
-          claimToken: claimed.claimToken,
-          error: "The subscription is disabled.",
-        }),
-    });
+    await markDisabledDeliveryDead(context, claimed);
     return;
   }
-  const outcome = await attemptDelivery(context, { ...target, subscription: target.subscription });
-  await recordAttemptResult(context, {
-    target: { ...target, subscription: target.subscription },
-    claimToken: claimed.claimToken,
-    outcome,
+  const subscriptionTarget = { ...target, subscription: target.subscription };
+  const outcome = await attemptDelivery(context, subscriptionTarget);
+  if (outcome === undefined) {
+    await markDisabledDeliveryDead(context, claimed);
+    return;
+  }
+  await recordAttemptResult(context, { target: subscriptionTarget, claimToken: claimed.claimToken, outcome });
+}
+
+/** Ends a claimed delivery whose subscription is disabled without an attempt. */
+async function markDisabledDeliveryDead(
+  context: ApplicationContext,
+  claimed: ClaimedDelivery,
+): Promise<void> {
+  await withTenantTransaction(context, {
+    tenantId: claimed.tenantId,
+    work: (transaction) =>
+      markDeliveryDead(transaction, {
+        deliveryId: claimed.id,
+        claimToken: claimed.claimToken,
+        error: "The subscription is disabled.",
+      }),
   });
 }

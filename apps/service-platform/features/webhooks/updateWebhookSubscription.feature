@@ -3,10 +3,13 @@ Feature: Update, disable or enable a webhook subscription
   description and event types, or disable and enable it, with the ETag
   they last read. Changes emit `platform.webhook_subscription.updated`; disabling
   also emits `platform.webhook_subscription.disabled`, and a disabled subscription
-  receives nothing.
+  receives nothing: deliveries already queued for it are not attempted any more.
+  The events of creating the organization are scheduled before the
+  subscriptions exist, so they reach neither.
 
   Background:
     Given an organization "acme" with the owner "alice"
+    And the outbox of tenant "acme" is worked off
     And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.*" as "watcher"
     And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "platform.user.*" as "hook"
     And "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
@@ -56,6 +59,22 @@ Feature: Update, disable or enable a webhook subscription
     And the response value "/data/attributes/disabledReason" is "null"
     Given the organization "acme" has the member "carol"
     Then the webhook receiver receives a delivery of "platform.user.created" at "/hook"
+
+  Scenario: A delivery on its way when the subscription is disabled is not attempted again
+    Given the webhook receiver holds its answers at "/hook"
+    And the organization "acme" has the member "bob"
+    And the webhook receiver receives a delivery of "platform.user.created" at "/hook"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 200
+    Given the webhook receiver answers the held requests at "/hook" with 503
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={hook}&filter[eventType]=platform.user.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    Then the response lists 1 resource
+    And the response value "/data/0/attributes/attempts" is "1"
 
   Scenario: Nothing changed emits nothing
     Given the request header "If-Match" is "{etag}"
