@@ -98,6 +98,35 @@ Feature: Evaluate permissions of the caller
     And the response matches the documented schema
 
   @operation:evaluate:400
+  Scenario Outline: The relations internal to the schema are a bad request, also while their product is not enabled
+    Given the product "notes" is enabled for the organization "acme"
+    And "alice" gave the permission "notes.use" to "bob" in "acme"
+    And "alice" created the role "Writers" with the permissions "notes.manage" in "acme"
+    And "alice" gave the role "Writers" to "bob" in "acme"
+    And the product "notes" is not enabled any more for the organization "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Fundus-Consistency" is "full"
+    And the request body is:
+      """
+      { "data": { "type": "evaluations", "attributes": { "checks": [
+        { "resource": "tenant:{acme.id}", "permission": "notes_use" },
+        { "resource": "<resource>", "permission": "<permission>" }
+      ] } } }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+    Examples:
+      | resource             | permission                 |
+      | tenant:{acme.id}     | assigned_notes_use         |
+      | role:{Writers.id}    | notes_manage               |
+      | role:{Writers.id}    | notes.manage               |
+      | role:{Writers.id}    | grants_notes_manage        |
+      | role:{Writers.id}    | grants_platform_view_directory |
+
+  @operation:evaluate:400
   Scenario: At least one check is needed
     Given the request body is:
       """

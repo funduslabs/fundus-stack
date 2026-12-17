@@ -4,6 +4,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
 import { toObjectReference } from "../mappers/toObjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
+import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
@@ -13,9 +14,16 @@ import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
  * stored. A subject of another tenant is never allowed, nor is a permission
  * on a resource of a product that is not enabled for the tenant
  * (`typesOfEnabledProducts`). A permission is named as the schema names it
- * or by its id (`<slug>.<name>`). Unknown types or permissions are `400`.
+ * or by its id (`<slug>.<name>`). Unknown types or permissions are `400`,
+ * and so are the relations internal to the schema (`assertNoSchemaInternal`).
  */
 export async function answerChecks(context: RequestContext, input: SubjectChecksInput): Promise<boolean[]> {
+  assertNoSchemaInternal(
+    input.checks.map((item) => ({
+      type: toObjectReference(item.resource).type,
+      permission: item.permission,
+    })),
+  );
   const consistency = consistencyOf(input.consistency);
   const subjects = input.checks.flatMap((item) => item.subject ?? []);
   return askSpiceDb(async () => {

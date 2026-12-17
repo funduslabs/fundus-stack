@@ -83,6 +83,24 @@ Feature: Evaluate permissions of any subject
     When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response value "/data/attributes/results" is "[{\"allowed\":false}]"
 
+  @operation:createSubjectEvaluation:400
+  Scenario: A service may not ask for the relations internal to the schema of another product
+    Given the product "notes" is enabled for the organization "acme"
+    And "alice" gave the permission "notes.use" to "bob" in "acme"
+    And the product "notes" is not enabled any more for the organization "acme"
+    And the product "wiki" is enabled for the organization "acme"
+    And the product "wiki" holds a credential for "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Fundus-Consistency" is "full"
+    And the request body is:
+      """
+      { "data": { "type": "subject-evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "assigned_notes_use", "subject": "user:{bob.id}" } ] } } }
+      """
+    When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
   @operation:createSubjectEvaluation:403
   Scenario: A member without platform.view_access may not ask, also not about itself
     Given the request body is:

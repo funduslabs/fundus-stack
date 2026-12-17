@@ -69,6 +69,12 @@ Feature: List the resources any subject may use
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:listSubjectResources:400
+  Scenario: The relations internal to the schema are a bad request, also for the owner
+    When "alice" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=role&filter[permission]=grants_platform_view_directory&filter[subject]=user:{bob.id}" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+
   @operation:listSubjectResources:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/authz/subject-resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{bob.id}" to tenant "acme"

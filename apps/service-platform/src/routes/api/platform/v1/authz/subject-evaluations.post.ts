@@ -21,7 +21,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "Evaluate permissions of any subject",
     description:
-      "Like `POST /authz/evaluations`, but every check may name a `subject` (default: the caller). The checks of one `subject-evaluations` resource are answered in order; nothing is stored, so the answer is `200`. A subject of another tenant is never allowed, and neither is a check on a resource of a product that is not enabled for the tenant. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).",
+      "Like `POST /authz/evaluations`, but every check may name a `subject` (default: the caller). The checks of one `subject-evaluations` resource are answered in order; nothing is stored, so the answer is `200`. A subject of another tenant is never allowed, and neither is a check on a resource of a product that is not enabled for the tenant. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Consistency" }],
     requestBody: {
