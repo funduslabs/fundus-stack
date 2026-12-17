@@ -31,7 +31,7 @@ Feature: List invitations
     And the response has no value "/data/0/attributes/email"
 
   Scenario: An expired invitation shows as expired
-    Given 6 seconds pass
+    Given 16 seconds pass
     When "alice" sends GET "/api/platform/v1/organization/invitations?filter[status]=expired" to tenant "acme"
     Then the response lists the resource "{invitation}"
     And the response value "/data/0/attributes/status" is "expired"

@@ -86,7 +86,7 @@ Feature: Accept an invitation
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    When 6 seconds pass
+    When 16 seconds pass
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """

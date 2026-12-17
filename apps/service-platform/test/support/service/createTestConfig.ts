@@ -85,7 +85,8 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         authorizationRequest: "5s",
         accessToken: "1m",
         refreshToken: "2m",
-        invitation: "5s",
+        // An owner invitation's lifetime starts when POST /tenants begins, which takes seconds on a busy run.
+        invitation: "15s",
         idempotencyKey: "1m",
         rateLimitWindow: "1m",
         signInAddressWindow: "1m",
