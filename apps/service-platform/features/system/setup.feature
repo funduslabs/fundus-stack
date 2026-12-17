@@ -42,7 +42,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | organisation | Acme Corp                     |
       | owner        | alice                         |
     Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
-    And the tenant "acme" has 10 enabled products
+    And the tenant "acme" has 11 enabled products
     When "alice" accepts the invitation of the installation to "acme"
     And "alice" sends GET "/api/notes/notebooks" to tenant "acme"
     Then the response status is 200
