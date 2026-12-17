@@ -1,40 +1,37 @@
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
-import { useState } from "react";
-import type { ICreateWebhook } from "../interfaces/ICreateWebhook.ts";
+import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import type { ICreateWebhookInput } from "../interfaces/ICreateWebhookInput.ts";
 import type { IUseCreateWebhookArgs } from "../interfaces/IUseCreateWebhookArgs.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Creates a webhook subscription (`POST /webhook/subscriptions`). Not a
- * TanStack mutation: its answer holds the secret, which must not stay in
- * the mutation cache; and without an `Idempotency-Key`, so the platform
- * keeps no copy of the answer for replays.
+ * Creates a webhook subscription (`POST /webhook/subscriptions`), without
+ * an `Idempotency-Key`, so the platform keeps no copy of the answer, which
+ * holds the secret, for replays. The secret leaves the mutation through
+ * `onCreated`, never as its result, so it does not stay in the mutation
+ * cache.
  *
  * @param args What gets the created subscription, and what gets a refusal.
- * @returns What sends a subscription, and whether one is on its way.
+ * @returns The mutation; it settles once `onCreated` has the subscription.
  */
-export function useCreateWebhook({ onCreated, onError }: IUseCreateWebhookArgs): ICreateWebhook {
+export function useCreateWebhook({
+  onCreated,
+  onError,
+}: IUseCreateWebhookArgs): UseMutationResult<void, Error, ICreateWebhookInput> {
   const { client } = usePlatformClient();
   const refresh = useRefreshWebhooks();
-  const [isPending, setIsPending] = useState(false);
-  const run = async (input: ICreateWebhookInput): Promise<void> => {
-    setIsPending(true);
-    try {
-      const created = await client.webhookSubscriptions
-        .create({
+  return useMutation({
+    mutationFn: async (input: ICreateWebhookInput) => {
+      const created = valueOrThrow(
+        await client.webhookSubscriptions.create({
           url: input.url,
           eventTypes: [...input.eventTypes],
           ...(input.description === "" ? {} : { description: input.description }),
-        })
-        .then(valueOrThrow);
+        }),
+      );
       void refresh();
       onCreated(created);
-    } catch (error) {
-      onError(error, input);
-    } finally {
-      setIsPending(false);
-    }
-  };
-  return { run, isPending };
+    },
+    onError,
+  });
 }

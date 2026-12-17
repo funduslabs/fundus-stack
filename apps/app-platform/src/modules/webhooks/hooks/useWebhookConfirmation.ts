@@ -39,7 +39,7 @@ export function useWebhookConfirmation({
   };
   const run = (): void => {
     if (confirm === "delete") remove.mutate();
-    else void rotate.run();
+    else rotate.mutate();
   };
   const isPending = rotate.isPending || remove.isPending;
   return { confirm, isPending, ask, close, run, onCloseAutoFocus: returnFocus.onCloseAutoFocus };

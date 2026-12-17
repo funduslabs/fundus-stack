@@ -26,7 +26,7 @@ export function RedeliverButton({ delivery, isActive, redelivery }: IRedeliverBu
       disabled={!isActive || isRedelivering}
       isLoading={isRedelivering}
       title={isActive ? undefined : t("deliveriesRedeliverDisabled")}
-      onClick={() => void redelivery.redeliver(delivery.id)}
+      onClick={() => redelivery.redeliver(delivery.id)}
     >
       <Send aria-hidden />
       {t("deliveriesRedeliver")}

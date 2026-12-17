@@ -1,4 +1,3 @@
-import { useWebhookDeliveries } from "@fundusstack/platform-sdk/react";
 import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
@@ -7,6 +6,7 @@ import type { IDeliveryLogProps } from "../interfaces/IDeliveryLogProps.ts";
 import { LoadFailedAlert } from "./LoadFailedAlert.tsx";
 import { LoadMoreButton } from "./LoadMoreButton.tsx";
 import { isInFlight } from "../services/isInFlight.ts";
+import { useDeliveries } from "../hooks/useDeliveries.ts";
 import { useDeliveryPolling } from "../hooks/useDeliveryPolling.ts";
 import { useRedeliver } from "../hooks/useRedeliver.ts";
 
@@ -22,7 +22,7 @@ import { useRedeliver } from "../hooks/useRedeliver.ts";
  */
 export function DeliveryLog({ subscriptionId, isActive }: IDeliveryLogProps): JSX.Element {
   const t = useWebhooksText();
-  const deliveries = useWebhookDeliveries({ filter: { subscription: [subscriptionId] } });
+  const deliveries = useDeliveries(subscriptionId);
   const rows = deliveries.data?.pages.flatMap((page) => page.items) ?? [];
   const { refetch, isFetchingNextPage } = deliveries;
   // Deliveries being redelivered, each at most once at a time.

@@ -1,8 +1,8 @@
-import { useWebhookSubscriptions } from "@fundusstack/platform-sdk/react";
 import { DataTable, EmptyState } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Webhook } from "lucide-react";
 import type { JSX } from "react";
+import { useWebhooks } from "../hooks/useWebhooks.ts";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { LoadFailedAlert } from "./LoadFailedAlert.tsx";
 import { LoadMoreButton } from "./LoadMoreButton.tsx";
@@ -18,7 +18,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
 export function WebhooksTable(): JSX.Element {
   const t = useWebhooksText();
   const navigate = useNavigate();
-  const subscriptions = useWebhookSubscriptions();
+  const subscriptions = useWebhooks();
   const columns = useWebhookColumns();
   return (
     <>
