@@ -15,6 +15,7 @@ export async function resetTenantOwnerAccessHandler(
   const tenant = await resetTenantOwnerAccess(context, {
     tenantId: input.path.id,
     ...input.body.data.attributes,
+    resetUserCredentials: input.resetUserCredentials,
   });
   return createResourceResult({ status: 200, resource: toTenantResource(tenant) });
 }

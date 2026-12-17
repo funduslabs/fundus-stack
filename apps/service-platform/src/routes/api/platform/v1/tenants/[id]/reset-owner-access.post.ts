@@ -11,6 +11,7 @@ import {
   operationMiddleware,
   operationResponses,
 } from "../../../../../../http/middlewares/index.ts";
+import { resetUserCredentials } from "../../../../../../modules/identity/index.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
 import {
   resetTenantOwnerAccessHandler,
@@ -104,6 +105,11 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: resetTenantOwnerAccessRequestBodySchema,
     });
-    return resetTenantOwnerAccessHandler(readRequestContext(event), { path, headers, body });
+    return resetTenantOwnerAccessHandler(readRequestContext(event), {
+      path,
+      headers,
+      body,
+      resetUserCredentials,
+    });
   },
 });

@@ -22,6 +22,7 @@ export async function resetTenantOwnerAccess(
     tenant,
     email: input.email,
     actor: principalActorOf(context),
+    resetUserCredentials: input.resetUserCredentials,
   });
   if (reset.kind === "invited") {
     await sendInvitationMail(context, {
