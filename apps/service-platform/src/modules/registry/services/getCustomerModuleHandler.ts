@@ -1,8 +1,8 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetCustomerModuleRequest } from "../interfaces/GetCustomerModuleRequest.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
-import { readCustomerModule } from "../services/readCustomerModule.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
+import { readCustomerModule } from "./readCustomerModule.ts";
 
 /**
  * `GET /organization/customer-modules/{id}`: one customer module.

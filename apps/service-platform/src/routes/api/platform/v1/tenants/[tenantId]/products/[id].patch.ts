@@ -13,7 +13,7 @@ import { tenantProductPathSchema } from "../../../../../../../modules/registry/s
 import { tenantProductsDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsDocumentSchema.ts";
 import { tenantProductsUpdateDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsUpdateDocumentSchema.ts";
 import { updateTenantProductHeadersSchema } from "../../../../../../../modules/registry/schemas/updateTenantProductHeadersSchema.ts";
-import { updateTenantProductHandler } from "../../../../../../../modules/registry/handlers/updateTenantProductHandler.ts";
+import { updateTenantProductHandler } from "../../../../../../../modules/registry/services/updateTenantProductHandler.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 import { assertTenantActive } from "../../../../../../../modules/tenancy/services/assertTenantActive.ts";
 import { assertTenantChangeable } from "../../../../../../../modules/tenancy/services/assertTenantChangeable.ts";

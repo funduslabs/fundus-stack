@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import { toEnabledRelationships } from "../mappers/toEnabledRelationships.ts";
+import { toEnabledRelationships } from "./toEnabledRelationships.ts";
 import type { QueueEnabledRelationshipsInput } from "../interfaces/QueueEnabledRelationshipsInput.ts";
 
 /**

@@ -10,7 +10,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { CustomerModuleChange } from "../interfaces/CustomerModuleChange.ts";
 import type { UpdateCustomerModuleInput } from "../interfaces/UpdateCustomerModuleInput.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { lockCustomerModule } from "../repositories/lockCustomerModule.ts";
 import { updateCustomerModuleRow } from "../repositories/updateCustomerModuleRow.ts";
 import { assertCustomerModuleUrl } from "./assertCustomerModuleUrl.ts";

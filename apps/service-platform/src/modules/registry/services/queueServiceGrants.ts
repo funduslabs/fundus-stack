@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import { toServiceGrantRelationship } from "../mappers/toServiceGrantRelationship.ts";
+import { toServiceGrantRelationship } from "./toServiceGrantRelationship.ts";
 
 /**
  * Queues in the outbox, in the caller's transaction, the permissions of

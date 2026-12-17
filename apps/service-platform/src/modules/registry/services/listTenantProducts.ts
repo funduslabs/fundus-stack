@@ -4,7 +4,7 @@ import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
-import { tenantProductSortValueOf } from "../mappers/tenantProductSortValueOf.ts";
+import { tenantProductSortValueOf } from "./tenantProductSortValueOf.ts";
 import { tenantProductViewsOf } from "./tenantProductViewsOf.ts";
 import { withActiveUsers } from "./withActiveUsers.ts";
 

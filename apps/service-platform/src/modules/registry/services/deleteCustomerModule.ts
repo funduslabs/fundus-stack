@@ -8,7 +8,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteCustomerModuleInput } from "../interfaces/DeleteCustomerModuleInput.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { deleteCustomerModuleRow } from "../repositories/deleteCustomerModuleRow.ts";
 import { lockCustomerModule } from "../repositories/lockCustomerModule.ts";
 

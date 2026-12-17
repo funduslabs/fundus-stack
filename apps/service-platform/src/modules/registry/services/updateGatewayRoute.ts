@@ -9,7 +9,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { GatewayRouteChange } from "../interfaces/GatewayRouteChange.ts";
 import type { UpdateGatewayRouteInput } from "../interfaces/UpdateGatewayRouteInput.ts";
-import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
+import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
 import { updateGatewayRouteRow } from "../repositories/updateGatewayRouteRow.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";

@@ -5,10 +5,10 @@ import {
   type OperationResult,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { listTenantProducts } from "../services/listTenantProducts.ts";
-import { toTenantProductResource } from "../mappers/toTenantProductResource.ts";
+import { listTenantProducts } from "./listTenantProducts.ts";
+import { toTenantProductResource } from "./toTenantProductResource.ts";
 import type { ListTenantProductsRequest } from "../interfaces/ListTenantProductsRequest.ts";
-import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
+import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
  * `GET /tenants/{tenantId}/products`: a page of the products and extensions

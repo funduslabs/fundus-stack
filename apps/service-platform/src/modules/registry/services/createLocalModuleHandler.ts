@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateLocalModuleRequest } from "../interfaces/CreateLocalModuleRequest.ts";
-import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
-import { createLocalModule } from "../services/createLocalModule.ts";
+import { toLocalModuleResource } from "./toLocalModuleResource.ts";
+import { createLocalModule } from "./createLocalModule.ts";
 
 /**
  * `POST /auth/local-modules`: enters a local module.

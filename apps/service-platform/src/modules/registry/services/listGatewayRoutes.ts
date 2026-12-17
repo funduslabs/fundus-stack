@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { ListGatewayRoutesQuery } from "../interfaces/ListGatewayRoutesQuery.ts";
-import { gatewayRouteSortValueOf } from "../mappers/gatewayRouteSortValueOf.ts";
+import { gatewayRouteSortValueOf } from "./gatewayRouteSortValueOf.ts";
 import { listGatewayRouteRows } from "../repositories/listGatewayRouteRows.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
 

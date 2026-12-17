@@ -9,7 +9,7 @@ import type { StoredProduct } from "../interfaces/StoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
-import { registryRefreshLockKey } from "../registryRefreshLockKey.ts";
+import { registryRefreshLockKey } from "../constants/registryRefreshLockKey.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";

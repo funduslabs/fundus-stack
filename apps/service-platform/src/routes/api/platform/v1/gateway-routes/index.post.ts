@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { createGatewayRouteHandler } from "../../../../../modules/registry/handlers/createGatewayRouteHandler.ts";
+import { createGatewayRouteHandler } from "../../../../../modules/registry/services/createGatewayRouteHandler.ts";
 import { createGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/createGatewayRouteHeadersSchema.ts";
 import { gatewayRoutesCreateDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesCreateDocumentSchema.ts";
 import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";

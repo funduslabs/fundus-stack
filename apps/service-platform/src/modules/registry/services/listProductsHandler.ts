@@ -4,8 +4,8 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { toProductResource } from "../mappers/toProductResource.ts";
-import { listProducts } from "../services/listProducts.ts";
+import { toProductResource } from "./toProductResource.ts";
+import { listProducts } from "./listProducts.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";

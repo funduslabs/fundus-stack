@@ -1,9 +1,9 @@
 import { parseFieldsets, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { readTenantProduct } from "../services/readTenantProduct.ts";
-import { toTenantProductResult } from "../mappers/toTenantProductResult.ts";
+import { readTenantProduct } from "./readTenantProduct.ts";
+import { toTenantProductResult } from "./toTenantProductResult.ts";
 import type { GetTenantProductRequest } from "../interfaces/GetTenantProductRequest.ts";
-import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
+import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
  * `GET /tenants/{tenantId}/products/{id}`: one product for a tenant

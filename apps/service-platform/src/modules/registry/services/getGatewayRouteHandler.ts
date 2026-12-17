@@ -1,8 +1,8 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetGatewayRouteRequest } from "../interfaces/GetGatewayRouteRequest.ts";
-import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
-import { readGatewayRoute } from "../services/readGatewayRoute.ts";
+import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
+import { readGatewayRoute } from "./readGatewayRoute.ts";
 
 /**
  * `GET /gateway-routes/{id}`: one gateway route of the calling service.

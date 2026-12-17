@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import type { UpdateLocalModuleInput } from "../interfaces/UpdateLocalModuleInput.ts";
-import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
+import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { lockLocalModule } from "../repositories/lockLocalModule.ts";
 import { updateLocalModuleRow } from "../repositories/updateLocalModuleRow.ts";
 import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";

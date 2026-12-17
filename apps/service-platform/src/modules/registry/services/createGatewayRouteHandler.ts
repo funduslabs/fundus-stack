@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateGatewayRouteRequest } from "../interfaces/CreateGatewayRouteRequest.ts";
-import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
-import { createGatewayRoute } from "../services/createGatewayRoute.ts";
+import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
+import { createGatewayRoute } from "./createGatewayRoute.ts";
 
 /**
  * `POST /gateway-routes`: registers a gateway route of the calling service.

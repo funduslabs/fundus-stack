@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateCustomerModuleRequest } from "../interfaces/CreateCustomerModuleRequest.ts";
-import { toCustomerModuleResource } from "../mappers/toCustomerModuleResource.ts";
-import { createCustomerModule } from "../services/createCustomerModule.ts";
+import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
+import { createCustomerModule } from "./createCustomerModule.ts";
 
 /**
  * `POST /organization/customer-modules`: registers a customer module.

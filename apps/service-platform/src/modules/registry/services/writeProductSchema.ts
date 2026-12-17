@@ -3,8 +3,8 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
-import { toNamespaceWriterUpdates } from "../mappers/toNamespaceWriterUpdates.ts";
-import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
+import { toNamespaceWriterUpdates } from "./toNamespaceWriterUpdates.ts";
+import { toProductPrincipalUpdates } from "./toProductPrincipalUpdates.ts";
 import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";

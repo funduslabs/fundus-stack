@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { listModulesHandler } from "../../../../../../modules/registry/handlers/listModulesHandler.ts";
+import { listModulesHandler } from "../../../../../../modules/registry/services/listModulesHandler.ts";
 import { listModulesQuerySchema } from "../../../../../../modules/registry/schemas/listModulesQuerySchema.ts";
 import { modulesListDocumentSchema } from "../../../../../../modules/registry/schemas/modulesListDocumentSchema.ts";
 

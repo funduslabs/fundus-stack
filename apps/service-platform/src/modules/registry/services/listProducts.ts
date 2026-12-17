@@ -5,7 +5,7 @@ import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
-import { productSortValueOf } from "../mappers/productSortValueOf.ts";
+import { productSortValueOf } from "./productSortValueOf.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 import { productViewsOf } from "./productViewsOf.ts";
 import { usableProductsOf } from "./usableProductsOf.ts";

@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { gatewayRoutesListDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesListDocumentSchema.ts";
-import { listGatewayRoutesHandler } from "../../../../../modules/registry/handlers/listGatewayRoutesHandler.ts";
+import { listGatewayRoutesHandler } from "../../../../../modules/registry/services/listGatewayRoutesHandler.ts";
 import { listGatewayRoutesQuerySchema } from "../../../../../modules/registry/schemas/listGatewayRoutesQuerySchema.ts";
 
 defineRouteMeta({

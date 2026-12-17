@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { PublisherChangeInput } from "../interfaces/PublisherChangeInput.ts";
-import { toEventPublisherRelationship } from "../mappers/toEventPublisherRelationship.ts";
+import { toEventPublisherRelationship } from "./toEventPublisherRelationship.ts";
 
 /**
  * Queues in the outbox, in the caller's transaction, that another service

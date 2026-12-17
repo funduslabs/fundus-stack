@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteCustomerServiceRequest } from "../interfaces/DeleteCustomerServiceRequest.ts";
-import { deleteCustomerService } from "../services/deleteCustomerService.ts";
+import { deleteCustomerService } from "./deleteCustomerService.ts";
 
 /**
  * `DELETE /organization/customer-services/{id}`: removes a customer service.

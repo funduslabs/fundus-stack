@@ -10,7 +10,7 @@ import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
-import { tenantProductEtagOf } from "../mappers/tenantProductEtagOf.ts";
+import { tenantProductEtagOf } from "./tenantProductEtagOf.ts";
 import { disableProduct } from "./disableProduct.ts";
 import { enableProducts } from "./enableProducts.ts";
 import { productDataConflict } from "./productDataConflict.ts";

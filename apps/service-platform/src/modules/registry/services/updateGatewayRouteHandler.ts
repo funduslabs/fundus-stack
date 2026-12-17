@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateGatewayRouteRequest } from "../interfaces/UpdateGatewayRouteRequest.ts";
-import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
-import { updateGatewayRoute } from "../services/updateGatewayRoute.ts";
+import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
+import { updateGatewayRoute } from "./updateGatewayRoute.ts";
 
 /**
  * `PATCH /gateway-routes/{id}`: changes the URL or the certificate

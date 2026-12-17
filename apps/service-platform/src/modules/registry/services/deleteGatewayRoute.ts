@@ -7,7 +7,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteGatewayRouteInput } from "../interfaces/DeleteGatewayRouteInput.ts";
-import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
+import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { deleteGatewayRouteRow } from "../repositories/deleteGatewayRouteRow.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";

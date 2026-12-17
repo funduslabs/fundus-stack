@@ -7,7 +7,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { deleteCustomerServiceHandler } from "../../../../../../modules/registry/handlers/deleteCustomerServiceHandler.ts";
+import { deleteCustomerServiceHandler } from "../../../../../../modules/registry/services/deleteCustomerServiceHandler.ts";
 import { deleteCustomerServiceHeadersSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServiceHeadersSchema.ts";
 import { deleteCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServicePathSchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";

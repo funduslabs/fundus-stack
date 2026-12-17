@@ -1,9 +1,9 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { toTenantProductResult } from "../mappers/toTenantProductResult.ts";
-import { updateTenantProduct } from "../services/updateTenantProduct.ts";
+import { toTenantProductResult } from "./toTenantProductResult.ts";
+import { updateTenantProduct } from "./updateTenantProduct.ts";
 import type { UpdateTenantProductRequest } from "../interfaces/UpdateTenantProductRequest.ts";
-import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
+import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
  * `PATCH /tenants/{tenantId}/products/{id}`: enables or disables a product
