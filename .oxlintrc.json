@@ -397,8 +397,8 @@
         "apps/service-platform/src/services/serverReaders.ts",
         "apps/service-platform/src/services/secretsBridge.ts",
         "apps/service-platform/src/constants/platformOutbox.ts",
-        "apps/service-platform/src/constants/gatewayName.ts",
-        "apps/service-platform/src/constants/applicationContextKey.ts"
+        "apps/service-platform/src/constants/GATEWAY_NAME.ts",
+        "apps/service-platform/src/constants/APPLICATION_CONTEXT_KEY.ts"
       ],
       "rules": {
         "fundus/one-export": "off"

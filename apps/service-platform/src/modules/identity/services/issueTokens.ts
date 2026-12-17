@@ -2,7 +2,7 @@ import { FundusError, isUuid } from "@fundusstack/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
-import { GATEWAY_NAME } from "../../../constants/gatewayName.ts";
+import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { exchangeGatewayCredential } from "../services/exchangeGatewayCredential.ts";
 import { exchangeToken } from "../services/exchangeToken.ts";

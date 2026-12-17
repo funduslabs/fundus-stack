@@ -17,7 +17,7 @@ import { syncOperators } from "../modules/identity/services/syncOperators.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
 import { tenantDataTables } from "../constants/tenantDataTables.ts";
-import { APPLICATION_CONTEXT_KEY } from "../constants/applicationContextKey.ts";
+import { APPLICATION_CONTEXT_KEY } from "../constants/APPLICATION_CONTEXT_KEY.ts";
 import { endAuthorizationsOfRemovedUser } from "../modules/identity/services/endAuthorizationsOfRemovedUser.ts";
 import { endAuthorizationsOfSuspendedTenant } from "../modules/identity/services/endAuthorizationsOfSuspendedTenant.ts";
 import { endDelegationsOfDisabledProduct } from "../modules/identity/services/endDelegationsOfDisabledProduct.ts";
