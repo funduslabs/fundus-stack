@@ -478,6 +478,41 @@ describe("createOutboxDispatcher", () => {
     ]);
   });
 
+  it("gives reserved relationship changes to the dispatcher once the reservation ends, when the caller is gone", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      eventTargets: ["platform"],
+      reservationMs: 300,
+    });
+    const written: string[] = [];
+    const dispatcher = dispatcherOf<string, string>({
+      outbox,
+      targets: {
+        events: { platform: recordingTarget().target },
+        relationships: {
+          write: async ({ updates }) => {
+            written.push(...updates);
+            return ok(undefined);
+          },
+          delete: async () => ok(undefined),
+        },
+      },
+    });
+    // The reserving request commits and dies before it applies its changes.
+    await inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.reserveQueuedRelationships(transaction);
+    });
+
+    expect(await dispatcher.dispatchBatch()).toBe(0);
+    await sleep(350);
+    expect(await dispatcher.dispatchBatch()).toBe(1);
+    expect(written).toEqual(["grant"]);
+    expect((await storedMessages()).map((message) => [message.status, message.attempts])).toEqual([
+      ["processed", 1],
+    ]);
+  });
+
   it("delivers an event message without target, written before targets, to the only target", async () => {
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();

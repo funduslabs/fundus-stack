@@ -9,8 +9,8 @@ import { insertMessageStatement } from "./statements/insertMessageStatement.ts";
 import { lockTenantRelationshipsStatement } from "./statements/lockTenantRelationshipsStatement.ts";
 import { reserveTenantRelationshipsStatement } from "./statements/reserveTenantRelationshipsStatement.ts";
 
-/** How long `reserveQueuedRelationships` keeps relationship changes from the dispatcher: the default lease. */
-const RESERVATION_MS = 60_000;
+/** How long `reserveQueuedRelationships` keeps relationship changes from the dispatcher by default: the default lease. */
+const DEFAULT_RESERVATION_MS = 60_000;
 
 /**
  * Defines a product's outbox (ADR G-0011 §8.2): the state change writes its
@@ -113,7 +113,11 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
       }),
     reserveQueuedRelationships: async (transaction) => {
       await transaction.execute(
-        reserveTenantRelationshipsStatement(table, transaction.tenantId, RESERVATION_MS),
+        reserveTenantRelationshipsStatement(
+          table,
+          transaction.tenantId,
+          input.reservationMs ?? DEFAULT_RESERVATION_MS,
+        ),
       );
     },
   });
