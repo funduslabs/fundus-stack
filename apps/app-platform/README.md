@@ -123,6 +123,13 @@ image is `node /app/serve.mjs health`.
      revoking either); the roles
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`).
+
+   Users, invitations and service accounts are the host domain
+   [`src/modules/directory/`](./src/modules/directory/) (named after the
+   `directory` module of `service-platform`), with the teams below. Its texts
+   are in its own locales (`useDirectoryText`); every request runs in a
+   query hook of its `hooks/`. The client secret is created by a mutation on
+   a query client of the dialog's own, dropped with the dialog.
    - `/organization/products` (`platform.manage_organization` in the
      sidebar): every product the installation offers, marked as enabled or not
      enabled for the organisation, read-only. Organisations never enable or
@@ -249,8 +256,10 @@ come from the platform in the user's language.
 
 ## Organisation screens: teams, roles and permissions
 
-Pages of the host below `/organization/`, in
-`src/organization/`, for admins of a self-hosted bundle:
+Pages of the host below `/organization/` for admins of a self-hosted
+bundle: the teams in the directory domain
+([`src/modules/directory/`](./src/modules/directory/)), roles,
+permissions and assignments in `src/organization/`:
 
 | Path                                      | Shows                                                                             | Sidebar needs             |
 | ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
@@ -269,7 +278,13 @@ Pages of the host below `/organization/`, in
 - **Assignments** go to users, teams (with or without `includeSubteams`)
   and service accounts, from the team page (`AccessSection`, reusable for
   users and service accounts) and from a role or permission page
-  (`AssigneesSection`). `member` is never given or taken. Before giving,
+  (`AssigneesSection`). The team and service account pages of the
+  directory take their access section as a slot (`accessSection`), which
+  their routes (`routes/teamRoute.tsx`, `routes/serviceAccountRoute.tsx`)
+  fill from `src/organization/access/` (`TeamAccessSection`,
+  `ServiceAccountAccessSection`), so the directory imports no other domain.
+  The principal picker and link that both use are shared
+  (`src/components/PrincipalPicker.tsx`, `PrincipalLink.tsx`). `member` is never given or taken. Before giving,
   the screens read the subject's own assignments and leave out what it
   holds already, since giving it again would replace a team assignment's
   reach.
