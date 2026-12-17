@@ -229,7 +229,31 @@ describe("createJsonApiClient", () => {
         throw foreign;
       })(new Request("https://acme.example/v1")),
     );
-    expect(error).toMatchObject({ code: "rate_limited", status: 429, detail: "Later." });
+    expect(error).toMatchObject({ code: "rate_limited", status: 429, detail: "Later.", retryAfter: 5 });
+  });
+
+  it("keeps the error objects of a FundusError of the fetch, with the member they point at", async () => {
+    const refused = new FundusError("validation_failed", "The URL is refused.", {
+      status: 422,
+      details: {
+        errors: [
+          {
+            code: "validation_failed",
+            detail: "The URL is refused.",
+            source: { pointer: "/data/attributes/url" },
+          },
+        ],
+      },
+    });
+    const error = await failureOfResponse(
+      gateway.reach(async () => {
+        throw refused;
+      })(new Request("https://acme.example/v1")),
+    );
+    expect(error).toMatchObject({ code: "validation_failed", status: 422 });
+    expect(error.errors).toContainEqual(
+      expect.objectContaining({ code: "validation_failed", source: { pointer: "/data/attributes/url" } }),
+    );
   });
 
   it("answers an aborted request with client_closed_request", async () => {

@@ -9,7 +9,8 @@ import { toErrorResponse } from "./toErrorResponse.ts";
  * (see `toErrorResponse`): `client_closed_request` (`499`) once its signal
  * aborted, the code and status of an error with a registry code that the
  * `fetch` failed with (a transport's, also of another copy of
- * `@fundusstack/core`), `unavailable` (`503`) otherwise.
+ * `@fundusstack/core`) with the error objects and `retryAfter` of its
+ * `details`, `unavailable` (`503`) otherwise.
  *
  * @param service - The name of the service.
  * @param fetchFunction - The `fetch` to wrap; the global one by default.
@@ -38,7 +39,13 @@ function failureOf(service: string, request: Request, error: unknown): ApiError 
     };
   }
   if (isCodedError(error)) {
-    return { code: error.code, detail: error.message, status: error.status, errors: [], cause: error };
+    return {
+      code: error.code,
+      detail: error.message,
+      status: error.status,
+      ...detailsOf(error),
+      cause: error,
+    };
   }
   return {
     code: "unavailable",
@@ -61,4 +68,31 @@ function isCodedError(error: unknown): error is Error & { code: ApiError["code"]
     error.status >= 400 &&
     error.status <= 599
   );
+}
+
+/**
+ * The error objects (code, detail and `source`) and `retryAfter` that a coded
+ * error of the platform's `fetch` keeps in its `details`, as `FundusError`
+ * does for an error answer; none for anything else.
+ */
+function detailsOf(error: Error): Pick<ApiError, "errors" | "retryAfter"> {
+  const details = "details" in error ? error.details : undefined;
+  if (typeof details !== "object" || details === null) return { errors: [] };
+  const objects = "errors" in details && Array.isArray(details.errors) ? details.errors : [];
+  const errors = objects.flatMap((entry: unknown) =>
+    typeof entry === "object" && entry !== null ? [errorObjectOf(entry)] : [],
+  );
+  const retryAfter = "retryAfter" in details ? details.retryAfter : undefined;
+  return typeof retryAfter === "number" ? { errors, retryAfter } : { errors };
+}
+
+/** The members of an error object that an `ApiError` keeps. */
+function errorObjectOf(entry: object): ApiError["errors"][number] {
+  const code = "code" in entry && typeof entry.code === "string" ? { code: entry.code } : {};
+  const detail = "detail" in entry && typeof entry.detail === "string" ? { detail: entry.detail } : {};
+  const source =
+    "source" in entry && typeof entry.source === "object" && entry.source !== null
+      ? { source: entry.source }
+      : {};
+  return { ...code, ...detail, ...source };
 }
