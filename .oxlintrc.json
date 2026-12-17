@@ -284,6 +284,7 @@
         "**/src/routes/**/*.delete.ts",
         "**/src/middleware/*.ts",
         "**/src/plugins/*.ts",
+        "**/src/commands/*.ts",
         "**/src/errorHandler.ts",
         "**/src/**/*.stories.tsx",
         "apps/service-platform/test/fixtures/sample-remote/src/module.ts",
@@ -386,7 +387,7 @@
       }
     },
     {
-      "files": ["apps/service-platform/src/commands/**", "apps/service-platform/src/routes/_openapi/**"],
+      "files": ["apps/service-platform/src/routes/_openapi/**"],
       "rules": {
         "fundus/file-layout": "off",
         "fundus/one-export": "off"

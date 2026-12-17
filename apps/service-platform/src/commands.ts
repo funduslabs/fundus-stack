@@ -13,9 +13,9 @@
 import { telemetryConfigSchema } from "@fundusstack/server";
 import { loadPlatformConfig } from "./config/loadPlatformConfig.ts";
 import { createApplicationContext } from "./services/createApplicationContext.ts";
-import { resetOperatorAccess } from "./commands/reset-operator-access.ts";
-import { resetOwnerAccess } from "./commands/reset-owner-access.ts";
-import { sendOwnerInvitation } from "./commands/send-owner-invitation.ts";
+import resetOperatorAccess from "./commands/reset-operator-access.ts";
+import resetOwnerAccess from "./commands/reset-owner-access.ts";
+import sendOwnerInvitation from "./commands/send-owner-invitation.ts";
 import type { ServerCommand } from "./interfaces/ServerCommand.ts";
 import { endAuthorizationsOfRemovedUser } from "./modules/identity/services/endAuthorizationsOfRemovedUser.ts";
 import { endAuthorizationsOfSuspendedTenant } from "./modules/identity/services/endAuthorizationsOfSuspendedTenant.ts";

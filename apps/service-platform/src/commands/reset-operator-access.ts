@@ -14,7 +14,7 @@ const USAGE = "Usage: reset-operator-access <email>";
  * again. Throws with the reason for a wrong call or an address that is no
  * configured operator.
  */
-export async function resetOperatorAccess(
+export default async function resetOperatorAccess(
   context: ApplicationContext,
   args: readonly string[],
 ): Promise<string> {
