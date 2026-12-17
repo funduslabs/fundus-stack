@@ -1,11 +1,8 @@
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { Page, PageHeader } from "@fundusstack/ui";
-import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
-import { ProductList } from "./ProductList.tsx";
-import { readOrganizationProducts } from "../services/readOrganizationProducts.ts";
+import { useOrganizationProducts } from "../hooks/useOrganizationProducts.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
+import { ProductList } from "./ProductList.tsx";
 
 /**
  * Products (`/organization/products`): every product of the installation
@@ -16,12 +13,7 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
  */
 export function ProductsPage(): JSX.Element {
   const t = useRegistryText();
-  const { fetch } = useHost();
-  const { tenantId, principalId } = usePlatformClient();
-  const products = useQuery({
-    queryKey: platformQueryKey({ tenantId, principalId }, "products", "organization"),
-    queryFn: ({ signal }) => readOrganizationProducts(fetch, signal),
-  });
+  const products = useOrganizationProducts();
   return (
     <Page>
       <PageHeader title={t("productsTitle")} description={t("productsDescription")} />
