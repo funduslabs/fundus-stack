@@ -258,7 +258,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       }),
     ],
   ])("refuses an approval %s", async (_, approval) => {
-    expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved", status: 403 });
+    expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved", status: 409 });
   });
 
   it("counts only people as approvers", async () => {

@@ -16,7 +16,7 @@ interface ApprovalCheck {
 }
 
 /**
- * Throws `reidentification_not_approved` (403) unless the approval is an
+ * Throws `reidentification_not_approved` (409) unless the approval is an
  * approved four-eyes request of this tenant about this pseudonym, the
  * caller is its requester, enough people other than the requester approved
  * it (ADR 0013 §1.3), and it was approved within `maxAgeMs` and not before
