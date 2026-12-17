@@ -1,0 +1,16 @@
+import type { CreatedServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { IPublicJwk } from "./IPublicJwk.ts";
+
+/** The creation of a client credential and the secret once created. */
+export interface IClientCredentialRequest {
+  /** The created secret, kept only here, or `undefined`. */
+  readonly created: CreatedServiceAccountCredential | undefined;
+  /** Whether the credential is being created. */
+  readonly isPending: boolean;
+  /** The platform's refusal, or `null`. */
+  readonly error: unknown;
+  /** Creates the credential with a name and, for a key, the public key. */
+  readonly issue: (name: string, publicKey: IPublicJwk | undefined) => Promise<void>;
+  /** Drops the secret. */
+  readonly clear: () => void;
+}

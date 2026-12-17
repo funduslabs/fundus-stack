@@ -1,78 +1,51 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import { useTeams } from "@fundusstack/platform-sdk/react";
-import { Button, EmptyState, Field, Input, Page, PageHeader, Spinner } from "@fundusstack/ui";
-import { Plus, Users } from "lucide-react";
-import { useDeferredValue, useState } from "react";
-import { useHost } from "../../hooks/useHost.ts";
+import { Button, Field, Input, Page, PageHeader } from "@fundusstack/ui";
+import { Plus } from "lucide-react";
+import { type ChangeEvent, type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
-import { useCan } from "../../hooks/useCan.ts";
+import { useHolds } from "../../hooks/useHolds.ts";
+import { useHost } from "../../hooks/useHost.ts";
 import { TeamFormDialog } from "./TeamFormDialog.tsx";
-import { TeamList } from "./TeamTree.tsx";
-
-/** The fewest characters `filter[search]` accepts. */
-const MIN_SEARCH = 2;
+import { TeamsResults } from "./TeamsResults.tsx";
 
 /**
  * The teams of the organisation as a tree: top-level teams, each with its
  * subteams on demand; a search lists matching teams at any depth. Holders
  * of `platform.manage_teams` create top-level teams here, also with the
  * command menu (`?action=create`).
+ *
+ * @returns The page.
  */
-export function TeamsPage() {
+export function TeamsPage(): JSX.Element {
   const { i18n } = useHost();
-  const can = useCan();
-  const [creating, setCreating] = useState(false);
-  useRequestedAction("create", () => setCreating(can(PLATFORM_PERMISSIONS.manageTeams)));
+  const canManage = useHolds(PLATFORM_PERMISSIONS.manageTeams);
+  const [isCreating, setIsCreating] = useState(false);
+  useRequestedAction("create", () => setIsCreating(canManage));
   const [search, setSearch] = useState("");
-  const deferredSearch = useDeferredValue(search.trim());
-  const searching = deferredSearch.length >= MIN_SEARCH;
-  const teams = useTeams(
-    searching
-      ? { filter: { search: deferredSearch }, sort: "name" }
-      : { filter: { parent: [null] }, sort: "name" },
+  function handleCreate(): void {
+    setIsCreating(true);
+  }
+  function handleSearchChange(event: ChangeEvent<HTMLInputElement>): void {
+    setSearch(event.target.value);
+  }
+  const createButton = canManage && (
+    <Button variant="primary" onClick={handleCreate}>
+      <Plus /> {i18n.t("orgAccess.teams.create")}
+    </Button>
   );
-  const items = teams.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Page>
-      <PageHeader
-        title={i18n.t("orgAccess.teams.title")}
-        actions={
-          can(PLATFORM_PERMISSIONS.manageTeams) && (
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus /> {i18n.t("orgAccess.teams.create")}
-            </Button>
-          )
-        }
-      />
+      <PageHeader title={i18n.t("orgAccess.teams.title")} actions={createButton} />
       <Field label={i18n.t("orgAccess.teams.search")} isLabelHidden className="mb-6 max-w-sm">
         <Input
           type="search"
           placeholder={i18n.t("orgAccess.teams.search")}
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={handleSearchChange}
         />
       </Field>
-      {teams.isPending ? (
-        <Spinner label={i18n.t("orgAccess.loading")} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={<Users />}
-          title={i18n.t(searching ? "orgAccess.teams.noMatch" : "orgAccess.teams.empty")}
-          description={i18n.t(
-            searching ? "orgAccess.teams.noMatchDescription" : "orgAccess.teams.emptyDescription",
-          )}
-        />
-      ) : (
-        <TeamList
-          teams={items}
-          label={i18n.t("orgAccess.teams.title")}
-          expandable={!searching}
-          hasMore={teams.hasNextPage}
-          loadingMore={teams.isFetchingNextPage}
-          onLoadMore={() => void teams.fetchNextPage()}
-        />
-      )}
-      <TeamFormDialog mode="create" open={creating} onOpenChange={setCreating} />
+      <TeamsResults search={search} />
+      <TeamFormDialog mode="create" open={isCreating} onOpenChange={setIsCreating} />
     </Page>
   );
 }

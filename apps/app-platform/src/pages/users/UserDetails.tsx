@@ -1,0 +1,53 @@
+import { Alert, Page, PageHeader } from "@fundusstack/ui";
+import { Link } from "@tanstack/react-router";
+import type { JSX } from "react";
+import { useHolds } from "../../hooks/useHolds.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IUserDetailsProps } from "./IUserDetailsProps.ts";
+import { MANAGE_USERS } from "./MANAGE_USERS.ts";
+import { UserActions } from "./UserActions.tsx";
+import { UserBreadcrumb } from "./UserBreadcrumb.tsx";
+import { UserCredentials } from "./UserCredentials.tsx";
+import { UserProfileSection } from "./UserProfileSection.tsx";
+
+/**
+ * A user as read: the header with the admin's actions, the profile and the
+ * credentials the platform shows to the viewer. A user a connector
+ * maintains has no actions.
+ *
+ * @param props The user's id and the user as read.
+ * @returns The page.
+ */
+export function UserDetails({ userId, document }: IUserDetailsProps): JSX.Element {
+  const { i18n, session } = useHost();
+  const canManage = useHolds(MANAGE_USERS);
+  const { attributes } = document.data;
+  const name = attributes.displayName ?? userId;
+  const isManaged = attributes.managedBy !== null && attributes.managedBy !== undefined;
+  const isSelf = userId === session.principal.id;
+  const actions =
+    canManage && !isManaged ? (
+      <UserActions userId={userId} document={document} name={name} isSelf={isSelf} />
+    ) : undefined;
+  return (
+    <Page>
+      <PageHeader
+        breadcrumb={<UserBreadcrumb name={name} />}
+        back={{ label: i18n.t("users.title"), link: <Link to="/organization/users" /> }}
+        title={name}
+        description={attributes.email}
+        actions={actions}
+      />
+      {isManaged && (
+        <Alert tone="info" className="mb-6">
+          {i18n.t("user.managed", { connector: attributes.managedBy })}
+        </Alert>
+      )}
+      <UserProfileSection userId={userId} attributes={attributes} />
+      {/* `user#view_credentials` is the user and admins; for anyone else the API answers 403. */}
+      {(canManage || isSelf) && (
+        <UserCredentials userId={userId} name={name} canManage={canManage} isSelf={isSelf} />
+      )}
+    </Page>
+  );
+}
