@@ -27,9 +27,6 @@ platform:
     # X-Forwarded-For names the client for rate limits and logs.
     trustedProxies:
       - 10.89.250.11
-    # Only the gateway reaches the platform here, so it may get the JWT it
-    # sends instead of a session cookie or token.
-    behindGateway: true
     # Mutual TLS inside the installation (README: Mutual TLS): HTTPS only,
     # and no request without a client certificate of the internal authority
     # but the health checks. The files are those of ./generate-certificates.sh.

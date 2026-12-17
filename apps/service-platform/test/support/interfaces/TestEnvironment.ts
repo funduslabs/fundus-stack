@@ -1,7 +1,9 @@
+import type { IMtlsFetch } from "@fundusstack/mtls";
 import type { ServiceProcess } from "@fundusstack/testing";
 import type { OtlpCollector } from "../../stubs/interfaces/OtlpCollector.ts";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
+import type { InternalCertificates } from "./InternalCertificates.ts";
 import type { StartedContainers } from "./StartedContainers.ts";
 import type { TestIdentity } from "./TestIdentity.ts";
 
@@ -15,8 +17,12 @@ export interface TestEnvironment extends StartedContainers {
   readonly service: ServiceProcess;
   /** The way out of the gateway, on a port of its own that only services call. */
   readonly wayOutUrl: string;
-  /** `service-platform` behind the gateway, on a port of its own. */
+  /** `service-platform` behind the gateway, on a port of its own, reached over mutual TLS only. */
   readonly platform: ServiceProcess;
+  /** The run's internal authority, with the certificates of the platform, the gateway and the stub product. */
+  readonly certificates: InternalCertificates;
+  /** A `fetch` over mutual TLS with the platform's certificate, as a service calls the way out or the stub product. */
+  readonly internalFetch: IMtlsFetch["fetch"];
   /** The stub product that records requests and verifies platform JWTs. */
   readonly stubProduct: StubProduct;
   /** The webhook receiver that records deliveries. */

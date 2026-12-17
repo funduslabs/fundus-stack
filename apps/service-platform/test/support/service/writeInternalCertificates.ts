@@ -14,8 +14,9 @@ const VALID_FOR_MS = 86_400_000;
 
 /**
  * Creates an internal authority for a scenario with `@fundusstack/mtls`
- * and writes it to the folder with the certificates of the platform and
- * the gateway, and a client certificate of another authority.
+ * and writes it to the folder with the certificates of the platform, the
+ * gateway and the stub product, and a client certificate of another
+ * authority.
  */
 export async function writeInternalCertificates(directory: string): Promise<InternalCertificates> {
   mkdirSync(directory, { recursive: true });
@@ -44,6 +45,7 @@ export async function writeInternalCertificates(directory: string): Promise<Inte
       // A server certificate too: the way out serves mutual TLS with it.
       usages: ["server", "client"],
     }),
+    product: await writeIssued({ authority: internal, directory, name: "stub-product", usages: ["server"] }),
     stranger: await writeIssued({ authority: other, directory, name: "stranger", usages: ["client"] }),
   };
 }

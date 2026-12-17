@@ -2,8 +2,10 @@ import { FundusError, isUuid } from "@fundusstack/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
+import { GATEWAY_NAME } from "../../../shared/gatewayName.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
+  exchangeGatewayCredential,
   exchangeToken,
   findServiceAccountClient,
   issueServiceAccountToken,
@@ -22,7 +24,9 @@ import { refreshTokens } from "./refreshTokens.ts";
  * `token-exchange` for the services of the installation, which get a JWT
  * (policy § 9.6). An application asking for either is `unauthorized_client`
  * once it has authenticated. A service account of the tenant gets an opaque
- * access token with `client_credentials` instead (policy § 9.3).
+ * access token with `client_credentials` instead (policy § 9.3). A token
+ * exchange with `client_id` `service-gateway` is the gateway's, for the
+ * session ID or opaque token of a client (`exchangeGatewayCredential`).
  *
  * The host of a tenant that is being deleted serves this endpoint only for
  * the JWT of a service; every other grant is `404` there, like the rest of
@@ -31,6 +35,7 @@ import { refreshTokens } from "./refreshTokens.ts";
 export async function issueTokens(
   context: RequestContext,
   body: TokenRequestBody,
+  peerName: string | undefined,
 ): Promise<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken> {
   switch (body.grant_type) {
     case "authorization_code":
@@ -56,6 +61,7 @@ export async function issueTokens(
     }
     case "urn:ietf:params:oauth:grant-type:token-exchange": {
       assertActiveHost(context);
+      if (body.client_id === GATEWAY_NAME) return exchangeGatewayCredential(context, { body, peerName });
       await refuseApplication(context, body);
       return exchangeToken(context, { body });
     }

@@ -19,17 +19,19 @@ Every request but its own gets one entry in the [access log](#access-log).
 ## Credentials
 
 On an operation of `/api/platform/…` that accepts a session cookie, a service account's access token and a JWT alike,
-the gateway replaces the credential (policy § 9.5 (2)): it asks `service-platform` for a platform JWT (`GET` with
-`X-Fundus-Lookup: exchange` and `X-Fundus-Admission: 1`, both headers of the gateway alone) and sends that as the bearer
-token. No session cookie and no opaque token goes on, also when none authenticates anybody: the platform then answers as
+the gateway replaces the credential (policy § 9.5 (2)): it gets a platform JWT by token exchange at the token endpoint
+of `service-platform` (policy § 9.2 (6), RFC 8693: `POST /api/platform/v1/auth/oauth/token` with `client_id`
+`service-gateway`, the session ID or token as `subject_token` and `audience=platform`), authenticated by its client
+certificate of the internal authority alone (`tls_client_auth`, RFC 8705), and sends that as the bearer token. No session cookie and no opaque token goes on, also when none authenticates anybody: the platform then answers as
 to a request without a credential. A JWT of a service stays. Which operations these are the gateway reads from the
 platform's OpenAPI document (`/.well-known/fundus-openapi/v1`, again every minute).
 
 Unchanged, as before: the operations of the authorisation server (`sessionCookie` or `oauthAccessToken` alone), the
 operations for operators, the public ones, and those the document marks `x-fundus-credential: forwarded` because they
-need the session itself (the sessions of a user, the event stream). The JWT never reaches a client: the gateway removes
-both headers from every request of a client, and the platform exchanges only with `platform.http.behindGateway: true`.
-Without that setting the gateway forwards the credential unchanged, as to the operations above.
+need the session itself (the sessions of a user, the event stream). The JWT never reaches a client. The exchange needs
+`tls` (mutual TLS to the platform): without it, or with another certificate, the platform answers `invalid_client`, and
+the gateway answers `502` and logs an error instead of passing the credential on. A `429` of the token endpoint is the
+client's `429`. Neither the credential nor the JWT is logged.
 
 **Cache.** The JWT is kept in the Valkey of `valkey.url` for at most 55 seconds, under the hash of the credential, for
 one kind of credential, host and receiver. The platform deletes it when it revokes the session or token (sign-out,
@@ -112,7 +114,7 @@ and streams finish on the old ones. Without `tls` the gateway logs a warning at 
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
 Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
-operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
+operators, public operations without a credential and the operations of the authorisation server (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
 (FUN-154, part B).
 
 ## Customer services

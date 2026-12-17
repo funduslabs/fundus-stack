@@ -1,0 +1,108 @@
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { GATEWAY_NAME } from "../../../shared/gatewayName.ts";
+import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
+import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { Tenant } from "../../tenancy/index.ts";
+import { isProductEnabled } from "../../registry/index.ts";
+import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
+import type { Principal } from "../interfaces/Principal.ts";
+import type { ServiceToken } from "../interfaces/ServiceToken.ts";
+import type { TokenExchangeRequest } from "../interfaces/TokenExchangeRequest.ts";
+import { authenticateServiceAccountToken } from "./authenticateServiceAccountToken.ts";
+import { authenticateSession } from "./authenticateSession.ts";
+import { oauthError } from "./oauthError.ts";
+import { readClientAuthentication } from "./readClientAuthentication.ts";
+
+/** The `subject_token_type` of a session ID, which only the gateway presents. */
+const SESSION_ID_TOKEN_TYPE = "urn:fundus:params:oauth:token-type:session_id";
+
+/** Prefix of the access tokens of service accounts, the opaque tokens the gateway exchanges. */
+const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
+
+/** The `client_id` of a JWT for a browser session. */
+const SESSION_CLIENT_ID = "platform";
+
+/**
+ * The token exchange of `service-gateway` (policy § 9.2 (6), § 9.5 (2)): the
+ * gateway names itself as `client_id` and authenticates with the client
+ * certificate of its mutual TLS connection alone (`tls_client_auth`,
+ * RFC 8705): a certificate of the internal authority with the common name
+ * `service-gateway`, and no secret or assertion (`invalid_client`
+ * otherwise). It presents the session ID of a user on the tenant host
+ * (`urn:fundus:params:oauth:token-type:session_id`) or the access token of a
+ * service account for the receiver (`…:access_token`, `fcat_…`). A session
+ * or token that authenticates nobody here is `invalid_grant`, a receiver that
+ * is neither the platform nor a service the tenant enabled `invalid_target`.
+ * The JWT has the principal as `sub`, the tenant of the host, the receiver as
+ * `aud`, no `act`, and is valid 60 seconds. The credential is never logged.
+ */
+export async function exchangeGatewayCredential(
+  context: RequestContext,
+  input: ExchangeGatewayCredentialInput,
+): Promise<ServiceToken> {
+  const { body } = input;
+  const presented = readClientAuthentication(context, body);
+  if (presented?.method !== "none" || input.peerName !== GATEWAY_NAME) {
+    throw oauthError("invalid_client", "Client authentication failed.");
+  }
+  const tenant = context.tenant;
+  if (tenant === undefined) throw refusedSubject();
+  const principal = await principalOf(context, { tenant, body });
+  if (principal === undefined || principal.type === "operator") throw refusedSubject();
+  await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
+  context.identifyCaller({ sub: principal.id, tenantId: tenant.id });
+  const jwt = await signServiceJwt(context, {
+    issuer: tenantIssuerOf(context, tenant),
+    audience: body.audience,
+    subject: principal.id,
+    tenantId: tenant.id,
+    clientId: principal.credential.type === "session" ? SESSION_CLIENT_ID : principal.id,
+  });
+  return {
+    access_token: jwt.token,
+    issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
+    token_type: "Bearer",
+    expires_in: SERVICE_JWT_SECONDS,
+  };
+}
+
+/** The principal of the presented session ID or service account token, in the tenant of the host. */
+async function principalOf(
+  context: RequestContext,
+  input: { readonly tenant: Tenant; readonly body: TokenExchangeRequest },
+): Promise<Principal | undefined> {
+  const { tenant, body } = input;
+  const token = body.subject_token;
+  if (body.subject_token_type === SESSION_ID_TOKEN_TYPE) {
+    return authenticateSession(context, { realm: { kind: "user", tenant }, token });
+  }
+  if (
+    body.subject_token_type !== "urn:ietf:params:oauth:token-type:access_token" ||
+    !token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)
+  ) {
+    return undefined;
+  }
+  return authenticateServiceAccountToken(context, { tenant, token, audience: body.audience });
+}
+
+/** `invalid_target` unless the receiver is the platform or a service of the installation the tenant enabled. */
+async function assertGatewayReceiver(
+  context: RequestContext,
+  input: { readonly tenantId: string; readonly audience: string },
+): Promise<void> {
+  if (input.audience === "platform") return;
+  const receiver = findRegisteredProduct(context, input.audience);
+  if (
+    receiver !== undefined &&
+    (await isProductEnabled(context, { tenantId: input.tenantId, product: receiver.slug }))
+  ) {
+    return;
+  }
+  throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+}
+
+/** The one answer to every `subject_token` that is not accepted. */
+function refusedSubject(): Error {
+  return oauthError("invalid_grant", "The subject_token is not valid for this service.");
+}

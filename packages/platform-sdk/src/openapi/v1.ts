@@ -540,6 +540,15 @@ export interface paths {
      *       service in `act`. A `subject_token` issued to another service, an expired
      *       one or one of another tenant is `invalid_grant`.
      *
+     *       `service-gateway` exchanges the session ID
+     *       (`subject_token_type` `urn:fundus:params:oauth:token-type:session_id`) or
+     *       the service account's access token (`…:access_token`) of a client for
+     *       the JWT of the receiver instead (policy § 9.2 (6), § 9.5 (2)). It sends
+     *       `client_id` `service-gateway` and authenticates with the client
+     *       certificate of its mutual TLS connection alone (`tls_client_auth`,
+     *       RFC 8705); no other client may present a session ID or an opaque token.
+     *       The JWT has the client's principal as `sub` and no `act`.
+     *
      *     Client authentication: public clients send `client_id` in the body
      *     (`token_endpoint_auth_method: none`); confidential applications use
      *     `client_secret_basic`, or `private_key_jwt` with
@@ -4235,19 +4244,27 @@ export interface components {
     ToOne: {
       data?: components["schemas"]["ResourceIdentifier"] | null;
     };
-    /** @description A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`. */
+    /**
+     * @description A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`.
+     *
+     *     `service-gateway` exchanges the session ID or opaque access token of a client instead (policy § 9.2 (6), § 9.5 (2)): it sends `client_id` `service-gateway` and authenticates with the client certificate of its mutual TLS connection alone (`tls_client_auth`, RFC 8705). The JWT has the client's principal as `sub`, the tenant of the host and the requested receiver as `aud`, and no `act`. Only the gateway may present a session ID or an opaque token.
+     */
     TokenExchangeRequest: {
       /**
        * @description The discriminator.
        * @enum {string}
        */
       grant_type: "urn:ietf:params:oauth:grant-type:token-exchange";
-      /** @description The JWT the calling service received for a request. */
+      /** @description The JWT the calling service received for a request; for the gateway, the session ID or opaque access token of the client. */
       subject_token: string;
-      /** @enum {unknown} */
+      /**
+       * @description `urn:fundus:params:oauth:token-type:session_id` only from the gateway.
+       * @enum {unknown}
+       */
       subject_token_type:
         | "urn:ietf:params:oauth:token-type:access_token"
-        | "urn:ietf:params:oauth:token-type:jwt";
+        | "urn:ietf:params:oauth:token-type:jwt"
+        | "urn:fundus:params:oauth:token-type:session_id";
       /**
        * @description The slug of the receiver: `platform` or another service of the installation.
        * @example platform
@@ -4259,7 +4276,7 @@ export interface components {
        */
       requested_token_type?: "urn:ietf:params:oauth:token-type:access_token";
       /**
-       * @description Optional next to `client_assertion`.
+       * @description Optional next to `client_assertion`; `service-gateway` for the gateway.
        * @example mcp-gateway
        */
       client_id?: string;
@@ -5575,7 +5592,7 @@ export interface operations {
           "application/json": components["schemas"]["OAuthError"];
         };
       };
-      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`). */
+      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`, `service-gateway` without its client certificate of the internal authority or with a secret or assertion). */
       401: {
         headers: {
           "WWW-Authenticate"?: string;

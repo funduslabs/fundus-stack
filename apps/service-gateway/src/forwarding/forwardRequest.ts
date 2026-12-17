@@ -69,7 +69,12 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   headers["x-forwarded-proto"] = fields.url.protocol.replace(":", "");
   for (const [name, value] of Object.entries(input.headers)) headers[name] = value;
   const method = input.method ?? fields.request.method;
-  const body = method !== "GET" && method !== "HEAD" && input.bodyless !== true ? fields.request.body : null;
+  const body =
+    input.body === undefined
+      ? method !== "GET" && method !== "HEAD" && input.bodyless !== true
+        ? fields.request.body
+        : null
+      : new Response(input.body).body;
   const clientGone = fields.request.signal;
   const waitForHeaders = new AbortController();
   const timer = setTimeout(

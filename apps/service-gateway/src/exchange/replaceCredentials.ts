@@ -36,9 +36,8 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   if (!takes) return UNCHANGED;
   let jwt: string | undefined;
   for (const credential of credentialsOf(request)) {
-    const exchange = await exchangeCredential({ ...input, credential });
+    const exchange = await exchangeCredential({ ...input, credential, receiver: "platform" });
     if (exchange.kind === "failed") return { forward: false, answer: exchange.answer };
-    if (exchange.kind === "unsupported") return UNCHANGED;
     if (exchange.kind === "token") {
       jwt = exchange.token;
       break;

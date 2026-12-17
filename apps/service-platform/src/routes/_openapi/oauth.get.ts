@@ -372,19 +372,22 @@ defineRouteMeta({
           TokenExchangeRequest: {
             type: "object",
             description:
-              "A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`.",
+              "A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`.\n\n`service-gateway` exchanges the session ID or opaque access token of a client instead (policy § 9.2 (6), § 9.5 (2)): it sends `client_id` `service-gateway` and authenticates with the client certificate of its mutual TLS connection alone (`tls_client_auth`, RFC 8705). The JWT has the client's principal as `sub`, the tenant of the host and the requested receiver as `aud`, and no `act`. Only the gateway may present a session ID or an opaque token.",
             required: ["grant_type", "subject_token", "subject_token_type", "audience"],
             properties: {
               grant_type: { const: "urn:ietf:params:oauth:grant-type:token-exchange" },
               subject_token: {
                 type: "string",
-                description: "The JWT the calling service received for a request.",
+                description:
+                  "The JWT the calling service received for a request; for the gateway, the session ID or opaque access token of the client.",
               },
               subject_token_type: {
                 enum: [
                   "urn:ietf:params:oauth:token-type:access_token",
                   "urn:ietf:params:oauth:token-type:jwt",
+                  "urn:fundus:params:oauth:token-type:session_id",
                 ],
+                description: "`urn:fundus:params:oauth:token-type:session_id` only from the gateway.",
               },
               audience: {
                 type: "string",
@@ -397,7 +400,7 @@ defineRouteMeta({
               },
               client_id: {
                 type: "string",
-                description: "Optional next to `client_assertion`.",
+                description: "Optional next to `client_assertion`; `service-gateway` for the gateway.",
                 examples: ["mcp-gateway"],
               },
               client_assertion_type: {

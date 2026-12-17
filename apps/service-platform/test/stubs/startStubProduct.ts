@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { createServer, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import type { ServerResponse } from "node:http";
+import { createServer } from "node:https";
 import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
@@ -10,7 +13,6 @@ import type { ManifestFailure } from "./interfaces/ManifestFailure.ts";
 import type { ProductRequest } from "./interfaces/ProductRequest.ts";
 import type { StubProduct } from "./interfaces/StubProduct.ts";
 import type { StubProductInput } from "./interfaces/StubProductInput.ts";
-import { listen } from "./listen.ts";
 import { readIncomingRequest } from "./readIncomingRequest.ts";
 import { stubManifests } from "./stubManifests.ts";
 import { verifyPlatformJwt } from "./verifyPlatformJwt.ts";
@@ -34,7 +36,9 @@ const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
 const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
 
 /**
- * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
+ * Starts the stub product: an HTTPS server on 127.0.0.1 with a server
+ * certificate of the run's internal authority for `localhost`, so that the
+ * platform and the gateway reach it over mutual TLS, that plays every
  * test product under its slug. It serves their manifests
  * (`/<product>/.well-known/fundus-manifest`, not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
  * as malformed JSON; failing as `failManifest` says) and their OpenAPI documents
@@ -59,7 +63,8 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   let failuresByPath = new Map<string, number>();
   let manifestFailures = new Map<string, ManifestFailure>();
   const manifestReads = new Map<string, number>();
-  const server = createServer(async (request, response) => {
+  const tls = { cert: readFileSync(input.tls.certificateFile), key: readFileSync(input.tls.privateKeyFile) };
+  const server = createServer(tls, async (request, response) => {
     const [, product] = MANIFEST_PATTERN.exec(request.url ?? "") ?? [];
     if (product !== undefined) {
       manifestReads.set(product, (manifestReads.get(product) ?? 0) + 1);
@@ -132,7 +137,9 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       })
       .end(JSON.stringify({ ok: true, path: received.path, body: received.body ?? "" }));
   });
-  const url = await listen(server);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  // The certificate names `localhost`.
+  const url = `https://localhost:${(server.address() as AddressInfo).port}`;
   return {
     url,
     requests: () => recorded,

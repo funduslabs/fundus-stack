@@ -42,6 +42,10 @@ Then(
   },
 );
 
+Then("the access token has no claim {string}", function (this: PlatformWorld, claim: string) {
+  strictEqual(decodeJwt(accessTokenOf(this))[claim], undefined);
+});
+
 Then(
   "the access token header {string} is {string}",
   function (this: PlatformWorld, name: string, expected: string) {

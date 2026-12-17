@@ -65,6 +65,7 @@ export { verifyClientAssertion } from "./services/verifyClientAssertion.ts";
 export type { SessionCredential } from "./interfaces/SessionCredential.ts";
 export type { UserPrincipal } from "./interfaces/UserPrincipal.ts";
 export { authorizationServerMetadataOf } from "./services/authorizationServerMetadataOf.ts";
+export { exchangeGatewayCredential } from "./services/exchangeGatewayCredential.ts";
 export { exchangeToken } from "./services/exchangeToken.ts";
 export { issueServiceToken } from "./services/issueServiceToken.ts";
 export { oauthError } from "./services/oauthError.ts";

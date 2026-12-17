@@ -2,10 +2,8 @@ import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { authenticateWayOutCaller } from "../../modules/identity/index.ts";
-import { lookupCustomerServices, lookupModules, mintProductJwt } from "../../modules/registry/index.ts";
+import { lookupCustomerServices, lookupModules } from "../../modules/registry/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
-import { platformSlug } from "../../shared/outbox/index.ts";
-import { SERVICE_JWT_SECONDS } from "../../shared/signing/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
@@ -15,9 +13,6 @@ const LOOKUP_HEADER = "x-fundus-lookup";
 
 /** With it, a request is the gateway's own: the gateway removes it, like the lookup header, from every client request. */
 const ADMISSION_HEADER = "x-fundus-admission";
-
-/** Credentials the gateway exchanges for a platform JWT: those the platform's own operations accept. */
-const EXCHANGE_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken"]);
 
 /** Credentials a lookup may carry: those of the call the gateway routes. */
 const LOOKUP_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken", "oauthAccessToken"]);
@@ -46,16 +41,6 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
 }
 
 /**
- * The exchange of a session cookie or an opaque token for the JWT the gateway
- * sends to the platform instead (policy § 9.5 (2)): the JWT and the seconds
- * it is valid.
- */
-async function exchangeCredential(context: RequestContext): Promise<object> {
-  const token = await mintProductJwt(context, { product: platformSlug });
-  return { token, expiresIn: SERVICE_JWT_SECONDS };
-}
-
-/**
  * The lookups of `service-gateway`. The gateway sends the request it
  * received, without the body, with `X-Fundus-Lookup: <kind>` and gets what
  * it needs to route that request:
@@ -68,13 +53,7 @@ async function exchangeCredential(context: RequestContext): Promise<object> {
  *   address of each module's server (for the module proxy), and the active
  *   local modules of the caller, if they hold `platform.develop_modules` (for
  *   the Content Security Policy of the host page).
- *
- * - `exchange`: `{ token, expiresIn }`, the platform JWT (`aud` `platform`)
- *   the gateway sends instead of the session cookie or the service account's
- *   access token of the request. Its answer is a JWT, so it is only given with
- *   `X-Fundus-Admission: 1` and by a platform configured to be reached through
- *   the gateway alone (`platform.http.behindGateway`).
- * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
+ * * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
  *   service calls the way out; `401` for anything else. Only with
  *   `X-Fundus-Admission: 1`; the host does not matter.
  *
@@ -100,17 +79,12 @@ export const lookupMiddleware: Middleware = async (event, next) => {
   if (kind === WAY_OUT_LOOKUP && event.req.headers.get(ADMISSION_HEADER) === "1") {
     return lookupWayOutCaller(context, event.req);
   }
-  const exchange =
-    kind === "exchange" &&
-    context.config.http.behindGateway &&
-    event.req.headers.get(ADMISSION_HEADER) === "1";
-  const lookup = exchange ? exchangeCredential : Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
+  const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
   if (lookup === undefined) {
     throw new FundusError("invalid_request", `${kind} is not a lookup.`, { status: 400 });
   }
   const tenanted: RequestContext = { ...context, tenant: await hostTenantOf(context) };
-  const schemes = exchange ? EXCHANGE_SCHEMES : LOOKUP_SCHEMES;
-  const principal = await authenticateCredential(tenanted, schemes);
+  const principal = await authenticateCredential(tenanted, LOOKUP_SCHEMES);
   if (principal === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }

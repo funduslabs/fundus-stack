@@ -14,6 +14,7 @@ import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { productSecretOf } from "../../support/registry/productSecretOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
+import { internalTlsOf } from "../../support/service/internalTlsOf.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
@@ -101,7 +102,10 @@ Given("a gateway whose way out blocks private networks", async function (this: P
     name: `private-${this.scenarioId}-gateway`,
     port: await findFreePort(),
     platformPort: environment.platform.port,
-    wayOut: testWayOut({ port: wayOutPort, host: "127.0.0.1", blockPrivateNetworks: true }),
+    platformUrl: `https://localhost:${environment.platform.port}`,
+    tls: internalTlsOf(environment.runDirectory).gateway,
+    // All addresses: its certificate is for `localhost`, whichever address that is.
+    wayOut: testWayOut({ port: wayOutPort, blockPrivateNetworks: true }),
     valkeyUrl: environment.valkey.url,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
@@ -109,5 +113,5 @@ Given("a gateway whose way out blocks private networks", async function (this: P
   });
   this.replicas.push(gateway);
   await waitForReadiness(gateway.port);
-  this.wayOut = { url: `http://127.0.0.1:${wayOutPort}` };
+  this.wayOut = { url: `https://localhost:${wayOutPort}` };
 });

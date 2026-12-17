@@ -12,7 +12,7 @@ import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
  * @returns The result of the client, and the answer of the gateway as it arrived.
  */
 export async function callThroughWayOut(world: PlatformWorld, url: string, init: IWayOutRequestInit = {}) {
-  const transport = world.wayOut?.fetch ?? ((to, sent) => fetch(to, sent));
+  const transport = world.wayOut?.fetch ?? world.environment.internalFetch;
   let raw: Response | undefined;
   const send = createWayOutFetch({
     wayOutUrl: world.wayOut?.url ?? world.environment.wayOutUrl,

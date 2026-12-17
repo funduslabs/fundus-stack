@@ -10,7 +10,10 @@ import { readIncomingRequest } from "./readIncomingRequest.ts";
 const openApiDocument = readFileSync(new URL("../../openapi/v1.json", import.meta.url), "utf8");
 
 /** The session IDs and tokens the stub knows: they start like this and end with the scenario's id. */
-const KNOWN_CREDENTIAL = /^(?:__Host-fundus_session=user-|Bearer fcat_)(?!unknown)/u;
+const KNOWN_CREDENTIAL = /^(?:user-|fcat_)(?!unknown)/u;
+
+/** Where the gateway exchanges a credential. */
+const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 
 /** One base64url part of a compact JWT. */
 function partOf(value: object): string {
@@ -30,8 +33,9 @@ function jwtOf(number: number): string {
 
 /**
  * Starts a server that stands in for `service-platform`: it is ready, serves
- * the platform's OpenAPI document, answers the gateway's exchange with a JWT
- * of its own and `200` to every other request, and records what it receives.
+ * the platform's OpenAPI document, answers the gateway's token exchange
+ * (`client_id` `service-gateway`) with a JWT of its own and `200` to every
+ * other request, and records what it receives.
  */
 export async function startStubPlatform(): Promise<StubPlatform> {
   const requests: SentRequest[] = [];
@@ -45,18 +49,25 @@ export async function startStubPlatform(): Promise<StubPlatform> {
       if (request.path === "/.well-known/fundus-openapi/v1") {
         return answer(response, { status: 200, body: openApiDocument });
       }
+      const form = new URLSearchParams(request.body ?? "");
       const asked =
-        request.headers["x-fundus-lookup"] === "exchange" && request.headers["x-fundus-admission"] === "1";
+        request.method === "POST" &&
+        request.path === TOKEN_PATH &&
+        form.get("grant_type") === "urn:ietf:params:oauth:grant-type:token-exchange" &&
+        form.get("client_id") === "service-gateway" &&
+        form.get("audience") === "platform";
       if (!asked) {
         requests.push(request);
         return answer(response, ok);
       }
       exchanges.push(request);
-      const credential = request.headers["cookie"] ?? request.headers["authorization"] ?? "";
-      if (!KNOWN_CREDENTIAL.test(credential)) return answer(response, { status: 401, body: "{}" });
+      if (!KNOWN_CREDENTIAL.test(form.get("subject_token") ?? "")) {
+        return answer(response, { status: 400, body: JSON.stringify({ error: "invalid_grant" }) });
+      }
       const token = jwtOf(issued.length);
       issued.push(token);
-      return answer(response, { status: 200, body: JSON.stringify({ token, expiresIn: 60 }) });
+      const exchanged = { access_token: token, token_type: "Bearer", expires_in: 60 };
+      return answer(response, { status: 200, body: JSON.stringify(exchanged) });
     })();
   });
   const url = await listen(server);

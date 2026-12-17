@@ -18,6 +18,7 @@ import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 import type { InternalCertificates } from "./InternalCertificates.ts";
+import type { ServiceTls } from "./ServiceTls.ts";
 import type { CustomerServer } from "../../stubs/interfaces/CustomerServer.ts";
 import type { TargetServer } from "../../stubs/interfaces/TargetServer.ts";
 import type { ICreateWayOutFetchArgs } from "@fundusstack/server";
@@ -93,6 +94,8 @@ export interface PlatformWorld extends IWorld {
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */
   servicePort?: number;
+  /** How the scenario reaches `servicePort` over mutual TLS; plain HTTP without. */
+  serviceTls?: ServiceTls;
   /** The server of a customer service the scenario started. */
   customerServer?: CustomerServer;
   /** A server of a customer service on every address of this machine, loopback included, which the gateway must never reach. */
