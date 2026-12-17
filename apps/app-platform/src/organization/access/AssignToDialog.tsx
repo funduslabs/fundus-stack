@@ -20,8 +20,8 @@ import { CHANGES } from "../../constants/CHANGES.ts";
 import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
 import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
-import { PrincipalPicker } from "./PrincipalPicker.tsx";
-import { principalKey } from "./principalKey.ts";
+import { PrincipalPicker } from "../../components/PrincipalPicker.tsx";
+import { principalKey } from "../../services/principalKey.ts";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 
 interface AssignToDialogProps {
