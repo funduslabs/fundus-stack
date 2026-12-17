@@ -1,5 +1,13 @@
 # @fundusstack/server
 
+## 0.16.1
+
+### Patch Changes
+
+- Updated dependencies [4b1a73e]
+  - @fundusstack/core@0.8.0
+  - @fundusstack/config@0.3.4
+
 ## 0.16.0
 
 ### Minor Changes

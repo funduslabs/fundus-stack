@@ -1,5 +1,19 @@
 # @fundusstack/testing
 
+## 0.17.0
+
+### Minor Changes
+
+- 3f413c3: **Breaking:** the fake platform answers `401` to the JWT a product received and sends on, as the platform does
+  (`FUN-190`). Exchange it first (`token-exchange`, which the fake platform offers).
+
+### Patch Changes
+
+- Updated dependencies [4b1a73e]
+  - @fundusstack/core@0.8.0
+  - @fundusstack/authz@0.6.2
+  - @fundusstack/manifest@0.8.3
+
 ## 0.16.0
 
 ### Minor Changes

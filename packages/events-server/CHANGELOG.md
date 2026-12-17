@@ -1,5 +1,17 @@
 # @fundusstack/events-server
 
+## 0.8.5
+
+### Patch Changes
+
+- 758950a: `PlatformTargetInput.credentials` no longer names the removed `createProductCredentials`; pass
+  `createServiceCredentials` of `@fundusstack/platform-sdk` (`FUN-190`).
+- Updated dependencies [4b1a73e]
+- Updated dependencies [0b86129]
+  - @fundusstack/core@0.8.0
+  - @fundusstack/platform-sdk@0.19.0
+  - @fundusstack/server@0.16.1
+
 ## 0.8.4
 
 ### Patch Changes
