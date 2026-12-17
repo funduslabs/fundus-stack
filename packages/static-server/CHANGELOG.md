@@ -1,0 +1,11 @@
+# @fundusstack/static-server
+
+## 0.1.0
+
+### Minor Changes
+
+- 743f5f5: New package `@fundusstack/static-server` (`FUN-157`, part D): the server of the images that serve a build as static
+  files, the host `app-platform` and the modules of products. With TLS files it serves only mutual TLS with the internal
+  authority, answers `403` to a client without a certificate of it but the health checks, and reads renewed files
+  without a restart. `runStaticServer` is the main function of such an image; `build:bundle` writes one file with every
+  dependency for it.
