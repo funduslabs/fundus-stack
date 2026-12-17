@@ -1,5 +1,29 @@
 # @fundusstack/service-platform
 
+## 0.27.0
+
+### Minor Changes
+
+- d67fd90: `service-gateway` resolves the tenant of every request by its stored address (`FUN-168`, part A). It asks
+  `service-platform` with the new lookup `X-Fundus-Lookup: address` and keeps the answer for `durations.tenantCache`
+  (5 s). A host that is no address answers `404` with the body of an unknown path. The address of a suspended tenant
+  answers `403`: the new error code `tenant_suspended` below `/api/`, a page that asks people to contact us everywhere
+  else. The operator address reaches only the operations for operators, and the address of a tenant none that only the
+  operator address serves. A product or customer service that is not enabled now answers exactly like an unknown path
+  (`No operation has the path …`).
+
+### Patch Changes
+
+- Updated dependencies [0021684]
+  - @fundusstack/core@0.7.0
+  - @fundusstack/events-server@0.8.3
+  - @fundusstack/secrets@0.8.2
+  - @fundusstack/authz@0.6.1
+  - @fundusstack/config@0.3.3
+  - @fundusstack/manifest@0.8.2
+  - @fundusstack/mtls@0.3.2
+  - @fundusstack/server@0.15.1
+
 ## 0.26.0
 
 ### Minor Changes

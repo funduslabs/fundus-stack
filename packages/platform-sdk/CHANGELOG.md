@@ -1,5 +1,14 @@
 # @fundusstack/platform-sdk
 
+## 0.17.1
+
+### Patch Changes
+
+- 0d0d84a: The generated types describe on which addresses the platform's OpenAPI document is served (`FUN-168`).
+- Updated dependencies [0021684]
+  - @fundusstack/core@0.7.0
+  - @fundusstack/api-client@0.3.3
+
 ## 0.17.0
 
 ### Minor Changes
