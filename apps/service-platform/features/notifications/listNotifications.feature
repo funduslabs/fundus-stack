@@ -1,7 +1,8 @@
 Feature: List your notifications
   An event whose type the manifest of its product declares as a notification
   notifies every user of its `audience`. A user lists their own, in their
-  language (else the organization's default), newest first. They are kept for
+  language (else the organization's default), newest first, with the link to
+  the page in the console it is about. They are kept for
   `durations.notificationRetention` and go with their user.
 
   Background:
@@ -18,6 +19,7 @@ Feature: List your notifications
     And the response value "/data/0/attributes/title" is "A notebook was shared with you"
     And the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And the response value "/data/0/attributes/read" is "false"
+    And the response value "/data/0/attributes/link" is "/notes/notebooks/one"
     And the response matches the documented schema
     When "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme"
     Then the response status is 200
@@ -34,6 +36,16 @@ Feature: List your notifications
     When "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme"
     Then the response value "/data/0/attributes/title" is "Ein Notizbuch wurde mit dir geteilt"
     And the response value "/data/0/attributes/body" is "Du kannst das Notizbuch one lesen."
+
+  Scenario: The link to what it is about is filled from the event, one segment per field
+    When "notes" delivers "notes.notebook.shared" about the notebook "two/b ä" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
+    Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/eventType" is "notes.notebook.shared"
+    And the response value "/data/0/attributes/link" is "/notes/notebooks/two%2Fb%20%C3%A4"
+
+  Scenario: A notification whose event lacks a field of the link has no link
+    When "notes" delivers "notes.notebook.shared" about the notebook "" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
+    Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/eventType" is "notes.notebook.shared"
+    And the response has no value "/data/0/attributes/link"
 
   Scenario: Somebody who chose no language reads in the organization's default
     Given "alice" sends GET "/api/platform/v1/organization" to tenant "acme"

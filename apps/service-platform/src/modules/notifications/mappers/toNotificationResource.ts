@@ -10,6 +10,7 @@ export function toNotificationResource(notification: Notification, language: "en
       eventType: notification.eventType,
       title: notification.title[language],
       body: notification.body[language],
+      ...(notification.link === null ? {} : { link: notification.link }),
       read: notification.read,
       createdAt: notification.createdAt.toISOString(),
     },

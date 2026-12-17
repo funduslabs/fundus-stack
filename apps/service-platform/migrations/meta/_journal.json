@@ -225,6 +225,13 @@
       "when": 1797600000006,
       "tag": "0031_product_data_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797600000007,
+      "tag": "0032_notification_link",
+      "breakpoints": true
     }
   ]
 }

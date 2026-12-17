@@ -64,6 +64,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
           en: "Notebook {notebook} is yours to read.",
           de: "Du kannst das Notizbuch {notebook} lesen.",
         },
+        link: "/notebooks/{notebook}",
       },
     ],
     oauthResources: ["/mcp", "/mcp/{virtualServer}"],
