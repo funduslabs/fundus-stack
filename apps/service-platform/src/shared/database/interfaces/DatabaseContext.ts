@@ -1,3 +1,4 @@
+import type { TraceContext } from "@fundusstack/server";
 import type { PlatformDatabase } from "./PlatformDatabase.ts";
 
 /**
@@ -11,4 +12,10 @@ export interface DatabaseContext {
    * (`createExchangeRefusals`); absent where nothing is revoked.
    */
   readonly refuseExchanges?: (credentialHashes: readonly string[]) => Promise<void>;
+  /**
+   * The span the work runs in: the request's, or that of a background
+   * round or the handling of an event (`tracedContextOf`). The events of
+   * its transactions carry its `traceparent`.
+   */
+  readonly trace?: TraceContext;
 }

@@ -118,6 +118,33 @@ Then(
 );
 
 Then(
+  "the internal subscriber delivery value {string} is in the trace {string}",
+  function (this: PlatformWorld, pointer: string, trace: string) {
+    ok(this.lastProductRequest, "No internal subscriber delivery was received yet.");
+    const value = readJsonPointer(JSON.parse(this.lastProductRequest.body), pointer);
+    ok(typeof value === "string", `The delivery has no ${pointer}.`);
+    strictEqual(value.split("-")[1], interpolate(trace, this.values));
+  },
+);
+
+Then(
+  "the internal subscriber delivery header {string} names the span {string} of the trace {string}",
+  async function (this: PlatformWorld, name: string, spanName: string, trace: string) {
+    ok(this.lastProductRequest, "No internal subscriber delivery was received yet.");
+    const [, traceId, spanId] = (this.lastProductRequest.headers[name.toLowerCase()] ?? "").split("-");
+    strictEqual(traceId, interpolate(trace, this.values));
+    const span = await waitUntil(
+      () =>
+        this.environment.otlpCollector
+          .spans()
+          .find((candidate) => candidate.traceId === traceId && candidate.spanId === spanId),
+      { timeoutMs: DELIVERY_TIMEOUT_MS, description: `the span ${spanId} of the trace ${traceId}` },
+    );
+    strictEqual(span.name, spanName);
+  },
+);
+
+Then(
   "the internal subscriber delivery header {string} is the event id",
   function (this: PlatformWorld, name: string) {
     ok(this.lastProductRequest, "No internal subscriber delivery was received yet.");

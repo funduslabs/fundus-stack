@@ -16,6 +16,7 @@ export { enqueueRelationshipWrite } from "./enqueueRelationshipWrite.ts";
 export { platformSlug } from "./platformSlug.ts";
 export { reserveQueuedRelationships } from "./reserveQueuedRelationships.ts";
 export { serviceOfEventType } from "./serviceOfEventType.ts";
+export { withoutTraceContext } from "./withoutTraceContext.ts";
 export type { EmitEventInput } from "./interfaces/EmitEventInput.ts";
 export type { EventConsumer } from "./interfaces/EventConsumer.ts";
 export type { OutboxConsumers } from "./interfaces/OutboxConsumers.ts";

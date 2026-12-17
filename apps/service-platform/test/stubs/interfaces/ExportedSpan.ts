@@ -13,6 +13,8 @@ export interface ExportedSpan {
   readonly spanId: string;
   /** The caller's span, when the trace was continued. */
   readonly parentSpanId?: string;
+  /** The spans it links to, such as the span that published the event it handles. */
+  readonly links?: readonly { readonly traceId: string; readonly spanId: string }[];
   /** Attributes as OTLP/JSON key-value pairs. */
   readonly attributes: readonly OtlpAttribute[];
 }

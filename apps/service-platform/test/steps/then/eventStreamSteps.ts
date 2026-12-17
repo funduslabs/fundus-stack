@@ -48,6 +48,11 @@ Then("the event stream of {string} is open", function (this: PlatformWorld, prin
   strictEqual(streamOf(this, principal).ended(), false, `The event stream of ${principal} ended.`);
 });
 
+Then("the streamed event has no value {string}", function (this: PlatformWorld, pointer: string) {
+  ok(this.lastStreamedEvent, "No streamed event was received yet.");
+  strictEqual(readJsonPointer(this.lastStreamedEvent, pointer), undefined);
+});
+
 Then(
   "the streamed event value {string} is {string}",
   function (this: PlatformWorld, pointer: string, expected: string) {

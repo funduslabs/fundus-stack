@@ -13534,6 +13534,12 @@
                     "items": {
                       "$ref": "#/components/schemas/Audience"
                     }
+                  },
+                  "traceparent": {
+                    "type": "string",
+                    "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+                    "description": "W3C `traceparent` of the span that published the event. The platform's handling of the event links to it; without it, to the span of this request. It never reaches a tenant subscription or the realtime channel.",
+                    "examples": ["00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"]
                   }
                 }
               }

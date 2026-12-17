@@ -1,5 +1,5 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
-import type { HttpApplication, ServerApplication, Telemetry } from "@fundusstack/server";
+import type { HttpApplication, ServerApplication, Telemetry, TraceContext } from "@fundusstack/server";
 import type { IMtlsFetch } from "@fundusstack/mtls";
 import type { ThrowingDataKeys } from "../secrets/secretsBridge.ts";
 import type { Valkey } from "iovalkey";
@@ -55,4 +55,10 @@ export interface ApplicationContext
   readonly clientKeysCache: ClientKeysCache;
   /** Realtime fan-out between replicas (Valkey pub/sub). */
   readonly realtime: RealtimeHub;
+  /**
+   * The span the work runs in: the request's, or that of a background round,
+   * the handling of an event or a delivery attempt (`tracedContextOf`);
+   * absent at start.
+   */
+  readonly trace?: TraceContext;
 }

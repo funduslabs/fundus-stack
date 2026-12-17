@@ -187,7 +187,17 @@ exits with `1` and says why on stderr.
 Every request runs in an OpenTelemetry span named after its operation
 (`@fundusstack/server`, `createTelemetry`): it continues the caller's
 `traceparent`, its ids are the `traceresponse` and the `traceparent` the
-gateway forwards, and its duration is recorded per operation.
+gateway forwards, and its duration is recorded per operation. One trace
+follows a request over the outbox (policy § 10.7): every event carries the
+`traceparent` of the span that published it (the request's, or the
+attribute `traceparent` of `POST /events`, else that request's), the outbox
+handles every message (`outbox.event`), the delivery worker makes every
+attempt (`webhook.delivery`) and every background job runs every round in a
+span of its own (`runInSpan`), an event's span continuing its trace and
+linking to it. A delivery to an internal subscriber carries the event's
+`traceparent` in the body and the attempt's span as `traceparent` header;
+deliveries to tenant subscriptions and the realtime channel carry neither
+`traceparent` nor `tracestate` (`withoutTraceContext`).
 `platform.telemetry.otlp` exports traces and metrics to a collector,
 `platform.telemetry.prometheus` opens the Prometheus endpoint; both are off
 until configured. The endpoint has its own port, so neither the routes nor

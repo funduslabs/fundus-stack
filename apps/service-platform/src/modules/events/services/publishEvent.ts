@@ -1,4 +1,5 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
+import { formatTraceparent } from "@fundusstack/server";
 import {
   assertTenantPermission,
   permissionMissingError,
@@ -24,7 +25,9 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
  * accounts of the customer services hold. The type starts with the slug of
  * the producing service (`422`; § 8.11). The platform assigns the id. The
  * first delivery with an `Idempotency-Key` is recorded and put into the
- * outbox, which forwards it to the tenant's webhooks (`accepted`); the same
+ * outbox, which forwards it to the tenant's webhooks (`accepted`), with the
+ * `traceparent` of the span that published it, or else of this request, which is
+ * no part of its content; the same
  * producer's key with the same content again is `repeated` and not
  * processed; with other content it is `409` `conflict`.
  */
@@ -64,7 +67,10 @@ export async function publishEvent(
         contentHash,
       });
       if (inserted !== undefined) {
-        await enqueueEvent(transaction, toEventEnvelope(inserted));
+        await enqueueEvent(transaction, {
+          ...toEventEnvelope(inserted),
+          traceparent: attributes.traceparent ?? formatTraceparent(context.trace),
+        });
         return { kind: "accepted", event: inserted };
       }
       const earlier = await findReceivedEvent(transaction, key);
