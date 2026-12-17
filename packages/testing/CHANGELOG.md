@@ -1,5 +1,19 @@
 # @fundusstack/testing
 
+## 0.14.0
+
+### Minor Changes
+
+- ce624fb: The fake platform accepts the `traceparent` of an event at `POST /events`, like the platform, and keeps it beside the
+  event's content.
+
+### Patch Changes
+
+- Updated dependencies [70a6a04]
+  - @fundusstack/core@0.6.0
+  - @fundusstack/authz@0.5.1
+  - @fundusstack/manifest@0.8.1
+
 ## 0.13.1
 
 ### Patch Changes
