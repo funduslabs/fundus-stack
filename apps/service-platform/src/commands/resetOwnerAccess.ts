@@ -6,6 +6,7 @@ import {
   resetOwnerAccessOfTenant,
   type Tenant,
 } from "../modules/tenancy/index.ts";
+import { resetUserCredentials } from "../modules/identity/index.ts";
 import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 
 /** How the command is called. */
@@ -34,6 +35,7 @@ export async function resetOwnerAccess(
     tenant,
     email: email.data,
     actor: { type: "system" },
+    resetUserCredentials,
   });
   if (reset.kind === "reset") {
     return (

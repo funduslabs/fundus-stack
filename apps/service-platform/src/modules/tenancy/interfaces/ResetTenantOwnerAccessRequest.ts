@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { TenantOwnerAccessResetInput } from "./TenantOwnerAccessResetInput.ts";
 import type { resetTenantOwnerAccessPathSchema } from "../schemas/resetTenantOwnerAccessPathSchema.ts";
 import type { resetTenantOwnerAccessHeadersSchema } from "../schemas/resetTenantOwnerAccessHeadersSchema.ts";
 import type { resetTenantOwnerAccessRequestBodySchema } from "../schemas/resetTenantOwnerAccessRequestBodySchema.ts";
@@ -13,4 +14,6 @@ export interface ResetTenantOwnerAccessRequest {
   readonly headers: z.output<typeof resetTenantOwnerAccessHeadersSchema>;
   /** The validated request body. */
   readonly body: z.output<typeof resetTenantOwnerAccessRequestBodySchema>;
+  /** identity's `resetUserCredentials`, passed in by the route. */
+  readonly resetUserCredentials: TenantOwnerAccessResetInput["resetUserCredentials"];
 }

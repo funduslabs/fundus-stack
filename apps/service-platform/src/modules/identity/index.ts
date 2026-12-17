@@ -195,3 +195,4 @@ export { tokenResponse200Schema } from "./schemas/tokenResponse200Schema.ts";
 export { updateApplicationHeadersSchema } from "./schemas/updateApplicationHeadersSchema.ts";
 export { updateApplicationPathSchema } from "./schemas/updateApplicationPathSchema.ts";
 export { userinfoClaimsSchema } from "./schemas/userinfoClaimsSchema.ts";
+export { resetUserCredentials } from "./services/resetUserCredentials.ts";

@@ -1,3 +1,5 @@
+import type { TenantOwnerAccessResetInput } from "./TenantOwnerAccessResetInput.ts";
+
 /**
  * What an operator's break-glass reset of a tenant owner's access names.
  */
@@ -8,4 +10,6 @@ export interface OwnerAccessResetInput {
   readonly email: string;
   /** Why the operator resets the access; kept in the event. */
   readonly reason: string;
+  /** identity's `resetUserCredentials`, passed in by the route. */
+  readonly resetUserCredentials: TenantOwnerAccessResetInput["resetUserCredentials"];
 }

@@ -1,4 +1,6 @@
 import type { Actor } from "@fundusstack/core";
+import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 
 /**
@@ -12,4 +14,14 @@ export interface TenantOwnerAccessResetInput {
   readonly email: string;
   /** `actor` of the events: the operator, or `system` for a server command. */
   readonly actor: Actor;
+  /** Takes the owner back to signing in with an email code alone, inside the transaction, and returns the ids of the deleted authenticator apps; identity's `resetUserCredentials`. */
+  readonly resetUserCredentials: (
+    context: ApplicationContext,
+    input: {
+      readonly transaction: TenantTransaction;
+      readonly userId: string;
+      readonly reason: string;
+      readonly actor: Actor;
+    },
+  ) => Promise<string[]>;
 }
