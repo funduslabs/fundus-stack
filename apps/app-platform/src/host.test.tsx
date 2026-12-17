@@ -110,6 +110,9 @@ function fakePlatform(input: { slugs: readonly string[]; permissions: readonly s
         },
       },
     },
+    "/api/platform/v1/auth/me?fields[users]=locale,theme": {
+      data: { attributes: { locale: input.locale ?? "en" } },
+    },
     "/api/platform/v1/organization": {
       data: { id: "01900000-0001-7310-8000-000000000000", attributes: { name: "Kestrel Logistics" } },
     },

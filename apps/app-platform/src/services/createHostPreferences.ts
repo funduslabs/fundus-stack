@@ -12,23 +12,31 @@ const STORAGE_PREFIX = "fundus.preferences.";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /**
- * The language and theme of the console: what the user chose in this
- * browser, else the account's language and the system's theme. Every
+ * The language and theme of the console: what the user saved on the
+ * account, else what they chose in this browser, else the session's
+ * language and the system's theme. Every
  * change applies at once: to `<html lang data-theme>`, to the modules
  * through `runtime.preferences` (a `system` theme as the `light` or `dark`
  * it resolves to, again whenever the system changes) and to the
- * subscribers, and is kept for the next visit.
+ * subscribers, and is kept in this browser for the next visit; saving it on
+ * the account is the profile page's part.
  *
- * @param args The user, the account's language and the runtime of the modules.
+ * @param args The user, the session's language, the account's choices and the runtime of the modules.
  * @returns The store of the language and theme.
  */
 export function createHostPreferences({
   userId,
   language,
+  account,
   runtime,
 }: ICreateHostPreferencesArgs): IHostPreferencesStore {
   const key = `${STORAGE_PREFIX}${userId}`;
-  let current: IHostPreferences = Object.freeze({ language, theme: "system", ...readChoices(key) });
+  let current: IHostPreferences = Object.freeze({
+    language,
+    theme: "system",
+    ...readChoices(key),
+    ...account,
+  });
   const listeners = new Set<() => void>();
   const dark = typeof matchMedia === "function" ? matchMedia(DARK_QUERY) : undefined;
   const apply = () => {

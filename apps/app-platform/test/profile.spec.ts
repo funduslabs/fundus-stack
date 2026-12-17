@@ -119,3 +119,42 @@ test("a new language and theme apply at once, to the console and the modules, wi
   await expect(page.getByText("Neueste Notizen")).toBeVisible();
   expect(await page.evaluate(() => "profileTestMarker" in window)).toBe(true);
 });
+
+test("a language and theme chosen in one browser apply after signing in on another", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await openStory(page, "routes--profile");
+  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  const saves: { ifMatch: string | null; body: unknown }[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH" && new URL(request.url()).pathname === "/api/platform/v1/auth/me") {
+      saves.push({ ifMatch: request.headers()["if-match"] ?? null, body: request.postDataJSON() });
+    }
+  });
+
+  await page.getByRole("radio", { name: "Deutsch" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await page.getByRole("radio", { name: "Dunkel" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  // Each choice is saved on the account, with the account's current ETag.
+  await expect
+    .poll(() => saves.map((save) => save.body))
+    .toEqual([
+      { data: { type: "users", id: "01900000-0000-7616-8461-000000000000", attributes: { locale: "de" } } },
+      { data: { type: "users", id: "01900000-0000-7616-8461-000000000000", attributes: { theme: "dark" } } },
+    ]);
+  expect(saves.map((save) => save.ifMatch)).toEqual(['"1"', '"2"']);
+
+  // Another browser keeps nothing; its console starts with what the account holds.
+  const other = await browser.newContext(baseURL === undefined ? {} : { baseURL });
+  const otherPage = await other.newPage();
+  await openStory(otherPage, "routes--profile-from-account");
+  await expect(otherPage.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await expect(otherPage.locator("html")).toHaveAttribute("lang", "de");
+  await expect(otherPage.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(otherPage.getByRole("radio", { name: "Dunkel" })).toBeChecked();
+  expect(await otherPage.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  await other.close();
+});

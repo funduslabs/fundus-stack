@@ -33,7 +33,8 @@ a `--replace` until Caddy requires the fixed version itself.
 
 1. **Bootstrap after sign-in.** Reads the user, the tenant and the
    effective permissions (`GET /auth/me?include=effectivePermissions`,
-   `GET /organization`) and the modules of the tenant
+   `GET /organization`), the language and theme saved on the account
+   (`GET /auth/me?fields[users]=locale,theme`) and the modules of the tenant
    (`GET /organization/modules`), in the platform's fixed order: the modules
    of the installation that are enabled for the tenant, then the customer
    modules in the order of their registration. The list names no address.
@@ -177,9 +178,12 @@ the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
   A change applies at once, without a reload: the host's texts, `<html
   lang data-theme>`, and every module through `runtime.preferences`
   (`useLanguage`, `useTheme`; a `system` theme as the `light` or `dark` it
-  resolves to, again when the system changes). The choice is kept in this
-  browser per user (`localStorage`, `src/services/createHostPreferences.ts`)
-  and wins over the account's `locale`.
+  resolves to, again when the system changes). The choice is saved on the
+  account (`PATCH /auth/me` with `If-Match`), and every browser starts with
+  it at sign-in. It is also kept in this browser per user (`localStorage`,
+  `src/services/createHostPreferences.ts`), only as the fallback for a value
+  the account does not hold; a choice that cannot be saved still applies
+  here, and a toast says so.
 - **Authenticator apps** (`/auth/mfa-factors`): add one (name, QR code and
   first code, then ten recovery codes shown once; leaving before the first
   code removes the pending app), new recovery codes, remove one. Where the
