@@ -16,6 +16,7 @@ export async function revokeUserSessionHandler(
   const revoked = await revokeUserSession(context, {
     userId: input.path.id,
     sessionId: input.path.sessionId,
+    ifMatch: input.headers["if-match"],
   });
   if (!revoked.current) return { status: 204 };
   return {

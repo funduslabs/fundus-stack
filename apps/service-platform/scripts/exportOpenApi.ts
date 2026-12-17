@@ -14,7 +14,9 @@
  * missing, `x-fundus-permission` is not of a form of policy 08 § 8.5 (3), or
  * the root `x-fundus-events` lacks a type an operation publishes, a list
  * lacks `page[size]`, `page[after]` or `page[before]` or a single resource
- * its `ETag` (policy 08 § 8.9). Run with `pnpm openapi:export`
+ * its `ETag` (policy 08 § 8.9), or a `PATCH` or `DELETE` of a single resource
+ * does not require `If-Match` with `412`, unless it ends access and says so
+ * with `x-fundus-ends-access` (§ 8.10 (4), § 8.5 (7)). Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -30,6 +32,7 @@ import { findPermissionProblems, type PermissionOfOperation } from "./findPermis
 import { findCredentialProblems, type CredentialOfOperation } from "./findCredentialProblems.ts";
 import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
 import { findReadProblems, type Components, type ReadOfOperation } from "./findReadProblems.ts";
+import { findWriteProblems, type WriteOfOperation } from "./findWriteProblems.ts";
 
 /** Directory of the service (`apps/service-platform`). */
 const serviceDirectory = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,7 +68,8 @@ interface OpenApiDocument {
         PermissionOfOperation &
         CredentialOfOperation &
         EventsOfOperation &
-        ReadOfOperation & { operationId?: string; tags?: string[] }
+        ReadOfOperation &
+        WriteOfOperation & { operationId?: string; tags?: string[] }
     >
   >;
   /** Shared components by kind and name. */
@@ -168,8 +172,9 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
  * Problems that fail the export: operations without `operationId` or tag,
  * duplicate ids, a wrong or missing `x-fundus-protocol`, a missing or
  * malformed `x-fundus-permission`, an `x-fundus-credential` on the wrong
- * operations, and a list without the page parameters or a single resource
- * without `ETag`.
+ * operations, a list without the page parameters or a single resource
+ * without `ETag`, and a `PATCH` or `DELETE` of a single resource without
+ * `If-Match` and `412` that does not end access.
  */
 function findProblems(paths: OpenApiDocument["paths"], components: Components): string[] {
   const problems: string[] = [];
@@ -191,6 +196,11 @@ function findProblems(paths: OpenApiDocument["paths"], components: Components): 
           ...findReadProblems(path, operation, components).map((problem) => `${name} ${problem}`),
         );
       }
+      problems.push(
+        ...findWriteProblems({ path, method, operation, read: item["get"] }, components).map(
+          (problem) => `${name} ${problem}`,
+        ),
+      );
     }
   }
   return problems;

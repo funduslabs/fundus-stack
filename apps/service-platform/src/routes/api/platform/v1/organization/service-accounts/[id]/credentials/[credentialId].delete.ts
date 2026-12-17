@@ -1,9 +1,14 @@
-import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
+import {
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+} from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
 import {
   revokeServiceAccountCredentialHandler,
+  revokeServiceAccountCredentialHeadersSchema,
   revokeServiceAccountCredentialPathSchema,
 } from "../../../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
@@ -19,15 +24,18 @@ defineRouteMeta({
     parameters: [
       { $ref: "#/components/parameters/Id" },
       { name: "credentialId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
+      { $ref: "#/components/parameters/IfMatchWhenSent" },
     ],
     responses: {
       "204": { $ref: "#/components/responses/NoContent" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ productJwt: [] }],
+    "x-fundus-ends-access": true,
     "x-fundus-permission": "platform.manage_service_accounts",
     "x-fundus-events": ["platform.service_account_credential.revoked"],
   },
@@ -46,6 +54,7 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, revokeServiceAccountCredentialPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return revokeServiceAccountCredentialHandler(readRequestContext(event), { path });
+    const headers = readValidatedHeaders(event, revokeServiceAccountCredentialHeadersSchema);
+    return revokeServiceAccountCredentialHandler(readRequestContext(event), { path, headers });
   },
 });

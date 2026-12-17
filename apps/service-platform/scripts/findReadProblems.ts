@@ -8,7 +8,7 @@ const PAGE_PARAMETERS: readonly string[] = ["page[size]", "page[after]", "page[b
 const NOT_YET_JSON_API: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
 
 /** An OpenAPI value that may be a reference into `components`. */
-type MaybeReference = Readonly<Record<string, unknown>>;
+export type MaybeReference = Readonly<Record<string, unknown>>;
 
 /** The parts of a `GET` that say whether it reads a list or one resource. */
 export interface ReadOfOperation {
@@ -24,7 +24,7 @@ export interface ReadOfOperation {
 export type Components = Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 
 /** The value a `$ref` of `#/components/<kind>/<name>` points to, followed until it is no reference. */
-function resolve(value: unknown, components: Components): MaybeReference | undefined {
+export function resolve(value: unknown, components: Components): MaybeReference | undefined {
   let current = value;
   for (let depth = 0; depth < 10; depth += 1) {
     if (typeof current !== "object" || current === null) return undefined;
@@ -37,7 +37,7 @@ function resolve(value: unknown, components: Components): MaybeReference | undef
 }
 
 /** Whether the successful JSON:API response of a `GET` has an array as its primary data. */
-function readsList(operation: ReadOfOperation, components: Components): boolean | undefined {
+export function readsList(operation: ReadOfOperation, components: Components): boolean | undefined {
   const response = resolve(operation.responses?.["200"], components);
   const content = response?.["content"] as Readonly<Record<string, MaybeReference>> | undefined;
   const schema = resolve(content?.["application/vnd.api+json"]?.["schema"], components);

@@ -519,6 +519,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
           }
         ],
         "responses": {
@@ -530,6 +533,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -553,9 +559,71 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.delegation.revoked"]
+      },
+      "get": {
+        "tags": ["delegations"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[delegations]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getDelegation",
+        "summary": "Get a service that may act for you",
+        "description": "One of your own delegations; another user's is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "self"
       }
     },
     "/api/platform/v1/auth/invitations/accept": {
@@ -1233,6 +1301,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
           }
         ],
         "responses": {
@@ -1250,6 +1321,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -1273,9 +1347,71 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.mfa_factor.deleted"]
+      },
+      "get": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[mfa-factors]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaFactorsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getUserMfaFactor",
+        "summary": "Get one of your authenticator apps",
+        "description": "Someone else's app is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "self"
       }
     },
     "/api/platform/v1/auth/mfa-factors/{id}/codes": {
@@ -2335,13 +2471,20 @@
     "/api/platform/v1/auth/sessions/current": {
       "delete": {
         "tags": ["auth"],
-        "parameters": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
+          }
+        ],
         "responses": {
           "204": {
             "$ref": "#/components/responses/NoContent"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -2376,6 +2519,7 @@
             "operatorSession": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.session.revoked", "platform.operator_session.revoked"]
@@ -6965,6 +7109,9 @@
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
           }
         ],
         "responses": {
@@ -6979,6 +7126,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -7002,8 +7152,80 @@
             "productJwt": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-permission": "platform.manage_service_accounts",
         "x-fundus-events": ["platform.service_account_credential.revoked"]
+      },
+      "get": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "fields[service-account-credentials]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getServiceAccountCredential",
+        "summary": "Get a service account's client secret or public key",
+        "description": "Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts"
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}/relationships/permissions": {
@@ -8844,6 +9066,9 @@
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
           }
         ],
         "responses": {
@@ -8858,6 +9083,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -8887,6 +9115,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#manage_credentials",
         "x-fundus-events": ["platform.authorized_application.revoked"]
@@ -9636,6 +9865,9 @@
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
           }
         ],
         "responses": {
@@ -9650,6 +9882,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -9679,9 +9914,88 @@
             "productJwt": []
           }
         ],
+        "x-fundus-ends-access": true,
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#manage_credentials",
         "x-fundus-events": ["platform.session.revoked"]
+      },
+      "get": {
+        "tags": ["users"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "fields[sessions]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getUserSession",
+        "summary": "Get one of a user's active sessions",
+        "description": "Users read their own (`current: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "user#view_credentials"
       }
     },
     "/api/platform/v1/tenants": {
@@ -11459,6 +11773,14 @@
           "type": "string"
         },
         "description": "Strong `ETag` of the resource."
+      },
+      "IfMatchWhenSent": {
+        "name": "If-Match",
+        "in": "header",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412."
       },
       "PageAfter": {
         "name": "page[after]",

@@ -11,6 +11,10 @@ export async function revokeDelegationHandler(
   context: RequestContext,
   input: RevokeDelegationRequest,
 ): Promise<OperationResult> {
-  await revokeDelegation(context, { userId: ownUserIdOf(context), delegationId: input.path.id });
+  await revokeDelegation(context, {
+    userId: ownUserIdOf(context),
+    delegationId: input.path.id,
+    ifMatch: input.headers["if-match"],
+  });
   return { status: 204 };
 }
