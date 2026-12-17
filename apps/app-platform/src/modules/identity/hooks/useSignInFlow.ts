@@ -1,11 +1,11 @@
 import type { ILoginAction, ILoginStep, IMfaSubmission } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
-import type { SignInApi, SignInDocument } from "./signInApi.ts";
-import type { SignInFlowContext } from "./signInFlowContext.ts";
-import { type PendingSignIn, rememberSignIn } from "./signInHistory.ts";
-import { resumeSignIn, retrySignIn, runSignInStep, submitEmail } from "./signInRecovery.ts";
-import { leaveSignIn, restartSignIn } from "./signInSteps.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
+import type { SignInApi, SignInDocument } from "../services/signInApi.ts";
+import type { SignInFlowContext } from "../interfaces/signInFlowContext.ts";
+import { type PendingSignIn, rememberSignIn } from "../services/signInHistory.ts";
+import { resumeSignIn, retrySignIn, runSignInStep, submitEmail } from "../services/signInRecovery.ts";
+import { leaveSignIn, restartSignIn } from "../services/signInSteps.ts";
 import { useDisabledActions } from "./useDisabledActions.ts";
 
 export interface UseSignInFlowInput {

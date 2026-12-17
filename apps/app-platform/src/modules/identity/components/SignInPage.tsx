@@ -1,8 +1,8 @@
 import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@fundusstack/ui";
 import type { ReactElement } from "react";
-import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
-import { type SignInFlow, useSignInFlow } from "../auth/useSignInFlow.ts";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import type { SignInApi, SignInDocument } from "../services/signInApi.ts";
+import { type SignInFlow, useSignInFlow } from "../hooks/useSignInFlow.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 
 /**
  * The sign-in methods of a tenant origin. Login connectors (SSO) are not

@@ -1,8 +1,8 @@
 import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
 import type { Dispatch, SetStateAction } from "react";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
-import type { SignInApi } from "./signInApi.ts";
-import type { PendingSignIn } from "./signInHistory.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
+import type { SignInApi } from "../services/signInApi.ts";
+import type { PendingSignIn } from "../services/signInHistory.ts";
 
 /** What the steps of the sign-in flow read and change. */
 export interface SignInFlowContext {

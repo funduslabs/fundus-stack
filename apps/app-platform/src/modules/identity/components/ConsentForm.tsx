@@ -1,7 +1,7 @@
 import { Alert, AuthLayout, Button, DescriptionList, Heading, Text } from "@fundusstack/ui";
 import type { ReactElement, ReactNode } from "react";
-import { type Authorization, hostOf } from "../auth/authorizationApi.ts";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import { type Authorization, hostOf } from "../services/authorizationApi.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 
 /** The props of the consent form. */
 export interface ConsentFormProps {

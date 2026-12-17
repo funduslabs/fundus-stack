@@ -2,8 +2,8 @@ import { FundusError } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { Alert, AuthLayout, Spinner } from "@fundusstack/ui";
 import { type ReactElement, useEffect, useState } from "react";
-import { type Authorization, decideAuthorization, readAuthorization } from "../auth/authorizationApi.ts";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import { type Authorization, decideAuthorization, readAuthorization } from "../services/authorizationApi.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 import { ConsentForm } from "./ConsentForm.tsx";
 
 export interface ConsentPageProps {
