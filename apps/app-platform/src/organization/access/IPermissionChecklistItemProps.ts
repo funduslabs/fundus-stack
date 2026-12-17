@@ -1,0 +1,15 @@
+import type { Permission } from "@fundusstack/platform-sdk";
+
+/** Props of `PermissionChecklistItem`. */
+export interface IPermissionChecklistItemProps {
+  /** The permission. */
+  readonly permission: Permission;
+  /** The ids checked. */
+  readonly selected: ReadonlySet<string>;
+  /** Changes the ids checked. */
+  readonly onSelectedChange: (selected: ReadonlySet<string>) => void;
+  /** Whether it is shown checked and locked. */
+  readonly isLocked: boolean;
+  /** Locks the checkbox. */
+  readonly disabled: boolean;
+}

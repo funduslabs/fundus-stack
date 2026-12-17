@@ -1,0 +1,33 @@
+import type { Permission } from "@fundusstack/platform-sdk";
+import { DataTable, PageSection } from "@fundusstack/ui";
+import { useNavigate } from "@tanstack/react-router";
+import type { JSX } from "react";
+import { useNamespaceName } from "../access/useNamespaceName.ts";
+import type { IPermissionGroupTableProps } from "./IPermissionGroupTableProps.ts";
+import { usePermissionColumns } from "./usePermissionColumns.tsx";
+
+/**
+ * The permissions of one namespace in a section of the catalogue; a row opens its permission.
+ *
+ * @param props The namespace and its permissions.
+ * @returns The section.
+ */
+export function PermissionGroupTable({ group }: IPermissionGroupTableProps): JSX.Element {
+  const navigate = useNavigate();
+  const namespaceName = useNamespaceName();
+  const columns = usePermissionColumns();
+  function handleRowClick(permission: Permission): void {
+    void navigate({ to: `/organization/permissions/${encodeURIComponent(permission.id)}` });
+  }
+  return (
+    <PageSection title={namespaceName(group.namespace)}>
+      <DataTable
+        caption={namespaceName(group.namespace)}
+        columns={columns}
+        rows={group.permissions}
+        getRowId={(permission) => permission.id}
+        onRowClick={handleRowClick}
+      />
+    </PageSection>
+  );
+}
