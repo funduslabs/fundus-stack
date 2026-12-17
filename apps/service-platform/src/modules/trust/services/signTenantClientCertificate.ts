@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import { signCertificateRequest } from "@fundusstack/mtls";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { SignTenantClientCertificateInput } from "../interfaces/SignTenantClientCertificateInput.ts";
+import type { SignTenantClientCertificateInput } from "../../../interfaces/SignTenantClientCertificateInput.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 
 /**

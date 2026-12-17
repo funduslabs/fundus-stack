@@ -1,6 +1,6 @@
 import { hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { AuthenticateSessionInput } from "../interfaces/AuthenticateSessionInput.ts";
+import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
 import { toPrincipal } from "../mappers/toPrincipal.ts";
 import { findActiveSessionByTokenHash } from "../repositories/findActiveSessionByTokenHash.ts";

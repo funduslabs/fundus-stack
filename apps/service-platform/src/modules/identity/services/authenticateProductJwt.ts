@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import type { AuthenticateProductJwtInput } from "../interfaces/AuthenticateProductJwtInput.ts";
+import type { AuthenticateProductJwtInput } from "../../../interfaces/AuthenticateProductJwtInput.ts";
 import type { ExchangedJwtCredential } from "../../../interfaces/ExchangedJwtCredential.ts";
 import type { ProductJwtCredential } from "../../../interfaces/ProductJwtCredential.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
