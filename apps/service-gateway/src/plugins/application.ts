@@ -3,6 +3,7 @@ import { createMemoryIdempotencyStore, createTelemetry } from "@fundusstack/serv
 import { definePlugin, type H3Event } from "nitro";
 import { createError } from "nitro/h3";
 import packageJson from "../../package.json" with { type: "json" };
+import { createPathTemplates } from "../accessLog/createPathTemplates.ts";
 import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
 import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
@@ -43,6 +44,7 @@ export default definePlugin((nitroApp) => {
     idempotencyStore: createMemoryIdempotencyStore(),
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
     platformOperations: createPlatformOperations({ config, logger, transport }),
+    pathTemplates: createPathTemplates({ config, logger, transport }),
     transport,
     tenantTransport: createTenantTransport({
       config,

@@ -14,7 +14,6 @@ import {
   createTelemetry,
   describeOperation,
   type HttpApplication,
-  logAccess,
   type Telemetry,
   type TelemetryConfig,
   telemetryConfigSchema,
@@ -90,7 +89,6 @@ function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readon
   const applicationOf = (): HttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
-  app.use(logAccess);
   app.use(createErrorMiddleware({ applicationOf }));
   app.get(
     "/things/:id",
@@ -218,7 +216,6 @@ describe("createTelemetry", () => {
     expect(traceId).toBe("4bf92f3577b34da6a3ce929d0e0e4736");
     expect(spanId).not.toBe("00f067aa0ba902b7");
     expect(flags).toBe("01");
-    expect(entries.find((entry) => entry.msg === "request")).toMatchObject({ traceId });
     expect((await app.request("http://demo.test/broken")).status).toBe(500);
     await telemetry.shutdown();
     const spans = spansOf(collector);
@@ -242,6 +239,11 @@ describe("createTelemetry", () => {
     expect(broken?.attributes).toEqual(
       expect.arrayContaining([{ key: "error.type", value: { stringValue: "500" } }]),
     );
+    // The log entries of a request carry the trace and span of its request span.
+    expect(entries.find((entry) => entry.level === "error")).toMatchObject({
+      traceId: broken?.traceId,
+      spanId: broken?.spanId,
+    });
     expect(collector.bodies.get("/v1/metrics")?.length).toBeGreaterThan(0);
   });
 

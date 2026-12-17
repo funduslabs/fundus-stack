@@ -4,7 +4,7 @@ import { findRequestState } from "./findRequestState.ts";
 
 /**
  * Creates the first route middleware of an operation: it records the
- * `operationId` (access log, error log, `Idempotency-Key` scope) and the
+ * `operationId` (error log, request metrics, `Idempotency-Key` scope) and the
  * error format, so that every later error of the request, including those
  * of the other route middleware, is written the way the operation
  * documents it.

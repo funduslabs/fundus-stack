@@ -21,6 +21,9 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 /** `/<product>/.well-known/fundus-manifest`. */
 const MANIFEST_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-manifest$/;
 
+/** `/<product>/.well-known/fundus-openapi/v1`. */
+const OPENAPI_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-openapi\/v1$/;
+
 /** `/…/stream/<kind>`: an answer of server-sent events. */
 const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
 
@@ -34,7 +37,8 @@ const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
  * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
  * test product under its slug. It serves their manifests
  * (`/<product>/.well-known/fundus-manifest`, not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
- * as malformed JSON; failing as `failManifest` says) and answers every
+ * as malformed JSON; failing as `failManifest` says) and their OpenAPI documents
+ * (`/<product>/.well-known/fundus-openapi/v1`, not recorded: one path, `/api/<product>/v1/items/{id}`), and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after the gateway's forward timeout, `…/broken` by closing the
  * connection, `…/stream/<kind>` with server-sent events, see
@@ -59,6 +63,15 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
     if (product !== undefined) {
       manifestReads.set(product, (manifestReads.get(product) ?? 0) + 1);
       answerWithManifest(response, product, manifestFailures.get(product));
+      return;
+    }
+    const [, documented] = OPENAPI_PATTERN.exec(request.url ?? "") ?? [];
+    if (documented !== undefined) {
+      response
+        .writeHead(200, { "content-type": "application/json" })
+        .end(
+          JSON.stringify({ openapi: "3.1.0", paths: { [`/api/${documented}/v1/items/{id}`]: { get: {} } } }),
+        );
       return;
     }
     const received = await readIncomingRequest(request);

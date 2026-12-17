@@ -9,6 +9,9 @@ import { admitProductCall } from "./admitProductCall.ts";
 import { callerOfToken } from "./callerOfToken.ts";
 import { assertSameOrigin } from "../exchange/assertSameOrigin.ts";
 import { replaceCredentials } from "../exchange/replaceCredentials.ts";
+import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
+import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
+import { OWN_PATHS } from "./OWN_PATHS.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -18,8 +21,11 @@ function isProduct(slug: string | undefined): boolean {
   return slug !== undefined && slug !== "platform";
 }
 
-/** What the gateway answers itself. */
-const OWN_PATHS: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
+/** `/api/<slug>/v<N>`: the major version of an API, which names its OpenAPI document. */
+const API_VERSION = /^\/api\/[^/]+\/(v[1-9]\d?)(?:\/|$)/u;
+
+/** Where a service publishes its OpenAPI document (policy § 9.5 (7)), relative to its address. */
+const DOCUMENT_PATH = ".well-known/fundus-openapi";
 
 /** Paths of the platform for the gateway alone, which no client reaches through it, in any spelling. */
 const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
@@ -54,6 +60,11 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * every other request goes unchanged. A write with a session cookie whose
  * `Origin` is not the requested host is refused first (`assertSameOrigin`).
  * The gateway checks no permission.
+ *
+ * For the access log it records the OpenAPI document of the service that
+ * serves the request and the tenant of the caller once they are known
+ * (`recordAccessTarget`): the platform's for the platform, the product's for
+ * a product, none for a customer service, whose server a tenant entered.
  */
 export const forwardMiddleware: Middleware = async (event, next) => {
   if (OWN_PATHS.has(event.url.pathname)) return next();
@@ -74,7 +85,18 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     }
     const admission = await admitProductCall({ application, fields, rawPath });
     if (!admission.granted) return admission.answer;
-    fields.identifyCaller(callerOfToken(admission.token));
+    const caller = callerOfToken(admission.token);
+    fields.identifyCaller(caller);
+    recordAccessTarget(
+      event,
+      admission.tenant === undefined
+        ? {
+            documentUrl: `${admission.base.replace(/\/+$/u, "")}/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
+            fallback: fallbackPathOf(event.url.pathname, slug ?? rawSlug),
+            ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+          }
+        : { tenantId: admission.tenant.id },
+    );
     const agent =
       admission.tenant === undefined
         ? undefined
@@ -95,11 +117,18 @@ export const forwardMiddleware: Middleware = async (event, next) => {
       withhold: new Set(["cookie", "authorization", "host", ...INTERNAL_HEADERS]),
     });
   }
+  const documentUrl = new URL(
+    `/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
+    application.config.platformUrl,
+  ).href;
+  recordAccessTarget(event, { documentUrl });
   const platform =
     slug === "platform" && isNormalizedPath(rawPath)
       ? await replaceCredentials({ application, fields, rawPath })
       : undefined;
   if (platform?.forward === false) return platform.answer;
+  if (platform?.tenantId !== undefined)
+    recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
   return forwardRequest({
     fields,
     durations: application.config.durations,
@@ -111,3 +140,8 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     withhold: new Set([...INTERNAL_HEADERS, ...(platform?.withhold ?? [])]),
   });
 };
+
+/** The major version of the API a path names, `v1` when it names none. */
+function versionOf(path: string): string {
+  return API_VERSION.exec(path)?.[1] ?? "v1";
+}

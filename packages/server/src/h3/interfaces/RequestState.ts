@@ -9,7 +9,7 @@ import type { RequestFields } from "../../interfaces/RequestFields.ts";
 export interface RequestState {
   /** Request id, trace context, logger, arrival time and client address. */
   readonly fields: RequestFields;
-  /** The `operationId` of the route, for the access log, error log and `Idempotency-Key` scope. */
+  /** The `operationId` of the route, for the error log, the request metrics and the `Idempotency-Key` scope. */
   operationId?: string;
   /** How the route writes its errors; JSON:API (`application/vnd.api+json`) when unset. */
   errorFormat?: ErrorFormat;
