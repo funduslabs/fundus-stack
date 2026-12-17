@@ -9,6 +9,10 @@ export const usersAttributesSchema = z.object({
   displayName: z.string().min(1).max(120).optional(),
   locale: z.enum(["en", "de"]).optional(),
   /**
+   * The console theme the user chose; absent until they choose one. Only the user sets it, with `PATCH /auth/me`.
+   */
+  theme: z.enum(["system", "light", "dark"]).optional(),
+  /**
    * `invited` users exist only as invitations.
    */
   status: z.enum(["active", "deactivated"]).optional(),

@@ -10,6 +10,32 @@ defineRouteMeta({
     $global: {
       components: {
         schemas: {
+          MeUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "users" },
+                  id: { $ref: "#/components/schemas/Id", description: "The calling user's own id." },
+                  attributes: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      locale: { type: "string", enum: ["en", "de"] },
+                      theme: {
+                        type: "string",
+                        enum: ["system", "light", "dark"],
+                        description: "`system` follows the operating system.",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           RecoveryCodesMeta: {
             type: "object",
             required: ["recoveryCodes"],

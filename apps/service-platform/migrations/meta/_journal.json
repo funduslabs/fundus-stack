@@ -232,6 +232,13 @@
       "when": 1797600000007,
       "tag": "0032_notification_link",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797600000008,
+      "tag": "0033_user_theme",
+      "breakpoints": true
     }
   ]
 }

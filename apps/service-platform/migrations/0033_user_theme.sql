@@ -1,0 +1,1 @@
+ALTER TABLE "platform"."directory_user" ADD COLUMN "theme" text;

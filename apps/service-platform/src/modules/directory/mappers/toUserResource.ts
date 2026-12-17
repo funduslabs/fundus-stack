@@ -13,6 +13,7 @@ export function toUserResource(_context: RequestContext, user: User): JsonApiRes
       email: user.email,
       displayName: user.displayName,
       ...(user.locale === null ? {} : { locale: user.locale }),
+      ...(user.theme === null ? {} : { theme: user.theme }),
       status: user.status,
       breakGlass: user.breakGlass,
       externalId: user.externalId,

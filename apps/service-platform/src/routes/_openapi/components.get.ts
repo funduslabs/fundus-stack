@@ -240,6 +240,12 @@ defineRouteMeta({
               email: { type: "string", format: "email" },
               displayName: { type: "string", minLength: 1, maxLength: 120 },
               locale: { type: "string", enum: ["en", "de"] },
+              theme: {
+                type: "string",
+                enum: ["system", "light", "dark"],
+                description:
+                  "The console theme the user chose; absent until they choose one. Only the user sets it, with `PATCH /auth/me`.",
+              },
               status: {
                 type: "string",
                 enum: ["active", "deactivated"],

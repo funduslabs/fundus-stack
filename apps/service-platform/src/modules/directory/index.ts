@@ -39,6 +39,7 @@ export { inviteUser } from "./services/inviteUser.ts";
 export { reissueOpenInvitation } from "./services/reissueOpenInvitation.ts";
 export { reissueOwnerInvitation } from "./services/reissueOwnerInvitation.ts";
 export { sendInvitationMail } from "./services/sendInvitationMail.ts";
+export { updateUserPreferences } from "./services/updateUserPreferences.ts";
 
 export { addTeamPermissionsHandler } from "./handlers/addTeamPermissionsHandler.ts";
 export { addTeamRolesHandler } from "./handlers/addTeamRolesHandler.ts";

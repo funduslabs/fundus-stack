@@ -1,6 +1,6 @@
 /**
  * @file `Then` steps on the page of the host the scenario opened last:
- * headings, text, links, controls, fields and script errors. Steps that look for something
+ * headings, text, links, controls, fields, language and theme, and script errors. Steps that look for something
  * wait for it, since products and their pages load lazily.
  */
 import { interpolate, waitUntil } from "@fundusstack/testing";
@@ -75,6 +75,16 @@ Then("the page has no link to {string}", async function (this: PlatformWorld, hr
   );
   deepStrictEqual(links, []);
 });
+
+Then(
+  "the page is in the language {string} with the theme {string}",
+  async function (this: PlatformWorld, language: string, theme: string) {
+    await waitForPage(this, `the language "${language}" and the theme "${theme}"`, (page) => {
+      const root = page.window.document.documentElement;
+      return root.lang === language && root.dataset["theme"] === theme ? true : undefined;
+    });
+  },
+);
 
 Then("the page has no script errors", function (this: PlatformWorld) {
   const { errors } = currentPage(this);

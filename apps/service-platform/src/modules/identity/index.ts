@@ -37,6 +37,7 @@ export { deleteCurrentSessionHandler } from "./handlers/deleteCurrentSessionHand
 export { enrollSignInMfaHandler } from "./handlers/enrollSignInMfaHandler.ts";
 export { getCurrentSessionHandler } from "./handlers/getCurrentSessionHandler.ts";
 export { getMeHandler } from "./handlers/getMeHandler.ts";
+export { updateMeHandler } from "./handlers/updateMeHandler.ts";
 export { getSignInHandler } from "./handlers/getSignInHandler.ts";
 export { reauthenticateCurrentSessionHandler } from "./handlers/reauthenticateCurrentSessionHandler.ts";
 export { resendSignInCodeHandler } from "./handlers/resendSignInCodeHandler.ts";
@@ -82,6 +83,8 @@ export { enrollSignInMfaRequestBodySchema } from "./schemas/enrollSignInMfaReque
 export { enrollSignInMfaResponse200Schema } from "./schemas/enrollSignInMfaResponse200Schema.ts";
 export { getCurrentSessionQuerySchema } from "./schemas/getCurrentSessionQuerySchema.ts";
 export { getMeQuerySchema } from "./schemas/getMeQuerySchema.ts";
+export { meUpdateDocumentSchema } from "./schemas/meUpdateDocumentSchema.ts";
+export { updateMeHeadersSchema } from "./schemas/updateMeHeadersSchema.ts";
 export { getSignInPathSchema } from "./schemas/getSignInPathSchema.ts";
 export { getSignInQuerySchema } from "./schemas/getSignInQuerySchema.ts";
 export { getUserMfaRecoveryCodesPathSchema } from "./schemas/getUserMfaRecoveryCodesPathSchema.ts";
