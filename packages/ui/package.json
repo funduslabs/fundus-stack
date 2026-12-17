@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/ui",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "The Fundus design system: accessible, presentational React components, layouts and the shared login screen for every Fundus product.",
   "license": "Apache-2.0",
   "repository": {

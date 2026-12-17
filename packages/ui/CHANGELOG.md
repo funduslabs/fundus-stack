@@ -1,5 +1,11 @@
 # @fundusstack/ui
 
+## 3.1.0
+
+### Minor Changes
+
+- b3c0a8b: `AppShellTopBarItem` takes a `count`, shown at its top right, e.g. of unread notifications: none for `0`, `99+` above 99. Screen readers skip it, so the item's `aria-label` says it too.
+
 ## 3.0.1
 
 ### Patch Changes
