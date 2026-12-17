@@ -9,4 +9,4 @@ import { z } from "zod";
  */
 export const subjectRefSchema = z
   .string()
-  .regex(new RegExp("^[a-z0-9_/]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$", "u"));
+  .regex(new RegExp("^[a-z0-9_/-]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$", "u"));

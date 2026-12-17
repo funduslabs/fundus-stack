@@ -370,7 +370,7 @@ defineRouteMeta({
           },
           ObjectRef: {
             type: "string",
-            pattern: "^[a-z0-9_/]+:[A-Za-z0-9_|=+-]+$",
+            pattern: "^[a-z0-9_/-]+:[A-Za-z0-9_|=+-]+$",
             description: "`<type>:<id>`, e.g. `mcp_gateway/server:srv_1`.",
             examples: ["mcp_gateway/server:srv_1"],
           },

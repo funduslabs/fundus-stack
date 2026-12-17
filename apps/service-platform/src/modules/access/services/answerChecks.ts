@@ -3,6 +3,8 @@ import { customerPermissionObjectOf } from "../../../shared/authorization/index.
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { toInternalObject } from "../mappers/toInternalObject.ts";
 import { toObjectReference } from "../mappers/toObjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
@@ -17,7 +19,9 @@ import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
  * (`typesOfEnabledProducts`). A permission is named as the schema names it
  * or by its id (`<slug>.<name>`); a permission of a customer service on
  * `tenant` (`x-invoices.approve`) is asked on its `customer_permission`
- * object. Unknown types or permissions are `400`,
+ * object, and a resource of a customer service (`x-invoices/invoice:42`)
+ * on its `customer_resource` object (`toInternalObject`). Unknown types or
+ * permissions are `400`,
  * and so are the relations internal to the schema (`assertNoSchemaInternal`).
  */
 export async function answerChecks(context: RequestContext, input: SubjectChecksInput): Promise<boolean[]> {
@@ -28,23 +32,30 @@ export async function answerChecks(context: RequestContext, input: SubjectChecks
     })),
   );
   const consistency = consistencyOf(input.consistency);
-  const subjects = input.checks.flatMap((item) => item.subject ?? []);
+  const tenantId = requestTenantOf(context).id;
+  const subjectsOfChecks = input.checks.map((item) =>
+    item.subject === undefined ? undefined : toInternalObject({ tenantId, object: item.subject }),
+  );
+  const subjects = subjectsOfChecks.flatMap((subject) => subject ?? []);
   return askSpiceDb(async () => {
     const found = await subjectsInTenant(context, { subjects, consistency });
     let asked = 0;
-    const inTenant = input.checks.map((item) => item.subject !== undefined && found[asked++] === true);
-    const resources = input.checks.map((item) => toObjectReference(item.resource));
+    const inTenant = subjectsOfChecks.map((subject) => subject !== undefined && found[asked++] === true);
+    const resources = input.checks.map((item) =>
+      toInternalObject({ tenantId, object: toObjectReference(item.resource) }),
+    );
     const checks = input.checks.flatMap((item, index) => {
       const resource = resources[index];
-      if (inTenant[index] !== true || item.subject === undefined || resource === undefined) return [];
+      const subject = subjectsOfChecks[index];
+      if (inTenant[index] !== true || subject === undefined || resource === undefined) return [];
       const customerPermission =
         resource.type === "tenant"
           ? customerPermissionObjectOf({ tenantId: resource.id, permission: item.permission })
           : undefined;
       return [
         customerPermission === undefined
-          ? { resource, permission: spiceDbPermissionNameOf(item.permission), subject: item.subject }
-          : { resource: customerPermission, permission: "held", subject: item.subject },
+          ? { resource, permission: spiceDbPermissionNameOf(item.permission), subject }
+          : { resource: customerPermission, permission: "held", subject },
       ];
     });
     const result = unwrapSpiceDb(await checkBulkPermissions(context, { checks, consistency }));

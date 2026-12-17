@@ -1,0 +1,11 @@
+import type { ReadRelationshipsFilter } from "@fundusstack/authz";
+
+/**
+ * A relationship filter of the authorisation API in a tenant.
+ */
+export interface TenantFilterInput {
+  /** The tenant of the request. */
+  readonly tenantId: string;
+  /** The filter, with the types and ids the API shows. */
+  readonly filter: ReadRelationshipsFilter;
+}

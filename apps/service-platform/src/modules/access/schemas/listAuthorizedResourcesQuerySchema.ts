@@ -7,7 +7,7 @@ export const listAuthorizedResourcesQuerySchema = z.object({
   /**
    * @example "mcp_gateway/server"
    */
-  "filter[type]": z.string().regex(new RegExp("^[a-z0-9_/]+$", "u")),
+  "filter[type]": z.string().regex(new RegExp("^[a-z0-9_/-]+$", "u")),
   "filter[permission]": z.string().regex(new RegExp("^[a-z0-9_]+$", "u")),
   /**
    * @default 50

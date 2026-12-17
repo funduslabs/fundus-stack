@@ -199,7 +199,7 @@ defineRouteMeta({
           },
           SubjectRef: {
             type: "string",
-            pattern: "^[a-z0-9_/]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$",
+            pattern: "^[a-z0-9_/-]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$",
             description: "`<type>:<id>` or `<type>:<id>#<relation>`.",
             examples: ["user:usr_1", "team:tea_1#member"],
           },
@@ -495,13 +495,13 @@ defineRouteMeta({
           RelationshipResourceType: {
             name: "filter[resourceType]",
             in: "query",
-            schema: { type: "string", pattern: "^[a-z0-9_/]+$" },
+            schema: { type: "string", pattern: "^[a-z0-9_/-]+$" },
           },
           RelationshipResourceTypeRequired: {
             name: "filter[resourceType]",
             in: "query",
             required: true,
-            schema: { type: "string", pattern: "^[a-z0-9_/]+$" },
+            schema: { type: "string", pattern: "^[a-z0-9_/-]+$" },
           },
           RelationshipResourceId: { name: "filter[resourceId]", in: "query", schema: { type: "string" } },
           RelationshipRelation: { name: "filter[relation]", in: "query", schema: { type: "string" } },

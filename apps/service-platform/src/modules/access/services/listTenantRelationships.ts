@@ -1,9 +1,15 @@
-import type { StoredRelationship } from "@fundusstack/authz";
+import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import type { ListPage } from "@fundusstack/server";
 import { assertTenantPermission, hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
+import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
+import { toExternalObject } from "../mappers/toExternalObject.ts";
+import { toInternalFilter } from "../mappers/toInternalFilter.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { consistencyOf } from "./consistencyOf.ts";
@@ -19,7 +25,10 @@ import { writableNamespacesOf } from "./writableNamespacesOf.ts";
  * the tenant or belongs to it. It needs `platform.read_relationships`
  * (`403` `permission_missing`). With `platform.view_access` the caller reads
  * every namespace, the base schema included; without it only the namespaces
- * it may write (`403` for another).
+ * it may write (`403` for another), the account of a customer service the
+ * resources of its slug. The resources of customer services are shown as
+ * the service names them (`x-invoices/invoice:42`), without the `tenant`
+ * links the platform keeps for them.
  */
 export async function listTenantRelationships(
   context: RequestContext,
@@ -29,10 +38,12 @@ export async function listTenantRelationships(
   const namespaces = (await hasTenantPermission(context, { permission: "platform.view_access" }))
     ? undefined
     : await writableNamespacesOf(context);
-  const filter = relationshipFilterOf(input.query);
-  if (namespaces !== undefined && filter.resourceType !== undefined) {
-    assertOwnNamespace({ namespaces, types: [filter.resourceType] });
+  const asked = relationshipFilterOf(input.query);
+  if (namespaces !== undefined && asked.resourceType !== undefined) {
+    assertOwnNamespace({ namespaces, types: [asked.resourceType] });
   }
+  const tenantId = requestTenantOf(context).id;
+  const filter = toInternalFilter({ tenantId, filter: asked });
   const consistency = consistencyOf(input.consistency);
   const relationships = await askSpiceDb(async () => {
     const read = await readMatchingRelationships(context, {
@@ -40,11 +51,38 @@ export async function listTenantRelationships(
       consistency,
       ...(namespaces === undefined ? {} : { namespaces }),
     });
+    // A caller limited to its namespaces reads the resources of its customer service only below their prefix.
+    const ofCustomerServices =
+      namespaces === undefined || filter.resourceType !== undefined
+        ? []
+        : await Promise.all(
+            namespaces.filter(isCustomerServiceSlug).map(async (slug) =>
+              unwrapSpiceDb(
+                await readRelationships(context, {
+                  filter: {
+                    ...filter,
+                    resourceType: "customer_resource",
+                    resourceIdPrefix: customerResourcePrefixOf({ tenantId, slug }),
+                  },
+                  consistency,
+                }),
+              ),
+            ),
+          );
+    const shown = [...read, ...ofCustomerServices.flat()].filter(
+      ({ resource, relation }) => !(resource.type === "customer_resource" && relation === "tenant"),
+    );
     const inTenant = await subjectsInTenant(context, {
-      subjects: read.map((relationship) => relationship.resource),
+      subjects: shown.map((relationship) => relationship.resource),
       consistency,
     });
-    return read.filter((_relationship, index) => inTenant[index] === true);
+    return shown
+      .filter((_relationship, index) => inTenant[index] === true)
+      .map((relationship) => ({
+        ...relationship,
+        resource: toExternalObject(relationship.resource),
+        subject: toExternalObject(relationship.subject),
+      }));
   });
   return pageByIdentifier({ items: relationships, idOf: keyOf, query: input.query });
 }

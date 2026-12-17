@@ -1,0 +1,21 @@
+import type { SubjectReference } from "@fundusstack/authz";
+import type { TenantObjectInput } from "../interfaces/TenantObjectInput.ts";
+import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
+import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
+
+/**
+ * The SpiceDB object of an object of the authorisation API: a resource of
+ * a customer service (`x-invoices/invoice:42` in tenant `T`) is
+ * `customer_resource:T/x-invoices/invoice/42`, so the same slug in two
+ * tenants never names the same object; every other object stays as it is.
+ */
+export function toInternalObject(input: TenantObjectInput): SubjectReference {
+  const { object } = input;
+  const type = customerResourceTypeOf(object.type);
+  if (type === undefined) return object;
+  return {
+    ...object,
+    type: "customer_resource",
+    id: `${customerResourcePrefixOf({ tenantId: input.tenantId, ...type })}${object.id}`,
+  };
+}
