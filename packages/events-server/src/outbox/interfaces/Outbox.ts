@@ -37,4 +37,14 @@ export interface Outbox<TUpdate, TFilter> {
     transaction: OutboxTransaction,
     input: RelationshipDeleteInput<TFilter>,
   ) => Promise<string>;
+  /**
+   * Reserves the relationship changes of the transaction's tenant that no
+   * replica holds for the caller, for one minute: the dispatcher's batches
+   * leave them alone, so `applyQueuedRelationships` right after the commit
+   * applies them itself instead of waiting for a busy replica. Call it at
+   * the end of the transaction that queued them, and only when
+   * `applyQueuedRelationships` follows the commit; what is not applied
+   * meanwhile goes to the dispatcher once the reservation ends.
+   */
+  readonly reserveQueuedRelationships: (transaction: OutboxTransaction) => Promise<void>;
 }

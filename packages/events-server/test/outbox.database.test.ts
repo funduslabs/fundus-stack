@@ -451,6 +451,33 @@ describe("createOutboxDispatcher", () => {
     expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: true });
   });
 
+  it("leaves reserved relationship changes to the caller that applies them after the commit", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      eventTargets: ["platform"],
+    });
+    const dispatcher = dispatcherOf<string, string>({ outbox, targets: relationshipTargets(false) });
+    const grant = await inTenantTransaction(TENANT_A, async (transaction) => {
+      const id = await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.emitEvent(transaction, { type: "product.thing.created", actor: ACTOR, data: {} });
+      await outbox.reserveQueuedRelationships(transaction);
+      return id;
+    });
+
+    expect(await dispatcher.dispatchBatch()).toBe(1);
+    expect((await storedMessages()).map((message) => [message.payload.kind, message.status])).toEqual([
+      ["relationshipWrite", "pending"],
+      ["event", "processed"],
+    ]);
+    expect(
+      await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [grant ?? ""] }),
+    ).toEqual({ applied: true });
+    expect((await storedMessages()).map((message) => [message.status, message.attempts])).toEqual([
+      ["processed", 1],
+      ["processed", 1],
+    ]);
+  });
+
   it("delivers an event message without target, written before targets, to the only target", async () => {
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();
