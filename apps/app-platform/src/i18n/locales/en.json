@@ -13,6 +13,8 @@
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "applications": "Applications",
+    "customerServices": "Customer services",
+    "certificateAuthority": "Certificate authority",
     "myApplications": "My applications",
     "profile": "Profile",
     "sections": {
@@ -511,8 +513,10 @@
       "unreachable": "The platform cannot reach this product right now.",
       "failed": "The console could not load this product.",
       "updateHint": "The operator of this installation can update it.",
-      "retryHint": "Try again later or ask the operator of this installation."
-    }
+      "retryHint": "Try again later or ask the operator of this installation.",
+      "reason": "Reason:"
+    },
+    "reasonTitle": "Note on this product"
   },
   "applications": {
     "title": "Applications",

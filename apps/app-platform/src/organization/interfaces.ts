@@ -7,4 +7,6 @@ export interface OrganizationProduct {
   readonly status: "available" | "incompatible" | "unreachable";
   /** Whether the product is enabled for the organization. */
   readonly enabled: boolean;
+  /** Why the product is off, or runs on its last valid manifest; only for the owner and the admins, in English. */
+  readonly statusReason?: string;
 }

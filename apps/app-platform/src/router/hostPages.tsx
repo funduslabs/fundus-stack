@@ -12,6 +12,11 @@ import { OrganizationSettingsPage } from "../pages/organization/OrganizationSett
 import { UserPage } from "../pages/users/UserPage.tsx";
 import { UsersPage } from "../pages/users/UsersPage.tsx";
 import { webhookPages } from "../pages/webhooks/webhookPages.tsx";
+import { CERTIFICATE_AUTHORITY_PATH } from "../constants/CERTIFICATE_AUTHORITY_PATH.ts";
+import { MANAGE_SERVICES } from "../modules/registry/constants/MANAGE_SERVICES.ts";
+import { certificateAuthorityRoute } from "../routes/certificateAuthorityRoute.tsx";
+import { customerServiceRoute } from "../routes/customerServiceRoute.tsx";
+import { customerServicesRoute } from "../routes/customerServicesRoute.tsx";
 import { profileRoute } from "../routes/profileRoute.tsx";
 
 /** Groups of the host's own pages in the sidebar. */
@@ -35,6 +40,8 @@ export interface HostPageNavigation {
   readonly label: (i18n: HostI18n) => string;
   /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
   readonly permission?: string;
+  /** Tenant-wide permissions of which the entry needs at least one; hiding only. */
+  readonly anyPermission?: readonly string[];
 }
 
 /**
@@ -160,6 +167,32 @@ export const hostPages: readonly HostPage[] = [
       icon: "app-window",
       label: (i18n) => i18n.t("shell.applications"),
       permission: MANAGE_APPLICATIONS,
+    },
+  },
+  {
+    createRoute: customerServicesRoute,
+    navigation: {
+      id: "customer-services",
+      group: "organization",
+      section: "integrations",
+      path: "/organization/customer-services",
+      icon: "server",
+      label: (i18n) => i18n.t("shell.customerServices"),
+      permission: MANAGE_SERVICES,
+    },
+  },
+  { createRoute: customerServiceRoute },
+  {
+    createRoute: certificateAuthorityRoute,
+    navigation: {
+      id: "certificate-authority",
+      group: "organization",
+      section: "integrations",
+      path: CERTIFICATE_AUTHORITY_PATH,
+      icon: "shield-check",
+      label: (i18n) => i18n.t("shell.certificateAuthority"),
+      // Whoever configures the server of a customer service or customer module.
+      anyPermission: [MANAGE_SERVICES, "platform.manage_modules"],
     },
   },
   // In the user menu, not the sidebar: the user's own profile and applications.

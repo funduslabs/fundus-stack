@@ -1,0 +1,23 @@
+import { FundusError } from "@fundusstack/core";
+import { toast } from "@fundusstack/ui";
+import { errorText } from "../../../api/errorText.ts";
+import { useHost } from "../../../host/HostContext.tsx";
+import { useRegistryText } from "./useRegistryText.ts";
+
+/**
+ * Reports a failed action on a customer service as a toast: that someone
+ * changed it meanwhile (`412`), else what the platform answered.
+ *
+ * @returns The function that reports an error.
+ */
+export function useActionFailed(): (error: Error) => void {
+  const t = useRegistryText();
+  const { i18n } = useHost();
+  return (error) => {
+    const stale = error instanceof FundusError && error.code === "precondition_failed";
+    toast(t(stale ? "stale" : "actionFailed"), {
+      variant: "error",
+      ...(stale ? {} : { description: errorText(i18n, error) }),
+    });
+  };
+}

@@ -13,6 +13,8 @@
     "organization": "Organisation",
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
     "applications": "Anwendungen",
+    "customerServices": "Eigene Dienste",
+    "certificateAuthority": "Zertifizierungsstelle",
     "myApplications": "Meine Anwendungen",
     "profile": "Profil",
     "sections": {
@@ -511,8 +513,10 @@
       "unreachable": "Die Plattform erreicht dieses Produkt gerade nicht.",
       "failed": "Die Konsole konnte dieses Produkt nicht laden.",
       "updateHint": "Der Betreiber dieser Installation kann es aktualisieren.",
-      "retryHint": "Versuchen Sie es später erneut oder wenden Sie sich an den Betreiber dieser Installation."
-    }
+      "retryHint": "Versuchen Sie es später erneut oder wenden Sie sich an den Betreiber dieser Installation.",
+      "reason": "Grund:"
+    },
+    "reasonTitle": "Hinweis zu diesem Produkt"
   },
   "applications": {
     "title": "Anwendungen",

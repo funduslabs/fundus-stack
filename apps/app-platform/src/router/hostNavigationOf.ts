@@ -8,7 +8,8 @@ import {
 
 /**
  * The sidebar entries of the host's pages in a group whose permission the
- * user holds (or that need none), in the order of `hostPages`.
+ * user holds, and one of whose `anyPermission` (or that need none), in the
+ * order of `hostPages`.
  * @param group The sidebar group.
  * @param permissions The user's tenant-wide permissions.
  * @returns The entries to show.
@@ -18,7 +19,9 @@ export function hostNavigationOf(group: HostPageGroup, permissions: readonly str
     .flatMap((page) => (page.navigation === undefined ? [] : [page.navigation]))
     .filter(
       (entry) =>
-        entry.group === group && (entry.permission === undefined || permissions.includes(entry.permission)),
+        entry.group === group &&
+        (entry.permission === undefined || permissions.includes(entry.permission)) &&
+        (entry.anyPermission === undefined || entry.anyPermission.some((id) => permissions.includes(id))),
     );
 }
 

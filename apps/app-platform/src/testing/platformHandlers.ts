@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
@@ -138,7 +139,11 @@ class Store {
 
   add(resource: Omit<Resource, "id">): Resource {
     this.#created += 1;
-    const added = { ...resource, id: `${this.prefix}_new${this.#created}` };
+    // A prefix that is the start of a UUID makes ids the SDK accepts where it checks them.
+    const id = this.prefix.endsWith("-")
+      ? `${this.prefix}${String(this.#created).padStart(12, "0")}`
+      : `${this.prefix}_new${this.#created}`;
+    const added = { ...resource, id };
     this.items.push(added);
     return added;
   }
@@ -376,6 +381,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const products = copyOf(fixtures.products);
   const applications = new Store(copyOf(fixtures.applications), "app");
   const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "whs");
+  const customerServices = new Store(copyOf(fixtures.customerServices), "01900000-0013-7000-8001-");
   const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "whd");
   const members = structuredClone(fixtures.teamMembers) as Record<string, Linkage[]>;
   const assignments: Assignment[] = structuredClone(fixtures.assignments);
@@ -665,6 +671,28 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         relationships: data?.relationships ?? { owner: { data: { type: "users", id: persona.userId } } },
       },
     })),
+
+    // Customer services and the organization's certificate authority.
+    certificateAuthorityHandler(),
+    ...collection(`${ORGANIZATION}/customer-services`, customerServices, ({ data }) => {
+      const attributes = data?.attributes ?? {};
+      const taken = customerServices.items.map((item) => String(item.attributes?.["slug"]));
+      return (
+        refusalOf(attributes, taken) ?? {
+          resource: {
+            type: "customer-services",
+            attributes: {
+              name: attributes.slug,
+              ...attributes,
+              status: attributes.status ?? "active",
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+            relationships: { serviceAccount: { data: null } },
+          },
+        }
+      );
+    }),
 
     // Webhooks.
     http.post(`${API}/webhook/subscriptions/:id/rotate-secret`, ({ params }) => {

@@ -1,0 +1,53 @@
+import { useRequestedAction } from "@fundusstack/module-sdk";
+import { Button, Page, PageHeader } from "@fundusstack/ui";
+import { Plus } from "lucide-react";
+import { type JSX, useRef, useState } from "react";
+import { useHost } from "../../../host/HostContext.tsx";
+import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
+import { MANAGE_SERVICES } from "../constants/MANAGE_SERVICES.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
+import { AuthorityNotice } from "./AuthorityNotice.tsx";
+import { CustomerServicesTable } from "./CustomerServicesTable.tsx";
+import { RegisterCustomerServiceDialog } from "./RegisterCustomerServiceDialog.tsx";
+
+/**
+ * The organization's customer services (`/organization/customer-services`),
+ * and registering one, also with the command menu (`?action=register`).
+ * Needs `platform.manage_services`; without it the page is not found.
+ *
+ * @returns The page.
+ */
+export function CustomerServicesPage(): JSX.Element {
+  const { session } = useHost();
+  return session.permissions.includes(MANAGE_SERVICES) ? <CustomerServices /> : <NotFoundPage />;
+}
+
+/**
+ * The list and the dialog that registers a service.
+ *
+ * @returns The page.
+ */
+function CustomerServices(): JSX.Element {
+  const t = useRegistryText();
+  const [isRegistering, setIsRegistering] = useState(false);
+  const registerButton = useRef<HTMLButtonElement>(null);
+  useRequestedAction("register", () => setIsRegistering(true));
+  const register = (
+    <Button ref={registerButton} variant="primary" onClick={() => setIsRegistering(true)}>
+      <Plus aria-hidden />
+      {t("register")}
+    </Button>
+  );
+  return (
+    <Page>
+      <PageHeader title={t("title")} description={t("description")} actions={register} />
+      <AuthorityNotice />
+      <CustomerServicesTable />
+      <RegisterCustomerServiceDialog
+        open={isRegistering}
+        onOpenChange={setIsRegistering}
+        returnFocusTo={registerButton}
+      />
+    </Page>
+  );
+}

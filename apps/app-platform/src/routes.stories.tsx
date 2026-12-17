@@ -166,7 +166,7 @@ export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
   { persona: { ...ADMIN, locale: "de" } },
 );
-/** Every product of the installation: `reports` is the one the organization has not enabled. */
+/** Every product of the installation: `reports` is the one the organization has not enabled, `legacy` has an invalid manifest. */
 export const Products: Story = {
   ...at({ path: "/organization/products", heading: "Products" }),
   play: async ({ canvasElement }) => {
@@ -180,6 +180,8 @@ export const Products: Story = {
     };
     await (await card("Notes")).findByText("Enabled");
     await (await card("Reports")).findByText("Not enabled");
+    // The owner sees why the platform keeps a product off.
+    await (await card("Legacy")).findByText(/the manifest is invalid/u);
   },
 };
 export const Applications = at({ path: "/organization/applications", heading: "Applications" });
@@ -208,6 +210,27 @@ export const Webhook = at({
   path: "/organization/webhooks/01900000-000f-7736-8965-6d0000000000",
   heading: "https://siem.kestrel.example/fundus",
 });
+
+/** The organization's customer services: `Invoices` active, `Expenses` disabled. */
+export const CustomerServices = at({ path: "/organization/customer-services", heading: "Customer services" });
+export const RegisterCustomerService = at({
+  path: "/organization/customer-services?action=register",
+  heading: "Customer services",
+  dialog: "Register a customer service",
+});
+export const CustomerService = at({
+  path: "/organization/customer-services/01900000-0013-7000-8000-000000000001",
+  heading: "Invoices",
+});
+/** The certificate of the organization's own authority, which the servers of its customer services trust. */
+export const CertificateAuthority = at({
+  path: "/organization/certificate-authority",
+  heading: "Certificate authority",
+});
+export const CertificateAuthorityInGerman = at(
+  { path: "/organization/certificate-authority", heading: "Zertifizierungsstelle" },
+  { persona: { ...ADMIN, locale: "de" } },
+);
 
 /** The notifications in the top bar: 3 unread of 23, newest first, 10 a page; most link to the page they are about. */
 export const Notifications: Story = {
