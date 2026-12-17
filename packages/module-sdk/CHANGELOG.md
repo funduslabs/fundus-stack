@@ -1,5 +1,12 @@
 # @fundusstack/module-sdk
 
+## 0.16.0
+
+### Patch Changes
+
+- 92de13f: The `DevHost` stories wait in their `play` until the development host has rendered its heading and `main` landmark, so
+  the accessibility check in Storybook and in module tests no longer runs on the loading state.
+
 ## 0.15.3
 
 No changes in this release.

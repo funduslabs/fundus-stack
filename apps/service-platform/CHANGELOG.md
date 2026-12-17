@@ -1,5 +1,20 @@
 # @fundusstack/service-platform
 
+## 0.16.0
+
+### Minor Changes
+
+- c2f3317: A notification links to the page it is about. The platform fills the `link` of the manifest's template from the event's
+  `data`, each value percent-encoded as one segment, and returns it as the read-only attribute `link`
+  (`/notes/notebooks/one`) of `GET /auth/notifications`. A notification has no `link` when its template names none or
+  the event lacks one of its fields.
+
+### Patch Changes
+
+- Updated dependencies [a32b274]
+  - @fundusstack/manifest@0.8.0
+  - @fundusstack/events-server@0.6.3
+
 ## 0.15.3
 
 ### Patch Changes
