@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.20.0
+
+### Minor Changes
+
+- ee778f2: `gatewayRoutes` lists, reads, registers, changes, switches and deletes the gateway routes of the calling service (`/gateway-routes`, FUN-213).
+
 ## 0.19.1
 
 ### Patch Changes
