@@ -152,7 +152,7 @@ async function renderHost(input: {
     history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
   });
   await act(async () => {
-    render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
+    render(<HostConsole host={host} onSignedOut={vi.fn<() => void>()} />);
     await host.modules.settled;
   });
   // The routes of the plugins load after the modules.
@@ -245,7 +245,7 @@ describe("the loading screen", () => {
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
     await act(async () => {
-      render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
+      render(<HostConsole host={host} onSignedOut={vi.fn<() => void>()} />);
     });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Starting the console");
     await act(async () => {
@@ -269,7 +269,7 @@ describe("the loading screen", () => {
       history: createMemoryHistory({ initialEntries: ["/notes/notebooks"] }),
     });
     await act(async () => {
-      render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
+      render(<HostConsole host={host} onSignedOut={vi.fn<() => void>()} />);
     });
     expect((await screen.findByRole("heading", { level: 1, name: /^Notebooks/u })).textContent).toBe(
       "Notebooks (notes 1.2.0)",
