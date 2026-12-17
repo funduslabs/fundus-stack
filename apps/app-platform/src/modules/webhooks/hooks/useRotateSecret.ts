@@ -1,33 +1,30 @@
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
-import { useState } from "react";
-import type { IRotateSecret } from "../interfaces/IRotateSecret.ts";
+import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import type { IUseRotateSecretArgs } from "../interfaces/IUseRotateSecretArgs.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Rotates the secret of a subscription (`POST /webhook/subscriptions/{id}/rotate-secret`).
- * Not a TanStack mutation, so the new secret does not stay in the mutation
- * cache, and without an `Idempotency-Key`, so the platform keeps no copy of
- * the answer for replays.
+ * Rotates the secret of a subscription (`POST /webhook/subscriptions/{id}/rotate-secret`),
+ * without an `Idempotency-Key`, so the platform keeps no copy of the answer
+ * for replays. The new secret leaves the mutation through `onRotated`,
+ * never as its result, so it does not stay in the mutation cache.
  *
  * @param args The subscription, what gets the new secret and what reports a failure.
- * @returns What rotates the secret, and whether the platform has not answered yet.
+ * @returns The mutation.
  */
-export function useRotateSecret({ subscription, onRotated, onError }: IUseRotateSecretArgs): IRotateSecret {
+export function useRotateSecret({
+  subscription,
+  onRotated,
+  onError,
+}: IUseRotateSecretArgs): UseMutationResult<void, Error, void> {
   const { client } = usePlatformClient();
   const refresh = useRefreshWebhooks();
-  const [isPending, setIsPending] = useState(false);
-  const run = async (): Promise<void> => {
-    setIsPending(true);
-    try {
-      const rotated = await client.webhookSubscriptions.rotateSecret(subscription.id).then(valueOrThrow);
+  return useMutation({
+    mutationFn: async () => {
+      const rotated = valueOrThrow(await client.webhookSubscriptions.rotateSecret(subscription.id));
       onRotated(rotated.secret);
-      void refresh();
-    } catch (error) {
-      onError(error);
-    } finally {
-      setIsPending(false);
-    }
-  };
-  return { run, isPending };
+    },
+    onSuccess: () => void refresh(),
+    onError,
+  });
 }

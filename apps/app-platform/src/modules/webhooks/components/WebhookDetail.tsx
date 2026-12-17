@@ -1,6 +1,6 @@
-import { useWebhookSubscription } from "@fundusstack/platform-sdk/react";
 import { Skeleton } from "@fundusstack/ui";
 import { type JSX, useRef, useState } from "react";
+import { useWebhook } from "../hooks/useWebhook.ts";
 import type { IWebhookDetailProps } from "../interfaces/IWebhookDetailProps.ts";
 import { WebhookFailure } from "./WebhookFailure.tsx";
 import { WebhookOverview } from "./WebhookOverview.tsx";
@@ -15,7 +15,7 @@ import { WebhookShell } from "./WebhookShell.tsx";
  * @returns The page.
  */
 export function WebhookDetail({ subscriptionId }: IWebhookDetailProps): JSX.Element {
-  const subscription = useWebhookSubscription(subscriptionId);
+  const subscription = useWebhook(subscriptionId);
   // Held above the page's states: a failing refresh must not take a secret
   // with it that the platform showed only once.
   const [secret, setSecret] = useState<string>();

@@ -47,7 +47,7 @@ export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void
     fields.showErrors(found);
     if (found.url !== undefined || found.eventTypes !== undefined) return;
     const eventTypes = eventTypesOf(draft.eventTypesText);
-    void create.run({ url: draft.url.trim(), description: draft.description.trim(), eventTypes });
+    create.mutate({ url: draft.url.trim(), description: draft.description.trim(), eventTypes });
   };
   return { draft, fields, failure, isPending: create.isPending, handleChange: setDraft, handleSubmit, reset };
 }

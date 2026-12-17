@@ -1,48 +1,45 @@
-import { FundusError } from "@fundusstack/core";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useWebhooksText } from "./useWebhooksText.ts";
 import type { IRedelivery } from "../interfaces/IRedelivery.ts";
+import { useRedeliveryFailed } from "./useRedeliveryFailed.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 
 /**
  * Delivers deliveries again (`POST /webhook/deliveries/{id}/redeliver`),
- * says how it went in a toast and reads the log again; a subscription that
- * was disabled meanwhile is read again too.
+ * each at most once at a time, says how it went in a toast and reads the
+ * log again.
  *
  * @returns The deliveries being redelivered, and what redelivers one.
  */
 export function useRedeliver(): IRedelivery {
   const t = useWebhooksText();
   const { client, tenantId, principalId } = usePlatformClient();
-  const scope = { tenantId, principalId };
   const queryClient = useQueryClient();
   const [redelivering, setRedelivering] = useState<ReadonlySet<string>>(new Set());
-  const redeliver = async (deliveryId: string): Promise<void> => {
-    if (redelivering.has(deliveryId)) return;
-    setRedelivering((ids) => new Set(ids).add(deliveryId));
-    try {
-      await client.webhookDeliveries
-        .redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() })
-        .then(valueOrThrow);
+  const { mutate } = useMutation({
+    mutationFn: async (deliveryId: string) =>
+      valueOrThrow(
+        await client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() }),
+      ),
+    onSuccess: () => {
       toast(t("deliveriesRedelivered"), { variant: "success" });
       // Without cancelling a page that "Load more" is reading.
       void queryClient.invalidateQueries(
-        { queryKey: platformQueryKey(scope, "webhookDeliveries") },
+        { queryKey: platformQueryKey({ tenantId, principalId }, "webhookDeliveries") },
         { cancelRefetch: false },
       );
-    } catch (error) {
-      if (error instanceof FundusError && error.code === "subscription_disabled") {
-        toast(t("deliveriesRedeliverDisabled"), { variant: "error" });
-        void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
-      } else {
-        const description = error instanceof Error ? error.message : String(error);
-        toast(t("deliveriesRedeliverFailed"), { description, variant: "error" });
-      }
-    } finally {
-      setRedelivering((ids) => new Set([...ids].filter((id) => id !== deliveryId)));
-    }
+    },
+    onError: useRedeliveryFailed(),
+    // Here, not at `mutate`: every redelivery settles, not only the latest.
+    onSettled: (_data, _error, deliveryId) =>
+      setRedelivering((ids) => new Set([...ids].filter((id) => id !== deliveryId))),
+  });
+  const redeliver = (deliveryId: string): void => {
+    if (redelivering.has(deliveryId)) return;
+    setRedelivering((ids) => new Set(ids).add(deliveryId));
+    mutate(deliveryId);
   };
   return { redelivering, redeliver };
 }
