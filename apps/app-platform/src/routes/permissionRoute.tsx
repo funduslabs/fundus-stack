@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { PermissionPage } from "../organization/permissions/PermissionPage.tsx";
+import { PermissionPage } from "../modules/access/components/PermissionPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** One permission with who holds it, `/organization/permissions/$permissionId`. */

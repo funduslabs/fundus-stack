@@ -1,0 +1,38 @@
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
+import type { JSX } from "react";
+import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import type { IRoleFormDialogProps } from "../interfaces/IRoleFormDialogProps.ts";
+import { RoleForm } from "./RoleForm.tsx";
+
+/**
+ * Creates a custom role with its permissions and opens it, or renames a
+ * custom role and changes its description. The API refuses permissions
+ * the user does not hold (no escalation); the dialog shows it.
+ *
+ * @param props The role to create or to rename, and whether the dialog is open.
+ * @returns The dialog.
+ */
+export function RoleFormDialog(props: IRoleFormDialogProps): JSX.Element {
+  const { i18n } = useHost();
+  const returnFocus = useDialogReturnFocus();
+  const title =
+    props.mode === "edit"
+      ? i18n.t("orgAccess.roles.editTitle", { name: props.role.name })
+      : i18n.t("orgAccess.roles.createTitle");
+  return (
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent
+        {...returnFocus}
+        size={props.mode === "create" ? "lg" : "md"}
+        closeLabel={i18n.t("orgAccess.close")}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{i18n.t("orgAccess.roles.formDescription")}</DialogDescription>
+        </DialogHeader>
+        {props.open && <RoleForm {...props} />}
+      </DialogContent>
+    </Dialog>
+  );
+}

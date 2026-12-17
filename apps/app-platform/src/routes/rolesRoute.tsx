@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { RolesPage } from "../organization/roles/RolesPage.tsx";
+import { RolesPage } from "../modules/access/components/RolesPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The organization's roles, `/organization/roles`. */
