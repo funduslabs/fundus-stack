@@ -15,10 +15,10 @@ import { lockTokenByHash } from "../repositories/lockTokenByHash.ts";
 import { recordApplicationUse } from "../repositories/recordApplicationUse.ts";
 import { recordConsentUse } from "../repositories/recordConsentUse.ts";
 import { updateTokenRow } from "../repositories/updateTokenRow.ts";
-import { refusedExchange } from "../mappers/refusedExchange.ts";
+import { refusedExchange } from "./refusedExchange.ts";
 import { mayUseProduct } from "./mayUseProduct.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
-import { toGrantPrincipal } from "../mappers/toGrantPrincipal.ts";
+import { toGrantPrincipal } from "./toGrantPrincipal.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
 
 /**

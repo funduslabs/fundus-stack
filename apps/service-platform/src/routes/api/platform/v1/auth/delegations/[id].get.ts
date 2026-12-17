@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { delegationsDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsDocumentSchema.ts";
-import { getDelegationHandler } from "../../../../../../modules/identity/handlers/getDelegationHandler.ts";
+import { getDelegationHandler } from "../../../../../../modules/identity/services/getDelegationHandler.ts";
 import { getDelegationPathSchema } from "../../../../../../modules/identity/schemas/getDelegationPathSchema.ts";
 import { getDelegationQuerySchema } from "../../../../../../modules/identity/schemas/getDelegationQuerySchema.ts";
 

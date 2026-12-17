@@ -10,7 +10,7 @@ import { idempotency } from "../../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { createServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/handlers/createServiceAccountCredentialHandler.ts";
+import { createServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/services/createServiceAccountCredentialHandler.ts";
 import { createServiceAccountCredentialHeadersSchema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialHeadersSchema.ts";
 import { createServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialPathSchema.ts";
 import { createServiceAccountCredentialResponse201Schema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialResponse201Schema.ts";

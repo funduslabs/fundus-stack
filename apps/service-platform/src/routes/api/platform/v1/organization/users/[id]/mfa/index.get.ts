@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { listUserMfaFactorsHandler } from "../../../../../../../../modules/identity/handlers/listUserMfaFactorsHandler.ts";
+import { listUserMfaFactorsHandler } from "../../../../../../../../modules/identity/services/listUserMfaFactorsHandler.ts";
 import { listUserMfaFactorsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsPathSchema.ts";
 import { listUserMfaFactorsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsQuerySchema.ts";
 import { mfaFactorsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/mfaFactorsListDocumentSchema.ts";

@@ -2,7 +2,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getJwksHandler } from "../../../../../../modules/identity/handlers/getJwksHandler.ts";
+import { getJwksHandler } from "../../../../../../modules/identity/services/getJwksHandler.ts";
 import { jwksSchema } from "../../../../../../modules/identity/schemas/jwksSchema.ts";
 
 defineRouteMeta({

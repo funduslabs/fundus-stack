@@ -6,7 +6,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { refuseSecretInBody } from "../../../../../../services/refuseSecretInBody.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { tokenHandler } from "../../../../../../modules/identity/handlers/tokenHandler.ts";
+import { tokenHandler } from "../../../../../../modules/identity/services/tokenHandler.ts";
 import { tokenRequestBodySchema } from "../../../../../../modules/identity/schemas/tokenRequestBodySchema.ts";
 import { tokenResponse200Schema } from "../../../../../../modules/identity/schemas/tokenResponse200Schema.ts";
 

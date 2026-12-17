@@ -2,7 +2,7 @@ import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
-import { toPrincipal } from "../mappers/toPrincipal.ts";
+import { toPrincipal } from "./toPrincipal.ts";
 import { findActiveSessionByTokenHash } from "../repositories/findActiveSessionByTokenHash.ts";
 import { isSessionSubjectActive } from "./isSessionSubjectActive.ts";
 import { touchSession } from "./touchSession.ts";

@@ -5,7 +5,7 @@ import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";
-import { authorizedApplicationSortValueOf } from "../mappers/authorizedApplicationSortValueOf.ts";
+import { authorizedApplicationSortValueOf } from "./authorizedApplicationSortValueOf.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
 
 /**

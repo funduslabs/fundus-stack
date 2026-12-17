@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createDelegationHandler } from "../../../../../../modules/identity/handlers/createDelegationHandler.ts";
+import { createDelegationHandler } from "../../../../../../modules/identity/services/createDelegationHandler.ts";
 import { createDelegationHeadersSchema } from "../../../../../../modules/identity/schemas/createDelegationHeadersSchema.ts";
 import { delegationsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsCreateDocumentSchema.ts";
 import { delegationsDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsDocumentSchema.ts";

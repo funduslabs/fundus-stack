@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { authorizationsDocumentSchema } from "../../../../../../modules/identity/schemas/authorizationsDocumentSchema.ts";
-import { getAuthorizationHandler } from "../../../../../../modules/identity/handlers/getAuthorizationHandler.ts";
+import { getAuthorizationHandler } from "../../../../../../modules/identity/services/getAuthorizationHandler.ts";
 import { getAuthorizationPathSchema } from "../../../../../../modules/identity/schemas/getAuthorizationPathSchema.ts";
 import { getAuthorizationQuerySchema } from "../../../../../../modules/identity/schemas/getAuthorizationQuerySchema.ts";
 

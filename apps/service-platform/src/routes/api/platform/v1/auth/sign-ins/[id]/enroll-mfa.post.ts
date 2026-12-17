@@ -10,7 +10,7 @@ import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { enrollSignInMfaHandler } from "../../../../../../../modules/identity/handlers/enrollSignInMfaHandler.ts";
+import { enrollSignInMfaHandler } from "../../../../../../../modules/identity/services/enrollSignInMfaHandler.ts";
 import { enrollSignInMfaHeadersSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaHeadersSchema.ts";
 import { enrollSignInMfaPathSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaPathSchema.ts";
 import { enrollSignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaRequestBodySchema.ts";

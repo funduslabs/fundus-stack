@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { refuseSecretInBody } from "../../../../../../services/refuseSecretInBody.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { revokeTokenHandler } from "../../../../../../modules/identity/handlers/revokeTokenHandler.ts";
+import { revokeTokenHandler } from "../../../../../../modules/identity/services/revokeTokenHandler.ts";
 import { revokeTokenRequestBodySchema } from "../../../../../../modules/identity/schemas/revokeTokenRequestBodySchema.ts";
 
 defineRouteMeta({

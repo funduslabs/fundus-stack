@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { applicationsDocumentSchema } from "../../../../../../modules/identity/schemas/applicationsDocumentSchema.ts";
-import { getApplicationHandler } from "../../../../../../modules/identity/handlers/getApplicationHandler.ts";
+import { getApplicationHandler } from "../../../../../../modules/identity/services/getApplicationHandler.ts";
 import { getApplicationPathSchema } from "../../../../../../modules/identity/schemas/getApplicationPathSchema.ts";
 import { getApplicationQuerySchema } from "../../../../../../modules/identity/schemas/getApplicationQuerySchema.ts";
 

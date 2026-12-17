@@ -16,7 +16,7 @@ import { lockAuthorizationCode } from "../repositories/lockAuthorizationCode.ts"
 import { lockGrant } from "../repositories/lockGrant.ts";
 import { recordApplicationUse } from "../repositories/recordApplicationUse.ts";
 import { recordConsentUse } from "../repositories/recordConsentUse.ts";
-import { refusedExchange } from "../mappers/refusedExchange.ts";
+import { refusedExchange } from "./refusedExchange.ts";
 import { pkceMatches } from "./pkceMatches.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";

@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getSignInHandler } from "../../../../../../modules/identity/handlers/getSignInHandler.ts";
+import { getSignInHandler } from "../../../../../../modules/identity/services/getSignInHandler.ts";
 import { getSignInPathSchema } from "../../../../../../modules/identity/schemas/getSignInPathSchema.ts";
 import { getSignInQuerySchema } from "../../../../../../modules/identity/schemas/getSignInQuerySchema.ts";
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";

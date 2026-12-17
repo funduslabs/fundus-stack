@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../../../services/operationM
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
 import { sessionsDocumentSchema } from "../../../../../../../../modules/identity/schemas/sessionsDocumentSchema.ts";
-import { getUserSessionHandler } from "../../../../../../../../modules/identity/handlers/getUserSessionHandler.ts";
+import { getUserSessionHandler } from "../../../../../../../../modules/identity/services/getUserSessionHandler.ts";
 import { getUserSessionPathSchema } from "../../../../../../../../modules/identity/schemas/getUserSessionPathSchema.ts";
 import { getUserSessionQuerySchema } from "../../../../../../../../modules/identity/schemas/getUserSessionQuerySchema.ts";
 

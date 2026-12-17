@@ -5,7 +5,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { acceptInvitationHandler } from "../../../../../../modules/identity/handlers/acceptInvitationHandler.ts";
+import { acceptInvitationHandler } from "../../../../../../modules/identity/services/acceptInvitationHandler.ts";
 import { invitationAcceptancesCreateDocumentSchema } from "../../../../../../modules/identity/schemas/invitationAcceptancesCreateDocumentSchema.ts";
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { acceptInvitationToken } from "../../../../../../modules/directory/services/acceptInvitationToken.ts";

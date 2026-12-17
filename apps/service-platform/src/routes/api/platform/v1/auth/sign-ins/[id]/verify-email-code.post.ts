@@ -11,7 +11,7 @@ import { operationMiddleware } from "../../../../../../../services/operationMidd
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { signInsDocumentSchema } from "../../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
-import { verifySignInEmailCodeHandler } from "../../../../../../../modules/identity/handlers/verifySignInEmailCodeHandler.ts";
+import { verifySignInEmailCodeHandler } from "../../../../../../../modules/identity/services/verifySignInEmailCodeHandler.ts";
 import { verifySignInEmailCodeHeadersSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeHeadersSchema.ts";
 import { verifySignInEmailCodePathSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodePathSchema.ts";
 import { verifySignInEmailCodeRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeRequestBodySchema.ts";

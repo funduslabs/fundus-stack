@@ -3,7 +3,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../services/readRequestContext.ts";
-import { getProtectedResourceMetadataHandler } from "../../../modules/identity/handlers/getProtectedResourceMetadataHandler.ts";
+import { getProtectedResourceMetadataHandler } from "../../../modules/identity/services/getProtectedResourceMetadataHandler.ts";
 import { getProtectedResourceMetadataPathSchema } from "../../../modules/identity/schemas/getProtectedResourceMetadataPathSchema.ts";
 import { protectedResourceMetadataSchema } from "../../../modules/identity/schemas/protectedResourceMetadataSchema.ts";
 

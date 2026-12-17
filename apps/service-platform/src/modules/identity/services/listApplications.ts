@@ -7,7 +7,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Application } from "../interfaces/Application.ts";
-import { applicationSortValueOf } from "../mappers/applicationSortValueOf.ts";
+import { applicationSortValueOf } from "./applicationSortValueOf.ts";
 import { listApplicationRows } from "../repositories/listApplicationRows.ts";
 import { canManageApplications } from "./canManageApplications.ts";
 

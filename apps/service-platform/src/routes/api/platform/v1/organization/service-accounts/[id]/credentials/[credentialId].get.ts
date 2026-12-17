@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../../../services/operationM
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
 import { serviceAccountCredentialsDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsDocumentSchema.ts";
-import { getServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/handlers/getServiceAccountCredentialHandler.ts";
+import { getServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/services/getServiceAccountCredentialHandler.ts";
 import { getServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialPathSchema.ts";
 import { getServiceAccountCredentialQuerySchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialQuerySchema.ts";
 

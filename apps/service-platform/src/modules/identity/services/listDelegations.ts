@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Delegation } from "../interfaces/Delegation.ts";
 import type { ListDelegationsInput } from "../interfaces/ListDelegationsInput.ts";
-import { delegationSortValueOf } from "../mappers/delegationSortValueOf.ts";
+import { delegationSortValueOf } from "./delegationSortValueOf.ts";
 import { listDelegationRows } from "../repositories/listDelegationRows.ts";
 
 /**

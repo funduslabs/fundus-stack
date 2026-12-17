@@ -11,7 +11,7 @@ import { endDelegation } from "./endDelegation.ts";
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/serverReaders.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import { toDelegationResource } from "../mappers/toDelegationResource.ts";
+import { toDelegationResource } from "./toDelegationResource.ts";
 /**
  * Revokes one of the caller's delegations: deletes it and its SpiceDB
  * relationships before it answers, so the jwt-bearer grant refuses the

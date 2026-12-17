@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createSignInHandler } from "../../../../../../modules/identity/handlers/createSignInHandler.ts";
+import { createSignInHandler } from "../../../../../../modules/identity/services/createSignInHandler.ts";
 import { createSignInHeadersSchema } from "../../../../../../modules/identity/schemas/createSignInHeadersSchema.ts";
 import { signInsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/signInsCreateDocumentSchema.ts";
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";

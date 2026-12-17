@@ -5,7 +5,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EnrollMfaInput } from "../interfaces/EnrollMfaInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import { toOtpauthUri } from "../mappers/toOtpauthUri.ts";
+import { toOtpauthUri } from "./toOtpauthUri.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";

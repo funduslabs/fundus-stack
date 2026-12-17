@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { CreatedMfaFactor } from "../interfaces/CreatedMfaFactor.ts";
 import type { CreateUserMfaFactorInput } from "../interfaces/CreateUserMfaFactorInput.ts";
-import { toOtpauthUri } from "../mappers/toOtpauthUri.ts";
+import { toOtpauthUri } from "./toOtpauthUri.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { findPendingMfaFactor } from "../repositories/findPendingMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
