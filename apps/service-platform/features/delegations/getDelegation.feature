@@ -22,6 +22,13 @@ Feature: Get a service that may act for you
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  Scenario: A delegation of another organization is not found
+    Given an organization "globex" with the owner "gina"
+    And the product "wiki" is enabled for the organization "globex"
+    And "gina" delegates to the service "wiki" for "platform" in "globex"
+    When "alice" sends GET "/api/platform/v1/auth/delegations/{gina.delegation}" to tenant "acme"
+    Then the resource of the other organization is not found
+
   Scenario: Without a session nothing is read
     When I send GET "/api/platform/v1/auth/delegations/{alice.delegation}" to tenant "acme"
     Then the response status is 401
