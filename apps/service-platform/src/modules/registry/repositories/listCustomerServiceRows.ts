@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceListQuery } from "../interfaces/CustomerServiceListQuery.ts";
-import { registryCustomerService } from "../tables/registryCustomerService.ts";
+import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 import { customerServiceSortColumns } from "./customerServiceSortColumns.ts";
 
 /**

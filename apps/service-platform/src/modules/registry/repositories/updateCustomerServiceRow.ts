@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceChangesInput } from "../interfaces/CustomerServiceChangesInput.ts";
-import { registryCustomerService } from "../tables/registryCustomerService.ts";
+import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
  * Writes changes to a customer service of the transaction's tenant and sets

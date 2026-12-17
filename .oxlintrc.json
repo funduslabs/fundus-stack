@@ -362,7 +362,6 @@
       "files": [
         "apps/service-platform/src/http/idempotencyScopeOf.ts",
         "apps/service-platform/src/http/middlewares/admissionMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/admitCustomerService.ts",
         "apps/service-platform/src/http/middlewares/authenticateCredential.ts",
         "apps/service-platform/src/http/middlewares/authenticateJwtCaller.ts",
         "apps/service-platform/src/http/middlewares/authenticateRequest.ts",
@@ -393,7 +392,6 @@
         "apps/service-platform/src/modules/directory/services/userIncludesOf.ts",
         "apps/service-platform/src/modules/events/services/isStreamCredentialOpen.ts",
         "apps/service-platform/src/modules/events/services/publishEvent.ts",
-        "apps/service-platform/src/modules/identity/services/exchangeGatewayCredential.ts",
         "apps/service-platform/src/modules/notifications/services/createNotifications.ts",
         "apps/service-platform/src/modules/notifications/services/receiversOf.ts",
         "apps/service-platform/src/modules/tenancy/handlers/getTenantProductHandler.ts",

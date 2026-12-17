@@ -1,4 +1,4 @@
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceUpdatePlan } from "../interfaces/CustomerServiceUpdatePlan.ts";
 import type { CustomerServicesUpdateDocument } from "../interfaces/CustomerServicesUpdateDocument.ts";
 

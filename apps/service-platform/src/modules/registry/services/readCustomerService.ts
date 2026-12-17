@@ -2,7 +2,7 @@ import { assertTenantPermission, notFoundError } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceIdInput } from "../interfaces/CustomerServiceIdInput.ts";
 import { findCustomerService } from "../repositories/findCustomerService.ts";
 

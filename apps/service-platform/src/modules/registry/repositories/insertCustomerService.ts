@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { NewCustomerService } from "../interfaces/NewCustomerService.ts";
-import { registryCustomerService } from "../tables/registryCustomerService.ts";
+import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
  * Stores a customer service of the transaction's tenant; `undefined` when

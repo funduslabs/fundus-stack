@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import { registryCustomerService } from "../tables/registryCustomerService.ts";
+import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
  * The sort expressions of customer services; timestamps in milliseconds,

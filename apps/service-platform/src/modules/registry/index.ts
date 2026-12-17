@@ -39,7 +39,6 @@ export { deleteCustomerServiceHandler } from "./handlers/deleteCustomerServiceHa
 export { getCustomerServiceHandler } from "./handlers/getCustomerServiceHandler.ts";
 export { listCustomerServicesHandler } from "./handlers/listCustomerServicesHandler.ts";
 export { updateCustomerServiceHandler } from "./handlers/updateCustomerServiceHandler.ts";
-export { lookupCustomerServices } from "./services/lookupCustomerServices.ts";
 export { createCustomerServiceHeadersSchema } from "./schemas/createCustomerServiceHeadersSchema.ts";
 export { customerServicesCreateDocumentSchema } from "./schemas/customerServicesCreateDocumentSchema.ts";
 export { customerServicesDocumentSchema } from "./schemas/customerServicesDocumentSchema.ts";

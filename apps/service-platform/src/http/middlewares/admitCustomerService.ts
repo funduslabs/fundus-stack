@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { lookupCustomerServices } from "../../modules/registry/index.ts";
+import { lookupCustomerServices } from "../../services/lookupCustomerServices.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../shared/requestTenantOf.ts";
 

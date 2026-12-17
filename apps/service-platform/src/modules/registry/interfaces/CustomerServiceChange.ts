@@ -1,4 +1,4 @@
-import type { CustomerService } from "./CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 
 /**
  * How a change of a customer service ended inside its transaction: done, or

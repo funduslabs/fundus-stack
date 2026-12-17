@@ -5,7 +5,7 @@ import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import { lookupCustomerServices } from "../../registry/index.ts";
+import { lookupCustomerServices } from "../../../services/lookupCustomerServices.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
