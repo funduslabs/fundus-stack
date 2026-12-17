@@ -1,6 +1,6 @@
 import { check, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 
 /**
  * The customer services of a tenant (`Customer services.md`): a service a

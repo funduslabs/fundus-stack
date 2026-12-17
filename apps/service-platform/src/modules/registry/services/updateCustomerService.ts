@@ -10,7 +10,7 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceChange } from "../interfaces/CustomerServiceChange.ts";
 import type { UpdateCustomerServiceInput } from "../interfaces/UpdateCustomerServiceInput.ts";
 import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";

@@ -1,4 +1,4 @@
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 
 /**
  * The cursor value of a customer service for a sort field.
