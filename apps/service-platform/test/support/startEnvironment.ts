@@ -76,6 +76,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     otlpCollector,
     metricsUrl: `http://127.0.0.1:${prometheusPort}/metrics`,
     gatewayMetricsUrl: `http://127.0.0.1:${gatewayPrometheusPort}/metrics`,
+    configFile,
     runDirectory,
     v8CoverageDirectory,
     identity,

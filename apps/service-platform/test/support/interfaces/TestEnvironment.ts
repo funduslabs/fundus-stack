@@ -27,6 +27,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly metricsUrl: string;
   /** URL of the gateway's Prometheus endpoint, on a port of its own. */
   readonly gatewayMetricsUrl: string;
+  /** The `fundus.config.yaml` of `platform`, for the server commands of a scenario without an installation of its own. */
+  readonly configFile: string;
   /** Folder of the run's files: config files and service logs. */
   readonly runDirectory: string;
   /** Folder where service processes write V8 coverage. */

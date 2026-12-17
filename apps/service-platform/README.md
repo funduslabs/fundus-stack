@@ -161,9 +161,18 @@ The image runs commands with the configuration of the installation
 node .output/commands/index.mjs <command>   # in the container, e.g. docker compose exec platform node …
 ```
 
-| Command                 | What it does                                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `send-owner-invitation` | Sends the owner invitation of the tenant of `setup` again, with a new link (the old one stops working). Fails once the owner accepted it, or without `setup` |
+| Command                                      | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `send-owner-invitation`                      | Sends the owner invitation of the tenant of `setup` again, with a new link (the old one stops working). Fails once the owner accepted it, or without `setup`                                                                                                                                                                                                                                                                                                                                              |
+| `reset-owner-access <email> [<tenant slug>]` | For a locked-out owner: the owner with the address loses every authenticator app, its recovery codes and its sessions and signs in with an email code again; an address without a user is invited as a new owner by mail (again, with a new link, while that invitation is open). Without a slug, the tenant of `setup`. Emits `platform.tenant.owner_access_reset` by the system, the code of `POST /tenants/{id}/reset-owner-access`. Fails for a user who is no active owner and for an unknown tenant |
+| `reset-operator-access <email>`              | For an operator without authenticator app and recovery codes: ends the operator's sessions (`platform.operator_session.revoked`, reason `operator_access_reset`) and deletes the authenticator apps with their recovery codes and the sign-ins, so the next sign-in enrols a new app. Emits `platform.operator.access_reset` by the system. Fails for an address that is not in `operators`. No operation offers this                                                                                     |
+
+Only someone with access to the server runs them: no operation of the API
+does what the two reset commands do for a missing operator. Every run, a
+repeated one too, emits its event by the system, which is the record that
+it ran; a repeated run changes nothing more. They print what they did and
+never a secret: the invitation link goes only by mail. A failed command
+exits with `1` and says why on stderr.
 
 | Endpoint                                      | Answer                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------- |

@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { resetOperatorAccess as resetAccess } from "../modules/identity/index.ts";
+import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+
+/** How the command is called. */
+const USAGE = "Usage: reset-operator-access <email>";
+
+/**
+ * The command `reset-operator-access <email>`: for an operator of
+ * `platform.operators` without authenticator app and recovery codes. Ends
+ * the operator's sessions and deletes the authenticator apps with their
+ * recovery codes (`resetOperatorAccess`), so the next sign-in enrols a new
+ * app. Prints what it did and no secret; running it again does the same
+ * again. Throws with the reason for a wrong call or an address that is no
+ * configured operator.
+ */
+export async function resetOperatorAccess(
+  context: ApplicationContext,
+  args: readonly string[],
+): Promise<string> {
+  const [address, ...rest] = args;
+  const email = z.email().safeParse(address);
+  if (!email.success || rest.length > 0) throw new Error(USAGE);
+  const reset = await resetAccess(context, { email: email.data });
+  return (
+    `Reset the access of the operator ${email.data}: deleted ${reset.deletedFactorIds.length} authenticator ` +
+    `apps with their recovery codes and ended ${reset.revokedSessions} sessions. ` +
+    "They enrol a new authenticator app at their next sign-in."
+  );
+}

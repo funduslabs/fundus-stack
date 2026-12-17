@@ -47,6 +47,7 @@ export { authenticateSession } from "./services/authenticateSession.ts";
 export { isSessionOpen } from "./repositories/isSessionOpen.ts";
 export { isCredentialOpen } from "./services/isCredentialOpen.ts";
 export { resetUserCredentials } from "./services/resetUserCredentials.ts";
+export { resetOperatorAccess } from "./services/resetOperatorAccess.ts";
 export { eraseUserIdentityData } from "./services/eraseUserIdentityData.ts";
 export { syncOperators } from "./services/syncOperators.ts";
 export { startSessionPurgeWorker } from "./services/startSessionPurgeWorker.ts";

@@ -19,6 +19,7 @@ export { findSetupTenant } from "./repositories/findSetupTenant.ts";
 export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";
 export { activeTenantCondition } from "./repositories/activeTenantCondition.ts";
 export { findTenantById } from "./repositories/findTenantById.ts";
+export { findTenantBySlug } from "./repositories/findTenantBySlug.ts";
 export { listTenantIds } from "./repositories/listTenantIds.ts";
 export { startTenantDeletionWorker } from "./services/startTenantDeletionWorker.ts";
 export { assertTenantChangeable } from "./services/assertTenantChangeable.ts";
