@@ -1,6 +1,8 @@
 import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { assertTenantActive, assertTenantChangeable, readTenant } from "../../tenancy/index.ts";
+import { assertTenantActive } from "../services/assertTenantActive.ts";
+import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
+import { readTenant } from "../services/readTenant.ts";
 import {
   toTenantProductResult,
   updateTenantProduct,

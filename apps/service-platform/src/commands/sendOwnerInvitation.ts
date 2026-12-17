@@ -1,6 +1,5 @@
 import { sendInvitationMail } from "../modules/directory/index.ts";
-import { reissueOwnerInvitationOfTenant } from "../modules/operator/index.ts";
-import { findSetupTenant } from "../modules/tenancy/index.ts";
+import { findSetupTenant, reissueOwnerInvitationOfTenant } from "../modules/tenancy/index.ts";
 import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 
 /**

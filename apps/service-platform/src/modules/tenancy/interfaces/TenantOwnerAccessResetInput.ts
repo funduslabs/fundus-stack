@@ -1,5 +1,5 @@
 import type { Actor } from "@fundusstack/core";
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../interfaces/Tenant.ts";
 
 /**
  * A break-glass reset of a tenant owner's access, by an operator or a

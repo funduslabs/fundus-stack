@@ -7,9 +7,9 @@ import {
   applySetup,
   isTenantChangeable,
   listTenantIds,
+  startDataDeletionWorker,
   startTenantDeletionWorker,
 } from "../modules/tenancy/index.ts";
-import { startDataDeletionWorker } from "../modules/operator/index.ts";
 import { startSessionPurgeWorker, syncOperators } from "../modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";
