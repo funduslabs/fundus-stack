@@ -1,7 +1,7 @@
 import { Field, Textarea } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IPublicKeyFieldProps } from "../interfaces/IPublicKeyFieldProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The public key to register, as a JSON Web Key.
@@ -10,12 +10,12 @@ import type { IPublicKeyFieldProps } from "../interfaces/IPublicKeyFieldProps.ts
  * @returns The field.
  */
 export function PublicKeyField({ issue, isRefused }: IPublicKeyFieldProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Field
-      label={i18n.t("serviceAccounts.credentials.form.publicKey")}
-      description={i18n.t("serviceAccounts.credentials.form.publicKeyDescription")}
-      error={isRefused ? i18n.t("serviceAccounts.credentials.form.publicKeyInvalid") : undefined}
+      label={t("serviceAccountsCredentialsFormPublicKey")}
+      description={t("serviceAccountsCredentialsFormPublicKeyDescription")}
+      error={isRefused ? t("serviceAccountsCredentialsFormPublicKeyInvalid") : undefined}
       required
     >
       <Textarea
@@ -25,7 +25,7 @@ export function PublicKeyField({ issue, isRefused }: IPublicKeyFieldProps): JSX.
         spellCheck={false}
         autoComplete="off"
         className="font-mono"
-        placeholder='{ "kty": "EC", "crv": "P-256", "x": "…", "y": "…" }'
+        placeholder={t("serviceAccountsCredentialsFormPublicKeyPlaceholder")}
         required
       />
     </Field>

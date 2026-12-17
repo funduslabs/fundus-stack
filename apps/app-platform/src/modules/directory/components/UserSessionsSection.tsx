@@ -8,6 +8,8 @@ import { EndAllSessionsButton } from "./EndAllSessionsButton.tsx";
 import { EndUserSessionButton } from "./EndUserSessionButton.tsx";
 import type { IUserCredentialSectionProps } from "../interfaces/IUserCredentialSectionProps.ts";
 import type { IUserSessionAttributes } from "../interfaces/IUserSessionAttributes.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { SESSION_METHOD_TEXTS } from "../constants/SESSION_METHOD_TEXTS.ts";
 
 /**
  * A user's browser sessions; the user and admins end one but the current,
@@ -18,6 +20,7 @@ import type { IUserSessionAttributes } from "../interfaces/IUserSessionAttribute
  */
 export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSessionAttributes>): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { userId, name, act } = props;
   const getAction = (session: IResourceObject<IUserSessionAttributes>): JSX.Element | null =>
     session.attributes.current ? null : (
@@ -25,20 +28,20 @@ export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSess
     );
   return (
     <CredentialSection
-      title={i18n.t("credentials.sessionsTitle")}
-      description={i18n.t("credentials.sessionsDescription")}
+      title={t("credentialsSessionsTitle")}
+      description={t("credentialsSessionsDescription")}
       query={props.query}
       columns={[
-        i18n.t("credentials.method"),
-        i18n.t("credentials.lastActive"),
-        i18n.t("credentials.address"),
-        i18n.t("credentials.device"),
+        t("credentialsMethod"),
+        t("credentialsLastActive"),
+        t("credentialsAddress"),
+        t("credentialsDevice"),
       ]}
-      empty={i18n.t("credentials.noSessions")}
+      empty={t("credentialsNoSessions")}
       getCells={({ attributes }) => [
         <span key="method" className="flex items-center gap-2">
-          {i18n.t(`credentials.methods.${attributes.method}`)}
-          {attributes.current && <Badge tone="data">{i18n.t("credentials.current")}</Badge>}
+          {t(SESSION_METHOD_TEXTS[attributes.method])}
+          {attributes.current && <Badge tone="data">{t("credentialsCurrent")}</Badge>}
         </span>,
         formatDateTime(i18n.language, attributes.lastActiveAt),
         attributes.ipAddress ?? "–",

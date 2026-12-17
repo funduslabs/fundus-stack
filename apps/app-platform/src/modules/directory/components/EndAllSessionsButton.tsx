@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IEndAllSessionsButtonProps } from "../interfaces/IEndAllSessionsButtonProps.ts";
 import { userApiPathOf } from "../hooks/userApiPathOf.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Ends every browser session of a user at once, after asking.
@@ -11,12 +11,12 @@ import { userApiPathOf } from "../hooks/userApiPathOf.ts";
  * @returns The button.
  */
 export function EndAllSessionsButton({ userId, name, act }: IEndAllSessionsButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleConfirm(): void {
     act.mutate({
       method: "DELETE",
       path: `${userApiPathOf(userId)}/sessions`,
-      done: i18n.t("credentials.allEnded", { name }),
+      done: t("credentialsAllEnded", { name }),
     });
   }
   return (
@@ -24,12 +24,12 @@ export function EndAllSessionsButton({ userId, name, act }: IEndAllSessionsButto
       size="sm"
       tone="danger"
       disabled={act.isPending}
-      title={i18n.t("credentials.endAllTitle", { name })}
-      description={i18n.t("credentials.endAllDescription")}
-      confirm={i18n.t("credentials.endAll")}
+      title={t("credentialsEndAllTitle", { name })}
+      description={t("credentialsEndAllDescription")}
+      confirm={t("credentialsEndAll")}
       onConfirm={handleConfirm}
     >
-      {i18n.t("credentials.endAll")}
+      {t("credentialsEndAll")}
     </ConfirmButton>
   );
 }

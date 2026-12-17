@@ -5,6 +5,7 @@ import { CreateServiceAccountFooter } from "./CreateServiceAccountFooter.tsx";
 import type { ICreateServiceAccountDialogProps } from "../interfaces/ICreateServiceAccountDialogProps.ts";
 import { ServiceAccountFields } from "./ServiceAccountFields.tsx";
 import { useServiceAccountForm } from "../hooks/useServiceAccountForm.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Creates a service account: name, description, owner (the signed-in user
@@ -19,6 +20,7 @@ export function CreateServiceAccountDialog({
   onCloseAutoFocus,
 }: ICreateServiceAccountDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const form = useServiceAccountForm(() => onOpenChange(false));
   function handleOpenChange(next: boolean): void {
     if (!next) form.create.reset();
@@ -32,8 +34,8 @@ export function CreateServiceAccountDialog({
       <DialogContent closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
         <form className="contents" onSubmit={form.handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{i18n.t("serviceAccounts.create")}</DialogTitle>
-            <DialogDescription>{i18n.t("serviceAccounts.form.intro")}</DialogDescription>
+            <DialogTitle>{t("serviceAccountsCreate")}</DialogTitle>
+            <DialogDescription>{t("serviceAccountsFormIntro")}</DialogDescription>
           </DialogHeader>
           <ServiceAccountFields form={form} />
           <CreateServiceAccountFooter form={form} onCancel={handleCancel} />

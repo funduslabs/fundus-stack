@@ -6,6 +6,7 @@ import type { IInvitationsTableProps } from "../interfaces/IInvitationsTableProp
 import { InvitationActions } from "./InvitationActions.tsx";
 import { useResendInvitation } from "../hooks/useResendInvitation.ts";
 import { useRevokeInvitation } from "../hooks/useRevokeInvitation.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The pending invitations with when each was sent and expires, and their
@@ -16,17 +17,18 @@ import { useRevokeInvitation } from "../hooks/useRevokeInvitation.ts";
  */
 export function InvitationsTable({ rows }: IInvitationsTableProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const emailOf = (id: string): string => rows.find((row) => row.id === id)?.attributes.email ?? "";
   const resend = useResendInvitation(emailOf);
   const revoke = useRevokeInvitation(emailOf);
   return (
     <Table>
-      <TableCaption className="sr-only">{i18n.t("invitations.title")}</TableCaption>
+      <TableCaption className="sr-only">{t("invitationsTitle")}</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>{i18n.t("invitations.email")}</TableHead>
-          <TableHead>{i18n.t("invitations.invitedAt")}</TableHead>
-          <TableHead>{i18n.t("invitations.expiresAt")}</TableHead>
+          <TableHead>{t("invitationsEmail")}</TableHead>
+          <TableHead>{t("invitationsInvitedAt")}</TableHead>
+          <TableHead>{t("invitationsExpiresAt")}</TableHead>
           <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>
         </TableRow>
       </TableHeader>

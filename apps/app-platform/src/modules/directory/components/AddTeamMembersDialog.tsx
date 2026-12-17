@@ -4,6 +4,7 @@ import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { AddTeamMembersForm } from "./AddTeamMembersForm.tsx";
 import type { IAddTeamMembersDialogProps } from "../interfaces/IAddTeamMembersDialogProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Adds users and service accounts of the organization to a team.
@@ -18,6 +19,7 @@ export function AddTeamMembersDialog({
   onOpenChange,
 }: IAddTeamMembersDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const returnFocus = useDialogReturnFocus();
   function handleDone(): void {
     onOpenChange(false);
@@ -26,8 +28,8 @@ export function AddTeamMembersDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
-          <DialogTitle>{i18n.t("orgAccess.members.addTitle", { name: team.name })}</DialogTitle>
-          <DialogDescription>{i18n.t("orgAccess.members.addDescription")}</DialogDescription>
+          <DialogTitle>{t("membersAddTitle", { name: team.name })}</DialogTitle>
+          <DialogDescription>{t("membersAddDescription")}</DialogDescription>
         </DialogHeader>
         {open && <AddTeamMembersForm team={team} members={members} onDone={handleDone} />}
       </DialogContent>

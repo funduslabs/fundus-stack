@@ -11,6 +11,7 @@ import {
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IRevokeClientCredentialDialogProps } from "../interfaces/IRevokeClientCredentialDialogProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The question before revoking a client credential.
@@ -20,16 +21,15 @@ import type { IRevokeClientCredentialDialogProps } from "../interfaces/IRevokeCl
  */
 export function RevokeClientCredentialDialog({ dialogs }: IRevokeClientCredentialDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <AlertDialog open={dialogs.revoking !== null} onOpenChange={dialogs.handleRevokeOpenChange}>
       <AlertDialogContent onCloseAutoFocus={dialogs.returnFocus.onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {i18n.t("serviceAccounts.credentials.revokeTitle", { name: dialogs.revoking?.name ?? "" })}
+            {t("serviceAccountsCredentialsRevokeTitle", { name: dialogs.revoking?.name ?? "" })}
           </AlertDialogTitle>
-          <AlertDialogDescription>
-            {i18n.t("serviceAccounts.credentials.revokeDescription")}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{t("serviceAccountsCredentialsRevokeDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
@@ -38,7 +38,7 @@ export function RevokeClientCredentialDialog({ dialogs }: IRevokeClientCredentia
             disabled={dialogs.revoke.isPending}
             onClick={dialogs.handleRevokeConfirm}
           >
-            {i18n.t("serviceAccounts.credentials.revoke")}
+            {t("serviceAccountsCredentialsRevoke")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

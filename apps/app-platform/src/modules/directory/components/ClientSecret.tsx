@@ -11,8 +11,8 @@ import {
   Input,
 } from "@fundusstack/ui";
 import type { FocusEvent, JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IClientSecretProps } from "../interfaces/IClientSecretProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Selects the secret, to copy it.
@@ -30,18 +30,18 @@ function handleFocus(event: FocusEvent<HTMLInputElement>): void {
  * @returns The content of the dialog.
  */
 export function ClientSecret({ created, issue }: IClientSecretProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{i18n.t("serviceAccounts.credentials.secretTitle")}</DialogTitle>
+        <DialogTitle>{t("serviceAccountsCredentialsSecretTitle")}</DialogTitle>
         <DialogDescription>
-          {i18n.t("serviceAccounts.credentials.secretDescription", { name: created.credential.name })}
+          {t("serviceAccountsCredentialsSecretDescription", { name: created.credential.name })}
         </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
-        <Alert tone="warning">{i18n.t("serviceAccounts.credentials.secretWarning")}</Alert>
-        <Field label={i18n.t("serviceAccounts.credentials.secret")}>
+        <Alert tone="warning">{t("serviceAccountsCredentialsSecretWarning")}</Alert>
+        <Field label={t("serviceAccountsCredentialsSecret")}>
           <div className="flex items-center gap-2">
             <Input
               readOnly
@@ -53,16 +53,16 @@ export function ClientSecret({ created, issue }: IClientSecretProps): JSX.Elemen
             />
             <CopyButton
               value={created.secret ?? ""}
-              label={i18n.t("serviceAccounts.credentials.copy")}
-              copiedLabel={i18n.t("serviceAccounts.credentials.copied")}
-              failedLabel={i18n.t("serviceAccounts.credentials.copyFailed")}
+              label={t("serviceAccountsCredentialsCopy")}
+              copiedLabel={t("serviceAccountsCredentialsCopied")}
+              failedLabel={t("serviceAccountsCredentialsCopyFailed")}
             />
           </div>
         </Field>
       </DialogBody>
       <DialogFooter>
         <Button variant="primary" onClick={issue.handleClose}>
-          {i18n.t("serviceAccounts.credentials.done")}
+          {t("serviceAccountsCredentialsDone")}
         </Button>
       </DialogFooter>
     </>

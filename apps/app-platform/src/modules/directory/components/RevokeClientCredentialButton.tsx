@@ -1,7 +1,7 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX, MouseEvent } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRevokeClientCredentialButtonProps } from "../interfaces/IRevokeClientCredentialButtonProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Asks before revoking a client credential.
@@ -13,7 +13,7 @@ export function RevokeClientCredentialButton({
   credential,
   onRevoke,
 }: IRevokeClientCredentialButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   function handleClick(event: MouseEvent<HTMLButtonElement>): void {
     onRevoke(credential, event.currentTarget);
   }
@@ -21,10 +21,10 @@ export function RevokeClientCredentialButton({
     <Button
       size="sm"
       variant="danger-ghost"
-      aria-label={i18n.t("serviceAccounts.credentials.revokeLabel", { name: credential.name })}
+      aria-label={t("serviceAccountsCredentialsRevokeLabel", { name: credential.name })}
       onClick={handleClick}
     >
-      {i18n.t("serviceAccounts.credentials.revoke")}
+      {t("serviceAccountsCredentialsRevoke")}
     </Button>
   );
 }

@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { InviteUserForm } from "./InviteUserForm.tsx";
 import { useInviteUserForm } from "../hooks/useInviteUserForm.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Invites someone by email (`platform.manage_users`). The platform sends
@@ -15,12 +16,13 @@ import { useInviteUserForm } from "../hooks/useInviteUserForm.ts";
  */
 export function InviteUserDialog(): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const form = useInviteUserForm();
   return (
     <Dialog open={form.isOpen} onOpenChange={form.handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <UserPlus /> {i18n.t("invitations.invite")}
+          <UserPlus /> {t("invitationsInvite")}
         </Button>
       </DialogTrigger>
       <DialogContent closeLabel={i18n.t("common.close")}>

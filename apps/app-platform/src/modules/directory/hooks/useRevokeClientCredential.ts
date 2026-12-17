@@ -4,6 +4,7 @@ import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Revokes a client credential of a service account
@@ -18,6 +19,7 @@ export function useRevokeClientCredential(
   onSettled: () => void,
 ): UseMutationResult<void, Error, ServiceAccountCredential> {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   return useMutation({
@@ -29,7 +31,7 @@ export function useRevokeClientCredential(
       await queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", serviceAccount.id),
       });
-      toast(i18n.t("serviceAccounts.credentials.revoked", { name: credential.name }), { variant: "success" });
+      toast(t("serviceAccountsCredentialsRevoked", { name: credential.name }), { variant: "success" });
     },
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled,

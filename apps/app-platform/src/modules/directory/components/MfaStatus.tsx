@@ -1,7 +1,7 @@
 import { StatusIndicator } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IMfaStatusProps } from "../interfaces/IMfaStatusProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Whether a user signs in with an authenticator app as well as the email code.
@@ -10,14 +10,14 @@ import type { IMfaStatusProps } from "../interfaces/IMfaStatusProps.ts";
  * @returns The indicator.
  */
 export function MfaStatus({ isEnabled }: IMfaStatusProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <StatusIndicator
       tone={isEnabled ? "success" : "neutral"}
       size="sm"
       className={isEnabled ? undefined : "text-fg-muted"}
     >
-      {i18n.t(isEnabled ? "users.mfaOn" : "users.mfaOff")}
+      {t(isEnabled ? "usersMfaOn" : "usersMfaOff")}
     </StatusIndicator>
   );
 }

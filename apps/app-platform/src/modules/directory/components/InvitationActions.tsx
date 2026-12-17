@@ -2,8 +2,8 @@ import { Button } from "@fundusstack/ui";
 import { Ban, Send } from "lucide-react";
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IInvitationActionsProps } from "../interfaces/IInvitationActionsProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Sends an invitation's mail again, or revokes it after asking.
@@ -12,7 +12,7 @@ import type { IInvitationActionsProps } from "../interfaces/IInvitationActionsPr
  * @returns The buttons.
  */
 export function InvitationActions({ invitation, resend, revoke }: IInvitationActionsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const { id, attributes } = invitation;
   function handleResend(): void {
     resend.mutate(id);
@@ -26,25 +26,25 @@ export function InvitationActions({ invitation, resend, revoke }: IInvitationAct
         size="sm"
         variant="ghost"
         disabled={resend.isPending}
-        aria-label={i18n.t("invitations.resendFor", { email: attributes.email })}
+        aria-label={t("invitationsResendFor", { email: attributes.email })}
         onClick={handleResend}
       >
         <Send />
-        {i18n.t("invitations.resend")}
+        {t("invitationsResend")}
       </Button>
       <ConfirmButton
         size="sm"
         variant="danger-ghost"
         tone="danger"
         disabled={revoke.isPending}
-        aria-label={i18n.t("invitations.revokeFor", { email: attributes.email })}
-        title={i18n.t("invitations.revokeTitle")}
-        description={i18n.t("invitations.revokeDescription", { email: attributes.email })}
-        confirm={i18n.t("invitations.revoke")}
+        aria-label={t("invitationsRevokeFor", { email: attributes.email })}
+        title={t("invitationsRevokeTitle")}
+        description={t("invitationsRevokeDescription", { email: attributes.email })}
+        confirm={t("invitationsRevoke")}
         onConfirm={handleRevoke}
       >
         <Ban />
-        {i18n.t("invitations.revoke")}
+        {t("invitationsRevoke")}
       </ConfirmButton>
     </div>
   );

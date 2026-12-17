@@ -5,6 +5,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 import { useNavigate } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Deletes a service account (`DELETE /organization/service-accounts/{id}`)
@@ -19,6 +20,7 @@ export function useDeleteServiceAccount(
   onFailed: () => void,
 ): UseMutationResult<void, Error, void> {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -26,7 +28,7 @@ export function useDeleteServiceAccount(
   return useMutation({
     mutationFn: () => client.serviceAccounts.delete(serviceAccount).then(valueOrThrow),
     onSuccess: async () => {
-      toast(i18n.t("serviceAccounts.detail.deleted", { name: serviceAccount.name }), { variant: "success" });
+      toast(t("serviceAccountsDetailDeleted", { name: serviceAccount.name }), { variant: "success" });
       await queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
       await navigate({ to: "/organization/service-accounts" });
       queryClient.removeQueries({ queryKey: itemKey });

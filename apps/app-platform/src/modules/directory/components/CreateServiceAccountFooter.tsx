@@ -2,6 +2,7 @@ import { Button, DialogFooter } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ICreateServiceAccountFooterProps } from "../interfaces/ICreateServiceAccountFooterProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Cancels, or creates the service account once it has a name and an owner.
@@ -14,6 +15,7 @@ export function CreateServiceAccountFooter({
   onCancel,
 }: ICreateServiceAccountFooterProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { draft, create } = form;
   return (
     <DialogFooter>
@@ -25,7 +27,7 @@ export function CreateServiceAccountFooter({
         variant="primary"
         disabled={draft.name.trim() === "" || draft.ownerId === null || create.isPending}
       >
-        {i18n.t("serviceAccounts.form.submit")}
+        {t("serviceAccountsFormSubmit")}
       </Button>
     </DialogFooter>
   );

@@ -4,6 +4,7 @@ import { formatDateTime } from "../../../services/formatDateTime.ts";
 import type { IUserAttributes } from "../interfaces/IUserAttributes.ts";
 import { MfaStatus } from "../components/MfaStatus.tsx";
 import { UserStatusBadge } from "../components/UserStatusBadge.tsx";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * The entries of a user's profile.
@@ -14,29 +15,30 @@ import { UserStatusBadge } from "../components/UserStatusBadge.tsx";
  */
 export function useUserProfileItems(userId: string, attributes: IUserAttributes): IDescriptionListItem[] {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   return [
-    { key: "status", term: i18n.t("users.status"), details: <UserStatusBadge status={attributes.status} /> },
-    { key: "email", term: i18n.t("invitations.email"), details: attributes.email },
+    { key: "status", term: t("usersStatus"), details: <UserStatusBadge status={attributes.status} /> },
+    { key: "email", term: t("invitationsEmail"), details: attributes.email },
     {
       key: "locale",
-      term: i18n.t("user.locale"),
+      term: t("userLocale"),
       details: attributes.locale === undefined ? "–" : i18n.t(`languages.${attributes.locale}`),
     },
     {
       key: "mfa",
-      term: i18n.t("users.mfa"),
+      term: t("usersMfa"),
       details: <MfaStatus isEnabled={attributes.mfaEnabled === true} />,
     },
     {
       key: "lastSignIn",
-      term: i18n.t("users.lastSignIn"),
+      term: t("usersLastSignIn"),
       details: formatDateTime(i18n.language, attributes.lastSignInAt),
     },
     {
       key: "createdAt",
-      term: i18n.t("user.createdAt"),
+      term: t("userCreatedAt"),
       details: formatDateTime(i18n.language, attributes.createdAt),
     },
-    { key: "id", term: i18n.t("user.id"), details: <code className="font-mono text-sm">{userId}</code> },
+    { key: "id", term: t("userId"), details: <code className="font-mono text-sm">{userId}</code> },
   ];
 }

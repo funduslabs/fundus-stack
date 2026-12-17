@@ -1,9 +1,9 @@
 import { Alert, DescriptionList, PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";
 import { serviceAccountStatus } from "../services/serviceAccountStatus.ts";
 import { useServiceAccountOverviewItems } from "../hooks/useServiceAccountOverviewItems.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * A service account's status, client ID, owner, expiry and creation; an
@@ -13,13 +13,13 @@ import { useServiceAccountOverviewItems } from "../hooks/useServiceAccountOvervi
  * @returns The section.
  */
 export function ServiceAccountOverview({ serviceAccount }: IServiceAccountProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const items = useServiceAccountOverviewItems(serviceAccount);
   return (
-    <PageSection title={i18n.t("serviceAccounts.detail.overview")}>
+    <PageSection title={t("serviceAccountsDetailOverview")}>
       {serviceAccountStatus(serviceAccount) === "expired" && (
         <Alert tone="warning" className="mb-5">
-          {i18n.t("serviceAccounts.detail.expiredNotice")}
+          {t("serviceAccountsDetailExpiredNotice")}
         </Alert>
       )}
       <DescriptionList items={items} />

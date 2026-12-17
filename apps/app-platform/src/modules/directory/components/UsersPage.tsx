@@ -1,7 +1,6 @@
 import { Page, PageHeader } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHolds } from "../../../hooks/useHolds.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { isHidden } from "../../../services/isHidden.ts";
 import { InvitationsSection } from "./InvitationsSection.tsx";
 import { InviteUserDialog } from "./InviteUserDialog.tsx";
@@ -10,6 +9,7 @@ import { UsersHidden } from "./UsersHidden.tsx";
 import { UsersTable } from "./UsersTable.tsx";
 import { UsersToolbar } from "./UsersToolbar.tsx";
 import { useUserList } from "../hooks/useUserList.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The users of the organisation (`platform.view_directory`): search, a
@@ -21,13 +21,13 @@ import { useUserList } from "../hooks/useUserList.ts";
  * @returns The page.
  */
 export function UsersPage(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const canManage = useHolds(MANAGE_USERS);
   const list = useUserList();
   if (list.users.isError && list.rows.length === 0 && isHidden(list.users.error)) return <UsersHidden />;
   return (
     <Page>
-      <PageHeader title={i18n.t("users.title")} actions={canManage ? <InviteUserDialog /> : undefined} />
+      <PageHeader title={t("usersTitle")} actions={canManage ? <InviteUserDialog /> : undefined} />
       <UsersToolbar list={list} />
       <UsersTable list={list} />
       {canManage && <InvitationsSection />}

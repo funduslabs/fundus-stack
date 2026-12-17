@@ -8,6 +8,7 @@ import { writeDocument } from "../../../services/writeDocument.ts";
 import type { IInvitationAttributes } from "../interfaces/IInvitationAttributes.ts";
 import { INVITATIONS_API_PATH } from "../interfaces/INVITATIONS_API_PATH.ts";
 import { useRefreshInvitations } from "./useRefreshInvitations.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Revokes an invitation (`PATCH /organization/invitations/{id}` with
@@ -20,6 +21,7 @@ export function useRevokeInvitation(
   emailOf: (id: string) => string,
 ): UseMutationResult<IReadDocument<unknown> | undefined, Error, string> {
   const { i18n, fetch } = useHost();
+  const t = useDirectoryText();
   const refresh = useRefreshInvitations();
   return useMutation({
     // The list carries no ETag; the invitation's own answer does.
@@ -32,8 +34,7 @@ export function useRevokeInvitation(
         etag,
       });
     },
-    onSuccess: (_, id) =>
-      toast(i18n.t("invitations.revoked", { email: emailOf(id) }), { variant: "success" }),
+    onSuccess: (_, id) => toast(t("invitationsRevoked", { email: emailOf(id) }), { variant: "success" }),
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: refresh,
   });

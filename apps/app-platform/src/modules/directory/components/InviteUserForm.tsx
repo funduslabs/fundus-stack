@@ -12,6 +12,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IInviteUserFormProps } from "../interfaces/IInviteUserFormProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The address to invite, with the platform's refusal at the field.
@@ -21,16 +22,17 @@ import type { IInviteUserFormProps } from "../interfaces/IInviteUserFormProps.ts
  */
 export function InviteUserForm({ form }: IInviteUserFormProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const { invite } = form;
   return (
     <form onSubmit={form.handleSubmit} noValidate>
       <DialogHeader>
-        <DialogTitle>{i18n.t("invitations.inviteTitle")}</DialogTitle>
-        <DialogDescription>{i18n.t("invitations.inviteDescription")}</DialogDescription>
+        <DialogTitle>{t("invitationsInviteTitle")}</DialogTitle>
+        <DialogDescription>{t("invitationsInviteDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody>
         <Field
-          label={i18n.t("invitations.email")}
+          label={t("invitationsEmail")}
           required
           error={invite.isError ? errorText(i18n, invite.error) : undefined}
         >
@@ -48,7 +50,7 @@ export function InviteUserForm({ form }: IInviteUserFormProps): JSX.Element {
           {i18n.t("common.cancel")}
         </Button>
         <Button type="submit" variant="primary" disabled={invite.isPending || form.email.trim() === ""}>
-          {i18n.t("invitations.send")}
+          {t("invitationsSend")}
         </Button>
       </DialogFooter>
     </form>

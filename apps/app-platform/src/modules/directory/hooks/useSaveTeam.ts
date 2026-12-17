@@ -1,13 +1,14 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CHANGES } from "../../../constants/CHANGES.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useIdempotencyKey } from "../../../hooks/useIdempotencyKey.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import { createTeam, updateTeam } from "../../../organization/api/organizationWrites.ts";
+import { createTeam } from "../services/createTeam.ts";
+import { updateTeam } from "../services/updateTeam.ts";
 import type { ITeamFormDialogProps } from "../interfaces/ITeamFormDialogProps.ts";
 import type { ITeamInput } from "../interfaces/ITeamInput.ts";
 import { teamPathOf } from "../services/teamPathOf.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Creates a team (top-level or a subteam) and opens it, or renames a team
@@ -23,7 +24,7 @@ export function useSaveTeam(
   props: ITeamFormDialogProps,
   etag: string | undefined,
 ): UseMutationResult<string, Error, ITeamInput> {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const navigate = useNavigate();
   const idempotencyKey = useIdempotencyKey();
   return useOrganizationWrite({
@@ -41,7 +42,7 @@ export function useSaveTeam(
       });
     },
     success: (input) =>
-      i18n.t(props.mode === "edit" ? "orgAccess.teams.saved" : "orgAccess.teams.created", {
+      t(props.mode === "edit" ? "teamsSaved" : "teamsCreated", {
         name: input.name,
       }),
     done: (id) => {

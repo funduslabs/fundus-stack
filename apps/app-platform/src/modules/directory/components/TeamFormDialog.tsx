@@ -4,6 +4,7 @@ import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamFormDialogProps } from "../interfaces/ITeamFormDialogProps.ts";
 import { TeamForm } from "./TeamForm.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Creates a team (top-level or a subteam) and opens it, or renames a team
@@ -14,21 +15,20 @@ import { TeamForm } from "./TeamForm.tsx";
  */
 export function TeamFormDialog(props: ITeamFormDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const returnFocus = useDialogReturnFocus();
   const createTitle =
     props.mode === "create" && props.parent !== undefined
-      ? i18n.t("orgAccess.teams.createSubteamTitle", { name: props.parent.name })
-      : i18n.t("orgAccess.teams.createTitle");
+      ? t("teamsCreateSubteamTitle", { name: props.parent.name })
+      : t("teamsCreateTitle");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent {...returnFocus} closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
           <DialogTitle>
-            {props.mode === "edit"
-              ? i18n.t("orgAccess.teams.editTitle", { name: props.team.name })
-              : createTitle}
+            {props.mode === "edit" ? t("teamsEditTitle", { name: props.team.name }) : createTitle}
           </DialogTitle>
-          <DialogDescription>{i18n.t("orgAccess.teams.formDescription")}</DialogDescription>
+          <DialogDescription>{t("teamsFormDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <TeamForm {...props} />}
       </DialogContent>

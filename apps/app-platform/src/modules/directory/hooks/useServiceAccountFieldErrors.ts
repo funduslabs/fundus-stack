@@ -4,6 +4,8 @@ import { errorText } from "../../../services/errorText.ts";
 import { invalidFieldsOf } from "../../../services/invalidFieldsOf.ts";
 import type { IServiceAccountFieldErrors } from "../interfaces/IServiceAccountFieldErrors.ts";
 import type { IServiceAccountForm } from "../interfaces/IServiceAccountForm.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
+import { SERVICE_ACCOUNT_FIELD_TEXTS } from "../constants/SERVICE_ACCOUNT_FIELD_TEXTS.ts";
 
 /**
  * Where the form that creates a service account shows a refusal: at the
@@ -17,15 +19,16 @@ export function useServiceAccountFieldErrors({
   isBadDate,
 }: IServiceAccountForm): IServiceAccountFieldErrors {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const invalid = invalidFieldsOf(create.error);
   const isNameTaken = create.error instanceof FundusError && create.error.code === "name_taken";
-  const at = (field: string): string | undefined =>
-    invalid.has(field) ? i18n.t(`serviceAccounts.form.invalid.${field}`) : undefined;
+  const at = (field: keyof typeof SERVICE_ACCOUNT_FIELD_TEXTS): string | undefined =>
+    invalid.has(field) ? t(SERVICE_ACCOUNT_FIELD_TEXTS[field]) : undefined;
   return {
     name: isNameTaken ? i18n.t("errors.name_taken") : at("name"),
     description: at("description"),
     owner: at("owner"),
-    expiresAt: isBadDate ? i18n.t("serviceAccounts.form.invalid.expiresAt") : at("expiresAt"),
+    expiresAt: isBadDate ? t("serviceAccountsFormInvalidExpiresAt") : at("expiresAt"),
     other: create.isError && invalid.size === 0 && !isNameTaken ? errorText(i18n, create.error) : undefined,
   };
 }

@@ -5,6 +5,7 @@ import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
 import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
 import { writeDocument } from "../../../services/writeDocument.ts";
 import { INVITATIONS_API_PATH } from "../interfaces/INVITATIONS_API_PATH.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Invites someone by email (`POST /organization/invitations`); the platform
@@ -17,7 +18,8 @@ import { INVITATIONS_API_PATH } from "../interfaces/INVITATIONS_API_PATH.ts";
 export function useInviteUser(
   onInvited: () => void,
 ): UseMutationResult<IReadDocument<unknown> | undefined, Error, string> {
-  const { i18n, fetch } = useHost();
+  const { fetch } = useHost();
+  const t = useDirectoryText();
   const queryClient = useQueryClient();
   const key = useScopedQueryKey();
   return useMutation({
@@ -29,7 +31,7 @@ export function useInviteUser(
         isIdempotent: true,
       }),
     onSuccess: async (_, address) => {
-      toast(i18n.t("invitations.sent", { email: address }), { variant: "success" });
+      toast(t("invitationsSent", { email: address }), { variant: "success" });
       onInvited();
       await queryClient.invalidateQueries({ queryKey: key("invitations") });
     },

@@ -5,6 +5,7 @@ import { errorText } from "../../../services/errorText.ts";
 import { isHidden } from "../../../services/isHidden.ts";
 import { InvitationsContent } from "./InvitationsContent.tsx";
 import { usePendingInvitations } from "../hooks/usePendingInvitations.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The pending invitations of the organisation (`platform.manage_users`):
@@ -15,6 +16,7 @@ import { usePendingInvitations } from "../hooks/usePendingInvitations.ts";
  */
 export function InvitationsSection(): JSX.Element | null {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const invitations = usePendingInvitations();
   const rows = invitations.data?.pages.flatMap((page) => page.data) ?? [];
   if (invitations.isError && rows.length === 0 && isHidden(invitations.error)) return null;
@@ -22,7 +24,7 @@ export function InvitationsSection(): JSX.Element | null {
     void invitations.fetchNextPage();
   }
   return (
-    <PageSection title={i18n.t("invitations.title")} description={i18n.t("invitations.description")}>
+    <PageSection title={t("invitationsTitle")} description={t("invitationsDescription")}>
       <InvitationsContent invitations={invitations} rows={rows} />
       {invitations.isFetchNextPageError && (
         <Alert tone="danger" className="mt-3">
@@ -37,7 +39,7 @@ export function InvitationsSection(): JSX.Element | null {
           disabled={invitations.isFetchingNextPage}
           onClick={handleMore}
         >
-          {i18n.t("invitations.more")}
+          {t("invitationsMore")}
         </Button>
       )}
     </PageSection>

@@ -1,8 +1,8 @@
 import { DescriptionList, PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserProfileSectionProps } from "../interfaces/IUserProfileSectionProps.ts";
 import { useUserProfileItems } from "../hooks/useUserProfileItems.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * A user's profile: status, address, language, authenticator app, last
@@ -12,10 +12,10 @@ import { useUserProfileItems } from "../hooks/useUserProfileItems.tsx";
  * @returns The section.
  */
 export function UserProfileSection({ userId, attributes }: IUserProfileSectionProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const items = useUserProfileItems(userId, attributes);
   return (
-    <PageSection title={i18n.t("user.profile")}>
+    <PageSection title={t("userProfile")}>
       <DescriptionList items={items} />
     </PageSection>
   );

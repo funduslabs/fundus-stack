@@ -7,6 +7,8 @@ import { CredentialSection } from "./CredentialSection.tsx";
 import type { IMfaFactorAttributes } from "../interfaces/IMfaFactorAttributes.ts";
 import type { IUserCredentialSectionProps } from "../interfaces/IUserCredentialSectionProps.ts";
 import { ResetMfaButton } from "./ResetMfaButton.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { MFA_FACTOR_STATUS_TEXTS } from "../constants/MFA_FACTOR_STATUS_TEXTS.ts";
 
 /**
  * A user's authenticator apps; an admin resets one of another user.
@@ -16,20 +18,21 @@ import { ResetMfaButton } from "./ResetMfaButton.tsx";
  */
 export function UserMfaFactorsSection(props: IUserCredentialSectionProps<IMfaFactorAttributes>): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const getAction = (factor: IResourceObject<IMfaFactorAttributes>): JSX.Element => (
     <ResetMfaButton userId={props.userId} name={props.name} act={props.act} factor={factor} />
   );
   return (
     <CredentialSection
-      title={i18n.t("credentials.mfaTitle")}
-      description={i18n.t("credentials.mfaDescription")}
+      title={t("credentialsMfaTitle")}
+      description={t("credentialsMfaDescription")}
       query={props.query}
-      columns={[i18n.t("credentials.name"), i18n.t("users.status"), i18n.t("credentials.lastUsed")]}
-      empty={i18n.t("credentials.noMfa")}
+      columns={[t("credentialsName"), t("usersStatus"), t("credentialsLastUsed")]}
+      empty={t("credentialsNoMfa")}
       getCells={({ attributes }) => [
         attributes.name,
         <Badge key="status" tone={attributes.status === "active" ? "success" : "neutral"}>
-          {i18n.t(`credentials.mfaStatuses.${attributes.status}`)}
+          {t(MFA_FACTOR_STATUS_TEXTS[attributes.status])}
         </Badge>,
         formatDateTime(i18n.language, attributes.lastUsedAt),
       ]}

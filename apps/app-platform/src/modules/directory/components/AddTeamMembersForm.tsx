@@ -8,6 +8,7 @@ import { principalKey } from "../../../services/principalKey.ts";
 import type { IAddTeamMembersFormProps } from "../interfaces/IAddTeamMembersFormProps.ts";
 import { TEAM_MEMBER_TYPES } from "../constants/TEAM_MEMBER_TYPES.ts";
 import { useAddTeamMembers } from "../hooks/useAddTeamMembers.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Chooses users and service accounts and adds them to a team.
@@ -17,6 +18,7 @@ import { useAddTeamMembers } from "../hooks/useAddTeamMembers.ts";
  */
 export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFormProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const [selected, setSelected] = useState<Map<string, IPrincipalReference>>(new Map());
   const write = useAddTeamMembers(team, onDone);
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
@@ -43,7 +45,7 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
           {i18n.t("orgAccess.cancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={write.isPending} disabled={selected.size === 0}>
-          {i18n.t("orgAccess.members.addSubmit")}
+          {t("membersAddSubmit")}
         </Button>
       </DialogFooter>
     </form>

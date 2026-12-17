@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountOwnerFieldsProps } from "../interfaces/IServiceAccountOwnerFieldsProps.ts";
 import { useOwnerOptions } from "../hooks/useOwnerOptions.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The owner and the expiry of a new service account.
@@ -12,12 +13,13 @@ import { useOwnerOptions } from "../hooks/useOwnerOptions.ts";
  */
 export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwnerFieldsProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const options = useOwnerOptions();
   return (
     <>
       <Field
-        label={i18n.t("serviceAccounts.form.owner")}
-        description={i18n.t("serviceAccounts.form.ownerDescription")}
+        label={t("serviceAccountsFormOwner")}
+        description={t("serviceAccountsFormOwnerDescription")}
         error={errors.owner}
         required
       >
@@ -25,14 +27,14 @@ export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwner
           options={options}
           value={form.draft.ownerId}
           onValueChange={form.handleOwnerChange}
-          placeholder={i18n.t("serviceAccounts.form.ownerPlaceholder")}
+          placeholder={t("serviceAccountsFormOwnerPlaceholder")}
           searchPlaceholder={i18n.t("common.search")}
           emptyText={i18n.t("common.noResults")}
         />
       </Field>
       <Field
-        label={i18n.t("serviceAccounts.form.expiresOn")}
-        description={i18n.t("serviceAccounts.form.expiresOnDescription")}
+        label={t("serviceAccountsFormExpiresOn")}
+        description={t("serviceAccountsFormExpiresOnDescription")}
         error={errors.expiresAt}
       >
         <Input type="date" value={form.draft.expiresOn} onChange={form.handleExpiresOnChange} />

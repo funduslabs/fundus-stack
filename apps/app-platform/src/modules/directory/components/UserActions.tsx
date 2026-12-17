@@ -1,10 +1,10 @@
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserActionsProps } from "../interfaces/IUserActionsProps.ts";
 import { useDeleteUser } from "../hooks/useDeleteUser.ts";
 import { useSetUserStatus } from "../hooks/useSetUserStatus.ts";
 import { UserStatusButton } from "./UserStatusButton.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * Deactivates or reactivates a user and deletes them, each against the
@@ -14,7 +14,7 @@ import { UserStatusButton } from "./UserStatusButton.tsx";
  * @returns The buttons.
  */
 export function UserActions({ userId, document, name, isSelf }: IUserActionsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const setStatus = useSetUserStatus(userId, name);
   const remove = useDeleteUser(userId, name);
   const isBusy = setStatus.isPending || remove.isPending;
@@ -34,12 +34,12 @@ export function UserActions({ userId, document, name, isSelf }: IUserActionsProp
         variant="danger"
         tone="danger"
         disabled={isBusy || isSelf}
-        title={i18n.t("user.deleteTitle", { name })}
-        description={i18n.t("user.deleteDescription")}
-        confirm={i18n.t("user.delete")}
+        title={t("userDeleteTitle", { name })}
+        description={t("userDeleteDescription")}
+        confirm={t("userDelete")}
         onConfirm={handleDelete}
       >
-        {i18n.t("user.delete")}
+        {t("userDelete")}
       </ConfirmButton>
     </div>
   );

@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserNameProps } from "../interfaces/IUserNameProps.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The way from the users to a user.
@@ -18,13 +18,13 @@ import type { IUserNameProps } from "../interfaces/IUserNameProps.ts";
  * @returns The breadcrumb.
  */
 export function UserBreadcrumb({ name }: IUserNameProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link to="/organization/users">{i18n.t("users.title")}</Link>
+            <Link to="/organization/users">{t("usersTitle")}</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />

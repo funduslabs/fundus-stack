@@ -6,6 +6,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IClientCredentialsTableProps } from "../interfaces/IClientCredentialsTableProps.ts";
 import { useClientCredentialColumns } from "../hooks/useClientCredentialColumns.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The open client credentials of a service account, page by page, or why
@@ -20,6 +21,7 @@ export function ClientCredentialsTable({
   onRevoke,
 }: IClientCredentialsTableProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const credentials = useServiceAccountCredentials(serviceAccount.id);
   const columns = useClientCredentialColumns(canManage, onRevoke);
   function handleMore(): void {
@@ -29,7 +31,7 @@ export function ClientCredentialsTable({
   return (
     <Card>
       <DataTable
-        caption={i18n.t("serviceAccounts.credentials.caption", { name: serviceAccount.name })}
+        caption={t("serviceAccountsCredentialsCaption", { name: serviceAccount.name })}
         columns={columns}
         rows={credentials.data?.pages.flatMap((page) => page.items) ?? []}
         getRowId={(credential) => credential.id}
@@ -38,8 +40,8 @@ export function ClientCredentialsTable({
         emptyState={
           <EmptyState
             icon={<KeyRound />}
-            title={i18n.t("serviceAccounts.credentials.empty")}
-            description={i18n.t("serviceAccounts.credentials.emptyDescription")}
+            title={t("serviceAccountsCredentialsEmpty")}
+            description={t("serviceAccountsCredentialsEmptyDescription")}
           />
         }
       />

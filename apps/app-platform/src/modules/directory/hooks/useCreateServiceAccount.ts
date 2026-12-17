@@ -3,9 +3,9 @@ import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { INewServiceAccountRequest } from "../interfaces/INewServiceAccountRequest.ts";
 import { newServiceAccountOf } from "../services/newServiceAccountOf.ts";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * Creates a service account (`POST /organization/service-accounts`) and opens it.
@@ -16,7 +16,7 @@ import { newServiceAccountOf } from "../services/newServiceAccountOf.ts";
 export function useCreateServiceAccount(
   onCreated: () => void,
 ): UseMutationResult<ServiceAccount, Error, INewServiceAccountRequest> {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -25,7 +25,7 @@ export function useCreateServiceAccount(
       client.serviceAccounts.create(newServiceAccountOf(request)).then(valueOrThrow),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
-      toast(i18n.t("serviceAccounts.created", { name: created.name }), { variant: "success" });
+      toast(t("serviceAccountsCreated", { name: created.name }), { variant: "success" });
       onCreated();
       void navigate({ to: `/organization/service-accounts/${created.id}` });
     },

@@ -4,6 +4,7 @@ import { Code, CopyButton, type IDescriptionListItem } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDate } from "../../../services/formatDate.ts";
 import { ServiceAccountStatusBadge } from "../components/ServiceAccountStatusBadge.tsx";
+import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * The entries of a service account's overview: status, client ID to copy,
@@ -14,15 +15,16 @@ import { ServiceAccountStatusBadge } from "../components/ServiceAccountStatusBad
  */
 export function useServiceAccountOverviewItems(serviceAccount: ServiceAccount): IDescriptionListItem[] {
   const { i18n } = useHost();
+  const t = useDirectoryText();
   const owner = useUser(serviceAccount.ownerId);
   const clientId = (
     <span className="flex items-center gap-1">
       <Code>{serviceAccount.id}</Code>
       <CopyButton
         value={serviceAccount.id}
-        label={i18n.t("serviceAccounts.detail.copyId")}
-        copiedLabel={i18n.t("serviceAccounts.credentials.copied")}
-        failedLabel={i18n.t("serviceAccounts.credentials.copyFailed")}
+        label={t("serviceAccountsDetailCopyId")}
+        copiedLabel={t("serviceAccountsCredentialsCopied")}
+        failedLabel={t("serviceAccountsCredentialsCopyFailed")}
         className="size-7"
       />
     </span>
@@ -30,23 +32,23 @@ export function useServiceAccountOverviewItems(serviceAccount: ServiceAccount): 
   return [
     {
       key: "status",
-      term: i18n.t("serviceAccounts.columns.status"),
+      term: t("serviceAccountsColumnsStatus"),
       details: <ServiceAccountStatusBadge serviceAccount={serviceAccount} />,
     },
-    { key: "id", term: i18n.t("serviceAccounts.detail.id"), details: clientId },
+    { key: "id", term: t("serviceAccountsDetailId"), details: clientId },
     {
       key: "owner",
-      term: i18n.t("serviceAccounts.columns.owner"),
+      term: t("serviceAccountsColumnsOwner"),
       details: owner.data?.displayName ?? serviceAccount.ownerId ?? "",
     },
     {
       key: "expiresAt",
-      term: i18n.t("serviceAccounts.columns.expires"),
-      details: formatDate(i18n, serviceAccount.expiresAt, i18n.t("serviceAccounts.never")),
+      term: t("serviceAccountsColumnsExpires"),
+      details: formatDate(i18n, serviceAccount.expiresAt, t("serviceAccountsNever")),
     },
     {
       key: "createdAt",
-      term: i18n.t("serviceAccounts.columns.created"),
+      term: t("serviceAccountsColumnsCreated"),
       details: formatDate(i18n, serviceAccount.createdAt, ""),
     },
   ];

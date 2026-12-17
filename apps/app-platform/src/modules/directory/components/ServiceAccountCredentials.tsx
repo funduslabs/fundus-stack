@@ -1,12 +1,12 @@
 import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import { ClientCredentialButtons } from "./ClientCredentialButtons.tsx";
 import { ClientCredentialsTable } from "./ClientCredentialsTable.tsx";
 import { CreateCredentialDialog } from "./CreateCredentialDialog.tsx";
 import type { IServiceAccountCredentialsProps } from "../interfaces/IServiceAccountCredentialsProps.ts";
 import { RevokeClientCredentialDialog } from "./RevokeClientCredentialDialog.tsx";
 import { useClientCredentialDialogs } from "../hooks/useClientCredentialDialogs.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The client credentials of a service account that are not revoked, never
@@ -20,12 +20,12 @@ export function ServiceAccountCredentials({
   serviceAccount,
   canManage,
 }: IServiceAccountCredentialsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const dialogs = useClientCredentialDialogs(serviceAccount);
   return (
     <PageSection
-      title={i18n.t("serviceAccounts.credentials.title")}
-      description={i18n.t("serviceAccounts.credentials.description")}
+      title={t("serviceAccountsCredentialsTitle")}
+      description={t("serviceAccountsCredentialsDescription")}
       actions={
         canManage && (
           <ClientCredentialButtons createButton={dialogs.createButton} onCreate={dialogs.handleCreate} />

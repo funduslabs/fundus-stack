@@ -1,9 +1,9 @@
 import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountFieldsProps } from "../interfaces/IServiceAccountFieldsProps.ts";
 import { ServiceAccountOwnerFields } from "./ServiceAccountOwnerFields.tsx";
 import { useServiceAccountFieldErrors } from "../hooks/useServiceAccountFieldErrors.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The fields of a new service account, with the platform's refusals at them.
@@ -12,7 +12,7 @@ import { useServiceAccountFieldErrors } from "../hooks/useServiceAccountFieldErr
  * @returns The body of the dialog.
  */
 export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const errors = useServiceAccountFieldErrors(form);
   return (
     <DialogBody className="flex flex-col gap-4">
@@ -22,8 +22,8 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
         </Alert>
       )}
       <Field
-        label={i18n.t("serviceAccounts.form.name")}
-        description={i18n.t("serviceAccounts.form.nameDescription")}
+        label={t("serviceAccountsFormName")}
+        description={t("serviceAccountsFormNameDescription")}
         error={errors.name}
         required
       >
@@ -35,7 +35,7 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
           required
         />
       </Field>
-      <Field label={i18n.t("serviceAccounts.form.description")} error={errors.description}>
+      <Field label={t("serviceAccountsFormDescription")} error={errors.description}>
         <Textarea
           value={form.draft.description}
           onChange={form.handleDescriptionChange}

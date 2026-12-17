@@ -1,9 +1,9 @@
 import { Button, PageSection } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamSubteamsSectionProps } from "../interfaces/ITeamSubteamsSectionProps.ts";
 import { TeamSubteams } from "./TeamSubteams.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The subteams of a team, and creating one.
@@ -16,16 +16,16 @@ export function TeamSubteamsSection({
   canManage,
   onCreateSubteam,
 }: ITeamSubteamsSectionProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const createButton = canManage && (
     <Button onClick={onCreateSubteam}>
-      <Plus /> {i18n.t("orgAccess.teams.createSubteam")}
+      <Plus /> {t("teamsCreateSubteam")}
     </Button>
   );
   return (
     <PageSection
-      title={i18n.t("orgAccess.teams.subteams")}
-      description={i18n.t("orgAccess.teams.subteamsDescription")}
+      title={t("teamsSubteams")}
+      description={t("teamsSubteamsDescription")}
       actions={createButton}
     >
       <TeamSubteams team={team} />

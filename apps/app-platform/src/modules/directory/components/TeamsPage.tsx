@@ -4,9 +4,9 @@ import { Plus } from "lucide-react";
 import { type ChangeEvent, type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { TeamFormDialog } from "./TeamFormDialog.tsx";
 import { TeamsResults } from "./TeamsResults.tsx";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * The teams of the organisation as a tree: top-level teams, each with its
@@ -17,7 +17,7 @@ import { TeamsResults } from "./TeamsResults.tsx";
  * @returns The page.
  */
 export function TeamsPage(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useDirectoryText();
   const canManage = useHolds(PLATFORM_PERMISSIONS.manageTeams);
   const [isCreating, setIsCreating] = useState(false);
   useRequestedAction("create", () => setIsCreating(canManage));
@@ -30,19 +30,14 @@ export function TeamsPage(): JSX.Element {
   }
   const createButton = canManage && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {i18n.t("orgAccess.teams.create")}
+      <Plus /> {t("teamsCreate")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={i18n.t("orgAccess.teams.title")} actions={createButton} />
-      <Field label={i18n.t("orgAccess.teams.search")} isLabelHidden className="mb-6 max-w-sm">
-        <Input
-          type="search"
-          placeholder={i18n.t("orgAccess.teams.search")}
-          value={search}
-          onChange={handleSearchChange}
-        />
+      <PageHeader title={t("teamsTitle")} actions={createButton} />
+      <Field label={t("teamsSearch")} isLabelHidden className="mb-6 max-w-sm">
+        <Input type="search" placeholder={t("teamsSearch")} value={search} onChange={handleSearchChange} />
       </Field>
       <TeamsResults search={search} />
       <TeamFormDialog mode="create" open={isCreating} onOpenChange={setIsCreating} />
