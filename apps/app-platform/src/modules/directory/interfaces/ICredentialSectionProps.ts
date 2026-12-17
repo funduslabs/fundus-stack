@@ -1,0 +1,24 @@
+import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import type { IReadCollection } from "../../../interfaces/IReadCollection.ts";
+import type { IResourceObject } from "../../../interfaces/IResourceObject.ts";
+
+/** Props of `CredentialSection`. */
+export interface ICredentialSectionProps<TAttributes> {
+  /** The heading of the section and the caption of its table. */
+  readonly title: string;
+  /** What the credentials are. */
+  readonly description: string;
+  /** The query of the credentials. */
+  readonly query: UseInfiniteQueryResult<InfiniteData<IReadCollection<TAttributes>, string>>;
+  /** The headings of the columns. */
+  readonly columns: readonly string[];
+  /** What the section says without a credential. */
+  readonly empty: string;
+  /** The cells of a credential's row. */
+  readonly getCells: (item: IResourceObject<TAttributes>) => readonly ReactNode[];
+  /** The action of a credential's row; none without the right to act. */
+  readonly getAction?: ((item: IResourceObject<TAttributes>) => ReactNode) | undefined;
+  /** Actions of the whole section. */
+  readonly actions?: ReactNode;
+}

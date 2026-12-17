@@ -13,7 +13,7 @@ import { usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
 import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../hooks/useCan.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
-import { PrincipalLink } from "./PrincipalLink.tsx";
+import { PrincipalLink } from "../../components/PrincipalLink.tsx";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 interface AssigneesSectionProps {

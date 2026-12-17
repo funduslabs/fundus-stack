@@ -1,5 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
-import { TeamsPage } from "../organization/teams/TeamsPage.tsx";
+import { TeamsPage } from "../modules/directory/components/TeamsPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /** The organization's teams as a tree, `/organization/teams`. */
