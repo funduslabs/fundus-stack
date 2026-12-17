@@ -1,5 +1,21 @@
 # @fundusstack/platform-sdk
 
+## 0.16.1
+
+### Patch Changes
+
+- 496a215: Exactly the operations of the authorisation server declare `x-fundus-credential: forwarded` (policy § 9.5 (2),
+  `FUN-189`): the OAuth and OpenID Connect endpoints, and the operations that issue, read, step up or end a session, an
+  MFA factor or a consent, also those of a user (`users/{id}/sessions`, `users/{id}/mfa`, `users/{id}/applications`).
+  `openapi:export` refuses the document when an operation declares it wrongly. The gateway forwards them unchanged,
+  sends a public operation no session cookie and no `Authorization`, and gives the event stream a JWT instead of the
+  cookie or token. It closes such a stream once its session or token is revoked, checked every
+  `durations.revocationCheck` (new, `5s`); the platform keeps a stream opened with the gateway's JWT open.
+- f3a18b0: The types of the token endpoint describe the token exchange of `service-gateway`: the `subject_token_type`
+  `urn:fundus:params:oauth:token-type:session_id` and its client authentication by certificate (`FUN-189`).
+- Updated dependencies [d5a5b08]
+  - @fundusstack/api-client@0.3.2
+
 ## 0.16.0
 
 ### Minor Changes

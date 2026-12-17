@@ -1,5 +1,13 @@
 # @fundusstack/api-client
 
+## 0.3.2
+
+### Patch Changes
+
+- d5a5b08: A coded error that the `fetch` of a transport throws, such as the `FundusError` of the platform's `fetch` in the
+  browser, keeps its error objects (with the `source.pointer` of a refused member) and its `retryAfter`. Before, a
+  module in the browser could not tell which field the platform refused, and lost `Retry-After`.
+
 ## 0.3.1
 
 ### Patch Changes

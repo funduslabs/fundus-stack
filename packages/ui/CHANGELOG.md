@@ -1,5 +1,11 @@
 # @fundusstack/ui
 
+## 3.1.2
+
+### Patch Changes
+
+- 9cc9cb5: The module tests use `@fundusstack/module-sdk/playwright` instead of `@fundusstack/storybook/playwright`.
+
 ## 3.1.1
 
 ### Patch Changes
