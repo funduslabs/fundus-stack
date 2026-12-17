@@ -12,7 +12,8 @@ const OAUTH_PROTOCOLS: ReadonlySet<string> = new Set([
 
 /**
  * The paths of the operations that issue, read, step up or end a session,
- * an MFA factor or a consent.
+ * an MFA factor or a consent. A delegation is the consent of a user to a
+ * service that acts for them outside a request (policy § 9.7 (2)).
  */
 const SESSION_FACTOR_CONSENT_PATHS: readonly RegExp[] = [
   /^\/api\/platform\/v1\/auth\/sign-ins(?:\/|$)/u,
@@ -20,6 +21,7 @@ const SESSION_FACTOR_CONSENT_PATHS: readonly RegExp[] = [
   /^\/api\/platform\/v1\/auth\/sessions(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/mfa-factors(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/authorizations(?:\/|$)/u,
+  /^\/api\/platform\/v1\/auth\/delegations(?:\/|$)/u,
   /^\/api\/platform\/v1\/organization\/users\/\{id\}\/(?:sessions|mfa|applications)(?:\/|$)/u,
 ];
 

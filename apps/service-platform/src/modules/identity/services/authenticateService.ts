@@ -1,12 +1,11 @@
 import { createClientKeysResolver } from "../../../shared/clientKeys/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { isInternalHost } from "../../../shared/isInternalHost.ts";
 import { findRegisteredProduct, type RegisteredProduct } from "../../../shared/products/index.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { ServiceAuthenticationInput } from "../interfaces/ServiceAuthenticationInput.ts";
 import { oauthError } from "./oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
+import { tokenEndpointAudiencesOf } from "./tokenEndpointAudiencesOf.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";
 
 /** The tenant part of the replay record of assertions: a service belongs to the installation, not to a tenant. */
@@ -38,14 +37,12 @@ export async function authenticateService(
   }
   const jwks = service.config.jwks;
   if (presented.method !== "private_key_jwt" || jwks === undefined) throw refused();
-  const issuer =
-    context.tenant === undefined ? addressIssuerOf(context) : tenantIssuerOf(context, context.tenant);
   await verifyClientAssertion(context, {
     assertion: presented.assertion,
     clientId: service.slug,
     tenantId: INSTALLATION,
     keys: createClientKeysResolver(context, { jwks, jwksUri: null }),
-    audiences: [issuer, `${issuer}api/platform/v1/auth/oauth/token`],
+    audiences: tokenEndpointAudiencesOf(context),
   });
   return service;
 }
@@ -53,14 +50,4 @@ export async function authenticateService(
 /** The one answer to every failed client authentication. */
 function refused(): Error {
   return oauthError("invalid_client", "Client authentication failed.");
-}
-
-/**
- * The issuer at an address without a tenant: the operator address with the
- * scheme of the public addresses (`publicScheme`), as a tenant's issuer, or
- * the internal address as the services call it, which is HTTPS end to end.
- */
-function addressIssuerOf(context: RequestContext): string {
-  if (isInternalHost(context.config, context.url.host)) return `${context.url.origin}/`;
-  return `${context.config.publicScheme}://${context.url.host}/`;
 }

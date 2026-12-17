@@ -6,5 +6,5 @@ export interface TenantDataTable {
   /** Name of the table, without the schema; it has a column `tenant_id`. */
   readonly table: string;
   /** When each row's `id` is an object of this SpiceDB definition. */
-  readonly objectType?: "user" | "team" | "role" | "service_account";
+  readonly objectType?: "user" | "team" | "role" | "service_account" | "delegation";
 }

@@ -24,6 +24,8 @@ defineRouteMeta({
         "platform.customer_service.created",
         "platform.customer_service.deleted",
         "platform.customer_service.updated",
+        "platform.delegation.created",
+        "platform.delegation.revoked",
         "platform.invitation.resent",
         "platform.invitation.revoked",
         "platform.mfa_factor.activated",

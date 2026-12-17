@@ -8,6 +8,7 @@ import {
   exchangeGatewayCredential,
   exchangeToken,
   findServiceAccountClient,
+  issueDelegatedToken,
   issueServiceAccountToken,
   issueServiceToken,
   oauthError,
@@ -20,8 +21,8 @@ import { refreshTokens } from "./refreshTokens.ts";
 
 /**
  * The token endpoint by `grant_type`: `authorization_code` and
- * `refresh_token` for applications; `client_credentials` and
- * `token-exchange` for the services of the installation, which get a JWT
+ * `refresh_token` for applications; `client_credentials`, `token-exchange`
+ * and `jwt-bearer` for the services of the installation, which get a JWT
  * (policy § 9.6). An application asking for either is `unauthorized_client`
  * once it has authenticated. A service account of the tenant gets an opaque
  * access token with `client_credentials` instead (policy § 9.3). A token
@@ -65,6 +66,11 @@ export async function issueTokens(
       await refuseApplication(context, body);
       return exchangeToken(context, { body });
     }
+    case "urn:ietf:params:oauth:grant-type:jwt-bearer": {
+      assertActiveHost(context);
+      await refuseApplication(context, body);
+      return issueDelegatedToken(context, { body });
+    }
   }
 }
 
@@ -86,7 +92,12 @@ async function refuseApplication(
   context: RequestContext,
   body: Extract<
     TokenRequestBody,
-    { grant_type: "client_credentials" | "urn:ietf:params:oauth:grant-type:token-exchange" }
+    {
+      grant_type:
+        | "client_credentials"
+        | "urn:ietf:params:oauth:grant-type:token-exchange"
+        | "urn:ietf:params:oauth:grant-type:jwt-bearer";
+    }
   >,
 ): Promise<void> {
   const clientId = readClientAuthentication(context, body)?.clientId ?? "";

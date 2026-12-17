@@ -27,6 +27,7 @@ export function authorizationServerMetadataOf(context: RequestContext): Authoriz
       "refresh_token",
       "client_credentials",
       "urn:ietf:params:oauth:grant-type:token-exchange",
+      "urn:ietf:params:oauth:grant-type:jwt-bearer",
     ],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],

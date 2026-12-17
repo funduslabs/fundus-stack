@@ -370,6 +370,189 @@
         ]
       }
     },
+    "/api/platform/v1/auth/delegations": {
+      "get": {
+        "tags": ["delegations"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[delegations]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listDelegations",
+        "summary": "List the services that may act for you",
+        "description": "Your own delegations that have not expired, oldest first. A delegation ends when you revoke it, when it expires, when you are deactivated or deleted, and when the organization disables the product of its service.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "self"
+      },
+      "post": {
+        "tags": ["delegations"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ReauthenticationRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createDelegation",
+        "summary": "Let a service act for you outside a request",
+        "description": "The `service` may then get a JWT for you with the `jwt-bearer` grant at `/auth/oauth/token` (policy § 9.7 (2)), for each of the `receivers` (`platform` or other services), until `expiresAt`. It works in your name, with your permissions; `act` in its JWTs names it. The delegation is a SpiceDB relationship, written before the answer.\n\nBounded: `service` must be a service of the installation that the organization has enabled, every receiver `platform` or another such service, and `expiresAt` in the future and at most 90 days away (422 otherwise). One delegation per service: a second one is 409 while the first has not expired (revoke it first). The session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot hand your rights to a service. Only a session of yours creates one: no service, not even one acting for you, can grant itself a delegation.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelegationsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.delegation.created"]
+      }
+    },
+    "/api/platform/v1/auth/delegations/{id}": {
+      "delete": {
+        "tags": ["delegations"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "revokeDelegation",
+        "summary": "Stop a service from acting for you",
+        "description": "Deletes the delegation and its SpiceDB relationships before it answers, so the `jwt-bearer` grant refuses the service at once. A JWT it got before stays valid until its `exp`, at most 60 seconds. Another user's delegation is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.delegation.revoked"]
+      }
+    },
     "/api/platform/v1/auth/invitations/accept": {
       "post": {
         "tags": ["auth"],
@@ -1962,7 +2145,7 @@
             }
           },
           "400": {
-            "description": "RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` and `token-exchange` for an application) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials` and `token-exchange`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |\n\nFor the JWT of a service, an unknown or suspended tenant and a tenant that\nhas not enabled the product are the same `invalid_target`, with the\n`error_description` \"this product is not enabled for the tenant\".\n",
+            "description": "RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform; `assertion` not valid, used before, or for a user who does not delegate to the service for the receiver |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials`, `token-exchange` and `jwt-bearer` for an application, `jwt-bearer` for a service with `client_secret_basic`) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, `token-exchange` and `jwt-bearer`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |\n\nFor the JWT of a service, an unknown or suspended tenant and a tenant that\nhas not enabled the product are the same `invalid_target`, with the\n`error_description` \"this product is not enabled for the tenant\".\n",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -2011,7 +2194,7 @@
         },
         "operationId": "token",
         "summary": "Exchange a code, refresh a token, or get the JWT of a service",
-        "description": "One endpoint, four grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: the services of the installation get a JWT for\n  themselves, one per tenant and receiver (policy § 9.7 (3)), see\n  `ClientCredentialsRequest`. Any other service account gets an opaque access\n  token instead (FUN-211); an application is `unauthorized_client`.\n- **`urn:ietf:params:oauth:grant-type:token-exchange`** (RFC 8693): a service\n  of the installation exchanges the JWT it received for a JWT of another\n  service (policy § 9.7 (1)), see `TokenExchangeRequest`. The new JWT keeps\n  `sub` and `tenantId`, has the requested service as `aud` and the calling\n  service in `act`. A `subject_token` issued to another service, an expired\n  one or one of another tenant is `invalid_grant`.\n\n  `service-gateway` exchanges the session ID\n  (`subject_token_type` `urn:fundus:params:oauth:token-type:session_id`) or\n  the service account's access token (`…:access_token`) of a client for\n  the JWT of the receiver instead (policy § 9.2 (6), § 9.5 (2)). It sends\n  `client_id` `service-gateway` and authenticates with the client\n  certificate of its mutual TLS connection alone (`tls_client_auth`,\n  RFC 8705); no other client may present a session ID or an opaque token.\n  The JWT has the client's principal as `sub` and no `act`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nServices use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`, or the\nkeys configured there with `private_key_jwt`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `platform.token.revoked` with `reason: reuse_detected`.\n\nWhile a tenant is being deleted its host serves only this endpoint and\n`POST /deletion-confirmations`, and it issues only the JWT of a service\nwith `audience: platform`; every other grant is `404` there.\n",
+        "description": "One endpoint, five grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: the services of the installation get a JWT for\n  themselves, one per tenant and receiver (policy § 9.7 (3)), see\n  `ClientCredentialsRequest`. Any other service account gets an opaque access\n  token instead (FUN-211); an application is `unauthorized_client`.\n- **`urn:ietf:params:oauth:grant-type:token-exchange`** (RFC 8693): a service\n  of the installation exchanges the JWT it received for a JWT of another\n  service (policy § 9.7 (1)), see `TokenExchangeRequest`. The new JWT keeps\n  `sub` and `tenantId`, has the requested service as `aud` and the calling\n  service in `act`. A `subject_token` issued to another service, an expired\n  one or one of another tenant is `invalid_grant`.\n\n  `service-gateway` exchanges the session ID\n  (`subject_token_type` `urn:fundus:params:oauth:token-type:session_id`) or\n  the service account's access token (`…:access_token`) of a client for\n  the JWT of the receiver instead (policy § 9.2 (6), § 9.5 (2)). It sends\n  `client_id` `service-gateway` and authenticates with the client\n  certificate of its mutual TLS connection alone (`tls_client_auth`,\n  RFC 8705); no other client may present a session ID or an opaque token.\n  The JWT has the client's principal as `sub` and no `act`.\n- **`urn:ietf:params:oauth:grant-type:jwt-bearer`** (RFC 7523): a service\n  of the installation gets a JWT for a user outside a request (policy\n  § 9.7 (2)), see `JwtBearerRequest`. It authenticates with\n  `private_key_jwt` only, presents an assertion for the user, and gets the\n  JWT only while SpiceDB holds the user's delegation to it for the\n  requested receiver (`POST /auth/delegations`): `sub` the user, `act` the\n  service. Without a delegation, after its revocation or expiry, for a\n  deactivated user or a user of another tenant, and for an assertion that\n  is not valid or was used before, it is `invalid_grant`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nServices use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`, or the\nkeys configured there with `private_key_jwt`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `platform.token.revoked` with `reason: reuse_detected`.\n\nWhile a tenant is being deleted its host serves only this endpoint and\n`POST /deletion-confirmations`, and it issues only the JWT of a service\nwith `audience: platform`; every other grant is `404` there.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2048,6 +2231,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/TokenExchangeRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JwtBearerRequest"
                   }
                 ],
                 "discriminator": {
@@ -2056,7 +2242,8 @@
                     "authorization_code": "#/components/schemas/AuthorizationCodeRequest",
                     "refresh_token": "#/components/schemas/RefreshTokenRequest",
                     "client_credentials": "#/components/schemas/ClientCredentialsRequest",
-                    "urn:ietf:params:oauth:grant-type:token-exchange": "#/components/schemas/TokenExchangeRequest"
+                    "urn:ietf:params:oauth:grant-type:token-exchange": "#/components/schemas/TokenExchangeRequest",
+                    "urn:ietf:params:oauth:grant-type:jwt-bearer": "#/components/schemas/JwtBearerRequest"
                   }
                 }
               },
@@ -2085,6 +2272,16 @@
                     "subject_token": "<the JWT the service received>",
                     "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
                     "audience": "platform"
+                  }
+                },
+                "jwtBearer": {
+                  "summary": "JWT of a service for a user outside a request (private_key_jwt)",
+                  "value": {
+                    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                    "assertion": "<a JWT the service signed for the user>",
+                    "audience": "platform",
+                    "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                    "client_assertion": "<the client assertion of the service>"
                   }
                 }
               }
@@ -11677,7 +11874,8 @@
             "authorization_code",
             "refresh_token",
             "client_credentials",
-            "urn:ietf:params:oauth:grant-type:token-exchange"
+            "urn:ietf:params:oauth:grant-type:token-exchange",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
           ],
           "code_challenge_methods_supported": ["S256"],
           "token_endpoint_auth_methods_supported": ["none", "client_secret_basic", "private_key_jwt"],
@@ -13299,6 +13497,130 @@
           }
         }
       },
+      "Delegations": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "delegations"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/DelegationsAttributes"
+          }
+        }
+      },
+      "DelegationsAttributes": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Slug of the service of the installation that may act for you.",
+            "examples": ["notes"]
+          },
+          "receivers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Slugs of the services the service may call for you; `platform` for the platform.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the delegation ends by itself; at most 90 days after it was created."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "DelegationsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "delegations"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Slug of the service of the installation that may act for you.",
+                    "examples": ["notes"]
+                  },
+                  "receivers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "description": "Slugs of the services the service may call for you; `platform` for the platform.",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "expiresAt": {
+                    "$ref": "#/components/schemas/Timestamp",
+                    "description": "When the delegation ends by itself; at most 90 days away."
+                  }
+                },
+                "required": ["service", "receivers", "expiresAt"]
+              }
+            }
+          }
+        }
+      },
+      "DelegationsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Delegations"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "DelegationsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Delegations"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
       "DeletionConfirmationStatesDocument": {
         "type": "object",
         "required": ["data"],
@@ -14007,6 +14329,38 @@
                 }
               }
             }
+          }
+        }
+      },
+      "JwtBearerRequest": {
+        "type": "object",
+        "description": "A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.\n\n**The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.\n",
+        "required": ["grant_type", "assertion", "audience"],
+        "properties": {
+          "grant_type": {
+            "const": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "assertion": {
+            "type": "string",
+            "description": "The JWT the calling service signed: `iss` its slug, `sub` the id of the user, `tenantId`, `aud`, `exp` and `jti`."
+          },
+          "audience": {
+            "type": "string",
+            "description": "The slug of the receiver: `platform` or another service of the installation.",
+            "examples": ["platform"]
+          },
+          "client_id": {
+            "type": "string",
+            "description": "Optional next to `client_assertion`.",
+            "examples": ["notes"]
+          },
+          "client_assertion_type": {
+            "type": "string",
+            "description": "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`."
+          },
+          "client_assertion": {
+            "type": "string",
+            "description": "The signed assertion of the service with `private_key_jwt` (RFC 7523)."
           }
         }
       },
@@ -14919,7 +15273,7 @@
       },
       "ProductCredentialClaims": {
         "type": "object",
-        "description": "Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,\n`typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;\nwhat the principal in `sub` may do is evaluated in SpiceDB. After a token\nexchange `sub` is the principal the service acts for, and `act.sub` the service.\n",
+        "description": "Payload of the JWT of a service (`client_credentials`, `token-exchange` or `jwt-bearer`). Header: `alg: RS256`,\n`typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;\nwhat the principal in `sub` may do is evaluated in SpiceDB. After a token\nexchange or a jwt-bearer grant `sub` is the principal the service acts for, and `act.sub` the service.\n",
         "required": ["iss", "aud", "sub", "tenantId", "client_id", "jti", "iat", "exp"],
         "properties": {
           "iss": {
@@ -14983,7 +15337,7 @@
       },
       "ProductCredentialResponse": {
         "type": "object",
-        "description": "Response to `client_credentials` and `token-exchange`; no refresh token.",
+        "description": "Response to `client_credentials`, `token-exchange` and `jwt-bearer`; no refresh token.",
         "required": ["access_token", "token_type", "expires_in"],
         "properties": {
           "access_token": {
@@ -17955,6 +18309,8 @@
     "platform.customer_service.created",
     "platform.customer_service.deleted",
     "platform.customer_service.updated",
+    "platform.delegation.created",
+    "platform.delegation.revoked",
     "platform.invitation.resent",
     "platform.invitation.revoked",
     "platform.mfa_factor.activated",
