@@ -37,6 +37,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { operatorSession: [] }],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
   },
 });

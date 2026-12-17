@@ -70,6 +70,7 @@ export function startGateway(input: {
           forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`,
           forwardIdleTimeout: "1s",
           eventStreamIdleTimeout: `${EVENT_STREAM_IDLE_TIMEOUT_MS}ms`,
+          revocationCheck: "500ms",
         },
         telemetry: {
           otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },

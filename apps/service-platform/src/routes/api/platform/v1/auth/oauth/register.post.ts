@@ -36,6 +36,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/OAuthTooManyRequests" },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
     "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7591",
     "x-fundus-events": ["platform.application.registered"],

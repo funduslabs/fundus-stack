@@ -9,7 +9,8 @@ import { isSessionOpen } from "../repositories/isSessionOpen.ts";
  * Whether the browser session or the access token of a service account a
  * principal authenticated with is still open (not signed out, revoked or
  * expired). A JWT of the gateway does not say which session or token is
- * behind it and counts as ended, so a stream never outlives a sign-out.
+ * behind it and counts as open: the gateway closes an event stream it opened
+ * with one when that session or token is revoked (policy § 9.5 (2)).
  * Other credentials are not stored here and count as open: OAuth
  * access tokens of users are checked by the oauth module, product JWTs and
  * product credentials only expire.
@@ -20,7 +21,6 @@ export async function isCredentialOpen(
 ): Promise<boolean> {
   const { principal, at } = input;
   const { credential } = principal;
-  if (credential.type === "exchangedJwt") return false;
   if (credential.type !== "session" && credential.type !== "serviceAccountToken") return true;
   const tenantId = principal.type === "operator" ? operatorPartition : principal.tenantId;
   return withTenantTransaction(context, {

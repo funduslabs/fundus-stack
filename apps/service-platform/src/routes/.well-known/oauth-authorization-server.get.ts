@@ -30,6 +30,7 @@ defineRouteMeta({
       },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
     "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc8414",
   },

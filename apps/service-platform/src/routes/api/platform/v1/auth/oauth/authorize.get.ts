@@ -89,6 +89,7 @@ defineRouteMeta({
       },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
     "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
   },

@@ -1,4 +1,4 @@
-import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
+import { hashOfCredential, readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
 import { callerOfToken } from "../forwarding/callerOfToken.ts";
 import { exchangeCredential } from "./exchangeCredential.ts";
 import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
@@ -16,37 +16,44 @@ const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
 const UNCHANGED: PlatformForwarding = { forward: true, headers: {}, withhold: new Set() };
 
 /**
- * The credentials of a request to an operation of the platform that is not one
- * of its authorisation server (policy § 9.5 (2)): the session cookie or the
- * service account's access token is exchanged for a platform JWT, sent as the
- * bearer token, and no session cookie and no opaque token is passed on, also
- * when none of them authenticates anybody (the platform then answers as to a
- * request without one). A JWT of a service stays. Every other request, and
- * every other operation, goes on unchanged.
+ * The credentials of a request to an operation of the platform (policy
+ * § 9.5 (2)), as its OpenAPI document says (`credentialOf`): an operation of
+ * the authorisation server gets the request unchanged; a public one gets no
+ * session cookie and no `Authorization`; on every other operation that takes
+ * a JWT the session cookie or the service account's access token is
+ * exchanged for a platform JWT, sent as the bearer token, and no session
+ * cookie and no opaque token is passed on, also when none of them
+ * authenticates anybody (the platform then answers as to a request without
+ * one). A JWT of a service stays. The hash of the exchanged credential comes
+ * along, so that an event stream can be closed when it is revoked. Every
+ * other request goes on unchanged.
  */
 export async function replaceCredentials(input: ExchangeInput): Promise<PlatformForwarding> {
   const { request } = input.fields;
   const cookie = request.headers.get("cookie");
   const authorization = request.headers.get("authorization");
   if (!hasSessionCookie(cookie) && authorization === null) return UNCHANGED;
-  const takes = await input.application.platformOperations.takesExchangedJwt({
+  const credential = await input.application.platformOperations.credentialOf({
     method: request.method,
     path: input.rawPath,
   });
-  if (!takes) return UNCHANGED;
-  let jwt: string | undefined;
-  for (const credential of credentialsOf(request)) {
-    const exchange = await exchangeCredential({ ...input, credential, receiver: "platform" });
-    if (exchange.kind === "failed") return { forward: false, answer: exchange.answer };
-    if (exchange.kind === "token") {
-      jwt = exchange.token;
-      break;
-    }
-  }
+  if (credential === "forwarded" || credential === "unchanged") return UNCHANGED;
   const otherCookies = withoutSessionCookies(cookie);
   const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
   const withhold = new Set(["cookie"]);
-  if (jwt === undefined) {
+  if (credential === "public") return { forward: true, headers, withhold: withhold.add("authorization") };
+  let jwt: string | undefined;
+  let credentialHash: string | undefined;
+  for (const presented of credentialsOf(request)) {
+    const exchange = await exchangeCredential({ ...input, credential: presented, receiver: "platform" });
+    if (exchange.kind === "failed") return { forward: false, answer: exchange.answer };
+    if (exchange.kind === "token") {
+      jwt = exchange.token;
+      credentialHash = hashOfCredential(presented.value);
+      break;
+    }
+  }
+  if (jwt === undefined || credentialHash === undefined) {
     if (authorization !== null && !BEARER_JWT.test(authorization)) withhold.add("authorization");
     return { forward: true, headers, withhold };
   }
@@ -57,6 +64,7 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
     forward: true,
     headers,
     withhold,
+    credentialHash,
     ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
   };
 }

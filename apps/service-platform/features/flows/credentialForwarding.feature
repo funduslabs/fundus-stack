@@ -3,8 +3,9 @@ Feature: What the platform receives of a request's credential
   A service behind the gateway receives exactly one credential: on an
   operation of the platform that is not one of its authorisation server, a
   JWT in `Authorization` and no session cookie and no opaque token. The
-  authorisation server, the operations that need the session itself and the
-  operations for operators get the request unchanged. The service here is a
+  operations of the authorisation server (`x-fundus-credential: forwarded`)
+  and, until they take JWTs, the operations for operators get the request
+  unchanged; a public operation gets no credential. The service here is a
   stub that records what the gateway sends and serves the platform's OpenAPI
   document.
 
@@ -65,8 +66,29 @@ Feature: What the platform receives of a request's credential
       | /api/platform/v1/auth/oauth/userinfo                                            |
       | /api/platform/v1/auth/mfa-factors                                               |
       | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/sessions |
-      | /api/platform/v1/events                                                         |
+      | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/mfa     |
+      | /api/platform/v1/auth/authorizations/01900000-0012-7756-8e6b-6e6f776e0000        |
+      | /api/platform/v1/auth/oauth/jwks                                                |
       | /api/platform/v1/tenants                                                        |
+
+  Scenario: The event stream gets the JWT
+    Given the request header "Cookie" is "__Host-fundus_session=user-{scenario}"
+    When I send GET "/api/platform/v1/events" through that gateway
+    Then the stub platform received the header "authorization" with the JWT it issued
+    And the stub platform received no header "cookie"
+
+  Scenario Outline: A public operation gets no credential
+    Given the request header "Cookie" is "__Host-fundus_session=user-{scenario}; fundus_browser=abc"
+    And the request header "Authorization" is "<authorization>"
+    When I send GET "/.well-known/fundus-openapi/v1" through that gateway
+    Then the stub platform received no header "authorization"
+    And the stub platform received the header "cookie" as "fundus_browser=abc"
+    And the stub platform was asked for 0 exchanges
+
+    Examples:
+      | authorization                   |
+      | Bearer fcat_{scenario}          |
+      | Bearer header.payload.signature |
 
   Scenario: A client cannot make a request look like the gateway's own
     Given the request header "X-Fundus-Admission" is "1"

@@ -4,10 +4,12 @@ import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../readApplicationContext.ts";
 import { forwardRequest } from "./forwardRequest.ts";
+import { isEventStream } from "./isEventStream.ts";
 import { rawPathOf } from "./rawPathOf.ts";
 import { admitProductCall } from "./admitProductCall.ts";
 import { callerOfToken } from "./callerOfToken.ts";
 import { assertSameOrigin } from "../exchange/assertSameOrigin.ts";
+import { closeOnRevocation } from "../exchange/closeOnRevocation.ts";
 import { replaceCredentials } from "../exchange/replaceCredentials.ts";
 import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
@@ -54,10 +56,12 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * `/_internal/…`, where the platform signs the gateway's client
  * certificates, answers `404`: no client reaches it through the gateway.
  *
- * Everything else goes to `service-platform`. To an operation of
- * `/api/platform/…` that is not one of its authorisation server, the session
- * cookie or opaque token is replaced by a platform JWT (`replaceCredentials`);
- * every other request goes unchanged. A write with a session cookie whose
+ * Everything else goes to `service-platform`, with the credential its
+ * OpenAPI document asks for (`replaceCredentials`): unchanged to an operation
+ * of its authorisation server, none to a public one, and a platform JWT
+ * instead of the session cookie or opaque token to every other one that takes
+ * it; an event stream opened with such a JWT is closed when its session or
+ * token is revoked (`closeOnRevocation`). Every other request goes unchanged. A write with a session cookie whose
  * `Origin` is not the requested host is refused first (`assertSameOrigin`).
  * The gateway checks no permission.
  *
@@ -122,14 +126,13 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     application.config.platformUrl,
   ).href;
   recordAccessTarget(event, { documentUrl });
-  const platform =
-    slug === "platform" && isNormalizedPath(rawPath)
-      ? await replaceCredentials({ application, fields, rawPath })
-      : undefined;
+  const platform = isNormalizedPath(rawPath)
+    ? await replaceCredentials({ application, fields, rawPath })
+    : undefined;
   if (platform?.forward === false) return platform.answer;
   if (platform?.tenantId !== undefined)
     recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
-  return forwardRequest({
+  const answer = await forwardRequest({
     fields,
     durations: application.config.durations,
     transport: application.transport,
@@ -139,6 +142,17 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     headers: platform?.headers ?? {},
     withhold: new Set([...INTERNAL_HEADERS, ...(platform?.withhold ?? [])]),
   });
+  const credentialHash = platform?.credentialHash;
+  if (credentialHash === undefined || answer.body === null || !isEventStream(answer.headers)) return answer;
+  return new Response(
+    closeOnRevocation({
+      body: answer.body,
+      credentialHash,
+      cache: application.exchangeCache,
+      intervalMs: application.config.durations.revocationCheck,
+    }),
+    { status: answer.status, statusText: answer.statusText, headers: answer.headers },
+  );
 };
 
 /** The major version of the API a path names, `v1` when it names none. */

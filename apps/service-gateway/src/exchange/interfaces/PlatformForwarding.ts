@@ -6,6 +6,8 @@ export type PlatformForwarding =
       readonly headers: Readonly<Record<string, string>>;
       /** Headers of the client that are not passed on. */
       readonly withhold: ReadonlySet<string>;
+      /** The hash of the credential the gateway exchanged for the JWT it sends, if it did. */
+      readonly credentialHash?: string;
       /** The tenant of the caller, when an exchanged JWT names it. */
       readonly tenantId?: string;
     }

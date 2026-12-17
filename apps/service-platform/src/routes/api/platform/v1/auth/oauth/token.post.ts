@@ -129,6 +129,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/OAuthTooManyRequests" },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
     "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
     "x-fundus-events": ["platform.token.revoked"],

@@ -27,6 +27,7 @@ defineRouteMeta({
       },
     },
     security: [{ oauthAccessToken: [] }],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
     "x-fundus-protocol": "https://openid.net/specs/openid-connect-core-1_0.html",
   },

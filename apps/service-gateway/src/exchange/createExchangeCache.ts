@@ -9,14 +9,20 @@ import type { ExchangeCache } from "./interfaces/ExchangeCache.ts";
  * used for another of them. The authorisation server deletes the hash and
  * refuses the credential when it revokes it. A Valkey that does not answer is
  * a miss: the platform is asked, which decides anyway. Without `valkey.url`
- * nothing is cached.
+ * nothing is cached, and no revocation is seen: an event stream then ends
+ * only when the platform ends it.
  */
 export function createExchangeCache(input: {
   readonly url: string | undefined;
   readonly logger: Logger;
 }): ExchangeCache {
   if (input.url === undefined) {
-    return { read: async () => undefined, write: async () => {}, close: () => {} };
+    return {
+      read: async () => undefined,
+      write: async () => {},
+      isRevoked: async () => false,
+      close: () => {},
+    };
   }
   const valkey = new Valkey(input.url, {
     lazyConnect: true,
@@ -52,6 +58,14 @@ export function createExchangeCache(input: {
           .exec();
       } catch (error) {
         input.logger.warn("the exchange cache could not be written", { error });
+      }
+    },
+    isRevoked: async (credentialHash) => {
+      try {
+        return (await valkey.exists(exchangeKeysOf(credentialHash).revoked)) !== 0;
+      } catch (error) {
+        input.logger.warn("the revocations of exchanged credentials could not be read", { error });
+        return true;
       }
     },
     close: () => valkey.disconnect(),

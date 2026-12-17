@@ -54,6 +54,11 @@ export const gatewayConfigSchema = z
          * three heartbeats of `service-platform`'s event stream (`durations.eventStreamHeartbeat`, 25 s).
          */
         eventStreamIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("75s"),
+        /**
+         * How often the gateway checks whether the session or token behind an open event stream of the platform was
+         * revoked; it closes the stream when it was (policy § 9.5 (2)).
+         */
+        revocationCheck: durationSchema.prefault("5s"),
         /** How long `service-platform` may take to answer a readiness check. */
         readinessTimeout: durationSchema.prefault("2s"),
       })

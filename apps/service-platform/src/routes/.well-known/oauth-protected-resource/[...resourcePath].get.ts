@@ -43,6 +43,7 @@ defineRouteMeta({
       "404": { description: "No manifest declares this path as an OAuth resource." },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
     "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc9728",
   },

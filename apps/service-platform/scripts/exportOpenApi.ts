@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { findEventProblems, type EventsOfOperation } from "./findEventProblems.ts";
 import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
+import { findCredentialProblems, type CredentialOfOperation } from "./findCredentialProblems.ts";
 import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
 
 /** Directory of the service (`apps/service-platform`). */
@@ -59,6 +60,7 @@ interface OpenApiDocument {
       string,
       FormatOfOperation &
         PermissionOfOperation &
+        CredentialOfOperation &
         EventsOfOperation & { operationId?: string; tags?: string[] }
     >
   >;
@@ -160,8 +162,9 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
 
 /**
  * Problems that fail the export: operations without `operationId` or tag,
- * duplicate ids, a wrong or missing `x-fundus-protocol` and a missing or
- * malformed `x-fundus-permission`.
+ * duplicate ids, a wrong or missing `x-fundus-protocol`, a missing or
+ * malformed `x-fundus-permission` and an `x-fundus-credential` on the wrong
+ * operations.
  */
 function findProblems(paths: OpenApiDocument["paths"]): string[] {
   const problems: string[] = [];
@@ -177,6 +180,7 @@ function findProblems(paths: OpenApiDocument["paths"]): string[] {
       if (tags === undefined || tags.length === 0) problems.push(`${name} has no tag.`);
       problems.push(...findProtocolProblems(path, operation).map((problem) => `${name} ${problem}`));
       problems.push(...findPermissionProblems(operation).map((problem) => `${name} ${problem}`));
+      problems.push(...findCredentialProblems(path, operation).map((problem) => `${name} ${problem}`));
     }
   }
   return problems;
