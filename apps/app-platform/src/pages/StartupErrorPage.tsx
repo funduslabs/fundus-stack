@@ -1,16 +1,15 @@
 import { AuthLayout, Button } from "@fundusstack/ui";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
-
-export interface StartupErrorPageProps {
-  readonly i18n: IHostI18n;
-  readonly onRetry: () => void;
-}
+import type { JSX } from "react";
+import type { IStartupErrorPageProps } from "./IStartupErrorPageProps.ts";
 
 /**
  * What the host shows when it cannot start because the platform cannot be
  * read. Without a session it shows the sign-in instead.
+ *
+ * @param props The texts and what tries again.
+ * @returns The page.
  */
-export function StartupErrorPage({ i18n, onRetry }: StartupErrorPageProps) {
+export function StartupErrorPage({ i18n, onRetry }: IStartupErrorPageProps): JSX.Element {
   return (
     <AuthLayout title={i18n.t("startup.failedTitle")} description={i18n.t("startup.failedDescription")}>
       <Button variant="primary" className="w-full" onClick={onRetry}>

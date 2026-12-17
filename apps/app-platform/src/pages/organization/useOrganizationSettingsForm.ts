@@ -1,0 +1,58 @@
+import { toast } from "@fundusstack/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+import { useHost } from "../../hooks/useHost.ts";
+import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
+import type { IReadDocument } from "../../interfaces/IReadDocument.ts";
+import { errorText } from "../../services/errorText.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
+import { draftOf } from "./draftOf.ts";
+import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
+import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
+import type { IOrganizationSettingsForm } from "./IOrganizationSettingsForm.ts";
+import { isDraftChanged } from "./isDraftChanged.ts";
+import { ORGANIZATION_API_PATH } from "./ORGANIZATION_API_PATH.ts";
+import { organizationPatchOf } from "./organizationPatchOf.ts";
+
+/**
+ * The form of the organisation's settings, started from the organisation
+ * as read. Saving sends its `ETag` (`If-Match`); the answer replaces the
+ * read organisation, a refusal is shown in a toast and reads it again.
+ *
+ * @param organization The organisation as read, with its `ETag`.
+ * @returns The draft and what changes and saves it.
+ */
+export function useOrganizationSettingsForm(
+  organization: IReadDocument<IOrganizationAttributes>,
+): IOrganizationSettingsForm {
+  const { i18n, fetch } = useHost();
+  const queryClient = useQueryClient();
+  const key = useScopedQueryKey();
+  const { attributes } = organization.data;
+  const [draft, setDraft] = useState(() => draftOf(attributes));
+  const save = useMutation({
+    mutationFn: (values: IOrganizationSettingsDraft) =>
+      writeDocument<IOrganizationAttributes>(fetch, {
+        method: "PATCH",
+        path: ORGANIZATION_API_PATH,
+        body: organizationPatchOf(organization.data.id, values),
+        etag: organization.etag,
+      }),
+    onSuccess: (saved) => {
+      toast(i18n.t("organization.saved"), { variant: "success" });
+      if (saved !== undefined) queryClient.setQueryData(key("organization"), saved);
+    },
+    onError: async (error) => {
+      toast(errorText(i18n, error), { variant: "error" });
+      await queryClient.invalidateQueries({ queryKey: key("organization") });
+    },
+  });
+  const trimmed = { ...draft, name: draft.name.trim() };
+  const isNameMissing = trimmed.name === "";
+  function submit(event: FormEvent): void {
+    event.preventDefault();
+    save.mutate(trimmed);
+  }
+  const canSave = isDraftChanged(trimmed, attributes) && !isNameMissing && !save.isPending;
+  return { draft, isNameMissing, canSave, change: setDraft, submit };
+}

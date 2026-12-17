@@ -64,7 +64,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/settings",
     icon: "building",
     label: "organization.title",
-    permission: "platform.manage_organization",
+    permission: PLATFORM_PERMISSIONS.manageOrganization,
   },
   {
     id: "products",
@@ -73,7 +73,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/products",
     icon: "package",
     label: "shell.products",
-    permission: "platform.manage_organization",
+    permission: PLATFORM_PERMISSIONS.manageOrganization,
   },
   {
     id: "applications",

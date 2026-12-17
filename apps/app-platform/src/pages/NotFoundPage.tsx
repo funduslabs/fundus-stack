@@ -1,10 +1,15 @@
 import { Button, EmptyState, Page } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { MapPinOff } from "lucide-react";
+import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 
-/** Any path no route matches, products the user may not use among them. */
-export function NotFoundPage() {
+/**
+ * Any path no route matches, products the user may not use among them.
+ *
+ * @returns The page.
+ */
+export function NotFoundPage(): JSX.Element {
   const { i18n } = useHost();
   return (
     <Page>
