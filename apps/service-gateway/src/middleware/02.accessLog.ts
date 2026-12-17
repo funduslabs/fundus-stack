@@ -1,5 +1,5 @@
-import { logAccess } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
+import { accessLogMiddleware } from "../accessLog/accessLogMiddleware.ts";
 
-/** Access log: one line per request with method, path, status and duration. */
-export default defineMiddleware(logAccess);
+/** The access log of the installation: one entry per request with method, path template, status and duration. */
+export default defineMiddleware(accessLogMiddleware);

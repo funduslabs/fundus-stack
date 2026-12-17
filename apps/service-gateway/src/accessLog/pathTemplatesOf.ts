@@ -1,0 +1,20 @@
+import { z } from "zod";
+import type { PathTemplate } from "./interfaces/PathTemplate.ts";
+
+/** The part of an OpenAPI document the access log reads. */
+const documentSchema = z.looseObject({ paths: z.record(z.string(), z.unknown()) });
+
+/** The paths of an OpenAPI document, the most specific first. */
+export function pathTemplatesOf(document: unknown): readonly PathTemplate[] {
+  return Object.keys(documentSchema.parse(document).paths)
+    .map((template) => ({
+      template,
+      segments: template.split("/").map((segment) => (segment.startsWith("{") ? undefined : segment)),
+    }))
+    .toSorted((left, right) => parametersOf(left.segments) - parametersOf(right.segments));
+}
+
+/** How many segments of a template are parameters. */
+function parametersOf(segments: readonly (string | undefined)[]): number {
+  return segments.filter((segment) => segment === undefined).length;
+}

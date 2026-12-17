@@ -2,13 +2,37 @@
  * @file `Then` steps that read the log entries of the gateway and of the
  * replica the scenario started.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, match, ok, strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { readLogEntries } from "../../support/readLogEntries.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
+
+/** The fields an entry of the access log may hold: no caller, client address, query or user agent. */
+const ACCESS_LOG_FIELDS: ReadonlySet<string> = new Set([
+  "time",
+  "level",
+  "msg",
+  "service.name",
+  "service.version",
+  "requestId",
+  "traceId",
+  "spanId",
+  "method",
+  "path",
+  "status",
+  "durationMs",
+  "tenantId",
+]);
+
+/** The access log entry the scenario found last. */
+function requireAccessLogEntry(world: PlatformWorld): Readonly<Record<string, unknown>> {
+  const entry = world.values.get("accessLogEntry");
+  ok(entry !== undefined, "The scenario found no access log entry.");
+  return JSON.parse(entry) as Readonly<Record<string, unknown>>;
+}
 
 /** The log file of the gateway or of the replica the scenario started. */
 function logFileOf(world: PlatformWorld, service: string): string {
@@ -61,3 +85,54 @@ Then("the log of the replica does not contain {string}", function (this: Platfor
   const text = interpolate(template, this.values);
   ok(!readFileSync(logFileOf(this, "replica"), "utf8").includes(text), `The log contains "${text}".`);
 });
+
+Then(
+  "the installation logs the request once, with the path {string}",
+  async function (this: PlatformWorld, path: string) {
+    const traceId = (requireLastExchange(this).response.headers["traceresponse"] ?? "").split("-")[1];
+    ok(traceId !== undefined && traceId !== "", "The response has no traceresponse.");
+    const logFiles = [this.environment.service.logFile, this.environment.platform.logFile];
+    const entriesOfRequest = (): Readonly<Record<string, unknown>>[] =>
+      logFiles
+        .flatMap((logFile) => readLogEntries(logFile))
+        .filter((entry) => entry["msg"] === "request" && entry["traceId"] === traceId);
+    const [entry] = await waitUntil(
+      () => {
+        const found = entriesOfRequest();
+        return found.length > 0 ? found : undefined;
+      },
+      { timeoutMs: 5_000, description: `the access log entry of the trace ${traceId}` },
+    );
+    ok(entry !== undefined);
+    strictEqual(entriesOfRequest().length, 1, "Another entry logs the request.");
+    strictEqual(entry["service.name"], "service-gateway");
+    strictEqual(entry["method"], requireLastExchange(this).request.method);
+    strictEqual(entry["path"], path);
+    ok(typeof entry["durationMs"] === "number", "The entry has no duration.");
+    deepStrictEqual(
+      Object.keys(entry).filter((key) => !ACCESS_LOG_FIELDS.has(key)),
+      [],
+    );
+    this.values.set("accessLogEntry", JSON.stringify(entry));
+  },
+);
+
+Then(
+  "the access log entry has the status {int} and the tenant of the organization {string}",
+  function (this: PlatformWorld, status: number, organization: string) {
+    const entry = requireAccessLogEntry(this);
+    strictEqual(entry["status"], status);
+    strictEqual(entry["tenantId"], requireTenant(this, organization).id);
+  },
+);
+
+Then(
+  "the access log entry holds neither {string} nor {string}",
+  function (this: PlatformWorld, first: string, second: string) {
+    const text = JSON.stringify(requireAccessLogEntry(this));
+    for (const value of [first, second]) {
+      const expected = interpolate(value, this.values);
+      ok(!text.includes(expected), `The access log entry holds "${expected}".`);
+    }
+  },
+);

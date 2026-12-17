@@ -9,7 +9,6 @@ import {
   createRequestFieldsMiddleware,
   describeOperation,
   type HttpApplication,
-  logAccess,
   readRequestFields,
 } from "@fundusstack/server";
 import { orThrow } from "./support/orThrow.ts";
@@ -29,7 +28,6 @@ function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
   const applicationOf = (): HttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
-  app.use(logAccess);
   app.use(createErrorMiddleware({ applicationOf }));
   let created = 0;
   app.get(
@@ -106,7 +104,7 @@ function post(body: string): Request {
 }
 
 describe("Nitro middlewares and error handler", () => {
-  it("adds the request id and the trace to the response and logs the request", async () => {
+  it("adds the request id and the trace to the response and writes no access log entry", async () => {
     const { app, entries } = createApp();
     const response = await app.fetch(
       new Request("http://localhost/things/thg_1", {
@@ -119,15 +117,12 @@ describe("Nitro middlewares and error handler", () => {
       new RegExp(`^00-${"a".repeat(32)}-[0-9a-f]{16}-01$`, "u"),
     );
     expect(await response.json()).toMatchObject({ requestId: "req-abc" });
-    expect(entries.find((entry) => entry.msg === "request")).toMatchObject({
-      status: 200,
-      operationId: "getThing",
-      requestId: "req-abc",
-    });
+    // Only the gateway writes the access log (policy § 10.4 (1)).
+    expect(entries).toEqual([]);
   });
 
   it("writes a thrown FundusError as a JSON:API error document with the request id", async () => {
-    const { app, entries } = createApp();
+    const { app } = createApp();
     const response = await app.fetch(
       new Request("http://localhost/things/missing", { headers: { "x-request-id": "req-1" } }),
     );
@@ -136,10 +131,6 @@ describe("Nitro middlewares and error handler", () => {
     expect(response.headers.get("x-request-id")).toBe("req-1");
     const document = (await response.json()) as { readonly errors: readonly Record<string, unknown>[] };
     expect(document.errors[0]).toMatchObject({ status: "404", code: "not_found", detail: "No such thing." });
-    expect(entries.find((entry) => entry.msg === "request")).toMatchObject({
-      status: 404,
-      operationId: "getThing",
-    });
   });
 
   it("answers unknown paths with a JSON:API not_found", async () => {

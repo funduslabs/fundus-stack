@@ -47,13 +47,19 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   const otherCookies = withoutSessionCookies(cookie);
   const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
   const withhold = new Set(["cookie"]);
-  if (jwt !== undefined) {
-    input.fields.identifyCaller(callerOfToken(jwt));
-    headers["authorization"] = `Bearer ${jwt}`;
-  } else if (authorization !== null && !BEARER_JWT.test(authorization)) {
-    withhold.add("authorization");
+  if (jwt === undefined) {
+    if (authorization !== null && !BEARER_JWT.test(authorization)) withhold.add("authorization");
+    return { forward: true, headers, withhold };
   }
-  return { forward: true, headers, withhold };
+  const caller = callerOfToken(jwt);
+  input.fields.identifyCaller(caller);
+  headers["authorization"] = `Bearer ${jwt}`;
+  return {
+    forward: true,
+    headers,
+    withhold,
+    ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+  };
 }
 
 /** The credentials to exchange, in the order the platform tries them. */

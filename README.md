@@ -45,7 +45,7 @@ restricted access: to install them, be a member of the npm organisation
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [`core`](./packages/core)                                       | Errors, results, IDs, logging and the event envelope                                     |
 | [`config`](./packages/config)                                   | Loads and validates a deployable's section of `fundus.config.yaml`                       |
-| [`server`](./packages/server)                                   | The HTTP layer of a service on Nitro: request fields, access log, errors, telemetry      |
+| [`server`](./packages/server)                                   | The HTTP layer of a service on Nitro: request fields, errors, telemetry                  |
 | [`authz`](./packages/authz)                                     | A client for SpiceDB's HTTP API                                                          |
 | [`events-server`](./packages/events-server)                     | The transactional outbox and the delivery of events and webhooks                         |
 | [`manifest`](./packages/manifest)                               | Schema and validation of the manifest every product serves                               |

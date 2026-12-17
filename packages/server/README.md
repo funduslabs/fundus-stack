@@ -8,7 +8,7 @@ with the platform JWT, and the `Idempotency-Key` store in Valkey.
 
 Routing, validation with zod, middleware order and the OpenAPI document
 are Nitro and h3 features; this package only adds what every Fundus
-service answers the same way (request ids, access log, error formats,
+service answers the same way (request ids, error formats,
 `Idempotency-Key`, JSON:API). Every building block takes the application
 context of the event from the service (`applicationOf`).
 
@@ -63,7 +63,6 @@ The error handler also answers a thrown `Error` with a registry code, `status` a
 | Export                          | Kind                    | Purpose                                                                                                               |
 | ------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address and URL; `X-Request-Id` and `traceresponse` on the response |
-| `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`; names no caller             |
 | `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                        |
 | `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors     |
 | `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `RequestError`                                    |
@@ -72,24 +71,23 @@ The error handler also answers a thrown `Error` with a registry code, `status` a
 ```ts
 // src/middleware/01.requestId.ts
 export default defineMiddleware(createRequestFieldsMiddleware({ applicationOf: readApplicationContext }));
-// src/middleware/02.accessLog.ts
-export default defineMiddleware(logAccess);
-// src/middleware/03.errors.ts
+// src/middleware/02.errors.ts
 export default defineMiddleware(createErrorMiddleware({ applicationOf: readApplicationContext }));
 // src/errorHandler.ts (nitro.config.ts: errorHandler: "./src/errorHandler.ts")
 const handleError = createErrorHandler({ applicationOf: readApplicationContext });
 export default defineErrorHandler((error, event) => handleError(error, event as H3Event));
 ```
 
-The error middleware comes after `logAccess` and the request fields middleware, which read the status of the error
-response it returns. A service's own Nitro middlewares and route middleware (tenant, authentication, rate limits,
+The error middleware comes after the request fields middleware, which reads the status of the error response it
+returns. A service writes no access log: only `service-gateway` does, one entry per request it forwards, with the path
+template of the operation (policy § 10.4 (1), § 10.6 (2)). A service's own Nitro middlewares and route middleware (tenant, authentication, rate limits,
 proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
 ## Route middleware of an operation
 
 | Export                 | Order | Purpose                                                                                                                                                                           |
 | ---------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the access log, the error handler and idempotency                                                        |
+| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the error log, the error handler and idempotency                                                         |
 | `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
 | `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                             |
 

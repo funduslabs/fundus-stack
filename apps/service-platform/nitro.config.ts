@@ -6,7 +6,8 @@ const serverOptionsModule = fileURLToPath(new URL("./src/config/serverOptionsOf.
 
 export default defineConfig({
   // File routing: `src/routes/` (one file per operation) and `src/middleware/`
-  // (request id, access log, error hand-over and the proxy to the products).
+  // (request id, error hand-over and the proxy to the products). The access
+  // log is written by `service-gateway` alone (policy § 10.4 (1)).
   serverDir: "./src",
   // `serverDir` makes Nitro scan more than routes: `src/modules/*/index.ts`
   // would load as Nitro build modules, `src/plugins/` as plugins and

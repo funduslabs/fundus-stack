@@ -3,7 +3,6 @@
  * service on Nitro file routing and h3 (ADR G-0013 §2, §7).
  */
 export { createRequestFieldsMiddleware } from "./h3/createRequestFieldsMiddleware.ts";
-export { logAccess } from "./h3/logAccess.ts";
 export { createErrorMiddleware } from "./h3/createErrorMiddleware.ts";
 export { toHttpError } from "./h3/toHttpError.ts";
 export { createErrorHandler } from "./h3/createErrorHandler.ts";

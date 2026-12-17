@@ -12,7 +12,9 @@ existing proxy. The image is `fundus-gateway`.
 | `/api/<slug>/…` of a product (every slug but `platform`)                            | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
 | `/api/platform/…`, an operation outside the authorisation server                    | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
 | everything else: the authorisation server, `/.well-known/…`, the host page, modules | forwarded to `service-platform` unchanged                                                                                                                                |
-| a write with a session cookie whose `Origin` is not the requested host              | `403` `forbidden`, before anything else (policy § 9.4 (2))                                                                                                               |
+
+Every request but its own gets one entry in the [access log](#access-log).
+| a write with a session cookie whose `Origin` is not the requested host | `403` `forbidden`, before anything else (policy § 9.4 (2)) |
 
 ## Credentials
 
@@ -54,7 +56,43 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
   cancels the request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
 - **Trace and request id.** The gateway takes the request id and `traceparent` of the client or creates them,
   passes them on and returns `X-Request-Id` and `traceresponse`.
-- **State.** None of its own: what it keeps (the platform's operations, the exchanged JWTs) it can get again.
+- **State.** None of its own: what it keeps (the platform's operations, the path templates, the exchanged JWTs) it can
+  get again.
+
+## Access log
+
+The gateway writes the one access log of the installation (policy § 10.4 (1)); `service-platform` and the products
+log no request they handled. It writes exactly one entry (`msg` `request`) for every request it handles, but its own
+`/health/*` and `/version`, also for one it refuses itself or that the admission refuses:
+
+| Field                                                                        | Value                                                                      |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `method`, `status`, `durationMs`                                             | of the request; the duration until the answer's status and headers         |
+| `path`                                                                       | the path template (§ 10.6 (2)), never the path of the request or its query |
+| `tenantId`                                                                   | when known: from the product JWT of an admitted call or an exchanged JWT   |
+| `traceId`, `spanId`, `requestId`, and the fields of every entry (§ 10.5 (1)) | as in every entry of the request                                           |
+
+It never holds `sub`, `act`, the client's address or the user agent. A call through the [way out](#way-out) is logged
+there, with the host instead of the path.
+
+**The path template** is the path of the OpenAPI document of the service that serves the request
+(`/.well-known/fundus-openapi/v<N>`, policy § 9.5 (7)), the most specific that matches, with `v<N>` the version the
+path names after `/api/<slug>/` (`v1` otherwise): the platform's for everything that goes to `service-platform`, the
+product's (at its `base`, like its manifest) for an admitted call to a product. A product's document names its paths
+as the client calls them, `/api/<slug>/v1/…`. Each document is read at the first request that needs it and again every
+minute, through the same transport as the requests; while one cannot be read, the last one holds (a warning is
+logged), and the entry is written after the answer, so reading it never holds a request back.
+
+**A path without a template** is logged with a template in which every part the client chose is a parameter:
+
+| Request                                                        | `path`                                                                                                                            |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| an admitted call to a product that its document lacks          | `/api/<slug>/{path}`                                                                                                              |
+| `/api/platform/…` that the platform's document lacks           | `/api/platform/{path}`                                                                                                            |
+| a customer service (`/api/x-<name>/…`)                         | `/api/x-{name}/{path}`: a tenant chose the name, and its server, which a tenant entered, publishes no document the gateway trusts |
+| any other `/api/<slug>/…`, also a product that is not admitted | `/api/{slug}/{path}`                                                                                                              |
+| the files of modules (`/_modules/…`)                           | `/_modules/{path}`                                                                                                                |
+| everything else: the host page and its routes, `/_internal/…`  | `/{path}`                                                                                                                         |
 
 Every answer it forwards carries `Via: 1.1 fundus-gateway`.
 
@@ -70,8 +108,7 @@ and streams finish on the old ones. Without `tls` the gateway logs a warning at 
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
 Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
-operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the access log with path templates
-(FUN-160), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
+operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
 (FUN-154, part B).
 
 ## Customer services

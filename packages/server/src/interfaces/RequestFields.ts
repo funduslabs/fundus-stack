@@ -20,7 +20,7 @@ export interface RequestFields {
   readonly logger: Logger;
   /** Adds `sub`, `tenantId` and `act` to every later entry of `logger`; called by whatever authenticates. */
   readonly identifyCaller: (caller: LogCaller) => void;
-  /** Logger of the access log, which names no caller (policy § 10.4 (1)). */
+  /** Logger of the access log of `service-gateway`, which names no caller (policy § 10.4 (1)). */
   readonly accessLogger: Logger;
   /** When the request arrived, in milliseconds since the epoch. */
   readonly receivedAt: number;

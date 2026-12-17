@@ -1,4 +1,5 @@
 import type { ServerApplication } from "@fundusstack/server";
+import type { PathTemplates } from "../accessLog/interfaces/PathTemplates.ts";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
 import type { PlatformOperations } from "../exchange/interfaces/PlatformOperations.ts";
@@ -16,6 +17,8 @@ export interface ApplicationContext extends ServerApplication {
   readonly exchangeCache: ExchangeCache;
   /** Which operations of the platform get a JWT instead of the credential. */
   readonly platformOperations: PlatformOperations;
+  /** The path templates of the access log, from the OpenAPI documents of the services. */
+  readonly pathTemplates: PathTemplates;
   /** How the gateway reaches the services of the installation: over mutual TLS with `gateway.tls`. */
   readonly transport: InternalTransport;
   /** How the gateway reaches the servers of a tenant: with the tenant's client certificate. */
