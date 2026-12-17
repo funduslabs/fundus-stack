@@ -4,6 +4,11 @@
 // hook of the build tool's plugin API in tooling/build.
 // fundus/catch-returns-err: every `catch` block and `.catch` callback returns `err(…)`, or, in a place of
 // § 7.10 (2), throws (§ 7.10 (3)).
+// fundus/no-module-import: no file in `src/modules/<a>/` imports a file in `src/modules/<b>/`, and no file in a
+// folder at the top of `src/` other than `modules/`, `routes/`, `middleware/` and `plugins/` imports a file in
+// `src/modules/` (§ 7.8 (4) and (5)).
+
+import { posix } from "node:path";
 
 type Node = { type: string; parent?: Node; [key: string]: unknown };
 type Context = {
@@ -153,7 +158,58 @@ const catchReturnsErr = {
   },
 };
 
+/** Top folders of `src/` whose files may import a file in `src/modules/` (§ 7.8 (5)). */
+const COMBINING_FOLDERS = new Set(["modules", "routes", "middleware", "plugins"]);
+
+/** The path of a file inside the `src/` of its deployable or package, split into folders and file name. */
+function partsInSource(path: string): string[] | undefined {
+  const index = path.lastIndexOf("/src/");
+  return index === -1 ? undefined : path.slice(index + "/src/".length).split("/");
+}
+
+/** The module (`src/modules/<domain>/`) a path inside `src/` lies in. */
+function moduleOf(parts: string[]): string | undefined {
+  return parts[0] === "modules" && parts.length > 1 ? parts[1] : undefined;
+}
+
+/** Why an import from one path inside `src/` of a file at another breaks § 7.8 (4) or (5). */
+function moduleImportProblem(from: string[], to: string[]): string | undefined {
+  const target = moduleOf(to);
+  if (target === undefined) return undefined;
+  const source = moduleOf(from);
+  if (source === undefined) {
+    if (from.length < 2 || COMBINING_FOLDERS.has(from[0] ?? "")) return undefined;
+    return `Only modules/, routes/, middleware/ and plugins/ may import from src/modules/ (07 Code style § 7.8 (5)).`;
+  }
+  if (source === target) return undefined;
+  return `The module ${source} must not import from the module ${target} (07 Code style § 7.8 (4)).`;
+}
+
+const IMPORT_NODES = [
+  "ImportDeclaration",
+  "ExportNamedDeclaration",
+  "ExportAllDeclaration",
+  "ImportExpression",
+];
+
+const noModuleImport = {
+  create(context: Context) {
+    const filename = context.filename.replaceAll("\\", "/");
+    const from = partsInSource(filename);
+    if (from === undefined) return {};
+    const check = (node: Node) => {
+      const source = childOf(node, "source");
+      const value = source?.type === "Literal" ? source["value"] : undefined;
+      if (typeof value !== "string" || !value.startsWith(".")) return;
+      const to = partsInSource(posix.join(posix.dirname(filename), value));
+      const message = to === undefined ? undefined : moduleImportProblem(from, to);
+      if (source !== undefined && message !== undefined) context.report({ node: source, message });
+    };
+    return Object.fromEntries(IMPORT_NODES.map((type) => [type, check]));
+  },
+};
+
 export default {
   meta: { name: "fundus" },
-  rules: { "no-throw": noThrow, "catch-returns-err": catchReturnsErr },
+  rules: { "no-throw": noThrow, "catch-returns-err": catchReturnsErr, "no-module-import": noModuleImport },
 };
