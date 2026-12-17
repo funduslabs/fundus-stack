@@ -14,13 +14,13 @@ import {
   toast,
 } from "@fundusstack/ui";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { assignAccess, directAccessIds } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite } from "../api/useOrganizationWrite.ts";
-import type { PrincipalReference } from "../api/usePrincipalNames.ts";
-import { describeWriteError } from "../describeWriteError.ts";
+import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { describeWriteError } from "../../services/describeWriteError.ts";
 import { PrincipalPicker, principalKey } from "./PrincipalPicker.tsx";
-import { useDialogReturnFocus } from "../useDialogReturnFocus.ts";
+import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 
 interface AssignToDialogProps {
   readonly kind: "roles" | "permissions";

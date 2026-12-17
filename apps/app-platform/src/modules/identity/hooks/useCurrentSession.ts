@@ -1,6 +1,6 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
-import { useScopedQueryKey } from "../../../api/useScopedQueryKey.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { ICurrentSession } from "../interfaces/ICurrentSession.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 

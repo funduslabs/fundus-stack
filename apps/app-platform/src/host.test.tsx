@@ -15,12 +15,12 @@ import { createMemoryHistory, createRoute } from "@tanstack/react-router";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BootedHost, bootHost } from "./bootstrap/bootHost.ts";
-import type { FederationRuntime, HostModuleState } from "./bootstrap/interfaces.ts";
-import { loadModule } from "./bootstrap/loadModule.ts";
-import { readModules } from "./bootstrap/readModules.ts";
-import { readSession } from "./bootstrap/readSession.ts";
-import { HostConsole } from "./host/HostConsole.tsx";
+import { type BootedHost, bootHost } from "./services/bootHost.ts";
+import type { FederationRuntime, HostModuleState } from "./interfaces/hostState.ts";
+import { loadModule } from "./services/loadModule.ts";
+import { readModules } from "./services/readModules.ts";
+import { readSession } from "./services/readSession.ts";
+import { HostConsole } from "./components/HostConsole.tsx";
 
 afterEach(() => {
   cleanup();

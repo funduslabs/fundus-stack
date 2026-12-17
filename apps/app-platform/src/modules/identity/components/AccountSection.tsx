@@ -1,7 +1,7 @@
 import { Alert, DescriptionList, PageSection, Skeleton } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useAccount } from "../hooks/useAccount.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 

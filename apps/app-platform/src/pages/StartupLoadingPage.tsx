@@ -1,5 +1,5 @@
 import { Spinner } from "@fundusstack/ui";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 
 /**
  * The full-page loading screen while the console waits for the modules

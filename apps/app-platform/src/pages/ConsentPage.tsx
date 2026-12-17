@@ -8,7 +8,7 @@ import {
   hostOf,
   readAuthorization,
 } from "../auth/authorizationApi.ts";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 
 export interface ConsentPageProps {
   readonly i18n: HostI18n;

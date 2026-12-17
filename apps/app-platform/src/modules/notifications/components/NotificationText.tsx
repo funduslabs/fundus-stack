@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useNotificationsText } from "../hooks/useNotificationsText.ts";
 import type { INotificationTextProps } from "../interfaces/INotificationTextProps.ts";
 

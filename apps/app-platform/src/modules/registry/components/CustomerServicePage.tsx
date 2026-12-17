@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
 import { MANAGE_SERVICES } from "../constants/MANAGE_SERVICES.ts";
 import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";

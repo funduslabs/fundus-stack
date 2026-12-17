@@ -2,7 +2,7 @@ import type { Language } from "@fundusstack/module-sdk";
 import { UiTranslationProvider } from "@fundusstack/ui";
 import { type ReactElement, StrictMode } from "react";
 import type { Root } from "react-dom/client";
-import { createHostI18n } from "../i18n/createHostI18n.ts";
+import { createHostI18n } from "../services/createHostI18n.ts";
 import { AcceptInvitationPage } from "../pages/AcceptInvitationPage.tsx";
 import { ConsentPage } from "../pages/ConsentPage.tsx";
 import { SignInPage } from "../pages/SignInPage.tsx";

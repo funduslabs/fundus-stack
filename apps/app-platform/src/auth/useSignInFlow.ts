@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { ILoginAction, ILoginStep, IMfaSubmission } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 import type { SignInApi, SignInDocument } from "./signInApi.ts";
 
 /** Key of the sign-in in progress in `history.state`, so a reload resumes it. */

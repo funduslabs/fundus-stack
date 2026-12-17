@@ -11,15 +11,15 @@ import {
 import { Link as RouterLink } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { HostI18n } from "../../services/createHostI18n.ts";
 import { accessPath, unassignAccess } from "../api/organizationWrites.ts";
 import { useAllPermissions, useAllRoles } from "../api/useCatalogue.ts";
-import { type Linkage, useOrganizationLinkage } from "../api/useOrganizationResource.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
-import type { PrincipalReference } from "../api/usePrincipalNames.ts";
-import { InlineReadError } from "../InlineReadError.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
+import { type Linkage, useOrganizationLinkage } from "../../hooks/useOrganizationResource.ts";
+import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
+import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
 import { AssignAccessDialog } from "./AssignAccessDialog.tsx";
 import { useNamespaceName } from "./useNamespaceName.ts";
 

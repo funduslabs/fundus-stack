@@ -1,6 +1,6 @@
 import { Dialog, DialogContent } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { IRenewedCodesDialogProps } from "../interfaces/IRenewedCodesDialogProps.ts";
 import { RecoveryCodesStep } from "./RecoveryCodesStep.tsx";
 

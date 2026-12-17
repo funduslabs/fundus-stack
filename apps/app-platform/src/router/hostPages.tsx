@@ -1,6 +1,6 @@
 import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { ProductsPage } from "../organization/ProductsPage.tsx";
 import { MyApplicationsPage } from "../pages/MyApplicationsPage.tsx";

@@ -24,19 +24,19 @@ import {
 import { Link as RouterLink, useNavigate, useParams } from "@tanstack/react-router";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { AssigneesSection } from "../access/AssigneesSection.tsx";
 import { PermissionChecklist } from "../access/PermissionChecklist.tsx";
 import { deleteRole, updateRole } from "../api/organizationWrites.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
-import { type EditableResource, useOrganizationResource } from "../api/useOrganizationResource.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
-import { describeWriteError } from "../describeWriteError.ts";
-import { ReadFailure } from "../ReadFailure.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
+import { type EditableResource, useOrganizationResource } from "../../hooks/useOrganizationResource.ts";
+import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import { describeWriteError } from "../../services/describeWriteError.ts";
+import { ReadFailure } from "../../components/ReadFailure.tsx";
+import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
 import { RoleFormDialog } from "./RoleFormDialog.tsx";
 import { RoleKindBadge } from "./RoleKindBadge.tsx";
-import { InlineReadError } from "../InlineReadError.tsx";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 /** The attributes of a role the page shows. */
 interface RoleAttributes {

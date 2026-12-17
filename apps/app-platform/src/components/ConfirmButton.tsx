@@ -12,7 +12,7 @@ import {
   type IButtonProps,
 } from "@fundusstack/ui";
 import type { ReactNode } from "react";
-import { useHost } from "../host/HostContext.tsx";
+import { useHost } from "../providers/HostProvider.tsx";
 
 /** Props of `ConfirmButton`. */
 interface ConfirmButtonProps {

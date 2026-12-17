@@ -15,15 +15,15 @@ import {
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { PermissionChecklist } from "../access/PermissionChecklist.tsx";
 import { createRole, updateRole } from "../api/organizationWrites.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
-import { useIdempotencyKey } from "../api/useIdempotencyKey.ts";
-import { CHANGES, useOrganizationWrite } from "../api/useOrganizationWrite.ts";
-import { describeWriteError } from "../describeWriteError.ts";
-import { useDialogReturnFocus } from "../useDialogReturnFocus.ts";
-import { InlineReadError } from "../InlineReadError.tsx";
+import { useIdempotencyKey } from "../../hooks/useIdempotencyKey.ts";
+import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { describeWriteError } from "../../services/describeWriteError.ts";
+import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 /** The longest name and description the API takes. */
 const MAX_NAME = 120;

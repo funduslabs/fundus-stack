@@ -1,7 +1,7 @@
 import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@fundusstack/ui";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
-import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { HostI18n } from "../services/createHostI18n.ts";
 
 /**
  * The sign-in methods of a tenant origin. Login connectors (SSO) are not

@@ -3,8 +3,8 @@ import { useTeams } from "@fundusstack/platform-sdk/react";
 import { Button, EmptyState, Field, Input, Page, PageHeader, Spinner } from "@fundusstack/ui";
 import { Plus, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
 import { TeamFormDialog } from "./TeamFormDialog.tsx";
 import { TeamList } from "./TeamTree.tsx";
 

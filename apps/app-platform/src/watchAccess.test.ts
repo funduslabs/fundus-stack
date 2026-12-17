@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostModule, HostSession } from "./bootstrap/interfaces.ts";
-import { watchAccess, type WatchAccessInput } from "./bootstrap/watchAccess.ts";
+import type { HostModule, HostSession } from "./interfaces/hostState.ts";
+import { watchAccess, type WatchAccessInput } from "./services/watchAccess.ts";
 
 const session: HostSession = {
   principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },

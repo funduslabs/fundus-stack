@@ -1,7 +1,7 @@
 import { Alert, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useNotificationsText } from "../hooks/useNotificationsText.ts";
 import type { INotificationsFailedProps } from "../interfaces/INotificationsFailedProps.ts";
 

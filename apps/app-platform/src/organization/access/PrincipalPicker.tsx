@@ -12,9 +12,9 @@ import {
 } from "@fundusstack/ui";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
-import type { PrincipalReference } from "../api/usePrincipalNames.ts";
-import { InlineReadError } from "../InlineReadError.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
+import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 /** A principal the picker lists. */
 interface Candidate extends PrincipalReference {

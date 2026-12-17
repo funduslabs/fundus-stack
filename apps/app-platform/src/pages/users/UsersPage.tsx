@@ -22,9 +22,9 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { errorText, isHidden } from "../../api/errorText.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { formatDateTime } from "../../i18n/formatDateTime.ts";
+import { errorText, isHidden } from "../../services/errorText.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../services/formatDateTime.ts";
 import { InvitationsSection } from "./InvitationsSection.tsx";
 import { InviteUserDialog } from "./InviteUserDialog.tsx";
 import { userStatusTone } from "./userStatusTone.ts";

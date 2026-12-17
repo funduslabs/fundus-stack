@@ -1,6 +1,6 @@
 import { Link } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
-import type { PrincipalReference } from "../api/usePrincipalNames.ts";
+import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
 
 /** The page of each kind of principal. */
 const PAGES: Record<PrincipalReference["type"], string> = {

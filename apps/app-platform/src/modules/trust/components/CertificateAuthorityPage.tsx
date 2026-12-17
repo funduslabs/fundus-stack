@@ -1,8 +1,8 @@
 import { useCertificateAuthority } from "@fundusstack/platform-sdk/react";
 import { Alert, Button, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { errorText } from "../../../api/errorText.ts";
-import { useHost } from "../../../host/HostContext.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import { useTrustText } from "../hooks/useTrustText.ts";
 import { CertificateSection } from "./CertificateSection.tsx";
 import { TrustSection } from "./TrustSection.tsx";

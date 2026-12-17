@@ -1,5 +1,5 @@
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 import { withStepUp } from "../services/withStepUp.ts";

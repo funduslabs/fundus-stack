@@ -15,10 +15,10 @@ import {
 } from "@fundusstack/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { errorText } from "../../api/errorText.ts";
-import { type ReadDocument, readDocument, writeDocument } from "../../api/platformDocuments.ts";
-import { useScopedQueryKey } from "../../api/useScopedQueryKey.ts";
-import { useHost } from "../../host/HostContext.tsx";
+import { errorText } from "../../services/errorText.ts";
+import { type ReadDocument, readDocument, writeDocument } from "../../services/platformDocuments.ts";
+import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
 
 /** The attributes of `GET /organization` this page reads and changes. */
 interface OrganizationAttributes {

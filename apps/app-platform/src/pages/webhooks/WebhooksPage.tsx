@@ -16,7 +16,7 @@ import {
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus, Webhook } from "lucide-react";
 import { useRef, useState } from "react";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { CreateWebhookDialog } from "./CreateWebhookDialog.tsx";
 import { MANAGE_WEBHOOKS } from "./manageWebhooks.ts";

@@ -18,11 +18,11 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Plus } from "lucide-react";
 import { useState } from "react";
-import { errorText } from "../../api/errorText.ts";
-import { formatDate } from "../../i18n/formatDate.ts";
-import { useHost } from "../../host/HostContext.tsx";
-import { useHolds } from "../../host/useHolds.ts";
-import { useReturnFocus } from "../../host/useReturnFocus.ts";
+import { errorText } from "../../services/errorText.ts";
+import { formatDate } from "../../services/formatDate.ts";
+import { useHost } from "../../providers/HostProvider.tsx";
+import { useHolds } from "../../hooks/useHolds.ts";
+import { useReturnFocus } from "../../hooks/useReturnFocus.ts";
 import { PrincipalLink } from "../../organization/access/PrincipalLink.tsx";
 import { CreateServiceAccountDialog } from "./CreateServiceAccountDialog.tsx";
 import { ServiceAccountStatusBadge } from "./ServiceAccountStatusBadge.tsx";

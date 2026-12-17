@@ -1,5 +1,5 @@
 import { Badge } from "@fundusstack/ui";
-import { useHost } from "../../host/HostContext.tsx";
+import { useHost } from "../../providers/HostProvider.tsx";
 
 /** Whether a role is built in (`owner`, `admin`, `member`) or custom. */
 export function RoleKindBadge({ role }: { readonly role: { readonly builtIn?: string | null } }) {

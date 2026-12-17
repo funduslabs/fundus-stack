@@ -1,8 +1,8 @@
 import { Button, EmptyState, Page, Spinner } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { CircleOff, TriangleAlert } from "lucide-react";
-import type { HostModule, HostModuleStatus } from "../bootstrap/interfaces.ts";
-import { useHost } from "../host/HostContext.tsx";
+import type { HostModule, HostModuleStatus } from "../interfaces/hostState.ts";
+import { useHost } from "../providers/HostProvider.tsx";
 
 /**
  * What `/<slug>/…` shows for a module whose pages cannot be shown (yet):

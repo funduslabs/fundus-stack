@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
+import { useHost } from "../../../providers/HostProvider.tsx";
 import type { IIdentityTranslate } from "../interfaces/IIdentityTranslate.ts";
 import { createIdentityTranslate } from "../services/createIdentityTranslate.ts";
 

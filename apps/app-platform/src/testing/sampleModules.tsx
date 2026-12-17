@@ -15,7 +15,7 @@ import {
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
 import { Alert, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
 import { useState } from "react";
-import type { FederationRuntime } from "../bootstrap/interfaces.ts";
+import type { FederationRuntime } from "../interfaces/hostState.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
 
 /** The sample module's own texts, in every language. */

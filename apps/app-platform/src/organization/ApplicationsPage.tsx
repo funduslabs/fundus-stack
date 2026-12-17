@@ -21,12 +21,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppWindow, Lock, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useHost } from "../host/HostContext.tsx";
-import { useDebounced } from "../host/useDebounced.ts";
-import { type Confirmation, ConfirmDialog } from "./ConfirmDialog.tsx";
-import { errorTextOf } from "./errorTextOf.ts";
-import { formatDate } from "./formatDate.ts";
-import { patchVersioned, readVersioned, type Versioned } from "./versioned.ts";
+import { useHost } from "../providers/HostProvider.tsx";
+import { useDebounced } from "../hooks/useDebounced.ts";
+import { type Confirmation, ConfirmDialog } from "../components/ConfirmDialog.tsx";
+import { errorTextOf } from "../services/errorTextOf.ts";
+import { formatDate } from "../services/formatTimestamp.ts";
+import { patchVersioned, readVersioned, type Versioned } from "../services/versioned.ts";
 
 type ApplicationAttributes = Omit<Application, "id">;
 

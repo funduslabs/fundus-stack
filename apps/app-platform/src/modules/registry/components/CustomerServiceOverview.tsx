@@ -1,7 +1,7 @@
 import { Code, DescriptionList, PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../host/HostContext.tsx";
-import { formatDateTime } from "../../../i18n/formatDateTime.ts";
+import { useHost } from "../../../providers/HostProvider.tsx";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.ts";
 import { CustomerServiceStatusBadge } from "./CustomerServiceStatusBadge.tsx";
