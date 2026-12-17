@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { ChangeTenantProductInput } from "./ChangeTenantProductInput.ts";
 import type { tenantProductPathSchema } from "../schemas/tenantProductPathSchema.ts";
 import type { tenantProductsUpdateDocumentSchema } from "../schemas/tenantProductsUpdateDocumentSchema.ts";
 import type { updateTenantProductHeadersSchema } from "../schemas/updateTenantProductHeadersSchema.ts";
@@ -13,4 +14,8 @@ export interface UpdateTenantProductRequest {
   readonly headers: z.output<typeof updateTenantProductHeadersSchema>;
   /** The validated request body. */
   readonly body: z.output<typeof tenantProductsUpdateDocumentSchema>;
+  /** tenancy's `assertTenantChangeable`, passed in by the route. */
+  readonly assertChangeable: ChangeTenantProductInput["assertChangeable"];
+  /** tenancy's `assertTenantActive`, passed in by the route. */
+  readonly assertDeletable: ChangeTenantProductInput["assertDeletable"];
 }
