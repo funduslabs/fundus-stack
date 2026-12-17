@@ -1,4 +1,5 @@
 import type { EventEnvelope } from "@fundusstack/core";
+import type { TraceContext } from "@fundusstack/server";
 
 /**
  * One delivery of an event to an event target.
@@ -10,4 +11,10 @@ export interface EventDelivery {
   readonly attempts: number;
   /** The event; its `tenantId` is the message's tenant. */
   readonly event: EventEnvelope;
+  /**
+   * The span that handles the message, a child of the event's
+   * `traceparent`: calls the target makes inside the installation send it as
+   * `traceparent` (`formatTraceparent` of `@fundusstack/server`).
+   */
+  readonly trace: TraceContext;
 }

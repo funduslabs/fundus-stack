@@ -89,6 +89,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
         occurredAt: new Date().toISOString(),
         actor: event.actor,
         data: event.data,
+        ...(transaction.traceparent === undefined ? {} : { traceparent: transaction.traceparent }),
       };
       const audience = input.audienceOf?.(created);
       const emitted = audience === undefined ? created : { ...created, audience };

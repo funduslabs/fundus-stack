@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { formatTraceparent, runInSpan, type TraceContext } from "@fundusstack/server";
 import { exponentialBackoff } from "../workers/exponentialBackoff.ts";
 import { startPollingWorker } from "../workers/startPollingWorker.ts";
 import { dispatchOutboxMessage } from "./dispatchOutboxMessage.ts";
@@ -50,7 +51,9 @@ const PURGE_BATCH = 1000;
  * order to their targets (relationship changes of a tenant strictly one
  * after the other), retries failures with exponential backoff, sets
  * a message `dead` after `maxAttempts` and deletes processed messages
- * after `retentionMs`. Delivery is at least once. Every event target of
+ * after `retentionMs`. Delivery is at least once. Every message is
+ * delivered in a span of its own; an event's continues the trace of the
+ * span that published it. Every event target of
  * the outbox needs a target here.
  */
 export function createOutboxDispatcher<TUpdate, TFilter>(
@@ -79,8 +82,30 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     return target === undefined ? err(new Error(`No event target ${name ?? "(none)"}.`)) : ok(target);
   };
 
-  /** Delivers one message by its kind. */
-  const process = async (message: Message): Promise<IResult<void, unknown>> => {
+  /**
+   * Delivers one message by its kind, in a span of its own: an event's
+   * continues the event's `traceparent` and links to it, any other is a
+   * child of the round that claimed it.
+   */
+  const process = (
+    message: Message,
+    roundTraceparent: string | undefined,
+  ): Promise<IResult<void, unknown>> => {
+    const { payload } = message;
+    const span = {
+      name: `outbox.${payload.kind}`,
+      kind: "consumer" as const,
+      traceparent: payload.kind === "event" ? payload.event.traceparent : roundTraceparent,
+      attributes: {
+        "fundus.outbox.message_id": message.id,
+        ...(payload.kind === "event" ? { "fundus.event.type": payload.event.type } : {}),
+      },
+    };
+    return runInSpan(input.telemetry, span, (trace) => deliver(message, trace));
+  };
+
+  /** Delivers one message to the target of its kind, with the trace context of its span. */
+  const deliver = async (message: Message, trace: TraceContext): Promise<IResult<void, unknown>> => {
     const { payload, tenantId } = message;
     const base = { tenantId, messageId: message.id };
     if (payload.kind === "event") {
@@ -89,7 +114,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
       }
       const target = eventTargetOf(payload);
       if (!target.isOk) return target;
-      return target.value({ messageId: message.id, attempts: message.attempts, event: payload.event });
+      return target.value({ messageId: message.id, attempts: message.attempts, event: payload.event, trace });
     }
     if (payload.kind !== "relationshipWrite" && payload.kind !== "relationshipDelete") {
       return err(new Error(`Unknown outbox message kind ${String((payload as { kind?: unknown }).kind)}.`));
@@ -114,13 +139,13 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
    * ran out meanwhile (then another replica owns it). Never throws; tells
    * whether it was delivered.
    */
-  const dispatch = async (message: Message): Promise<boolean> => {
+  const dispatch = async (message: Message, roundTraceparent?: string): Promise<boolean> => {
     if (!(await holdsClaim(message))) return false;
     let delivered = false;
     await dispatchOutboxMessage(
       {
         process: async (claimed) => {
-          const processed = await process(claimed);
+          const processed = await process(claimed, roundTraceparent);
           delivered = processed.isOk;
           return processed;
         },
@@ -147,11 +172,12 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     return delivered;
   };
 
-  const dispatchBatch = async (): Promise<number> => {
+  /** Claims one batch and delivers it; messages without a trace of their own continue the round's. */
+  const dispatchBatch = async (roundTraceparent?: string): Promise<number> => {
     const messages = await execute<Message>(
       claimMessagesStatement(table, { leaseMs: settings.leaseMs, limit: settings.batchSize }),
     );
-    for (const message of messages) await dispatch(message);
+    for (const message of messages) await dispatch(message, roundTraceparent);
     return messages.length;
   };
 
@@ -207,7 +233,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   };
 
   return ok({
-    dispatchBatch,
+    dispatchBatch: () => dispatchBatch(),
     purgeProcessed,
     applyQueuedRelationships: async ({ tenantId, messageIds = [] }) => {
       const applied = await attempt(() => applyQueued(tenantId, messageIds));
@@ -217,13 +243,14 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     },
     start: () =>
       startPollingWorker({
-        runRound: async () => {
+        runRound: async (trace) => {
           await purgeNowAndThen();
-          return (await dispatchBatch()) === 0 ? "idle" : "more";
+          return (await dispatchBatch(formatTraceparent(trace))) === 0 ? "idle" : "more";
         },
         intervalMs: settings.pollMs,
         logger,
         name: "outbox",
+        ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
       }),
   });
 }
