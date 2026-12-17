@@ -9,6 +9,7 @@ import { AssigneesSection } from "./AssigneesSection.tsx";
 import { namespaceOf } from "../services/namespaceOf.ts";
 import { useNamespaceName } from "../hooks/useNamespaceName.ts";
 import type { IPermissionDetailsProps } from "../interfaces/IPermissionDetailsProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The page of a permission that was read.
@@ -18,6 +19,7 @@ import type { IPermissionDetailsProps } from "../interfaces/IPermissionDetailsPr
  */
 export function PermissionDetails({ permission }: IPermissionDetailsProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const can = useCan();
   const namespaceName = useNamespaceName();
   const name = permission.name ?? permission.id;
@@ -30,12 +32,12 @@ export function PermissionDetails({ permission }: IPermissionDetailsProps): JSX.
         title={name}
         description={permission.description}
       />
-      <PageSection title={i18n.t("orgAccess.permissions.details")}>
+      <PageSection title={t("permissionsDetails")}>
         <DescriptionList
           items={[
-            { term: i18n.t("orgAccess.id"), details: <Code>{permission.id}</Code> },
+            { term: t("id"), details: <Code>{permission.id}</Code> },
             {
-              term: i18n.t("orgAccess.permissions.namespace"),
+              term: t("permissionsNamespace"),
               details: namespaceName(namespaceOf(permission)),
             },
           ]}

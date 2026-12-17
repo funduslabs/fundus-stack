@@ -8,9 +8,10 @@ import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../../hooks/useCan.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useAllRoles } from "../hooks/useCatalogue.ts";
+import { useAllRoles } from "../hooks/useAllRoles.ts";
 import { RoleFormDialog } from "./RoleFormDialog.tsx";
 import { useRoleColumns } from "../hooks/useRoleColumns.tsx";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The roles of the organisation: the built-in `owner`, `admin` and
@@ -22,6 +23,7 @@ import { useRoleColumns } from "../hooks/useRoleColumns.tsx";
  */
 export function RolesPage(): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const navigate = useNavigate();
   const can = useCan();
   const [isCreating, setIsCreating] = useState(false);
@@ -37,7 +39,7 @@ export function RolesPage(): JSX.Element {
   }
   const createButton = can(PLATFORM_PERMISSIONS.manageAccess) && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {i18n.t("orgAccess.roles.create")}
+      <Plus /> {t("rolesCreate")}
     </Button>
   );
   return (

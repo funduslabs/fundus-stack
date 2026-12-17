@@ -55,7 +55,6 @@
   "orgAccess": {
     "name": "Name",
     "description": "Beschreibung",
-    "id": "ID",
     "actions": "Aktionen",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -86,75 +85,13 @@
       "title": "Teams"
     },
     "roles": {
-      "title": "Rollen",
-      "kind": "Art",
-      "builtIn": "Eingebaut",
-      "custom": "Eigene",
-      "create": "Rolle anlegen",
-      "createTitle": "Rolle anlegen",
-      "formDescription": "Du kannst einer Rolle nur Berechtigungen geben, die du selbst hast.",
-      "edit": "Umbenennen",
-      "editTitle": "{{name}} umbenennen",
-      "created": "Rolle {{name}} angelegt",
-      "saved": "Rolle {{name}} gespeichert",
-      "delete": "Rolle löschen",
-      "deleteTitle": "{{name}} löschen?",
-      "deleteDescription": "Alle, die diese Rolle haben, verlieren ihre Berechtigungen.",
-      "deleted": "Rolle {{name}} gelöscht",
-      "permissions": "Berechtigungen",
-      "permissionsDescription": "Was alle mit dieser Rolle tun dürfen.",
-      "ownerPermissions": "Der Owner hat jede Berechtigung; das lässt sich nicht ändern.",
-      "reset": "Zurücksetzen",
-      "savePermissions": "Berechtigungen speichern",
-      "permissionsSaved": "Berechtigungen von {{name}} gespeichert"
+      "title": "Rollen"
     },
     "permissions": {
-      "title": "Berechtigungen",
-      "details": "Details",
-      "namespace": "Plattform oder Produkt"
-    },
-    "grants": {
-      "platformNamespace": "Plattform",
-      "rolesTitle": "Rollen",
-      "rolesDescription": "Direkt vergebene Rollen.",
-      "rolesEmpty": "{{name}} hat keine direkt vergebenen Rollen",
-      "permissionsTitle": "Berechtigungen",
-      "permissionsDescription": "Direkt vergebene Berechtigungen, zusätzlich zu denen der Rollen.",
-      "permissionsEmpty": "{{name}} hat keine direkt vergebenen Berechtigungen",
-      "reach": "Gilt für",
-      "withSubteams": "Mitglieder und Unterteams",
-      "directOnly": "Direkte Mitglieder",
-      "includeSubteams": "Unterteams einschließen",
-      "includeSubteamsDescription": "Auch den Mitgliedern jedes Unterteams geben, in jeder Tiefe.",
-      "remove": "{{name}} entfernen",
-      "removed": "{{name}} entfernt",
-      "removedFrom": "{{name}} von {{subject}} entfernt",
-      "assign": {
-        "roles": "Rollen vergeben",
-        "permissions": "Berechtigungen vergeben",
-        "rolesTitle": "Rollen an {{name}} vergeben",
-        "permissionsTitle": "Berechtigungen an {{name}} vergeben",
-        "description": "Du kannst nur Zugriff vergeben, den du selbst hast.",
-        "submit": "Vergeben",
-        "refused": "Nicht vergeben",
-        "rolesDone_one": "{{count}} Rolle vergeben",
-        "rolesDone_other": "{{count}} Rollen vergeben",
-        "permissionsDone_one": "{{count}} Berechtigung vergeben",
-        "permissionsDone_other": "{{count}} Berechtigungen vergeben"
-      }
+      "title": "Berechtigungen"
     },
     "assignees": {
-      "title": "Vergeben an",
-      "rolesDescription": "Benutzer, Teams und Servicekonten, die diese Rolle direkt haben.",
-      "permissionsDescription": "Benutzer, Teams und Servicekonten, die diese Berechtigung direkt haben, nicht über eine Rolle.",
-      "type": "Art",
-      "assign": "Vergeben",
-      "assignTitle": "{{name}} vergeben",
-      "empty": "An niemanden direkt vergeben",
-      "assigned_one": "{{name}} an {{count}} Empfänger vergeben",
-      "assigned_other": "{{name}} an {{count}} Empfänger vergeben",
-      "alreadyHeld_one": "{{count}} hatte es schon und bleibt unverändert.",
-      "alreadyHeld_other": "{{count}} hatten es schon und bleiben unverändert."
+      "type": "Art"
     },
     "picker": {
       "kind": "Art",
@@ -232,27 +169,8 @@
     "save": "Änderungen speichern",
     "saved": "Einstellungen gespeichert"
   },
-  "access": {
-    "roles": "Rollen",
-    "permissions": "Berechtigungen",
-    "name": "Name",
-    "add": "Hinzufügen",
-    "remove": "{{name}} entfernen",
-    "roleEmpty": "Keine direkt vergebenen Rollen.",
-    "permissionEmpty": "Keine direkt vergebenen Berechtigungen.",
-    "roleSelect": "Hinzuzufügende Rolle",
-    "permissionSelect": "Hinzuzufügende Berechtigung",
-    "rolePlaceholder": "Rolle auswählen",
-    "permissionPlaceholder": "Berechtigung auswählen",
-    "added": "{{name}} wurde vergeben.",
-    "removed": "{{name}} wurde entzogen."
-  },
   "serviceAccounts": {
-    "title": "Dienstkonten",
-    "access": {
-      "title": "Rollen und Berechtigungen",
-      "description": "Diesem Konto direkt gegeben. Es hat keine Berechtigung, bis es eine erhält."
-    }
+    "title": "Dienstkonten"
   },
   "admin": {
     "back": "Abbrechen",

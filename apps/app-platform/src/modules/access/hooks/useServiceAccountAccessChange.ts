@@ -5,6 +5,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IServiceAccountAccessChange } from "../interfaces/IServiceAccountAccessChange.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * Gives a service account a role or permission directly, or takes it back
@@ -18,6 +19,7 @@ export function useServiceAccountAccessChange(
   serviceAccountId: string,
 ): UseMutationResult<void, Error, IServiceAccountAccessChange> {
   const { i18n } = useHost();
+  const t = useAccessText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   return useMutation({
@@ -35,7 +37,7 @@ export function useServiceAccountAccessChange(
       await queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", kind, serviceAccountId),
       });
-      toast(i18n.t(action === "add" ? "access.added" : "access.removed", { name: label }), {
+      toast(t(action === "add" ? "editorAdded" : "editorRemoved", { name: label }), {
         variant: "success",
       });
     },

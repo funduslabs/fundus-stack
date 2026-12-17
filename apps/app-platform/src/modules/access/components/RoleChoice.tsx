@@ -2,7 +2,7 @@ import { Fieldset, Spinner } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useAllRoles } from "../hooks/useCatalogue.ts";
+import { useAllRoles } from "../hooks/useAllRoles.ts";
 import type { IAccessChoiceProps } from "../interfaces/IAccessChoiceProps.ts";
 import { RoleChoiceItem } from "./RoleChoiceItem.tsx";
 

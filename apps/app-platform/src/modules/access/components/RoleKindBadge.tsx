@@ -1,7 +1,7 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRoleKindBadgeProps } from "../interfaces/IRoleKindBadgeProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Whether a role is built in (`owner`, `admin`, `member`) or custom.
@@ -10,10 +10,10 @@ import type { IRoleKindBadgeProps } from "../interfaces/IRoleKindBadgeProps.ts";
  * @returns The badge.
  */
 export function RoleKindBadge({ role }: IRoleKindBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   return role.builtIn == null ? (
-    <Badge>{i18n.t("orgAccess.roles.custom")}</Badge>
+    <Badge>{t("rolesCustom")}</Badge>
   ) : (
-    <Badge tone="data">{i18n.t("orgAccess.roles.builtIn")}</Badge>
+    <Badge tone="data">{t("rolesBuiltIn")}</Badge>
   );
 }

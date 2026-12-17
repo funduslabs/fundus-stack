@@ -1,5 +1,7 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import { type AccessInput, assignAccess, directAccessIds } from "./organizationWrites.ts";
+import type { IAccessInput } from "../interfaces/IAccessInput.ts";
+import { assignAccess } from "./assignAccess.ts";
+import { readDirectAccessIds } from "./readDirectAccessIds.ts";
 
 /**
  * Gives a subject the roles or permissions it does not hold directly yet.
@@ -10,8 +12,8 @@ import { type AccessInput, assignAccess, directAccessIds } from "./organizationW
  * @param input The subject and what to give it.
  * @returns How many were given.
  */
-export async function assignMissingAccess(fetch: PlatformFetch, input: AccessInput): Promise<number> {
-  const held = await directAccessIds(fetch, input);
+export async function assignMissingAccess(fetch: PlatformFetch, input: IAccessInput): Promise<number> {
+  const held = await readDirectAccessIds(fetch, input);
   const ids = input.ids.filter((id) => !held.has(id));
   if (ids.length > 0) await assignAccess(fetch, { ...input, ids });
   return ids.length;

@@ -7,6 +7,7 @@ import { RolePermissionsActions } from "./RolePermissionsActions.tsx";
 import { RolePermissionsChecklist } from "./RolePermissionsChecklist.tsx";
 import { useRolePermissionsDraft } from "../hooks/useRolePermissionsDraft.ts";
 import { useSaveRolePermissions } from "../hooks/useSaveRolePermissions.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The permissions a role confers, changed as a whole set.
@@ -16,6 +17,7 @@ import { useSaveRolePermissions } from "../hooks/useSaveRolePermissions.ts";
  */
 export function RolePermissions({ role, isEditable }: IRolePermissionsProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const { resource } = role;
   const draft = useRolePermissionsDraft({ role });
   const save = useSaveRolePermissions(resource.attributes.name ?? resource.id);
@@ -25,10 +27,8 @@ export function RolePermissions({ role, isEditable }: IRolePermissionsProps): JS
   const isOwner = resource.attributes.builtIn === "owner";
   return (
     <PageSection
-      title={i18n.t("orgAccess.roles.permissions")}
-      description={i18n.t(
-        isOwner ? "orgAccess.roles.ownerPermissions" : "orgAccess.roles.permissionsDescription",
-      )}
+      title={t("rolesPermissions")}
+      description={t(isOwner ? "rolesOwnerPermissions" : "rolesPermissionsDescription")}
       actions={
         isEditable && <RolePermissionsActions draft={draft} isSaving={save.isPending} onSave={handleSave} />
       }

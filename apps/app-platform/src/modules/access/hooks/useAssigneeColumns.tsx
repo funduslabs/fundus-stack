@@ -7,6 +7,7 @@ import { AssigneeReach } from "../components/AssigneeReach.tsx";
 import type { IUseAssigneeColumnsArgs } from "../interfaces/IUseAssigneeColumnsArgs.ts";
 import { useRemoveAssignee } from "./useRemoveAssignee.ts";
 import { useRemoveColumn } from "./useRemoveColumn.tsx";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * The columns of the assignees table: name (teams link to their page),
@@ -22,6 +23,7 @@ export function useAssigneeColumns({
   canManage,
 }: IUseAssigneeColumnsArgs): IDataTableColumn<Assignee>[] {
   const { i18n } = useHost();
+  const t = useAccessText();
   const names = usePrincipalNames(assignees);
   const nameOf = (assignee: Assignee): string => names.get(assignee.id) ?? assignee.id;
   const remove = useRemoveColumn(useRemoveAssignee(kind, target, names), nameOf);
@@ -38,7 +40,7 @@ export function useAssigneeColumns({
     },
     {
       id: "reach",
-      header: i18n.t("orgAccess.grants.reach"),
+      header: t("grantsReach"),
       cell: (assignee) => <AssigneeReach assignee={assignee} />,
     },
   ];

@@ -1,12 +1,12 @@
 import type { Assignee } from "@fundusstack/platform-sdk";
 import { CHANGES } from "../../../constants/CHANGES.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
-import { unassignAccess } from "../services/organizationWrites.ts";
+import { unassignAccess } from "../services/unassignAccess.ts";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 import type { IAccessTarget } from "../interfaces/IAccessTarget.ts";
 import type { IRemoval } from "../interfaces/IRemoval.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * Takes a role or permission back from one of its assignees.
@@ -21,13 +21,13 @@ export function useRemoveAssignee(
   target: IAccessTarget,
   names: ReadonlyMap<string, string>,
 ): IRemoval<Assignee> {
-  const { i18n } = useHost();
+  const t = useAccessText();
   const onError = useWriteErrorToast();
   const write = useOrganizationWrite({
     changes: CHANGES.access,
     write: unassignAccess,
     success: ({ subject }) =>
-      i18n.t("orgAccess.grants.removedFrom", {
+      t("grantsRemovedFrom", {
         name: target.name,
         subject: names.get(subject.id) ?? subject.id,
       }),

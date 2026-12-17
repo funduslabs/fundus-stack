@@ -1,11 +1,12 @@
 import { toast } from "@fundusstack/ui";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import type { AccessInput } from "../services/organizationWrites.ts";
+import type { IAccessInput } from "../interfaces/IAccessInput.ts";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 import { assignMissingAccess } from "../services/assignMissingAccess.ts";
+import { useAccessText } from "./useAccessText.ts";
+import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
 
 /**
  * Gives a subject roles or permissions it does not hold yet and closes the dialog.
@@ -17,13 +18,13 @@ import { assignMissingAccess } from "../services/assignMissingAccess.ts";
 export function useAssignAccess(
   kind: IAccessKind,
   onOpenChange: (open: boolean) => void,
-): UseMutationResult<number, Error, AccessInput> {
-  const { i18n } = useHost();
+): UseMutationResult<number, Error, IAccessInput> {
+  const t = useAccessText();
   return useOrganizationWrite({
     changes: CHANGES.access,
     write: assignMissingAccess,
     done: (count) => {
-      toast(i18n.t(`orgAccess.grants.assign.${kind}Done`, { count }), { variant: "success" });
+      toast(t(ACCESS_KIND_TEXTS[kind].assigned, { count }), { variant: "success" });
       onOpenChange(false);
     },
   });

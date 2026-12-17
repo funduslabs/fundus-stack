@@ -1,5 +1,7 @@
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IAssignmentEditorLabels } from "../interfaces/IAssignmentEditorLabels.ts";
+import { useAccessText } from "./useAccessText.ts";
+import { EDITOR_TEXTS } from "../constants/EDITOR_TEXTS.ts";
 
 /**
  * The texts of an `AssignmentEditor` of roles or of permissions, in the page's language.
@@ -9,15 +11,16 @@ import type { IAssignmentEditorLabels } from "../interfaces/IAssignmentEditorLab
  */
 export function useAssignmentEditorLabels(kind: "role" | "permission"): IAssignmentEditorLabels {
   const { i18n } = useHost();
+  const t = useAccessText();
   return {
-    title: i18n.t(kind === "role" ? "access.roles" : "access.permissions"),
-    name: i18n.t("access.name"),
-    empty: i18n.t(`access.${kind}Empty`),
-    add: i18n.t("access.add"),
-    select: i18n.t(`access.${kind}Select`),
-    placeholder: i18n.t(`access.${kind}Placeholder`),
+    title: t(EDITOR_TEXTS[kind].title),
+    name: t("editorName"),
+    empty: t(EDITOR_TEXTS[kind].empty),
+    add: t("editorAdd"),
+    select: t(EDITOR_TEXTS[kind].select),
+    placeholder: t(EDITOR_TEXTS[kind].placeholder),
     search: i18n.t("common.search"),
     noResults: i18n.t("common.noResults"),
-    getRemoveLabel: (name) => i18n.t("access.remove", { name }),
+    getRemoveLabel: (name) => t("editorRemove", { name }),
   };
 }

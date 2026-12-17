@@ -1,4 +1,5 @@
 import { useHost } from "../../../hooks/useHost.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * The name of a permission namespace in the page's language: the platform,
@@ -7,9 +8,10 @@ import { useHost } from "../../../hooks/useHost.ts";
  * @returns The function that names a namespace.
  */
 export function useNamespaceName(): (namespace: string) => string {
-  const { i18n, modules } = useHost();
+  const t = useAccessText();
+  const { modules } = useHost();
   return (namespace) => {
-    if (namespace === "platform") return i18n.t("orgAccess.grants.platformNamespace");
+    if (namespace === "platform") return t("grantsPlatformNamespace");
     return modules.find(({ module }) => module.slug === namespace)?.module.name ?? namespace;
   };
 }

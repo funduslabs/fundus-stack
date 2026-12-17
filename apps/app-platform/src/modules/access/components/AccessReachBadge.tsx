@@ -1,7 +1,7 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IAccessReachBadgeProps } from "../interfaces/IAccessReachBadgeProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Whom a team's assignment reaches: its direct members, or also those of its subteams.
@@ -10,10 +10,10 @@ import type { IAccessReachBadgeProps } from "../interfaces/IAccessReachBadgeProp
  * @returns The badge.
  */
 export function AccessReachBadge({ isIncludingSubteams }: IAccessReachBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   return (
     <Badge tone={isIncludingSubteams ? "data" : "neutral"}>
-      {i18n.t(isIncludingSubteams ? "orgAccess.grants.withSubteams" : "orgAccess.grants.directOnly")}
+      {t(isIncludingSubteams ? "grantsWithSubteams" : "grantsDirectOnly")}
     </Badge>
   );
 }

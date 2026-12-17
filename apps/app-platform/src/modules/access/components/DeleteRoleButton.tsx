@@ -16,6 +16,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
 import type { IDeleteRoleButtonProps } from "../interfaces/IDeleteRoleButtonProps.ts";
 import { useDeleteRole } from "../hooks/useDeleteRole.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Deletes a custom role after asking; a refusal shows in a toast.
@@ -25,6 +26,7 @@ import { useDeleteRole } from "../hooks/useDeleteRole.ts";
  */
 export function DeleteRoleButton({ version, name }: IDeleteRoleButtonProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const remove = useDeleteRole(name);
   const onError = useWriteErrorToast();
   function handleConfirm(): void {
@@ -34,13 +36,13 @@ export function DeleteRoleButton({ version, name }: IDeleteRoleButtonProps): JSX
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="danger">
-          <Trash2 /> {i18n.t("orgAccess.roles.delete")}
+          <Trash2 /> {t("rolesDelete")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{i18n.t("orgAccess.roles.deleteTitle", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{i18n.t("orgAccess.roles.deleteDescription")}</AlertDialogDescription>
+          <AlertDialogTitle>{t("rolesDeleteTitle", { name })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("rolesDeleteDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{i18n.t("orgAccess.cancel")}</AlertDialogCancel>

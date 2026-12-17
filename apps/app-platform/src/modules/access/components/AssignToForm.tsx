@@ -1,6 +1,5 @@
 import { DialogBody } from "@fundusstack/ui";
 import { type FormEvent, type JSX, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import { PrincipalPicker } from "../../../components/PrincipalPicker.tsx";
 import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
 import { principalKey } from "../../../services/principalKey.ts";
@@ -10,6 +9,7 @@ import type { IAssignToDialogProps } from "../interfaces/IAssignToDialogProps.ts
 import { SubteamsSwitch } from "./SubteamsSwitch.tsx";
 import { WriteRefusal } from "./WriteRefusal.tsx";
 import { useAssignTo } from "../hooks/useAssignTo.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The choice of principals and its submission.
@@ -18,7 +18,7 @@ import { useAssignTo } from "../hooks/useAssignTo.ts";
  * @returns The form.
  */
 export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignToDialogProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   const [selected, setSelected] = useState<Map<string, IPrincipalReference>>(new Map());
   const [isIncludingSubteams, setIsIncludingSubteams] = useState(false);
   const write = useAssignTo(kind, target, onOpenChange);
@@ -42,7 +42,7 @@ export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignTo
         {isChoosingTeams && (
           <SubteamsSwitch checked={isIncludingSubteams} onCheckedChange={setIsIncludingSubteams} />
         )}
-        <WriteRefusal title={i18n.t("orgAccess.grants.assign.refused")} error={write.error} />
+        <WriteRefusal title={t("grantsAssignRefused")} error={write.error} />
       </DialogBody>
       <AssignFooter isPending={write.isPending} isEmpty={selected.size === 0} onCancel={handleCancel} />
     </form>

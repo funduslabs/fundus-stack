@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IAssigneesListProps } from "../interfaces/IAssigneesListProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The assignees read so far, with a button that reads the next page.
@@ -12,6 +13,7 @@ import type { IAssigneesListProps } from "../interfaces/IAssigneesListProps.ts";
  */
 export function AssigneesList({ query, assignees, columns }: IAssigneesListProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   function handleRetry(): void {
     void query.refetch();
   }
@@ -24,12 +26,12 @@ export function AssigneesList({ query, assignees, columns }: IAssigneesListProps
         <InlineReadError error={query.error} onRetry={handleRetry} />
       ) : (
         <DataTable
-          caption={i18n.t("orgAccess.assignees.title")}
+          caption={t("assigneesTitle")}
           columns={columns}
           rows={assignees}
           getRowId={(assignee) => `${assignee.type}:${assignee.id}`}
           isLoading={query.isPending}
-          emptyState={i18n.t("orgAccess.assignees.empty")}
+          emptyState={t("assigneesEmpty")}
         />
       )}
       {query.hasNextPage && (

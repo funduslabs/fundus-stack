@@ -1,6 +1,7 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
-import { assignAccess, directAccessIds } from "./organizationWrites.ts";
+import { assignAccess } from "./assignAccess.ts";
+import { readDirectAccessIds } from "./readDirectAccessIds.ts";
 import type { IAssignToArgs } from "../interfaces/IAssignToArgs.ts";
 
 /**
@@ -20,8 +21,13 @@ export async function assignTo(
   const { kind, targetId } = input;
   const given: IPrincipalReference[] = [];
   for (const subject of input.principals) {
-    if ((await directAccessIds(fetch, { subject, kind })).has(targetId)) continue;
-    await assignAccess(fetch, { subject, kind, ids: [targetId], includeSubteams: input.isIncludingSubteams });
+    if ((await readDirectAccessIds(fetch, { subject, kind })).has(targetId)) continue;
+    await assignAccess(fetch, {
+      subject,
+      kind,
+      ids: [targetId],
+      isIncludingSubteams: input.isIncludingSubteams,
+    });
     given.push(subject);
   }
   return given;

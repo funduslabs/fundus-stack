@@ -11,6 +11,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IServiceAccountAccessProps } from "../interfaces/IServiceAccountAccessProps.ts";
 import { ServiceAccountEditors } from "./ServiceAccountEditors.tsx";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The roles and permissions given to a service account directly (ADR
@@ -23,6 +24,7 @@ import { ServiceAccountEditors } from "./ServiceAccountEditors.tsx";
  */
 export function ServiceAccountAccess({ serviceAccount, canManage }: IServiceAccountAccessProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const assignedRoles = useServiceAccountRoles(serviceAccount.id);
   const assignedPermissions = useServiceAccountPermissions(serviceAccount.id);
   const roles = useAllItems(useRoles());
@@ -30,10 +32,7 @@ export function ServiceAccountAccess({ serviceAccount, canManage }: IServiceAcco
   const failed = assignedRoles.error ?? assignedPermissions.error;
   const isPending = assignedRoles.isPending || assignedPermissions.isPending;
   return (
-    <PageSection
-      title={i18n.t("serviceAccounts.access.title")}
-      description={i18n.t("serviceAccounts.access.description")}
-    >
+    <PageSection title={t("serviceAccountTitle")} description={t("serviceAccountDescription")}>
       {failed !== null && <Alert tone="danger">{errorText(i18n, failed)}</Alert>}
       {failed === null && isPending && <Skeleton className="h-24" />}
       {failed === null && !isPending && (

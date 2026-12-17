@@ -1,9 +1,9 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import { updateRole } from "../services/organizationWrites.ts";
+import { updateRole } from "../services/updateRole.ts";
 import type { IRolePermissionsChange } from "../interfaces/IRolePermissionsChange.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * Saves the permissions of a role as a whole set, with `If-Match`.
@@ -12,10 +12,10 @@ import type { IRolePermissionsChange } from "../interfaces/IRolePermissionsChang
  * @returns The mutation.
  */
 export function useSaveRolePermissions(name: string): UseMutationResult<void, Error, IRolePermissionsChange> {
-  const { i18n } = useHost();
+  const t = useAccessText();
   return useOrganizationWrite({
     changes: CHANGES.roles,
     write: (fetch, input: IRolePermissionsChange) => updateRole(fetch, input),
-    success: () => i18n.t("orgAccess.roles.permissionsSaved", { name }),
+    success: () => t("rolesPermissionsSaved", { name }),
   });
 }
