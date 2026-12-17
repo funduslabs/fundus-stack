@@ -143,6 +143,19 @@ Feature: Stream realtime events
     Then "bob" receives the event "platform.team.member_added"
     And the streamed event value "/data/memberId" is "{bob.id}"
 
+  Scenario: A stream that receives no event for more than 30 s stays open
+    When "alice" opens the event stream of tenant "acme"
+    And 31 seconds pass
+    Then the event stream of "alice" is open
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-9-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "alice" receives the event "notes.notebook.created"
+
   Scenario: A stream ends when its session is signed out
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
