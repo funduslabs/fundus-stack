@@ -1,4 +1,4 @@
-import type { ChangeAssignmentsInput } from "./ChangeAssignmentsInput.ts";
+import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
 
 /**
  * The entries of a linkage document to resolve into roles or permissions.

@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import type { SubjectInTransactionInput } from "../interfaces/SubjectInTransactionInput.ts";
+import type { SubjectInTransactionInput } from "../../../interfaces/SubjectInTransactionInput.ts";
 import { deleteSubjectAssignmentRows } from "../repositories/deleteSubjectAssignmentRows.ts";
 import { dropAssignment } from "./dropAssignment.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";

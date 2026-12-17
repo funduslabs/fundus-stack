@@ -1,6 +1,6 @@
 import { hasTenantPermission, permissionNotHeldError } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { InvitationRolesInput } from "../interfaces/InvitationRolesInput.ts";
+import type { InvitationRolesInput } from "../../../interfaces/InvitationRolesInput.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
 
