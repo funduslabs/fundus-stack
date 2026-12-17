@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Response to `client_credentials` and `token-exchange`; no refresh token.
+ * Response to `client_credentials`, `token-exchange` and `jwt-bearer`; no refresh token.
  *
  * The OpenAPI component `ProductCredentialResponse`.
  */

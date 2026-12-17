@@ -17,6 +17,7 @@ export const tenantDataTables: readonly TenantDataTable[] = [
   { table: "oauth_consent" },
   { table: "oauth_grant" },
   { table: "oauth_application" },
+  { table: "identity_delegation", objectType: "delegation" },
   { table: "identity_recovery_code" },
   { table: "identity_mfa_factor" },
   { table: "identity_session" },

@@ -1,4 +1,6 @@
 import {
+  endDelegationsOfDisabledProduct,
+  endDelegationsOfRemovedUser,
   revokeCredentialsOfServiceAccount,
   revokeCredentialsOfSuspendedTenant,
   revokeSessionsOfDeactivatedUser,
@@ -25,8 +27,8 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
  * What the modules do with the outbox's events, after the commit
  * of a state change. Event consumers run in this order for every event;
  * reactions that emit events of their own (the end of a tenant's setup,
- * revoked sessions, credentials of service accounts and OAuth authorisations,
- * suspended service accounts) come before
+ * revoked sessions, credentials of service accounts, OAuth authorisations and
+ * delegations, suspended service accounts) come before
  * the webhook deliveries (tenant subscriptions, then the webhook
  * subscribers of products) and the realtime fan-out of the event itself.
  * In-app notifications come last: a failure to create them holds back none
@@ -44,6 +46,8 @@ export const outboxConsumers: OutboxConsumers = {
     revokeServiceAccountTokensOfMovedTenant,
     endAuthorizationsOfRemovedUser,
     endAuthorizationsOfSuspendedTenant,
+    endDelegationsOfRemovedUser,
+    endDelegationsOfDisabledProduct,
     revokeGrantsOfMovedTenant,
     suspendServiceAccountsOfDeactivatedOwner,
     removeNotificationsOfDeletedUser,

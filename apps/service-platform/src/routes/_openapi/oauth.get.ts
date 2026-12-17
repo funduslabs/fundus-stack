@@ -414,6 +414,39 @@ defineRouteMeta({
               },
             },
           },
+          JwtBearerRequest: {
+            type: "object",
+            description:
+              "A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.\n\n**The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.\n",
+            required: ["grant_type", "assertion", "audience"],
+            properties: {
+              grant_type: { const: "urn:ietf:params:oauth:grant-type:jwt-bearer" },
+              assertion: {
+                type: "string",
+                description:
+                  "The JWT the calling service signed: `iss` its slug, `sub` the id of the user, `tenantId`, `aud`, `exp` and `jti`.",
+              },
+              audience: {
+                type: "string",
+                description: "The slug of the receiver: `platform` or another service of the installation.",
+                examples: ["platform"],
+              },
+              client_id: {
+                type: "string",
+                description: "Optional next to `client_assertion`.",
+                examples: ["notes"],
+              },
+              client_assertion_type: {
+                type: "string",
+                description:
+                  "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.",
+              },
+              client_assertion: {
+                type: "string",
+                description: "The signed assertion of the service with `private_key_jwt` (RFC 7523).",
+              },
+            },
+          },
           UserTokenResponse: {
             type: "object",
             description: "Response to `authorization_code` and `refresh_token`.",
@@ -445,7 +478,8 @@ defineRouteMeta({
           },
           ProductCredentialResponse: {
             type: "object",
-            description: "Response to `client_credentials` and `token-exchange`; no refresh token.",
+            description:
+              "Response to `client_credentials`, `token-exchange` and `jwt-bearer`; no refresh token.",
             required: ["access_token", "token_type", "expires_in"],
             properties: {
               access_token: {
@@ -469,7 +503,7 @@ defineRouteMeta({
           ProductCredentialClaims: {
             type: "object",
             description:
-              "Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,\n`typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;\nwhat the principal in `sub` may do is evaluated in SpiceDB. After a token\nexchange `sub` is the principal the service acts for, and `act.sub` the service.\n",
+              "Payload of the JWT of a service (`client_credentials`, `token-exchange` or `jwt-bearer`). Header: `alg: RS256`,\n`typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;\nwhat the principal in `sub` may do is evaluated in SpiceDB. After a token\nexchange or a jwt-bearer grant `sub` is the principal the service acts for, and `act.sub` the service.\n",
             required: ["iss", "aud", "sub", "tenantId", "client_id", "jti", "iat", "exp"],
             properties: {
               iss: {

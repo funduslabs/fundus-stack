@@ -197,6 +197,7 @@ Feature: Change relationships in a service's namespace
       | tenant:{acme.id}                 | owner    | user:{bob.id}       |
       | tenant:{acme.id}                 | service  | service_account:notes |
       | product_namespace:wiki           | writer   | service_account:notes |
+      | delegation:del_{scenario}        | delegate | service_account:notes |
 
   @operation:createRelationshipUpdate:403
   Scenario: A resource or subject of another organization is refused

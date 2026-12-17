@@ -1,0 +1,36 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
+import { endDelegation } from "./endDelegation.ts";
+
+/** The events whose user's delegations end, and the `reason` of their `platform.delegation.revoked`. */
+const REASONS: Readonly<Record<string, string>> = {
+  "platform.user.deactivated": "user_deactivated",
+  "platform.user.deleted": "user_deleted",
+};
+
+/**
+ * Outbox consumer of `platform.user.deactivated` and `platform.user.deleted`:
+ * ends every delegation the user had made by then, with
+ * `platform.delegation.revoked` for each. The jwt-bearer grant refuses the
+ * user already, because a delegation needs the user to be a member of the
+ * tenant; this makes the end permanent, so a reactivated user delegates anew.
+ */
+export const endDelegationsOfRemovedUser: EventConsumer = async (context, event) => {
+  const reason = REASONS[event.type];
+  if (reason === undefined) return;
+  const { userId } = event.data as { readonly userId?: unknown };
+  if (typeof userId !== "string") return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: async (transaction) => {
+      const ended = await deleteDelegationRows(transaction, {
+        userId,
+        createdUntil: new Date(event.occurredAt),
+      });
+      for (const delegation of ended) {
+        await endDelegation(transaction, { delegation, reason, actor: event.actor });
+      }
+    },
+  });
+};

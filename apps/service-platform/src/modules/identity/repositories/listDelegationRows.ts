@@ -1,0 +1,49 @@
+import { and, asc, desc, eq, gt, sql, type SQL } from "drizzle-orm";
+import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
+import type { Delegation } from "../interfaces/Delegation.ts";
+import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
+import { identityDelegation } from "../tables/identityDelegation.ts";
+
+/** The sort expressions of delegations: creation time in milliseconds, then the id. */
+const COLUMNS: Readonly<Record<string, SQL>> = {
+  createdAt: sql`date_trunc('milliseconds', ${identityDelegation.createdAt})`,
+  id: sql`${identityDelegation.id}::text`,
+};
+
+/**
+ * Reads the delegations of a user that have not expired, in the sort
+ * order, starting after the cursor (keyset pagination).
+ */
+export async function listDelegationRows(
+  transaction: TenantTransaction,
+  input: SubjectListQuery,
+): Promise<Delegation[]> {
+  const columns = input.sort.map((field) => COLUMNS[field.field] as SQL);
+  const after =
+    input.cursor === undefined
+      ? undefined
+      : keysetCondition(
+          input.sort.map((field, index) => ({
+            column: columns[index] as SQL,
+            direction: field.direction,
+            value: field.field === "id" ? input.cursor?.[index] : sql`${input.cursor?.[index]}::timestamptz`,
+          })),
+        );
+  return transaction.database
+    .select()
+    .from(identityDelegation)
+    .where(
+      and(
+        eq(identityDelegation.tenantId, transaction.tenantId),
+        eq(identityDelegation.userId, input.subjectId),
+        gt(identityDelegation.expiresAt, new Date()),
+        after,
+      ),
+    )
+    .orderBy(
+      ...input.sort.map((field, index) =>
+        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
+      ),
+    )
+    .limit(input.limit);
+}

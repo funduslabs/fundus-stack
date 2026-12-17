@@ -1,0 +1,81 @@
+import { jsonApiMediaType } from "@fundusstack/server";
+import {
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "../../../../../../http/serverReaders.ts";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  createDelegationHandler,
+  createDelegationHeadersSchema,
+  delegationsCreateDocumentSchema,
+  delegationsDocumentSchema,
+} from "../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createDelegation",
+    tags: ["delegations"],
+    summary: "Let a service act for you outside a request",
+    description:
+      "The `service` may then get a JWT for you with the `jwt-bearer` grant at `/auth/oauth/token` (policy § 9.7 (2)), for each of the `receivers` (`platform` or other services), until `expiresAt`. It works in your name, with your permissions; `act` in its JWTs names it. The delegation is a SpiceDB relationship, written before the answer.\n\nBounded: `service` must be a service of the installation that the organization has enabled, every receiver `platform` or another such service, and `expiresAt` in the future and at most 90 days away (422 otherwise). One delegation per service: a second one is 409 while the first has not expired (revoke it first). The session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot hand your rights to a service. Only a session of yours creates one: no service, not even one acting for you, can grant itself a delegation.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/DelegationsCreateDocument" } },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/DelegationsDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/ReauthenticationRequired" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-credential": "forwarded",
+    "x-fundus-permission": "self",
+    "x-fundus-events": ["platform.delegation.created"],
+  },
+});
+
+/** `POST /auth/delegations`: Let a service act for you outside a request. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createDelegation",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": { contentType: jsonApiMediaType, schema: delegationsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createDelegationHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: delegationsCreateDocumentSchema,
+    });
+    return createDelegationHandler(readRequestContext(event), { headers, body });
+  },
+});

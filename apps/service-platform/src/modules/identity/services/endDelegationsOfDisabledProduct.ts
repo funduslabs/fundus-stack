@@ -1,0 +1,36 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
+import { endDelegation } from "./endDelegation.ts";
+
+/**
+ * Outbox consumer of `platform.product.disabled`: ends every delegation to
+ * the service of that product, with `platform.delegation.revoked` (reason
+ * `product_disabled`) for each. Its service account leaves the tenant with
+ * the product, so the jwt-bearer grant refuses it already; enabling the
+ * product again does not bring the delegations back. The actor is `system`:
+ * an operator disables products, an event of an operator reaches only
+ * internal subscribers, and the organization must see that its users'
+ * delegations ended.
+ */
+export const endDelegationsOfDisabledProduct: EventConsumer = async (context, event) => {
+  if (event.type !== "platform.product.disabled") return;
+  const { productId } = event.data as { readonly productId?: unknown };
+  if (typeof productId !== "string") return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: async (transaction) => {
+      const ended = await deleteDelegationRows(transaction, {
+        service: productId,
+        createdUntil: new Date(event.occurredAt),
+      });
+      for (const delegation of ended) {
+        await endDelegation(transaction, {
+          delegation,
+          reason: "product_disabled",
+          actor: { type: "system" },
+        });
+      }
+    },
+  });
+};

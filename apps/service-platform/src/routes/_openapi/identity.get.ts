@@ -50,6 +50,94 @@ defineRouteMeta({
               },
             },
           },
+          DelegationsAttributes: {
+            type: "object",
+            properties: {
+              service: {
+                type: "string",
+                minLength: 1,
+                description: "Slug of the service of the installation that may act for you.",
+                examples: ["notes"],
+              },
+              receivers: {
+                type: "array",
+                minItems: 1,
+                maxItems: 20,
+                description:
+                  "Slugs of the services the service may call for you; `platform` for the platform.",
+                items: { type: "string", minLength: 1 },
+              },
+              expiresAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description: "When the delegation ends by itself; at most 90 days after it was created.",
+              },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          Delegations: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "delegations" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/DelegationsAttributes" },
+            },
+          },
+          DelegationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Delegations" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          DelegationsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Delegations" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          DelegationsCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "delegations" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      service: {
+                        type: "string",
+                        minLength: 1,
+                        description: "Slug of the service of the installation that may act for you.",
+                        examples: ["notes"],
+                      },
+                      receivers: {
+                        type: "array",
+                        minItems: 1,
+                        maxItems: 20,
+                        description:
+                          "Slugs of the services the service may call for you; `platform` for the platform.",
+                        items: { type: "string", minLength: 1 },
+                      },
+                      expiresAt: {
+                        $ref: "#/components/schemas/Timestamp",
+                        description: "When the delegation ends by itself; at most 90 days away.",
+                      },
+                    },
+                    required: ["service", "receivers", "expiresAt"],
+                  },
+                },
+              },
+            },
+          },
           MfaFactorsAttributes: {
             type: "object",
             properties: {
@@ -504,6 +592,7 @@ defineRouteMeta({
                 "refresh_token",
                 "client_credentials",
                 "urn:ietf:params:oauth:grant-type:token-exchange",
+                "urn:ietf:params:oauth:grant-type:jwt-bearer",
               ],
               code_challenge_methods_supported: ["S256"],
               token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
