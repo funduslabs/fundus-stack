@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { createDeletionConfirmationHandler } from "../../../../../modules/tenancy/handlers/createDeletionConfirmationHandler.ts";
+import { createDeletionConfirmationHandler } from "../../../../../modules/tenancy/services/createDeletionConfirmationHandler.ts";
 import { createDeletionConfirmationHeadersSchema } from "../../../../../modules/tenancy/schemas/createDeletionConfirmationHeadersSchema.ts";
 import { deletionConfirmationsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsCreateDocumentSchema.ts";
 import { deletionConfirmationsDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsDocumentSchema.ts";

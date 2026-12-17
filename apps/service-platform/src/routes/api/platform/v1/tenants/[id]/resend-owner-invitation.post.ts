@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { resendTenantOwnerInvitationHandler } from "../../../../../../modules/tenancy/handlers/resendTenantOwnerInvitationHandler.ts";
+import { resendTenantOwnerInvitationHandler } from "../../../../../../modules/tenancy/services/resendTenantOwnerInvitationHandler.ts";
 import { resendTenantOwnerInvitationHeadersSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationHeadersSchema.ts";
 import { resendTenantOwnerInvitationPathSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

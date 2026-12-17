@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { toTenantResource } from "../mappers/toTenantResource.ts";
+import { toTenantResource } from "./toTenantResource.ts";
 import type { ResendTenantOwnerInvitationRequest } from "../interfaces/ResendTenantOwnerInvitationRequest.ts";
-import { resendTenantOwnerInvitation } from "../services/resendTenantOwnerInvitation.ts";
+import { resendTenantOwnerInvitation } from "./resendTenantOwnerInvitation.ts";
 
 /**
  * `POST /tenants/{id}/resend-owner-invitation`: sends the owner invitation

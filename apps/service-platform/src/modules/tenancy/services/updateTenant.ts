@@ -8,7 +8,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ChangeTenantInput } from "../interfaces/ChangeTenantInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import { toTenantResource } from "../mappers/toTenantResource.ts";
+import { toTenantResource } from "./toTenantResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 import { assertOperatorAttributes } from "./assertOperatorAttributes.ts";

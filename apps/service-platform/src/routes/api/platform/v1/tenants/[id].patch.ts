@@ -10,7 +10,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { tenantsUpdateDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsUpdateDocumentSchema.ts";
-import { updateTenantHandler } from "../../../../../modules/tenancy/handlers/updateTenantHandler.ts";
+import { updateTenantHandler } from "../../../../../modules/tenancy/services/updateTenantHandler.ts";
 import { updateTenantHeadersSchema } from "../../../../../modules/tenancy/schemas/updateTenantHeadersSchema.ts";
 import { updateTenantPathSchema } from "../../../../../modules/tenancy/schemas/updateTenantPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";

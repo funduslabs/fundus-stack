@@ -1,8 +1,8 @@
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
-import { toDeletionConfirmationResource } from "../mappers/toDeletionConfirmationResource.ts";
-import { confirmDeletion } from "../services/confirmDeletion.ts";
+import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
+import { confirmDeletion } from "./confirmDeletion.ts";
 
 /**
  * `POST /deletion-confirmations`: a service confirms that it has deleted the

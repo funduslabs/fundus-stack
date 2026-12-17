@@ -1,8 +1,8 @@
 import { createResourceResult, type OperationResult, parseFieldsets } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetOrganizationRequest } from "../interfaces/GetOrganizationRequest.ts";
-import { toOrganizationResource } from "../mappers/toOrganizationResource.ts";
-import { readOrganization } from "../services/readOrganization.ts";
+import { toOrganizationResource } from "./toOrganizationResource.ts";
+import { readOrganization } from "./readOrganization.ts";
 
 /**
  * `GET /organization`: the organization of the host, for its members. Used

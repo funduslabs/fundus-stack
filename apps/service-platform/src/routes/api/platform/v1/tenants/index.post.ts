@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { createTenantHandler } from "../../../../../modules/tenancy/handlers/createTenantHandler.ts";
+import { createTenantHandler } from "../../../../../modules/tenancy/services/createTenantHandler.ts";
 import { createTenantHeadersSchema } from "../../../../../modules/tenancy/schemas/createTenantHeadersSchema.ts";
 import { tenantsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";

@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../services/readRequestContext.ts";
-import { getOrganizationHandler } from "../../../../modules/tenancy/handlers/getOrganizationHandler.ts";
+import { getOrganizationHandler } from "../../../../modules/tenancy/services/getOrganizationHandler.ts";
 import { getOrganizationQuerySchema } from "../../../../modules/tenancy/schemas/getOrganizationQuerySchema.ts";
 import { organizationsDocumentSchema } from "../../../../modules/tenancy/schemas/organizationsDocumentSchema.ts";
 

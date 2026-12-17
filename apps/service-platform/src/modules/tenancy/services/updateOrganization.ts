@@ -9,7 +9,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { OrganizationUpdate } from "../interfaces/OrganizationUpdate.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
-import { toOrganizationResource } from "../mappers/toOrganizationResource.ts";
+import { toOrganizationResource } from "./toOrganizationResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 import { organizationChangesOf } from "./organizationChangesOf.ts";
