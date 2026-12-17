@@ -1,4 +1,4 @@
-import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page } from "playwright/test";
 
 /** The console works: the overview, the sample module's card and one of its pages. */

@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** Checks the page once dialogs, the product switcher and theme colours finished moving; axe measures still frames. */
 async function expectSettledAccessible(page: Page): Promise<void> {

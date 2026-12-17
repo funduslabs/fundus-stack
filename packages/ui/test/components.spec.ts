@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import { expect, openStory, storyArgCalls, test, updateStoryArgs } from "@fundusstack/storybook/playwright";
+import { expect, openStory, storyArgCalls, test, updateStoryArgs } from "@fundusstack/module-sdk/playwright";
 
 /** Holds every CSS animation at its start, so a test sees both sides of a transition. */
 async function holdAnimations(page: Page): Promise<void> {

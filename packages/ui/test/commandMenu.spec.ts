@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import { expect, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** The texts of the options on screen, label and description run together. */
 const options = (page: Page) => page.getByRole("option");

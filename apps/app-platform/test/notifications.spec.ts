@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** Adds a new notification to the story's platform; `announce` also sends it on the realtime channel. */
 async function deliverNotification(page: Page, announce: boolean): Promise<void> {

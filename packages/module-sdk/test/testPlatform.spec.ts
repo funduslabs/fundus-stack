@@ -1,4 +1,4 @@
-import { expect, openStory, test, updateStoryArgs } from "@fundusstack/storybook/playwright";
+import { expect, openStory, test, updateStoryArgs } from "@fundusstack/module-sdk/playwright";
 
 /** The id of a story of `TestPlatformProvider.stories.tsx`. */
 const story = (name: string) => `testing-testplatformprovider--${name}`;

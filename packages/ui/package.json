@@ -60,7 +60,7 @@
     "@fontsource-variable/space-grotesk": "catalog:",
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
-    "@fundusstack/storybook": "workspace:*",
+    "@fundusstack/module-sdk": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",

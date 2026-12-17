@@ -1,4 +1,4 @@
-import { expect, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** The id of a story of `DevHost.stories.tsx`. */
 const story = (name: string) => `testing-devhost--${name}`;
