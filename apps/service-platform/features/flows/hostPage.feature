@@ -1,9 +1,9 @@
 Feature: The host page on the tenant origin
-  The image serves `app-platform` itself: on a tenant
-  origin every `GET` outside the API, module assets and the service's
-  endpoints answers a file of the host's build or, for a path without an
-  extension, its page with a Content Security Policy that allows scripts,
-  styles and connections of the tenant origin only. Style
+  The gateway forwards the host page to the image of `app-platform`: on a
+  tenant origin every `GET` and `HEAD` outside the API, the module files and
+  the services' own paths answers a file of the host's build or, for every
+  other path, its page, with a Content Security Policy the gateway sets that
+  allows scripts, styles and connections of the tenant origin only. Style
   elements that libraries add at runtime need the nonce the page carries; a
   fresh one for every answer. The router of the host handles the path. The
   API keeps its JSON answers.

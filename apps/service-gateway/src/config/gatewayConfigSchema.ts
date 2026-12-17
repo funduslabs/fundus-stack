@@ -25,6 +25,15 @@ export const gatewayConfigSchema = z
     /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
     platformUrl: z.url(),
     /**
+     * Base URL of `app-platform`, which serves the host page and its files as
+     * static files without credentials or data, so it is reached as the URL
+     * says, plain `http:` also with `tls`. The gateway forwards to it every
+     * `GET` and `HEAD` at a tenant's address outside the API, the module files
+     * and the services' own paths, and sets the Content Security Policy of the
+     * page itself. Without it the host page comes from `service-platform`.
+     */
+    appPlatformUrl: z.url().optional(),
+    /**
      * The installation's Valkey, the one of `service-platform`, where the JWTs
      * of exchanged credentials are cached and revocations delete them; without
      * it the platform is asked on every request.
