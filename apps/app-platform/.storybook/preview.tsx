@@ -8,7 +8,7 @@ import "@fontsource/space-mono/400.css";
 import "@fontsource/dm-mono/400.css";
 // oxlint-disable-next-line import/no-unassigned-import -- the host's stylesheet
 import "../src/styles.css";
-import { mockApiLoader } from "@fundusstack/storybook";
+import { mockApiLoader } from "@fundusstack/module-sdk/testing";
 import type { Preview } from "@storybook/react-vite";
 
 /**

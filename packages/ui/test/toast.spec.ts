@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import { expect, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 // The preview renders one `Toaster` for every story, as an app does at its root.
 

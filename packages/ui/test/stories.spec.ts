@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** An entry of the built Storybook's index: a story or a docs page. */
 interface IIndexEntry {

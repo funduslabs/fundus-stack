@@ -5,7 +5,11 @@ const shared = { format: "esm", tsconfig: "tsconfig.build.json", dts: true, fixe
 
 const config: UserConfig[] = defineConfig([
   { ...shared, entry: ["src/index.ts", "src/host.ts", "src/testing.ts"], platform: "browser" },
-  // The Rsbuild preset runs in Node.js, in the build of a module.
-  { ...shared, entry: ["src/build.ts"], platform: "node" },
+  // The Rsbuild preset runs in the build of a module, the others in Storybook's, Vitest's and Playwright's Node.js.
+  {
+    ...shared,
+    entry: ["src/build.ts", "src/storybook.ts", "src/vitest.ts", "src/playwright.ts"],
+    platform: "node",
+  },
 ]);
 export default config;

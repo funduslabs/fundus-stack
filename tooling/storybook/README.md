@@ -8,10 +8,11 @@ against a built Storybook (`iframe.html?id=<story-id>`), so a page can be
 changed and tested without the platform, the product's service or a sign-in.
 A development package: it belongs in `devDependencies`, next to `msw`.
 
-A module with a module configuration (`./module`) mounts its pages and
-plugins with `ModuleRouteStory`, `PluginStory` and `uncoveredRoutes` of
-`@fundusstack/module-sdk/testing`. The MSW loader, the Vite plugin, the
-Vitest setup and the module tests stay here.
+**Use `@fundusstack/module-sdk` instead.** Everything here is in its
+entries now: the MSW loader in `/testing`, the Vite plugin in `/storybook`,
+the Vitest setup in `/vitest` and the module tests in `/playwright` (the
+interfaces with the `I` prefix: `IMockApiParameter`, …). This package stays
+published only until no other repository uses it, then becomes private.
 
 | Export                                                   | Purpose                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |

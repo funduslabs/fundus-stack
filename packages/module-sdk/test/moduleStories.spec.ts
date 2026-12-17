@@ -1,4 +1,4 @@
-import { expect, openStory, test, updateStoryArgs } from "@fundusstack/storybook/playwright";
+import { expect, openStory, test, updateStoryArgs } from "@fundusstack/module-sdk/playwright";
 
 test.describe("PlatformProvider", () => {
   test("gives the components of a module their platform object", async ({ page }) => {

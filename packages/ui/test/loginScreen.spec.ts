@@ -6,7 +6,7 @@ import {
   storyArgCalls,
   test,
   updateStoryArgs,
-} from "@fundusstack/storybook/playwright";
+} from "@fundusstack/module-sdk/playwright";
 
 /** The id of a story of `LoginScreen.stories.tsx`. */
 const story = (name: string) => `screens-loginscreen--${name}`;

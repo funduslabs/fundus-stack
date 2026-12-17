@@ -328,7 +328,7 @@ drives the sign-in, consent and invitation screens in Chromium (Playwright).
 ## Storybook
 
 Every route of the host is a story in `src/routes.stories.tsx` (with
-[`@fundusstack/storybook`](../../tooling/storybook)): the console boots as
+the MSW loader and helpers of `@fundusstack/module-sdk`): the console boots as
 `startHost` boots it (`bootHost`, `HostConsole`), at the story's
 `parameters.route.path` in a memory history, so a page can be changed
 without the platform or a sign-in. The screens before the console and the
@@ -354,7 +354,7 @@ startup error are stories too.
   new page in `hostPages` needs a story there.
 - **Module tests.** `test/*.spec.ts` are Playwright tests against the
   built Storybook (`storybook-static/`, with MSW's worker), set up by
-  `playwright.config.ts` with `@fundusstack/storybook/playwright`: a test
+  `playwright.config.ts` with `@fundusstack/module-sdk/playwright`: a test
   opens a story with `openStory(page, "routes--sign-in")`, drives the page
   and checks it with `expectAccessible` (axe, colour contrast included).
   The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`,

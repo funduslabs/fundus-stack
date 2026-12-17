@@ -33,7 +33,6 @@
   },
   "devDependencies": {
     "@fundusstack/build": "workspace:*",
-    "@fundusstack/storybook": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
     "@storybook/addon-a11y": "catalog:",

@@ -68,7 +68,8 @@ restricted access: to install them, be a member of the npm organisation
 
 Development packages in [`tooling/`](./tooling): [`build`](./tooling/build) (the Rsbuild and
 Module Federation preset of the host, private) and [`storybook`](./tooling/storybook) (still
-published until modules use `@fundusstack/module-sdk/testing` instead).
+published for modules that have not moved to the `/testing`, `/storybook`, `/vitest` and
+`/playwright` entries of `@fundusstack/module-sdk`).
 
 ## Development
 

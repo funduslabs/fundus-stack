@@ -1,4 +1,4 @@
-import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** A public EC key (P-256) as a JWK, and the private member that must not go with it. */
 const PUBLIC_KEY = {

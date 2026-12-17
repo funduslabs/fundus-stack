@@ -4,7 +4,7 @@ import {
   openStory,
   test,
   updateStoryArgs,
-} from "@fundusstack/storybook/playwright";
+} from "@fundusstack/module-sdk/playwright";
 
 // The stories set the page's language to German (`globals: { language: "de" }`) and pass no text of the kit.
 // axe checks every story in `stories.spec.ts`, these in German as well.

@@ -129,6 +129,34 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `uncoveredRoutes(router, paths)`                                                                                                       | The pages of a router that no story opens: `[]` once every page has a story                           |
 | `PluginStory`, `IPluginStoryProps`                                                                                                     | One plugin of a module configuration for a `component` extension point                                |
 | `DevHost`, `mountDevHost(element, props)`, `IDevHostProps`                                                                             | The development host of `pnpm dev`, see [`pnpm dev`](#pnpm-dev-the-development-host)                  |
+| `mockApiLoader`, `IMockApiLoaderContext`                                                                                               | Storybook loader: answers the story's requests with `parameters.mockApi.handlers`                     |
+| `handlersOf`, `IMockApiParameter`, `IMockApiHandlers`, `IMockApi`                                                                      | The handlers of a story as one list; the parameter's types                                            |
+
+`@fundusstack/module-sdk/storybook` (`.storybook/main.ts`, in Node.js):
+
+| Export                                       | Purpose                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `mockServiceWorker()`, `MOCK_SERVICE_WORKER` | Vite plugin: serves MSW's worker in `storybook dev`, writes it in `storybook build` |
+
+`@fundusstack/module-sdk/vitest` (a Vitest setup file):
+
+| Export           | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `setupMockApi()` | MSW's server for `mockApiLoader`; a request below `/api/` no handler answers fails |
+
+`@fundusstack/module-sdk/playwright` (module tests, in Node.js):
+
+| Export                                                                        | Purpose                                                                        |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `defineModuleTestConfig(args)`, `IDefineModuleTestConfigArgs`, `MODULE_TESTS` | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook |
+| `test`, `expect`, `openStory(page, id)`                                       | A module test: open a story; errors and unmocked requests fail                 |
+| `expectAccessible(page, options)`, `IExpectAccessibleOptions`                 | Check the open story with axe-core for WCAG 2.2 AA                             |
+| `updateStoryArgs(page, args)`, `storyArgCalls(page, name)`                    | Rerender the open story with new args; read the calls of an arg of `fn()`      |
+
+`msw`, `vite`, `vitest`, `playwright` and `axe-core` are optional peer
+dependencies: install the ones of the entries you use. A module that
+installs none of them still builds, its development host of `pnpm dev`
+included.
 
 See [Tests and stories](#tests-and-stories).
 
@@ -675,6 +703,94 @@ export const CostsTab: Story = {
   addresses opens; a test asserts `[]` with the addresses of the stories
   (`/<slug><path>`).
 
+### MSW, Vitest and module tests
+
+Every story answers its API requests with MSW: the same handlers in
+Storybook (MSW's service worker), in Vitest (MSW's server) and in
+Playwright module tests against the built Storybook
+(`iframe.html?id=<story-id>`).
+
+```bash
+pnpm add -D msw vite vitest playwright axe-core
+```
+
+```ts
+// .storybook/main.ts
+import { mockServiceWorker } from "@fundusstack/module-sdk/storybook";
+import { mergeConfig } from "vite";
+
+const config: StorybookConfig = {
+  stories: ["../src/**/*.stories.tsx"],
+  framework: "@storybook/react-vite",
+  viteFinal: (config) => mergeConfig(config, { plugins: [mockServiceWorker()] }),
+};
+```
+
+```tsx
+// .storybook/preview.tsx
+import { mockApiLoader } from "@fundusstack/module-sdk/testing";
+
+const preview: Preview = { loaders: [mockApiLoader] };
+```
+
+```ts
+// vitest.setup.ts
+import { setupMockApi } from "@fundusstack/module-sdk/vitest";
+
+export const mockApi = setupMockApi();
+```
+
+```tsx
+// a story: a list of handlers, or named lists, so a story replaces one list of its meta
+export const Unavailable: Story = {
+  parameters: {
+    mockApi: {
+      handlers: { gateway: [http.all("*/api/mcp-gateway/*", () => new HttpResponse(null, { status: 503 }))] },
+    },
+  },
+};
+```
+
+- Every story starts with only its own handlers. A request below `/api/`
+  that no handler answers is a warning in Storybook and fails in Vitest.
+- `storybook build` writes MSW's worker of the installed `msw` next to
+  `iframe.html`, and the worker is registered relative to the page, so a
+  static Storybook works from any path.
+
+```ts
+// playwright.config.ts: one port per app or package, so they run side by side
+import { defineModuleTestConfig } from "@fundusstack/module-sdk/playwright";
+
+export default defineModuleTestConfig({ port: 6108 });
+```
+
+```ts
+// test/invoices.spec.ts
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
+
+test("the invoices page lists the invoices", async ({ page }) => {
+  await openStory(page, "module--invoices");
+  await expect(page.getByRole("heading", { level: 1, name: "Invoices" })).toBeVisible();
+  await expectAccessible(page);
+});
+```
+
+- The config serves `storybook-static/` with `vite preview` and runs
+  `test/**/*.spec.ts` (`MODULE_TESTS`); exclude them from Vitest with
+  `exclude: [...configDefaults.exclude, "test/**/*.spec.ts"]`. Run
+  `storybook build` first.
+- `openStory` waits until the story's loaders, render and `play` function
+  have finished; a missing or failing story fails the test.
+- `expectAccessible` runs axe-core for WCAG 2.2 AA and best practices,
+  colour contrast included (`region` is off, as a story shows part of a
+  page); `{ scope: "component" }` also leaves out the rules only a whole
+  page meets.
+- `updateStoryArgs` rerenders the open story with new args, as Storybook's
+  controls do; `storyArgCalls` returns the calls of an arg of `fn()` from
+  `storybook/test` since the last render.
+- `test` fails a test whose page throws an uncaught error or sends a
+  request below `/api/` that no handler of the story answers.
+
 ## Tests of this package
 
 ```bash
@@ -707,7 +823,11 @@ the API with MSW (`parameters.mockApi`).
   permissions, language and theme, a defective and an unavailable module
   (`devHost.spec.ts`).
 - **Package tests** (`*.test.ts`, Vitest) import the package only by its
-  name and call every export that is not a component: the example
+  name and call every export that is not a component: the MSW loader
+  and `handlersOf` (`mockApi.test.ts`), `setupMockApi` (`vitest.test.ts`),
+  MSW's worker in a Vite build (`storybook.test.ts`), the Playwright
+  config (`playwright.test.ts`), a build of an app with the browser entries
+  and none of the optional peers installed (`optionalPeers.test.ts`), the example
   configuration (`moduleConfiguration.test.ts`, also at type level), every
   check of the host (`checks.test.ts`), the rules of plugins and conflicts
   (`pluginRules.test.ts`), mounting pages (`createModulePagesRoute.test.ts`,
