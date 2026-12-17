@@ -24,7 +24,7 @@ the fake platform's request handling among it, returns an `IResult`.
 | `startFakePlatform`                                            | The platform as a product sees it, for a product's features (see below)                                                                                                                                                                                         |
 | `startFakeSecretProvider`                                      | A secret provider with secrets in memory (contract of `@fundusstack/secrets`); the tenant is the `tenantId` of the bearer token                                                                                                                                 |
 | `defineFakePlatformSteps`                                      | Generic steps against the fake platform; the world extends `FakePlatformWorld`                                                                                                                                                                                  |
-| `saveOpenApiDocument`                                          | Saves the running service's `/_openapi.json` to `coverage/openapi.json` for the gate                                                                                                                                                                            |
+| `saveOpenApiDocument`                                          | Saves the running service's `/_openapi.json` (or `path` at `host`) to `coverage/openapi.json` for the gate                                                                                                                                                      |
 | `createApiCallRecorder`                                        | Records every response as operation and status for the gate                                                                                                                                                                                                     |
 | `checkApiCoverage`, `resetCoverage`                            | The API coverage gate: every documented status of every operation, or the run fails                                                                                                                                                                             |
 | `defineContractSteps`                                          | The steps of the contract test suite (`./contract/*.feature`) and the two-tenant probes                                                                                                                                                                         |
@@ -61,6 +61,8 @@ never from its `src/`:
 1. Once the service runs, before the first request, the run calls
    `saveOpenApiDocument({ port, coverageDirectory })`: it fetches
    `/_openapi.json` and keeps it as `openapi.json` in the coverage folder.
+   A service behind a gateway that serves only its addresses names the
+   document's `path` and a `host` the gateway serves.
 2. The step layer passes every response to the recorder of
    `createApiCallRecorder({ coverageDirectory })`. It maps the request to an
    operation of that document (same method, path matching the template;

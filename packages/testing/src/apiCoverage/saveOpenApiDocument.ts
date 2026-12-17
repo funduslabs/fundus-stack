@@ -1,4 +1,5 @@
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
 import { threadId } from "node:worker_threads";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
 import type { OpenApiDocument } from "./interfaces/OpenApiDocument.ts";
@@ -6,7 +7,7 @@ import type { OpenApiDocumentInput } from "./interfaces/OpenApiDocumentInput.ts"
 import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
 
 /**
- * Fetches `/_openapi.json` from the running service and keeps it in the
+ * Fetches `/_openapi.json` (or `path`, at `host`) from the running service and keeps it in the
  * coverage folder (`openapi.json`), where the call recorder and the gate
  * read the operations and documented statuses of the build under test
  * (ADR G-0013 §3.1, §3.4). Call it once the service runs, before the first
@@ -15,14 +16,46 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
  * workers never read a half-written document.
  */
 export async function saveOpenApiDocument(input: OpenApiDocumentInput): Promise<void> {
-  const response = await fetch(`http://127.0.0.1:${input.port}/_openapi.json`);
-  if (!response.ok) throw new Error(`GET /_openapi.json answered ${response.status}.`);
-  const document = (await response.json()) as OpenApiDocument;
+  const path = input.path ?? "/_openapi.json";
+  const answer = await getJson({ port: input.port, path, host: input.host ?? `127.0.0.1:${input.port}` });
+  if (answer.status !== 200) throw new Error(`GET ${path} answered ${answer.status}.`);
+  const document = answer.body as OpenApiDocument;
   const operations = apiOperationsOf(document);
   if (!operations.isOk) throw new Error(operations.error.detail);
   mkdirSync(input.coverageDirectory, { recursive: true });
-  const path = openApiDocumentPathOf(input.coverageDirectory);
-  const temporaryPath = `${path}.${process.pid}.${threadId}.tmp`;
+  const documentPath = openApiDocumentPathOf(input.coverageDirectory);
+  const temporaryPath = `${documentPath}.${process.pid}.${threadId}.tmp`;
   writeFileSync(temporaryPath, `${JSON.stringify(document, null, 2)}\n`);
-  renameSync(temporaryPath, path);
+  renameSync(temporaryPath, documentPath);
+}
+
+/** `GET` of a JSON document on 127.0.0.1 with a `Host` of its own, which `fetch` would replace. */
+function getJson(input: {
+  readonly port: number;
+  readonly path: string;
+  readonly host: string;
+}): Promise<{ readonly status: number; readonly body: unknown }> {
+  return new Promise((resolve, reject) => {
+    const outgoing = request(
+      { host: "127.0.0.1", port: input.port, path: input.path, headers: { host: input.host } },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("error", reject);
+        response.on("end", () => {
+          const status = response.statusCode ?? 0;
+          try {
+            resolve({
+              status,
+              body: status === 200 ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : undefined,
+            });
+          } catch (error) {
+            reject(error);
+          }
+        });
+      },
+    );
+    outgoing.on("error", reject);
+    outgoing.end();
+  });
 }
