@@ -6,10 +6,10 @@ import { installationKeyOwner } from "@fundusstack/secrets";
 import {
   applySetup,
   isTenantChangeable,
-  listTenantIds,
   startDataDeletionWorker,
   startTenantDeletionWorker,
 } from "../modules/tenancy/index.ts";
+import { listTenantIds } from "../repositories/listTenantIds.ts";
 import { startSessionPurgeWorker, syncOperators } from "../modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";

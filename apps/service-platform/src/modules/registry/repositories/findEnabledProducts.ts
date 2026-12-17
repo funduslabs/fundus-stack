@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { EnabledProduct } from "../interfaces/EnabledProduct.ts";
-import { registryEnabledProduct } from "../tables/registryEnabledProduct.ts";
+import type { EnabledProduct } from "../../../interfaces/EnabledProduct.ts";
+import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.ts";
 
 /**
  * Every product enabled for the transaction's tenant.

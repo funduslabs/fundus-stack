@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
 
 /**

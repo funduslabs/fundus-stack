@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantChanges } from "../interfaces/TenantChanges.ts";
 import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
 import { mergeSettings } from "./mergeSettings.ts";

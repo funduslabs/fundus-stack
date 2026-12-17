@@ -6,7 +6,7 @@ import { platformSlug } from "../../../shared/outbox/index.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { verifyServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import { findTenantById } from "../../tenancy/index.ts";
+import { findTenantById } from "../../../repositories/findTenantById.ts";
 
 /**
  * Who calls the way out of the gateway: a JWT that the platform signed for

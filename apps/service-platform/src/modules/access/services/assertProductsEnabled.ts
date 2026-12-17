@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import { findCatalogPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { isProductEnabled } from "../../registry/index.ts";
+import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 
 /**
  * Throws `409` `product_not_enabled` when one of the permissions to give

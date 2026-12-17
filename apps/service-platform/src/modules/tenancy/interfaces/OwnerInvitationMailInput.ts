@@ -1,4 +1,4 @@
-import type { Tenant } from "./Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * The owner invitation of a new tenant to mail.

@@ -1,11 +1,11 @@
 import { and, asc, desc, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
 import { keysetCondition } from "../../../shared/database/index.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantListQuery } from "../interfaces/TenantListQuery.ts";
 import type { TenantSortField } from "../interfaces/TenantSortField.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
-import { tenantColumns } from "./tenantColumns.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 import { tenantSortColumns } from "./tenantSortColumns.ts";
 
 /**

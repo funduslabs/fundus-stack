@@ -1,4 +1,4 @@
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * Where a sign-in, a session or an authenticator app belongs: a tenant

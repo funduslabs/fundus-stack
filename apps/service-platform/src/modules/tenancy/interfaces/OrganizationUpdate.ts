@@ -1,4 +1,4 @@
-import type { Tenant } from "./Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * The result of a `PATCH /organization` inside its transaction: the

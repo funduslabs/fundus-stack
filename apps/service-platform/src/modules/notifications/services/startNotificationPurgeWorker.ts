@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
-import { listTenantIds } from "../../tenancy/index.ts";
+import { listTenantIds } from "../../../repositories/listTenantIds.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
 
 /**

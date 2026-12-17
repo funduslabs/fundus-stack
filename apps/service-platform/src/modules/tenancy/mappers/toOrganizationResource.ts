@@ -1,5 +1,5 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * Turns a tenant into its `organizations` resource, the customer's view of

@@ -1,5 +1,5 @@
 import type { ActiveUsersCounter } from "./ActiveUsersCounter.ts";
-import type { TenantProductInput } from "./TenantProductInput.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**
  * The product of a tenant to read.

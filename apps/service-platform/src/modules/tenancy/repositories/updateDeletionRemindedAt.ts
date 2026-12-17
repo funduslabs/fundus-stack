@@ -1,6 +1,6 @@
 import { inArray } from "drizzle-orm";
 import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * Records that operators were reminded now of these tenants; their resources

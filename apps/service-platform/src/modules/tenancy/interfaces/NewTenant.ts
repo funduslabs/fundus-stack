@@ -1,4 +1,4 @@
-import type { TenantSettings } from "./TenantSettings.ts";
+import type { TenantSettings } from "../../../interfaces/TenantSettings.ts";
 
 /**
  * A tenant to create.

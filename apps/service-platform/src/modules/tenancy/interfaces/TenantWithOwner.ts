@@ -1,4 +1,4 @@
-import type { Tenant } from "./Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * A tenant that was just created, with the token of its owner invitation.

@@ -1,5 +1,5 @@
 import type { TenantsUpdateDocument } from "../interfaces/TenantsUpdateDocument.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantChanges } from "../interfaces/TenantChanges.ts";
 
 /**

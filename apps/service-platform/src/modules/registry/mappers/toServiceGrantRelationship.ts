@@ -1,5 +1,5 @@
 import type { Relationship } from "@fundusstack/authz";
-import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**
  * The relationship that gives the service account of a service of the

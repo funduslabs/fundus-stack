@@ -1,6 +1,6 @@
 import type { Relationship } from "@fundusstack/authz";
-import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
-import { toEnabledRelationship } from "./toEnabledRelationship.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
+import { toEnabledRelationship } from "../../../services/toEnabledRelationship.ts";
 import { toServiceMemberRelationship } from "./toServiceMemberRelationship.ts";
 
 /**

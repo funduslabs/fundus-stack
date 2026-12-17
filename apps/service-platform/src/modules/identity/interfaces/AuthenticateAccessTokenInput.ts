@@ -1,4 +1,4 @@
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * An OAuth access token presented on a tenant host.

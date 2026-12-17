@@ -6,7 +6,7 @@ import { isOperatorEvent, platformSlug, serviceOfEventType } from "../../../shar
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
-import { isProductEnabled } from "../../registry/index.ts";
+import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 
 /**
  * Outbox consumer of every event: schedules one delivery per active

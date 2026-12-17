@@ -1,6 +1,7 @@
 import { isUuid } from "@fundusstack/core";
 import { decodeJwt } from "jose";
-import { findTenantById, type Tenant } from "../../modules/tenancy/index.ts";
+import { findTenantById } from "../../repositories/findTenantById.ts";
+import type { Tenant } from "../../interfaces/Tenant.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 
 /** A compact JWT: three base64url parts. */

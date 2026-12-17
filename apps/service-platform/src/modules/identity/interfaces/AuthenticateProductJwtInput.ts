@@ -1,4 +1,4 @@
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
  * A JWT bearer token to authenticate on a tenant host.

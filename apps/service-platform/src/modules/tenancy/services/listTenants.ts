@@ -3,7 +3,7 @@ import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { tenantSortValueOf } from "../mappers/tenantSortValueOf.ts";
 import { listTenantRows } from "../repositories/listTenantRows.ts";
 import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";

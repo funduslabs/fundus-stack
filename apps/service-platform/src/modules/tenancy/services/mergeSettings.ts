@@ -1,4 +1,4 @@
-import type { TenantSettings } from "../interfaces/TenantSettings.ts";
+import type { TenantSettings } from "../../../interfaces/TenantSettings.ts";
 import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
 
 /** The `settings` member of `PATCH /organization`. */

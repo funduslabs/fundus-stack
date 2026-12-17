@@ -1,6 +1,6 @@
 import { lookupSubjects, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
+import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { Tenant } from "../../tenancy/index.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TokenExchangeRequest } from "./TokenExchangeRequest.ts";
 import type { UserPrincipal } from "./UserPrincipal.ts";
 

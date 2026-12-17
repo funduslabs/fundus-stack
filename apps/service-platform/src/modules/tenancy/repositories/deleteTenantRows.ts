@@ -5,7 +5,7 @@ import {
   type TenantTransaction,
 } from "../../../shared/database/index.ts";
 import { tenancyDeletionMarker } from "../tables/tenancyDeletionMarker.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * Deletes every row of the transaction's tenant: table by table in the given

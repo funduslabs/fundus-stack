@@ -1,7 +1,7 @@
 import { desc } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import { tenancyDeletionMarker } from "../tables/tenancyDeletionMarker.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * What the installation holds for `platform.setup` (`tenancy_tenant` has no

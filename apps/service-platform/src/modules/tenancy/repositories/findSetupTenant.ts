@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
-import { tenantColumns } from "./tenantColumns.ts";
+import type { Tenant } from "../../../interfaces/Tenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
 /**
  * Finds the tenant that `platform.setup` created (`tenancy_tenant` has no

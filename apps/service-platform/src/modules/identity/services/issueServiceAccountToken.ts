@@ -4,7 +4,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { isProductEnabled } from "../../registry/index.ts";
+import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { IssueServiceAccountTokenInput } from "../interfaces/IssueServiceAccountTokenInput.ts";
 import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";
 import { insertServiceAccountToken } from "../repositories/insertServiceAccountToken.ts";

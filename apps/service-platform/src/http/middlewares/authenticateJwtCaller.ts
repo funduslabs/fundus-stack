@@ -5,7 +5,7 @@ import {
   authenticateProductJwt,
   type Principal,
 } from "../../modules/identity/index.ts";
-import type { Tenant } from "../../modules/tenancy/index.ts";
+import type { Tenant } from "../../interfaces/Tenant.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { isInternalHost } from "../../shared/isInternalHost.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";

@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { TenantSortField } from "../interfaces/TenantSortField.ts";
-import { tenancyTenant } from "../tables/tenancyTenant.ts";
+import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
  * The sort expressions of tenants. Timestamps are compared in
