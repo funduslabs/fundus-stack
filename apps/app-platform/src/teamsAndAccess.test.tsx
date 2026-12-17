@@ -7,7 +7,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostSession } from "./interfaces/hostState.ts";
+import type { IHostSession } from "./interfaces/IHostSession.ts";
 import { HostProvider } from "./providers/HostProvider.tsx";
 import { createHostI18n } from "./services/createHostI18n.ts";
 import { createHostRouter } from "./router/createHostRouter.tsx";
@@ -284,7 +284,7 @@ async function renderConsole(input: {
   language?: "en" | "de";
 }) {
   const platform = fakePlatform(input.permissions);
-  const session: HostSession = {
+  const session: IHostSession = {
     principal: { id: "01900000-0000-7616-8461-000000000000", type: "user", displayName: "Ada" },
     tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: input.permissions,

@@ -2,7 +2,7 @@ import { toast } from "@fundusstack/ui";
 import { type JSX, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { useRenewRecoveryCodes } from "../hooks/useRenewRecoveryCodes.ts";
 import type { IMfaFactorButtonProps } from "../interfaces/IMfaFactorButtonProps.ts";

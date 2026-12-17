@@ -24,7 +24,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { errorText } from "../../services/errorText.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { invalidFieldsOf } from "../../services/invalidFieldsOf.ts";
 
 /** A public key as the platform takes it. */

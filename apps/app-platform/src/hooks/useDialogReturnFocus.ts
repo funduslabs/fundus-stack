@@ -1,19 +1,16 @@
 import { useRef } from "react";
-
-/** The focus handlers of a dialog's content. */
-interface ReturnFocus {
-  readonly onOpenAutoFocus: () => void;
-  readonly onCloseAutoFocus: (event: Event) => void;
-}
+import type { IDialogReturnFocus } from "../interfaces/IDialogReturnFocus.ts";
 
 /**
  * For a dialog opened from a control outside it (no `DialogTrigger`):
  * remembers the element that had focus when it opened and puts focus back
  * there when it closes, so keyboard users keep their place (WCAG 2.4.3).
  * Falls back to the dialog's default when that element is gone. Spread
- * onto `DialogContent`. Unlike `host/useReturnFocus`, the opener needs no wiring.
+ * onto `DialogContent`. Unlike `useReturnFocus`, the opener needs no wiring.
+ *
+ * @returns The focus handlers of the dialog's content.
  */
-export function useDialogReturnFocus(): ReturnFocus {
+export function useDialogReturnFocus(): IDialogReturnFocus {
   const opener = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus: () => {

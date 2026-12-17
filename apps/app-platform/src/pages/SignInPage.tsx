@@ -1,7 +1,7 @@
 import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@fundusstack/ui";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 
 /**
  * The sign-in methods of a tenant origin. Login connectors (SSO) are not
@@ -11,7 +11,7 @@ import type { HostI18n } from "../services/createHostI18n.ts";
 const METHODS: readonly IAuthMethod[] = [{ type: "email-code" }];
 
 export interface SignInPageProps {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   readonly api: SignInApi;
   readonly retryAfter: () => number | undefined;
   /** Sign in even with a session (`prompt=login`). */

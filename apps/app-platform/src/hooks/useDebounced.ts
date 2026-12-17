@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 /**
  * `value` once it stopped changing for `delay` milliseconds.
+ *
  * @param value The value that changes, e.g. what the user types.
  * @param delay Milliseconds without a change.
  * @returns The value as it was when it last settled.

@@ -22,7 +22,7 @@ import { useState } from "react";
 import { expiryOf } from "../../services/expiryOf.ts";
 import { isInvalidDate } from "../../services/isInvalidDate.ts";
 import { errorText } from "../../services/errorText.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { invalidFieldsOf } from "../../services/invalidFieldsOf.ts";
 import { useUserNames } from "./useUserNames.ts";
 

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";
 import { createRegistryTranslate } from "../services/createRegistryTranslate.ts";
 

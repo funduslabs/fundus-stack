@@ -14,10 +14,11 @@ import {
   toast,
 } from "@fundusstack/ui";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { assignAccess, directAccessIds } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
-import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { PrincipalPicker, principalKey } from "./PrincipalPicker.tsx";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
@@ -32,7 +33,7 @@ interface AssignToDialogProps {
 }
 
 /** The kinds of principals a role or permission is given to. */
-const ASSIGNEE_TYPES: readonly PrincipalReference["type"][] = ["users", "teams", "service-accounts"];
+const ASSIGNEE_TYPES: readonly IPrincipalReference["type"][] = ["users", "teams", "service-accounts"];
 
 /**
  * Gives a role or permission to users, teams and service accounts chosen
@@ -58,12 +59,12 @@ export function AssignToDialog(props: AssignToDialogProps) {
 /** The choice and its submission. */
 function AssignToForm({ kind, target, assigned, onOpenChange }: AssignToDialogProps) {
   const { i18n } = useHost();
-  const [selected, setSelected] = useState<Map<string, PrincipalReference>>(new Map());
+  const [selected, setSelected] = useState<Map<string, IPrincipalReference>>(new Map());
   const [includeSubteams, setIncludeSubteams] = useState(false);
   const write = useOrganizationWrite({
     changes: CHANGES.access,
-    write: async (fetch, principals: readonly PrincipalReference[]) => {
-      const given: PrincipalReference[] = [];
+    write: async (fetch, principals: readonly IPrincipalReference[]) => {
+      const given: IPrincipalReference[] = [];
       for (const subject of principals) {
         // Giving it again would replace the reach (`includeSubteams`) of an existing team
         // assignment, and the list of assignees may not have shown it: leave those alone.

@@ -1,6 +1,6 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { components } from "@fundusstack/platform-sdk";
-import type { OrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
+import type { IOrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
 
 type ProductsListDocument = components["schemas"]["ProductsListDocument"];
 
@@ -16,8 +16,8 @@ const FIRST_PAGE = "/api/platform/v1/organization/products?page[size]=100";
 export async function readOrganizationProducts(
   fetch: PlatformFetch,
   signal?: AbortSignal,
-): Promise<OrganizationProduct[]> {
-  const products: OrganizationProduct[] = [];
+): Promise<IOrganizationProduct[]> {
+  const products: IOrganizationProduct[] = [];
   const read = new Set<string>();
   let next: string | null | undefined = FIRST_PAGE;
   // A link already read would loop forever; the platform never repeats one.
@@ -34,7 +34,7 @@ export async function readOrganizationProducts(
         name: attributes.localizedName ?? { en: attributes.name ?? id },
         description: attributes.description ?? "",
         status: attributes.status ?? "available",
-        enabled: attributes.enabled ?? false,
+        isEnabled: attributes.enabled ?? false,
         ...(attributes.statusReason === undefined ? {} : { statusReason: attributes.statusReason }),
       });
     }

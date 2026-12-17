@@ -12,7 +12,7 @@ import { Alert, PageSection, Skeleton, toast } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type AssignmentEditorLabels, AssignmentEditor } from "../../access/AssignmentEditor.tsx";
 import { errorText } from "../../services/errorText.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { useAllItems } from "../../hooks/useAllItems.ts";
 
 /** A change of the account's direct roles or permissions. */

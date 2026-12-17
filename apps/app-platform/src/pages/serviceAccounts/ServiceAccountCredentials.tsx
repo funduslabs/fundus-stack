@@ -30,7 +30,7 @@ import { FileKey, KeyRound, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { errorText } from "../../services/errorText.ts";
 import { formatDate } from "../../services/formatDate.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { useReturnFocus } from "../../hooks/useReturnFocus.ts";
 import { CreateCredentialDialog } from "./CreateCredentialDialog.tsx";
 

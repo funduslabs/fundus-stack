@@ -1,4 +1,5 @@
-import type { HostAccess, HostSession } from "../interfaces/hostState.ts";
+import type { IAccess } from "../interfaces/IAccess.ts";
+import type { IHostSession } from "../interfaces/IHostSession.ts";
 
 /**
  * The user's session as other permissions change it; `onPermissions` runs
@@ -8,10 +9,7 @@ import type { HostAccess, HostSession } from "../interfaces/hostState.ts";
  * @param onPermissions Runs with the new session when the permissions change.
  * @returns The access and its check `has`.
  */
-export function createAccess(
-  initial: HostSession,
-  onPermissions: (session: HostSession) => void,
-): HostAccess & { readonly has: (permission: string) => boolean } {
+export function createAccess(initial: IHostSession, onPermissions: (session: IHostSession) => void): IAccess {
   let session = initial;
   let granted = new Set(session.permissions);
   const listeners = new Set<() => void>();

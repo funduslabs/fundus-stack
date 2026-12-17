@@ -11,21 +11,25 @@ import {
 import { Link as RouterLink } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 import { accessPath, unassignAccess } from "../api/organizationWrites.ts";
 import { useAllPermissions, useAllRoles } from "../api/useCatalogue.ts";
-import { type Linkage, useOrganizationLinkage } from "../../hooks/useOrganizationResource.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
-import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import type { ILinkage } from "../../interfaces/ILinkage.ts";
+import { useOrganizationLinkage } from "../../hooks/useOrganizationLinkage.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { useWriteErrorToast } from "../../hooks/useWriteErrorToast.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
+import { useCan } from "../../hooks/useCan.ts";
 import { AssignAccessDialog } from "./AssignAccessDialog.tsx";
 import { useNamespaceName } from "./useNamespaceName.ts";
 
 interface AccessSectionProps {
   /** The user, team or service account. */
-  readonly subject: PrincipalReference;
+  readonly subject: IPrincipalReference;
   readonly subjectName: string;
 }
 
@@ -87,7 +91,7 @@ export function AccessSection({ subject, subjectName }: AccessSectionProps) {
 }
 
 /** A row from the linkage, its name and a second line. */
-function toRow(linkage: Linkage, name: string, detail: string): AccessRow {
+function toRow(linkage: ILinkage, name: string, detail: string): AccessRow {
   return { id: linkage.id, name, detail, includeSubteams: linkage.meta?.includeSubteams === true };
 }
 
@@ -174,7 +178,7 @@ function AccessTable({
 
 /** What the columns of an access table depend on. */
 interface AccessColumnsInput {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   /** Whether the rows are roles or permissions, whose pages their names link to. */
   readonly kind: "roles" | "permissions";
   /** Whether the subject is a team, whose assignments may reach its subteams. */

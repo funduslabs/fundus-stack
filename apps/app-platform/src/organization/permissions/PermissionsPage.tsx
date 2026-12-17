@@ -11,8 +11,8 @@ import {
   TableCellText,
 } from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 import { groupPermissions } from "../access/groupPermissions.ts";
 import { useNamespaceName } from "../access/useNamespaceName.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
@@ -56,7 +56,7 @@ export function PermissionsPage() {
 }
 
 /** The columns of a permissions table: label with description (linking to the permission) and id. */
-function permissionColumns(i18n: HostI18n): IDataTableColumn<Permission>[] {
+function permissionColumns(i18n: IHostI18n): IDataTableColumn<Permission>[] {
   return [
     {
       id: "name",

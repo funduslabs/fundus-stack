@@ -1,6 +1,11 @@
 import { Skeleton } from "@fundusstack/ui";
+import type { JSX } from "react";
 
-/** The place of a plugin while its code loads: a quiet placeholder of its own size. */
-export function PluginLoading() {
+/**
+ * The place of a plugin while its code loads: a quiet placeholder of its own size.
+ *
+ * @returns The placeholder.
+ */
+export function PluginLoading(): JSX.Element {
   return <Skeleton className="h-24 w-full" />;
 }

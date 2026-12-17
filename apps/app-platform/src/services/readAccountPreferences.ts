@@ -1,12 +1,8 @@
 import { isLanguage, type PlatformFetch } from "@fundusstack/module-sdk";
 import type { IHostPreferences } from "../interfaces/IHostPreferences.ts";
+import type { IMePreferencesDocument } from "../interfaces/IMePreferencesDocument.ts";
 import { isThemeChoice } from "./isThemeChoice.ts";
-import { readJson } from "./readSession.ts";
-
-/** The parts of `GET /auth/me?fields[users]=locale,theme` the host reads. */
-interface MePreferencesDocument {
-  readonly data: { readonly attributes: { readonly locale?: string; readonly theme?: string } };
-}
+import { readJson } from "./readJson.ts";
 
 /**
  * The language and theme the user saved on their account, which the
@@ -17,7 +13,7 @@ interface MePreferencesDocument {
  * @returns The account's choices.
  */
 export async function readAccountPreferences(fetch: PlatformFetch): Promise<Partial<IHostPreferences>> {
-  const me = await readJson<MePreferencesDocument>(
+  const me = await readJson<IMePreferencesDocument>(
     fetch,
     "/api/platform/v1/auth/me?fields[users]=locale,theme",
   );

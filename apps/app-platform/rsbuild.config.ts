@@ -29,7 +29,8 @@ const host = defineHostConfig(
   { port: 3100, devRemotes },
   {
     root: import.meta.dirname,
-    source: { entry: { index: "./src/index.tsx" } },
+    // The nonce of the page first: it must be set before any module adds a style element.
+    source: { entry: { index: ["./src/cspNonce.ts", "./src/index.tsx"] } },
     html: { title: "Fundus", template: "./src/index.html" },
     output: { distPath: { root: "dist" }, cleanDistPath: true, copy: fontLicences },
     server: {

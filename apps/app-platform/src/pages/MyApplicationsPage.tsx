@@ -22,7 +22,7 @@ import {
 } from "@fundusstack/ui";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppWindow } from "lucide-react";
-import { useHost } from "../providers/HostProvider.tsx";
+import { useHost } from "../hooks/useHost.ts";
 
 /** An application the user authorised, as `GET /organization/users/{id}/applications` lists it. */
 interface AuthorizedApplication {

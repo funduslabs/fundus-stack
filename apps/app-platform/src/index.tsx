@@ -1,5 +1,3 @@
-// oxlint-disable-next-line import/no-unassigned-import -- sets the nonce before any module adds a style element
-import "./cspNonce.ts";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource-variable/inter";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
@@ -12,5 +10,10 @@ import "@fontsource/dm-mono/400.css";
 import "./styles.css";
 import { startHost } from "./services/startHost.tsx";
 
-const root = document.getElementById("root");
-if (root !== null) void startHost(root);
+/** Starts the console in the page's `#root`; `cspNonce.ts`, the first entry, has set the nonce. */
+function mount(): void {
+  const root = document.getElementById("root");
+  if (root !== null) void startHost(root);
+}
+
+mount();

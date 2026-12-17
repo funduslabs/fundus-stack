@@ -1,6 +1,6 @@
 import type { WebhookSubscription } from "@fundusstack/platform-sdk";
 import { Badge } from "@fundusstack/ui";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 
 /** Whether a subscription delivers, is disabled, or disabled itself after failures. */
 export function WebhookStatusBadge({ subscription }: { subscription: WebhookSubscription }) {

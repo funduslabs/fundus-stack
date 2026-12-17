@@ -22,11 +22,13 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { UserX } from "lucide-react";
-import { errorText, isHidden } from "../../services/errorText.ts";
-import { readDocument, writeDocument } from "../../services/platformDocuments.ts";
+import { errorText } from "../../services/errorText.ts";
+import { isHidden } from "../../services/isHidden.ts";
+import { readDocument } from "../../services/readDocument.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
 import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
 import { ConfirmButton } from "../../components/ConfirmButton.tsx";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { formatDateTime } from "../../services/formatDateTime.ts";
 import { MfaStatus } from "./UsersPage.tsx";
 import { UserCredentials } from "./UserCredentials.tsx";

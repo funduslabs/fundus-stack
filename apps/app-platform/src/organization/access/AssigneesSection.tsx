@@ -3,12 +3,15 @@ import { usePermissionAssignees, useRoleAssignees } from "@fundusstack/platform-
 import { Badge, Button, DataTable, type IDataTableColumn, IconButton, PageSection } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 import { unassignAccess } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { useWriteErrorToast } from "../../hooks/useWriteErrorToast.ts";
 import { usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
-import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
+import { useCan } from "../../hooks/useCan.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
 import { PrincipalLink } from "./PrincipalLink.tsx";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
@@ -108,7 +111,7 @@ export function AssigneesSection({ kind, target, assignable }: AssigneesSectionP
 
 /** What the columns of the assignees table depend on. */
 interface AssigneeColumnsInput {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   readonly nameOf: (assignee: Assignee) => string;
   readonly removing: boolean;
   /** Takes the role or permission back; without it the table has no actions. */

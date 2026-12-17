@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { ILoginAction, ILoginStep, IMfaSubmission } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import type { SignInApi, SignInDocument } from "./signInApi.ts";
 
 /** Key of the sign-in in progress in `history.state`, so a reload resumes it. */
@@ -25,7 +25,7 @@ export interface UseSignInFlowInput {
   readonly api: SignInApi;
   /** Seconds of the last `Retry-After`. */
   readonly retryAfter: () => number | undefined;
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   /** Sign in even with a session (`prompt=login` of the authorization endpoint). */
   readonly forceSignIn?: boolean;
   /** A sign-in that already exists, e.g. from an accepted invitation. */

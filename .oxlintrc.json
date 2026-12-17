@@ -53,8 +53,16 @@
         "packages/manifest/src/**/*.ts",
         "apps/app-platform/src/modules/**/*.ts",
         "apps/app-platform/src/modules/**/*.tsx",
+        "apps/app-platform/src/components/**/*.ts",
+        "apps/app-platform/src/components/**/*.tsx",
+        "apps/app-platform/src/constants/**/*.ts",
+        "apps/app-platform/src/hooks/**/*.ts",
+        "apps/app-platform/src/hooks/**/*.tsx",
         "apps/app-platform/src/interfaces/**/*.ts",
+        "apps/app-platform/src/providers/**/*.ts",
+        "apps/app-platform/src/providers/**/*.tsx",
         "apps/app-platform/src/services/**/*.ts",
+        "apps/app-platform/src/index.tsx",
         "apps/app-platform/src/routes/**/*.tsx"
       ],
       "rules": {
@@ -340,7 +348,12 @@
       "files": [
         "packages/ui/**/*.tsx",
         "apps/app-platform/src/modules/**/*.tsx",
-        "apps/app-platform/src/routes/**/*.tsx"
+        "apps/app-platform/src/routes/**/*.tsx",
+        "apps/app-platform/src/components/**/*.tsx",
+        "apps/app-platform/src/hooks/**/*.tsx",
+        "apps/app-platform/src/providers/**/*.tsx",
+        "apps/app-platform/src/services/**/*.tsx",
+        "apps/app-platform/src/index.tsx"
       ],
       "rules": {
         "react/jsx-no-literals": "error"

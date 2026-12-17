@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Server } from "lucide-react";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useCustomerServiceColumns } from "../hooks/useCustomerServiceColumns.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { customerServicePathOf } from "../services/customerServicePathOf.ts";

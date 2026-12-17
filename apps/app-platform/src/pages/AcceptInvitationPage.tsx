@@ -3,11 +3,11 @@ import { Alert, AuthLayout, Button, Field, Input } from "@fundusstack/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { hasSavedSignIn } from "../auth/useSignInFlow.ts";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import { SignInPage } from "./SignInPage.tsx";
 
 export interface AcceptInvitationPageProps {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   readonly api: SignInApi;
   readonly retryAfter: () => number | undefined;
   /** The token of the invitation link's fragment; `undefined` without one. */

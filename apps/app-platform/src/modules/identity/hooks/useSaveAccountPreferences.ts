@@ -1,5 +1,5 @@
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import type { IHostPreferences } from "../../../interfaces/IHostPreferences.ts";
 import { saveAccountPreferences } from "../services/saveAccountPreferences.ts";
 

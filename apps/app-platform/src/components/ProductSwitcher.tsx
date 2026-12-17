@@ -2,37 +2,37 @@ import {
   AppShellTopBarItem,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   FlipText,
 } from "@fundusstack/ui";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useHost } from "../providers/HostProvider.tsx";
-import { useFocusedProduct, useFocusProduct } from "../providers/ProductFocusProvider.tsx";
-import {
-  isActivePath,
-  ORGANIZATION_PATH,
-  useOpenModules,
-  useUnavailableModule,
-} from "../hooks/useCurrentModule.ts";
+import type { JSX } from "react";
+import { ORGANIZATION_PATH } from "../constants/ORGANIZATION_PATH.ts";
+import { useAreaName } from "../hooks/useAreaName.ts";
+import { useFocusedProduct } from "../hooks/useFocusedProduct.ts";
+import { useHost } from "../hooks/useHost.ts";
+import { useOpenModules } from "../hooks/useOpenModules.ts";
+import { useUnavailableModule } from "../hooks/useUnavailableModule.ts";
+import { isActivePath } from "../services/isActivePath.ts";
+import { ProductSwitcherItem } from "./ProductSwitcherItem.tsx";
 
 /**
  * The product switcher in the top bar, after the organization menu: the
- * module it focused (`ProductFocus.tsx`), "All products" or, in the organization's area,
+ * module it focused (`ProductFocusProvider`), "All products" or, in the organization's area,
  * "Organization"; its menu lists "All products" (the overview) and every
  * module the user can open, by name. A module the host could not load is
  * named while its page is open, but not listed.
+ *
+ * @returns The switcher.
  */
-export function ProductSwitcher() {
+export function ProductSwitcher(): JSX.Element {
   const { i18n } = useHost();
   // A module that could not be loaded is selected while its page is open; it cannot be focused.
   const focused = useFocusedProduct();
   const unavailableHere = useUnavailableModule();
   const current = focused ?? unavailableHere;
-  const focus = useFocusProduct();
-  const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const area = useAreaName();
@@ -53,45 +53,12 @@ export function ProductSwitcher() {
         </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
-        <DropdownMenuItem
-          onSelect={() => {
-            focus(undefined);
-            void navigate({ to: "/" });
-          }}
-          aria-current={current === undefined && !isOrganization ? "page" : undefined}
-        >
-          {i18n.t("shell.allProducts")}
-        </DropdownMenuItem>
+        <ProductSwitcherItem module={undefined} isCurrent={current === undefined && !isOrganization} />
         {modules.length > 0 && <DropdownMenuSeparator />}
         {modules.map((module) => (
-          <DropdownMenuItem
-            key={module.slug}
-            onSelect={() => {
-              focus(module.slug);
-              void navigate({ to: `/${module.slug}` });
-            }}
-            aria-current={current?.slug === module.slug ? "page" : undefined}
-          >
-            <span className="flex-1 truncate">{module.name}</span>
-          </DropdownMenuItem>
+          <ProductSwitcherItem key={module.slug} module={module} isCurrent={current?.slug === module.slug} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-/** The name of what the top bar has selected: the product, "Organization" or "All products". */
-function useAreaName(): string {
-  const { i18n } = useHost();
-  const focused = useFocusedProduct();
-  const unavailableHere = useUnavailableModule();
-  const current = focused ?? unavailableHere;
-  const pathname = useLocation({ select: (location) => location.pathname });
-  if (current) return current.name;
-  return i18n.t(isActivePath(pathname, ORGANIZATION_PATH) ? "shell.organization" : "shell.allProducts");
-}
-
-/** The area's name as text, e.g. the title of the mobile navigation drawer. */
-export function AreaName() {
-  return useAreaName();
 }

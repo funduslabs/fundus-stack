@@ -20,7 +20,7 @@ import { Bot, Plus } from "lucide-react";
 import { useState } from "react";
 import { errorText } from "../../services/errorText.ts";
 import { formatDate } from "../../services/formatDate.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { useHolds } from "../../hooks/useHolds.ts";
 import { useReturnFocus } from "../../hooks/useReturnFocus.ts";
 import { PrincipalLink } from "../../organization/access/PrincipalLink.tsx";

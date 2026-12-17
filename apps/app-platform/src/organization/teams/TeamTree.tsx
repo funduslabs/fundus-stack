@@ -4,7 +4,7 @@ import { Badge, Button, IconButton, Link, Spinner } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 
 interface TeamListProps {
   readonly teams: readonly Team[];

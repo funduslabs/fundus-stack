@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { errorText } from "../../../services/errorText.ts";
-import type { HostI18n } from "../../../services/createHostI18n.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";
 import { fieldErrorsOf } from "./fieldErrorsOf.ts";
@@ -18,7 +18,7 @@ import { fieldErrorsOf } from "./fieldErrorsOf.ts";
 export function saveFailureOf(
   error: Error,
   t: IRegistryTranslate,
-  i18n: HostI18n,
+  i18n: IHostI18n,
 ): { readonly fields?: ICustomerServiceFieldErrors; readonly failure?: string } {
   const fields = fieldErrorsOf(error, t);
   if (fields !== undefined) return { fields };

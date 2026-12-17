@@ -1,6 +1,6 @@
 import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { ProductsPage } from "../organization/ProductsPage.tsx";
 import { MyApplicationsPage } from "../pages/MyApplicationsPage.tsx";
@@ -37,7 +37,7 @@ export interface HostPageNavigation {
   readonly path: string;
   /** A name of the `@fundusstack/ui` icon set. */
   readonly icon: string;
-  readonly label: (i18n: HostI18n) => string;
+  readonly label: (i18n: IHostI18n) => string;
   /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
   readonly permission?: string;
   /** Tenant-wide permissions of which the entry needs at least one; hiding only. */

@@ -1,8 +1,8 @@
 import { AuthLayout, Button } from "@fundusstack/ui";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 
 export interface StartupErrorPageProps {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   readonly onRetry: () => void;
 }
 

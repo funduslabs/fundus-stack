@@ -2,7 +2,7 @@ import { useRequestedAction } from "@fundusstack/module-sdk";
 import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
 import { MANAGE_SERVICES } from "../constants/MANAGE_SERVICES.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

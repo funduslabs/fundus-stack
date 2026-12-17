@@ -4,8 +4,9 @@
  * itself; each function takes the host's `fetch` and one input.
  */
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
-import { segment, sendJsonApi } from "../../services/sendJsonApi.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
+import { segment } from "../../services/segment.ts";
+import { sendJsonApi } from "../../services/sendJsonApi.ts";
 
 /** A resource read before, to change it with `If-Match`. */
 interface ResourceVersion {
@@ -67,7 +68,7 @@ export async function deleteTeam(fetch: PlatformFetch, input: ResourceVersion): 
 /** Users and service accounts added to or removed from a team. */
 interface TeamMembersInput {
   readonly teamId: string;
-  readonly members: readonly PrincipalReference[];
+  readonly members: readonly IPrincipalReference[];
 }
 
 /** Adds users and service accounts to a team. */
@@ -90,7 +91,7 @@ export async function removeTeamMembers(fetch: PlatformFetch, input: TeamMembers
 
 /** Roles or permissions given to, or taken from, a user, team or service account. */
 export interface AccessInput {
-  readonly subject: PrincipalReference;
+  readonly subject: IPrincipalReference;
   readonly kind: "roles" | "permissions";
   readonly ids: readonly string[];
   /** Teams only: the assignment also reaches the members of every subteam. */

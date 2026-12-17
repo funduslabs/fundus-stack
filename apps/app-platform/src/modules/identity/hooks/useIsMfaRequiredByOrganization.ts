@@ -1,6 +1,6 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 
 /** The parts of `GET /organization` the profile reads. */

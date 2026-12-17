@@ -1,8 +1,9 @@
 import { Button, EmptyState, Page, Spinner } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { CircleOff, TriangleAlert } from "lucide-react";
-import type { HostModule, HostModuleStatus } from "../interfaces/hostState.ts";
-import { useHost } from "../providers/HostProvider.tsx";
+import type { IHostModule } from "../interfaces/IHostModule.ts";
+import type { IHostModuleStatus } from "../interfaces/IHostModuleStatus.ts";
+import { useHost } from "../hooks/useHost.ts";
 
 /**
  * What `/<slug>/…` shows for a module whose pages cannot be shown (yet):
@@ -11,7 +12,7 @@ import { useHost } from "../providers/HostProvider.tsx";
  * reload may fix) or defective (it failed a check of the platform). The
  * reason is for the administration, not for every user.
  */
-export function ModuleStatusPage({ module, status }: { module: HostModule; status: HostModuleStatus }) {
+export function ModuleStatusPage({ module, status }: { module: IHostModule; status: IHostModuleStatus }) {
   const { i18n } = useHost();
   if (status === "loading" || status === "ready") {
     return (

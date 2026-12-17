@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { NOTIFICATION_CREATED } from "../constants/NOTIFICATION_CREATED.ts";
 import { useInvalidateNotifications } from "./useInvalidateNotifications.ts";
 

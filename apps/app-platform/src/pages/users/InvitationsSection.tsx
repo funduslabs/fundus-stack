@@ -13,12 +13,14 @@ import {
 } from "@fundusstack/ui";
 import { Ban, Send } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorText, isHidden } from "../../services/errorText.ts";
-import { readDocument, writeDocument } from "../../services/platformDocuments.ts";
+import { errorText } from "../../services/errorText.ts";
+import { isHidden } from "../../services/isHidden.ts";
+import { readDocument } from "../../services/readDocument.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
 import { useCollection } from "../../hooks/useCollection.ts";
 import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
 import { ConfirmButton } from "../../components/ConfirmButton.tsx";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { formatDateTime } from "../../services/formatDateTime.ts";
 
 /** Attributes of an invitation (`invitations`). */
@@ -49,7 +51,7 @@ export function InvitationsSection() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: key("invitations") });
   const resend = useMutation({
     mutationFn: (id: string) =>
-      writeDocument(fetch, { method: "POST", path: `${INVITATIONS}/${id}/resend`, idempotent: true }),
+      writeDocument(fetch, { method: "POST", path: `${INVITATIONS}/${id}/resend`, isIdempotent: true }),
     onSuccess: (_, id) => toast(i18n.t("invitations.resent", { email: emailOf(id) }), { variant: "success" }),
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     // Resending sends a new link with a new expiry.

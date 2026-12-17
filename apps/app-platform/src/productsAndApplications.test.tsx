@@ -7,7 +7,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostSession } from "./interfaces/hostState.ts";
+import type { IHostSession } from "./interfaces/IHostSession.ts";
 import { HostProvider } from "./providers/HostProvider.tsx";
 import { createHostI18n } from "./services/createHostI18n.ts";
 import { createHostRouter } from "./router/createHostRouter.tsx";
@@ -134,7 +134,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
   return { send, changes, applications, pageRequests };
 }
 
-const owner: HostSession = {
+const owner: IHostSession = {
   principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
   tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
   permissions: ["platform.manage_organization", "platform.manage_applications"],
@@ -144,7 +144,7 @@ const owner: HostSession = {
 async function renderPage(
   path: string,
   platform: ReturnType<typeof fakePlatform>,
-  session: HostSession = owner,
+  session: IHostSession = owner,
 ) {
   const fetch = createPlatformFetch({ send: platform.send, language: session.language });
   const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });

@@ -1,7 +1,7 @@
 import { isLanguage } from "@fundusstack/module-sdk";
 import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { isThemeChoice } from "../../../services/isThemeChoice.ts";
 import { useChoosePreferences } from "../hooks/useChoosePreferences.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";

@@ -12,8 +12,9 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { useMemo } from "react";
-import type { HostModule, HostModuleStatus } from "../interfaces/hostState.ts";
-import { useHost } from "../providers/HostProvider.tsx";
+import type { IHostModule } from "../interfaces/IHostModule.ts";
+import type { IHostModuleStatus } from "../interfaces/IHostModuleStatus.ts";
+import { useHost } from "../hooks/useHost.ts";
 import { Shell } from "../components/Shell.tsx";
 import { ModuleStatusPage } from "../pages/ModuleStatusPage.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
@@ -26,9 +27,9 @@ interface HostRouterContext {
 
 /** What the router mounts for one module of the tenant. */
 export interface HostModuleRoutes {
-  readonly module: HostModule;
+  readonly module: IHostModule;
   /** `ready` with its pages; any other status shows a page that says so at `/<slug>`. */
-  readonly status: HostModuleStatus;
+  readonly status: IHostModuleStatus;
   /** Only `ready`: the module's platform object. */
   readonly platform?: Platform;
   /**

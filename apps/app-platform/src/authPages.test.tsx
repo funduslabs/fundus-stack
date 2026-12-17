@@ -12,7 +12,7 @@ import { authPageOf } from "./auth/authPaths.ts";
 import { createAuthFetch } from "./auth/createAuthFetch.ts";
 import { returnTargetOf, signInPathFor } from "./auth/returnTargetOf.ts";
 import type { SignInApi, SignInDocument, SignInStatus } from "./auth/signInApi.ts";
-import type { HostSession } from "./interfaces/hostState.ts";
+import type { IHostSession } from "./interfaces/IHostSession.ts";
 import { HostProvider } from "./providers/HostProvider.tsx";
 import { createHostI18n } from "./services/createHostI18n.ts";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage.tsx";
@@ -663,7 +663,7 @@ describe("accepting an invitation", () => {
 });
 
 describe("my applications", () => {
-  const session: HostSession = {
+  const session: IHostSession = {
     principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
     tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: [],

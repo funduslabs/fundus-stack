@@ -1,7 +1,7 @@
 import { Alert, DataTable, PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { useOwnSessions } from "../hooks/useOwnSessions.ts";
 import { useSessionColumns } from "../hooks/useSessionColumns.tsx";

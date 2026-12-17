@@ -1,7 +1,7 @@
 import { CommandMenu, CommandMenuTrigger, useCommandMenuShortcut } from "@fundusstack/ui";
-import { useState } from "react";
-import { useHost } from "../providers/HostProvider.tsx";
+import { type JSX, useState } from "react";
 import { useCommandGroups } from "../hooks/useCommandGroups.ts";
+import { useHost } from "../hooks/useHost.ts";
 
 /**
  * The console's command menu and the search button in the top bar that opens it; ⌘K or
@@ -9,20 +9,22 @@ import { useCommandGroups } from "../hooks/useCommandGroups.ts";
  * of the sidebar, opens users, teams, roles, service accounts, applications
  * and webhooks the platform finds, and runs the platform's actions and the
  * products' commands.
+ *
+ * @returns The trigger and the menu.
  */
-export function HostCommandMenu() {
+export function HostCommandMenu(): JSX.Element {
   const { i18n } = useHost();
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const { groups, isSearching } = useCommandGroups(search);
-  useCommandMenuShortcut(() => setOpen((current) => !current));
-  const handleClick = () => setOpen(true);
+  useCommandMenuShortcut(() => setIsOpen((current) => !current));
+  const handleClick = (): void => setIsOpen(true);
   return (
     <>
       <CommandMenuTrigger label={i18n.t("commandMenu.open")} className="sm:w-full" onClick={handleClick} />
       <CommandMenu
-        open={open}
-        onOpenChange={setOpen}
+        open={isOpen}
+        onOpenChange={setIsOpen}
         groups={groups}
         search={search}
         onSearchChange={setSearch}

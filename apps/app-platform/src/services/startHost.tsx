@@ -9,7 +9,7 @@ import { authPageOf } from "../auth/authPaths.ts";
 import { renderAuthPage } from "../auth/renderAuthPage.tsx";
 import { signInPathFor } from "../auth/returnTargetOf.ts";
 import { bootHost } from "./bootHost.ts";
-import type { FederationRuntime } from "../interfaces/hostState.ts";
+import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
 import { watchAccess } from "./watchAccess.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "./createHostI18n.ts";
@@ -38,11 +38,14 @@ const ACCESS_EVENTS = [
 /** Events after which the host starts again without asking. */
 const RESTART_EVENTS = ["platform.session.revoked"] as const;
 
-/** The Module Federation runtime of the page. */
-const federation: FederationRuntime = {
-  registerRemotes: (remotes) => registerRemotes(remotes),
-  loadRemote: (id) => loadRemote(id),
-};
+/**
+ * The Module Federation runtime of the page.
+ *
+ * @returns The parts of the runtime the host uses.
+ */
+function federationRuntime(): IFederationRuntime {
+  return { registerRemotes: (remotes) => registerRemotes([...remotes]), loadRemote: (id) => loadRemote(id) };
+}
 
 /**
  * Starts the console after sign-in: reads the session and the modules of
@@ -54,6 +57,8 @@ const federation: FederationRuntime = {
  * permissions update the console in place; a changed list of modules shows
  * a hint to reload; another user or tenant, an ended session and signing
  * out load the page again.
+ *
+ * @param element The element the console renders into.
  */
 export async function startHost(element: HTMLElement): Promise<void> {
   const root = createRoot(element);
@@ -80,13 +85,13 @@ export async function startHost(element: HTMLElement): Promise<void> {
 
 /** Reads the platform, starts loading the modules and renders the console; throws when it cannot start. */
 async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
-  const host = await bootHost({ fetch, federation, browserLanguage });
+  const host = await bootHost({ fetch, federation: federationRuntime(), browserLanguage });
   const { events } = host;
   // The texts in the language of the moment: the user may have changed it on their profile.
   const i18n = { t: (key: string) => createHostI18n(host.preferences.get().language).t(key) };
   // jsdom and old browsers have no EventSource; the access check below still runs.
-  const streaming = typeof EventSource === "function";
-  if (streaming) {
+  const isStreaming = typeof EventSource === "function";
+  if (isStreaming) {
     for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
   }
   watchAccess({
@@ -101,11 +106,11 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
         duration: Number.POSITIVE_INFINITY,
         action: { label: i18n.t("module.reload"), onClick: () => location.reload() },
       }),
-    ...(streaming
+    ...(isStreaming
       ? { checkOn: (check: () => void) => ACCESS_EVENTS.forEach((type) => events.subscribe(type, check)) }
       : {}),
   });
-  const signOut = () => {
+  const handleSignOut = () => {
     fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" }).then(
       () => {
         host.runtime.bus.close();
@@ -121,7 +126,7 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   };
   root.render(
     <StrictMode>
-      <HostConsole host={host} signOut={signOut} />
+      <HostConsole host={host} onSignOut={handleSignOut} />
     </StrictMode>,
   );
 }

@@ -3,8 +3,9 @@ import { Card, CardContent, CardHeader, EmptyState, NavigationIcon, Page, PageHe
 import { Link } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
 import { Fragment } from "react";
-import { useHost } from "../providers/HostProvider.tsx";
-import { useModuleNavigation, useOpenModules } from "../hooks/useCurrentModule.ts";
+import { useHost } from "../hooks/useHost.ts";
+import { useModuleNavigation } from "../hooks/useModuleNavigation.ts";
+import { useOpenModules } from "../hooks/useOpenModules.ts";
 
 /**
  * The overview across all modules: per module the user can open its

@@ -15,8 +15,10 @@ import { createMemoryHistory, createRoute } from "@tanstack/react-router";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BootedHost, bootHost } from "./services/bootHost.ts";
-import type { FederationRuntime, HostModuleState } from "./interfaces/hostState.ts";
+import type { IBootedHost } from "./interfaces/IBootedHost.ts";
+import { bootHost } from "./services/bootHost.ts";
+import type { IFederationRuntime } from "./interfaces/IFederationRuntime.ts";
+import type { IHostModuleState } from "./interfaces/IHostModuleState.ts";
 import { loadModule } from "./services/loadModule.ts";
 import { readModules } from "./services/readModules.ts";
 import { readSession } from "./services/readSession.ts";
@@ -86,7 +88,7 @@ function pageModule(slug: string, pages: ICreateModuleRoutes): IModule {
 function fakeFederation(modules: Record<string, () => Promise<unknown>>) {
   const registered: { name: string; entry: string }[] = [];
   const requested: string[] = [];
-  const federation: FederationRuntime = {
+  const federation: IFederationRuntime = {
     registerRemotes: (remotes) => void registered.push(...remotes),
     loadRemote: async <T,>(id: string) => {
       requested.push(id);
@@ -150,7 +152,7 @@ async function renderHost(input: {
     history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
   });
   await act(async () => {
-    render(<HostConsole host={host} signOut={vi.fn<() => void>()} />);
+    render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
     await host.modules.settled;
   });
   // The routes of the plugins load after the modules.
@@ -159,7 +161,7 @@ async function renderHost(input: {
 }
 
 /** The states of the modules, as the administration reads them. */
-function statesOf(host: BootedHost): [string, HostModuleState["status"], string | undefined][] {
+function statesOf(host: IBootedHost): [string, IHostModuleState["status"], string | undefined][] {
   return host.modules.states().map(({ module, status, reason }) => [module.slug, status, reason]);
 }
 
@@ -215,7 +217,7 @@ describe("loading modules", () => {
 
   it("gives up on a module that does not arrive within 10 s", async () => {
     vi.useFakeTimers();
-    const silent: FederationRuntime = { registerRemotes: () => {}, loadRemote: () => new Promise(() => {}) };
+    const silent: IFederationRuntime = { registerRemotes: () => {}, loadRemote: () => new Promise(() => {}) };
     const loading = loadModule(silent, "x-silent");
     await vi.advanceTimersByTimeAsync(9999);
     let result: Awaited<typeof loading> | undefined;
@@ -243,7 +245,7 @@ describe("the loading screen", () => {
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
     await act(async () => {
-      render(<HostConsole host={host} signOut={vi.fn<() => void>()} />);
+      render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
     });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Starting the console");
     await act(async () => {
@@ -267,7 +269,7 @@ describe("the loading screen", () => {
       history: createMemoryHistory({ initialEntries: ["/notes/notebooks"] }),
     });
     await act(async () => {
-      render(<HostConsole host={host} signOut={vi.fn<() => void>()} />);
+      render(<HostConsole host={host} onSignOut={vi.fn<() => void>()} />);
     });
     expect((await screen.findByRole("heading", { level: 1, name: /^Notebooks/u })).textContent).toBe(
       "Notebooks (notes 1.2.0)",

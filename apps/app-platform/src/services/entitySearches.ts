@@ -1,32 +1,9 @@
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
-import type { PlatformClient } from "@fundusstack/platform-sdk";
-import type { HostI18n } from "./createHostI18n.ts";
+import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
+import type { IEntitySearch } from "../interfaces/IEntitySearch.ts";
 import { MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
-import { PLATFORM_PERMISSIONS } from "../hooks/useCan.ts";
 import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
 import { webhookPath } from "../pages/webhooks/webhooksPath.ts";
-
-/** An object a search found: what the command menu shows and where it opens. */
-export interface EntityHit {
-  readonly id: string;
-  readonly label: string;
-  readonly description?: string;
-  readonly path: string;
-  /** Search parameters of `path`, e.g. `{ search: "Claude" }`. */
-  readonly search?: Readonly<Record<string, string>>;
-}
-
-/** A kind of object the command menu searches on the platform. */
-export interface EntitySearch {
-  readonly id: string;
-  readonly heading: (i18n: HostI18n) => string;
-  /** A name of the `@fundusstack/ui` icon set. */
-  readonly icon: string;
-  /** The tenant-wide permission that reads these objects; without it the menu does not ask. */
-  readonly permission: string;
-  /** At most `HITS` objects matching `text` (two characters or more). */
-  readonly find: (client: PlatformClient, text: string, signal: AbortSignal) => Promise<readonly EntityHit[]>;
-}
 
 /** Objects per kind in the menu. */
 const HITS = 5;
@@ -45,9 +22,24 @@ const optional = (text: string | undefined): { description?: string } =>
  * What the command menu searches, in this order: users, teams, roles,
  * service accounts, applications (which open filtered in their list, as
  * they have no page) and webhooks (matched by endpoint and description).
+ * Each `find` runs as a `queryFn` and throws the `FundusError` of a failed search.
+ *
+ * @returns The kinds of objects.
  */
-export const entitySearches: readonly EntitySearch[] = [
-  {
+export function entitySearches(): readonly IEntitySearch[] {
+  return [
+    userSearch(),
+    teamSearch(),
+    roleSearch(),
+    serviceAccountSearch(),
+    applicationSearch(),
+    webhookSearch(),
+  ];
+}
+
+/** The users by name or e-mail address. */
+function userSearch(): IEntitySearch {
+  return {
     id: "users",
     heading: (i18n) => i18n.t("users.title"),
     icon: "user",
@@ -63,8 +55,12 @@ export const entitySearches: readonly EntitySearch[] = [
         path: pathOf("/organization/users", user.id),
       }));
     },
-  },
-  {
+  };
+}
+
+/** The teams by name. */
+function teamSearch(): IEntitySearch {
+  return {
     id: "teams",
     heading: (i18n) => i18n.t("orgAccess.teams.title"),
     icon: "users",
@@ -80,8 +76,12 @@ export const entitySearches: readonly EntitySearch[] = [
         path: pathOf("/organization/teams", team.id),
       }));
     },
-  },
-  {
+  };
+}
+
+/** The roles by name. */
+function roleSearch(): IEntitySearch {
+  return {
     id: "roles",
     heading: (i18n) => i18n.t("orgAccess.roles.title"),
     icon: "shield",
@@ -97,8 +97,12 @@ export const entitySearches: readonly EntitySearch[] = [
         path: pathOf("/organization/roles", role.id),
       }));
     },
-  },
-  {
+  };
+}
+
+/** The service accounts by name. */
+function serviceAccountSearch(): IEntitySearch {
+  return {
     id: "serviceAccounts",
     heading: (i18n) => i18n.t("serviceAccounts.title"),
     icon: "bot",
@@ -114,8 +118,12 @@ export const entitySearches: readonly EntitySearch[] = [
         path: pathOf("/organization/service-accounts", account.id),
       }));
     },
-  },
-  {
+  };
+}
+
+/** The applications by name; they open filtered in their list. */
+function applicationSearch(): IEntitySearch {
+  return {
     id: "applications",
     heading: (i18n) => i18n.t("applications.title"),
     icon: "app-window",
@@ -132,8 +140,12 @@ export const entitySearches: readonly EntitySearch[] = [
         search: { search: application.clientName ?? application.id },
       }));
     },
-  },
-  {
+  };
+}
+
+/** The webhooks by endpoint and description, filtered here. */
+function webhookSearch(): IEntitySearch {
+  return {
     id: "webhooks",
     heading: (i18n) => i18n.t("webhooks.title"),
     icon: "webhook",
@@ -153,5 +165,5 @@ export const entitySearches: readonly EntitySearch[] = [
           path: webhookPath(webhook.id),
         }));
     },
-  },
-];
+  };
+}

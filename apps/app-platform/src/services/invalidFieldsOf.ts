@@ -4,6 +4,9 @@ import { FundusError } from "@fundusstack/core";
  * The attributes and relationships a `422` of the platform points at
  * (`source.pointer` `/data/attributes/expiresAt` → `expiresAt`), so a form
  * can mark those fields.
+ *
+ * @param error The error of a write.
+ * @returns The names of the invalid fields.
  */
 export function invalidFieldsOf(error: unknown): ReadonlySet<string> {
   if (!(error instanceof FundusError) || error.status !== 422) return new Set();

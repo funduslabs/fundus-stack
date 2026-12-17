@@ -16,9 +16,11 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { errorText } from "../../services/errorText.ts";
-import { type ReadDocument, readDocument, writeDocument } from "../../services/platformDocuments.ts";
+import type { IReadDocument } from "../../interfaces/IReadDocument.ts";
+import { readDocument } from "../../services/readDocument.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
 import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 
 /** The attributes of `GET /organization` this page reads and changes. */
 interface OrganizationAttributes {
@@ -69,7 +71,7 @@ export function OrganizationSettingsPage() {
   );
 }
 
-function OrganizationSettingsForm({ organization }: { organization: ReadDocument<OrganizationAttributes> }) {
+function OrganizationSettingsForm({ organization }: { organization: IReadDocument<OrganizationAttributes> }) {
   const { i18n, fetch, session } = useHost();
   const queryClient = useQueryClient();
   const key = useScopedQueryKey();
