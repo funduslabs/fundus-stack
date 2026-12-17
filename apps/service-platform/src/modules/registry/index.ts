@@ -2,7 +2,7 @@
  * @file Public API of the registry module: the products of the
  * installation (manifests, SpiceDB schema), the products enabled for each
  * tenant, the product JWT, the customer services and customer modules of each
- * tenant, the local modules of each user and the ordered module list.
+ * tenant, the gateway routes of the services, the local modules of each user and the ordered module list.
  */
 export { getProductHandler } from "./handlers/getProductHandler.ts";
 export { listProductsHandler } from "./handlers/listProductsHandler.ts";
@@ -40,6 +40,21 @@ export { getCustomerServiceQuerySchema } from "./schemas/getCustomerServiceQuery
 export { listCustomerServicesQuerySchema } from "./schemas/listCustomerServicesQuerySchema.ts";
 export { updateCustomerServiceHeadersSchema } from "./schemas/updateCustomerServiceHeadersSchema.ts";
 export { updateCustomerServicePathSchema } from "./schemas/updateCustomerServicePathSchema.ts";
+export { createGatewayRouteHandler } from "./handlers/createGatewayRouteHandler.ts";
+export { deleteGatewayRouteHandler } from "./handlers/deleteGatewayRouteHandler.ts";
+export { getGatewayRouteHandler } from "./handlers/getGatewayRouteHandler.ts";
+export { listGatewayRoutesHandler } from "./handlers/listGatewayRoutesHandler.ts";
+export { updateGatewayRouteHandler } from "./handlers/updateGatewayRouteHandler.ts";
+export { createGatewayRouteHeadersSchema } from "./schemas/createGatewayRouteHeadersSchema.ts";
+export { deleteGatewayRouteHeadersSchema } from "./schemas/deleteGatewayRouteHeadersSchema.ts";
+export { gatewayRoutePathSchema } from "./schemas/gatewayRoutePathSchema.ts";
+export { gatewayRoutesCreateDocumentSchema } from "./schemas/gatewayRoutesCreateDocumentSchema.ts";
+export { gatewayRoutesDocumentSchema } from "./schemas/gatewayRoutesDocumentSchema.ts";
+export { gatewayRoutesListDocumentSchema } from "./schemas/gatewayRoutesListDocumentSchema.ts";
+export { gatewayRoutesUpdateDocumentSchema } from "./schemas/gatewayRoutesUpdateDocumentSchema.ts";
+export { getGatewayRouteQuerySchema } from "./schemas/getGatewayRouteQuerySchema.ts";
+export { listGatewayRoutesQuerySchema } from "./schemas/listGatewayRoutesQuerySchema.ts";
+export { updateGatewayRouteHeadersSchema } from "./schemas/updateGatewayRouteHeadersSchema.ts";
 export { createCustomerModuleHandler } from "./handlers/createCustomerModuleHandler.ts";
 export { deleteCustomerModuleHandler } from "./handlers/deleteCustomerModuleHandler.ts";
 export { getCustomerModuleHandler } from "./handlers/getCustomerModuleHandler.ts";

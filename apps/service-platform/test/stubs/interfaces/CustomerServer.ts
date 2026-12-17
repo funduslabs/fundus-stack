@@ -6,10 +6,22 @@ export interface CustomerServer {
   readonly port: number;
   /** The authority of its server certificate, as PEM. */
   readonly authority: string;
-  /** What it received last: the common name of the client certificate, the path and the bearer token. */
+  /**
+   * What it received last: the common name of the client certificate, the
+   * method, the path, the bearer token, every header and the body.
+   */
   readonly lastRequest: () =>
-    | { readonly clientName: string; readonly path: string; readonly token: string }
+    | {
+        readonly clientName: string;
+        readonly method: string;
+        readonly path: string;
+        readonly token: string;
+        readonly headers: Readonly<Record<string, string | string[] | undefined>>;
+        readonly body: string;
+      }
     | undefined;
+  /** How many requests it received. */
+  readonly requests: () => number;
   /** How many connections it accepted, whether or not they became a request. */
   readonly connections: () => number;
   /** Stops it. */

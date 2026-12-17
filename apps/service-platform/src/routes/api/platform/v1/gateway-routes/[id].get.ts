@@ -1,0 +1,59 @@
+import { jsonApiMediaType } from "@fundusstack/server";
+import { readValidatedPath, readValidatedQuery } from "../../../../../http/serverReaders.ts";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import {
+  gatewayRoutePathSchema,
+  gatewayRoutesDocumentSchema,
+  getGatewayRouteHandler,
+  getGatewayRouteQuerySchema,
+} from "../../../../../modules/registry/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getGatewayRoute",
+    tags: ["gateway-routes"],
+    summary: "Get a gateway route of the calling service",
+    description:
+      "Only with the credential of a service (403). A route of another service or of another organization is 404.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { name: "fields[gateway-routes]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/GatewayRoutesDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ productJwt: [] }],
+    "x-fundus-permission": "self",
+  },
+});
+
+/** `GET /gateway-routes/{id}`: Get a gateway route of the calling service. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getGatewayRoute",
+      security: [["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: gatewayRoutesDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, gatewayRoutePathSchema);
+    const query = await readValidatedQuery(event, { schema: getGatewayRouteQuerySchema });
+    return getGatewayRouteHandler(readRequestContext(event), { path, query });
+  },
+});

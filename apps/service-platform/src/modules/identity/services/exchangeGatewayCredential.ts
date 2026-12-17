@@ -8,6 +8,8 @@ import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { lookupCustomerServices } from "../../../services/lookupCustomerServices.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
+import { gatewayRouteAudienceOf } from "../../../shared/gatewayRouteAudienceOf.ts";
+import { lookupGatewayRoute } from "../../../services/lookupGatewayRoute.ts";
 import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
 import type { ServiceToken } from "../interfaces/ServiceToken.ts";
@@ -41,6 +43,9 @@ const SESSION_CLIENT_ID = "platform";
  * service account for the receiver (`…:access_token`, `fcat_…`). A session
  * or token that authenticates nobody here is `invalid_grant`, a receiver that
  * is neither the platform nor a service the tenant enabled `invalid_target`.
+ * A receiver `<slug>/<target>` is a gateway route of the tenant that is
+ * switched on (policy § 9.6 (2)); a credential for the service `<slug>`
+ * also counts for its routes.
  * The JWT has the principal as `sub`, the tenant of the host, the receiver as
  * `aud`, no `act`, and is valid 60 seconds. On the operator address the
  * gateway exchanges the session of an operator (`exchangeOperatorSession`).
@@ -136,20 +141,20 @@ async function principalOf(
 ): Promise<Principal | undefined> {
   const { tenant, body } = input;
   const token = body.subject_token;
+  // The routes of a service are reached with a credential for that service.
+  const audience = gatewayRouteAudienceOf(body.audience)?.service ?? body.audience;
   if (body.subject_token_type === SESSION_ID_TOKEN_TYPE) {
     return authenticateSession(context, { realm: { kind: "user", tenant }, token });
   }
   if (body.subject_token_type !== "urn:ietf:params:oauth:token-type:access_token") return undefined;
   if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) {
-    return authenticateServiceAccountToken(context, { tenant, token, audience: body.audience });
+    return authenticateServiceAccountToken(context, { tenant, token, audience });
   }
   if (!token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return undefined;
   const principal = await input.authenticateOAuthAccessToken({ tenant, token });
   const credential = principal?.credential;
   // An OAuth access token works only for the product of its grant.
-  return credential?.type === "oauthAccessToken" && credential.product === body.audience
-    ? principal
-    : undefined;
+  return credential?.type === "oauthAccessToken" && credential.product === audience ? principal : undefined;
 }
 
 /** The `client_id` of the JWT: the platform for a browser session, the application of an OAuth grant, else the caller. */
@@ -161,13 +166,19 @@ function clientIdOf(principal: Exclude<Principal, { type: "operator" }>): string
 
 /**
  * `invalid_target` unless the receiver is the platform, a service of the
- * installation the tenant enabled, or an active customer service of the tenant.
+ * installation the tenant enabled, an active customer service of the tenant,
+ * or a gateway route of the tenant that is switched on (`lookupGatewayRoute`).
  */
 async function assertGatewayReceiver(
   context: RequestContext,
   input: { readonly tenantId: string; readonly audience: string },
 ): Promise<void> {
   if (input.audience === "platform") return;
+  const route = gatewayRouteAudienceOf(input.audience);
+  if (route !== undefined) {
+    if ((await lookupGatewayRoute(context, route)) !== undefined) return;
+    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+  }
   if (isCustomerServiceSlug(input.audience)) {
     const services = await lookupCustomerServices(context);
     if (services.some((service) => service.slug === input.audience && service.status === "active")) return;

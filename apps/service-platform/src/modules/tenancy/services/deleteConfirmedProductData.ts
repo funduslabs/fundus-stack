@@ -5,6 +5,7 @@ import { hasOpenRelationships } from "../../../shared/outbox/index.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
+import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -21,7 +22,7 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * disabled for 30 days and still is, the product confirmed that it deleted its
  * data, the tenant is not marked for deletion and no relationship change waits
  * in its outbox. Then the tenant's permissions and relationships of the
- * product go, and the record of the deletion, in one transaction that holds
+ * product go, its gateway routes, and the record of the deletion, in one transaction that holds
  * the tenant, so one replica does it. While the confirmation is missing it
  * emits `platform.product.purge_due` again every 24 hours. Returns whether it
  * deleted. Every step can be repeated after a failure.
@@ -56,6 +57,7 @@ export async function deleteConfirmedProductData(
       }
       if (await hasOpenRelationships(transaction)) return false;
       await input.access.deleteProductAccess(context, { transaction, product: installed });
+      await deleteGatewayRoutesOfService(transaction, { service: product });
       await deleteProductDeletion(transaction, { product });
       return true;
     },

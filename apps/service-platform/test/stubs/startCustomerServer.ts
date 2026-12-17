@@ -1,3 +1,4 @@
+import type { ServerResponse } from "node:http";
 import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { TLSSocket } from "node:tls";
@@ -42,8 +43,9 @@ export async function startCustomerServer(input: {
   if (!key.isOk) throw new Error(key.error.detail);
   const state: {
     connections: number;
-    last?: { readonly clientName: string; readonly path: string; readonly token: string };
-  } = { connections: 0 };
+    requests: number;
+    last?: ReturnType<CustomerServer["lastRequest"]>;
+  } = { connections: 0, requests: 0 };
   const server = createServer(
     {
       cert: issued.value.certificate,
@@ -56,13 +58,20 @@ export async function startCustomerServer(input: {
       const socket = request.socket;
       const clientName =
         socket instanceof TLSSocket ? String(socket.getPeerCertificate().subject?.CN ?? "") : "";
-      state.last = {
-        clientName,
-        path: request.url ?? "",
-        token: (request.headers.authorization ?? "").replace(/^Bearer /u, ""),
-      };
-      response.setHeader("content-type", "application/json");
-      response.end(JSON.stringify({ ok: true, path: request.url }));
+      const chunks: Buffer[] = [];
+      request.on("data", (chunk: Buffer) => chunks.push(chunk));
+      request.on("end", () => {
+        state.requests += 1;
+        state.last = {
+          clientName,
+          method: request.method ?? "",
+          path: request.url ?? "",
+          token: (request.headers.authorization ?? "").replace(/^Bearer /u, ""),
+          headers: { ...request.headers },
+          body: Buffer.concat(chunks).toString("utf8"),
+        };
+        answer(request.url ?? "", response);
+      });
     },
   );
   // Counted before the handshake: a connection the handshake refuses was still opened.
@@ -79,6 +88,7 @@ export async function startCustomerServer(input: {
     port,
     authority: authority.certificate,
     lastRequest: () => state.last,
+    requests: () => state.requests,
     connections: () => state.connections,
     close: () =>
       new Promise((resolve) => {
@@ -86,4 +96,25 @@ export async function startCustomerServer(input: {
         server.close(() => resolve());
       }),
   };
+}
+
+/** `/status/<code>`: that status with a cookie; `/events`: two server-sent events; anything else `200` with the path. */
+function answer(path: string, response: ServerResponse): void {
+  const status = /^\/status\/(\d{3})$/u.exec(path)?.[1];
+  if (status !== undefined) {
+    response.writeHead(Number(status), {
+      "content-type": "application/json",
+      "set-cookie": "target=1; Path=/",
+    });
+    response.end(JSON.stringify({ error: "from the target" }));
+    return;
+  }
+  if (path === "/events") {
+    response.writeHead(200, { "content-type": "text/event-stream" });
+    response.write("data: one\n\n");
+    setTimeout(() => response.end("data: two\n\n"), 50);
+    return;
+  }
+  response.setHeader("content-type", "application/json");
+  response.end(JSON.stringify({ ok: true, path }));
 }
