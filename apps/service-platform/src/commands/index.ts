@@ -13,6 +13,7 @@
 import { telemetryConfigSchema } from "@fundusstack/server";
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { outboxConsumers } from "../outboxConsumers.ts";
+import { httpOperations } from "../httpOperations.ts";
 import { createApplicationContext } from "../shared/createApplicationContext.ts";
 import { resetOperatorAccess } from "./resetOperatorAccess.ts";
 import { resetOwnerAccess } from "./resetOwnerAccess.ts";
@@ -35,6 +36,7 @@ if (command === undefined) {
   // Without telemetry: the Prometheus port belongs to the service running beside the command.
   const context = createApplicationContext({
     outboxConsumers,
+    httpOperations,
     config: { ...loadPlatformConfig(), telemetry: telemetryConfigSchema.parse({}) },
   });
   try {

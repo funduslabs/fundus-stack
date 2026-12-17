@@ -3,7 +3,6 @@ import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { z } from "zod";
 import { findTenantById } from "../../repositories/findTenantById.ts";
-import { signTenantClientCertificate } from "../../modules/trust/index.ts";
 import { GATEWAY_NAME } from "../../shared/gatewayName.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 
@@ -52,6 +51,6 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
   }
   const tenant = await findTenantById(context, { tenantId: body.data.tenantId });
   if (tenant?.status !== "active") throw new FundusError("not_found", "No such tenant.", { status: 404 });
-  const certificate = await signTenantClientCertificate(context, body.data);
+  const certificate = await context.httpOperations.signTenantClientCertificate(context, body.data);
   return Response.json({ certificate });
 };

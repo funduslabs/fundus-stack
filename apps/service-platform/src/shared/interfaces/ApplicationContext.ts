@@ -8,6 +8,7 @@ import type { MailTransport } from "../clients/mailer/index.ts";
 import type { ClientKeysCache } from "../clientKeys/index.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
 import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
+import type { HttpOperations } from "../../interfaces/HttpOperations.ts";
 import type { ProductRegistry } from "../products/index.ts";
 import type { SigningKeyCache } from "../signing/index.ts";
 import type { RateLimitStore } from "../rateLimits/index.ts";
@@ -47,6 +48,8 @@ export interface ApplicationContext
   readonly start: StartState;
   /** What the modules do with the events of the outbox. */
   readonly outboxConsumers: OutboxConsumers;
+  /** What the HTTP layer runs of the modules: authentication, lookups, client certificates. */
+  readonly httpOperations: HttpOperations;
   /** The products of the installation, kept current by the registry. */
   readonly registry: ProductRegistry;
   /** This replica's copy of the signing keys. */

@@ -1,7 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { authenticateReceiverJwt } from "../../modules/identity/index.ts";
 import { resourceMetadataChallengeOf } from "../../services/resourceMetadataChallengeOf.ts";
 import { isProductEnabled } from "../../services/isProductEnabled.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
@@ -62,7 +61,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const principal =
     token === undefined || tenant === undefined
       ? undefined
-      : await authenticateReceiverJwt(tenanted, { tenant, token, receiver: slug });
+      : await context.httpOperations.authenticateReceiverJwt(tenanted, { tenant, token, receiver: slug });
   if (tenant === undefined || principal === undefined) throw await unauthenticated(context);
   const caller: RequestContext = { ...tenanted, principal };
   if (slug.startsWith("x-")) {

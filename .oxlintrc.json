@@ -371,18 +371,6 @@
       "rules": {
         "fundus/no-module-import": "error"
       }
-    },
-    {
-      "files": [
-        "apps/service-platform/src/http/middlewares/admissionMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/authenticateCredential.ts",
-        "apps/service-platform/src/http/middlewares/authenticateJwtCaller.ts",
-        "apps/service-platform/src/http/middlewares/clientCertificateMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/lookupMiddleware.ts"
-      ],
-      "rules": {
-        "fundus/no-module-import": "off"
-      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]

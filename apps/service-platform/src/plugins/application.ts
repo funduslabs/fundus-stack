@@ -16,6 +16,7 @@ import { startSessionPurgeWorker, syncOperators } from "../modules/identity/inde
 import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";
 import { outboxConsumers } from "../outboxConsumers.ts";
+import { httpOperations } from "../httpOperations.ts";
 import { tenantDataTables } from "../tenantDataTables.ts";
 import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
 
@@ -28,7 +29,7 @@ import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
  * everything on shutdown, flushing traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
-  const application = createApplicationContext({ outboxConsumers });
+  const application = createApplicationContext({ outboxConsumers, httpOperations });
   const running = startApplication(application, {
     refreshProducts,
     applySetup: (context) =>
