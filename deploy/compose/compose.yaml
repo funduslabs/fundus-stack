@@ -78,12 +78,29 @@ services:
     restart: unless-stopped
     networks: [platform]
 
+  # The host page: the build of app-platform, copied from its image into the
+  # volume the platform serves it from, until the gateway forwards it to
+  # app-platform (FUN-157). Copied anew at every start, so a new image's
+  # build replaces the old one.
+  host-page:
+    image: ${FUNDUS_APP_PLATFORM_IMAGE:-app-platform:dev}
+    build:
+      context: ../..
+      dockerfile: apps/app-platform/Dockerfile
+    # Root, to write the volume; the files stay readable for the platform.
+    user: "0:0"
+    command: ["sh", "-c", "rm -rf /target/* && cp -R /srv/. /target/"]
+    volumes:
+      - host-page:/target
+    network_mode: none
+    restart: "no"
+
   # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
   # the migrations once under an advisory lock when they start together.
   # `docker compose up --build` builds the image from this checkout. To run
-  # a published one, set FUNDUS_PLATFORM_IMAGE and FUNDUS_GATEWAY_IMAGE, then
-  # `docker compose pull platform gateway` and `docker compose up -d --no-build`
-  # (README: Start).
+  # a published one, set FUNDUS_PLATFORM_IMAGE, FUNDUS_GATEWAY_IMAGE and
+  # FUNDUS_APP_PLATFORM_IMAGE, then `docker compose pull platform gateway
+  # host-page` and `docker compose up -d --no-build` (README: Start).
   platform:
     image: ${FUNDUS_PLATFORM_IMAGE:-service-platform:dev}
     build:
@@ -106,9 +123,13 @@ services:
       # Its certificate of the internal authority (./generate-certificates.sh);
       # a folder, so that renewed files reach the running container.
       - ./certificates/platform:/run/fundus/tls:ro
+      # FUNDUS_APP_PLATFORM_DIR of the image.
+      - host-page:/app/app-platform:ro
     secrets:
       - platform-master-key
     depends_on:
+      host-page:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       spicedb:
@@ -193,3 +214,4 @@ secrets:
 
 volumes:
   postgres-data:
+  host-page:
