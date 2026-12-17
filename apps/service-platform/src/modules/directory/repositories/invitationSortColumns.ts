@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { InvitationSortField } from "../interfaces/InvitationSortField.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * The sort expressions of invitations; timestamps in milliseconds, the

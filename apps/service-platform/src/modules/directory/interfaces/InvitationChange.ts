@@ -1,4 +1,4 @@
-import type { InvitedUser } from "./InvitedUser.ts";
+import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { InvitationRefusal } from "./InvitationRefusal.ts";
 
 /**

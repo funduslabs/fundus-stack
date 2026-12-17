@@ -1,7 +1,7 @@
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { InvitedUser } from "../interfaces/InvitedUser.ts";
-import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
+import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
+import type { ReissueOwnerInvitationInput } from "../../../interfaces/ReissueOwnerInvitationInput.ts";
 import { findOwnerInvitation } from "../repositories/findOwnerInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 

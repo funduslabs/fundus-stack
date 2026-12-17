@@ -1,5 +1,5 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Invitation } from "./Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { User } from "../../../interfaces/User.ts";
 
 /**

@@ -3,7 +3,7 @@ import type { StoredRelationship } from "@fundusstack/authz";
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { ProductAccessInput } from "../interfaces/ProductAccessInput.ts";
+import type { ProductAccessInput } from "../../../interfaces/ProductAccessInput.ts";
 import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
 import { listProductPermissionIds } from "../repositories/listProductPermissionIds.ts";
 import { listRoleIds } from "../repositories/listRoleIds.ts";

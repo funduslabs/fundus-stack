@@ -2,7 +2,7 @@ import { and, eq, or, sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import { deletedAddressOf } from "../../../shared/deletedAddressOf.ts";
 import type { FormerUserInput } from "../interfaces/FormerUserInput.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Replaces the address of every invitation of a deleted user: the one it

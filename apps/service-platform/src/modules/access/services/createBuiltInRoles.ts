@@ -1,8 +1,8 @@
 import { createUuidV7 } from "@fundusstack/core";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
-import type { BuiltInRoles } from "../interfaces/BuiltInRoles.ts";
-import type { CreateBuiltInRolesInput } from "../interfaces/CreateBuiltInRolesInput.ts";
+import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
+import type { CreateBuiltInRolesInput } from "../../../interfaces/CreateBuiltInRolesInput.ts";
 import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";

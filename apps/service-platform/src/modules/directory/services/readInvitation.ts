@@ -2,7 +2,7 @@ import { notFoundError, assertTenantPermission } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationIdInput } from "../interfaces/InvitationIdInput.ts";
 import { findInvitationById } from "../repositories/findInvitationById.ts";
 

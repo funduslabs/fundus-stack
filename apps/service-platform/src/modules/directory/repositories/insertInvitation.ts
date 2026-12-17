@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { InsertInvitationInput } from "../interfaces/InsertInvitationInput.ts";
-import type { Invitation } from "../interfaces/Invitation.ts";
-import { directoryInvitation } from "../tables/directoryInvitation.ts";
+import type { Invitation } from "../../../interfaces/Invitation.ts";
+import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Inserts a pending invitation into the transaction's tenant.

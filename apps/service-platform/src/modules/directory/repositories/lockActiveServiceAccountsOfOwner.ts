@@ -1,7 +1,7 @@
 import { and, eq, lte } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { OwnedServiceAccountsInput } from "../interfaces/OwnedServiceAccountsInput.ts";
+import type { OwnedServiceAccountsInput } from "../../../interfaces/OwnedServiceAccountsInput.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**

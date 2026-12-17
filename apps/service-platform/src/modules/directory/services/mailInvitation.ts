@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { InvitedUser } from "../interfaces/InvitedUser.ts";
+import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import { sendInvitationMail } from "./sendInvitationMail.ts";
 
 /**
