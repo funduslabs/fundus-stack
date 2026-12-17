@@ -9,6 +9,13 @@ export interface OutboxInput {
   readonly table: string;
   /** Names of the event targets; every event is queued once per target and delivered to each on its own. */
   readonly eventTargets: readonly string[];
+  /**
+   * How long `reserveQueuedRelationships` keeps relationship changes from
+   * the dispatcher's batches, in milliseconds; default one minute. It is a
+   * lease: when the reserving request dies before it applies them, they are
+   * due again once it ends.
+   */
+  readonly reservationMs?: number;
   /** The realtime audience of an event (ADR G-0011 §8.7); without it events have none. */
   readonly audienceOf?: (event: EventEnvelope) => readonly EventAudience[] | undefined;
 }

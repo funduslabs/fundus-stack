@@ -161,9 +161,11 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
   `applyQueuedRelationships` waits. A transaction whose caller applies its
   changes right after the commit calls `reserveQueuedRelationships` last:
   the tenant's changes that no replica holds are then left out of every
-  batch for one minute, while `applyQueuedRelationships` still claims them.
-  A reserved message keeps `attempts` at 0; what the caller does not apply
-  goes to the dispatcher once the reservation ends.
+  batch for `reservationMs` (an input of `defineOutbox`, default one
+  minute), while `applyQueuedRelationships` still claims them. A reserved
+  message keeps `attempts` at 0. The reservation is a lease, so it never
+  strands a change: what the caller does not apply, because it crashed or
+  timed out, goes to the dispatcher once the lease ends.
 - **Relationship order:** the relationship changes of a tenant are applied
   strictly one after the other, in queue order. A younger one waits while
   an older one is pending, even in backoff, so a retried grant never
