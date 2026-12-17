@@ -11,10 +11,9 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
  * Authenticates a call of the platform API (policy § 9.7): the product's JWT
  * for itself (`aud: platform`, `sub` the slug), a JWT it exchanged for its
  * caller (`aud: platform`, `act` the slug, `sub` a user or service account
- * the fake platform knows in that tenant), or, until FUN-190 part B, a
- * product JWT it forwards (`aud: <slug>`, such a principal). The tenant must
- * still exist, so a token from before `reset` no longer works. Anything else
- * is `401`.
+ * the fake platform knows in that tenant). The tenant must still exist, so a
+ * token from before `reset` no longer works. Anything else is `401`, the JWT
+ * the product received (`aud: <slug>`) too: a service never sends it on.
  */
 export async function authenticateCaller(input: FakeRequest): Promise<IResult<FakeCaller, FakeError>> {
   const { state } = input;
@@ -35,9 +34,6 @@ export async function authenticateCaller(input: FakeRequest): Promise<IResult<Fa
   }
   const exchanged = actor === slug ? principalOf(state, credential) : undefined;
   if (exchanged !== undefined) return ok(exchanged);
-  const forwarded = token === undefined ? undefined : await state.signer.verify(token, slug);
-  const principal = principalOf(state, forwarded);
-  if (principal !== undefined) return ok(principal);
   return err({ code: "unauthenticated", detail: "A valid JWT of the product or of its caller is required." });
 }
 

@@ -8,6 +8,7 @@ import {
   type FakePlatformWorld,
 } from "@fundusstack/testing";
 import { callPlatform } from "../support/callPlatform.ts";
+import { exchangeProductJwt } from "../support/exchangeProductJwt.ts";
 import { requestProductCredential } from "../support/requestProductCredential.ts";
 import { sampleClientSecret } from "../support/sampleClientSecret.ts";
 
@@ -57,20 +58,25 @@ When(
 When(
   "the product calls {word} {string} on the platform with the JWT of {string} and:",
   async function (this: FakePlatformWorld, method: string, path: string, name: string, body: string) {
-    const principal = this.principals.get(name);
-    if (principal === undefined) throw new Error(`No principal ${name}.`);
-    const token = await this.fakePlatform.mintProductJwt({ principalId: principal.id });
-    await callPlatform(this, { method, path, token, body });
+    await callPlatform(this, { method, path, token: await exchangedJwtOf(this, name), body });
   },
 );
 
 When(
   "the product calls {word} {string} on the platform with the JWT of {string}",
   async function (this: FakePlatformWorld, method: string, path: string, name: string) {
-    const principal = this.principals.get(name);
-    if (principal === undefined) throw new Error(`No principal ${name}.`);
-    const token = await this.fakePlatform.mintProductJwt({ principalId: principal.id });
-    await callPlatform(this, { method, path, token });
+    await callPlatform(this, { method, path, token: await exchangedJwtOf(this, name) });
+  },
+);
+
+Given("the product holds a JWT of {string}", async function (this: FakePlatformWorld, name: string) {
+  await exchangedJwtOf(this, name);
+});
+
+When(
+  "the product sends on the JWT it received for {string} with {word} {string}",
+  async function (this: FakePlatformWorld, name: string, method: string, path: string) {
+    await callPlatform(this, { method, path, token: await receivedJwtOf(this, name) });
   },
 );
 
@@ -267,4 +273,29 @@ function issuedTokenOf(world: FakePlatformWorld): string {
 /** The claims of the access token of the last response. */
 function issuedClaimsOf(world: FakePlatformWorld): Readonly<Record<string, unknown>> {
   return decodeJwt(issuedTokenOf(world));
+}
+
+/** A JWT the fake platform's proxy minted for the sample product for the principal `name`. */
+async function receivedJwtOf(world: FakePlatformWorld, name: string): Promise<string> {
+  const principal = world.principals.get(name);
+  if (principal === undefined) throw new Error(`No principal ${name}.`);
+  return world.fakePlatform.mintProductJwt({ principalId: principal.id });
+}
+
+/**
+ * The JWT of the platform the sample product got for `name` by token
+ * exchange, exchanged once per scenario so it outlives a later change of the
+ * organisation.
+ */
+async function exchangedJwtOf(world: FakePlatformWorld, name: string): Promise<string> {
+  const key = `exchanged JWT of ${name}`;
+  const held = world.values.get(key);
+  if (held !== undefined) return held;
+  const token = await exchangeProductJwt({
+    fakePlatform: world.fakePlatform,
+    clientSecret: sampleClientSecret,
+    subjectToken: await receivedJwtOf(world, name),
+  });
+  world.values.set(key, token);
+  return token;
 }
