@@ -1,4 +1,4 @@
-import { readPermittedUser } from "../../directory/index.ts";
+import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { UserIdsInput } from "../interfaces/UserIdsInput.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * The ids among the given ones that are active users of the transaction's tenant.

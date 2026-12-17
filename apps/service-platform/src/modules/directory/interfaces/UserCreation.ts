@@ -1,4 +1,4 @@
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * Outcome of the transaction of a user creation: the user, or why it was

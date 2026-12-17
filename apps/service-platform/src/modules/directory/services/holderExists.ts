@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { HolderInTransactionInput } from "../interfaces/HolderInTransactionInput.ts";
-import { lockServiceAccount } from "../repositories/lockServiceAccount.ts";
+import { lockServiceAccount } from "../../../repositories/lockServiceAccount.ts";
 import { lockTeam } from "../repositories/lockTeam.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 

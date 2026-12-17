@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountNameInput } from "../interfaces/ServiceAccountNameInput.ts";
-import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
+import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
  * Finds the service account of the transaction's tenant with a name.

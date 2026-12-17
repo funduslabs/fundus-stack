@@ -1,6 +1,6 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { Invitation } from "./Invitation.ts";
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * A user created by an accepted invitation, inside the transaction of the

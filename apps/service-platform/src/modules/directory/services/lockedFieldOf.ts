@@ -1,4 +1,4 @@
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserChanges } from "../interfaces/UserChanges.ts";
 
 /** Attributes a connector maintains on the users it manages. */

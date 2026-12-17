@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import type { MfaStep } from "../interfaces/MfaStep.ts";
 import type { MfaStepInput } from "../interfaces/MfaStepInput.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";

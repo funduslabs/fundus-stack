@@ -6,7 +6,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ListServiceAccountsInput } from "../interfaces/ListServiceAccountsInput.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import { serviceAccountSortValueOf } from "../mappers/serviceAccountSortValueOf.ts";
 import { listServiceAccountRows } from "../repositories/listServiceAccountRows.ts";
 import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";

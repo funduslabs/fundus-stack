@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
 
 /**

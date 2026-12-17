@@ -1,7 +1,7 @@
 import { hashToken } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import type { UserPrincipal } from "../interfaces/UserPrincipal.ts";
 import type { AuthenticateAccessTokenInput } from "../interfaces/AuthenticateAccessTokenInput.ts";
 import { toGrantPrincipal } from "../mappers/toGrantPrincipal.ts";

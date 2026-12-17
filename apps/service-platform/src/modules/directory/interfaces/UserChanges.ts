@@ -1,4 +1,4 @@
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * Attributes of a user a change sets: those an admin can change, and the

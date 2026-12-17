@@ -2,7 +2,7 @@ import { assertTenantPermission, notFoundError } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findServiceAccountById } from "../../directory/index.ts";
+import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import { findOpenCredential } from "../repositories/findOpenCredential.ts";

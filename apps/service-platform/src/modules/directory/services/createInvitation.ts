@@ -14,7 +14,7 @@ import type { Invitation } from "../interfaces/Invitation.ts";
 import type { InvitationChange } from "../interfaces/InvitationChange.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
-import { findUserByEmail } from "../repositories/findUserByEmail.ts";
+import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { invitationRefusalError } from "./invitationRefusalError.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { mailInvitation } from "./mailInvitation.ts";

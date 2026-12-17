@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ServiceAccountIdsInput } from "../interfaces/ServiceAccountIdsInput.ts";
-import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
+import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
  * Of the given ids, those of existing service accounts of the

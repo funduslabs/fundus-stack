@@ -1,4 +1,4 @@
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * Users whose related resources `include` asks for.

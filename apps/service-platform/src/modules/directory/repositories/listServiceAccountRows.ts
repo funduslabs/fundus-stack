@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gt, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountListQuery } from "../interfaces/ServiceAccountListQuery.ts";
 import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
-import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
+import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 import { serviceAccountSortColumns } from "./serviceAccountSortColumns.ts";
 
 /**

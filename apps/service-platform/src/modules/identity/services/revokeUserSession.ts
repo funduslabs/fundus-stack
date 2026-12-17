@@ -7,7 +7,7 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RevokedSession } from "../interfaces/RevokedSession.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
-import { readPermittedUser } from "../../directory/index.ts";
+import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { findSession } from "../repositories/findSession.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { userRealmOf } from "./userRealmOf.ts";

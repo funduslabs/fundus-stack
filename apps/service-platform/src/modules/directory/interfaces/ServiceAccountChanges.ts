@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "./ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 
 /**
  * Attributes of a service account an admin can change; absent members stay.

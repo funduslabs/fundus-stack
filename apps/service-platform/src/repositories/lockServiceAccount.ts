@@ -1,13 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
 import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
 import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
 
 /**
- * Finds a service account of the transaction's tenant by id.
+ * Finds a service account of the transaction's tenant and locks it until
+ * the transaction ends, so a change compares and writes the same version.
  */
-export async function findServiceAccountById(
+export async function lockServiceAccount(
   transaction: TenantTransaction,
   input: ServiceAccountIdInput,
 ): Promise<ServiceAccount | undefined> {
@@ -20,6 +21,7 @@ export async function findServiceAccountById(
         eq(directoryServiceAccount.id, input.serviceAccountId),
       ),
     )
-    .limit(1);
+    .limit(1)
+    .for("update");
   return serviceAccount;
 }

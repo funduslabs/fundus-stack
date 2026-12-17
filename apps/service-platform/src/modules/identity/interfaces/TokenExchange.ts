@@ -1,5 +1,5 @@
 import type { IErrorCode } from "@fundusstack/core";
-import type { User } from "../../directory/index.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { Grant } from "./Grant.ts";
 import type { IssuedTokens } from "./IssuedTokens.ts";
 

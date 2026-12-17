@@ -2,7 +2,7 @@ import { decryptSecret } from "../../../shared/secrets/secretsBridge.ts";
 import { findTotpCounter } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
-import { setUserMfaEnabled } from "../../directory/index.ts";
+import { setUserMfaEnabled } from "../../../repositories/setUserMfaEnabled.ts";
 import type { ActivateMfaFactorInput } from "../interfaces/ActivateMfaFactorInput.ts";
 import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
 import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";

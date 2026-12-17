@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
-import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
+import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
  * The sort expressions of service accounts; timestamps are compared in

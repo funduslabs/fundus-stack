@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findUserById } from "../../directory/index.ts";
+import { findUserById } from "../../../repositories/findUserById.ts";
 import type { NotificationReader } from "../interfaces/NotificationReader.ts";
 
 /**

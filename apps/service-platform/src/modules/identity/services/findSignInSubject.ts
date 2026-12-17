@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findUserByEmail } from "../../directory/index.ts";
+import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import type { SignInSubjectInput } from "../interfaces/SignInSubjectInput.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 

@@ -6,9 +6,9 @@ import {
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
-import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
-import { findServiceAccountById } from "../repositories/findServiceAccountById.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { ServiceAccountIdInput } from "../../../interfaces/ServiceAccountIdInput.ts";
+import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 
 /**
  * Reads one service account of the organization, loaded with the tenant

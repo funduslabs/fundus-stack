@@ -1,7 +1,8 @@
 import { FundusError } from "@fundusstack/core";
 import { assertDocumentId } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { updateUserPreferences, type User } from "../../directory/index.ts";
+import { updateUserPreferences } from "../../directory/index.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UpdateMeRequest } from "../interfaces/UpdateMeRequest.ts";
 import { realmOfPrincipal } from "./realmOfPrincipal.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";

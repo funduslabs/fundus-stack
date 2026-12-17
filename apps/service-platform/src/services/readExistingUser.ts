@@ -1,7 +1,7 @@
-import { notFoundError } from "../../../shared/authorization/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../shared/authorization/index.ts";
+import { withTenantTransaction } from "../shared/database/index.ts";
+import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../shared/requestTenantOf.ts";
 import type { User } from "../interfaces/User.ts";
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
 import { findUserById } from "../repositories/findUserById.ts";

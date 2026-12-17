@@ -1,7 +1,7 @@
 import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
 import { parseInclude, readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { readPermittedUser } from "../../directory/index.ts";
+import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";

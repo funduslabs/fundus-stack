@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { loadManageableServiceAccount } from "../../directory/index.ts";
+import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
 import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";

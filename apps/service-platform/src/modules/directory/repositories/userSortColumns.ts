@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { UserSortField } from "../interfaces/UserSortField.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * The sort expressions of users. Timestamps are compared in milliseconds,

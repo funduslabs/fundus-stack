@@ -1,5 +1,5 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { User } from "./User.ts";
+import type { User } from "../../../interfaces/User.ts";
 
 /**
  * A user and the open transaction of its tenant.

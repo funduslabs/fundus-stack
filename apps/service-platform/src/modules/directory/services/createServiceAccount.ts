@@ -11,7 +11,7 @@ import {
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateServiceAccountInput } from "../interfaces/CreateServiceAccountInput.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
 import { toNewServiceAccountRelationships } from "../mappers/toNewServiceAccountRelationships.ts";
 import { insertServiceAccount } from "../repositories/insertServiceAccount.ts";

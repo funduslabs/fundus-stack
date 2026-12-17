@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { UpdateServiceAccountInput } from "../interfaces/UpdateServiceAccountInput.ts";
 import { applyServiceAccountUpdate } from "./applyServiceAccountUpdate.ts";
 import { serviceAccountRefusalError } from "./serviceAccountRefusalError.ts";

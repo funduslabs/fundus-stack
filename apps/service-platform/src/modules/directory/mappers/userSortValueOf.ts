@@ -1,4 +1,4 @@
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserSortField } from "../interfaces/UserSortField.ts";
 
 /**

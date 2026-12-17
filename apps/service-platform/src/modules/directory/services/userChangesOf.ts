@@ -1,5 +1,5 @@
 import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserChanges } from "../interfaces/UserChanges.ts";
 
 /** The attributes of `PATCH /organization/users/{id}`. */
@@ -18,5 +18,5 @@ export function userChangesOf(user: User, attributes: UserAttributes): UserChang
     const value = attributes[name];
     if (value !== undefined && value !== user[name]) changes[name] = value;
   }
-  return changes as UserChanges;
+  return changes;
 }

@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { User } from "../interfaces/User.ts";
+import type { User } from "../../../interfaces/User.ts";
 import type { UserIdsInput } from "../interfaces/UserIdsInput.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * The users of the transaction's tenant with these ids, by id.

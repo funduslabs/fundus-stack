@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ExternalIdInput } from "../interfaces/ExternalIdInput.ts";
-import type { User } from "../interfaces/User.ts";
-import { directoryUser } from "../tables/directoryUser.ts";
+import type { User } from "../../../interfaces/User.ts";
+import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Finds the user of the transaction's tenant with an external id.
