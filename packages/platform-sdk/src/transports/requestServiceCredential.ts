@@ -3,8 +3,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../http/platformError.ts";
 import { answerOf } from "../http/platformJsonApi.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
+import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
 import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
 import type { IssuedCredential } from "../interfaces/IssuedCredential.ts";
+import type { JwtBearerGrant } from "../interfaces/JwtBearerGrant.ts";
+import type { components } from "../openapi/v1.ts";
 import { formEncode } from "./formEncode.ts";
 import { signClientAssertion } from "./signClientAssertion.ts";
 import { toCredentialError } from "./toCredentialError.ts";
@@ -15,23 +18,27 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
 /**
  * Requests a JWT of a service at the token endpoint (policy § 9.7): the
  * grant as given, the service authenticated as its own service account with
- * `client_secret_basic` or `private_key_jwt` (§ 9.7 (4)). A JWT for another
- * tenant than the one expected is refused.
+ * `client_secret_basic` or `private_key_jwt` (§ 9.7 (4)), and for the
+ * jwt-bearer grant the assertion for the user signed with the same key. A
+ * JWT for another tenant than the one expected is refused.
  */
 export async function requestServiceCredential(
   input: CredentialRequestInput,
 ): Promise<IResult<IssuedCredential, ApiError>> {
   const { authentication } = input;
-  const signed =
+  const keyed =
     "privateKey" in authentication
-      ? await signClientAssertion({
+      ? {
           serviceSlug: input.serviceSlug,
           tokenEndpoint: input.tokenEndpoint,
           privateKey: authentication.privateKey,
           ...(authentication.keyId === undefined ? {} : { keyId: authentication.keyId }),
-        })
+        }
       : undefined;
+  const signed = keyed === undefined ? undefined : await signClientAssertion(keyed);
   if (signed !== undefined && !signed.isOk) return signed;
+  const grant = await signedGrantOf(input, keyed);
+  if (!grant.isOk) return grant;
   const assertion =
     signed === undefined
       ? {}
@@ -44,7 +51,7 @@ export async function requestServiceCredential(
       : {};
   const answer = await answerOf(
     input.api.POST("/api/platform/v1/auth/oauth/token", {
-      body: { ...input.grant, ...assertion },
+      body: { ...grant.value, ...assertion },
       bodySerializer: (body) =>
         new URLSearchParams(
           Object.entries(body).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
@@ -69,4 +76,27 @@ export async function requestServiceCredential(
     credential: { token: data.access_token, issuer: claims.value.iss, tenantId: claims.value.tenantId },
     lifetime: data.expires_in * 1000,
   });
+}
+
+/**
+ * The grant as it is sent: a jwt-bearer grant with the assertion for its
+ * user, signed with the key of `private_key_jwt` (§ 9.7 (4)); every other
+ * grant as it is.
+ */
+async function signedGrantOf(
+  input: CredentialRequestInput,
+  keyed: ClientAssertionInput | undefined,
+): Promise<
+  IResult<
+    Exclude<CredentialRequestInput["grant"], JwtBearerGrant> | components["schemas"]["JwtBearerRequest"],
+    ApiError
+  >
+> {
+  if (input.grant.grant_type !== "urn:ietf:params:oauth:grant-type:jwt-bearer") return ok(input.grant);
+  if (keyed === undefined) {
+    return err(platformError("bad_request", "The jwt-bearer grant needs private_key_jwt."));
+  }
+  const { userId, ...grant } = input.grant;
+  const assertion = await signClientAssertion({ ...keyed, subject: userId, tenantId: input.tenantId });
+  return assertion.isOk ? ok({ ...grant, assertion: assertion.value }) : assertion;
 }

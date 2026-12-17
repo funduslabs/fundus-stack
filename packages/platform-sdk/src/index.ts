@@ -2,7 +2,7 @@
  * @file Public API of `@fundusstack/platform-sdk`: the hand-written client
  * of the platform API (ADR G-0012 §11) on types generated from
  * `service-platform/openapi/v1.json`, with the server transports (the JWTs of
- * a service by token exchange and client credentials) and the browser transport of modules, the
+ * a service by token exchange, jwt-bearer and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
  * service accounts and their credentials, its customer services and its webhooks, the deletion of a
@@ -66,8 +66,6 @@ export type { PlatformClientInput } from "./interfaces/PlatformClientInput.ts";
 export type { PlatformCredential } from "./interfaces/PlatformCredential.ts";
 export type { PlatformPage } from "./interfaces/PlatformPage.ts";
 export type { PlatformTransport } from "./interfaces/PlatformTransport.ts";
-export type { ProductCredentials } from "./interfaces/ProductCredentials.ts";
-export type { ProductCredentialsInput } from "./interfaces/ProductCredentialsInput.ts";
 export type { ReceiverOptions } from "./interfaces/ReceiverOptions.ts";
 export type { PublishedEvent } from "./interfaces/PublishedEvent.ts";
 export type { PublishEventOptions } from "./interfaces/PublishEventOptions.ts";
@@ -127,6 +125,4 @@ export type { UpdateNotificationInput } from "./interfaces/UpdateNotificationInp
 export type { VersionedCustomerModule } from "./interfaces/VersionedCustomerModule.ts";
 export type { VersionedLocalModule } from "./interfaces/VersionedLocalModule.ts";
 export type { VersionedNotification } from "./interfaces/VersionedNotification.ts";
-export { createProductCredentials } from "./transports/createProductCredentials.ts";
 export { createServiceCredentials } from "./transports/createServiceCredentials.ts";
-export { forwardedJwt } from "./transports/forwardedJwt.ts";

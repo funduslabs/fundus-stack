@@ -2,7 +2,7 @@ import { type ApiError, readRetryAfter } from "@fundusstack/api-client";
 import type { IErrorCode } from "@fundusstack/core";
 import { toPlatformError } from "../http/platformJsonApi.ts";
 
-/** `FundusError` codes of the OAuth errors of a client credentials grant. */
+/** `FundusError` codes of the OAuth errors of the grants of a service. */
 const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
   invalid_client: "unauthenticated",
   invalid_target: "forbidden",
@@ -12,8 +12,8 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
 
 /**
  * Maps an error answer of the token endpoint to an `ApiError`: an OAuth
- * error (RFC 6749 §5.2) by its `error` (`invalid_client`: wrong product
- * secret, `invalid_target`: the product is not enabled for the tenant),
+ * error (RFC 6749 §5.2) by its `error` (`invalid_client`: wrong service
+ * secret or key, `invalid_target`: the service is not enabled for the tenant),
  * anything else like any platform error. `Retry-After` goes to
  * `retryAfter`, the OAuth error to `errors`.
  */
@@ -27,7 +27,7 @@ export function toCredentialError(response: Response, body: unknown): ApiError {
       : undefined;
   return {
     code: CODE_BY_OAUTH_ERROR[body.error] ?? "bad_request",
-    detail: `The platform refused the product credential: ${body.error}${description === undefined ? "" : ` (${description})`}.`,
+    detail: `The platform refused the service credential: ${body.error}${description === undefined ? "" : ` (${description})`}.`,
     status: response.status,
     errors: [{ code: body.error, ...(description === undefined ? {} : { detail: description }) }],
     ...readRetryAfter(response),
