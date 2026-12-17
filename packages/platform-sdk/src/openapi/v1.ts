@@ -225,7 +225,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Change your own language and theme
+     * @description Sets `locale` and `theme` of the signed-in user, the only attributes that change; any other attribute or value is 400. The user is the session's: `data.id` must be the caller's own id (422). The console reads both at sign-in, so they follow the account to every browser.
+     */
+    patch: operations["updateMe"];
     trace?: never;
   };
   "/api/platform/v1/auth/mfa-factors": {
@@ -2992,6 +2996,23 @@ export interface components {
     } & {
       [key: string]: string;
     };
+    MeUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "users";
+        /** @description The calling user's own id. */
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @enum {string} */
+          locale?: "en" | "de";
+          /**
+           * @description `system` follows the operating system.
+           * @enum {string}
+           */
+          theme?: "system" | "light" | "dark";
+        };
+      };
+    };
     MfaFactors: {
       /** @constant */
       type: "mfa-factors";
@@ -4259,6 +4280,11 @@ export interface components {
       /** @enum {string} */
       locale?: "en" | "de";
       /**
+       * @description The console theme the user chose; absent until they choose one. Only the user sets it, with `PATCH /auth/me`.
+       * @enum {string}
+       */
+      theme?: "system" | "light" | "dark";
+      /**
        * @description `invited` users exist only as invitations.
        * @enum {string}
        */
@@ -4964,6 +4990,42 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateMe: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["MeUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["UsersDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };
