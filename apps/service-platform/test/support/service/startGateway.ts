@@ -18,6 +18,13 @@ const gatewayEntry = join(gatewayDirectory, ".output", "server", "index.mjs");
 export const FORWARD_TIMEOUT_MS = 10_000;
 
 /**
+ * The gateway's `durations.eventStreamIdleTimeout` in the tests: longer than
+ * the platform's 1 s heartbeat and than the silence of the stub product's
+ * `…/stream/idle`, shorter than the one of `…/stream/dead`.
+ */
+export const EVENT_STREAM_IDLE_TIMEOUT_MS = 5000;
+
+/**
  * Starts `service-gateway` as a real process in front of the platform on
  * the public port of the run and waits until it is live. Every request of
  * the scenarios goes through it, as it does in an installation. Its idle
@@ -54,7 +61,11 @@ export function startGateway(input: {
         ...(input.wayOut === undefined ? {} : { wayOut: input.wayOut }),
         valkey: { url: input.valkeyUrl },
         http: { trustedProxies: ["127.0.0.1", "::1"] },
-        durations: { forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`, forwardIdleTimeout: "1s" },
+        durations: {
+          forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`,
+          forwardIdleTimeout: "1s",
+          eventStreamIdleTimeout: `${EVENT_STREAM_IDLE_TIMEOUT_MS}ms`,
+        },
         telemetry: {
           otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },
           prometheus: { port: input.telemetry.prometheusPort, host: "127.0.0.1" },

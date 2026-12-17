@@ -24,8 +24,8 @@ const MANIFEST_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-manifest$/;
 /** `/<product>/.well-known/fundus-openapi/v1`. */
 const OPENAPI_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-openapi\/v1$/;
 
-/** `/…/stream/<kind>`: an answer of server-sent events. */
-const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
+/** `/…/stream/<kind>`: an answer of server-sent events; `/…/download/<kind>`: the same bytes as a plain stream. */
+const STREAM_PATTERN = /\/(stream|download)\/(long|idle|silent|dead|endless)$/;
 
 /** `/modules/notes/<path>`: a file of the sample module, at the module address of `notes`. */
 const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
@@ -41,7 +41,8 @@ const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
  * (`/<product>/.well-known/fundus-openapi/v1`, not recorded: one path, `/api/<product>/v1/items/{id}`), and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after the gateway's forward timeout, `…/broken` by closing the
- * connection, `…/stream/<kind>` with server-sent events, see
+ * connection, `…/stream/<kind>` with server-sent events and `…/download/<kind>`
+ * with the same bytes as `application/octet-stream`, see
  * `answerWithEventStream`, `…/mcp` like an MCP server, see
  * `answerAsMcpServer`,
  * a path set to fail with `503` as often as set), records it and,
@@ -111,9 +112,11 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       response.writeHead(503).end();
       return;
     }
-    const stream = STREAM_PATTERN.exec(path)?.[1];
-    if (stream !== undefined) {
-      await answerWithEventStream(stream, response);
+    const stream = STREAM_PATTERN.exec(path);
+    if (stream?.[2] !== undefined) {
+      await answerWithEventStream(stream[2], response, {
+        contentType: stream[1] === "download" ? "application/octet-stream" : "text/event-stream",
+      });
       return;
     }
     if (path.endsWith("/mcp")) {

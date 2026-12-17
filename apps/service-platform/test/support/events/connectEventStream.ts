@@ -61,6 +61,9 @@ export function connectEventStream(input: EventStreamRequest): Promise<EventStre
             close: () => outgoing.destroy(),
           });
         });
+        incoming.on("close", () => {
+          ended = true;
+        });
         incoming.on("error", () => {});
       },
     );

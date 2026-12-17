@@ -11,9 +11,10 @@ Feature: The gateway forwards calls to products
   the request; the product verifies the JWT against the JWKS. Answers are
   streamed (Streamable HTTP and SSE): only the status and
   headers must arrive within the gateway's `forwardTimeout` (10 s in tests), a
-  stream is closed when it stays silent for `forwardIdleTimeout`
-  (1 s in tests), and a client that goes away cancels the request to the
-  product.
+  streamed answer is closed when it stays silent for `forwardIdleTimeout`
+  (1 s in tests), a stream of server-sent events only when it stays silent
+  for `eventStreamIdleTimeout` (5 s in tests), and a client that goes away
+  cancels the request to the product.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -222,16 +223,33 @@ Feature: The gateway forwards calls to products
     And the stub product request header "mcp-session-id" is "mcp-session-1"
 
   Scenario: A streamed answer that stays silent is closed after the idle timeout
-    When "alice" reads the stream "/api/notes/stream/idle" of tenant "acme"
+    When "alice" reads the stream "/api/notes/download/idle" of tenant "acme"
     Then the response status is 200
     And the stream broke off after 1 event
-    And the stub product saw its answer to "/notes/stream/idle" closed within 3000 ms
+    And the stub product saw its answer to "/notes/download/idle" closed within 3000 ms
 
   Scenario: The status of a stream that is silent from the start still reaches the client
-    When "alice" reads the stream "/api/notes/stream/silent" of tenant "acme"
+    When "alice" reads the stream "/api/notes/download/silent" of tenant "acme"
     Then the response status is 200
     And the stream broke off after 0 events
-    And the stub product saw its answer to "/notes/stream/silent" closed within 3000 ms
+    And the stub product saw its answer to "/notes/download/silent" closed within 3000 ms
+
+  Scenario: A stream of server-sent events stays open through a silence shorter than its idle timeout
+    When "alice" reads the stream "/api/notes/stream/idle" of tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/event-stream"
+    And the stream ended after 2 events
+
+  Scenario: A stream of server-sent events that is silent from the start stays open
+    When "alice" reads the stream "/api/notes/stream/silent" of tenant "acme"
+    Then the response status is 200
+    And the stream ended after 1 event
+
+  Scenario: A stream of server-sent events whose service hangs is closed after its idle timeout
+    When "alice" reads the stream "/api/notes/stream/dead" of tenant "acme"
+    Then the response status is 200
+    And the stream broke off after 1 event
+    And the stub product saw its answer to "/notes/stream/dead" closed within 7000 ms
 
   Scenario: A client that goes away cancels the request to the product
     When "alice" reads the stream "/api/notes/stream/endless" of tenant "acme" and closes it after 2 events
