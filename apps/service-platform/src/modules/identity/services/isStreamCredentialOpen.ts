@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { isCredentialOpen, isOAuthAccessTokenOpen } from "../../identity/index.ts";
+import { isCredentialOpen } from "./isCredentialOpen.ts";
+import { isOAuthAccessTokenOpen } from "./isOAuthAccessTokenOpen.ts";
 
 /**
  * Whether the credential an event stream was opened with is still open:
