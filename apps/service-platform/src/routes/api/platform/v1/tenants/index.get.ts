@@ -59,7 +59,7 @@ defineRouteMeta({
       "403": { $ref: "#/components/responses/Forbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
   },
 });
@@ -70,7 +70,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "listTenants",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: tenantsListDocumentSchema } }),

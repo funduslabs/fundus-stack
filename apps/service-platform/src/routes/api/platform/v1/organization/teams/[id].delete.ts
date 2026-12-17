@@ -32,7 +32,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
     "x-fundus-events": ["platform.team.deleted"],
   },
@@ -44,7 +44,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "deleteTeam",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
   ],

@@ -26,7 +26,7 @@ export function operationMiddleware(input: OperationMiddlewareInput): Middleware
       security: input.security,
     }),
     requireAuthentication(input.security),
-    rateLimit(),
+    rateLimit({ exemptsGateway: input.exemptsGatewayExchange === true }),
     ...(input.permission === "operator" ? [requireOperatorPermission()] : []),
   ];
 }

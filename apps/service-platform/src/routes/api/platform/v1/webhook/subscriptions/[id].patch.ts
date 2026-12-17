@@ -52,7 +52,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_webhooks",
     "x-fundus-events": ["platform.webhook_subscription.updated", "platform.webhook_subscription.disabled"],
   },
@@ -64,7 +64,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateWebhookSubscription",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: webhookSubscriptionsDocumentSchema, headers: ["ETag"] },

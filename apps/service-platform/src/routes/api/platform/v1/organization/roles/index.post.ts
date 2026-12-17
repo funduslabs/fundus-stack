@@ -47,7 +47,7 @@ defineRouteMeta({
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_access",
     "x-fundus-events": ["platform.role.created"],
   },
@@ -59,7 +59,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createRole",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({

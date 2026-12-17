@@ -47,7 +47,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_access",
     "x-fundus-events": ["platform.role.updated"],
   },
@@ -59,7 +59,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateRole",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: rolesDocumentSchema, headers: ["ETag"] },

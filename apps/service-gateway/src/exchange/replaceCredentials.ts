@@ -69,11 +69,13 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   };
 }
 
-/** The credentials to exchange, in the order the platform tries them. */
+/** The credentials to exchange: the user session, the operator session (on the operator address) and the token of a service account. */
 function credentialsOf(request: Request): PresentedCredential[] {
   const credentials: PresentedCredential[] = [];
-  const session = sessionOf(request);
+  const session = cookieOf(request, sessionCookieNames.user);
   if (session !== undefined) credentials.push({ kind: "session", value: session });
+  const operator = cookieOf(request, sessionCookieNames.operator);
+  if (operator !== undefined) credentials.push({ kind: "operator", value: operator });
   const token = readBearerToken(request);
   if (token?.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX) === true) {
     credentials.push({ kind: "bearer", value: token });
@@ -81,10 +83,10 @@ function credentialsOf(request: Request): PresentedCredential[] {
   return credentials;
 }
 
-/** The user session of a request; a cookie that cannot be decoded is none. */
-function sessionOf(request: Request): string | undefined {
+/** A session cookie of a request; a cookie that cannot be decoded is none. */
+function cookieOf(request: Request, name: string): string | undefined {
   try {
-    return readCookie(request, sessionCookieNames.user);
+    return readCookie(request, name);
   } catch {
     return undefined;
   }

@@ -47,7 +47,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
     "x-fundus-events": ["platform.tenant.owner_invitation_resent"],
   },
@@ -59,7 +59,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "resendTenantOwnerInvitation",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     idempotency(),

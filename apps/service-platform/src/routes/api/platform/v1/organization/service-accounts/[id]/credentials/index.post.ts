@@ -71,7 +71,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
     "x-fundus-events": ["platform.service_account_credential.created"],
   },
@@ -83,7 +83,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createServiceAccountCredential",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({

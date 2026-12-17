@@ -47,7 +47,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_users",
     "x-fundus-events": ["platform.user.updated", "platform.user.deactivated", "platform.user.reactivated"],
   },
@@ -59,7 +59,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateUser",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: usersDocumentSchema, headers: ["ETag"] },

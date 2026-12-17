@@ -48,7 +48,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "self",
   },
 });
@@ -59,7 +59,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "listNotifications",
       servers: ["tenantHost"],
-      security: [["sessionCookie"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: notificationsListDocumentSchema } }),
   ],

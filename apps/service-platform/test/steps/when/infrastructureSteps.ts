@@ -13,7 +13,7 @@ import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
-import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
+import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
@@ -95,11 +95,10 @@ When(
   "the requests of the scenario go to a second replica of the service",
   { timeout: 60_000 },
   async function (this: PlatformWorld) {
-    await startReplicas(this, { count: 1 });
-    const replica = this.replicas.at(-1);
-    ok(replica !== undefined, "No replica started.");
-    await waitForReadiness(replica.port);
-    this.servicePort = replica.port;
+    await startReplicaBehindGateway(this, {
+      name: `replica-${this.scenarioId}-${this.replicas.length + 1}`,
+      config: {},
+    });
   },
 );
 
@@ -121,7 +120,8 @@ When(
 
 /**
  * Starts a service of its own on the run's database with another operator
- * setup and sends the requests of the scenario to it from now on; its
+ * setup, behind a gateway of its own, and sends the requests of the scenario
+ * to it from now on; its
  * addresses are those of the shared service, so the tenants of the scenario
  * are found there.
  */
@@ -129,27 +129,14 @@ async function startServiceWithOperatorSetup(
   world: PlatformWorld,
   operatorSetup: "no-operators" | "no-address",
 ): Promise<void> {
-  const { environment } = world;
   markOperatorsReconfigured(world, { operatorSetup });
-  const name = `${operatorSetup}-${world.scenarioId}`;
-  const service = await startReplica(world, {
-    name,
-    port: await findFreePort(),
-    configFile: writeTestConfig({
-      ...environment,
-      servicePort: environment.service.port,
-      operatorSetup,
-      ...(world.database === undefined ? {} : { database: world.database }),
-      directory: environment.runDirectory,
-      fileName: `${name}.yaml`,
-    }),
-    runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
-  });
   // The first start without operators enables every installed product for every tenant the run created so far.
-  await waitForReadiness(service.port, 120_000);
+  await startReplicaBehindGateway(world, {
+    name: `${operatorSetup}-${world.scenarioId}`,
+    config: { operatorSetup },
+    readyTimeoutMs: 120_000,
+  });
   await waitForEventBacklog(world, 120_000);
-  world.servicePort = service.port;
 }
 
 Given("the service runs without operators", { timeout: 300_000 }, async function (this: PlatformWorld) {
@@ -168,25 +155,12 @@ Given(
   "the service runs with the public scheme {string}",
   { timeout: 150_000 },
   async function (this: PlatformWorld, scheme: string) {
-    const { environment } = this;
-    const name = `scheme-${this.scenarioId}`;
-    const service = await startReplica(this, {
-      name,
-      port: await findFreePort(),
-      configFile: writeTestConfig({
-        ...environment,
-        servicePort: environment.service.port,
-        ...(this.database === undefined ? {} : { database: this.database }),
-        directory: environment.runDirectory,
-        fileName: `${name}.yaml`,
-        setting: { path: ["platform", "publicScheme"], value: scheme },
-      }),
-      runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+    // Its addresses are those of the shared service, so the tenants of the scenario are found there.
+    await startReplicaBehindGateway(this, {
+      name: `scheme-${this.scenarioId}`,
+      config: { settings: [{ path: ["platform", "publicScheme"], value: scheme }] },
+      readyTimeoutMs: 120_000,
     });
-    await waitForReadiness(service.port, 120_000);
-    // Its addresses are those of the shared service, so the tenants of the scenario are found there; it still listens over plain HTTP.
-    this.servicePort = service.port;
   },
 );
 

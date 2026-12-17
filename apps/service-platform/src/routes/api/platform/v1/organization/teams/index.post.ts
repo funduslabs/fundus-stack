@@ -48,7 +48,7 @@ defineRouteMeta({
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
     "x-fundus-events": ["platform.team.created"],
   },
@@ -60,7 +60,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createTeam",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({

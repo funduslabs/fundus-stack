@@ -30,7 +30,7 @@ defineRouteMeta({
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.view_access",
   },
 });
@@ -41,7 +41,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "listTeamRoles",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageDocumentSchema } }),
   ],

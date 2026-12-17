@@ -28,6 +28,11 @@ Given("the requests of the scenario go to the platform behind the gateway", func
   this.serviceTls = { authorityFile: certificates.authorityFile, client: certificates.gateway };
 });
 
+Given("the requests of the scenario go through the gateway again", function (this: PlatformWorld) {
+  delete this.servicePort;
+  delete this.serviceTls;
+});
+
 Given(
   "the requests of the scenario go to the platform behind the gateway with {string}",
   function (this: PlatformWorld, credential: string) {

@@ -51,7 +51,7 @@ defineRouteMeta({
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.develop_modules",
     "x-fundus-events": [],
   },
@@ -63,7 +63,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createLocalModule",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     idempotency(),
     operationResponses({

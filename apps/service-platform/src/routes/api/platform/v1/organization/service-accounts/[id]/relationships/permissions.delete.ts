@@ -35,7 +35,7 @@ defineRouteMeta({
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_access",
     "x-fundus-events": ["platform.permission.unassigned"],
   },
@@ -47,7 +47,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "removeServiceAccountPermissions",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
   ],

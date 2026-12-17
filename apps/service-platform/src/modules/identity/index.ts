@@ -6,6 +6,7 @@ export { createServiceAccountCredentialHandler } from "./handlers/createServiceA
 export { listServiceAccountCredentialsHandler } from "./handlers/listServiceAccountCredentialsHandler.ts";
 export { revokeServiceAccountCredentialHandler } from "./handlers/revokeServiceAccountCredentialHandler.ts";
 export { authenticateWayOutCaller } from "./services/authenticateWayOutCaller.ts";
+export { authenticateOperatorJwt } from "./services/authenticateOperatorJwt.ts";
 export { authenticateServiceAccountToken } from "./services/authenticateServiceAccountToken.ts";
 export { findServiceAccountClient } from "./services/findServiceAccountClient.ts";
 export type { ServiceAccountAccessToken } from "./interfaces/ServiceAccountAccessToken.ts";

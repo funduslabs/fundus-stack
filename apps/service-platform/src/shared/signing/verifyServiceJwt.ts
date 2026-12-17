@@ -19,7 +19,11 @@ export async function verifyServiceJwt(
   let reload: "cached" | "reload" = "cached";
   const verify = createPlatformJwtVerifier({
     audience: args.audience,
-    issuers: { issuerOf: (tenantId) => (tenantId === args.tenantId ? args.issuer : undefined) },
+    issuers: {
+      issuerOf: (tenantId) =>
+        args.tenantId !== undefined && tenantId === args.tenantId ? args.issuer : undefined,
+      ...(args.tenantId === undefined ? { operatorIssuer: args.issuer } : {}),
+    },
     platformUrl: args.origin,
     jwksRefreshIntervalMs: 0,
     fetchJson: async () => {

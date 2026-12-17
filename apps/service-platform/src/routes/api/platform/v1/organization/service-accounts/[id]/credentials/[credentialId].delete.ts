@@ -27,7 +27,7 @@ defineRouteMeta({
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
     "x-fundus-events": ["platform.service_account_credential.revoked"],
   },
@@ -39,7 +39,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "revokeServiceAccountCredential",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
   ],

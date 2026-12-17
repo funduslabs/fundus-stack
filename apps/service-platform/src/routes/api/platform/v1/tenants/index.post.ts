@@ -54,7 +54,7 @@ defineRouteMeta({
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
     "x-fundus-events": ["platform.tenant.created", "platform.tenant.ready"],
   },
@@ -66,7 +66,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createTenant",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     idempotency(),

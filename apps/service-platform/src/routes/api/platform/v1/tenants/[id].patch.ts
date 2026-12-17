@@ -54,7 +54,7 @@ defineRouteMeta({
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
     "x-fundus-events": ["platform.tenant.updated", "platform.tenant.purge_due"],
   },
@@ -66,7 +66,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "updateTenant",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     operationResponses({

@@ -38,7 +38,7 @@ defineRouteMeta({
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ operatorSession: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "operator",
   },
 });
@@ -49,7 +49,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "getTenant",
       servers: ["operatorHost"],
-      security: [["operatorSession"]],
+      security: [["productJwt"]],
       permission: "operator",
     }),
     operationResponses({

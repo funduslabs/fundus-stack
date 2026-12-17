@@ -525,12 +525,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -603,12 +597,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -664,12 +652,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -753,12 +735,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -826,12 +802,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -911,7 +881,7 @@
         },
         "security": [
           {
-            "sessionCookie": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "self",
@@ -1436,7 +1406,7 @@
         ],
         "security": [
           {
-            "sessionCookie": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "self"
@@ -1498,7 +1468,7 @@
         ],
         "security": [
           {
-            "sessionCookie": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "self"
@@ -1579,7 +1549,7 @@
         },
         "security": [
           {
-            "sessionCookie": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "self",
@@ -2986,12 +2956,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -3064,12 +3028,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -3125,12 +3083,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -3211,12 +3163,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -3303,12 +3249,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -3371,12 +3311,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -3474,12 +3408,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -3707,12 +3635,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -3806,12 +3728,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -3873,12 +3789,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -3951,12 +3861,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4048,12 +3952,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4117,12 +4015,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4202,12 +4094,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4265,12 +4151,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4354,12 +4234,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4432,12 +4306,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4493,12 +4361,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4563,12 +4425,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4650,12 +4506,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4740,12 +4590,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4818,12 +4662,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -4879,12 +4717,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -4949,12 +4781,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5039,12 +4865,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5144,12 +4964,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -5221,12 +5035,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5300,12 +5108,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5388,12 +5190,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -5457,12 +5253,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5538,12 +5328,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5635,12 +5419,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -5713,12 +5491,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -5782,12 +5554,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -5879,12 +5645,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -5954,12 +5714,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6066,12 +5820,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -6144,12 +5892,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -6208,12 +5950,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6285,12 +6021,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6373,12 +6103,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -6438,12 +6162,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6548,12 +6266,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -6626,12 +6338,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -6687,12 +6393,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6765,12 +6465,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6852,12 +6546,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -6943,12 +6631,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7044,12 +6726,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7104,12 +6780,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7168,12 +6838,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7225,12 +6889,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7292,12 +6950,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7355,12 +7007,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7412,12 +7058,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7478,12 +7118,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7604,12 +7238,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7685,12 +7313,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7749,12 +7371,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7826,12 +7442,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -7914,12 +7524,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -7976,12 +7580,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8040,12 +7638,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8102,12 +7694,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8166,12 +7752,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8223,12 +7803,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8290,12 +7864,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8356,12 +7924,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8413,12 +7975,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8479,12 +8035,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8621,12 +8171,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8699,12 +8243,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -8763,12 +8301,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8841,12 +8373,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -8928,12 +8454,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -9392,12 +8912,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -9449,12 +8963,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -9516,12 +9024,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -9582,12 +9084,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -9639,12 +9135,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -9705,12 +9195,6 @@
           }
         },
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -10012,7 +9496,7 @@
         ],
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator"
@@ -10085,7 +9569,7 @@
         },
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator",
@@ -10151,7 +9635,7 @@
         ],
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator"
@@ -10233,7 +9717,7 @@
         },
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator",
@@ -10299,7 +9783,7 @@
         ],
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator",
@@ -10401,7 +9885,7 @@
         },
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator",
@@ -10496,7 +9980,7 @@
         ],
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator"
@@ -10576,7 +10060,7 @@
         ],
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator"
@@ -10672,7 +10156,7 @@
         },
         "security": [
           {
-            "operatorSession": []
+            "productJwt": []
           }
         ],
         "x-fundus-permission": "operator",
@@ -10783,12 +10267,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -10861,12 +10339,6 @@
         ],
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -10930,12 +10402,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -11019,12 +10485,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -11111,12 +10571,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -11172,12 +10626,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -11241,12 +10689,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }
@@ -11326,12 +10768,6 @@
         },
         "security": [
           {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
             "productJwt": []
           }
         ],
@@ -11409,12 +10845,6 @@
           }
         ],
         "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
           {
             "productJwt": []
           }

@@ -2,9 +2,6 @@ import { z } from "zod";
 import type { OperationCredential } from "./interfaces/OperationCredential.ts";
 import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
 
-/** The schemes an operation accepts when a JWT of the gateway is as good as the credential it stands for. */
-const EXCHANGEABLE_SCHEMES = ["sessionCookie", "bearerToken", "productJwt"] as const;
-
 /** The parts of an OpenAPI document the gateway reads. */
 const documentSchema = z.looseObject({
   paths: z.record(
@@ -50,8 +47,8 @@ function parametersOf(segments: readonly (string | undefined)[]): number {
 /**
  * `forwarded` for an operation of the authorisation server
  * (`x-fundus-credential: forwarded`, policy § 9.5 (2)), `public` for one
- * whose `x-fundus-permission` is `public`, `exchanged` for one that accepts a
- * session cookie, an opaque token and a JWT alike, `unchanged` otherwise.
+ * whose `x-fundus-permission` is `public`, `exchanged` for one that takes a
+ * JWT (`productJwt`), `unchanged` otherwise.
  */
 function credentialOf(
   operation: {
@@ -62,5 +59,5 @@ function credentialOf(
 ): OperationCredential {
   if (operation["x-fundus-credential"] === "forwarded") return "forwarded";
   if (operation["x-fundus-permission"] === "public") return "public";
-  return EXCHANGEABLE_SCHEMES.every((scheme) => schemes.has(scheme)) ? "exchanged" : "unchanged";
+  return schemes.has("productJwt") ? "exchanged" : "unchanged";
 }

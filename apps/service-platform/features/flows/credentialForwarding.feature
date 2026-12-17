@@ -4,8 +4,8 @@ Feature: What the platform receives of a request's credential
   operation of the platform that is not one of its authorisation server, a
   JWT in `Authorization` and no session cookie and no opaque token. The
   operations of the authorisation server (`x-fundus-credential: forwarded`)
-  and, until they take JWTs, the operations for operators get the request
-  unchanged; a public operation gets no credential. The service here is a
+  get the request unchanged, a public operation gets no credential, and an
+  operator's session becomes a JWT like a user's. The service here is a
   stub that records what the gateway sends and serves the platform's OpenAPI
   document.
 
@@ -69,7 +69,12 @@ Feature: What the platform receives of a request's credential
       | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/mfa     |
       | /api/platform/v1/auth/authorizations/01900000-0012-7756-8e6b-6e6f776e0000        |
       | /api/platform/v1/auth/oauth/jwks                                                |
-      | /api/platform/v1/tenants                                                        |
+
+  Scenario: The session of an operator becomes the JWT
+    Given the request header "Cookie" is "__Host-fundus_operator_session=user-{scenario}"
+    When I send GET "/api/platform/v1/tenants" through that gateway
+    Then the stub platform received the header "authorization" with the JWT it issued
+    And the stub platform received no header "cookie"
 
   Scenario: The event stream gets the JWT
     Given the request header "Cookie" is "__Host-fundus_session=user-{scenario}"

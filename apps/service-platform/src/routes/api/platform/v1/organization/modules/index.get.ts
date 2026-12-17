@@ -41,7 +41,7 @@ defineRouteMeta({
       "403": { $ref: "#/components/responses/Forbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ productJwt: [] }],
     "x-fundus-permission": "platform.view_directory",
   },
 });
@@ -52,7 +52,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "listModules",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: modulesListDocumentSchema } }),
   ],
