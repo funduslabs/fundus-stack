@@ -22,7 +22,7 @@ export async function postThroughWayOut(
   if (tenant === undefined) return err(new Error("The tenant does not exist."));
   const send = createWayOutFetch({
     wayOutUrl: input.wayOutUrl,
-    token: async () => (await signWayOutJwt(context, { tenantId: tenant.id, host: tenant.host })).token,
+    token: async () => (await signWayOutJwt(context, tenant)).token,
     fetch: context.internalFetch,
   });
   const answer = await send(input.url, {

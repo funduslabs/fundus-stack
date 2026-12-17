@@ -61,9 +61,11 @@ const platformSettingsSchema = z.object({
    */
   internalAddress: hostAddressSchema.optional(),
   /**
-   * The scheme of the tenants' public addresses: `https`, or `http` for a
-   * setup on the developer's machine. On the internal address it makes the
-   * tenant's issuer, which elsewhere takes the scheme of the request.
+   * The scheme of the tenants' public addresses and of the operator address:
+   * `https`, or `http` for a setup on the developer's machine. It makes every
+   * issuer, its metadata and the audiences of client assertions, whatever
+   * scheme the request came with: TLS usually ends at an Ingress or proxy
+   * before the service, and no forwarded header decides an issuer.
    */
   publicScheme: z.enum(["https", "http"]).default("https"),
   /** PostgreSQL: the service's schema `platform` and its two roles. */

@@ -43,7 +43,7 @@ platform:
   # Host. Products reach it at https://platform:3000.
   internalAddress: platform:3000
   # The tenant of this setup is served over plain HTTP (http://localhost:3000),
-  # so its issuer on the internal address is http:// too.
+  # so its issuer is http:// on every address.
   publicScheme: http
   # To try the API for operators, add their address, a domain of its own, and
   # who may sign in there (README: Operators). A platform with operators does

@@ -1,5 +1,7 @@
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import type { Tenant } from "../../modules/tenancy/index.ts";
 import { platformSlug } from "../outbox/index.ts";
+import { tenantIssuerOf } from "../tenantIssuerOf.ts";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";
 import { signServiceJwt } from "./signServiceJwt.ts";
@@ -10,18 +12,15 @@ import { signServiceJwt } from "./signServiceJwt.ts";
  * `audience=gateway`, signed by the platform for itself.
  *
  * @param context - The signing keys.
- * @param input - The tenant and its host, which names the issuer.
+ * @param tenant - The tenant, whose issuer signs it.
  * @returns The signed token.
  */
-export async function signWayOutJwt(
-  context: SigningContext,
-  input: { readonly tenantId: string; readonly host: string },
-): Promise<SignedJwt> {
+export async function signWayOutJwt(context: SigningContext, tenant: Tenant): Promise<SignedJwt> {
   return signServiceJwt(context, {
-    issuer: `https://${input.host}/`,
+    issuer: tenantIssuerOf(context, tenant),
     audience: WAY_OUT_AUDIENCE,
     subject: platformSlug,
     clientId: platformSlug,
-    tenantId: input.tenantId,
+    tenantId: tenant.id,
   });
 }

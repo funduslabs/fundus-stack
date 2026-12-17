@@ -274,8 +274,8 @@ mutual TLS. It needs [cert-manager](https://cert-manager.io):
 - **The internal address.** The platform answers the other services at `<fullname>:<service.port>`
   (`internalAddress`), where it takes the tenant from the verified JWT instead of `Host` (note "Tenancy", section
   Addressing, in the vault). Products call it at `https://<fullname>:<service.port>` (`internalUrl` of
-  `@fundusstack/platform-sdk`). The issuers of the tenants use `https` there; set `config.platform.publicScheme: http`
-  only when the tenants are served over plain HTTP.
+  `@fundusstack/platform-sdk`). The issuers of the tenants use `https` there and on every other address, also behind
+  the Ingress that ends TLS; set `config.platform.publicScheme: http` only when the tenants are served over plain HTTP.
 
 Product charts get their certificate from the same issuer (`issuerRef` of the Certificate:
 `<fullname>-internal`, kind `Issuer`) and set `https://` as their origin.
