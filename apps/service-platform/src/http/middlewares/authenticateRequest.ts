@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import type { Principal } from "../../interfaces/Principal.ts";
-import { invalidTokenError } from "../../modules/identity/index.ts";
+import { invalidTokenError } from "../../errors/invalidTokenError.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 

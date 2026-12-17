@@ -5,7 +5,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { DelegatedCallInput } from "../interfaces/DelegatedCallInput.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
  * Refuses (`invalid_grant`) a call a service wants to make for a user

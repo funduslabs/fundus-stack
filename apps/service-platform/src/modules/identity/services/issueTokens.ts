@@ -10,7 +10,7 @@ import { findServiceAccountClient } from "../services/findServiceAccountClient.t
 import { issueDelegatedToken } from "../services/issueDelegatedToken.ts";
 import { issueServiceAccountToken } from "../services/issueServiceAccountToken.ts";
 import { issueServiceToken } from "../services/issueServiceToken.ts";
-import { oauthError } from "../services/oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "../services/readClientAuthentication.ts";
 import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";

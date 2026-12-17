@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";
-import { invalidTokenError } from "./invalidTokenError.ts";
+import { invalidTokenError } from "../../../errors/invalidTokenError.ts";
 
 /**
  * OIDC UserInfo for the user of an access token whose grant has `openid`:

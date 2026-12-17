@@ -1,5 +1,5 @@
 import type { Middleware } from "nitro/h3";
-import { oauthError } from "../../modules/identity/index.ts";
+import { oauthError } from "../../errors/oauthError.ts";
 
 /**
  * Route middleware of the token and revocation endpoints: a `client_secret`

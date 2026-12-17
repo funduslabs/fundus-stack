@@ -1,7 +1,7 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import { findOAuthResource } from "./findOAuthResource.ts";
+import { findOAuthResource } from "../../../services/findOAuthResource.ts";
 
 /**
  * The slug of the product whose OAuth resource a `resource` URL (RFC 8707)

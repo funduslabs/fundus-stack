@@ -6,7 +6,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
-import { oauthError } from "../services/oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import type { CodeExchangeInput } from "../interfaces/CodeExchangeInput.ts";
 import type { Grant } from "../interfaces/Grant.ts";
 import type { TokenExchange } from "../interfaces/TokenExchange.ts";

@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { oauthError } from "../services/oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { ClientRequest } from "../interfaces/ClientRequest.ts";
 import { authenticateClient } from "./authenticateClient.ts";

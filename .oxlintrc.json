@@ -374,14 +374,11 @@
     },
     {
       "files": [
-        "apps/service-platform/src/http/idempotencyScopeOf.ts",
         "apps/service-platform/src/http/middlewares/admissionMiddleware.ts",
         "apps/service-platform/src/http/middlewares/authenticateCredential.ts",
         "apps/service-platform/src/http/middlewares/authenticateJwtCaller.ts",
-        "apps/service-platform/src/http/middlewares/authenticateRequest.ts",
         "apps/service-platform/src/http/middlewares/clientCertificateMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/lookupMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/refuseSecretInBody.ts"
+        "apps/service-platform/src/http/middlewares/lookupMiddleware.ts"
       ],
       "rules": {
         "fundus/no-module-import": "off"

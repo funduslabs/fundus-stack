@@ -1,7 +1,7 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
  * The tenant a JWT is for. A tenant that does not exist and one that is

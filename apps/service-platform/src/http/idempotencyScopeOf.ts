@@ -1,5 +1,5 @@
 import { readCookie } from "@fundusstack/server";
-import { browserCookieName } from "../modules/identity/index.ts";
+import { browserCookieName } from "../services/browserCookieName.ts";
 import { hashToken } from "../shared/crypto/index.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 

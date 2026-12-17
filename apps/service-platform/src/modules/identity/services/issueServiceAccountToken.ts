@@ -10,7 +10,7 @@ import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAcce
 import { insertServiceAccountToken } from "../repositories/insertServiceAccountToken.ts";
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { authenticateServiceAccountClient } from "./authenticateServiceAccountClient.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /** Prefix of the access tokens of service accounts; the one of users is `foat_`. */
 const ACCESS_TOKEN_PREFIX = "fcat_";
