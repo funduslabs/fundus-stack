@@ -3,7 +3,7 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
-import { lockTenantProducts } from "../repositories/lockTenantProducts.ts";
+import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
 import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
 import { queueServiceGrants } from "./queueServiceGrants.ts";

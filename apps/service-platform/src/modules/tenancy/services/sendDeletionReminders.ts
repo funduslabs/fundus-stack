@@ -1,7 +1,7 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import { sendMail } from "../../../shared/clients/mailer/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { updateProductDeletion } from "../../registry/index.ts";
+import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
 import { deletionReminderPeriodMs } from "../deletionReminderPeriodMs.ts";
 import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";

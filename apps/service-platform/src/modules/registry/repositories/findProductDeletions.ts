@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { ProductDeletion } from "../interfaces/ProductDeletion.ts";
-import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
+import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
+import { registryProductDeletion } from "../../../tables/registryProductDeletion.ts";
 
 /**
  * Every disabled product of the transaction's tenant whose data waits to be

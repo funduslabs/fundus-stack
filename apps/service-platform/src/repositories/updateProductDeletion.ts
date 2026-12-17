@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 import type { ProductDeletionChanges } from "../interfaces/ProductDeletionChanges.ts";
-import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
+import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
 import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
 
 /** Changes the record of a product of the transaction's tenant that waits to have its data deleted. */

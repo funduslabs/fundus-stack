@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import { withTenantTransaction, type TenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findProductDeletion } from "../../registry/index.ts";
+import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";

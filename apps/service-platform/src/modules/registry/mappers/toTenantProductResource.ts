@@ -1,6 +1,6 @@
 import type { JsonApiResource } from "@fundusstack/server";
 import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
-import type { ProductDeletion } from "../interfaces/ProductDeletion.ts";
+import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 
 /**

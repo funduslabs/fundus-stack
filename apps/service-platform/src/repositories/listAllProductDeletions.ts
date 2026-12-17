@@ -1,5 +1,5 @@
-import { withProductDeletionTransaction } from "../../../shared/database/index.ts";
-import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
+import { withProductDeletionTransaction } from "../shared/database/index.ts";
+import type { DatabaseContext } from "../shared/database/interfaces/DatabaseContext.ts";
 import type { TenantProductDeletion } from "../interfaces/TenantProductDeletion.ts";
 import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
 
