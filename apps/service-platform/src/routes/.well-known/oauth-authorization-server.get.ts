@@ -41,7 +41,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getAuthorizationServerMetadata",
-      servers: ["tenantHost"],
       security: [],
     }),
     operationResponses({

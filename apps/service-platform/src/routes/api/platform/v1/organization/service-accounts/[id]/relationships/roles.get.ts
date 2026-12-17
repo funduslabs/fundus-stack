@@ -46,7 +46,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listServiceAccountRoles",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageListDocumentSchema } }),

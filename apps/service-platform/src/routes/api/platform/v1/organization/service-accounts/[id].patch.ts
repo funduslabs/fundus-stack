@@ -66,7 +66,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateServiceAccount",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

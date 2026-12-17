@@ -86,7 +86,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "reauthenticateCurrentSession",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     idempotency(),

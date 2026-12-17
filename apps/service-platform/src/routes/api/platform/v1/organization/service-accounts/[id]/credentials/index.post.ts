@@ -82,7 +82,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createServiceAccountCredential",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

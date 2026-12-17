@@ -43,7 +43,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getCertificateAuthority",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

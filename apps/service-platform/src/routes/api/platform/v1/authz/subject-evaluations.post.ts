@@ -55,7 +55,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createSubjectEvaluation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

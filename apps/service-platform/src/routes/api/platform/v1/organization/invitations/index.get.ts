@@ -67,7 +67,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listInvitations",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: invitationsListDocumentSchema } }),

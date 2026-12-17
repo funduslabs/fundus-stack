@@ -153,7 +153,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "token",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
       servesTenantBeingDeleted: true,

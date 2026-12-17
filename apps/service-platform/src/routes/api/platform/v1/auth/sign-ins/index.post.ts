@@ -65,7 +65,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createSignIn",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency(),

@@ -58,7 +58,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "resendSignInCode",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency(),

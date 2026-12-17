@@ -69,7 +69,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "publishEvent",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

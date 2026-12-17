@@ -14,6 +14,7 @@ import { replaceCredentials } from "../exchange/replaceCredentials.ts";
 import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 import { OWN_PATHS } from "./OWN_PATHS.ts";
+import { assertJwtOfAddress } from "../addressing/assertJwtOfAddress.ts";
 import { isServedAt } from "../addressing/isServedAt.ts";
 import { notFound } from "../addressing/notFound.ts";
 import { suspendedAnswer } from "../addressing/suspendedAnswer.ts";
@@ -66,7 +67,9 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * suspended tenant `403` (`suspendedAnswer`). The operator address reaches
  * only the operations of the platform whose `servers` name it; the address
  * of a tenant reaches no operation that only the operator address serves.
- * Both are `404` like an unknown path.
+ * Both are `404` like an unknown path. A JWT a client sends must be of the
+ * address (`assertJwtOfAddress`, `401`): the services take the tenant from
+ * it alone.
  *
  * Everything else goes to `service-platform`, with the credential its
  * OpenAPI document asks for (`replaceCredentials`): unchanged to an operation
@@ -98,6 +101,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     recordAccessTarget(event, { tenantId: address.tenantId });
     return suspendedAnswer({ method: event.req.method, path: event.url.pathname });
   }
+  assertJwtOfAddress({ authorization: fields.request.headers.get("authorization"), address });
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
   const isProductCall = isProduct(slug) || isProduct(rawSlug);

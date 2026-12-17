@@ -42,7 +42,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "deleteCurrentSession",
-      servers: ["tenantHost", "operatorHost"],
       security: [["sessionCookie"], ["operatorSession"]],
     }),
     operationResponses({ "204": {} }),

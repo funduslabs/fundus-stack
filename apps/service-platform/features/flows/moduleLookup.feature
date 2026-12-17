@@ -4,7 +4,8 @@ Feature: The gateway looks up the modules of a tenant
   the order of the module list, for the module proxy, and the active local
   modules of the user who sends the request, for the Content Security Policy
   of the host page. The answer needs the valid credential of the call the
-  gateway routes and holds only the modules of the tenant of the host. Only
+  gateway routes and holds only the modules of the tenant of that
+  credential, whatever the host. Only
   the gateway asks: it removes the header from the requests of clients.
 
   Background:
@@ -92,12 +93,13 @@ Feature: The gateway looks up the modules of a tenant
     And the response value "/modules/0/slug" is "x-globex"
     And the response has no value "/modules/1"
 
-  Scenario: A user of another tenant is not signed in here
+  Scenario: The tenant comes from the JWT, never from the host
     Given the request header "X-Fundus-Lookup" is "modules"
     And "garyJwt" carries the gateway's JWT for the session of "gary" in "globex"
     When "garyJwt" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
-    Then the response status is 401
-    And the response is the error "unauthenticated"
+    Then the response status is 200
+    And the response value "/modules/0/slug" is "x-globex"
+    And the response has no value "/modules/1"
 
   Scenario: Without a credential the lookup answers nothing
     Given the request header "X-Fundus-Lookup" is "modules"

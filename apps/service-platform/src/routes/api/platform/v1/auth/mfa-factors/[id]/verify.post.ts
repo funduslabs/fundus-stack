@@ -92,7 +92,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "verifyUserMfaFactor",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     idempotency(),

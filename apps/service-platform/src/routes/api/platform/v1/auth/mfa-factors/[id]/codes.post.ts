@@ -55,7 +55,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "regenerateUserMfaRecoveryCodes",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({

@@ -38,7 +38,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getUserinfo",
-      servers: ["tenantHost"],
       security: [["oauthAccessToken"]],
       errorFormat: { kind: "oauth", contentType: "application/json" },
     }),

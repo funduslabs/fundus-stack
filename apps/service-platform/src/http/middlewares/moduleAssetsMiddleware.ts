@@ -6,7 +6,7 @@ import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { rawPathOf } from "../rawPathOf.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
-import { hostTenantOf } from "./hostTenantOf.ts";
+import { tenantOfAddress } from "./tenantOfAddress.ts";
 
 /** The prefix of module assets. */
 const MODULES_PREFIX = "/_modules/";
@@ -41,7 +41,10 @@ export const moduleAssetsMiddleware: Middleware = async (event, next) => {
   const match = MODULE_ASSET_PATH.exec(event.url.pathname);
   if (match === null) throw new FundusError("not_found", "No such module file.", { status: 404 });
   const context = readRequestContext(event);
-  const tenanted: RequestContext = { ...context, tenant: await hostTenantOf(context) };
+  // The user's session cookie is looked up in the tenant of the host, until the module proxy of the gateway (FUN-157).
+  const tenant = await tenantOfAddress(context, { beingDeleted: false });
+  if (tenant === undefined) throw new FundusError("not_found", "No such module file.", { status: 404 });
+  const tenanted: RequestContext = { ...context, tenant };
   const principal = await authenticateCredential(tenanted, SESSION_SCHEME);
   if (principal === undefined) {
     throw new FundusError("unauthenticated", "A valid session is required.", { status: 401 });

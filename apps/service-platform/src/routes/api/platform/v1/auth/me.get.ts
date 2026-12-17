@@ -43,7 +43,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getMe",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

@@ -48,7 +48,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "registerClient",
-      servers: ["tenantHost"],
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
     }),

@@ -1,6 +1,5 @@
 import type { ErrorFormat } from "@fundusstack/server";
 import type { SecurityScheme } from "./SecurityScheme.ts";
-import type { ServerVariable } from "./ServerVariable.ts";
 
 /**
  * What a route states next to its `defineRouteMeta` (maintained twice by
@@ -9,11 +8,9 @@ import type { ServerVariable } from "./ServerVariable.ts";
 export interface OperationMiddlewareInput {
   /** The `operationId` of `defineRouteMeta`. */
   readonly operationId: string;
-  /** The hosts that serve the operation. */
-  readonly servers: readonly ServerVariable[];
   /**
-   * The tenant host also serves the operation while its tenant is being
-   * deleted: only for what the services need to confirm the deletion.
+   * The operation also serves a tenant while it is being deleted: only for
+   * what the services need to confirm the deletion.
    */
   readonly servesTenantBeingDeleted?: boolean;
   /**

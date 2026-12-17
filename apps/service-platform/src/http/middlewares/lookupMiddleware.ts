@@ -6,8 +6,7 @@ import { lookupCustomerServices, lookupModules } from "../../modules/registry/in
 import { findTenantByHost, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { readRequestContext } from "../readRequestContext.ts";
-import { authenticateCredential } from "./authenticateCredential.ts";
-import { hostTenantOf } from "./hostTenantOf.ts";
+import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
 import { isOperatorHost } from "../../shared/isOperatorHost.ts";
 
 /** The header with which `service-gateway` asks for data it needs to route a request. */
@@ -15,9 +14,6 @@ const LOOKUP_HEADER = "x-fundus-lookup";
 
 /** With it, a request is the gateway's own: the gateway removes it, like the lookup header, from every client request. */
 const ADMISSION_HEADER = "x-fundus-admission";
-
-/** The credential a lookup carries: the platform JWT the gateway got for the caller of the call it routes. */
-const LOOKUP_SCHEMES: ReadonlySet<string> = new Set(["productJwt"]);
 
 /**
  * The lookups the gateway may ask for, by the value of the header: each reads
@@ -80,7 +76,7 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
  * it needs to route that request:
  *
  * - `customer-services`: `{ services: [{ slug, url, certificateAuthority, status }] }`
- *   of the tenant of the host, by slug: where to forward a call to
+ *   of the tenant of the caller, by slug: where to forward a call to
  *   `/api/x-<name>/…` and which certificate authority to trust.
  * - `modules`: `{ modules: [{ slug, source, url }], localModules: [{ slug, url }] }`:
  *   the modules of the tenant in the order of the module list with the
@@ -98,8 +94,9 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
  *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers
  *   the same through the gateway.
  *
- * The tenant of the other lookups comes from the host (`404` on any other), and the platform JWT
- * the gateway got for the caller of the call it routes must be valid (`401`; no cookie and no
+ * The tenant of the other lookups comes from the platform JWT the gateway got
+ * for the caller of the call it routes, never from the host, and that JWT
+ * must be valid and name a tenant (`401`; no cookie and no
  * opaque token is read here, policy § 9.5 (3)): the headers are no secret, and whoever
  * reaches this service must learn nothing they have no sign-in for. The
  * gateway removes both from every request of a client. It answers only `GET`
@@ -125,10 +122,9 @@ export const lookupMiddleware: Middleware = async (event, next) => {
   if (lookup === undefined) {
     throw new FundusError("invalid_request", `${kind} is not a lookup.`, { status: 400 });
   }
-  const tenanted: RequestContext = { ...context, tenant: await hostTenantOf(context) };
-  const principal = await authenticateCredential(tenanted, LOOKUP_SCHEMES);
-  if (principal === undefined) {
+  const { tenant, principal } = await authenticateJwtCaller(context, { beingDeleted: false });
+  if (tenant === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }
-  return Response.json(await lookup({ ...tenanted, principal }));
+  return Response.json(await lookup({ ...context, tenant, principal }));
 };

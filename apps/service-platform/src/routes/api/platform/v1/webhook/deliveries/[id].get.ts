@@ -49,7 +49,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getWebhookDelivery",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

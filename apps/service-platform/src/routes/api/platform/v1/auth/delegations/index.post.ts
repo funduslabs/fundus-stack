@@ -61,7 +61,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createDelegation",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     idempotency(),

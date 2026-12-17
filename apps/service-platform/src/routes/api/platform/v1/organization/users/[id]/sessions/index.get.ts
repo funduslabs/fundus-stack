@@ -55,7 +55,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listUserSessions",
-      servers: ["tenantHost"],
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: sessionsListDocumentSchema } }),

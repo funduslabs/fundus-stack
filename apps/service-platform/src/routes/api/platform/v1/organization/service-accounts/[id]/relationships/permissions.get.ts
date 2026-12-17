@@ -48,7 +48,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listServiceAccountPermissions",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

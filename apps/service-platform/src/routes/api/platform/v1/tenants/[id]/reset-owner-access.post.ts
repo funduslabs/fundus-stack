@@ -88,7 +88,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "resetTenantOwnerAccess",
-      servers: ["operatorHost"],
       security: [["productJwt"]],
       permission: "operator",
     }),

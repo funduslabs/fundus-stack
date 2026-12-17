@@ -45,7 +45,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listDelegations",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: delegationsListDocumentSchema } }),

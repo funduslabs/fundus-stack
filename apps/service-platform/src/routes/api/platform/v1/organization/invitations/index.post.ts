@@ -60,7 +60,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createInvitation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

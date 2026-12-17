@@ -62,7 +62,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateLocalModule",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

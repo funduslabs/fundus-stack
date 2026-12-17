@@ -75,7 +75,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "decideAuthorization",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({

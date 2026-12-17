@@ -59,7 +59,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateInvitation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

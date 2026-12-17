@@ -91,7 +91,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "verifySignInEmailCode",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency({ replay: "conflict" }),

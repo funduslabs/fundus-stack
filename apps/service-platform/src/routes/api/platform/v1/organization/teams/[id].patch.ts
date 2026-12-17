@@ -58,7 +58,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateTeam",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({

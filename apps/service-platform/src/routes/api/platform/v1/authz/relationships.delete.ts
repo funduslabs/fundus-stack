@@ -39,7 +39,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "deleteRelationships",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "204": { headers: ["Fundus-ZedToken"] } }),

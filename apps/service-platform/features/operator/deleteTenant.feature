@@ -202,9 +202,9 @@ Feature: Delete a tenant in two steps
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 404
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 401
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 401
 
   @operation:createDeletionConfirmation:201 @operation:createDeletionConfirmation:200 @operation:createDeletionConfirmation:404 @operation:createDeletionConfirmation:409 @operation:createDeletionConfirmation:422
   Scenario: A service confirms only while the tenant is being deleted, and once

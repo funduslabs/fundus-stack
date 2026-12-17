@@ -42,7 +42,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "listTeamMembers",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: toManySchema } }),

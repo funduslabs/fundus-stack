@@ -51,7 +51,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "resendInvitation",
-      servers: ["tenantHost"],
       security: [["productJwt"]],
     }),
     idempotency(),

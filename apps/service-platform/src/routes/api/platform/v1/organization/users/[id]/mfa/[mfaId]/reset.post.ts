@@ -56,7 +56,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "resetUserMfaFactor",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     idempotency(),

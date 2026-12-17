@@ -5,8 +5,8 @@ Feature: Services call the platform at its internal address
   (Tenancy › Addressing (5)). There the platform lets in only peers with a
   client certificate of the internal authority and takes the tenant from the
   verified JWT, never from `Host`: the JWT's `iss` must be the issuer of the
-  tenant its `tenantId` names. Anything but such a JWT is `401`, and
-  operations without one are not served there. The token endpoint answers
+  tenant its `tenantId` names. Anything but such a JWT is `401`, and an
+  operation of the authorisation server finds nobody there. The token endpoint answers
   there too and takes the tenant from the request.
 
   Background:
@@ -58,7 +58,7 @@ Feature: Services call the platform at its internal address
     Then the response status is 200
     And the response value "/data/id" is "{acme.id}"
 
-  Scenario: Host cannot name another tenant than the JWT
+  Scenario: Host names no tenant there: the JWT does
     Given an organization "globex" with the owner "gary"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
@@ -71,7 +71,8 @@ Feature: Services call the platform at its internal address
     Given the request header "Authorization" is "Bearer {credential}"
     And the request header "Host" is "{globex.host}"
     When a service sends GET "/api/platform/v1/organization" to the internal address
-    Then the response status is 401
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: A JWT whose issuer is not the one of its tenant is refused
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
@@ -99,6 +100,6 @@ Feature: Services call the platform at its internal address
       | a JWT without a tenantId | Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6ImF0K2p3dCJ9.eyJzdWIiOiJvbGdhIiwiYXVkIjoicGxhdGZvcm0ifQ.c2ln |
       | an opaque token          | Bearer fcat_not-a-jwt                                                                            |
 
-  Scenario: An operation without a platform JWT is not served there
+  Scenario: An operation of the authorisation server finds nobody there
     When a service sends GET "/api/platform/v1/auth/sessions/current" to the internal address
-    Then the response status is 404
+    Then the response status is 401

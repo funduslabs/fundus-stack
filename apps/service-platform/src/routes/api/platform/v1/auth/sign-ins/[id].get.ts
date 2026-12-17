@@ -50,7 +50,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getSignIn",
-      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     operationResponses({

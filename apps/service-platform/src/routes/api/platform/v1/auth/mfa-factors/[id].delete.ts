@@ -44,7 +44,6 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "deleteUserMfaFactor",
-      servers: ["tenantHost"],
       security: [["sessionCookie"]],
     }),
     operationResponses({ "204": {} }),
