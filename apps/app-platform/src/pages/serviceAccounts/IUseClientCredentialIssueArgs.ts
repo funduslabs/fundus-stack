@@ -1,0 +1,12 @@
+import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { ICredentialKind } from "./ICredentialKind.ts";
+
+/** What `useClientCredentialIssue` creates. */
+export interface IUseClientCredentialIssueArgs {
+  /** The account. */
+  readonly serviceAccount: ServiceAccount;
+  /** The kind of credential. */
+  readonly kind: ICredentialKind;
+  /** Closes the dialog. */
+  readonly onClose: () => void;
+}

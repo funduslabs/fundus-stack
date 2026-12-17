@@ -1,0 +1,55 @@
+import { useServiceAccountCredentials } from "@fundusstack/platform-sdk/react";
+import { Alert, Button, Card, DataTable, EmptyState } from "@fundusstack/ui";
+import { KeyRound } from "lucide-react";
+import type { JSX } from "react";
+import { useHost } from "../../hooks/useHost.ts";
+import { errorText } from "../../services/errorText.ts";
+import type { IClientCredentialsTableProps } from "./IClientCredentialsTableProps.ts";
+import { useClientCredentialColumns } from "./useClientCredentialColumns.tsx";
+
+/**
+ * The open client credentials of a service account, page by page, or why
+ * they could not be read.
+ *
+ * @param props The account, whether the viewer may revoke, and the question before revoking.
+ * @returns The table in a card.
+ */
+export function ClientCredentialsTable({
+  serviceAccount,
+  canManage,
+  onRevoke,
+}: IClientCredentialsTableProps): JSX.Element {
+  const { i18n } = useHost();
+  const credentials = useServiceAccountCredentials(serviceAccount.id);
+  const columns = useClientCredentialColumns(canManage, onRevoke);
+  function handleMore(): void {
+    void credentials.fetchNextPage();
+  }
+  if (credentials.isError) return <Alert tone="danger">{errorText(i18n, credentials.error)}</Alert>;
+  return (
+    <Card>
+      <DataTable
+        caption={i18n.t("serviceAccounts.credentials.caption", { name: serviceAccount.name })}
+        columns={columns}
+        rows={credentials.data?.pages.flatMap((page) => page.items) ?? []}
+        getRowId={(credential) => credential.id}
+        isLoading={credentials.isPending}
+        loadingRowCount={2}
+        emptyState={
+          <EmptyState
+            icon={<KeyRound />}
+            title={i18n.t("serviceAccounts.credentials.empty")}
+            description={i18n.t("serviceAccounts.credentials.emptyDescription")}
+          />
+        }
+      />
+      {credentials.hasNextPage && (
+        <div className="flex justify-center border-t border-border-subtle p-3">
+          <Button size="sm" variant="ghost" disabled={credentials.isFetchingNextPage} onClick={handleMore}>
+            {i18n.t("common.loadMore")}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}

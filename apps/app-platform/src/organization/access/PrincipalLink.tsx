@@ -1,19 +1,21 @@
 import { Link } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
-import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
+import type { JSX } from "react";
+import type { IPrincipalLinkProps } from "./IPrincipalLinkProps.ts";
+import { PRINCIPAL_PAGES } from "./PRINCIPAL_PAGES.ts";
 
-/** The page of each kind of principal. */
-const PAGES: Record<IPrincipalReference["type"], string> = {
-  users: "/organization/users",
-  teams: "/organization/teams",
-  "service-accounts": "/organization/service-accounts",
-};
-
-/** A user, team or service account by name, linking to its page. */
-export function PrincipalLink({ principal, name }: { principal: IPrincipalReference; name: string }) {
+/**
+ * A user, team or service account by name, linking to its page.
+ *
+ * @param props The principal and its name.
+ * @returns The link.
+ */
+export function PrincipalLink({ principal, name }: IPrincipalLinkProps): JSX.Element {
   return (
     <Link asChild>
-      <RouterLink to={`${PAGES[principal.type]}/${encodeURIComponent(principal.id)}`}>{name}</RouterLink>
+      <RouterLink to={`${PRINCIPAL_PAGES[principal.type]}/${encodeURIComponent(principal.id)}`}>
+        {name}
+      </RouterLink>
     </Link>
   );
 }
