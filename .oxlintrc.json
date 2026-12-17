@@ -360,9 +360,6 @@
     },
     {
       "files": [
-        "apps/service-platform/src/commands/resetOperatorAccess.ts",
-        "apps/service-platform/src/commands/resetOwnerAccess.ts",
-        "apps/service-platform/src/commands/sendOwnerInvitation.ts",
         "apps/service-platform/src/http/idempotencyScopeOf.ts",
         "apps/service-platform/src/http/interfaces/PlatformRequestState.ts",
         "apps/service-platform/src/http/middlewares/admissionMiddleware.ts",
