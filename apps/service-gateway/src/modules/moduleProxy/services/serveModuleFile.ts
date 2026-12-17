@@ -1,0 +1,71 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
+import { suspendedAnswer } from "../../../addressing/suspendedAnswer.ts";
+import { lookupModules } from "../../../services/lookupModules.ts";
+import { HASHED_FILE_NAME } from "../constants/HASHED_FILE_NAME.ts";
+import type { IServeModuleFileArgs } from "../interfaces/IServeModuleFileArgs.ts";
+import { answerOfCachedFile } from "./answerOfCachedFile.ts";
+import { answerOfModuleFile } from "./answerOfModuleFile.ts";
+import { contentTypeOfModuleFile } from "./contentTypeOfModuleFile.ts";
+import { fetchModuleFile } from "./fetchModuleFile.ts";
+import { moduleFileOf } from "./moduleFileOf.ts";
+
+/** The answer for every module and file a tenant does not have, and on every address but a tenant's. */
+const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module file." };
+
+/**
+ * The module proxy (note "Module federation", Module proxy): serves a file
+ * of a module of the tenant at `/_modules/<slug>/<path>` from the tenant's
+ * own origin, fetched from `<module url>/<path>` (`fetchModuleFile`). Only
+ * for the user session of the tenant of the host (`401`); the modules come
+ * from `service-platform` in the order of the module list, so a module that
+ * is not in it, also of a product that is not enabled, is `404`. The gateway
+ * checks no permission, version or license: every user of the tenant loads
+ * every module's configuration, whose `isEnabled` decides. It serves only
+ * JavaScript, CSS, JSON, fonts and images, and does not look into them.
+ *
+ * The entry and every other file without a content hash in its name are
+ * fetched every time, so a new build is live on the next page load. A file
+ * with one is kept in Valkey per tenant and module and served from there.
+ *
+ * @param args - The application, the event and the request.
+ * @returns The answer, or why there is none.
+ */
+export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResult<Response, RequestError>> {
+  const { application, fields } = args;
+  const method = fields.request.method;
+  const file = moduleFileOf({ method, path: args.event.url.pathname, rawPath: args.rawPath });
+  if (!file.isOk) return file;
+  const address = await application.addressBook.addressOf(fields);
+  if (address?.address !== "tenant") return err(NOT_FOUND);
+  recordAccessTarget(args.event, { tenantId: address.tenantId });
+  if (address.isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname }));
+  const lookup = await lookupModules(args);
+  if (!lookup.isOk) return lookup;
+  const { tenantId } = lookup.value;
+  const module = lookup.value.modules.find((candidate) => candidate.slug === file.value.slug);
+  const contentType = contentTypeOfModuleFile(file.value.path);
+  if (module === undefined || contentType === undefined) return err(NOT_FOUND);
+  const key = { tenantId, slug: module.slug, path: file.value.path };
+  const isHashed = HASHED_FILE_NAME.test(file.value.path);
+  const cached = isHashed ? await application.moduleFileCache.read(key) : undefined;
+  if (cached !== undefined) return ok(answerOfCachedFile(cached, { method, contentType }));
+  const upstream = await fetchModuleFile({
+    ...args,
+    module,
+    tenantId,
+    path: file.value.path,
+    method,
+    isHashed,
+  });
+  if (!upstream.isOk) return upstream;
+  return answerOfModuleFile({
+    upstream: upstream.value,
+    method,
+    contentType,
+    key,
+    cache: isHashed ? application.moduleFileCache : undefined,
+    idleTimeoutMs: application.config.durations.forwardIdleTimeout,
+  });
+}

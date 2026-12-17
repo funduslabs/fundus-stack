@@ -3,6 +3,7 @@ import type { AddressBook } from "../addressing/interfaces/AddressBook.ts";
 import type { PathTemplates } from "../accessLog/interfaces/PathTemplates.ts";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
+import type { IModuleFileCache } from "./IModuleFileCache.ts";
 import type { PlatformOperations } from "../exchange/interfaces/PlatformOperations.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 import type { TenantTransport } from "../transport/interfaces/TenantTransport.ts";
@@ -18,6 +19,8 @@ export interface ApplicationContext extends ServerApplication {
   readonly addressBook: AddressBook;
   /** The JWTs of exchanged credentials. */
   readonly exchangeCache: ExchangeCache;
+  /** The files of modules with a content hash in their name, per tenant and module. */
+  readonly moduleFileCache: IModuleFileCache;
   /** Which operations of the platform get a JWT instead of the credential. */
   readonly platformOperations: PlatformOperations;
   /** The path templates of the access log, from the OpenAPI documents of the services. */

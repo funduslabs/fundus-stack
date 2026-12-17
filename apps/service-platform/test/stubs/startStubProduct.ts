@@ -55,7 +55,9 @@ const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
  * before they ended. Below `/modules/notes/` it serves the build of
  * the sample module (`moduleDirectory`), recorded too, as `text/html` so
  * the platform must set the media type itself; `redirect.js` there
- * answers with a redirect and a missing file with `404`.
+ * answers with a redirect and a missing file with `404`. A file set with
+ * `serveModuleFile` is answered with its text instead, below any path, until
+ * the next `clear`: a new build of a module.
  */
 export async function startStubProduct(input: StubProductInput): Promise<StubProduct> {
   let recorded: ProductRequest[] = [];
@@ -63,6 +65,7 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   let failuresByPath = new Map<string, number>();
   let manifestFailures = new Map<string, ManifestFailure>();
   const manifestReads = new Map<string, number>();
+  let moduleFiles = new Map<string, string>();
   const tls = { cert: readFileSync(input.tls.certificateFile), key: readFileSync(input.tls.privateKeyFile) };
   const server = createServer(tls, async (request, response) => {
     const [, product] = MANIFEST_PATTERN.exec(request.url ?? "") ?? [];
@@ -99,6 +102,12 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
           }),
     });
     const path = received.path.split("?")[0] ?? "";
+    const replaced = moduleFiles.get(path);
+    if (replaced !== undefined) {
+      response.writeHead(200, { "content-type": "text/html", "content-length": Buffer.byteLength(replaced) });
+      response.end(replaced);
+      return;
+    }
     const moduleFile = MODULE_FILE_PATTERN.exec(path)?.[1];
     if (moduleFile !== undefined) {
       await answerWithModuleFile(response, input.moduleDirectory, moduleFile);
@@ -152,7 +161,11 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       else manifestFailures.set(product, failure);
     },
     manifestReads: (product) => manifestReads.get(product) ?? 0,
+    serveModuleFile: (path, body) => {
+      moduleFiles.set(path, body);
+    },
     clear: () => {
+      moduleFiles = new Map();
       manifestFailures = new Map();
       recorded = [];
       closedEarly = [];

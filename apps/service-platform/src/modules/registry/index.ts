@@ -16,7 +16,6 @@ export type { GetTenantProductRequest } from "./interfaces/GetTenantProductReque
 export type { ListTenantProductsRequest } from "./interfaces/ListTenantProductsRequest.ts";
 export type { TenantProductInput } from "./interfaces/TenantProductInput.ts";
 export type { UpdateTenantProductRequest } from "./interfaces/UpdateTenantProductRequest.ts";
-export { serveModuleAsset } from "./services/serveModuleAsset.ts";
 export { isProductEnabled } from "./services/isProductEnabled.ts";
 export { findNotificationTemplate } from "./services/findNotificationTemplate.ts";
 export { enabledNamespacesOf } from "./services/enabledNamespacesOf.ts";

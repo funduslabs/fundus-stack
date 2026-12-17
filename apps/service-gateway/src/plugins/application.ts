@@ -10,6 +10,7 @@ import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
+import { createModuleFileCache } from "../modules/moduleProxy/services/createModuleFileCache.ts";
 import { createWayOutGuard } from "../modules/wayOut/services/createWayOutGuard.ts";
 import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
@@ -45,6 +46,7 @@ export default definePlugin((nitroApp) => {
     idempotencyStore: createMemoryIdempotencyStore(),
     addressBook: createAddressBook({ config, transport }),
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
+    moduleFileCache: createModuleFileCache({ url: config.valkey?.url, logger }),
     platformOperations: createPlatformOperations({ config, logger, transport }),
     pathTemplates: createPathTemplates({ config, logger, transport }),
     transport,
@@ -68,6 +70,7 @@ export default definePlugin((nitroApp) => {
     wayOut.value.close();
     addressGuard?.close();
     application.exchangeCache.close();
+    application.moduleFileCache.close();
     await application.telemetry?.shutdown();
   });
 });

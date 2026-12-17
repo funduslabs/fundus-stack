@@ -6,15 +6,16 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 
 ## What it does
 
-| Request                                                                             | Answer                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /health/live`, `GET /health/ready`, `GET /version`                             | its own: ready when `service-platform` answers its readiness check                                                                                                       |
-| any other request to a host that is no address of the installation                  | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
-| any other request to the address of a suspended tenant                              | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
-| on the operator address, anything but an operation of the platform for operators    | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
-| `/api/<slug>/…` of a product (every slug but `platform`)                            | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
-| `/api/platform/…`, an operation outside the authorisation server                    | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
-| everything else: the authorisation server, `/.well-known/…`, the host page, modules | forwarded to `service-platform` unchanged                                                                                                                                |
+| Request                                                                          | Answer                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own: ready when `service-platform` answers its readiness check                                                                                                       |
+| any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
+| any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
+| on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
+| `/api/<slug>/…` of a product (every slug but `platform`)                         | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
+| `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
+| `/_modules/<slug>/<path>`                                                        | a file of a module of the tenant, from the module's server ([below](#module-proxy))                                                                                      |
+| everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                |
 
 A write with a session cookie whose `Origin` is not the requested host is `403` `forbidden`, before anything else (policy § 9.4 (2)).
 Every request but its own gets one entry in the [access log](#access-log).
@@ -58,8 +59,8 @@ The operations of the authorisation server get the request unchanged: every oper
 operations that issue, read, step up or end a session, an MFA factor or a consent (policy § 9.5 (2); `openapi:export`
 of the platform checks it). A public operation (`x-fundus-permission: public`, such as the platform's OpenAPI
 document) gets no session cookie and no `Authorization`. On the operator address the operator's session becomes the
-operator's JWT (no `tenantId`, the operator address as `iss`). Every path the document does not contain (the host page,
-the files of modules) still gets the request unchanged (FUN-157). The JWT never reaches a client. The exchange needs
+operator's JWT (no `tenantId`, the operator address as `iss`). Every path the document does not contain (the host page)
+still gets the request unchanged (FUN-157). The JWT never reaches a client. The exchange needs
 `tls` (mutual TLS to the platform): without it, or with another certificate, the platform answers `invalid_client`, and
 the gateway answers `502` and logs an error instead of passing the credential on. A `429` of the token endpoint is the
 client's `429`; the exchange itself, sent with `X-Fundus-Admission: 1`, is not counted against the client's rate limit. Neither the credential nor the JWT is logged.
@@ -151,8 +152,7 @@ fallback to plain HTTP. Renewed files are used for new connections within `reloa
 and streams finish on the old ones. Without `tls` the gateway logs a warning at start that these connections are not
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
-Later tickets move the rest of the entry point here: rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
-(FUN-154, part B).
+Later tickets move the rest of the entry point here: rate limits (FUN-162) and the host page with its CSP (FUN-157).
 
 ## Customer services
 
@@ -174,10 +174,35 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
   `bad_gateway` here, checked on the address dialled after the name is resolved (DNS rebinding), before any connection
   is opened. The answer does not tell a refused address from an unreachable one; the gateway's log names the cause
   (`outbound_address_forbidden`). A new guard, after the addresses of `service-platform` or Valkey changed, retires the
-  pooled agents. Every later connection to a server of a tenant, such as the customer modules of FUN-157, takes its agent
-  from `tenantTransport.agentFor` and is guarded the same way.
+  pooled agents. Every other connection to a server of a tenant, such as a [customer module](#module-proxy), takes its
+  agent from `tenantTransport.agentFor` and is guarded the same way.
 
 It needs `tls` and `wayOut`, whose networks it must not reach: without either a call to a customer service is `502`.
+
+## Module proxy
+
+The browser loads every file of a module from the tenant's own origin, at `/_modules/<slug>/<path>`, never from the
+module's server (note "Module federation", Module proxy; `src/modules/moduleProxy/`):
+
+- **Who.** Only the user session of the tenant of the host (`401` without one; an access token of a service account is
+  no session). The gateway exchanges the session for a platform JWT and asks `service-platform` for the modules of the
+  tenant (`X-Fundus-Lookup: modules`), in the order of the module list. A module that is not in it, also of a product
+  that is not enabled or a customer module that is switched off, is `404`. It checks no permission, version or license:
+  every user loads every module's configuration, whose `isEnabled` decides.
+- **What.** `GET` and `HEAD` only (`405`), a path in normalized form (`400`), and only JavaScript, CSS, JSON, fonts and
+  images (`404`), with the media type of the extension, never the server's, `nosniff` and a sandboxing CSP. The content
+  is not checked.
+- **From where.** `<module url>/<path>`: a module of the installation over the internal transport (mutual TLS with
+  `tls`), a customer module with the client certificate of the tenant, a public authority for its server and the address
+  guard of the [way out](#way-out) (`502`, before any connection). No cookie, credential, query or client address goes
+  along, only `If-None-Match` and `If-Modified-Since` of a file that is revalidated. A redirect is `502`, the server's
+  `404` is `404`, every other status `502`.
+- **Cache.** The entry and every other file without a content hash in its name are fetched every time and answered with
+  `Cache-Control: private, no-cache` and the server's `ETag` and `Last-Modified`, so a new build is live on the next page
+  load. A file with one (eight or more hexadecimal digits before the extension, `123.0a1b2c3d.js`) is
+  `private, max-age=31536000, immutable` and kept in the Valkey of `valkey.url` for a week, up to 8 MiB, under the
+  tenant, the module and the hash of the path, once it arrived whole: a file served to one tenant is never served to
+  another. Without `valkey.url`, or while Valkey does not answer, every file is fetched.
 
 ## Way out
 
