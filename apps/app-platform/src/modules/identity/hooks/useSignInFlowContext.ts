@@ -7,6 +7,7 @@ import type { IUseSignInFlowArgs } from "../interfaces/IUseSignInFlowArgs.ts";
 import { rememberSignIn } from "../services/rememberSignIn.ts";
 import { useAuthText } from "./useAuthText.ts";
 import { useDisabledActions } from "./useDisabledActions.ts";
+import { useSignInRequests } from "./useSignInRequests.ts";
 
 /**
  * The state of the sign-in flow, and what its steps read and change.
@@ -17,7 +18,7 @@ import { useDisabledActions } from "./useDisabledActions.ts";
 export function useSignInFlowContext(
   args: IUseSignInFlowArgs,
 ): readonly [ISignInFlowContext, ISignInFlowState] {
-  const requests = args.api;
+  const requests = useSignInRequests(args.api);
   const t = useAuthText(args.language);
   const signIn = useRef<IPendingSignIn | undefined>(undefined);
   const [step, setStep] = useState<ILoginStep | undefined>(undefined);

@@ -1,19 +1,17 @@
-import { err, FundusError, ok } from "@fundusstack/core";
+import { attempt, FundusError } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 import { toast } from "@fundusstack/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { authPageOf } from "../modules/identity/services/authPageOf.ts";
-import { renderAuthPage } from "../modules/identity/services/renderAuthPage.tsx";
-import { signInPathFor } from "../modules/identity/services/signInPathFor.ts";
+import type { Root } from "react-dom/client";
 import { bootHost } from "./bootHost.ts";
 import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
 import { watchAccess } from "./watchAccess.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "./createHostI18n.ts";
+import { fallbackLanguageOf } from "./fallbackLanguageOf.ts";
 import { StartupErrorPage } from "../pages/StartupErrorPage.tsx";
 
 /**
@@ -52,34 +50,24 @@ function federationRuntime(): IFederationRuntime {
  * Starts the console after sign-in: reads the session and the modules of
  * the tenant, loads every module's configuration in parallel and renders
  * the layout with the router, which adds each module's pages as it
- * arrives. The screens before the console (sign-in, consent, invitation)
- * start without it. Without a session it shows the sign-in, which returns
- * to the address; when the platform cannot be read, it says so. Changed
- * permissions update the console in place; a changed list of modules shows
- * a hint to reload; another user or tenant, an ended session and signing
- * out load the page again.
+ * arrives. Without a session it hands over to `onUnauthenticated`; when
+ * the platform cannot be read, it says so. Changed permissions update the
+ * console in place; a changed list of modules shows a hint to reload;
+ * another user or tenant, an ended session and signing out load the page
+ * again.
  *
- * @param element The element the console renders into.
+ * @param root The root the console renders into.
+ * @param onUnauthenticated Shows what the browser without a session sees instead: the sign-in, which returns to the address.
  */
-export async function startHost(element: HTMLElement): Promise<void> {
-  const root = createRoot(element);
+export async function startHost(root: Root, onUnauthenticated: () => void): Promise<void> {
   const browserLanguage = navigator.language;
-  const fallbackLanguage = browserLanguage.toLowerCase().startsWith("de") ? "de" : "en";
-  const authPage = authPageOf(location.pathname);
-  if (authPage !== undefined) return renderAuthPage(root, authPage, fallbackLanguage);
-  const started = await start(
-    root,
-    createPlatformFetch({ language: fallbackLanguage }),
-    browserLanguage,
-  ).then(
-    () => ok(undefined),
-    (error: unknown) => err(error),
+  const fallbackLanguage = fallbackLanguageOf(browserLanguage);
+  const started = await attempt(() =>
+    start(root, createPlatformFetch({ language: fallbackLanguage }), browserLanguage),
   );
   if (started.isOk) return undefined;
-  // Without a session: sign in here and come back to this address.
   if (started.error instanceof FundusError && started.error.code === "unauthenticated") {
-    history.replaceState(null, "", signInPathFor(`${location.pathname}${location.search}${location.hash}`));
-    return renderAuthPage(root, "signIn", fallbackLanguage);
+    return onUnauthenticated();
   }
   // The browser's own report: the console of its developer tools shows it.
   reportError(started.error);

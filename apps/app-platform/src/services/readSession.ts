@@ -3,6 +3,7 @@ import type { IHostSession } from "../interfaces/IHostSession.ts";
 import type { IMeDocument } from "../interfaces/IMeDocument.ts";
 import type { IOrganizationDocument } from "../interfaces/IOrganizationDocument.ts";
 import { readJson } from "./readJson.ts";
+import { fallbackLanguageOf } from "./fallbackLanguageOf.ts";
 
 /**
  * The signed-in user, the tenant and the user's effective permissions, from
@@ -31,5 +32,5 @@ export async function readSession(fetch: PlatformFetch, browserLanguage: string)
 /** The user's locale if the platform speaks it, else the browser's German, else English. */
 function languageOf(locale: string | undefined, browserLanguage: string): Language {
   if (locale !== undefined && isLanguage(locale)) return locale;
-  return browserLanguage.toLowerCase().startsWith("de") ? "de" : "en";
+  return fallbackLanguageOf(browserLanguage);
 }
