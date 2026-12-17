@@ -15,7 +15,7 @@ Feature: Resend an invitation with a new expiry
 
   Scenario: An owner resends an expired invitation
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.invitation.resent"
-    And 6 seconds pass
+    And 16 seconds pass
     When "alice" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "pending"

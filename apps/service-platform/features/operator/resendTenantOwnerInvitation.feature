@@ -37,7 +37,7 @@ Feature: Send the owner's invitation again
 
   Scenario: An expired owner invitation is sent again
     Given "alice" receives a mail with the subject "You are invited to acme"
-    When 6 seconds pass
+    When 16 seconds pass
     And "olga" sends POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
     Then the response status is 200
     And "alice" receives 2 mails with the subject "You are invited to acme"
