@@ -18,6 +18,8 @@ export const directoryUser = platformSchema
       displayName: text("display_name").notNull(),
       /** Language of the user; the tenant's `defaultLocale` when null. */
       locale: text("locale", { enum: ["en", "de"] }),
+      /** Theme of the console the user chose; null until the user chooses one. */
+      theme: text("theme", { enum: ["system", "light", "dark"] }),
       /** `active` or `deactivated`. */
       status: text("status", { enum: ["active", "deactivated"] })
         .notNull()

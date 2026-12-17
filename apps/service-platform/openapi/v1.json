@@ -831,6 +831,85 @@
           }
         ],
         "x-fundus-permission": "self"
+      },
+      "patch": {
+        "tags": ["auth"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateMe",
+        "summary": "Change your own language and theme",
+        "description": "Sets `locale` and `theme` of the signed-in user, the only attributes that change; any other attribute or value is 400. The user is the session's: `data.id` must be the caller's own id (422). The console reads both at sign-in, so they follow the account to every browser.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.user.updated"]
       }
     },
     "/api/platform/v1/auth/mfa-factors": {
@@ -13952,6 +14031,40 @@
           "type": "string"
         }
       },
+      "MeUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "users"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id",
+                "description": "The calling user's own id."
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "locale": {
+                    "type": "string",
+                    "enum": ["en", "de"]
+                  },
+                  "theme": {
+                    "type": "string",
+                    "enum": ["system", "light", "dark"],
+                    "description": "`system` follows the operating system."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "MfaFactors": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -17068,6 +17181,11 @@
           "locale": {
             "type": "string",
             "enum": ["en", "de"]
+          },
+          "theme": {
+            "type": "string",
+            "enum": ["system", "light", "dark"],
+            "description": "The console theme the user chose; absent until they choose one. Only the user sets it, with `PATCH /auth/me`."
           },
           "status": {
             "type": "string",
