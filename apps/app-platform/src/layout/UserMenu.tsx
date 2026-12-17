@@ -7,10 +7,10 @@ import {
   DropdownMenuTrigger,
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { AppWindow, LogOut } from "lucide-react";
+import { AppWindow, LogOut, UserRound } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";
 
-/** The signed-in user's avatar at the right of the top bar, with their applications and sign-out. */
+/** The signed-in user's avatar at the right of the top bar, with their profile, applications and sign-out. */
 export function UserMenu() {
   const { i18n, session, signOut } = useHost();
   const navigate = useNavigate();
@@ -23,6 +23,9 @@ export function UserMenu() {
         </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom" className="w-56">
+        <DropdownMenuItem onSelect={() => void navigate({ to: "/account/profile" })}>
+          <UserRound aria-hidden="true" /> {i18n.t("shell.profile")}
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void navigate({ to: "/account/applications" })}>
           <AppWindow aria-hidden="true" /> {i18n.t("shell.myApplications")}
         </DropdownMenuItem>

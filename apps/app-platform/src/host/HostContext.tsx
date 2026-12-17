@@ -3,10 +3,19 @@ import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createContext, type ReactNode, useContext } from "react";
 import type { HostState } from "../bootstrap/interfaces.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { IHostPreferences } from "../interfaces/IHostPreferences.ts";
 
-/** What the host's own components read: the session, the products, i18n, the platform API and sign-out. */
+/**
+ * What the host's own components read: the session, the products, i18n,
+ * the language and theme, the platform API and sign-out.
+ */
 export interface HostContextValue extends HostState {
+  /** The host's texts in the current language. */
   readonly i18n: HostI18n;
+  /** The language and theme the user chose. */
+  readonly preferences: IHostPreferences;
+  /** Changes the language, the theme or both, at once for the console and every module. */
+  readonly setPreferences: (changes: Partial<IHostPreferences>) => void;
   /** The platform API with the session of the page, for the host's own pages. */
   readonly fetch: PlatformFetch;
   /** Ends the session and leaves the console. */

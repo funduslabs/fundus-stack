@@ -302,6 +302,8 @@ async function renderConsole(input: {
           session,
           modules: [],
           i18n: createHostI18n(session.language),
+          preferences: { language: session.language, theme: "system" },
+          setPreferences: () => {},
           fetch,
           signOut: vi.fn<() => void>(),
         }}

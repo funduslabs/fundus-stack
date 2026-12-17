@@ -239,6 +239,90 @@ function subList(path: string, itemsOf: (parentId: string) => Resource[] | undef
   ];
 }
 
+/** The ten recovery codes every new or renewed authenticator app of the stories gets. */
+const RECOVERY_CODES = Array.from(
+  { length: 10 },
+  (_, index) => `story-${String(index).padStart(2, "0")}-code`,
+);
+
+/** A code that is never right, for stories of a wrong code. */
+const WRONG_CODE = "000000";
+
+/**
+ * The signed-in user's own authenticator apps (`/auth/mfa-factors`) and
+ * the confirmation of the session (`/auth/sessions/current/reauthenticate`),
+ * as the platform rules them: while the user has an active app, adding,
+ * removing an active one and new recovery codes need a confirmed session
+ * (`403 reauthentication_required`); `000000` is a wrong code, any other
+ * one is right; the last active app stays when MFA is required.
+ */
+function ownMfaHandlers(factors: Resource[], isMfaRequired: () => boolean): RequestHandler[] {
+  const session = { confirmed: false, created: 0 };
+  const isActive = (factor: Resource) => factor.attributes?.["status"] === "active";
+  const needsConfirmation = () => !session.confirmed && factors.some(isActive);
+  const unconfirmed = () => refuse(403, "reauthentication_required", "Confirm the session first.");
+  const wrongCode = () => refuse(422, "validation_failed", "The code is not right.");
+  const find = (id: unknown) => factors.find((factor) => factor.id === id);
+  return [
+    http.get(`${API}/auth/mfa-factors`, ({ request }) => list(factors, request)),
+    http.post(`${API}/auth/mfa-factors`, async ({ request }) => {
+      const name = String((await bodyOf(request)).data?.attributes?.name ?? "").trim();
+      if (name === "") return refuse(422, "validation_failed", "Enter a name.");
+      if (factors.some((factor) => !isActive(factor))) return refuse(409, "conflict", "One is pending.");
+      if (needsConfirmation()) return unconfirmed();
+      session.created += 1;
+      const factor: Resource = {
+        type: "mfa-factors",
+        id: `01900000-0012-7000-8000-${String(session.created).padStart(12, "0")}`,
+        attributes: {
+          kind: "totp",
+          name,
+          status: "pending",
+          lastUsedAt: null,
+          createdAt: new Date().toISOString(),
+        },
+      };
+      factors.push(factor);
+      const secret = `otpauth://totp/Fundus:${encodeURIComponent(name)}?secret=JBSWY3DPEHPK3PXP&issuer=Fundus`;
+      return document({ data: factor, meta: { secret } }, { status: 201 });
+    }),
+    http.post(`${API}/auth/mfa-factors/:id/verify`, async ({ request, params }) => {
+      const factor = find(params["id"]);
+      if (factor === undefined) return notFound();
+      if ((await bodyOf(request)).data?.attributes?.code === WRONG_CODE) return wrongCode();
+      factor.attributes = { ...factor.attributes, status: "active" };
+      return document({ data: factor, meta: { recoveryCodes: RECOVERY_CODES } });
+    }),
+    http.post(`${API}/auth/mfa-factors/:id/codes`, ({ params }) => {
+      const factor = find(params["id"]);
+      if (factor === undefined) return notFound();
+      if (needsConfirmation()) return unconfirmed();
+      const data = { type: "recovery-code-sets", id: factor.id, attributes: { remaining: 10 } };
+      return document({ data, meta: { recoveryCodes: RECOVERY_CODES } }, { status: 201 });
+    }),
+    http.delete(`${API}/auth/mfa-factors/:id`, ({ params }) => {
+      const factor = find(params["id"]);
+      if (factor === undefined) return notFound();
+      if (isActive(factor) && needsConfirmation()) return unconfirmed();
+      if (isActive(factor) && isMfaRequired() && factors.filter(isActive).length === 1) {
+        return refuse(409, "conflict", "MFA is required.");
+      }
+      factors.splice(factors.indexOf(factor), 1);
+      return noContent();
+    }),
+    http.post(`${API}/auth/sessions/current/reauthenticate`, async ({ request }) => {
+      const { code, recoveryCode } = (await bodyOf(request)).data?.attributes ?? {};
+      if (code === WRONG_CODE || (recoveryCode !== undefined && !RECOVERY_CODES.includes(recoveryCode))) {
+        return wrongCode();
+      }
+      session.confirmed = true;
+      return document({
+        data: { type: "sessions", id: "01900000-0007-7616-8461-000000000000", attributes: {} },
+      });
+    }),
+  ];
+}
+
 /** A direct assignment as the resource identifier of `relationships/roles` or `/permissions`. */
 function linkageOf(assignment: Assignment): Linkage {
   return {
@@ -343,6 +427,12 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         : refuse(401, "unauthenticated", "Sign in first."),
     ),
     http.delete(`${API}/auth/sessions/current`, () => noContent()),
+    ...ownMfaHandlers(
+      (credentials[persona.userId] ??= { mfa: [], sessions: [] }).mfa,
+      () =>
+        (organization.attributes?.["settings"] as { security?: { mfaRequired?: boolean } } | undefined)
+          ?.security?.mfaRequired === true,
+    ),
     http.post(`${API}/auth/sign-ins`, () => signIn("code_sent")),
     http.get(`${API}/auth/sign-ins/:id`, () => signIn("code_sent")),
     http.post(`${API}/auth/sign-ins/:id/resend-code`, () => signIn("code_sent")),

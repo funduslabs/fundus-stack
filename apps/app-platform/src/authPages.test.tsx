@@ -714,7 +714,17 @@ describe("my applications", () => {
     });
     await act(async () => {
       render(
-        <HostProvider value={{ session, modules: [], i18n: en, signOut: () => {}, fetch }}>
+        <HostProvider
+          value={{
+            session,
+            modules: [],
+            i18n: en,
+            preferences: { language: "en", theme: "system" },
+            setPreferences: () => {},
+            signOut: () => {},
+            fetch,
+          }}
+        >
           <QueryClientProvider client={queryClient}>
             <PlatformClientProvider
               client={client}

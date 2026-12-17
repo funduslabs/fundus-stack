@@ -50,7 +50,12 @@
         "packages/platform-sdk/src/providers/**/*.ts",
         "packages/platform-sdk/src/services/**/*.ts",
         "packages/platform-sdk/src/interfaces/IPlatform*.ts",
-        "packages/manifest/src/**/*.ts"
+        "packages/manifest/src/**/*.ts",
+        "apps/app-platform/src/modules/**/*.ts",
+        "apps/app-platform/src/modules/**/*.tsx",
+        "apps/app-platform/src/interfaces/**/*.ts",
+        "apps/app-platform/src/services/**/*.ts",
+        "apps/app-platform/src/routes/**/*.tsx"
       ],
       "rules": {
         "max-lines": [
@@ -332,7 +337,11 @@
       }
     },
     {
-      "files": ["packages/ui/**/*.tsx"],
+      "files": [
+        "packages/ui/**/*.tsx",
+        "apps/app-platform/src/modules/**/*.tsx",
+        "apps/app-platform/src/routes/**/*.tsx"
+      ],
       "rules": {
         "react/jsx-no-literals": "error"
       }

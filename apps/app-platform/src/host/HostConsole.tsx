@@ -3,8 +3,9 @@ import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { BootedHost } from "../bootstrap/bootHost.ts";
+import { createHostI18n } from "../i18n/createHostI18n.ts";
 import { StartupLoadingPage } from "../pages/StartupLoadingPage.tsx";
 import { HostProvider } from "./HostContext.tsx";
 import { useIsStarting } from "./useIsStarting.ts";
@@ -20,15 +21,18 @@ export interface HostConsoleProps {
  * bus of the modules, the language of the UI kit, which the modules share,
  * the router and the toaster. It shows a loading screen until the modules
  * have arrived (`useIsStarting`), and renders again when the user's
- * permissions or the modules change.
+ * permissions, language or theme or the modules change.
  */
 export function HostConsole({ host, signOut }: HostConsoleProps) {
-  const { i18n, fetch } = host;
+  const { fetch } = host;
   const session = useSyncExternalStore(host.access.subscribe, host.access.session);
   const modules = useSyncExternalStore(host.modules.subscribe, host.modules.states);
+  const preferences = useSyncExternalStore(host.preferences.subscribe, host.preferences.get);
+  const i18n = useMemo(() => createHostI18n(preferences.language), [preferences.language]);
   const isStarting = useIsStarting(host.openedAt, modules);
+  const value = { session, modules, i18n, preferences, setPreferences: host.preferences.set, fetch, signOut };
   return (
-    <HostProvider value={{ session, modules, i18n, fetch, signOut }}>
+    <HostProvider value={value}>
       <QueryClientProvider client={host.queryClient}>
         <PlatformClientProvider
           client={host.platformClient}

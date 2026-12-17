@@ -175,6 +175,10 @@ export const ApplicationsSearched = at({
   path: "/organization/applications?search=Claude",
   heading: "Applications",
 });
+/** The user's own profile: account, language and theme, one active authenticator app, and sessions. */
+export const Profile = at({ path: "/account/profile", heading: "Profile" });
+/** A member without an authenticator app, who may add one. */
+export const ProfileAsMember = at({ path: "/account/profile", heading: "Profile" }, { persona: MEMBER });
 export const MyApplications = at({ path: "/account/applications", heading: "My applications" });
 export const Webhooks = at({ path: "/organization/webhooks", heading: "Webhooks" });
 export const CreateWebhook = at({
