@@ -7,9 +7,9 @@ Feature: Stream realtime events
   share the events through Valkey; the channel may lose events. Platform
   events reach whoever administers what they are about (the permission
   that manages it) and the users, service accounts and teams they are
-  about. With
-  every heartbeat the stream checks its session or token again and ends
-  once it was signed out, revoked or expired.
+  about. The stream ends once its session or token was signed out, revoked
+  or expired: through the gateway, which opened it with a JWT and closes it
+  then (policy § 9.5 (2)).
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -162,6 +162,24 @@ Feature: Stream realtime events
     And "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the event stream of "alice" ends
     And the event stream of "bob" is open
+
+  Scenario: A stream ends when an admin revokes its session
+    When "bob" opens the event stream of tenant "acme"
+    And "alice" opens the event stream of tenant "acme"
+    And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
+    Then the event stream of "bob" ends
+    And the event stream of "alice" is open
+
+  Scenario: A stream ends when its user is deactivated
+    When "bob" opens the event stream of tenant "acme"
+    Given the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{bob.id}", "attributes": { "status": "deactivated" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 200
+    And the event stream of "bob" ends
 
   Scenario: Without a session nobody streams
     When I send GET "/api/platform/v1/events" to tenant "acme"

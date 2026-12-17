@@ -55,6 +55,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-events": [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
   },
 });

@@ -40,6 +40,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
   },
 });

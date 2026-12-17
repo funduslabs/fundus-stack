@@ -12,6 +12,12 @@ export interface ExchangeCache {
     readonly token: string;
     readonly lifetimeMs: number;
   }) => Promise<void>;
+  /**
+   * Whether the authorisation server revoked the credential of this hash. A
+   * Valkey that does not answer counts as revoked: an event stream is then
+   * closed, and the client authenticates again.
+   */
+  readonly isRevoked: (credentialHash: string) => Promise<boolean>;
   /** Closes the connection. */
   readonly close: () => void;
 }

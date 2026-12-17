@@ -117,6 +117,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc8414"
       }
@@ -174,6 +175,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc9728"
       }
@@ -214,6 +216,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://openid.net/specs/openid-connect-discovery-1_0.html"
       }
@@ -272,6 +275,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self"
       }
     },
@@ -358,6 +362,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": [
           "platform.authorized_application.created",
@@ -442,6 +447,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-events": [
           "platform.user.created",
@@ -972,6 +978,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self"
       },
       "post": {
@@ -1057,6 +1064,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.mfa_factor.created"]
       }
@@ -1107,6 +1115,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.mfa_factor.deleted"]
       }
@@ -1169,6 +1178,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self"
       },
       "post": {
@@ -1236,6 +1246,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.recovery_codes.generated"]
       }
@@ -1346,6 +1357,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"]
       }
@@ -1722,6 +1734,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/"
       }
@@ -1770,6 +1783,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7517"
       }
@@ -1832,6 +1846,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7591",
         "x-fundus-events": ["platform.application.registered"]
@@ -1913,6 +1928,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
         "x-fundus-events": ["platform.token.revoked"]
@@ -2076,6 +2092,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
         "x-fundus-events": ["platform.token.revoked"]
@@ -2138,6 +2155,7 @@
             "oauthAccessToken": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-protocol": "https://openid.net/specs/openid-connect-core-1_0.html"
       }
@@ -2186,6 +2204,7 @@
             "operatorSession": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": ["platform.session.revoked", "platform.operator_session.revoked"]
       },
@@ -2255,6 +2274,7 @@
             "operatorSession": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self"
       }
     },
@@ -2349,6 +2369,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-events": [
           "platform.session.reauthenticated",
@@ -2428,6 +2449,7 @@
         },
         "security": [],
         "x-fundus-events": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public"
       }
     },
@@ -2492,6 +2514,7 @@
           }
         ],
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public"
       }
     },
@@ -2604,6 +2627,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-events": [
           "platform.mfa_factor.created",
@@ -2674,6 +2698,7 @@
         ],
         "security": [],
         "x-fundus-events": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public"
       }
     },
@@ -2772,6 +2797,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-events": [
           "platform.session.created",
@@ -2892,6 +2918,7 @@
           }
         },
         "security": [],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "public",
         "x-fundus-events": [
           "platform.session.created",
@@ -3667,7 +3694,7 @@
         },
         "operationId": "streamEvents",
         "summary": "Stream realtime events (server-sent events)",
-        "description": "Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.",
+        "description": "Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired. Through `service-gateway` it is opened with the gateway's JWT, and the gateway closes it once the session or token behind that JWT is revoked.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3689,7 +3716,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
       },
@@ -9023,6 +9049,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#view_credentials"
       }
     },
@@ -9083,6 +9110,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#manage_credentials",
         "x-fundus-events": ["platform.authorized_application.revoked"]
       },
@@ -9163,6 +9191,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#view_credentials"
       }
     },
@@ -9235,6 +9264,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "platform.manage_users"
       }
     },
@@ -9307,6 +9337,7 @@
             "sessionCookie": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "platform.manage_users",
         "x-fundus-events": ["platform.user.mfa_reset"]
       }

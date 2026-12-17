@@ -26,9 +26,12 @@ certificate of the internal authority alone (`tls_client_auth`, RFC 8705), and s
 to a request without a credential. A JWT of a service stays. Which operations these are the gateway reads from the
 platform's OpenAPI document (`/.well-known/fundus-openapi/v1`, again every minute).
 
-Unchanged, as before: the operations of the authorisation server (`sessionCookie` or `oauthAccessToken` alone), the
-operations for operators, the public ones, and those the document marks `x-fundus-credential: forwarded` because they
-need the session itself (the sessions of a user, the event stream). The JWT never reaches a client. The exchange needs
+The operations of the authorisation server get the request unchanged: every operation the document marks
+`x-fundus-credential: forwarded`, which the platform declares on exactly its OAuth and OpenID Connect endpoints and the
+operations that issue, read, step up or end a session, an MFA factor or a consent (policy § 9.5 (2); `openapi:export`
+of the platform checks it). A public operation (`x-fundus-permission: public`, such as the platform's OpenAPI
+document) gets no session cookie and no `Authorization`. The operations for operators and every path the document does
+not contain (the host page, the files of modules) still get the request unchanged. The JWT never reaches a client. The exchange needs
 `tls` (mutual TLS to the platform): without it, or with another certificate, the platform answers `invalid_client`, and
 the gateway answers `502` and logs an error instead of passing the credential on. A `429` of the token endpoint is the
 client's `429`. Neither the credential nor the JWT is logged.
@@ -37,6 +40,10 @@ client's `429`. Neither the credential nor the JWT is logged.
 one kind of credential, host and receiver. The platform deletes it when it revokes the session or token (sign-out,
 "sign out everywhere", deactivation, suspension, a new tenant address, a revoked client secret), and refuses the entry
 for 70 seconds so that one written meanwhile is not used.
+
+**Event streams.** The platform's event stream gets the JWT too. As it stays open for long, the gateway checks every
+`durations.revocationCheck` (5 seconds) whether its session or token was revoked, and closes it then; the platform,
+which sees only the JWT, cannot. A Valkey that does not answer closes the stream too, and the client opens it again.
 
 **How fast a revoked credential is refused.** With the next request. A deactivated user or service account is refused
 with the next request also without the cache, as the platform checks it on every one. Only if Valkey cannot be written
@@ -113,8 +120,8 @@ fallback to plain HTTP. Renewed files are used for new connections within `reloa
 and streams finish on the old ones. Without `tls` the gateway logs a warning at start that these connections are not
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
-Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
-operators, public operations without a credential and the operations of the authorisation server (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
+Later tickets move the rest of the entry point here: tenant resolution (FUN-168), JWTs for the operations for operators and
+the end of cookies and opaque tokens at the platform (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
 (FUN-154, part B).
 
 ## Customer services
@@ -192,6 +199,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)            |
 | `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)       |
 | `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)              |
+| `durations.revocationCheck`        | `5s`    | How often an event stream checks whether its credential is revoked |
 | `durations.readinessTimeout`       | `2s`    | Time `service-platform` has to answer the readiness check          |
 | `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
 | `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |

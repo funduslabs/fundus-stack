@@ -26,6 +26,7 @@ defineRouteMeta({
       },
     },
     security: [],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "public",
     "x-fundus-protocol": "https://openid.net/specs/openid-connect-discovery-1_0.html",
   },

@@ -46,7 +46,7 @@ export function createPlatformOperations(input: {
   };
 
   return {
-    takesExchangedJwt: async ({ method, path }) => {
+    credentialOf: async ({ method, path }) => {
       if (Date.now() - readAt >= FRESH_MS || templates === undefined) {
         reading ??= read().finally(() => {
           reading = undefined;
@@ -62,7 +62,7 @@ export function createPlatformOperations(input: {
             segment === undefined ? segments[index] !== "" : segment === segments[index],
           ),
       );
-      return template?.methods.get(name) === true;
+      return template?.methods.get(name) ?? "unchanged";
     },
   };
 }
