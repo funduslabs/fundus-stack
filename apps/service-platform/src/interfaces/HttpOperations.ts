@@ -13,11 +13,12 @@ import type { Tenant } from "./Tenant.ts";
 import type { UserPrincipal } from "./UserPrincipal.ts";
 
 /**
- * What the HTTP layer (`src/http/`) runs of the modules: identity's
- * authentication of credentials, registry's lookup of modules and trust's
- * client certificates. `src/httpOperations.ts` collects them and the
- * application context carries them, so that `src/http/` imports no module
- * (07 Code style § 7.8 (5)).
+ * What the HTTP layer (the operation middleware in `src/services/`) runs of
+ * the modules: identity's authentication of credentials, registry's lookup
+ * of modules and trust's client certificates. The entry points
+ * (`src/plugins/application.ts`, the server commands) collect them and the
+ * application context carries them, so that `src/services/` imports no
+ * module (07 Code style § 7.8 (5)).
  */
 export interface HttpOperations {
   /** The principal of a browser session; identity's. */
