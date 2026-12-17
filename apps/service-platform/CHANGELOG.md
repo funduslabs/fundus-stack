@@ -1,5 +1,35 @@
 # @fundusstack/service-platform
 
+## 0.23.0
+
+### Minor Changes
+
+- c1e47ee: The administration of customer services (`FUN-206`). A customer service has a `name` for the administration
+  (`POST`, the slug when left out, and `PATCH /organization/customer-services`; migration `0034` names the existing ones
+  by their slug). The URL of a customer service or customer module whose host is a loopback, link-local or metadata IP
+  address is refused at registration with `422`, as for webhook endpoints (`FUN-293`); the gateway still checks every
+  address it dials. `GET /organization/certificate-authority` shows the members of an organization the certificate of
+  its own authority, which the servers of its customer services and modules trust: the PEM, subject, SHA-256
+  fingerprint and validity, never its private key.
+- 6ae068b: **Breaking:** every deployable has a Helm chart of its own, `oci://ghcr.io/funduslabs/charts/service-platform`, `…/service-gateway` and `…/app-platform`, each at the version of its deployable. The platform chart `fundus-platform` includes all three. Its Ingress names only the gateway's Service, NetworkPolicies close `service-platform` and `app-platform`, each deployable runs two replicas with a PodDisruptionBudget and probes, and mutual TLS with cert-manager is on by default.
+
+  - The platform's values move under `service-platform:` (`image`, `replicaCount`, `config`, `products`, `internalSubscribers`, `extraEnv`, …). A product chart registers its product as `fundus-platform.service-platform.products.<slug>`.
+  - `secrets.existingSecret` is now `global.fundus.secretName`, and `mtls.*` is now `global.fundus.mtls.*`.
+  - `global.fundus.clusterNetworks` is required: the networks the gateway's way out never reaches. The way out is always on, and the event stream idle limit is set (`service-gateway.durations.eventStreamIdleTimeout`, 75 s).
+  - From outside, reach `<release>-service-gateway`, not `<release>-fundus-platform`.
+  - `service-gateway` gets `config:check` for a rendered `fundus.config.yaml`.
+
+- 615019f: **Breaking:** the image `service-platform` no longer contains the build of `app-platform`, so no image contains the build of another. `service-platform` still serves the host page until the gateway forwards it to `app-platform`, but only from the folder `FUNDUS_APP_PLATFORM_DIR` (`/app/app-platform`). Without a build there it serves no host page: the sign-in screens and the administration are gone, while the API keeps working.
+
+  Every setup that runs the platform image alone, such as a product's Compose setup, chart, e2e setup or demo, must put the build there. Use the image `ghcr.io/funduslabs/app-platform` of the same release, for example `0.12.0` with `service-platform` `0.22.0`:
+
+  - **Charts:** use the platform chart `fundus-platform`. Its `service-platform` chart copies the build from the app-platform image in an init container (`service-platform.hostPage.image`). A chart of your own does the same: an init container of the app-platform image runs `cp -R /srv/. /app/app-platform/` into an `emptyDir` that the platform container mounts read-only at `/app/app-platform`.
+  - **Compose:** a one-shot service of the app-platform image, running as root, copies `/srv/.` into a named volume. The platform waits for it (`condition: service_completed_successfully`) and mounts the volume read-only at `/app/app-platform`, as the service `host-page` in `deploy/compose/compose.yaml` does.
+
+### Patch Changes
+
+- @fundusstack/events-server@0.8.1
+
 ## 0.22.0
 
 ### Minor Changes
