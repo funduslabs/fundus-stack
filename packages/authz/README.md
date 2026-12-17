@@ -10,9 +10,9 @@ HTTP status, or `undefined` when SpiceDB could not be reached or its answer coul
 | `checkPermission`                   | One check; `{ allowed, checkedAt }` with the ZedToken                                                                                            |
 | `checkBulkPermissions`              | Several checks in one call                                                                                                                       |
 | `lookupResources`, `lookupSubjects` | Ids a subject may reach, subjects that hold a permission                                                                                         |
-| `readRelationships`                 | Stored relationships matching a filter                                                                                                           |
+| `readRelationships`                 | Stored relationships matching a filter, also by an id prefix (`resourceIdPrefix`)                                                                |
 | `writeRelationships`                | Touch, create or delete relationships; returns the ZedToken                                                                                      |
-| `deleteRelationships`               | Delete by filter                                                                                                                                 |
+| `deleteRelationships`               | Delete by filter, also by an id prefix                                                                                                           |
 | `readSchema`, `writeSchema`         | The schema                                                                                                                                       |
 | `isSpiceDbInvalidArgument`          | Whether a `SpiceDbError` is SpiceDB refusing the request (`400`) rather than being down                                                          |
 | `composeSchema`                     | The platform's base schema with the catalogue's permissions and product fragments                                                                |
@@ -29,7 +29,7 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 
 The platform owns the base schema (`tenant`, `role`, `user`,
 `service_account`, `team`, `product`, `product_namespace`, `operator`,
-`installation`, `delegation`). It starts with `use expiration`, so a
+`installation`, `delegation`, `customer_permission`). It starts with `use expiration`, so a
 relationship may carry `expiresAt`, which `writeRelationships` sends and
 `readRelationships` returns. The
 operators of an installation are `operator` objects that are a `member` of
@@ -41,6 +41,15 @@ assignees of roles that contain it; a product's permissions also need the
 product being enabled for the tenant (`enabled_<namespace>->principal`). The products'
 fragments follow the base schema unchanged. The catalogue must contain
 `platform.view_access`, to which the base schema refers.
+
+A permission that a customer service of one tenant declares
+(`x-invoices.approve`) is no permission of `tenant`, since the schema is the
+same for every tenant: it is the object
+`customer_permission:<tenant>/<slug>/<name>`, whose permission `held` the
+tenant's owners hold, as do its `assignee`s and the assignees of the `role`s
+that contain it, while they are members of the tenant. Its relationships are
+data the platform writes, so registering a customer service never changes
+the schema.
 
 The base schema also holds the permissions of services, which are no
 permissions of the catalogue, so no tenant can give them to anyone. The

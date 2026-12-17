@@ -26,6 +26,9 @@ export async function deleteRelationships(
       relationshipFilter: {
         resourceType: filter.resourceType,
         ...(filter.resourceId === undefined ? {} : { optionalResourceId: filter.resourceId }),
+        ...(filter.resourceIdPrefix === undefined
+          ? {}
+          : { optionalResourceIdPrefix: filter.resourceIdPrefix }),
         ...(filter.relation === undefined ? {} : { optionalRelation: filter.relation }),
         ...(subject === undefined
           ? {}

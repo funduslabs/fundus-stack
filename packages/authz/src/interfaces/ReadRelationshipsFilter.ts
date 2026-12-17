@@ -6,6 +6,8 @@ export interface ReadRelationshipsFilter {
   readonly resourceType?: string;
   /** Only this resource. */
   readonly resourceId?: string;
+  /** Only the resources whose id starts with this; not together with `resourceId`. */
+  readonly resourceIdPrefix?: string;
   /** Only this relation. */
   readonly relation?: string;
   /** Only relationships with this subject. */
