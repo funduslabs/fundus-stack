@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
-import type { AuthenticateServiceAccountTokenInput } from "../interfaces/AuthenticateServiceAccountTokenInput.ts";
+import type { AuthenticateServiceAccountTokenInput } from "../../../interfaces/AuthenticateServiceAccountTokenInput.ts";
 import type { ServiceAccountPrincipal } from "../../../interfaces/ServiceAccountPrincipal.ts";
 import { findActiveServiceAccountToken } from "../repositories/findActiveServiceAccountToken.ts";
 

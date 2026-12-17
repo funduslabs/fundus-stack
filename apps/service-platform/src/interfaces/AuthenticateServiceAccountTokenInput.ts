@@ -1,4 +1,4 @@
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { Tenant } from "./Tenant.ts";
 
 /**
  * An opaque access token of a service account to authenticate on a tenant host.

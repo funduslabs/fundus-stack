@@ -2,7 +2,7 @@ import { hasTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { ModuleLookupAnswer } from "../interfaces/ModuleLookupAnswer.ts";
+import type { ModuleLookupAnswer } from "../../../interfaces/ModuleLookupAnswer.ts";
 import { listEnabledLocalModuleRows } from "../repositories/listEnabledLocalModuleRows.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
 
