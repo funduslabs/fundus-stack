@@ -82,7 +82,9 @@ function OrganizationSettingsForm({ organization }: { organization: ReadDocument
   });
   const save = useMutation({
     mutationFn: (values: OrganizationForm) =>
-      writeDocument<OrganizationAttributes>(fetch, "PATCH", ORGANIZATION, {
+      writeDocument<OrganizationAttributes>(fetch, {
+        method: "PATCH",
+        path: ORGANIZATION,
         body: {
           data: {
             type: "organizations",

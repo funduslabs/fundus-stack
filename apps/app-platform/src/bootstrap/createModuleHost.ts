@@ -58,54 +58,72 @@ export function createModuleHost(input: CreateModuleHostInput): ModuleHost {
     bus: input.bus,
     ...(input.fallbacks === undefined ? {} : { fallbacks: input.fallbacks }),
   });
-  let states: readonly HostModuleState[] = input.modules.map((module) => ({ module, status: "loading" }));
-  const listeners = new Set<() => void>();
-  const update = (slug: string, next: Omit<HostModuleState, "module">) => {
-    states = states.map((state) => (state.module.slug === slug ? { module: state.module, ...next } : state));
-    for (const listener of listeners) listener();
-  };
+  const store = createModuleStates(input.modules);
   if (input.modules.length > 0) {
     federation.registerRemotes(
       input.modules.map(({ slug }) => ({ name: remoteNameOf(slug), entry: moduleEntryOf(slug) })),
     );
   }
-  const settle = async (module: HostModule) => {
-    const loaded = await loadModule(federation, module.slug, input.timeoutMs ?? MODULE_TIMEOUT_MS);
-    if (!loaded.isOk) return update(module.slug, { status: "unavailable", reason: loaded.error });
-    const platform = createPlatform({
-      principal: session.principal,
-      tenant: session.tenant,
-      module: { slug: module.slug, name: module.name, version: versionOf(loaded.value) },
-      permissions: input.permissions,
-      language: session.language,
-      toast: input.toast,
-    });
-    const registered = await registry.register({ ...module, module: loaded.value, platform });
-    if (!registered.isOk) {
-      return update(module.slug, { status: "defective", reason: registered.error.reason });
-    }
-    return update(module.slug, { status: "ready", platform });
-  };
   const settled = Promise.all(
     input.modules.map((module) =>
-      settle(module).catch((error: unknown) =>
-        update(module.slug, {
-          status: "unavailable",
+      settleModule(input, registry, module)
+        .catch((error: unknown) => ({
+          status: "unavailable" as const,
           reason: `${module.slug} could not start: ${String(error)}`,
-        }),
-      ),
+        }))
+        .then((next) => store.update(module.slug, next)),
     ),
   ).then(() => undefined);
   return {
     registry,
+    states: store.states,
+    subscribe: store.subscribe,
+    settled,
+    refuse: (slug, reason) => store.update(slug, { status: "defective", reason }),
+  };
+}
+
+/** The states of the modules, starting as `loading`, and who is told when one changes. */
+function createModuleStates(modules: readonly HostModule[]): Pick<ModuleHost, "states" | "subscribe"> & {
+  readonly update: (slug: string, next: Omit<HostModuleState, "module">) => void;
+} {
+  let states: readonly HostModuleState[] = modules.map((module) => ({ module, status: "loading" }));
+  const listeners = new Set<() => void>();
+  return {
     states: () => states,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    settled,
-    refuse: (slug, reason) => update(slug, { status: "defective", reason }),
+    update: (slug, next) => {
+      states = states.map((state) =>
+        state.module.slug === slug ? { module: state.module, ...next } : state,
+      );
+      for (const listener of listeners) listener();
+    },
   };
+}
+
+/** Loads one module and registers its plugins: what its state becomes. */
+async function settleModule(
+  input: CreateModuleHostInput,
+  registry: IPluginRegistry,
+  module: HostModule,
+): Promise<Omit<HostModuleState, "module">> {
+  const { session, federation } = input;
+  const loaded = await loadModule(federation, module.slug, input.timeoutMs ?? MODULE_TIMEOUT_MS);
+  if (!loaded.isOk) return { status: "unavailable", reason: loaded.error };
+  const platform = createPlatform({
+    principal: session.principal,
+    tenant: session.tenant,
+    module: { slug: module.slug, name: module.name, version: versionOf(loaded.value) },
+    permissions: input.permissions,
+    language: session.language,
+    toast: input.toast,
+  });
+  const registered = await registry.register({ ...module, module: loaded.value, platform });
+  if (!registered.isOk) return { status: "defective", reason: registered.error.reason };
+  return { status: "ready", platform };
 }
 
 /** The `version` of a module configuration, for its platform object; the registry checks it. */

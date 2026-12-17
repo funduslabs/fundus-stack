@@ -13,11 +13,14 @@ import type { RouterHistory } from "@tanstack/react-router";
 import { PluginFailed } from "../components/PluginFailed.tsx";
 import { PluginLoading } from "../components/PluginLoading.tsx";
 import { createHostI18n, type HostI18n } from "../i18n/createHostI18n.ts";
+import type { IHostPreferences } from "../interfaces/IHostPreferences.ts";
 import type { IHostPreferencesStore } from "../interfaces/IHostPreferencesStore.ts";
 import { createHostRouter, mountModules } from "../router/createHostRouter.tsx";
 import { createHostPreferences } from "../services/createHostPreferences.ts";
 import { createModuleHost, type ModuleHost } from "./createModuleHost.ts";
-import type { FederationRuntime, HostModule, HostSession } from "./interfaces.ts";
+import { createAccess } from "./createAccess.ts";
+import { createChangeQueue } from "./createChangeQueue.ts";
+import type { FederationRuntime, HostAccess, HostModule, HostSession } from "./interfaces.ts";
 import { readAccountPreferences } from "./readAccountPreferences.ts";
 import { readModules } from "./readModules.ts";
 import { readSession } from "./readSession.ts";
@@ -34,14 +37,6 @@ export interface BootHostInput {
   readonly history?: RouterHistory;
   /** How long a module may take to arrive; 10 s by default. */
   readonly moduleTimeoutMs?: number;
-}
-
-/** The user's session as it changes while the page is open: other permissions update it. */
-interface HostAccess {
-  readonly session: () => HostSession;
-  readonly subscribe: (listener: () => void) => () => void;
-  /** Takes other permissions: `isEnabled` of every module runs again, the pages see them at once. */
-  readonly setPermissions: (permissions: readonly string[]) => void;
 }
 
 /** Everything `HostConsole` renders: the state, the router and the clients of the page. */
@@ -79,80 +74,96 @@ const FALLBACKS: IPluginFallbacks = { Loading: PluginLoading, Failed: PluginFail
  * same way against MSW, with a memory history and a fake federation.
  */
 export async function bootHost(input: BootHostInput): Promise<BootedHost> {
-  const { fetch, federation, history } = input;
+  const { fetch, history } = input;
   const [initial, account, moduleList] = await Promise.all([
     readSession(fetch, input.browserLanguage),
     readAccountPreferences(fetch),
     readModules(fetch),
   ]);
-  const events = createEventStream({ tenantId: initial.tenant.id });
-  const runtime = createPlatformRuntime({ server: events, language: initial.language, theme: "light" });
-  // The choices saved on the account win over those of this browser; they reach every module.
-  const preferences = createHostPreferences({
-    userId: initial.principal.id,
-    language: initial.language,
-    account,
-    runtime,
-  });
-  const i18n = createHostI18n(preferences.get().language);
+  const { events, runtime, preferences } = startRuntime(initial, account);
   const queryClient = new QueryClient();
   const { router } = createHostRouter({ queryClient, ...(history === undefined ? {} : { history }) });
-  let session: HostSession = { ...initial, language: preferences.get().language };
-  let granted = new Set(session.permissions);
-  const listeners = new Set<() => void>();
-  const modules = createModuleHost({
-    session,
-    modules: moduleList,
-    federation,
-    permissions: { has: (permission) => granted.has(permission) },
-    toast: showToast,
-    bus: runtime.bus,
-    fallbacks: FALLBACKS,
-    ...(input.moduleTimeoutMs === undefined ? {} : { timeoutMs: input.moduleTimeoutMs }),
-  });
-  // One change of the router after the other: a swap of the tree must not meet a load of the old one.
-  let changes = Promise.resolve();
-  const change = (task: () => Promise<void>) => {
-    changes = changes.then(task).catch(() => undefined);
-  };
-  watchModuleRoutes(modules, (routes) => {
-    const { refused, mounted } = mountModules(router, routes);
-    change(mounted);
-    for (const { slug, reason } of refused) modules.refuse(slug, reason);
-  });
-  const access: HostAccess = {
-    session: () => session,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    setPermissions: (permissions) => {
-      session = { ...session, permissions };
-      granted = new Set(permissions);
-      modules.registry.setContext({ principal: session.principal, tenant: session.tenant, permissions });
-      for (const listener of listeners) listener();
-      // Loaders and pages of the modules read the permissions again.
-      change(() => router.invalidate());
-    },
-  };
-  const platformClient = createPlatformClient({
-    platformUrl: location.origin,
-    transport: moduleFetch(fetch),
-  });
+  const session = { ...initial, language: preferences.get().language };
+  const { access, modules } = startModules({ input, session, moduleList, runtime, router });
   return {
     access,
     moduleList,
     modules,
     openedAt: router.latestLocation.pathname,
-    i18n,
+    i18n: createHostI18n(preferences.get().language),
     preferences,
     fetch,
     events,
     runtime,
     queryClient,
     router,
-    platformClient,
+    platformClient: createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) }),
   };
+}
+
+/** What `startModules` needs: the input of the boot and what it read and created. */
+interface StartModulesArgs {
+  /** The input of `bootHost`. */
+  readonly input: BootHostInput;
+  /** The session the page starts with. */
+  readonly session: HostSession;
+  /** The modules of the tenant. */
+  readonly moduleList: readonly HostModule[];
+  /** The runtime every module shares. */
+  readonly runtime: IPlatformRuntime;
+  /** The router of the console. */
+  readonly router: BootedHost["router"];
+}
+
+/**
+ * Starts loading every module and mounts their pages as they arrive; other
+ * permissions reach the registry of plugins and the pages of the modules.
+ */
+function startModules(args: StartModulesArgs): Pick<BootedHost, "access" | "modules"> {
+  const { input, router } = args;
+  const change = createChangeQueue();
+  const access = createAccess(args.session, (session) => {
+    const { principal, tenant, permissions } = session;
+    modules.registry.setContext({ principal, tenant, permissions });
+    // Loaders and pages of the modules read the permissions again.
+    change(() => router.invalidate());
+  });
+  const modules = createModuleHost({
+    session: access.session(),
+    modules: args.moduleList,
+    federation: input.federation,
+    permissions: { has: access.has },
+    toast: showToast,
+    bus: args.runtime.bus,
+    fallbacks: FALLBACKS,
+    ...(input.moduleTimeoutMs === undefined ? {} : { timeoutMs: input.moduleTimeoutMs }),
+  });
+  watchModuleRoutes(modules, (routes) => {
+    const { refused, mounted } = mountModules(router, routes);
+    change(mounted);
+    for (const { slug, reason } of refused) modules.refuse(slug, reason);
+  });
+  return { access, modules };
+}
+
+/**
+ * The event stream of the tenant, the runtime every module shares and the
+ * user's choices: those saved on the account win over those of this
+ * browser, and they reach every module.
+ */
+function startRuntime(
+  initial: HostSession,
+  account: Partial<IHostPreferences>,
+): Pick<BootedHost, "events" | "runtime" | "preferences"> {
+  const events = createEventStream({ tenantId: initial.tenant.id });
+  const runtime = createPlatformRuntime({ server: events, language: initial.language, theme: "light" });
+  const preferences = createHostPreferences({
+    userId: initial.principal.id,
+    language: initial.language,
+    account,
+    runtime,
+  });
+  return { events, runtime, preferences };
 }
 
 /** A module's toast in the host's toaster. */

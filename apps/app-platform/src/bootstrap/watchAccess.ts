@@ -56,20 +56,26 @@ function modulesOf(modules: readonly HostModule[]): string {
  * checks on demand, e.g. on access events. Returns the function that stops watching.
  */
 export function watchAccess(input: WatchAccessInput): () => void {
+  const check = createCheck((stop) => createCompare(input, stop));
+  const timer = setInterval(check, CHECK_INTERVAL_MS);
+  input.checkOn?.(check);
+  document.addEventListener("visibilitychange", check);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", check);
+  };
+}
+
+/** One comparison of the session and the modules with those the page started with; `stop` ends the checks. */
+function createCompare(input: WatchAccessInput, stop: () => void): () => Promise<void> {
   const identity = identityOf(input.session);
   const startedModules = modulesOf(input.modules);
   let permissions = permissionsOf(input.session);
-  let restarting = false;
   let modulesChanged = false;
-  let running: Promise<void> | undefined;
-  const restart = () => {
-    restarting = true;
-    input.onRestart();
-  };
-  const compare = async () => {
+  return async () => {
     try {
       const session = await readSession(input.fetch, navigator.language);
-      if (identityOf(session) !== identity) return restart();
+      if (identityOf(session) !== identity) return restartWith(input, stop);
       if (permissionsOf(session) !== permissions) {
         permissions = permissionsOf(session);
         input.onPermissions(session.permissions);
@@ -79,12 +85,31 @@ export function watchAccess(input: WatchAccessInput): () => void {
         input.onModules();
       }
     } catch (error) {
-      if (error instanceof FundusError && ENDED.has(error.code)) restart();
+      if (error instanceof FundusError && ENDED.has(error.code)) restartWith(input, stop);
     }
     return undefined;
   };
+}
+
+/** Restarts the page once: no check runs after it. */
+function restartWith(input: WatchAccessInput, stop: () => void): undefined {
+  stop();
+  input.onRestart();
+  return undefined;
+}
+
+/**
+ * A check that runs `compare` while the page is visible, one at a time and
+ * at most 15 s long; a check asked for while one runs runs once more after it.
+ */
+function createCheck(compareOf: (stop: () => void) => () => Promise<void>): () => void {
+  let restarting = false;
+  const compare = compareOf(() => {
+    restarting = true;
+  });
+  let running: Promise<void> | undefined;
   let again = false;
-  const check = () => {
+  const check = (): void => {
     if (restarting || document.visibilityState === "hidden") return;
     // A check asked for while one runs may concern a change that one read too early: run once more.
     if (running !== undefined) {
@@ -94,17 +119,10 @@ export function watchAccess(input: WatchAccessInput): () => void {
     const deadline = new Promise<void>((resolve) => setTimeout(resolve, CHECK_DEADLINE_MS));
     running = Promise.race([compare(), deadline]).finally(() => {
       running = undefined;
-      if (again) {
-        again = false;
-        check();
-      }
+      if (!again) return;
+      again = false;
+      check();
     });
   };
-  const timer = setInterval(check, CHECK_INTERVAL_MS);
-  input.checkOn?.(check);
-  document.addEventListener("visibilitychange", check);
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", check);
-  };
+  return check;
 }

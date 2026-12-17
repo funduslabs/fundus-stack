@@ -72,7 +72,9 @@ export function UserPage() {
   const setStatus = useMutation({
     // The ETag of the user the admin saw when deciding.
     mutationFn: ({ status, etag }: { status: "active" | "deactivated"; etag: string | undefined }) =>
-      writeDocument(fetch, "PATCH", `${USERS}/${userId}`, {
+      writeDocument(fetch, {
+        method: "PATCH",
+        path: `${USERS}/${userId}`,
         body: { data: { type: "users", id: userId, attributes: { status } } },
         etag,
       }),
@@ -84,7 +86,8 @@ export function UserPage() {
     onSettled: refresh,
   });
   const remove = useMutation({
-    mutationFn: (etag: string | undefined) => writeDocument(fetch, "DELETE", `${USERS}/${userId}`, { etag }),
+    mutationFn: (etag: string | undefined) =>
+      writeDocument(fetch, { method: "DELETE", path: `${USERS}/${userId}`, etag }),
     onSuccess: async () => {
       toast(i18n.t("user.deleted", { name }), { variant: "success" });
       queryClient.removeQueries({ queryKey: key("users", userId) });

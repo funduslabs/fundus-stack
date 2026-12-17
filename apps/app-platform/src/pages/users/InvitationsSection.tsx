@@ -49,7 +49,7 @@ export function InvitationsSection() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: key("invitations") });
   const resend = useMutation({
     mutationFn: (id: string) =>
-      writeDocument(fetch, "POST", `${INVITATIONS}/${id}/resend`, { idempotent: true }),
+      writeDocument(fetch, { method: "POST", path: `${INVITATIONS}/${id}/resend`, idempotent: true }),
     onSuccess: (_, id) => toast(i18n.t("invitations.resent", { email: emailOf(id) }), { variant: "success" }),
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     // Resending sends a new link with a new expiry.
@@ -59,7 +59,9 @@ export function InvitationsSection() {
     // The list carries no ETag; the invitation's own answer does.
     mutationFn: async (id: string) => {
       const { etag } = await readDocument<InvitationAttributes>(fetch, `${INVITATIONS}/${id}`);
-      return writeDocument(fetch, "PATCH", `${INVITATIONS}/${id}`, {
+      return writeDocument(fetch, {
+        method: "PATCH",
+        path: `${INVITATIONS}/${id}`,
         body: { data: { type: "invitations", id, attributes: { status: "revoked" } } },
         etag,
       });

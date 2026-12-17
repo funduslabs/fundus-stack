@@ -21,7 +21,7 @@ export async function readVersioned<TAttributes>(
 ): Promise<Versioned<TAttributes>> {
   const response = await fetch(path, { headers: { accept: JSON_API } });
   const etag = response.headers.get("etag");
-  const { data } = (await response.json()) as { data: { attributes: TAttributes } };
+  const { data }: { data: { attributes: TAttributes } } = await response.json();
   if (etag === null) throw new FundusError("conflict", "The platform sent no ETag.", { status: 409 });
   return { attributes: data.attributes, etag };
 }

@@ -49,3 +49,11 @@ export interface FederationRuntime {
   registerRemotes(remotes: { name: string; entry: string }[]): void;
   loadRemote<T>(id: string): Promise<T | null | undefined>;
 }
+
+/** The user's session as it changes while the page is open: other permissions update it. */
+export interface HostAccess {
+  readonly session: () => HostSession;
+  readonly subscribe: (listener: () => void) => () => void;
+  /** Takes other permissions: `isEnabled` of every module runs again, the pages see them at once. */
+  readonly setPermissions: (permissions: readonly string[]) => void;
+}
