@@ -12,6 +12,8 @@ platform:
   # slug is reached at `<slug>.platform.localhost:3000`.
   operatorAddress: operator.localhost:3000
   baseDomain: platform.localhost:3000
+  # Served over plain HTTP, so the issuers are http:// (the default is https).
+  publicScheme: http
   database:
     url: ${env:PLATFORM_DATABASE_URL}
     ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
