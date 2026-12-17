@@ -1,6 +1,9 @@
 /**
- * @file Public API of the tenancy module: the only file other modules and
- * the HTTP layer import from.
+ * @file Public API of the tenancy module (tenants, and the operator
+ * operations on them: sending the owner invitation again, the break-glass
+ * reset of a tenant owner's access, the products of a tenant and the worker
+ * of what waits to be deleted): the only file other modules and the HTTP
+ * layer import from.
  */
 export { createDeletionConfirmationHandler } from "./handlers/createDeletionConfirmationHandler.ts";
 export { createTenantHandler } from "./handlers/createTenantHandler.ts";
@@ -50,3 +53,16 @@ export { getDeletionConfirmationHandler } from "./handlers/getDeletionConfirmati
 export { deletionConfirmationStatesDocumentSchema } from "./schemas/deletionConfirmationStatesDocumentSchema.ts";
 export { getDeletionConfirmationPathSchema } from "./schemas/getDeletionConfirmationPathSchema.ts";
 export { getDeletionConfirmationQuerySchema } from "./schemas/getDeletionConfirmationQuerySchema.ts";
+export { reissueOwnerInvitationOfTenant } from "./services/reissueOwnerInvitationOfTenant.ts";
+export { resetOwnerAccessOfTenant } from "./services/resetOwnerAccessOfTenant.ts";
+export { getTenantProductHandler } from "./handlers/getTenantProductHandler.ts";
+export { listTenantProductsHandler } from "./handlers/listTenantProductsHandler.ts";
+export { updateTenantProductHandler } from "./handlers/updateTenantProductHandler.ts";
+export { resendTenantOwnerInvitationHandler } from "./handlers/resendTenantOwnerInvitationHandler.ts";
+export { resetTenantOwnerAccessHandler } from "./handlers/resetTenantOwnerAccessHandler.ts";
+export { resetTenantOwnerAccessHeadersSchema } from "./schemas/resetTenantOwnerAccessHeadersSchema.ts";
+export { resetTenantOwnerAccessPathSchema } from "./schemas/resetTenantOwnerAccessPathSchema.ts";
+export { resetTenantOwnerAccessRequestBodySchema } from "./schemas/resetTenantOwnerAccessRequestBodySchema.ts";
+export { resendTenantOwnerInvitationHeadersSchema } from "./schemas/resendTenantOwnerInvitationHeadersSchema.ts";
+export { resendTenantOwnerInvitationPathSchema } from "./schemas/resendTenantOwnerInvitationPathSchema.ts";
+export { startDataDeletionWorker } from "./services/startDataDeletionWorker.ts";

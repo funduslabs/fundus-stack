@@ -1,6 +1,6 @@
 import { parseFieldsets, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { readTenant } from "../../tenancy/index.ts";
+import { readTenant } from "../services/readTenant.ts";
 import {
   readTenantProduct,
   toTenantProductResult,

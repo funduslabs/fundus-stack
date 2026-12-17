@@ -8,7 +8,7 @@ import {
   tenantProductPathSchema,
   tenantProductsDocumentSchema,
 } from "../../../../../../../modules/registry/index.ts";
-import { getTenantProductHandler } from "../../../../../../../modules/operator/index.ts";
+import { getTenantProductHandler } from "../../../../../../../modules/tenancy/index.ts";
 
 defineRouteMeta({
   openAPI: {

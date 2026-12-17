@@ -2,7 +2,8 @@ import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { sendInvitationMail } from "../../directory/index.ts";
-import { readTenant, type Tenant } from "../../tenancy/index.ts";
+import { readTenant } from "../services/readTenant.ts";
+import type { Tenant } from "../interfaces/Tenant.ts";
 import type { ResendOwnerInvitationInput } from "../interfaces/ResendOwnerInvitationInput.ts";
 import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant.ts";
 

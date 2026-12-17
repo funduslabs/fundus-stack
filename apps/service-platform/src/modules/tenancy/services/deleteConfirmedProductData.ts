@@ -12,7 +12,7 @@ import {
   findProductDeletion,
   lockTenantProducts,
 } from "../../registry/index.ts";
-import { lockTenantStatus } from "../../tenancy/index.ts";
+import { lockTenantStatus } from "../services/lockTenantStatus.ts";
 import type { DeleteConfirmedProductDataInput } from "../interfaces/DeleteConfirmedProductDataInput.ts";
 
 /** The actor of the events the platform repeats by itself. */

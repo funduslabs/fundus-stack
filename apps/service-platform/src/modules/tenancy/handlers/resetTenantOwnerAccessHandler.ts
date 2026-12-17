@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import { toTenantResource } from "../../tenancy/index.ts";
+import { toTenantResource } from "../mappers/toTenantResource.ts";
 import { resetTenantOwnerAccess } from "../services/resetTenantOwnerAccess.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ResetTenantOwnerAccessRequest } from "../interfaces/ResetTenantOwnerAccessRequest.ts";

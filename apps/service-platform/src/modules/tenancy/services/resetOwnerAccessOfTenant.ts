@@ -4,8 +4,8 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { ownerRoleIdOf } from "../../access/index.ts";
 import { findUserByEmail, inviteUser, reissueOpenInvitation } from "../../directory/index.ts";
-import { resetUserCredentials } from "../../identity/index.ts";
-import { assertTenantChangeable } from "../../tenancy/index.ts";
+import { resetUserCredentials } from "../../identity/services/resetUserCredentials.ts";
+import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
 import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
 import type { OwnerInvitationInput } from "../interfaces/OwnerInvitationInput.ts";
 import type { TenantOwnerAccessResetInput } from "../interfaces/TenantOwnerAccessResetInput.ts";

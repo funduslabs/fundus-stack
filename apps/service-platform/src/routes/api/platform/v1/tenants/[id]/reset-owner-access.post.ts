@@ -17,7 +17,7 @@ import {
   resetTenantOwnerAccessHeadersSchema,
   resetTenantOwnerAccessPathSchema,
   resetTenantOwnerAccessRequestBodySchema,
-} from "../../../../../../modules/operator/index.ts";
+} from "../../../../../../modules/tenancy/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
 

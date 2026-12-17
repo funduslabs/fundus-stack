@@ -1,6 +1,6 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { toTenantResource } from "../../tenancy/index.ts";
+import { toTenantResource } from "../mappers/toTenantResource.ts";
 import type { ResendTenantOwnerInvitationRequest } from "../interfaces/ResendTenantOwnerInvitationRequest.ts";
 import { resendTenantOwnerInvitation } from "../services/resendTenantOwnerInvitation.ts";
 
