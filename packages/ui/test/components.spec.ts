@@ -236,3 +236,16 @@ test.describe("FlipText", () => {
     await expect(sides(page).last()).toHaveClass(/animate-flip-in-down/u);
   });
 });
+
+test.describe("AppShellTopBarItem", () => {
+  test("shows a count up to 99, then 99+, and none for 0", async ({ page }) => {
+    await openStory(page, "layouts-appshell-appshelltopbaritem--with-count");
+    const item = page.getByRole("button", { name: "Notifications, 3 unread" });
+    const count = item.locator('[data-slot="app-shell-top-bar-item-count"]');
+    await expect(count).toHaveText("3");
+    await updateStoryArgs(page, { count: 120 });
+    await expect(count).toHaveText("99+");
+    await updateStoryArgs(page, { count: 0 });
+    await expect(count).toHaveCount(0);
+  });
+});
