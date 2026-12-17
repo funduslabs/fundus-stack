@@ -35,11 +35,13 @@ export function useSaveTeam(
         return props.team.id;
       }
       const parent = props.parent === undefined ? {} : { parentId: props.parent.id };
-      return createTeam(fetch, {
+      const created = await createTeam(fetch, {
         ...input,
         idempotencyKey: idempotencyKey({ ...input, ...parent }),
         ...parent,
       });
+      if (!created.isOk) throw created.error;
+      return created.value;
     },
     success: (input) =>
       t(props.mode === "edit" ? "teamsSaved" : "teamsCreated", {

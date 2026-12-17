@@ -18,7 +18,11 @@ export function useUserDocument(userId: string): UseQueryResult<IReadDocument<IU
   const key = useScopedQueryKey();
   return useQuery({
     queryKey: key("users", userId, "document"),
-    queryFn: ({ signal }) => readUser(fetch, userId, signal),
+    queryFn: async ({ signal }) => {
+      const user = await readUser(fetch, userId, signal);
+      if (!user.isOk) throw user.error;
+      return user.value;
+    },
     retry: (failures, error) => !isHidden(error) && failures < 2,
   });
 }

@@ -3,8 +3,8 @@ import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useOrganizationResource } from "../../../hooks/useOrganizationResource.ts";
-import type { ITeamAttributes } from "../interfaces/ITeamAttributes.ts";
+import { useTeamResource } from "../hooks/useTeamResource.ts";
+import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";
 import { TeamDetails } from "./TeamDetails.tsx";
 
 /**
@@ -14,13 +14,14 @@ import { TeamDetails } from "./TeamDetails.tsx";
  * subteams; holders of `platform.view_access` see its access and of
  * `platform.manage_access` change it.
  *
+ * @param props The access given to the team, from the access screens.
  * @returns The page.
  */
-export function TeamPage(): JSX.Element {
+export function TeamPage({ accessSection }: IAccessSlotProps): JSX.Element {
   const { i18n } = useHost();
   const { teamId = "" } = useParams({ strict: false });
-  const team = useOrganizationResource<ITeamAttributes>(`/teams/${encodeURIComponent(teamId)}`);
+  const team = useTeamResource(teamId);
   if (team.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   if (team.data === undefined) return <ReadFailure error={team.error} />;
-  return <TeamDetails team={team.data} />;
+  return <TeamDetails team={team.data} accessSection={accessSection} />;
 }

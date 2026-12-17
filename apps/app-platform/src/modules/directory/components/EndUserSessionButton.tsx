@@ -3,7 +3,7 @@ import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import type { IEndUserSessionButtonProps } from "../interfaces/IEndUserSessionButtonProps.ts";
-import { userApiPathOf } from "../hooks/userApiPathOf.ts";
+import { userApiPathOf } from "../services/userApiPathOf.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**

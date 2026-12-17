@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
 import type { IResetMfaButtonProps } from "../interfaces/IResetMfaButtonProps.ts";
-import { userApiPathOf } from "../hooks/userApiPathOf.ts";
+import { userApiPathOf } from "../services/userApiPathOf.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**

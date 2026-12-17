@@ -1,12 +1,10 @@
 import type { JSX } from "react";
-import { useCollection } from "../../../hooks/useCollection.ts";
-import type { IMfaFactorAttributes } from "../interfaces/IMfaFactorAttributes.ts";
+import { useCredentialAction } from "../hooks/useCredentialAction.ts";
+import { useUserMfaFactors } from "../hooks/useUserMfaFactors.ts";
+import { useUserSessions } from "../hooks/useUserSessions.ts";
 import type { IUserCredentialsProps } from "../interfaces/IUserCredentialsProps.ts";
-import type { IUserSessionAttributes } from "../interfaces/IUserSessionAttributes.ts";
 import { UserMfaFactorsSection } from "./UserMfaFactorsSection.tsx";
 import { UserSessionsSection } from "./UserSessionsSection.tsx";
-import { useCredentialAction } from "../hooks/useCredentialAction.ts";
-import { userApiPathOf } from "../hooks/userApiPathOf.ts";
 
 /**
  * A user's authenticator apps and browser sessions, shown to the user and
@@ -18,12 +16,8 @@ import { userApiPathOf } from "../hooks/userApiPathOf.ts";
  * @returns The two sections.
  */
 export function UserCredentials(props: IUserCredentialsProps): JSX.Element {
-  const base = userApiPathOf(props.userId);
-  const factors = useCollection<IMfaFactorAttributes>(["users", props.userId, "mfa"], `${base}/mfa`);
-  const sessions = useCollection<IUserSessionAttributes>(
-    ["users", props.userId, "sessions"],
-    `${base}/sessions?sort=-lastActiveAt`,
-  );
+  const factors = useUserMfaFactors(props.userId);
+  const sessions = useUserSessions(props.userId);
   const act = useCredentialAction(props.userId);
   return (
     <>

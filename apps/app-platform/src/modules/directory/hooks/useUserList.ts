@@ -6,7 +6,7 @@ import type { IUserList } from "../interfaces/IUserList.ts";
 import type { IUserStatus } from "../interfaces/IUserStatus.ts";
 import { isSortableUserColumn } from "../services/isSortableUserColumn.ts";
 import { isUserStatus } from "../services/isUserStatus.ts";
-import { userListInputOf } from "./userListInputOf.ts";
+import { userListInputOf } from "../services/userListInputOf.ts";
 
 /**
  * The users of the organization as the viewer searches, filters and sorts
