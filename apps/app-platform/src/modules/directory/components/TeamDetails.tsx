@@ -15,7 +15,7 @@ import { TeamSubteamsSection } from "./TeamSubteamsSection.tsx";
  * @param props The team and its access.
  * @returns The page.
  */
-export function TeamDetails({ team, accessSection }: ITeamDetailsProps): JSX.Element {
+export function TeamDetails({ team, getAccessSection }: ITeamDetailsProps): JSX.Element {
   const canManage = useHolds(PLATFORM_PERMISSIONS.manageTeams);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreatingSubteam, setIsCreatingSubteam] = useState(false);
@@ -33,7 +33,7 @@ export function TeamDetails({ team, accessSection }: ITeamDetailsProps): JSX.Ele
       <TeamHeader team={team} canManage={canManage} onEdit={handleEdit} />
       <TeamSubteamsSection team={reference} canManage={canManage} onCreateSubteam={handleCreateSubteam} />
       <TeamMembersSection team={reference} canManage={canManage} />
-      {accessSection}
+      {getAccessSection(reference)}
       <TeamFormDialog
         mode="edit"
         team={{ ...reference, description }}

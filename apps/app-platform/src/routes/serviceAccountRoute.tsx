@@ -10,5 +10,9 @@ import { shellRoute } from "./shellRoute.tsx";
 export const serviceAccountRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "organization/service-accounts/$serviceAccountId",
-  component: () => <ServiceAccountPage accessSection={<ServiceAccountAccessSection />} />,
+  component: () => (
+    <ServiceAccountPage
+      getAccessSection={(serviceAccount) => <ServiceAccountAccessSection serviceAccount={serviceAccount} />}
+    />
+  ),
 });

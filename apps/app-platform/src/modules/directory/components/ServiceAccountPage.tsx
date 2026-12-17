@@ -1,3 +1,4 @@
+import type { ServiceAccount } from "@fundusstack/platform-sdk";
 import { useServiceAccount } from "@fundusstack/platform-sdk/react";
 import { Page, Skeleton } from "@fundusstack/ui";
 import { useParams } from "@tanstack/react-router";
@@ -14,7 +15,7 @@ import { ServiceAccountReadError } from "./ServiceAccountReadError.tsx";
  * @param props The access given to the account, from the access screens.
  * @returns The page.
  */
-export function ServiceAccountPage({ accessSection }: IAccessSlotProps): JSX.Element {
+export function ServiceAccountPage({ getAccessSection }: IAccessSlotProps<ServiceAccount>): JSX.Element {
   const { serviceAccountId } = useParams({ strict: false });
   const account = useServiceAccount(serviceAccountId);
   function handleRetry(): void {
@@ -28,5 +29,5 @@ export function ServiceAccountPage({ accessSection }: IAccessSlotProps): JSX.Ele
     );
   }
   if (account.isError) return <ServiceAccountReadError error={account.error} onRetry={handleRetry} />;
-  return <ServiceAccountDetails serviceAccount={account.data} accessSection={accessSection} />;
+  return <ServiceAccountDetails serviceAccount={account.data} getAccessSection={getAccessSection} />;
 }

@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useTeamResource } from "../hooks/useTeamResource.ts";
+import type { ITeamReference } from "../interfaces/ITeamReference.ts";
 import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";
 import { TeamDetails } from "./TeamDetails.tsx";
 
@@ -17,11 +18,11 @@ import { TeamDetails } from "./TeamDetails.tsx";
  * @param props The access given to the team, from the access screens.
  * @returns The page.
  */
-export function TeamPage({ accessSection }: IAccessSlotProps): JSX.Element {
+export function TeamPage({ getAccessSection }: IAccessSlotProps<ITeamReference>): JSX.Element {
   const { i18n } = useHost();
   const { teamId = "" } = useParams({ strict: false });
   const team = useTeamResource(teamId);
   if (team.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   if (team.data === undefined) return <ReadFailure error={team.error} />;
-  return <TeamDetails team={team.data} accessSection={accessSection} />;
+  return <TeamDetails team={team.data} getAccessSection={getAccessSection} />;
 }

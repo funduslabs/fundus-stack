@@ -22,7 +22,7 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
  */
 export function ServiceAccountDetails({
   serviceAccount,
-  accessSection,
+  getAccessSection,
 }: IServiceAccountDetailsProps): JSX.Element {
   const t = useDirectoryText();
   const canManage = useHolds(MANAGE_SERVICE_ACCOUNTS);
@@ -42,7 +42,7 @@ export function ServiceAccountDetails({
       />
       <ServiceAccountOverview serviceAccount={serviceAccount} />
       {canManage && <ServiceAccountCredentials serviceAccount={serviceAccount} canManage={canManage} />}
-      {accessSection}
+      {getAccessSection(serviceAccount)}
       <ServiceAccountConfirmDialog serviceAccount={serviceAccount} actions={actions} />
     </Page>
   );
