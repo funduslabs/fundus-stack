@@ -1,7 +1,8 @@
+import { type IResult, ok } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IOrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
-import type { IProductsPage } from "../interfaces/IProductsPage.ts";
 import { productOf } from "./productOf.ts";
+import { readProductsPage } from "./readProductsPage.ts";
 
 /** Every product of the installation the user may see, in pages of 100. */
 const FIRST_PAGE = "/api/platform/v1/organization/products?page[size]=100";
@@ -14,25 +15,22 @@ const FIRST_PAGE = "/api/platform/v1/organization/products?page[size]=100";
  *
  * @param fetch The platform API with the session of the page.
  * @param signal Aborts the read.
- * @returns The products.
+ * @returns The products, or the error of the first page that could not be read.
  */
 export async function readOrganizationProducts(
   fetch: PlatformFetch,
   signal?: AbortSignal,
-): Promise<IOrganizationProduct[]> {
+): Promise<IResult<IOrganizationProduct[], unknown>> {
   const products: IOrganizationProduct[] = [];
   const read = new Set<string>();
   let next: string | null | undefined = FIRST_PAGE;
   // A link already read would loop forever; the platform never repeats one.
   while (typeof next === "string" && !read.has(next)) {
     read.add(next);
-    const response = await fetch(next, {
-      headers: { accept: "application/vnd.api+json" },
-      ...(signal === undefined ? {} : { signal }),
-    });
-    const page: IProductsPage = await response.json();
-    products.push(...page.data.map(productOf));
-    next = page.links?.next;
+    const page = await readProductsPage(fetch, next, signal);
+    if (!page.isOk) return page;
+    products.push(...page.value.data.map(productOf));
+    next = page.value.links?.next;
   }
-  return products;
+  return ok(products);
 }

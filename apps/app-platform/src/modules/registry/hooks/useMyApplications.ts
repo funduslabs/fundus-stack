@@ -17,7 +17,11 @@ export function useMyApplications(): UseInfiniteQueryResult<
   const userId = session.principal.id;
   return useInfiniteQuery({
     queryKey: ["platform", "users", userId, "applications"],
-    queryFn: ({ pageParam }) => readAuthorizedApplicationsPage(fetch, pageParam),
+    queryFn: async ({ pageParam }) => {
+      const page = await readAuthorizedApplicationsPage(fetch, pageParam);
+      if (!page.isOk) throw page.error;
+      return page.value;
+    },
     initialPageParam: `${authorizedApplicationsPathOf(userId)}?page[size]=100&sort=-authorizedAt`,
     getNextPageParam: nextApplicationsPageOf,
   });

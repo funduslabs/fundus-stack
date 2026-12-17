@@ -4,11 +4,9 @@ import { useRef, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IConfirmation } from "../../../interfaces/IConfirmation.ts";
 import { errorTextOf } from "../../../services/errorTextOf.ts";
-import { readVersioned } from "../../../services/readVersioned.ts";
 import { applicationConfirmationOf } from "../services/applicationConfirmationOf.ts";
-import { applicationPathOf } from "../services/applicationPathOf.ts";
-import type { IApplicationAttributes } from "../interfaces/IApplicationAttributes.ts";
 import type { IApplicationConfirmation } from "../interfaces/IApplicationConfirmation.ts";
+import { useReadApplication } from "./useReadApplication.ts";
 import { useRefreshApplications } from "./useRefreshApplications.ts";
 import { useRegistryText } from "./useRegistryText.ts";
 import { useSetApplicationStatus } from "./useSetApplicationStatus.ts";
@@ -23,7 +21,8 @@ import { useSetApplicationStatus } from "./useSetApplicationStatus.ts";
  */
 export function useApplicationConfirmation(): IApplicationConfirmation {
   const t = useRegistryText();
-  const { i18n, fetch } = useHost();
+  const { i18n } = useHost();
+  const readApplication = useReadApplication();
   const refresh = useRefreshApplications();
   const setStatus = useSetApplicationStatus(refresh);
   const [confirmation, setConfirmation] = useState<IConfirmation>();
@@ -31,7 +30,7 @@ export function useApplicationConfirmation(): IApplicationConfirmation {
   const ask = async (shown: Application): Promise<void> => {
     latestAction.current += 1;
     const ticket = latestAction.current;
-    const read = await readVersioned<IApplicationAttributes>(fetch, applicationPathOf(shown.id));
+    const read = await readApplication(shown.id);
     // Only the latest click may ask: an earlier read that answers late is dropped.
     if (ticket !== latestAction.current) return;
     if (!read.isOk) {
