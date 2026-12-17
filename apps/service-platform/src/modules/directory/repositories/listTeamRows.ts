@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
+import { keysetCondition } from "../../../shared/database/keysetCondition.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { Team } from "../interfaces/Team.ts";
 import type { TeamListQuery } from "../interfaces/TeamListQuery.ts";
 import type { TeamSortField } from "../interfaces/TeamSortField.ts";

@@ -1,5 +1,5 @@
-import { hashToken } from "../../../shared/crypto/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { UserPrincipal } from "../../../interfaces/UserPrincipal.ts";

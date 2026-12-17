@@ -1,8 +1,8 @@
 import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { operatorPartition } from "../../../shared/operatorPartition.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { OperatorAccessReset } from "../interfaces/OperatorAccessReset.ts";
 import type { OperatorAccessResetInput } from "../interfaces/OperatorAccessResetInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";

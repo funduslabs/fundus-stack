@@ -6,15 +6,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  invitationsDocumentSchema,
-  invitationsUpdateDocumentSchema,
-  updateInvitationHandler,
-  updateInvitationHeadersSchema,
-  updateInvitationPathSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
+import { invitationsUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsUpdateDocumentSchema.ts";
+import { updateInvitationHandler } from "../../../../../../modules/directory/handlers/updateInvitationHandler.ts";
+import { updateInvitationHeadersSchema } from "../../../../../../modules/directory/schemas/updateInvitationHeadersSchema.ts";
+import { updateInvitationPathSchema } from "../../../../../../modules/directory/schemas/updateInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

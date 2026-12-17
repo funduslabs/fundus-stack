@@ -7,7 +7,7 @@ import {
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { listProducts } from "../services/listProducts.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
 import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
 
 /**

@@ -1,8 +1,10 @@
 import { readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import { authorizeHandler, authorizeQuerySchema } from "../../../../../../modules/identity/index.ts";
+import { authorizeHandler } from "../../../../../../modules/identity/handlers/authorizeHandler.ts";
+import { authorizeQuerySchema } from "../../../../../../modules/identity/schemas/authorizeQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

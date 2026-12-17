@@ -1,4 +1,4 @@
-import { hashToken } from "../../../shared/crypto/index.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";

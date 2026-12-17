@@ -1,4 +1,4 @@
-import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";

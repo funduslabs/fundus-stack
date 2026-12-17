@@ -6,19 +6,15 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  createServiceAccountCredentialHandler,
-  createServiceAccountCredentialHeadersSchema,
-  createServiceAccountCredentialPathSchema,
-  createServiceAccountCredentialResponse201Schema,
-  serviceAccountCredentialsCreateDocumentSchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { createServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/handlers/createServiceAccountCredentialHandler.ts";
+import { createServiceAccountCredentialHeadersSchema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialHeadersSchema.ts";
+import { createServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialPathSchema.ts";
+import { createServiceAccountCredentialResponse201Schema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialResponse201Schema.ts";
+import { serviceAccountCredentialsCreateDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

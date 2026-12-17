@@ -9,7 +9,7 @@ export default defineConfig({
   // (request id, error hand-over and the proxy to the products). The access
   // log is written by `service-gateway` alone (policy § 10.4 (1)).
   serverDir: "./src",
-  // `serverDir` makes Nitro scan more than routes: `src/modules/*/index.ts`
+  // `serverDir` makes Nitro scan more than routes: `src/modules/`
   // would load as Nitro build modules, `src/plugins/` as plugins and
   // `src/tasks/` as tasks. Only `routes/` and `middleware/` are Nitro's here.
   ignore: ["modules/**", "plugins/**", "tasks/**", "api/**"],

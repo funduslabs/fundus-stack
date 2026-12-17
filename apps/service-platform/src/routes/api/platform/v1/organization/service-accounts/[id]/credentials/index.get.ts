@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  listServiceAccountCredentialsHandler,
-  listServiceAccountCredentialsPathSchema,
-  listServiceAccountCredentialsQuerySchema,
-  serviceAccountCredentialsListDocumentSchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { listServiceAccountCredentialsHandler } from "../../../../../../../../modules/identity/handlers/listServiceAccountCredentialsHandler.ts";
+import { listServiceAccountCredentialsPathSchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsPathSchema.ts";
+import { listServiceAccountCredentialsQuerySchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsQuerySchema.ts";
+import { serviceAccountCredentialsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

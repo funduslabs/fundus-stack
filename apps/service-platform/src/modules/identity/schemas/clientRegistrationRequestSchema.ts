@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { clientJwksSchema } from "../../../shared/clientKeys/index.ts";
+import { clientJwksSchema } from "../../../shared/clientKeys/clientJwksSchema.ts";
 
 /**
  * The OpenAPI component `ClientRegistrationRequest`.

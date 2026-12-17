@@ -1,13 +1,12 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import { formatTraceparent } from "@fundusstack/server";
-import {
-  assertTenantPermission,
-  permissionMissingError,
-  subjectOf,
-} from "../../../shared/authorization/index.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
+import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
+import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enqueueEvent, serviceOfEventType } from "../../../shared/outbox/index.ts";
+import { enqueueEvent } from "../../../shared/outbox/enqueueEvent.ts";
+import { serviceOfEventType } from "../../../shared/outbox/serviceOfEventType.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { producingServiceOf } from "../../../services/producingServiceOf.ts";
 import type { EventIntake } from "../interfaces/EventIntake.ts";

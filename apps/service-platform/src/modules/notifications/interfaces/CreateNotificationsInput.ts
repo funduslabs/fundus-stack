@@ -1,6 +1,6 @@
 import type { EventEnvelope } from "@fundusstack/core";
 import type { ManifestNotification } from "@fundusstack/manifest";
-import type { DatabaseContext } from "../../../shared/database/index.ts";
+import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
 
 /**
  * An event of the outbox to create notifications for.

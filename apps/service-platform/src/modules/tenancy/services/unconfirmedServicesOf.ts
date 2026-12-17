@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { RegistryContext } from "../../../shared/products/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { RegistryContext } from "../../../shared/products/interfaces/RegistryContext.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 
 /**

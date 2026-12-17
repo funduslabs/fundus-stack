@@ -1,13 +1,12 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  listServiceAccountPermissionsHandler,
-  listServiceAccountPermissionsPathSchema,
-  listServiceAccountPermissionsQuerySchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { listServiceAccountPermissionsHandler } from "../../../../../../../../modules/directory/handlers/listServiceAccountPermissionsHandler.ts";
+import { listServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountPermissionsPathSchema.ts";
+import { listServiceAccountPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageListDocumentSchema.ts";
 
 defineRouteMeta({

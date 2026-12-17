@@ -1,8 +1,10 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
-import { isOperatorEvent, platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
+import { isOperatorEvent } from "../../../shared/outbox/isOperatorEvent.ts";
+import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
+import { serviceOfEventType } from "../../../shared/outbox/serviceOfEventType.ts";
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";

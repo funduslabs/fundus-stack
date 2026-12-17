@@ -1,5 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { RevokeGrantsInput } from "../interfaces/RevokeGrantsInput.ts";
 import { oauthGrant } from "../tables/oauthGrant.ts";
 

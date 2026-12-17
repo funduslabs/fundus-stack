@@ -1,4 +1,4 @@
-import { holdsPermission } from "../../../shared/authorization/index.ts";
+import { holdsPermission } from "../../../shared/authorization/holdsPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 

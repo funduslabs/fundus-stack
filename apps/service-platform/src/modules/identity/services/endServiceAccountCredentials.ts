@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { revokeServiceAccountTokens } from "../repositories/revokeServiceAccountTokens.ts";
 import type { EndCredentialsInput } from "../interfaces/EndCredentialsInput.ts";

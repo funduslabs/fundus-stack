@@ -1,5 +1,5 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import { withSessionPurgeTransaction } from "../../../shared/database/index.ts";
+import { withSessionPurgeTransaction } from "../../../shared/database/withSessionPurgeTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";

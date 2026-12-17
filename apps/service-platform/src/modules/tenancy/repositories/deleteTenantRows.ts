@@ -1,9 +1,7 @@
 import { eq, sql } from "drizzle-orm";
-import {
-  platformSchema,
-  type TenantDataTable,
-  type TenantTransaction,
-} from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import type { TenantDataTable } from "../../../shared/database/interfaces/TenantDataTable.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import { tenancyDeletionMarker } from "../tables/tenancyDeletionMarker.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 

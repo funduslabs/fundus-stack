@@ -1,13 +1,11 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import {
-  applyQueuedRelationships,
-  emitEvent,
-  enqueueRelationshipDelete,
-  enqueueRelationshipWrite,
-  reserveQueuedRelationships,
-} from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { enqueueRelationshipDelete } from "../../../shared/outbox/enqueueRelationshipDelete.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
 import type { Delegation } from "../interfaces/Delegation.ts";

@@ -1,5 +1,5 @@
 import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { customerPermissionObjectOf } from "../../../shared/authorization/index.ts";
+import { customerPermissionObjectOf } from "../../../shared/authorization/customerPermissionObjectOf.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";

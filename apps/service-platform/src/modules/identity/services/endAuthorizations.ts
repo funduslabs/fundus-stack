@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { EndAuthorizationsInTransactionInput } from "../interfaces/EndAuthorizationsInTransactionInput.ts";
 import type { EndedAuthorizations } from "../interfaces/EndedAuthorizations.ts";
 import { deleteConsents } from "../repositories/deleteConsents.ts";

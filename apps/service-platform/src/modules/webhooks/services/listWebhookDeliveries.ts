@@ -1,8 +1,8 @@
-import { permissionMissingError } from "../../../shared/authorization/index.ts";
+import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
 import { parseFilters } from "@fundusstack/server";
 import { parseInclude, readListPage } from "../../../http/serverReaders.ts";
 import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { DeliveryPage } from "../interfaces/DeliveryPage.ts";

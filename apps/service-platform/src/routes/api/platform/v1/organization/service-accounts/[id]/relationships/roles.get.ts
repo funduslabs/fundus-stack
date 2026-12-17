@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  listServiceAccountRolesHandler,
-  listServiceAccountRolesPathSchema,
-  listServiceAccountRolesQuerySchema,
-  roleLinkageListDocumentSchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { listServiceAccountRolesHandler } from "../../../../../../../../modules/directory/handlers/listServiceAccountRolesHandler.ts";
+import { listServiceAccountRolesPathSchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountRolesPathSchema.ts";
+import { listServiceAccountRolesQuerySchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountRolesQuerySchema.ts";
+import { roleLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

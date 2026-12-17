@@ -5,15 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  addTeamMembersHandler,
-  addTeamMembersPathSchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { addTeamMembersHandler } from "../../../../../../../../modules/directory/handlers/addTeamMembersHandler.ts";
+import { addTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/addTeamMembersPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
-import { accessOperations } from "../../../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

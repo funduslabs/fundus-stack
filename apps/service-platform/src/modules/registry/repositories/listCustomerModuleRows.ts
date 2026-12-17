@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
-import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
+import { keysetCondition } from "../../../shared/database/keysetCondition.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { CustomerModuleListQuery } from "../interfaces/CustomerModuleListQuery.ts";
 import { registryCustomerModule } from "../tables/registryCustomerModule.ts";

@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 
 /**
  * A parent a team is to get, to check inside the transaction.

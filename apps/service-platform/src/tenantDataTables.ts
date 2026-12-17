@@ -1,4 +1,4 @@
-import type { TenantDataTable } from "./shared/database/index.ts";
+import type { TenantDataTable } from "./shared/database/interfaces/TenantDataTable.ts";
 
 /**
  * Every table of the schema with a column `tenant_id`, in the order the final

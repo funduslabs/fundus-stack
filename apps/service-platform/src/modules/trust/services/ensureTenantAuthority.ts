@@ -6,7 +6,7 @@ import {
   type ICertificateAuthority,
 } from "@fundusstack/mtls";
 import { decryptSecret, encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";

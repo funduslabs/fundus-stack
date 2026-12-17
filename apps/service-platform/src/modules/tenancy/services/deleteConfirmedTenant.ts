@@ -1,6 +1,7 @@
-import { withTenantTransaction, type TenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { hasPendingMessages } from "../../../shared/outbox/index.ts";
+import { hasPendingMessages } from "../../../shared/outbox/hasPendingMessages.ts";
 import type { DeleteConfirmedTenantInput } from "../interfaces/DeleteConfirmedTenantInput.ts";
 import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";

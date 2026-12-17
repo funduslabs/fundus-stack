@@ -1,13 +1,12 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  certificateAuthoritiesDocumentSchema,
-  getCertificateAuthorityHandler,
-  getCertificateAuthorityQuerySchema,
-} from "../../../../../modules/trust/index.ts";
+import { certificateAuthoritiesDocumentSchema } from "../../../../../modules/trust/schemas/certificateAuthoritiesDocumentSchema.ts";
+import { getCertificateAuthorityHandler } from "../../../../../modules/trust/handlers/getCertificateAuthorityHandler.ts";
+import { getCertificateAuthorityQuerySchema } from "../../../../../modules/trust/schemas/getCertificateAuthorityQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

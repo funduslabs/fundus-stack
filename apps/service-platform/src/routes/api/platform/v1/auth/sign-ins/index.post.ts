@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createSignInHandler,
-  createSignInHeadersSchema,
-  signInsCreateDocumentSchema,
-  signInsDocumentSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { createSignInHandler } from "../../../../../../modules/identity/handlers/createSignInHandler.ts";
+import { createSignInHeadersSchema } from "../../../../../../modules/identity/schemas/createSignInHeadersSchema.ts";
+import { signInsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/signInsCreateDocumentSchema.ts";
+import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

@@ -1,20 +1,21 @@
 import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "../shared/createApplicationContext.ts";
 import { startApplication } from "../shared/startup/startApplication.ts";
-import { refreshProducts, registryOperations, syncEnabledProducts } from "../modules/registry/index.ts";
-import { accessOperations } from "../modules/access/index.ts";
-import { directoryOperations } from "../modules/directory/index.ts";
+import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
+import { registryOperations } from "../modules/registry/services/registryOperations.ts";
+import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
+import { accessOperations } from "../modules/access/services/accessOperations.ts";
+import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
-import {
-  applySetup,
-  isTenantChangeable,
-  startDataDeletionWorker,
-  startTenantDeletionWorker,
-} from "../modules/tenancy/index.ts";
+import { applySetup } from "../modules/tenancy/services/applySetup.ts";
+import { isTenantChangeable } from "../modules/tenancy/services/isTenantChangeable.ts";
+import { startDataDeletionWorker } from "../modules/tenancy/services/startDataDeletionWorker.ts";
+import { startTenantDeletionWorker } from "../modules/tenancy/services/startTenantDeletionWorker.ts";
 import { listTenantIds } from "../repositories/listTenantIds.ts";
-import { startSessionPurgeWorker, syncOperators } from "../modules/identity/index.ts";
-import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
-import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";
+import { startSessionPurgeWorker } from "../modules/identity/services/startSessionPurgeWorker.ts";
+import { syncOperators } from "../modules/identity/services/syncOperators.ts";
+import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
+import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
 import { outboxConsumers } from "../outboxConsumers.ts";
 import { httpOperations } from "../httpOperations.ts";
 import { tenantDataTables } from "../tenantDataTables.ts";

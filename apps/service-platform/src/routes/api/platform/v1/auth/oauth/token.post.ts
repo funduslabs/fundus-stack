@@ -2,17 +2,13 @@ import { peerCommonNameOf } from "@fundusstack/mtls";
 import { readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
-import {
-  operationMiddleware,
-  operationResponses,
-  refuseSecretInBody,
-} from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
+import { refuseSecretInBody } from "../../../../../../http/middlewares/refuseSecretInBody.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  tokenHandler,
-  tokenRequestBodySchema,
-  tokenResponse200Schema,
-} from "../../../../../../modules/identity/index.ts";
+import { tokenHandler } from "../../../../../../modules/identity/handlers/tokenHandler.ts";
+import { tokenRequestBodySchema } from "../../../../../../modules/identity/schemas/tokenRequestBodySchema.ts";
+import { tokenResponse200Schema } from "../../../../../../modules/identity/schemas/tokenResponse200Schema.ts";
 
 defineRouteMeta({
   openAPI: {

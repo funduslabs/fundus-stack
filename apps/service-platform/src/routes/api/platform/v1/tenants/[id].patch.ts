@@ -6,14 +6,13 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  tenantsUpdateDocumentSchema,
-  updateTenantHandler,
-  updateTenantHeadersSchema,
-  updateTenantPathSchema,
-} from "../../../../../modules/tenancy/index.ts";
+import { tenantsUpdateDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsUpdateDocumentSchema.ts";
+import { updateTenantHandler } from "../../../../../modules/tenancy/handlers/updateTenantHandler.ts";
+import { updateTenantHeadersSchema } from "../../../../../modules/tenancy/schemas/updateTenantHeadersSchema.ts";
+import { updateTenantPathSchema } from "../../../../../modules/tenancy/schemas/updateTenantPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../shared/schemas/tenantsDocumentSchema.ts";
 

@@ -1,5 +1,5 @@
 import { isUuid } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";

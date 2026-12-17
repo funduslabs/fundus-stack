@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicJwkSchema } from "../../../shared/clientKeys/index.ts";
+import { publicJwkSchema } from "../../../shared/clientKeys/publicJwkSchema.ts";
 
 /**
  * The OpenAPI component `ServiceAccountCredentialsCreateDocument`: a

@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  createRelationshipUpdateHandler,
-  createRelationshipUpdateHeadersSchema,
-  relationshipUpdatesCreateDocumentSchema,
-  relationshipUpdatesDocumentSchema,
-} from "../../../../../modules/access/index.ts";
+import { createRelationshipUpdateHandler } from "../../../../../modules/access/handlers/createRelationshipUpdateHandler.ts";
+import { createRelationshipUpdateHeadersSchema } from "../../../../../modules/access/schemas/createRelationshipUpdateHeadersSchema.ts";
+import { relationshipUpdatesCreateDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesCreateDocumentSchema.ts";
+import { relationshipUpdatesDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

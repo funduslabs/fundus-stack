@@ -1,7 +1,7 @@
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { isUuid } from "@fundusstack/core";
 import { z } from "zod";
-import { clientJwksSchema } from "../shared/clientKeys/index.ts";
+import { clientJwksSchema } from "../shared/clientKeys/clientJwksSchema.ts";
 import { isCustomerServiceSlug } from "../shared/isCustomerServiceSlug.ts";
 import { isPlatformEventNamespace } from "./isPlatformEventNamespace.ts";
 

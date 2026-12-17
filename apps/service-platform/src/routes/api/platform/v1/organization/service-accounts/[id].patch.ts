@@ -6,15 +6,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  serviceAccountsDocumentSchema,
-  serviceAccountsUpdateDocumentSchema,
-  updateServiceAccountHandler,
-  updateServiceAccountHeadersSchema,
-  updateServiceAccountPathSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
+import { serviceAccountsUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsUpdateDocumentSchema.ts";
+import { updateServiceAccountHandler } from "../../../../../../modules/directory/handlers/updateServiceAccountHandler.ts";
+import { updateServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountHeadersSchema.ts";
+import { updateServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

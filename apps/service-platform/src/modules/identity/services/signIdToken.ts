@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { signPlatformJwt } from "../../../shared/signing/index.ts";
+import { signPlatformJwt } from "../../../shared/signing/signPlatformJwt.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { IdTokenInput } from "../interfaces/IdTokenInput.ts";
 import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";

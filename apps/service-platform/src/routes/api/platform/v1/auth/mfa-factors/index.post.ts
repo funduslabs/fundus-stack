@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createUserMfaFactorHandler,
-  createUserMfaFactorHeadersSchema,
-  createUserMfaFactorResponse201Schema,
-  mfaFactorsCreateDocumentSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { createUserMfaFactorHandler } from "../../../../../../modules/identity/handlers/createUserMfaFactorHandler.ts";
+import { createUserMfaFactorHeadersSchema } from "../../../../../../modules/identity/schemas/createUserMfaFactorHeadersSchema.ts";
+import { createUserMfaFactorResponse201Schema } from "../../../../../../modules/identity/schemas/createUserMfaFactorResponse201Schema.ts";
+import { mfaFactorsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/mfaFactorsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

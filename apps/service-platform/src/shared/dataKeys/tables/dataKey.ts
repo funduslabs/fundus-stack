@@ -1,6 +1,6 @@
 import { integer, primaryKey, text, timestamp, pgPolicy } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { platformSchema } from "../../database/index.ts";
+import { platformSchema } from "../../database/tables/platformSchema.ts";
 
 /**
  * The wrapped data keys of envelope encryption (`@fundusstack/secrets`): one

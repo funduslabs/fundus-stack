@@ -1,4 +1,4 @@
-import type { RegistryContext } from "../products/index.ts";
+import type { RegistryContext } from "../products/interfaces/RegistryContext.ts";
 import type { PermissionDefinition } from "./interfaces/PermissionDefinition.ts";
 import { platformPermissions } from "./platformPermissions.ts";
 

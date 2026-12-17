@@ -1,6 +1,8 @@
-import { createRecoveryCode, hashToken, normalizeRecoveryCode } from "../../../shared/crypto/index.ts";
+import { createRecoveryCode } from "../../../shared/crypto/createRecoveryCode.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
+import { normalizeRecoveryCode } from "../../../shared/crypto/normalizeRecoveryCode.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { GenerateRecoveryCodesInput } from "../interfaces/GenerateRecoveryCodesInput.ts";
 import { deleteRecoveryCodes } from "../repositories/deleteRecoveryCodes.ts";
 import { insertRecoveryCodes } from "../repositories/insertRecoveryCodes.ts";

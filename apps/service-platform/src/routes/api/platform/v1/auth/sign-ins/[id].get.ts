@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  getSignInHandler,
-  getSignInPathSchema,
-  getSignInQuerySchema,
-  signInsDocumentSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { getSignInHandler } from "../../../../../../modules/identity/handlers/getSignInHandler.ts";
+import { getSignInPathSchema } from "../../../../../../modules/identity/schemas/getSignInPathSchema.ts";
+import { getSignInQuerySchema } from "../../../../../../modules/identity/schemas/getSignInQuerySchema.ts";
+import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

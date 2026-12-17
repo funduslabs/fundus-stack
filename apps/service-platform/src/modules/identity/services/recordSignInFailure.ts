@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInFailureInput } from "../interfaces/SignInFailureInput.ts";
 import type { VerificationResult } from "../interfaces/VerificationResult.ts";

@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  getWebhookDeliveryHandler,
-  getWebhookDeliveryPathSchema,
-  getWebhookDeliveryQuerySchema,
-  webhookDeliveriesDocumentSchema,
-} from "../../../../../../modules/webhooks/index.ts";
+import { getWebhookDeliveryHandler } from "../../../../../../modules/webhooks/handlers/getWebhookDeliveryHandler.ts";
+import { getWebhookDeliveryPathSchema } from "../../../../../../modules/webhooks/schemas/getWebhookDeliveryPathSchema.ts";
+import { getWebhookDeliveryQuerySchema } from "../../../../../../modules/webhooks/schemas/getWebhookDeliveryQuerySchema.ts";
+import { webhookDeliveriesDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookDeliveriesDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -1,5 +1,7 @@
 import { foreignKey, index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
 
 /**
  * The teams of a tenant. A team with a parent is a subteam; SpiceDB holds

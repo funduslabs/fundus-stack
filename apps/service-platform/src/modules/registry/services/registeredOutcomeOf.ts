@@ -1,4 +1,4 @@
-import type { ProductStatus } from "../../../shared/products/index.ts";
+import type { ProductStatus } from "../../../shared/products/interfaces/ProductStatus.ts";
 import type { ManifestOutcomeInput } from "../interfaces/ManifestOutcomeInput.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";

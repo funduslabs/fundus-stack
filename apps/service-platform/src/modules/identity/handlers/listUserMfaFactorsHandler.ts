@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { listUserMfaFactors } from "../services/listUserMfaFactors.ts";
-import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
 import { readExistingUser } from "../../../services/readExistingUser.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";

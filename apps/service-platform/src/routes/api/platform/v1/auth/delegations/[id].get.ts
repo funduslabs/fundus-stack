@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  delegationsDocumentSchema,
-  getDelegationHandler,
-  getDelegationPathSchema,
-  getDelegationQuerySchema,
-} from "../../../../../../modules/identity/index.ts";
+import { delegationsDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsDocumentSchema.ts";
+import { getDelegationHandler } from "../../../../../../modules/identity/handlers/getDelegationHandler.ts";
+import { getDelegationPathSchema } from "../../../../../../modules/identity/schemas/getDelegationPathSchema.ts";
+import { getDelegationQuerySchema } from "../../../../../../modules/identity/schemas/getDelegationQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

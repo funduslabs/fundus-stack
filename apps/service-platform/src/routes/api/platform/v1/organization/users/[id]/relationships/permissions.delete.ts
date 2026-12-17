@@ -5,15 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  removeUserPermissionsHandler,
-  removeUserPermissionsPathSchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { removeUserPermissionsHandler } from "../../../../../../../../modules/directory/handlers/removeUserPermissionsHandler.ts";
+import { removeUserPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/removeUserPermissionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
-import { accessOperations } from "../../../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

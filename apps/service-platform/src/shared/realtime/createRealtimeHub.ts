@@ -1,5 +1,5 @@
 import type { EventEnvelope } from "@fundusstack/core";
-import { createValkeyConnection } from "../clients/valkey/index.ts";
+import { createValkeyConnection } from "../clients/valkey/createValkeyConnection.ts";
 import type { RealtimeHub } from "./interfaces/RealtimeHub.ts";
 import type { RealtimeHubInput } from "./interfaces/RealtimeHubInput.ts";
 import type { RealtimeListener } from "./interfaces/RealtimeListener.ts";

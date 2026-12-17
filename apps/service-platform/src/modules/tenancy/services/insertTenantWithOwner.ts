@@ -1,4 +1,5 @@
-import { emitEvent, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { InsertTenantWithOwnerInput } from "../interfaces/InsertTenantWithOwnerInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";

@@ -1,13 +1,12 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  localModulesListDocumentSchema,
-  listLocalModulesHandler,
-  listLocalModulesQuerySchema,
-} from "../../../../../../modules/registry/index.ts";
+import { localModulesListDocumentSchema } from "../../../../../../modules/registry/schemas/localModulesListDocumentSchema.ts";
+import { listLocalModulesHandler } from "../../../../../../modules/registry/handlers/listLocalModulesHandler.ts";
+import { listLocalModulesQuerySchema } from "../../../../../../modules/registry/schemas/listLocalModulesQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

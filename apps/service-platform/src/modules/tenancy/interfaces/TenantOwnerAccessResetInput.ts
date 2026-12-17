@@ -1,6 +1,6 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { Actor } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 

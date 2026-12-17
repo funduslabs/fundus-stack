@@ -1,7 +1,8 @@
 import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { type PermissionDefinition, assertTenantPermission } from "../../../shared/authorization/index.ts";
+import type { PermissionDefinition } from "../../../shared/authorization/interfaces/PermissionDefinition.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";

@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  authorizedApplicationsListDocumentSchema,
-  listUserApplicationsHandler,
-  listUserApplicationsPathSchema,
-  listUserApplicationsQuerySchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { authorizedApplicationsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/authorizedApplicationsListDocumentSchema.ts";
+import { listUserApplicationsHandler } from "../../../../../../../../modules/identity/handlers/listUserApplicationsHandler.ts";
+import { listUserApplicationsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserApplicationsPathSchema.ts";
+import { listUserApplicationsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserApplicationsQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

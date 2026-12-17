@@ -4,15 +4,14 @@ import {
   readValidatedQuery,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  deleteServiceAccountHandler,
-  deleteServiceAccountHeadersSchema,
-  deleteServiceAccountPathSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { deleteServiceAccountHandler } from "../../../../../../modules/directory/handlers/deleteServiceAccountHandler.ts";
+import { deleteServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/deleteServiceAccountHeadersSchema.ts";
+import { deleteServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/deleteServiceAccountPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

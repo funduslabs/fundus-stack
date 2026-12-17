@@ -1,4 +1,4 @@
-import { sendMail } from "../../../shared/clients/mailer/index.ts";
+import { sendMail } from "../../../shared/clients/mailer/sendMail.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { InvitationMailInput } from "../../../interfaces/InvitationMailInput.ts";
 

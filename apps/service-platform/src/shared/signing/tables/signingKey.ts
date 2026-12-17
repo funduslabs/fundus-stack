@@ -1,4 +1,4 @@
-import { uuidColumn } from "../../database/index.ts";
+import { uuidColumn } from "../../database/uuidColumn.ts";
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../database/tables/platformSchema.ts";
 import type { PublicSigningJwk } from "../interfaces/PublicSigningJwk.ts";

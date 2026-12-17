@@ -1,6 +1,7 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
+import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
 import { toNamespaceWriterUpdates } from "../mappers/toNamespaceWriterUpdates.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";

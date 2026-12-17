@@ -1,8 +1,6 @@
-import {
-  heldTenantPermissions,
-  permissionNotHeldError,
-  type TenantPermission,
-} from "../../../shared/authorization/index.ts";
+import { heldTenantPermissions } from "../../../shared/authorization/heldTenantPermissions.ts";
+import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
+import type { TenantPermission } from "../../../shared/authorization/interfaces/TenantPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
 

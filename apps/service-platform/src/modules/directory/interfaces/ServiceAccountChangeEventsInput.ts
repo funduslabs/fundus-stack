@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ServiceAccountChanges } from "./ServiceAccountChanges.ts";
 

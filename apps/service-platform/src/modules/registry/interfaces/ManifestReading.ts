@@ -1,4 +1,5 @@
-import type { ProductManifest, ProductStatus } from "../../../shared/products/index.ts";
+import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { ProductStatus } from "../../../shared/products/interfaces/ProductStatus.ts";
 
 /**
  * What reading one product's manifest gave.

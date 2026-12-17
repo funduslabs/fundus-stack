@@ -1,6 +1,6 @@
 import type { ListRowsRequest } from "@fundusstack/server";
 import { asc, desc, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../shared/database/index.ts";
+import { keysetCondition } from "../../../shared/database/keysetCondition.ts";
 import type { SortConditions } from "../interfaces/SortConditions.ts";
 
 /**

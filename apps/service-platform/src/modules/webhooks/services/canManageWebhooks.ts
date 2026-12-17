@@ -1,4 +1,4 @@
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
 import type { VerifyUserMfaFactorInput } from "../interfaces/VerifyUserMfaFactorInput.ts";

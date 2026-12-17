@@ -1,7 +1,7 @@
-import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { hashToken } from "../../../shared/crypto/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

@@ -1,5 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import { assertTenantPermission, hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
+import { hasResourcePermission } from "../../../shared/authorization/hasResourcePermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
 

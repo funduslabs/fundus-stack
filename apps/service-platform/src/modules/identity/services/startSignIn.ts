@@ -1,7 +1,10 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { createEmailCode, createOpaqueToken, hashCode, hashToken } from "../../../shared/crypto/index.ts";
+import { createEmailCode } from "../../../shared/crypto/createEmailCode.ts";
+import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
+import { hashCode } from "../../../shared/crypto/hashCode.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enforceRateLimit } from "../../../shared/rateLimits/index.ts";
+import { enforceRateLimit } from "../../../shared/rateLimits/enforceRateLimit.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { StartSignInInput } from "../interfaces/StartSignInInput.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";

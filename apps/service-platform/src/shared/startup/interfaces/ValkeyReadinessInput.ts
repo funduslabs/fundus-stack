@@ -1,4 +1,4 @@
-import type { RealtimeHub } from "../../realtime/index.ts";
+import type { RealtimeHub } from "../../realtime/interfaces/RealtimeHub.ts";
 
 /**
  * What the Valkey readiness check needs.

@@ -1,7 +1,9 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { isOperatorEvent, platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
+import { isOperatorEvent } from "../../../shared/outbox/isOperatorEvent.ts";
+import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
+import { serviceOfEventType } from "../../../shared/outbox/serviceOfEventType.ts";
 import type { CreateNotificationsInput } from "../interfaces/CreateNotificationsInput.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { fillLink } from "../mappers/fillLink.ts";

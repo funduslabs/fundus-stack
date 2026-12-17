@@ -1,5 +1,7 @@
 import { integer, jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import { tenantIsolationPolicy } from "../../../shared/database/tenantIsolationPolicy.ts";
+import { uuidColumn } from "../../../shared/database/uuidColumn.ts";
 
 /**
  * The webhook subscriptions of a tenant (ADR G-0012 §9.4): an endpoint, the

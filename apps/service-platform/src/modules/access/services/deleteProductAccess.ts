@@ -1,6 +1,6 @@
 import { readRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { StoredRelationship } from "@fundusstack/authz";
-import { catalogPermissions } from "../../../shared/authorization/index.ts";
+import { catalogPermissions } from "../../../shared/authorization/catalogPermissions.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ProductAccessInput } from "../../../interfaces/ProductAccessInput.ts";

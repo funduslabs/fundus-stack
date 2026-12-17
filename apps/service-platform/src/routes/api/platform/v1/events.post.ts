@@ -5,14 +5,13 @@ import {
   readValidatedRequestBody,
 } from "../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../http/readRequestContext.ts";
-import {
-  eventsCreateDocumentSchema,
-  eventsDocumentSchema,
-  publishEventHandler,
-  publishEventHeadersSchema,
-} from "../../../../modules/events/index.ts";
+import { eventsCreateDocumentSchema } from "../../../../modules/events/schemas/eventsCreateDocumentSchema.ts";
+import { eventsDocumentSchema } from "../../../../modules/events/schemas/eventsDocumentSchema.ts";
+import { publishEventHandler } from "../../../../modules/events/handlers/publishEventHandler.ts";
+import { publishEventHeadersSchema } from "../../../../modules/events/schemas/publishEventHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

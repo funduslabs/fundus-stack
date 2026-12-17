@@ -1,5 +1,5 @@
-import type { PermissionDefinition } from "../shared/authorization/index.ts";
-import type { TenantTransaction } from "../shared/database/index.ts";
+import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
+import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
 import { listCustomerServiceManifests } from "../repositories/listCustomerServiceManifests.ts";
 
 /**

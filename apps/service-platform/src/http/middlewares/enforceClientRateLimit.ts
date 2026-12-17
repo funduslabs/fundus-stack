@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
-import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
+import { enforceRateLimit } from "../../shared/rateLimits/enforceRateLimit.ts";
 
 /**
  * Counts one API request of the client address against

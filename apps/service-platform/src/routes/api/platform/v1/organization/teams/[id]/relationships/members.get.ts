@@ -1,13 +1,12 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  listTeamMembersHandler,
-  listTeamMembersPathSchema,
-  listTeamMembersQuerySchema,
-} from "../../../../../../../../modules/directory/index.ts";
+import { listTeamMembersHandler } from "../../../../../../../../modules/directory/handlers/listTeamMembersHandler.ts";
+import { listTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersPathSchema.ts";
+import { listTeamMembersQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
 
 defineRouteMeta({

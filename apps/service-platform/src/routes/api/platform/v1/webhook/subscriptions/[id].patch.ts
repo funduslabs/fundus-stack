@@ -6,15 +6,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  updateWebhookSubscriptionHandler,
-  updateWebhookSubscriptionHeadersSchema,
-  updateWebhookSubscriptionPathSchema,
-  webhookSubscriptionsDocumentSchema,
-  webhookSubscriptionsUpdateDocumentSchema,
-} from "../../../../../../modules/webhooks/index.ts";
+import { updateWebhookSubscriptionHandler } from "../../../../../../modules/webhooks/handlers/updateWebhookSubscriptionHandler.ts";
+import { updateWebhookSubscriptionHeadersSchema } from "../../../../../../modules/webhooks/schemas/updateWebhookSubscriptionHeadersSchema.ts";
+import { updateWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/updateWebhookSubscriptionPathSchema.ts";
+import { webhookSubscriptionsDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsDocumentSchema.ts";
+import { webhookSubscriptionsUpdateDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsUpdateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

@@ -1,4 +1,4 @@
-import { withTenantTransaction } from "../shared/database/index.ts";
+import { withTenantTransaction } from "../shared/database/withTenantTransaction.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import type { RealmTransactionInput } from "../interfaces/RealmTransactionInput.ts";
 import { partitionOf } from "./partitionOf.ts";

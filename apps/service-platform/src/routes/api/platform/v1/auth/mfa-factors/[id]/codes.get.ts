@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import {
-  getUserMfaRecoveryCodesHandler,
-  getUserMfaRecoveryCodesPathSchema,
-  getUserMfaRecoveryCodesQuerySchema,
-  recoveryCodeSetsDocumentSchema,
-} from "../../../../../../../modules/identity/index.ts";
+import { getUserMfaRecoveryCodesHandler } from "../../../../../../../modules/identity/handlers/getUserMfaRecoveryCodesHandler.ts";
+import { getUserMfaRecoveryCodesPathSchema } from "../../../../../../../modules/identity/schemas/getUserMfaRecoveryCodesPathSchema.ts";
+import { getUserMfaRecoveryCodesQuerySchema } from "../../../../../../../modules/identity/schemas/getUserMfaRecoveryCodesQuerySchema.ts";
+import { recoveryCodeSetsDocumentSchema } from "../../../../../../../modules/identity/schemas/recoveryCodeSetsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

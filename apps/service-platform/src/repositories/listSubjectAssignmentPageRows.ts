@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
-import { keysetCondition, type TenantTransaction } from "../shared/database/index.ts";
+import { keysetCondition } from "../shared/database/keysetCondition.ts";
+import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import type { SubjectAssignmentListQuery } from "../interfaces/SubjectAssignmentListQuery.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";

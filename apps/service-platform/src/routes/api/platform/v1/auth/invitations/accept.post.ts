@@ -1,20 +1,16 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedQuery, readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  acceptInvitationHandler,
-  invitationAcceptancesCreateDocumentSchema,
-  signInsDocumentSchema,
-} from "../../../../../../modules/identity/index.ts";
-import { acceptInvitationToken } from "../../../../../../modules/directory/index.ts";
+import { acceptInvitationHandler } from "../../../../../../modules/identity/handlers/acceptInvitationHandler.ts";
+import { invitationAcceptancesCreateDocumentSchema } from "../../../../../../modules/identity/schemas/invitationAcceptancesCreateDocumentSchema.ts";
+import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
+import { acceptInvitationToken } from "../../../../../../modules/directory/services/acceptInvitationToken.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/index.ts";
+import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {

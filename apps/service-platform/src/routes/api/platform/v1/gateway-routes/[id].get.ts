@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import {
-  gatewayRoutePathSchema,
-  gatewayRoutesDocumentSchema,
-  getGatewayRouteHandler,
-  getGatewayRouteQuerySchema,
-} from "../../../../../modules/registry/index.ts";
+import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/gatewayRoutePathSchema.ts";
+import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
+import { getGatewayRouteHandler } from "../../../../../modules/registry/handlers/getGatewayRouteHandler.ts";
+import { getGatewayRouteQuerySchema } from "../../../../../modules/registry/schemas/getGatewayRouteQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema } from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
 
 /**
  * That a tenant of the installation was deleted, so `platform.setup` never

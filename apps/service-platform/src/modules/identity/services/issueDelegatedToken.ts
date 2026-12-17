@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
+import { SERVICE_JWT_SECONDS } from "../../../shared/signing/SERVICE_JWT_SECONDS.ts";
+import { signServiceJwt } from "../../../shared/signing/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import type { IssueDelegatedTokenInput } from "../interfaces/IssueDelegatedTokenInput.ts";
 import type { ServiceToken } from "../interfaces/ServiceToken.ts";

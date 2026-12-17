@@ -1,4 +1,4 @@
-import type { RegisteredProduct } from "../../../shared/products/index.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 
 /**
  * The assertion of a jwt-bearer grant and the service that presents it.

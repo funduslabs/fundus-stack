@@ -4,13 +4,12 @@ import {
   readValidatedQuery,
 } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  revokeServiceAccountCredentialHandler,
-  revokeServiceAccountCredentialHeadersSchema,
-  revokeServiceAccountCredentialPathSchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { revokeServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/handlers/revokeServiceAccountCredentialHandler.ts";
+import { revokeServiceAccountCredentialHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialHeadersSchema.ts";
+import { revokeServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

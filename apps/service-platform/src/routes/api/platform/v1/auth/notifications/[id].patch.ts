@@ -6,15 +6,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  notificationPathSchema,
-  notificationsDocumentSchema,
-  notificationsUpdateDocumentSchema,
-  updateNotificationHandler,
-  updateNotificationHeadersSchema,
-} from "../../../../../../modules/notifications/index.ts";
+import { notificationPathSchema } from "../../../../../../modules/notifications/schemas/notificationPathSchema.ts";
+import { notificationsDocumentSchema } from "../../../../../../modules/notifications/schemas/notificationsDocumentSchema.ts";
+import { notificationsUpdateDocumentSchema } from "../../../../../../modules/notifications/schemas/notificationsUpdateDocumentSchema.ts";
+import { updateNotificationHandler } from "../../../../../../modules/notifications/handlers/updateNotificationHandler.ts";
+import { updateNotificationHeadersSchema } from "../../../../../../modules/notifications/schemas/updateNotificationHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

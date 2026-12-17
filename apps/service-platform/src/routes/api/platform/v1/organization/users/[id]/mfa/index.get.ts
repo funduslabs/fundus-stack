@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
-import {
-  listUserMfaFactorsHandler,
-  listUserMfaFactorsPathSchema,
-  listUserMfaFactorsQuerySchema,
-  mfaFactorsListDocumentSchema,
-} from "../../../../../../../../modules/identity/index.ts";
+import { listUserMfaFactorsHandler } from "../../../../../../../../modules/identity/handlers/listUserMfaFactorsHandler.ts";
+import { listUserMfaFactorsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsPathSchema.ts";
+import { listUserMfaFactorsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsQuerySchema.ts";
+import { mfaFactorsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/mfaFactorsListDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

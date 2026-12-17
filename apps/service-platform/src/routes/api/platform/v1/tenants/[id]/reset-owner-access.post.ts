@@ -6,22 +6,18 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
-import { resetUserCredentials } from "../../../../../../modules/identity/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
+import { resetUserCredentials } from "../../../../../../modules/identity/services/resetUserCredentials.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  resetTenantOwnerAccessHandler,
-  resetTenantOwnerAccessHeadersSchema,
-  resetTenantOwnerAccessPathSchema,
-  resetTenantOwnerAccessRequestBodySchema,
-} from "../../../../../../modules/tenancy/index.ts";
+import { resetTenantOwnerAccessHandler } from "../../../../../../modules/tenancy/handlers/resetTenantOwnerAccessHandler.ts";
+import { resetTenantOwnerAccessHeadersSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessHeadersSchema.ts";
+import { resetTenantOwnerAccessPathSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessPathSchema.ts";
+import { resetTenantOwnerAccessRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
-import { directoryOperations } from "../../../../../../modules/directory/index.ts";
+import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
 
 defineRouteMeta({
   openAPI: {

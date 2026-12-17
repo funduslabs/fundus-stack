@@ -1,7 +1,8 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../http/readRequestContext.ts";
-import { getAuthorizationServerMetadataHandler } from "../../modules/identity/index.ts";
+import { getAuthorizationServerMetadataHandler } from "../../modules/identity/handlers/getAuthorizationServerMetadataHandler.ts";
 import { authorizationServerMetadataSchema } from "../../shared/schemas/authorizationServerMetadataSchema.ts";
 
 defineRouteMeta({

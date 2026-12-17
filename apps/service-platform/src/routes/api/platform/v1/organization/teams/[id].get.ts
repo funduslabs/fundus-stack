@@ -1,14 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
 import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  getTeamHandler,
-  getTeamPathSchema,
-  getTeamQuerySchema,
-  teamsDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { getTeamHandler } from "../../../../../../modules/directory/handlers/getTeamHandler.ts";
+import { getTeamPathSchema } from "../../../../../../modules/directory/schemas/getTeamPathSchema.ts";
+import { getTeamQuerySchema } from "../../../../../../modules/directory/schemas/getTeamQuerySchema.ts";
+import { teamsDocumentSchema } from "../../../../../../modules/directory/schemas/teamsDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

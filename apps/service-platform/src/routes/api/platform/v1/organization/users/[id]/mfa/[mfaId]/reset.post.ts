@@ -5,17 +5,13 @@ import {
   readValidatedQuery,
 } from "../../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../../http/readRequestContext.ts";
-import {
-  resetUserMfaFactorHandler,
-  resetUserMfaFactorHeadersSchema,
-  resetUserMfaFactorPathSchema,
-} from "../../../../../../../../../modules/identity/index.ts";
+import { resetUserMfaFactorHandler } from "../../../../../../../../../modules/identity/handlers/resetUserMfaFactorHandler.ts";
+import { resetUserMfaFactorHeadersSchema } from "../../../../../../../../../modules/identity/schemas/resetUserMfaFactorHeadersSchema.ts";
+import { resetUserMfaFactorPathSchema } from "../../../../../../../../../modules/identity/schemas/resetUserMfaFactorPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../../../../shared/schemas/usersDocumentSchema.ts";
 

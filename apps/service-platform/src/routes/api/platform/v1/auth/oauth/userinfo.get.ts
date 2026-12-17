@@ -1,7 +1,9 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import { getUserinfoHandler, userinfoClaimsSchema } from "../../../../../../modules/identity/index.ts";
+import { getUserinfoHandler } from "../../../../../../modules/identity/handlers/getUserinfoHandler.ts";
+import { userinfoClaimsSchema } from "../../../../../../modules/identity/schemas/userinfoClaimsSchema.ts";
 
 defineRouteMeta({
   openAPI: {

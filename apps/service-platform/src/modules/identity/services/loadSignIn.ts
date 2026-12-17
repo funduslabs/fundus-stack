@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import { hashToken } from "../../../shared/crypto/index.ts";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { SignIn } from "../interfaces/SignIn.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { findSignIn } from "../repositories/findSignIn.ts";

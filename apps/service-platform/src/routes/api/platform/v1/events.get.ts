@@ -1,14 +1,13 @@
 import { readValidatedQuery } from "../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../http/readRequestContext.ts";
-import {
-  eventEnvelopeSchema,
-  streamEventsHandler,
-  streamEventsQuerySchema,
-  streamEventsResponse200Schema,
-} from "../../../../modules/events/index.ts";
-import { isStreamCredentialOpen } from "../../../../modules/identity/index.ts";
+import { eventEnvelopeSchema } from "../../../../modules/events/schemas/eventEnvelopeSchema.ts";
+import { streamEventsHandler } from "../../../../modules/events/handlers/streamEventsHandler.ts";
+import { streamEventsQuerySchema } from "../../../../modules/events/schemas/streamEventsQuerySchema.ts";
+import { streamEventsResponse200Schema } from "../../../../modules/events/schemas/streamEventsResponse200Schema.ts";
+import { isStreamCredentialOpen } from "../../../../modules/identity/services/isStreamCredentialOpen.ts";
 
 defineRouteMeta({
   openAPI: {

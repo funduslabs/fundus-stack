@@ -1,5 +1,6 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent, enqueueRelationshipDelete } from "../../../shared/outbox/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { enqueueRelationshipDelete } from "../../../shared/outbox/enqueueRelationshipDelete.ts";
 import type { EndDelegationInput } from "../interfaces/EndDelegationInput.ts";
 
 /**

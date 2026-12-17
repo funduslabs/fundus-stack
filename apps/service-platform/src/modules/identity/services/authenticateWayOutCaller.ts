@@ -2,9 +2,9 @@ import { attemptSync, isUuid } from "@fundusstack/core";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { platformSlug } from "../../../shared/outbox/index.ts";
-import { findRegisteredProduct } from "../../../shared/products/index.ts";
-import { verifyServiceJwt } from "../../../shared/signing/index.ts";
+import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
+import { verifyServiceJwt } from "../../../shared/signing/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 

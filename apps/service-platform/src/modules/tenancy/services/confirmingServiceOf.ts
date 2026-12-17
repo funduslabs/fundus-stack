@@ -1,6 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct, type RegisteredProduct } from "../../../shared/products/index.ts";
+import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 
 /**
  * The service whose credential makes the request: only that says which

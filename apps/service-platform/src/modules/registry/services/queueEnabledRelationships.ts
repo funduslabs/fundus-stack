@@ -1,5 +1,6 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import { enqueueRelationshipDelete, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { enqueueRelationshipDelete } from "../../../shared/outbox/enqueueRelationshipDelete.ts";
+import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
 import { toEnabledRelationships } from "../mappers/toEnabledRelationships.ts";
 import type { QueueEnabledRelationshipsInput } from "../interfaces/QueueEnabledRelationshipsInput.ts";
 

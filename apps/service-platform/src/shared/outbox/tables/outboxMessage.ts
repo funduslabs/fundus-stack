@@ -1,4 +1,4 @@
-import { uuidColumn } from "../../database/index.ts";
+import { uuidColumn } from "../../database/uuidColumn.ts";
 import type { RelationshipFilter, RelationshipUpdate } from "@fundusstack/authz";
 import type { OutboxPayload } from "@fundusstack/events-server";
 import { sql } from "drizzle-orm";

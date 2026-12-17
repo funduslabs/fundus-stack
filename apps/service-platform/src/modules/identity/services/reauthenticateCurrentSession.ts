@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { MfaCodeInput } from "../interfaces/MfaCodeInput.ts";
 import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";

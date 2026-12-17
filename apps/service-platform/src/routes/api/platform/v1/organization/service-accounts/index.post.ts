@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createServiceAccountHandler,
-  createServiceAccountHeadersSchema,
-  serviceAccountsCreateDocumentSchema,
-  serviceAccountsDocumentSchema,
-} from "../../../../../../modules/directory/index.ts";
+import { createServiceAccountHandler } from "../../../../../../modules/directory/handlers/createServiceAccountHandler.ts";
+import { createServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/createServiceAccountHeadersSchema.ts";
+import { serviceAccountsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsCreateDocumentSchema.ts";
+import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({

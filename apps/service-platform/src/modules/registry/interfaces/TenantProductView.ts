@@ -1,4 +1,4 @@
-import type { RegisteredProduct } from "../../../shared/products/index.ts";
+import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
 import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 
 /**

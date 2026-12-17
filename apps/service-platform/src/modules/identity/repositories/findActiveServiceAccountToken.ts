@@ -1,5 +1,5 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 import type { ServiceAccountToken } from "../interfaces/ServiceAccountToken.ts";
 import type { ServiceAccountTokenLookup } from "../interfaces/ServiceAccountTokenLookup.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";

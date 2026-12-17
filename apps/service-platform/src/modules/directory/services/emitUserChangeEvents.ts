@@ -1,5 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { UserChangeEventsInput } from "../interfaces/UserChangeEventsInput.ts";
 

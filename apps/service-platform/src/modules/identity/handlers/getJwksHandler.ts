@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import { publishedJwks } from "../../../shared/signing/index.ts";
+import { publishedJwks } from "../../../shared/signing/publishedJwks.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 
 /**

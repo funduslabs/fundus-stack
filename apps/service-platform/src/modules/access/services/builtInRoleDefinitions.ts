@@ -1,4 +1,4 @@
-import { platformPermissions } from "../../../shared/authorization/index.ts";
+import { platformPermissions } from "../../../shared/authorization/platformPermissions.ts";
 import type { BuiltInRoleDefinition } from "../interfaces/BuiltInRoleDefinition.ts";
 
 /**

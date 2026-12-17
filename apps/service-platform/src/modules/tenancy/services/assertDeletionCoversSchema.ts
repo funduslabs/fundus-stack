@@ -1,9 +1,7 @@
 import { sql } from "drizzle-orm";
-import {
-  platformSchema,
-  type TenantDataTable,
-  type TenantTransaction,
-} from "../../../shared/database/index.ts";
+import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import type { TenantDataTable } from "../../../shared/database/interfaces/TenantDataTable.ts";
+import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
 
 /**
  * Throws unless every table of the schema with a column `tenant_id` is one of

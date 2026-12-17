@@ -1,4 +1,5 @@
-import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
+import { createOpaqueToken } from "../../../shared/crypto/createOpaqueToken.ts";
+import { hashToken } from "../../../shared/crypto/hashToken.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { ReissueOpenInvitationInput } from "../../../interfaces/ReissueOpenInvitationInput.ts";

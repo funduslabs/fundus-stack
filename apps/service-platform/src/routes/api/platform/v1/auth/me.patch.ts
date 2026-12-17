@@ -5,15 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../shared/schemas/usersDocumentSchema.ts";
-import {
-  meUpdateDocumentSchema,
-  updateMeHandler,
-  updateMeHeadersSchema,
-} from "../../../../../modules/directory/index.ts";
+import { meUpdateDocumentSchema } from "../../../../../modules/directory/schemas/meUpdateDocumentSchema.ts";
+import { updateMeHandler } from "../../../../../modules/directory/handlers/updateMeHandler.ts";
+import { updateMeHeadersSchema } from "../../../../../modules/directory/schemas/updateMeHeadersSchema.ts";
 
 defineRouteMeta({
   openAPI: {

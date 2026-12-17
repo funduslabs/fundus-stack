@@ -1,6 +1,7 @@
 import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission, hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
+import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

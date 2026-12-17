@@ -5,18 +5,14 @@ import {
   readValidatedRequestBody,
 } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  idempotency,
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../http/middlewares/index.ts";
+import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
+import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import {
-  createDelegationHandler,
-  createDelegationHeadersSchema,
-  delegationsCreateDocumentSchema,
-  delegationsDocumentSchema,
-} from "../../../../../../modules/identity/index.ts";
+import { createDelegationHandler } from "../../../../../../modules/identity/handlers/createDelegationHandler.ts";
+import { createDelegationHeadersSchema } from "../../../../../../modules/identity/schemas/createDelegationHeadersSchema.ts";
+import { delegationsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsCreateDocumentSchema.ts";
+import { delegationsDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
