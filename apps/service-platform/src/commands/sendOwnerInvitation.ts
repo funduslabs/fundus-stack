@@ -1,4 +1,4 @@
-import { sendInvitationMail } from "../modules/directory/index.ts";
+import { sendInvitationMail, directoryOperations } from "../modules/directory/index.ts";
 import { findSetupTenant, reissueOwnerInvitationOfTenant } from "../modules/tenancy/index.ts";
 import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 
@@ -14,6 +14,7 @@ export async function sendOwnerInvitation(context: ApplicationContext): Promise<
     throw new Error("platform.setup has created no tenant. Operators send an invitation again with the API.");
   }
   const invited = await reissueOwnerInvitationOfTenant(context, {
+    directory: directoryOperations,
     tenantId: tenant.id,
     actor: { type: "system" },
   });

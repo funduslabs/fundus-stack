@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { z } from "zod";
 import type { TenantOwnerAccessResetInput } from "./TenantOwnerAccessResetInput.ts";
 import type { resetTenantOwnerAccessPathSchema } from "../schemas/resetTenantOwnerAccessPathSchema.ts";
@@ -16,4 +17,6 @@ export interface ResetTenantOwnerAccessRequest {
   readonly body: z.output<typeof resetTenantOwnerAccessRequestBodySchema>;
   /** identity's `resetUserCredentials`, passed in by the route. */
   readonly resetUserCredentials: TenantOwnerAccessResetInput["resetUserCredentials"];
+  /** The steps of directory, passed in by the route. */
+  readonly directory: DirectoryOperations;
 }

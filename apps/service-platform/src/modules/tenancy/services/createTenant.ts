@@ -29,6 +29,9 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
     tenantId,
     work: async (transaction): Promise<TenantCreation> => {
       const created = await insertTenantWithOwner(context, {
+        directory: input.directory,
+        access: input.access,
+        registry: input.registry,
         transaction,
         actor: principalActorOf(context),
         ownerEmail: input.ownerEmail,
@@ -58,7 +61,11 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
   await completeTenantSetup(context, { tenantId }).catch((error: unknown) => {
     context.logger.warn("tenant setup not complete", { tenantId, error });
   });
-  await mailOwnerInvitation(context, { ...creation, ownerEmail: input.ownerEmail });
+  await mailOwnerInvitation(context, {
+    directory: input.directory,
+    ...creation,
+    ownerEmail: input.ownerEmail,
+  });
   return (await findTenantById(context, { tenantId })) ?? creation.tenant;
 }
 

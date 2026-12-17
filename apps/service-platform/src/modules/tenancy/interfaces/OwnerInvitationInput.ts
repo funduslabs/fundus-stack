@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 
 /**
@@ -8,4 +9,6 @@ export interface OwnerInvitationInput {
   readonly transaction: TenantTransaction;
   /** The address, lower case. */
   readonly email: string;
+  /** The steps of directory, passed in by the route or command. */
+  readonly directory: DirectoryOperations;
 }

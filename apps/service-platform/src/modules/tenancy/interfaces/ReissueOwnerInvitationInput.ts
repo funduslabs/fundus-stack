@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { Actor } from "@fundusstack/core";
 
 /**
@@ -8,4 +9,6 @@ export interface ReissueOwnerInvitationInput {
   readonly tenantId: string;
   /** The `actor` of the event. */
   readonly actor: Actor;
+  /** The steps of directory, passed in by the route, command or plugin. */
+  readonly directory: DirectoryOperations;
 }

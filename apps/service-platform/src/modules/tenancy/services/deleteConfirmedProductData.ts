@@ -4,7 +4,6 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import { hasOpenRelationships } from "../../../shared/outbox/index.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
-import { deleteProductAccess } from "../../access/index.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
@@ -56,7 +55,7 @@ export async function deleteConfirmedProductData(
         throw new Error(`The manifest of the product ${product} is unknown.`);
       }
       if (await hasOpenRelationships(transaction)) return false;
-      await deleteProductAccess(context, { transaction, product: installed });
+      await input.access.deleteProductAccess(context, { transaction, product: installed });
       await deleteProductDeletion(transaction, { product });
       return true;
     },

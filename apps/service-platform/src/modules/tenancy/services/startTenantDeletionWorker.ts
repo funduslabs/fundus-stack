@@ -1,10 +1,10 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { TenantDataTable } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { listTenantIdsBeingDeleted } from "../repositories/listTenantIdsBeingDeleted.ts";
 import { deleteConfirmedTenant } from "./deleteConfirmedTenant.ts";
+import type { TenantDeletionWorkerInput } from "../interfaces/TenantDeletionWorkerInput.ts";
 
 /**
  * Starts this replica's worker of the final deletions: every
@@ -14,10 +14,10 @@ import { deleteConfirmedTenant } from "./deleteConfirmedTenant.ts";
  */
 export function startTenantDeletionWorker(
   context: ApplicationContext,
-  tables: readonly TenantDataTable[],
+  input: TenantDeletionWorkerInput,
 ): BackgroundWorker {
   return startPollingWorker({
-    runRound: (trace) => deleteConfirmedTenants(tracedContextOf(context, trace), tables),
+    runRound: (trace) => deleteConfirmedTenants(tracedContextOf(context, trace), input),
     intervalMs: context.config.durations.tenantDeletionPoll,
     logger: context.logger,
     name: "tenant-deletion",
@@ -28,11 +28,11 @@ export function startTenantDeletionWorker(
 /** One round: deletes every tenant whose services all confirmed; one that fails is logged. */
 async function deleteConfirmedTenants(
   context: ApplicationContext,
-  tables: readonly TenantDataTable[],
+  input: TenantDeletionWorkerInput,
 ): Promise<"idle"> {
   for (const tenantId of await listTenantIdsBeingDeleted(context)) {
     try {
-      if (await deleteConfirmedTenant(context, { tenantId, tables })) {
+      if (await deleteConfirmedTenant(context, { tenantId, tables: input.tables, access: input.access })) {
         context.logger.info("tenant deleted", { tenantId });
       }
     } catch (error) {

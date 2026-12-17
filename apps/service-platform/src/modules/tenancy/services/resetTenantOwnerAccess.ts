@@ -1,6 +1,5 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { sendInvitationMail } from "../../directory/index.ts";
 import { readTenant } from "../services/readTenant.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { OwnerAccessResetInput } from "../interfaces/OwnerAccessResetInput.ts";
@@ -19,23 +18,26 @@ export async function resetTenantOwnerAccess(
 ): Promise<Tenant> {
   const tenant = await readTenant(context, input);
   const reset = await resetOwnerAccessOfTenant(context, {
+    directory: input.directory,
     tenant,
     email: input.email,
     actor: principalActorOf(context),
     resetUserCredentials: input.resetUserCredentials,
   });
   if (reset.kind === "invited") {
-    await sendInvitationMail(context, {
-      to: input.email.toLowerCase(),
-      organizationName: tenant.name,
-      host: tenant.host,
-      token: reset.token,
-    }).catch((error: unknown) => {
-      context.logger.error("owner invitation mail failed", {
-        tenantId: tenant.id,
-        error,
+    await input.directory
+      .sendInvitationMail(context, {
+        to: input.email.toLowerCase(),
+        organizationName: tenant.name,
+        host: tenant.host,
+        token: reset.token,
+      })
+      .catch((error: unknown) => {
+        context.logger.error("owner invitation mail failed", {
+          tenantId: tenant.id,
+          error,
+        });
       });
-    });
   }
   return tenant;
 }

@@ -1,7 +1,9 @@
 import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "../shared/createApplicationContext.ts";
 import { startApplication } from "../shared/startup/startApplication.ts";
-import { refreshProducts, syncEnabledProducts } from "../modules/registry/index.ts";
+import { refreshProducts, registryOperations, syncEnabledProducts } from "../modules/registry/index.ts";
+import { accessOperations } from "../modules/access/index.ts";
+import { directoryOperations } from "../modules/directory/index.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
 import {
   applySetup,
@@ -29,7 +31,12 @@ export default definePlugin((nitroApp) => {
   const application = createApplicationContext({ outboxConsumers });
   const running = startApplication(application, {
     refreshProducts,
-    applySetup,
+    applySetup: (context) =>
+      applySetup(context, {
+        directory: directoryOperations,
+        access: accessOperations,
+        registry: registryOperations,
+      }),
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, { tenantIds: await listTenantIds(context), isTenantChangeable }),
     syncOperators,
@@ -42,8 +49,8 @@ export default definePlugin((nitroApp) => {
       startWebhookDeliveryWorker,
       startSessionPurgeWorker,
       startNotificationPurgeWorker,
-      (context) => startTenantDeletionWorker(context, tenantDataTables),
-      startDataDeletionWorker,
+      (context) => startTenantDeletionWorker(context, { tables: tenantDataTables, access: accessOperations }),
+      (context) => startDataDeletionWorker(context, { access: accessOperations }),
     ],
   });
   application.logger.info("service started");

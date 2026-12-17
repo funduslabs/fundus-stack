@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { TenantOwnerAccessResetInput } from "./TenantOwnerAccessResetInput.ts";
 
 /**
@@ -12,4 +13,6 @@ export interface OwnerAccessResetInput {
   readonly reason: string;
   /** identity's `resetUserCredentials`, passed in by the route. */
   readonly resetUserCredentials: TenantOwnerAccessResetInput["resetUserCredentials"];
+  /** The steps of directory, passed in by the route, command or plugin. */
+  readonly directory: DirectoryOperations;
 }

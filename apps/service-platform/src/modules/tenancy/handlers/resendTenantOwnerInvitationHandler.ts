@@ -12,6 +12,9 @@ export async function resendTenantOwnerInvitationHandler(
   context: RequestContext,
   input: ResendTenantOwnerInvitationRequest,
 ): Promise<OperationResult> {
-  const tenant = await resendTenantOwnerInvitation(context, { tenantId: input.path.id });
+  const tenant = await resendTenantOwnerInvitation(context, {
+    tenantId: input.path.id,
+    directory: input.directory,
+  });
   return createResourceResult({ status: 200, resource: toTenantResource(tenant) });
 }

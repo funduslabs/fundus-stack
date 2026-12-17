@@ -21,9 +21,6 @@ export { updateInvitationHandler } from "./handlers/updateInvitationHandler.ts";
 export { updateTeamHandler } from "./handlers/updateTeamHandler.ts";
 export { updateUserHandler } from "./handlers/updateUserHandler.ts";
 export { acceptInvitationToken } from "./services/acceptInvitationToken.ts";
-export { inviteUser } from "./services/inviteUser.ts";
-export { reissueOpenInvitation } from "./services/reissueOpenInvitation.ts";
-export { reissueOwnerInvitation } from "./services/reissueOwnerInvitation.ts";
 export { sendInvitationMail } from "./services/sendInvitationMail.ts";
 
 export { addTeamPermissionsHandler } from "./handlers/addTeamPermissionsHandler.ts";
@@ -50,7 +47,6 @@ export { listServiceAccountsHandler } from "./handlers/listServiceAccountsHandle
 export { removeServiceAccountPermissionsHandler } from "./handlers/removeServiceAccountPermissionsHandler.ts";
 export { removeServiceAccountRolesHandler } from "./handlers/removeServiceAccountRolesHandler.ts";
 export { updateServiceAccountHandler } from "./handlers/updateServiceAccountHandler.ts";
-export { suspendServiceAccountsOfOwner } from "./services/suspendServiceAccountsOfOwner.ts";
 export { addServiceAccountPermissionsPathSchema } from "./schemas/addServiceAccountPermissionsPathSchema.ts";
 export { addServiceAccountRolesPathSchema } from "./schemas/addServiceAccountRolesPathSchema.ts";
 export { addTeamMembersPathSchema } from "./schemas/addTeamMembersPathSchema.ts";
@@ -133,3 +129,5 @@ export { updateMeHandler } from "./handlers/updateMeHandler.ts";
 export { getMeQuerySchema } from "./schemas/getMeQuerySchema.ts";
 export { meUpdateDocumentSchema } from "./schemas/meUpdateDocumentSchema.ts";
 export { updateMeHeadersSchema } from "./schemas/updateMeHeadersSchema.ts";
+export { directoryOperations } from "./services/directoryOperations.ts";
+export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";

@@ -2,7 +2,6 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
-import { reissueOwnerInvitation } from "../../directory/index.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
 import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
@@ -24,7 +23,7 @@ export function reissueOwnerInvitationOfTenant(
     work: async (transaction) => {
       await assertTenantChangeable(transaction);
       const ownerRoleId = await ownerRoleIdOf(context, { transaction });
-      const reissued = await reissueOwnerInvitation(context, { transaction, ownerRoleId });
+      const reissued = await input.directory.reissueOwnerInvitation(context, { transaction, ownerRoleId });
       if (reissued === undefined) return undefined;
       await emitEvent(transaction, {
         type: "platform.tenant.owner_invitation_resent",

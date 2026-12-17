@@ -20,9 +20,6 @@ export { listRoleAssigneesHandler } from "./handlers/listRoleAssigneesHandler.ts
 export { listRolesHandler } from "./handlers/listRolesHandler.ts";
 export { listSubjectResourcesHandler } from "./handlers/listSubjectResourcesHandler.ts";
 export { updateRoleHandler } from "./handlers/updateRoleHandler.ts";
-export { createBuiltInRoles } from "./services/createBuiltInRoles.ts";
-export { deleteProductAccess } from "./services/deleteProductAccess.ts";
-export { deleteTenantRelationships } from "./services/deleteTenantRelationships.ts";
 export { assigneeLinkageDocumentSchema } from "./schemas/assigneeLinkageDocumentSchema.ts";
 export { createRelationshipUpdateHeadersSchema } from "./schemas/createRelationshipUpdateHeadersSchema.ts";
 export { createRoleHeadersSchema } from "./schemas/createRoleHeadersSchema.ts";
