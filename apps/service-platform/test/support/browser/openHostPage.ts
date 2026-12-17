@@ -1,5 +1,6 @@
 import { CookieJar, JSDOM, VirtualConsole } from "jsdom";
 import { waitUntil } from "@fundusstack/testing";
+import { createTestClient } from "../createTestClient.ts";
 import type { HostPage } from "../interfaces/HostPage.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";
@@ -14,7 +15,9 @@ const SESSION_COOKIE = "__Host-fundus_session";
  * as a principal's browser (or the scenario's own, "I"): the page the service serves, its scripts and
  * the remotes it loads below `/_modules/` run as in a browser, with the
  * client's session cookie. jsdom has no `fetch`; the page gets Node's,
- * with the cookie and the client's address added. Waits until
+ * with the cookie and an address of its own added: like the real browser of
+ * `realBrowser.ts`, the page is a client of its own, so its requests do not
+ * share the rate limit of the principal's API calls. Waits until
  * the host rendered its layout or a page that says why it could not, and
  * keeps the page in the world until the scenario ends.
  */
@@ -25,6 +28,7 @@ export async function openHostPage(
   resolveTestHosts();
   const client =
     input.principal === undefined ? world.client : requirePrincipal(world, input.principal).client;
+  const address = createTestClient().clientAddress;
   const tenant = requireTenant(world, input.tenant);
   const origin = `http://${tenant.host}`;
   const errors: string[] = [];
@@ -56,7 +60,7 @@ export async function openHostPage(
         if (request.method !== "GET" && request.method !== "HEAD") {
           headers.set("origin", origin.replace(/^http:/u, "https:"));
         }
-        headers.set("x-forwarded-for", client.clientAddress);
+        headers.set("x-forwarded-for", address);
         return fetch(new Request(request, { headers }));
       };
       // Node's fetch classes, and its abort signals, which Node's Request accepts (jsdom's it refuses).
