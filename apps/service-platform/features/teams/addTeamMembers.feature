@@ -43,6 +43,19 @@ Feature: Add users or service accounts to a team
     And the error source pointer is "/data/1"
     And the response matches the documented schema
 
+  Scenario: A deleted user cannot be added
+    Given the organization "acme" has the member "carl"
+    And "alice" deleted the user "carl" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "{carl.id}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/1"
+    And SpiceDB has no relationship "team:{platform.id}#member@user:{carl.id}"
+
   Scenario: Nobody adds members to a team that confers more than they hold
     Given the organization "acme" has the admin "carol"
     And the product "notes" is enabled for the organization "acme"
