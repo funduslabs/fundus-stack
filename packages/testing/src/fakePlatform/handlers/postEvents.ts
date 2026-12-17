@@ -45,7 +45,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
     });
   }
   const { attributes } = parsed.data.data;
-  const { type, occurredAt, audience } = attributes;
+  const { type, occurredAt, audience, traceparent } = attributes;
   if (!type.startsWith(`${state.manifest.slug}.`)) {
     return err({
       code: "validation_failed",
@@ -62,6 +62,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
     occurredAt,
     data: attributes.data,
     ...(audience === undefined ? {} : { audience }),
+    ...(traceparent === undefined ? {} : { traceparent }),
     receivedAt: new Date().toISOString(),
   };
   const earlier = state.events.find(
@@ -71,7 +72,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
     return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
   }
   if (earlier === undefined) state.events.push(event);
-  const { id, idempotencyKey: _key, ...shown } = earlier ?? event;
+  const { id, idempotencyKey: _key, traceparent: _trace, ...shown } = earlier ?? event;
   sendJson(input.response, {
     status: earlier === undefined ? 201 : 200,
     body: { data: { type: "events", id, attributes: shown } },
@@ -81,7 +82,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
 
 /** Whether two deliveries carry the same event. */
 function sameContent(left: ReceivedPlatformEvent, right: ReceivedPlatformEvent): boolean {
-  const { id: _leftId, receivedAt: _left, ...leftContent } = left;
-  const { id: _rightId, receivedAt: _right, ...rightContent } = right;
+  const { id: _leftId, receivedAt: _left, traceparent: _leftTrace, ...leftContent } = left;
+  const { id: _rightId, receivedAt: _right, traceparent: _rightTrace, ...rightContent } = right;
   return isDeepStrictEqual(leftContent, rightContent);
 }
