@@ -7,4 +7,6 @@ export interface SchemaPermission {
   readonly id: string;
   /** `platform` or the product's slug. */
   readonly namespace: string;
+  /** Only users may hold it (a product's permission only): no service account, in no way. */
+  readonly isPeopleOnly?: boolean;
 }

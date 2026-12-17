@@ -108,6 +108,7 @@ export const ERROR_CODES = {
   grantee_unknown: { status: 422, title: "Unknown grantee" },
   idempotency_key_reused: { status: 422, title: "Idempotency key reused" },
   invalid_manifest: { status: 422, title: "Invalid manifest" },
+  people_only_permission: { status: 422, title: "People-only permission" },
   secret_kind_mismatch: { status: 422, title: "Secret kind mismatch" },
   secret_provider_missing: { status: 422, title: "Secret provider missing" },
   server_url_refused: { status: 422, title: "Server URL refused" },

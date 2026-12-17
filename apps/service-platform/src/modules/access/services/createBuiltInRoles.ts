@@ -1,4 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
+import { peopleOnlyPermissionIds } from "../../../shared/authorization/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
@@ -34,7 +35,10 @@ export async function createBuiltInRoles(
       permissionIds: definition.permissionIds,
     });
     await enqueueRelationshipWrite(input.transaction, {
-      updates: toNewRoleUpdates(toRole(context, { row, permissionIds: definition.permissionIds })),
+      updates: toNewRoleUpdates(
+        toRole(context, { row, permissionIds: definition.permissionIds }),
+        peopleOnlyPermissionIds(context),
+      ),
     });
     await emitEvent(input.transaction, {
       type: "platform.role.created",

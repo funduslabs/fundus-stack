@@ -7724,7 +7724,7 @@
         },
         "operationId": "addServiceAccountPermissions",
         "summary": "Give permissions to a service account",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8659,7 +8659,7 @@
         },
         "operationId": "addTeamPermissions",
         "summary": "Give permissions to a team",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -15603,6 +15603,11 @@
             "type": "string",
             "description": "`platform` or the product's slug.",
             "examples": ["platform", "mcp_gateway"],
+            "readOnly": true
+          },
+          "isPeopleOnly": {
+            "type": "boolean",
+            "description": "Only users may hold it: it cannot be given to a service account or team, and a role grants it only to the users among its assignees.",
             "readOnly": true
           }
         }

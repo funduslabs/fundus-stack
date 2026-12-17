@@ -38,7 +38,12 @@ the one `installation`, which gives them its permission `operator`.
 per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the
 assignees of roles that contain it; a product's permissions also need the
-product being enabled for the tenant (`enabled_<namespace>->principal`). The products'
+product being enabled for the tenant (`enabled_<namespace>->principal`). A
+product's permission with `isPeopleOnly` accepts only users:
+`assigned_<permission>` takes `user`, a role grants it only through
+`user:*`, and it needs `enabled_<namespace>->person` (`product#person` is
+`user:*`), so no service account holds it, not even as owner or team member.
+Write `product:<slug>#person@user:*` with `principal`. The products'
 fragments follow the base schema unchanged. The catalogue must contain
 `platform.view_access`, to which the base schema refers.
 

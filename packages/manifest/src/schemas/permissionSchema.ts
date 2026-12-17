@@ -20,6 +20,7 @@ export const permissionSchema: z.ZodObject<
       },
       z.core.$catchall<z.ZodString>
     >;
+    isPeopleOnly: z.ZodDefault<z.ZodBoolean>;
   },
   z.core.$strict
 > = z.strictObject({
@@ -29,4 +30,6 @@ export const permissionSchema: z.ZodObject<
   title: localizedTextSchema(200),
   /** What the permission allows. */
   description: localizedTextSchema(200),
+  /** Only people may hold it: no service account, neither directly, through a role, a team nor as owner. */
+  isPeopleOnly: z.boolean().default(false),
 });

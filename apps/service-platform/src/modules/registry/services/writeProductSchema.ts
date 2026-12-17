@@ -4,13 +4,15 @@ import type { ProductManifest, RegisteredProduct } from "../../../shared/product
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
 import { toNamespaceWriterUpdates } from "../mappers/toNamespaceWriterUpdates.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
+import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs
- * from the one this replica wrote last, the products' `principal`
+ * from the one this replica wrote last, after deleting the grants a
+ * people-only permission no longer accepts, the products' `principal` and `person`
  * relationships and the `writer` of each product's namespace. When SpiceDB
  * refuses it, a product whose manifest just
  * changed is the likely cause: such products fall back, one after the
@@ -49,6 +51,7 @@ async function writeChanged(
   const schema = schemaOf(products);
   if (schema === context.registry.schema) return;
   await deleteRetiredRelationships(context);
+  await deleteNonPersonGrants(context, products);
   unwrapSpiceDb(await writeSchema(context, schema));
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   if (updates.length > 0) unwrapSpiceDb(await writeRelationships(context, { updates }));

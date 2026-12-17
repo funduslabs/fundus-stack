@@ -5,10 +5,11 @@ import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 /**
  * The SpiceDB relationships of a new role: its tenant both ways
  * (`role#tenant`, `tenant#role`), its permissions, and for the built-in
- * `member` the assignee `user:*`. The built-in `owner` is the relation
+ * `member` the assignee `user:*`; `peopleOnlyIds` names the permissions it
+ * grants only to users. The built-in `owner` is the relation
  * `tenant#owner` and has none.
  */
-export function toNewRoleUpdates(role: Role): RelationshipUpdate[] {
+export function toNewRoleUpdates(role: Role, peopleOnlyIds: readonly string[]): RelationshipUpdate[] {
   if (role.builtIn === "owner") return [];
   const resource = { type: "role", id: role.id };
   const tenant = { type: "tenant", id: role.tenantId };
@@ -27,6 +28,7 @@ export function toNewRoleUpdates(role: Role): RelationshipUpdate[] {
       tenantId: role.tenantId,
       roleId: role.id,
       permissionIds: role.permissionIds,
+      peopleOnlyIds,
       operation: "touch",
     }),
   ];

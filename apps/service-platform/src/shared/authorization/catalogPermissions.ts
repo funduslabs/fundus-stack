@@ -6,7 +6,7 @@ import { platformPermissions } from "./platformPermissions.ts";
  * The whole permission catalogue (ADR G-0012 §6.6): the platform's own
  * permissions, then for every product whose manifest the registry knows
  * `<slug>.use` and the permissions the manifest declares, with their
- * English texts.
+ * English texts and whether only people may hold them.
  */
 export function catalogPermissions(context: RegistryContext): PermissionDefinition[] {
   const platform = platformPermissions.map((permission) => ({ ...permission, namespace: "platform" }));
@@ -28,6 +28,7 @@ export function catalogPermissions(context: RegistryContext): PermissionDefiniti
         description: permission.description.en,
         namespace: product.slug,
         product: product.slug,
+        ...(permission.isPeopleOnly ? { isPeopleOnly: true } : {}),
         roles: [],
       })),
     ];

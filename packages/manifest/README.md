@@ -26,7 +26,7 @@ it in its own build and tests.
 | `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                                                                                            |
 | `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters                                                                          |
 | `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                                                                             |
-| `permissions`             | no       | `{ name, title, description }` besides `<slug>.use`; `name` snake_case, not `use`                                                                                        |
+| `permissions`             | no       | `{ name, title, description, isPeopleOnly? }` besides `<slug>.use`; `name` snake_case, not `use`; `isPeopleOnly` (default `false`): no service account may hold it       |
 | `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                                                                                      |
 | `notifications`           | no       | `{ event, title, body, link? }`: the event type `<slug>.<resource>.<event>`, templates with `{field}` of `data`, and the page it is about below `/<slug>` in the console |
 | `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value                                                                    |

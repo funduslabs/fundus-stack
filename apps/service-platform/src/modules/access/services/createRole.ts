@@ -1,5 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission, peopleOnlyPermissionIds } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
@@ -46,7 +46,9 @@ export async function createRole(context: RequestContext, input: CreateRoleInput
       if (row === undefined) throw roleNameTakenError();
       await insertRolePermissions(transaction, { roleId: row.id, permissionIds });
       const created = toRole(context, { row, permissionIds });
-      await enqueueRelationshipWrite(transaction, { updates: toNewRoleUpdates(created) });
+      await enqueueRelationshipWrite(transaction, {
+        updates: toNewRoleUpdates(created, peopleOnlyPermissionIds(context)),
+      });
       await emitEvent(transaction, {
         type: "platform.role.created",
         actor: principalActorOf(context),

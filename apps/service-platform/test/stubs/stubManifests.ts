@@ -25,7 +25,7 @@ const base = { requiredPlatformVersion: platformRange };
  * `& tenant->member`; `copycat` keeps `eventPrefix`, a member of the
  * earlier format; `bulky` is larger than 256 KiB; `work-log` has a slug
  * with a hyphen, so its permission ids changed with migration 0016
- * (`work_log.read_records` before). `moved` is served as a redirect (see
+ * (`work_log.read_records` before), and its `sign_off` is people-only. `moved` is served as a redirect (see
  * `startStubProduct`).
  */
 export const stubManifests: Readonly<Record<string, unknown>> = {
@@ -122,6 +122,12 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
         name: "read_records",
         title: text("Read work records"),
         description: text("Read the records of the work log."),
+      },
+      {
+        name: "sign_off",
+        title: text("Sign off work records"),
+        description: text("Confirm the records of the work log as a person."),
+        isPeopleOnly: true,
       },
     ],
   },

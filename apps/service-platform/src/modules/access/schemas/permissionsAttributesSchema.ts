@@ -22,4 +22,11 @@ export const permissionsAttributesSchema = z.object({
    * @example "platform", "mcp_gateway"
    */
   namespace: z.string().optional(),
+  /**
+   * Only users may hold it: it cannot be given to a service account or team,
+   * and a role grants it only to the users among its assignees.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  isPeopleOnly: z.boolean().optional(),
 });

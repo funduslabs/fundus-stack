@@ -1,20 +1,28 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
 
+/** The relations of a product and the wildcards they hold: every principal, and every person for people-only permissions. */
+const PRODUCT_SUBJECTS = [
+  { relation: "principal", type: "user" },
+  { relation: "principal", type: "service_account" },
+  { relation: "person", type: "user" },
+] as const;
+
 /**
  * The relationships that make every user and service account a
- * `principal` of each known product, which a tenant reaches while it has the product enabled
- * through `enabled_<namespace>`.
+ * `principal` of each known product, and every user a `person` of it,
+ * which a tenant reaches while it has the product enabled through
+ * `enabled_<namespace>`.
  */
 export function toProductPrincipalUpdates(products: readonly RegisteredProduct[]): RelationshipUpdate[] {
   return products
     .filter((product) => product.manifest !== undefined)
     .flatMap((product) =>
-      ["user", "service_account"].map((type) => ({
+      PRODUCT_SUBJECTS.map(({ relation, type }) => ({
         operation: "touch" as const,
         relationship: {
           resource: { type: "product", id: product.slug },
-          relation: "principal",
+          relation,
           subject: { type, id: "*" },
         },
       })),

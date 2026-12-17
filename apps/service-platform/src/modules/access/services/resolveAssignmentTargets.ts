@@ -9,6 +9,7 @@ import { builtInRoleError } from "./builtInRoleError.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
+import { peopleOnlyPermissionError } from "./peopleOnlyPermissionError.ts";
 import { validationError } from "./validationError.ts";
 
 /**
@@ -18,7 +19,8 @@ import { validationError } from "./validationError.ts";
  * `meta.includeSubteams` is for teams only (`422`), and the built-in
  * `member` cannot be given or taken, since every active user holds it
  * (`409` `built_in_role`). Product permissions are given only with a
- * product being enabled for the organization (`409` `product_not_enabled`). Returns the targets with what they confer.
+ * product being enabled for the organization (`409` `product_not_enabled`),
+ * and a people-only one only to a user (`422` `people_only_permission`). Returns the targets with what they confer.
  */
 export async function resolveAssignmentTargets(
   context: RequestContext,
@@ -34,15 +36,19 @@ export async function resolveAssignmentTargets(
   });
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (input.kind === "permission") {
-    const known = new Set(
-      (await tenantCatalogPermissions(context, { transaction: input.transaction })).map(
-        (permission) => permission.id,
-      ),
-    );
+    const catalogue = await tenantCatalogPermissions(context, { transaction: input.transaction });
+    const known = new Map(catalogue.map((permission) => [permission.id, permission]));
     const targets = entries.filter((entry) => {
-      if (known.has(entry.id)) return true;
-      if (input.unknown === "refuse") throw validationError("The permission does not exist.", entry.pointer);
-      return false;
+      const permission = known.get(entry.id);
+      if (permission === undefined) {
+        if (input.unknown === "refuse")
+          throw validationError("The permission does not exist.", entry.pointer);
+        return false;
+      }
+      if (input.unknown === "refuse" && permission.isPeopleOnly === true && input.subject.type !== "user") {
+        throw peopleOnlyPermissionError(entry.id, entry.pointer);
+      }
+      return true;
     });
     if (input.unknown === "refuse")
       await assertProductsEnabled(

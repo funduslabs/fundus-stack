@@ -28,7 +28,13 @@ const full = {
   ...minimal,
   description: { en: "Shared notes", de: "Geteilte Notizen", fr: "Notes partagées" },
   permissions: [
-    { name: "manage_notes", title: text("Manage notes"), description: text("Create and delete notes") },
+    {
+      name: "manage_notes",
+      title: text("Manage notes"),
+      description: text("Create and delete notes"),
+      isPeopleOnly: false,
+    },
+    { name: "read_drafts", title: text("Read drafts"), description: text("Read drafts"), isPeopleOnly: true },
   ],
   schema: "definition notes/note {\n  relation tenant: tenant\n}",
   notifications: [
@@ -59,6 +65,17 @@ describe("manifestSchema", () => {
       notifications: [],
       oauthResources: [],
     });
+  });
+
+  it("marks a permission for services and people unless it is people-only", () => {
+    const parsed = manifestSchema.parse({
+      ...minimal,
+      permissions: [{ name: "edit", title: text("Edit"), description: text("Edit") }],
+    });
+    expect(parsed.permissions[0]?.isPeopleOnly).toBe(false);
+    expect(problemsOf({ ...full, permissions: [{ ...full.permissions[0], isPeopleOnly: "yes" }] })).toEqual([
+      "permissions.0.isPeopleOnly",
+    ]);
   });
 
   it("keeps a complete manifest", () => {

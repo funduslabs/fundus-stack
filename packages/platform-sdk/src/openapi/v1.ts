@@ -1592,7 +1592,7 @@ export interface paths {
     put?: never;
     /**
      * Give permissions to a service account
-     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).
+     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role.
      */
     post: operations["addServiceAccountPermissions"];
     /**
@@ -1719,7 +1719,7 @@ export interface paths {
     put?: never;
     /**
      * Give permissions to a team
-     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
+     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
      */
     post: operations["addTeamPermissions"];
     /**
@@ -3597,6 +3597,8 @@ export interface components {
        * @example mcp_gateway
        */
       readonly namespace?: string;
+      /** @description Only users may hold it: it cannot be given to a service account or team, and a role grants it only to the users among its assignees. */
+      readonly isPeopleOnly?: boolean;
     };
     PermissionsDocument: {
       data: components["schemas"]["Permissions"];
