@@ -57,6 +57,9 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/users/{gary.id}/applications               |
       | /api/platform/v1/organization/users/{gary.id}/applications/{garyBot.id}  |
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials  |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials/{garyBot.credentialId} |
+      | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession}     |
+      | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000   |
       | /api/platform/v1/organization/teams/{garyTeam.id}                        |
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/members  |
       | /api/platform/v1/organization/invitations/{garyInvitation}               |
