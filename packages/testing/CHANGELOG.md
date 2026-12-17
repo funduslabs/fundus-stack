@@ -1,5 +1,16 @@
 # @fundusstack/testing
 
+## 0.17.3
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+- Updated dependencies [ee3ace6]
+- Updated dependencies [ee3ace6]
+  - @fundusstack/authz@0.9.0
+  - @fundusstack/core@0.9.0
+  - @fundusstack/manifest@0.9.0
+
 ## 0.17.2
 
 ### Patch Changes

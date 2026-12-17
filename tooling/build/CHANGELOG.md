@@ -1,5 +1,13 @@
 # @fundusstack/build
 
+## 0.1.40
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+  - @fundusstack/core@0.9.0
+  - @fundusstack/module-sdk@0.36.0
+
 ## 0.1.39
 
 ### Patch Changes

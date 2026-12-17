@@ -1,5 +1,16 @@
 # @fundusstack/authz
 
+## 0.9.0
+
+### Minor Changes
+
+- ee3ace6: `SchemaPermission` takes `isPeopleOnly`. For such a permission of a product, `composeSchema` writes `tenant#assigned_<permission>: user` and `role#<permission>: user:*`, and the tenant's permission also needs `enabled_<namespace>->person`; `product` has the relation `person: user:*`, which the platform writes with `principal` (FUN-272).
+
+### Patch Changes
+
+- Updated dependencies [ee3ace6]
+  - @fundusstack/core@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
