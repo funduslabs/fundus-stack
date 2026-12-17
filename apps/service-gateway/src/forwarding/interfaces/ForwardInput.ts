@@ -23,7 +23,9 @@ export interface ForwardInput {
   /** Headers of the client that are not passed on, besides the hop-by-hop ones. */
   readonly withhold?: ReadonlySet<string>;
   /** The method to send instead of the client's (a question to the platform). */
-  readonly method?: "GET";
+  readonly method?: "GET" | "POST";
+  /** A body to send instead of the client's (a question to the platform). */
+  readonly body?: string;
   /** Send the request without its body (the question whether a call may go on). */
   readonly bodyless?: boolean;
 }

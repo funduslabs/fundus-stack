@@ -10,7 +10,7 @@ import type { TokenRequest } from "../interfaces/TokenRequest.ts";
 export async function tokenHandler(context: RequestContext, input: TokenRequest): Promise<OperationResult> {
   return {
     status: 200,
-    document: await issueTokens(context, input.body),
+    document: await issueTokens(context, input.body, input.peerName),
     headers: { "cache-control": "no-store" },
   };
 }

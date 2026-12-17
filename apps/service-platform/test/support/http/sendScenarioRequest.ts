@@ -43,6 +43,7 @@ export async function sendScenarioRequest(
   const exchange = await sendClientRequest({
     ...(world.pendingRequest.hasNoOrigin === true ? { hasNoOrigin: true } : {}),
     port: world.servicePort ?? world.environment.service.port,
+    ...(world.servicePort === undefined || world.serviceTls === undefined ? {} : { tls: world.serviceTls }),
     client: input.clientAddress === undefined ? client : { ...client, clientAddress: input.clientAddress },
     request: {
       method: input.method,

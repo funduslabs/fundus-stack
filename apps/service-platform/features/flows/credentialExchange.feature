@@ -1,8 +1,9 @@
 Feature: The gateway exchanges a session or token for a JWT and drops it when revoked
   On an operation of the platform that is not one of its authorisation server,
   `service-gateway` sends a platform JWT instead of the session cookie or the
-  service account's access token, which it gets from the platform and caches
-  in Valkey for less than the 60 seconds the JWT is valid. Revoking the
+  service account's access token, which it gets by token exchange at the
+  token endpoint (policy § 9.2 (6)), authenticated by its client certificate
+  alone, and caches in Valkey for less than the 60 seconds the JWT is valid. Revoking the
   session or token deletes the cached JWT, so the next request is refused: at
   once, not after the JWT ends. A deactivated user is refused at once too.
 
@@ -68,18 +69,134 @@ Feature: The gateway exchanges a session or token for a JWT and drops it when re
     Then the response status is 200
     And the answer contains no JWT
 
-  Scenario: The exchange without the header of the gateway is no lookup
+  Scenario: The platform offers no exchange by lookup
     Given the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "exchange"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
-  @replica
-  Scenario: A platform that is not behind a gateway exchanges nothing
-    Given the requests of the scenario go to a replica of the service that is not behind a gateway
-    And the request header "X-Fundus-Lookup" is "exchange"
-    And the request header "X-Fundus-Admission" is "1"
-    When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
+  Scenario: The gateway gets the JWT of the platform for a session by token exchange
+    Given I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the response header "Cache-Control" is "no-store"
+    And the response value "/issued_token_type" is "urn:ietf:params:oauth:token-type:access_token"
+    And the response value "/expires_in" is "60"
+    And the access token header "typ" is "at+jwt"
+    And the access token claim "aud" is "platform"
+    And the access token claim "sub" is "{bob.id}"
+    And the access token claim "tenantId" is "{acme.id}"
+    And the access token claim "client_id" is "platform"
+    And the access token has no claim "act"
+    And the response matches the documented schema
+
+  Scenario: The gateway gets the JWT of an enabled product for the token of a service account
+    Given the product "notes" is enabled for the organization "acme"
+    And the organization "acme" has the service account "robot" with the permissions "notes.use"
+    And the service account "robot" of "acme" got an access token for "notes" as "robotToken"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={robotToken.token}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&audience=notes
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the access token claim "aud" is "notes"
+    And the access token claim "sub" is "{robot.id}"
+    And the access token claim "client_id" is "{robot.id}"
+    And the access token claim "tenantId" is "{acme.id}"
+
+  Scenario Outline: The gateway gets no JWT for a credential that authenticates nobody here
+    Given I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token=<token>&subject_token_type=<type>&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 400
-    And the response is the error "invalid_request"
+    And the response value "/error" is "invalid_grant"
+
+    Examples:
+      | token        | type                                          |
+      | {session}    | urn:ietf:params:oauth:token-type:access_token |
+      | unknown      | urn:fundus:params:oauth:token-type:session_id |
+      | fcat_unknown | urn:ietf:params:oauth:token-type:access_token |
+
+  Scenario: The gateway gets no JWT for a session of another tenant
+    Given an organization "globex" with the owner "gina"
+    And I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "globex"
+    Then the response status is 400
+    And the response value "/error" is "invalid_grant"
+
+  Scenario: The gateway gets no JWT for a product the tenant has not enabled
+    Given I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=wiki
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response value "/error" is "invalid_target"
+
+  Scenario Outline: Only the certificate of the gateway authenticates the gateway
+    Given I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway with "<certificate>"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is <status>
+    And the answer contains no JWT
+
+    Examples:
+      | certificate                        | status |
+      | the certificate of the platform    | 401    |
+      | no certificate                     | 403    |
+      | a certificate of another authority | 403    |
+
+  Scenario: The gateway authenticates with its certificate alone, not with a secret
+    Given I remember the session of "bob" in "acme" as "session"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic c2VydmljZS1nYXRld2F5OnNlY3JldA=="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&client_id=service-gateway&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response value "/error" is "invalid_client"
+
+  Scenario: A service gets no JWT for a session ID
+    Given the product "notes" is enabled for the organization "acme"
+    And I remember the session of "bob" in "acme" as "session"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={session}&subject_token_type=urn:fundus:params:oauth:token-type:session_id&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response value "/error" is "invalid_grant"

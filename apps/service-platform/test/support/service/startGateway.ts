@@ -3,6 +3,7 @@ import { stringify } from "yaml";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { internalDirectoryOf } from "./internalDirectoryOf.ts";
 
 /** Absolute path of `apps/service-gateway`, the working directory of the gateway process. */
 const gatewayDirectory = fileURLToPath(new URL("../../../../service-gateway/", import.meta.url));
@@ -40,7 +41,11 @@ export function startGateway(input: {
   /** Further environment variables of the process. */
   readonly environment?: Readonly<Record<string, string>>;
   /** The `tls` section of the gateway: mutual TLS to the platform. */
-  readonly tls?: Readonly<Record<string, string>>;
+  readonly tls?: {
+    readonly certificateFile: string;
+    readonly privateKeyFile: string;
+    readonly authorityFile: string;
+  };
   /** The run's Valkey, where the gateway caches its exchanges. */
   readonly valkeyUrl: string;
   readonly telemetry: { readonly otlpEndpoint: string; readonly prometheusPort: number };
@@ -77,7 +82,11 @@ export function startGateway(input: {
     entry: gatewayEntry,
     workingDirectory: gatewayDirectory,
     port: input.port,
-    environment: { ...input.environment, FUNDUS_CONFIG: configFile },
+    environment: {
+      NODE_EXTRA_CA_CERTS: join(internalDirectoryOf(input.runDirectory), "ca.crt"),
+      ...input.environment,
+      FUNDUS_CONFIG: configFile,
+    },
     runDirectory: input.runDirectory,
     v8CoverageDirectory: input.v8CoverageDirectory,
     name,

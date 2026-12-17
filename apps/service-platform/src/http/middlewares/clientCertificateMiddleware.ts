@@ -4,13 +4,11 @@ import type { Middleware } from "nitro/h3";
 import { z } from "zod";
 import { findTenantById } from "../../modules/tenancy/index.ts";
 import { signTenantClientCertificate } from "../../modules/trust/index.ts";
+import { GATEWAY_NAME } from "../../shared/gatewayName.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */
 const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
-
-/** The common name of the gateway's certificate of the internal authority. */
-const GATEWAY_NAME = "service-gateway";
 
 /** The body of a certificate request: the tenant and one PEM of at most 8 KiB. */
 const requestBodySchema = z.object({ tenantId: z.uuid(), request: z.string().min(1).max(8192) });

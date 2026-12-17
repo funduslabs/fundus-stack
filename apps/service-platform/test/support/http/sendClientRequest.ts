@@ -3,6 +3,7 @@ import type { HttpExchange } from "@fundusstack/testing";
 import { recordApiCall } from "../recordApiCall.ts";
 import type { ClientRequestInput } from "../interfaces/ClientRequestInput.ts";
 import { cookieHeaderOf } from "./cookieHeaderOf.ts";
+import { sendHttpsRequest } from "./sendHttpsRequest.ts";
 import { storeCookies } from "./storeCookies.ts";
 
 /** Methods that change nothing; a browser needs no `Origin` for them here. */
@@ -12,7 +13,7 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  * Sends a request as a client: adds its address, its cookies for the
  * host and, to a write with cookies, the `Origin` a browser would send from
  * that host behind TLS; keeps the cookies of the response, and records the call for the
- * API coverage gate.
+ * API coverage gate. With `tls`, over HTTPS (a platform with mutual TLS).
  */
 export async function sendClientRequest(input: ClientRequestInput): Promise<HttpExchange> {
   const { client } = input;
@@ -32,7 +33,10 @@ export async function sendClientRequest(input: ClientRequestInput): Promise<Http
       ...input.request.headers,
     },
   };
-  const response = await sendHttpRequest({ port: input.port, ...request, host: wireHost });
+  const response =
+    input.tls === undefined
+      ? await sendHttpRequest({ port: input.port, ...request, host: wireHost })
+      : await sendHttpsRequest({ port: input.port, ...request, host: wireHost, tls: input.tls });
   storeCookies(client, request.host, response.cookies);
   const operation = recordApiCall({ method: request.method, path: request.path, status: response.status });
   return { request, response, ...(operation === undefined ? {} : { operation }) };

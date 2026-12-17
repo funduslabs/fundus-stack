@@ -188,7 +188,7 @@ TLS), with `.Values.config.platform` merged over it, and
   "products" (include "service-platform.products" . | fromJsonArray)
   "internalSubscribers" (include "service-platform.internalSubscribers" . | fromJsonArray)
   "wayOut" (dict "url" (printf "%s://%s-way-out:3001" (ternary "https" "http" $mtls) $gateway))
-  "http" (dict "behindGateway" true "trustedProxies" (.Values.global.fundus.clusterNetworks | default list))
+  "http" (dict "trustedProxies" (.Values.global.fundus.clusterNetworks | default list))
 }}
 {{- if .Values.metrics.enabled }}
 {{- $_ := set $platform "telemetry" (dict "prometheus" (dict "host" "0.0.0.0" "port" (int .Values.metrics.port))) }}

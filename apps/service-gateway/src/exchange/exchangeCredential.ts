@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { EXCHANGE_CACHE_MS, hashOfCredential, sessionCookieNames } from "@fundusstack/server";
+import { EXCHANGE_CACHE_MS, hashOfCredential } from "@fundusstack/server";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { Exchange } from "./interfaces/Exchange.ts";
 import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
@@ -8,21 +8,53 @@ import type { PresentedCredential } from "./interfaces/PresentedCredential.ts";
 /** How long before the JWT ends the gateway stops using it, for the way to the platform and its clock. */
 const MARGIN_SECONDS = 5;
 
+/** The token endpoint of the authorisation server. */
+const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
+
+/** The `client_id` of the gateway, which its client certificate of the internal authority names. */
+const GATEWAY_CLIENT_ID = "service-gateway";
+
+/** The `subject_token_type` of each kind of credential (RFC 8693 §3). */
+const SUBJECT_TOKEN_TYPES: Readonly<Record<PresentedCredential["kind"], string>> = {
+  session: "urn:fundus:params:oauth:token-type:session_id",
+  bearer: "urn:ietf:params:oauth:token-type:access_token",
+};
+
+/** Headers of the client that do not go to the token endpoint: its credentials and the framing of its body. */
+const WITHHELD: ReadonlySet<string> = new Set([
+  "cookie",
+  "authorization",
+  "content-type",
+  "content-encoding",
+  "x-fundus-admission",
+  "x-fundus-lookup",
+]);
+
 /**
- * The platform JWT for one credential: from the cache of this credential,
- * host and receiver, else from `service-platform`, which the gateway asks
- * with `X-Fundus-Lookup: exchange` and that credential alone. The JWT is
- * cached until shortly before it ends, unless the credential is revoked
- * first. It never goes to the client.
+ * The JWT of the receiver for one credential (policy § 9.5 (2)): from the
+ * cache of this credential, host and receiver, else from the token endpoint
+ * of `service-platform` by token exchange (policy § 9.2 (6), RFC 8693). The
+ * gateway sends the credential as `subject_token` to the host of the
+ * request, as `client_id` `service-gateway`, and authenticates with the
+ * client certificate of its mutual TLS connection (`tls_client_auth`). The
+ * JWT is cached until shortly before it ends, unless the credential is
+ * revoked first. It never goes to the client, and neither it nor the
+ * credential is logged.
+ *
+ * `invalid_grant` and every other refusal of the credential mean it
+ * authenticates nobody. `invalid_client` means the platform does not take
+ * the gateway for itself (no mutual TLS, or another certificate): the
+ * request is `502`, and the credential is not passed on instead. A `429` of
+ * the token endpoint is the client's `429`.
  */
 export async function exchangeCredential(
-  input: ExchangeInput & { readonly credential: PresentedCredential },
+  input: ExchangeInput & { readonly credential: PresentedCredential; readonly receiver: string },
 ): Promise<Exchange> {
-  const { application, fields, credential } = input;
+  const { application, fields, credential, receiver } = input;
   const cache = application.exchangeCache;
   const entry = {
     credentialHash: hashOfCredential(credential.value),
-    field: `${credential.kind} ${fields.url.host.toLowerCase()} platform`,
+    field: `${credential.kind} ${fields.url.host.toLowerCase()} ${receiver}`,
   };
   const cached = await cache.read(entry);
   if (cached !== undefined) return { kind: "token", token: cached };
@@ -32,33 +64,46 @@ export async function exchangeCredential(
     durations: application.config.durations,
     transport: application.transport,
     base: application.config.platformUrl,
-    path: input.rawPath,
+    path: TOKEN_PATH,
     service: "service-platform",
-    method: "GET",
-    bodyless: true,
-    withhold: new Set(["cookie", "authorization"]),
-    headers: {
-      "x-fundus-lookup": "exchange",
-      "x-fundus-admission": "1",
-      ...(credential.kind === "session"
-        ? { cookie: `${sessionCookieNames.user}=${encodeURIComponent(credential.value)}` }
-        : { authorization: `Bearer ${credential.value}` }),
-    },
+    method: "POST",
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      client_id: GATEWAY_CLIENT_ID,
+      subject_token: credential.value,
+      subject_token_type: SUBJECT_TOKEN_TYPES[credential.kind],
+      audience: receiver,
+    }).toString(),
+    withhold: WITHHELD,
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
   });
   if (answer.status >= 500) return { kind: "failed", answer };
+  if (answer.status === 429) {
+    await answer.body?.cancel();
+    const retryAfter = answer.headers.get("retry-after");
+    throw new FundusError("rate_limited", "Too many requests; try again later.", {
+      status: 429,
+      ...(retryAfter === null ? {} : { details: { headers: { "retry-after": retryAfter } } }),
+    });
+  }
+  if (answer.status === 401) {
+    await answer.body?.cancel();
+    fields.logger.error("service-platform does not authenticate the gateway by its client certificate");
+    throw new FundusError("bad_gateway", "service-platform cannot be reached.", { status: 502 });
+  }
   if (answer.status !== 200) {
     await answer.body?.cancel();
-    return { kind: answer.status === 400 ? "unsupported" : "refused" };
+    return { kind: "refused" };
   }
-  const body = (await answer.json()) as { readonly token?: unknown; readonly expiresIn?: unknown };
-  if (typeof body.token !== "string" || typeof body.expiresIn !== "number") {
+  const body = (await answer.json()) as { readonly access_token?: unknown; readonly expires_in?: unknown };
+  if (typeof body.access_token !== "string" || typeof body.expires_in !== "number") {
     throw new FundusError("bad_gateway", "service-platform sent no JWT.", { status: 502 });
   }
   await cache.write({
     ...entry,
-    token: body.token,
+    token: body.access_token,
     lifetimeMs:
-      Math.min(EXCHANGE_CACHE_MS, (body.expiresIn - MARGIN_SECONDS) * 1000) - (Date.now() - askedAt),
+      Math.min(EXCHANGE_CACHE_MS, (body.expires_in - MARGIN_SECONDS) * 1000) - (Date.now() - askedAt),
   });
-  return { kind: "token", token: body.token };
+  return { kind: "token", token: body.access_token };
 }

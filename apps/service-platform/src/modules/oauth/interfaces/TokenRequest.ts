@@ -7,4 +7,6 @@ import type { tokenRequestBodySchema } from "../schemas/tokenRequestBodySchema.t
 export interface TokenRequest {
   /** The validated request body. */
   readonly body: z.output<typeof tokenRequestBodySchema>;
+  /** The common name of the client certificate of the connection, when the internal authority issued it. */
+  readonly peerName: string | undefined;
 }

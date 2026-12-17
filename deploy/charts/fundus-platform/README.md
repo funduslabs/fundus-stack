@@ -201,7 +201,6 @@ of the `platform` section itself:
 | `products`                          | from [`products`](#adding-a-product)                                           |
 | `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)                   |
 | `wayOut.url`                        | the way out of the gateway, `https://<release>-service-gateway-way-out:3001`   |
-| `http.behindGateway`                | `true`: every request from outside comes through the gateway                   |
 | `http.trustedProxies`               | `global.fundus.clusterNetworks`, where the gateway's pods are                  |
 | `http.tls`, `internalAddress`       | the mounted certificate and `<release>-service-platform:3000`, with mutual TLS |
 
@@ -339,6 +338,10 @@ needs [cert-manager](https://cert-manager.io):
   over plain HTTP.
 
 Product charts get their certificate from the same issuer and set `https://` as their origin.
+
+Without mutual TLS the platform cannot tell the gateway by its certificate, so the gateway gets no JWT for a session
+cookie or an access token (policy § 9.2 (6), `tls_client_auth`): it answers `502` to every request to an operation of
+the platform that needs one. Turn `global.fundus.mtls.enabled` off only for an evaluation without sign-in.
 
 ## Secrets
 

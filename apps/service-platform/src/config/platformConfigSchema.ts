@@ -101,13 +101,6 @@ const platformSettingsSchema = z.object({
       /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
       trustedProxies: z.array(z.string().min(1)).default([]),
       /**
-       * `service-gateway` is the only way to reach this service. Only then
-       * does it give the gateway a platform JWT for a session cookie or
-       * token (the lookup `exchange`): without a gateway to withhold the
-       * headers of that lookup, a client could ask for the JWT itself.
-       */
-      behindGateway: z.boolean().default(false),
-      /**
        * Mutual TLS inside the installation: the platform's certificate, its
        * key and the internal authority, as files that are read again when
        * they change. With it the platform serves only HTTPS, answers no

@@ -1,6 +1,6 @@
 /**
- * The files of the internal authority of a scenario: the authority, the
- * certificates of the platform and the gateway with their keys, and a
+ * The files of an internal authority: the authority, the certificates of
+ * the platform, the gateway and the stub product with their keys, and a
  * client certificate of another authority.
  */
 export interface InternalCertificates {
@@ -10,6 +10,8 @@ export interface InternalCertificates {
   readonly platform: { readonly certificateFile: string; readonly privateKeyFile: string };
   /** The gateway's client certificate and its key. */
   readonly gateway: { readonly certificateFile: string; readonly privateKeyFile: string };
+  /** The stub product's server certificate (for `localhost`) and its key. */
+  readonly product: { readonly certificateFile: string; readonly privateKeyFile: string };
   /** A client certificate of another authority and its key. */
   readonly stranger: { readonly certificateFile: string; readonly privateKeyFile: string };
 }
