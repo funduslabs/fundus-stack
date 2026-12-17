@@ -306,6 +306,7 @@ async function renderConsole(input: {
           setPreferences: () => {},
           fetch,
           signOut: vi.fn<() => void>(),
+          events: { subscribe: () => () => {} },
         }}
       >
         <QueryClientProvider client={queryClient}>

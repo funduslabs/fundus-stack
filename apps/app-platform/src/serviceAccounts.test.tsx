@@ -209,6 +209,7 @@ async function renderScreens(input: { path: string; permissions?: string[]; lang
           preferences: { language: session.language, theme: "system" },
           setPreferences: () => {},
           signOut: vi.fn<() => void>(),
+          events: { subscribe: () => () => {} },
           fetch: (input, init) =>
             platform.fetch(
               new Request(

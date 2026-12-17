@@ -191,6 +191,26 @@ the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
 - **Sessions**: the user's browsers, the most recently active first; any
   but the current one can be signed out.
 
+## Notifications
+
+The bell in the top bar, left of the user menu, shows the number of the
+user's unread notifications (`99+` above 99) and opens their list, in
+[`src/modules/notifications/`](./src/modules/notifications/) (the host
+domain of the `notifications` module of `service-platform`). Title and body
+come from the platform in the user's language.
+
+- **List**: newest first, ten at a time, "Show older" reads the next page;
+  an unread one is marked and bold. Its title opens the page it is about
+  (the notification's `link`, `/<slug>/…`), marks it as read and closes the
+  list. Loading, empty and error states (with "Try again") show in the list.
+- **Mark as read**: one by its button, or "Mark all as read" for the unread
+  ones counted (up to 100); each is read for its `ETag` and then changed
+  (`GET`, `PATCH /auth/notifications/{id}`).
+- **Up to date**: `platform.notification.created` on the realtime channel
+  (the host's `events`, in `HostContext`) reads the count and the list
+  again. The channel may lose it, so both are also read again whenever the
+  page becomes visible.
+
 ## Organisation screens: teams, roles and permissions
 
 Pages of the host below `/organization/`, in
@@ -268,6 +288,7 @@ built from `@fundusstack/ui` only. A page path must not be a module slug.
 | `src/bootstrap/`    | Reading the platform API, loading and checking the modules, their routes, the access check       |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages                                     |
 | `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                                   |
+| `src/modules/`      | Host domains named after the modules of `service-platform`: `identity`, `notifications`          |
 | `src/commands/`     | The command menu: its groups, the platform's actions and searches                                |
 | `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                         |
 | `src/pages/`        | Overview, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
@@ -332,7 +353,11 @@ startup error are stories too.
   The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`,
   `test/users.spec.ts` (the signed-in shell's top bar and the users' page),
   `test/serviceAccountCredentials.spec.ts` (creating and revoking client
-  credentials) and `test/modules.spec.ts` (a module that never answers,
+  credentials), `test/notifications.spec.ts` (one that arrives on the
+  realtime channel, one whose announcement was lost and shows when the page
+  becomes visible again, paging, marking as read, opening its page, the
+  empty and error states; the stories' `POST /__story/notifications` adds
+  one) and `test/modules.spec.ts` (a module that never answers,
   one that arrives after 3 s, a defective one, an unavailable one opened by
   its address, two plugins for an extension point that takes one, and a
   missing file after an update; in each case the host and the other

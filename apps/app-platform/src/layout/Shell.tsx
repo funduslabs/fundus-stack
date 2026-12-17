@@ -1,6 +1,7 @@
 import { AppShell, AppShellBody, AppShellTopBar } from "@fundusstack/ui";
 import { Outlet } from "@tanstack/react-router";
 import { HostCommandMenu } from "../commands/HostCommandMenu.tsx";
+import { NotificationsMenu } from "../modules/notifications/components/NotificationsMenu.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductFocusProvider } from "./ProductFocus.tsx";
 import { AreaName, ProductSwitcher } from "./ProductSwitcher.tsx";
@@ -11,8 +12,8 @@ import { UserMenu } from "./UserMenu.tsx";
 /**
  * The frame of the console (`AppShell` of `@fundusstack/ui`): a bar across
  * the whole window with the organization menu and the product switcher
- * on the left, the command menu (⌘K) in its middle and the user menu on the
- * right; the sidebar with the navigation of what the switcher selected,
+ * on the left, the command menu (⌘K) in its middle and the notifications
+ * and the user menu on the right; the sidebar with the navigation of what the switcher selected,
  * none for a product that could not be loaded; and the page of the route.
  */
 export function Shell() {
@@ -35,7 +36,12 @@ export function Shell() {
               </>
             }
             center={<HostCommandMenu />}
-            end={<UserMenu />}
+            end={
+              <>
+                <NotificationsMenu />
+                <UserMenu />
+              </>
+            }
           />
         }
       >

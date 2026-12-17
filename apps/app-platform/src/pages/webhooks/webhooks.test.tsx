@@ -211,6 +211,7 @@ async function renderWebhooks(input: {
           // The webhook pages use the platform client, never the host's own fetch.
           fetch: () => Promise.reject(new Error("The webhook pages do not use the host's fetch.")),
           signOut: vi.fn<() => void>(),
+          events: { subscribe: () => () => {} },
         }}
       >
         <QueryClientProvider client={queryClient}>

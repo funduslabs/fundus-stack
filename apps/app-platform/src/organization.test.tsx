@@ -144,6 +144,7 @@ async function renderPage(input: {
           setPreferences: () => {},
           fetch: platform.fetch,
           signOut: vi.fn<() => void>(),
+          events: { subscribe: () => () => {} },
         }}
       >
         <QueryClientProvider client={queryClient}>

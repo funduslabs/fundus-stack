@@ -24,13 +24,22 @@ export interface HostConsoleProps {
  * permissions, language or theme or the modules change.
  */
 export function HostConsole({ host, signOut }: HostConsoleProps) {
-  const { fetch } = host;
+  const { fetch, events } = host;
   const session = useSyncExternalStore(host.access.subscribe, host.access.session);
   const modules = useSyncExternalStore(host.modules.subscribe, host.modules.states);
   const preferences = useSyncExternalStore(host.preferences.subscribe, host.preferences.get);
   const i18n = useMemo(() => createHostI18n(preferences.language), [preferences.language]);
   const isStarting = useIsStarting(host.openedAt, modules);
-  const value = { session, modules, i18n, preferences, setPreferences: host.preferences.set, fetch, signOut };
+  const value = {
+    session,
+    modules,
+    i18n,
+    preferences,
+    setPreferences: host.preferences.set,
+    fetch,
+    events,
+    signOut,
+  };
   return (
     <HostProvider value={value}>
       <QueryClientProvider client={host.queryClient}>
