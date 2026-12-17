@@ -4,7 +4,7 @@ import { operationMiddleware } from "../../../../services/operationMiddleware.ts
 import { operationResponses } from "../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { eventEnvelopeSchema } from "../../../../modules/events/schemas/eventEnvelopeSchema.ts";
-import { streamEventsHandler } from "../../../../modules/events/handlers/streamEventsHandler.ts";
+import { streamEventsHandler } from "../../../../modules/events/services/streamEventsHandler.ts";
 import { streamEventsQuerySchema } from "../../../../modules/events/schemas/streamEventsQuerySchema.ts";
 import { streamEventsResponse200Schema } from "../../../../modules/events/schemas/streamEventsResponse200Schema.ts";
 import { isStreamCredentialOpen } from "../../../../modules/identity/services/isStreamCredentialOpen.ts";

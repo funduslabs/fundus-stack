@@ -12,8 +12,8 @@ import { producingServiceOf } from "../../../services/producingServiceOf.ts";
 import type { EventIntake } from "../interfaces/EventIntake.ts";
 import type { PublishEventInput } from "../interfaces/PublishEventInput.ts";
 import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
-import { contentHashOf } from "../mappers/contentHashOf.ts";
-import { toEventEnvelope } from "../mappers/toEventEnvelope.ts";
+import { contentHashOf } from "./contentHashOf.ts";
+import { toEventEnvelope } from "./toEventEnvelope.ts";
 import { findReceivedEvent } from "../repositories/findReceivedEvent.ts";
 import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 
