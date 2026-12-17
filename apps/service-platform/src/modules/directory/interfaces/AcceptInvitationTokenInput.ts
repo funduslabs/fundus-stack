@@ -1,3 +1,4 @@
+import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 
 /**
@@ -10,4 +11,6 @@ export interface AcceptInvitationTokenInput {
   readonly token: string;
   /** Name the new user chose. */
   readonly displayName: string;
+  /** The writes of access that the change runs in its transaction, passed in by the route. */
+  readonly access: AccessOperations;
 }

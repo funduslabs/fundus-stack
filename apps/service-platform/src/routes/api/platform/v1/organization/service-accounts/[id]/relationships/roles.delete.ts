@@ -13,6 +13,7 @@ import {
   roleLinkageDocumentSchema,
 } from "../../../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { accessOperations } from "../../../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: roleLinkageDocumentSchema,
     });
-    return removeServiceAccountRolesHandler(readRequestContext(event), { path, body });
+    return removeServiceAccountRolesHandler(readRequestContext(event), {
+      path,
+      body,
+      access: accessOperations,
+    });
   },
 });

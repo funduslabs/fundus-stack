@@ -10,6 +10,10 @@ export async function deleteTeamHandler(
   context: RequestContext,
   input: DeleteTeamRequest,
 ): Promise<OperationResult> {
-  await deleteTeam(context, { teamId: input.path.id, ifMatch: input.headers["if-match"] });
+  await deleteTeam(context, {
+    access: input.access,
+    teamId: input.path.id,
+    ifMatch: input.headers["if-match"],
+  });
   return { status: 204 };
 }

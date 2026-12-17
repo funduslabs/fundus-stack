@@ -11,6 +11,7 @@ export async function addTeamRolesHandler(
   input: AddTeamRolesRequest,
 ): Promise<OperationResult> {
   await changeHolderAssignments(context, {
+    access: input.access,
     holder: { type: "team", id: input.path.id },
     kind: "role",
     operation: "give",

@@ -3,7 +3,6 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { giveAssignments, takeAssignments } from "../../access/index.ts";
 import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAssignmentsInput.ts";
 import { assertOwnerRemains } from "./assertOwnerRemains.ts";
 import { holderDescription } from "./holderDescription.ts";
@@ -35,11 +34,11 @@ export async function changeHolderAssignments(
         pointer: "/data",
       };
       if (input.operation === "give") {
-        await giveAssignments(context, change);
+        await input.access.giveAssignments(context, change);
         await reserveQueuedRelationships(transaction);
         return;
       }
-      const taken = await takeAssignments(context, change);
+      const taken = await input.access.takeAssignments(context, change);
       if (taken.ownerRemoved) await assertOwnerRemains(context, { transaction });
       await reserveQueuedRelationships(transaction);
     },

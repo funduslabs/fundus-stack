@@ -11,6 +11,7 @@ export async function removeTeamRolesHandler(
   input: RemoveTeamRolesRequest,
 ): Promise<OperationResult> {
   await changeHolderAssignments(context, {
+    access: input.access,
     holder: { type: "team", id: input.path.id },
     kind: "role",
     operation: "take",

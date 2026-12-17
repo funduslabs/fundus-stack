@@ -1,5 +1,4 @@
 import { notFoundError } from "../../../shared/authorization/index.ts";
-import { assertTeamAccessHeld } from "../../access/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
@@ -10,7 +9,7 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { ChangeTeamMembersInput } from "../interfaces/ChangeTeamMembersInput.ts";
+import type { AddTeamMembersInput } from "../interfaces/AddTeamMembersInput.ts";
 import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
@@ -26,7 +25,7 @@ import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
  * `includeSubteams` (`403` `permission_not_held`); a member that is not a
  * user of the organization is `422`.
  */
-export async function addTeamMembers(context: RequestContext, input: ChangeTeamMembersInput): Promise<void> {
+export async function addTeamMembers(context: RequestContext, input: AddTeamMembersInput): Promise<void> {
   const tenantId = requestTenantOf(context).id;
   await withTenantTransaction(context, {
     tenantId,
@@ -35,7 +34,7 @@ export async function addTeamMembers(context: RequestContext, input: ChangeTeamM
       if (team === undefined) throw notFoundError("The team");
       // A new member gets what the team confers: nobody gives more than they hold.
       const ancestorIds = await listAncestorTeamIds(transaction, { teamId: team.id });
-      await assertTeamAccessHeld(context, { transaction, teamId: team.id, ancestorIds });
+      await input.access.assertTeamAccessHeld(context, { transaction, teamId: team.id, ancestorIds });
       const members = await resolveNewTeamMembers(context, { transaction, document: input.document });
       const added = await insertTeamMembers(transaction, { teamId: team.id, members });
       if (added.length === 0) return;

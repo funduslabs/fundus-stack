@@ -10,6 +10,10 @@ export async function addTeamMembersHandler(
   context: RequestContext,
   input: AddTeamMembersRequest,
 ): Promise<OperationResult> {
-  await addTeamMembers(context, { teamId: input.path.id, document: input.body });
+  await addTeamMembers(context, {
+    access: input.access,
+    teamId: input.path.id,
+    document: input.body,
+  });
   return { status: 204 };
 }

@@ -14,7 +14,6 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { giveAssignments } from "../../access/index.ts";
 import type { CreateUserInput } from "../interfaces/CreateUserInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UserCreation } from "../interfaces/UserCreation.ts";
@@ -76,7 +75,7 @@ export async function createUser(context: RequestContext, input: CreateUserInput
       });
       const subject = { type: "user" as const, id: user.id };
       if (roles.length > 0) {
-        await giveAssignments(context, {
+        await input.access.giveAssignments(context, {
           transaction,
           subject,
           kind: "role",

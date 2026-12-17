@@ -11,6 +11,9 @@ export async function createInvitationHandler(
   context: RequestContext,
   input: CreateInvitationRequest,
 ): Promise<OperationResult> {
-  const invitation = await createInvitation(context, { document: input.body });
+  const invitation = await createInvitation(context, {
+    access: input.access,
+    document: input.body,
+  });
   return createResourceResult({ status: 201, resource: toInvitationResource(context, invitation) });
 }

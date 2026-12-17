@@ -13,6 +13,7 @@ export async function deleteUserHandler(
   eraseSignInData: EraseUserData,
 ): Promise<OperationResult> {
   await deleteUser(context, {
+    access: input.access,
     userId: input.path.id,
     ifMatch: input.headers["if-match"],
     eraseSignInData,

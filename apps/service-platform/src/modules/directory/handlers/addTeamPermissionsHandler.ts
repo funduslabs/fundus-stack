@@ -11,6 +11,7 @@ export async function addTeamPermissionsHandler(
   input: AddTeamPermissionsRequest,
 ): Promise<OperationResult> {
   await changeHolderAssignments(context, {
+    access: input.access,
     holder: { type: "team", id: input.path.id },
     kind: "permission",
     operation: "give",

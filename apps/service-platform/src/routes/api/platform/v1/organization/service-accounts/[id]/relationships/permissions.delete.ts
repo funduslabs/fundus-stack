@@ -13,6 +13,7 @@ import {
 } from "../../../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import { accessOperations } from "../../../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,6 +58,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: permissionLinkageDocumentSchema,
     });
-    return removeServiceAccountPermissionsHandler(readRequestContext(event), { path, body });
+    return removeServiceAccountPermissionsHandler(readRequestContext(event), {
+      path,
+      body,
+      access: accessOperations,
+    });
   },
 });
