@@ -3,10 +3,12 @@ import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { authenticateWayOutCaller } from "../../modules/identity/index.ts";
 import { lookupCustomerServices, lookupModules } from "../../modules/registry/index.ts";
+import { findTenantByHost, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
+import { isOperatorHost } from "../../shared/isOperatorHost.ts";
 
 /** The header with which `service-gateway` asks for data it needs to route a request. */
 const LOOKUP_HEADER = "x-fundus-lookup";
@@ -29,6 +31,38 @@ const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<obje
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
 const WAY_OUT_LOOKUP = "way-out";
+
+/** The lookup of the address: what the host of a request is, before any credential is read. */
+const ADDRESS_LOOKUP = "address";
+
+/**
+ * Whether the gateway passes the requests to a tenant's address on, by the
+ * status of the tenant: an active one is served; a suspended one, also one
+ * marked for deletion, answers `403`; one being deleted still answers the
+ * services that confirm the deletion, so the platform decides there. A
+ * tenant that is still being set up has no address yet.
+ */
+const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" | undefined>> = {
+  setting_up: undefined,
+  active: "served",
+  suspended: "suspended",
+  deletion_due: "suspended",
+  being_deleted: "served",
+};
+
+/** The lookup of the address: the operator address, a tenant's address or `404`. */
+async function lookupAddress(context: RequestContext): Promise<Response> {
+  const host = context.url.host.toLowerCase();
+  if (isOperatorHost(context.config, host)) return Response.json({ address: "operator" });
+  const tenant = await findTenantByHost(context, { host });
+  const access = tenant === undefined ? undefined : ADDRESS_ACCESS[tenant.status];
+  if (tenant === undefined || access === undefined) {
+    throw new FundusError("not_found", `${context.url.hostname} is no address of this installation.`, {
+      status: 404,
+    });
+  }
+  return Response.json({ address: "tenant", tenantId: tenant.id, isSuspended: access === "suspended" });
+}
 
 /** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
 async function lookupWayOutCaller(context: RequestContext, request: Request): Promise<Response> {
@@ -53,9 +87,16 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
  *   address of each module's server (for the module proxy), and the active
  *   local modules of the caller, if they hold `platform.develop_modules` (for
  *   the Content Security Policy of the host page).
- * * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
+ * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
  *   service calls the way out; `401` for anything else. Only with
  *   `X-Fundus-Admission: 1`; the host does not matter.
+ * - `address`: what the host of the request is, before any credential is
+ *   read: `{ address: "operator" }` for the operator address (while
+ *   operators are configured), `{ address: "tenant", tenantId, isSuspended }`
+ *   for the stored address of a tenant that is served or suspended
+ *   (`ADDRESS_ACCESS`), `404` for any other host. Only with
+ *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers
+ *   the same through the gateway.
  *
  * The tenant of the other lookups comes from the host (`404` on any other), and the platform JWT
  * the gateway got for the caller of the call it routes must be valid (`401`; no cookie and no
@@ -77,9 +118,9 @@ export const lookupMiddleware: Middleware = async (event, next) => {
     });
   }
   const context = readRequestContext(event);
-  if (kind === WAY_OUT_LOOKUP && event.req.headers.get(ADMISSION_HEADER) === "1") {
-    return lookupWayOutCaller(context, event.req);
-  }
+  const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
+  if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context, event.req);
+  if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context);
   const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
   if (lookup === undefined) {
     throw new FundusError("invalid_request", `${kind} is not a lookup.`, { status: 400 });

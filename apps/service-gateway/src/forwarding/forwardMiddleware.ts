@@ -14,6 +14,9 @@ import { replaceCredentials } from "../exchange/replaceCredentials.ts";
 import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 import { OWN_PATHS } from "./OWN_PATHS.ts";
+import { isServedAt } from "../addressing/isServedAt.ts";
+import { notFound } from "../addressing/notFound.ts";
+import { suspendedAnswer } from "../addressing/suspendedAnswer.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -57,6 +60,14 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * `/_internal/…`, where the platform signs the gateway's client
  * certificates, answers `404`: no client reaches it through the gateway.
  *
+ * Before anything goes on, the gateway looks up what the `Host` is
+ * (`addressBook`, note "Tenancy", Addressing). A host that is no address of
+ * the installation answers `404` like an unknown path, and the address of a
+ * suspended tenant `403` (`suspendedAnswer`). The operator address reaches
+ * only the operations of the platform whose `servers` name it; the address
+ * of a tenant reaches no operation that only the operator address serves.
+ * Both are `404` like an unknown path.
+ *
  * Everything else goes to `service-platform`, with the credential its
  * OpenAPI document asks for (`replaceCredentials`): unchanged to an operation
  * of its authorisation server, none to a public one, and a platform JWT
@@ -79,12 +90,21 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   const fields = read.value;
   assertSameOrigin(fields);
   const rawPath = rawPathOf(event);
-  if (INTERNAL_PATH.test(event.url.pathname) || INTERNAL_PATH.test(rawPath)) {
-    throw new FundusError("not_found", `No operation has the path ${event.url.pathname}.`, { status: 404 });
+  if (INTERNAL_PATH.test(event.url.pathname) || INTERNAL_PATH.test(rawPath))
+    throw notFound(event.url.pathname);
+  const address = await application.addressBook.addressOf(fields);
+  if (address === undefined) throw notFound(event.url.pathname);
+  if (address.address === "tenant" && address.isSuspended) {
+    recordAccessTarget(event, { tenantId: address.tenantId });
+    return suspendedAnswer({ method: event.req.method, path: event.url.pathname });
   }
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
-  if (isProduct(slug) || isProduct(rawSlug)) {
+  const isProductCall = isProduct(slug) || isProduct(rawSlug);
+  if (!(await isServedAt({ application, address, method: event.req.method, rawPath, isProductCall }))) {
+    throw notFound(event.url.pathname);
+  }
+  if (isProductCall) {
     if (!isNormalizedPath(rawPath)) {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
@@ -127,7 +147,10 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     `/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
     application.config.platformUrl,
   ).href;
-  recordAccessTarget(event, { documentUrl });
+  recordAccessTarget(event, {
+    documentUrl,
+    ...(address.address === "tenant" ? { tenantId: address.tenantId } : {}),
+  });
   const platform = isNormalizedPath(rawPath)
     ? await replaceCredentials({ application, fields, rawPath })
     : undefined;

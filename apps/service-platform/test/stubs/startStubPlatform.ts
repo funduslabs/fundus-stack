@@ -15,6 +15,9 @@ const KNOWN_CREDENTIAL = /^(?:user-|fcat_)(?!unknown)/u;
 /** Where the gateway exchanges a credential. */
 const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 
+/** The host the stub takes for the operator address; every other host is the address of its one tenant. */
+export const STUB_OPERATOR_HOST = "operator.stub.test";
+
 /** One base64url part of a compact JWT. */
 function partOf(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -33,7 +36,9 @@ function jwtOf(number: number): string {
 
 /**
  * Starts a server that stands in for `service-platform`: it is ready, serves
- * the platform's OpenAPI document, answers the gateway's token exchange
+ * the platform's OpenAPI document, answers the gateway's lookup of the
+ * address (`STUB_OPERATOR_HOST` is the operator address, every other host the
+ * address of the active tenant `stub`), answers the gateway's token exchange
  * (`client_id` `service-gateway`) with a JWT of its own and `200` to every
  * other request, and records what it receives.
  */
@@ -46,6 +51,13 @@ export async function startStubPlatform(): Promise<StubPlatform> {
       const request = await readIncomingRequest(incoming);
       const ok = { status: 200, body: "{}" };
       if (request.path.startsWith("/health/")) return answer(response, ok);
+      if (request.headers["x-fundus-lookup"] === "address" && request.headers["x-fundus-admission"] === "1") {
+        const isOperator = (request.headers["host"] ?? "").split(":")[0] === STUB_OPERATOR_HOST;
+        const address = isOperator
+          ? { address: "operator" }
+          : { address: "tenant", tenantId: "stub", isSuspended: false };
+        return answer(response, { status: 200, body: JSON.stringify(address) });
+      }
       if (request.path === "/.well-known/fundus-openapi/v1") {
         // The gateway reads it without a request id; a client's request it forwards carries one.
         if (request.headers["x-request-id"] !== undefined) requests.push(request);

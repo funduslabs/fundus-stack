@@ -21,6 +21,7 @@ import { waitForReadiness } from "./service/waitForReadiness.ts";
 import { writeInternalCertificates } from "./service/writeInternalCertificates.ts";
 import { writeTestConfig } from "./service/writeTestConfig.ts";
 import { testWayOut } from "./wayOut/testWayOut.ts";
+import { testBaseHost } from "./testBaseHost.ts";
 
 /**
  * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
@@ -28,8 +29,8 @@ import { testWayOut } from "./wayOut/testWayOut.ts";
  * internal authority, the stub product, the webhook receiver and the stub OTLP collector, then the service as a real process with a generated test
  * `fundus.config.yaml`, waits until it has migrated the database and
  * written the SpiceDB schema, then `service-gateway` in front of it on the
- * public port (`service`), and saves the `/_openapi.json` of the platform
- * for the API coverage gate. The platform, the gateway and the stub product
+ * public port (`service`), and saves the platform's published OpenAPI
+ * document for the API coverage gate. The platform, the gateway and the stub product
  * connect over mutual TLS, as in an installation: the platform knows the
  * gateway only by its certificate (`tls_client_auth`).
  */
@@ -80,7 +81,13 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     v8CoverageDirectory,
   });
   await waitForReadiness(service.port);
-  await saveOpenApiDocument({ port: service.port, coverageDirectory });
+  // The gateway serves only the addresses of the installation: the operator address reaches the published document.
+  await saveOpenApiDocument({
+    port: service.port,
+    coverageDirectory,
+    path: "/.well-known/fundus-openapi/v1",
+    host: `${testBaseHost}:${service.port}`,
+  });
   const operators = {
     harnessOperator: { email: harnessOperatorEmail, client: createTestClient(), sessionExpiresAt: 0 },
     claimedOperators: 0,

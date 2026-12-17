@@ -1,8 +1,8 @@
 Feature: Rename, suspend or reactivate a tenant
   `PATCH /tenants/{id}` lets operators change a tenant's `name` and
   `status` with the current `ETag` in `If-Match`; `defaultLocale` and
-  `settings` stay with the tenant's admins. A suspended tenant's origin
-  answers `404` to everything until an operator reactivates it. The event
+  `settings` stay with the tenant's admins. A suspended tenant's address
+  answers `403` to everything until an operator reactivates it. The event
   `platform.tenant.updated` is about the work of an operator, so only the
   internal subscribers receive it, also while the tenant is suspended.
 
@@ -41,7 +41,8 @@ Feature: Rename, suspend or reactivate a tenant
     And I remember the response header "ETag" as "suspendedEtag"
     And the outbox of tenant "acme" holds 1 "platform.tenant.updated" event by the operator "{olga.email}" with a time
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
     And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
     Given the request header "If-Match" is "{suspendedEtag}"
     And the request body is:

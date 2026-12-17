@@ -1,14 +1,20 @@
 import { z } from "zod";
 import type { OperationCredential } from "./interfaces/OperationCredential.ts";
+import type { OperationHost } from "./interfaces/OperationHost.ts";
 import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
+
+/** The `servers` of an OpenAPI document or operation. */
+const serversSchema = z.array(z.looseObject({ url: z.string() })).optional();
 
 /** The parts of an OpenAPI document the gateway reads. */
 const documentSchema = z.looseObject({
+  servers: serversSchema,
   paths: z.record(
     z.string(),
     z.record(
       z.string(),
       z.looseObject({
+        servers: serversSchema,
         security: z.array(z.record(z.string(), z.unknown())).optional(),
         "x-fundus-credential": z.string().optional(),
         "x-fundus-permission": z.string().optional(),
@@ -17,13 +23,18 @@ const documentSchema = z.looseObject({
   ),
 });
 
+/** A server variable that names a kind of address: `https://{tenantHost}`. */
+const HOST_VARIABLE = /\{(tenantHost|operatorHost)\}/gu;
+
 /**
  * The paths of the platform's OpenAPI document, the most specific first, and
- * what the gateway does with the credential of each operation
- * (`credentialOf`).
+ * for each operation what the gateway does with its credential
+ * (`credentialOf`) and the kinds of address it is served on (its `servers`,
+ * else those of the document).
  */
 export function operationTemplatesOf(document: unknown): readonly OperationTemplate[] {
-  const { paths } = documentSchema.parse(document);
+  const { servers, paths } = documentSchema.parse(document);
+  const documentHosts = hostsOf(servers);
   return Object.entries(paths)
     .map(([path, operations]) => ({
       segments: path.split("/").map((segment) => (segment.startsWith("{") ? undefined : segment)),
@@ -32,11 +43,23 @@ export function operationTemplatesOf(document: unknown): readonly OperationTempl
           const schemes = new Set(
             (operation.security ?? []).flatMap((alternative) => Object.keys(alternative)),
           );
-          return [method, credentialOf(operation, schemes)] as const;
+          const hosts = operation.servers === undefined ? documentHosts : hostsOf(operation.servers);
+          return [method, { credential: credentialOf(operation, schemes), hosts }] as const;
         }),
       ),
     }))
     .toSorted((left, right) => parametersOf(left.segments) - parametersOf(right.segments));
+}
+
+/** The kinds of address that `servers` name. */
+function hostsOf(servers: readonly { readonly url: string }[] | undefined): ReadonlySet<OperationHost> {
+  return new Set(
+    (servers ?? []).flatMap((server) =>
+      [...server.url.matchAll(HOST_VARIABLE)].map((match): OperationHost =>
+        match[1] === "operatorHost" ? "operatorHost" : "tenantHost",
+      ),
+    ),
+  );
 }
 
 /** How many segments of a template are parameters. */

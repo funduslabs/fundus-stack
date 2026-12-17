@@ -9,12 +9,34 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | Request                                                                             | Answer                                                                                                                                                                   |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET /health/live`, `GET /health/ready`, `GET /version`                             | its own: ready when `service-platform` answers its readiness check                                                                                                       |
+| any other request to a host that is no address of the installation                  | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
+| any other request to the address of a suspended tenant                              | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
+| on the operator address, anything but an operation of the platform for operators    | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
 | `/api/<slug>/…` of a product (every slug but `platform`)                            | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
 | `/api/platform/…`, an operation outside the authorisation server                    | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
 | everything else: the authorisation server, `/.well-known/…`, the host page, modules | forwarded to `service-platform` unchanged                                                                                                                                |
 
+A write with a session cookie whose `Origin` is not the requested host is `403` `forbidden`, before anything else (policy § 9.4 (2)).
 Every request but its own gets one entry in the [access log](#access-log).
-| a write with a session cookie whose `Origin` is not the requested host | `403` `forbidden`, before anything else (policy § 9.4 (2)) |
+
+## Addresses
+
+Every tenant stores its full address, and the gateway looks up what the `Host` of a request is before anything else
+(note "Tenancy", Addressing): it asks `service-platform` (`X-Fundus-Lookup: address` with `X-Fundus-Admission: 1`, no
+credential) and keeps the answer in the memory of the replica for `durations.tenantCache` (5 s), also the answer that a
+host is no address. A suspension, a reactivation or a new address therefore reaches the gateway within that time; the
+platform checks the tenant on every request anyway.
+
+- **No address.** `404` `not_found` with the body of an unknown path (`No operation has the path /….`), before any
+  credential is read. There is no tenancy mode and no base domain on this path.
+- **A suspended tenant** (also one marked for deletion): `403`, below `/api/` the error `tenant_suspended`, everywhere
+  else a page that asks people to contact us. A tenant that is still being set up has no address yet; one being deleted
+  still reaches the platform, which serves only the services that confirm the deletion.
+- **The operator address** reaches only the operations of the platform whose `servers` in its OpenAPI document name
+  `operatorHost`; every other request there, a product, the host page or the files of modules included, is `404`. The
+  operator console comes with `FUN-124`.
+- **The address of a tenant** reaches no operation whose `servers` name only `operatorHost` (`404`).
+- **A product or extension that is not enabled** answers exactly as one that does not exist and as an unknown path.
 
 ## Credentials
 
@@ -56,7 +78,7 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
 
 - **Admission.** For a call to a product or a customer service the gateway first gets the receiver's JWT (`aud` its
   slug, 60 s) for the client's session cookie, service account token or OAuth access token (only for the product of its
-  grant) by token exchange, cached like the platform's; a receiver the tenant has not enabled or registered is `404`.
+  grant) by token exchange, cached like the platform's; a receiver the tenant has not enabled or registered is `404`, with the body of an unknown path.
   Then it sends `service-platform` the request it received, without the body, the cookie and the client's
   `Authorization`, with that JWT and the header `X-Fundus-Admission: 1`. The platform resolves the tenant from the host,
   verifies the JWT, checks that the product is enabled for the tenant and applies the rate limits. It answers `200`
@@ -125,8 +147,7 @@ fallback to plain HTTP. Renewed files are used for new connections within `reloa
 and streams finish on the old ones. Without `tls` the gateway logs a warning at start that these connections are not
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
-Later tickets move the rest of the entry point here: tenant resolution (FUN-168), JWTs for the operations for operators and
-the end of cookies and opaque tokens at the platform (the rest of FUN-189), rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
+Later tickets move the rest of the entry point here: rate limits (FUN-162), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
 (FUN-154, part B).
 
 ## Customer services
@@ -205,6 +226,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)       |
 | `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)              |
 | `durations.revocationCheck`        | `5s`    | How often an event stream checks whether its credential is revoked |
+| `durations.tenantCache`            | `5s`    | How long what a host is stays cached; `0ms` asks every time        |
 | `durations.readinessTimeout`       | `2s`    | Time `service-platform` has to answer the readiness check          |
 | `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
 | `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
@@ -220,7 +242,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 The Cucumber features of `service-platform` run through the gateway: the test environment starts the platform on a
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
-Streamable HTTP and timeouts; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
+Streamable HTTP and timeouts; `tenantHosts.feature` and `suspendedTenant.feature` the addresses; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
 out; `customerServiceProxy.feature` the customer services and the addresses they must not have).
 
 ## Commands

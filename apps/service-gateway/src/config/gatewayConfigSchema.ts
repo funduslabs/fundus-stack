@@ -59,6 +59,12 @@ export const gatewayConfigSchema = z
          * revoked; it closes the stream when it was (policy § 9.5 (2)).
          */
         revocationCheck: durationSchema.prefault("5s"),
+        /**
+         * How long the gateway keeps what a host is (a tenant's address, its suspension, the operator address or
+         * none) before it asks `service-platform` again. A suspension or a new address reaches it within this time;
+         * `0ms` asks on every request.
+         */
+        tenantCache: durationSchema.prefault("5s"),
         /** How long `service-platform` may take to answer a readiness check. */
         readinessTimeout: durationSchema.prefault("2s"),
       })

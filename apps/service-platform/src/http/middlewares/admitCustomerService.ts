@@ -19,7 +19,7 @@ export async function admitCustomerService(
 ): Promise<Response> {
   const service = (await lookupCustomerServices(caller)).find((candidate) => candidate.slug === input.slug);
   if (service?.status !== "active") {
-    throw new FundusError("not_found", `No product is called ${input.slug}.`, { status: 404 });
+    throw new FundusError("not_found", `No operation has the path ${caller.url.pathname}.`, { status: 404 });
   }
   return Response.json({
     base: service.url,
