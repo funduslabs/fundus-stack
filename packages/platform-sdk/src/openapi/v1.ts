@@ -1174,7 +1174,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a customer service
-     * @description Removes the registration; the gateway no longer reaches the service, and its service account delivers no events any more. Needs `platform.manage_services`.
+     * @description Removes the registration; the gateway no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.
      */
     delete: operations["deleteCustomerService"];
     options?: never;
