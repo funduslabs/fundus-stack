@@ -1,10 +1,10 @@
 import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
 import type { EventAudience, EventEnvelope } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { listEveryActiveUserId } from "../../../repositories/listEveryActiveUserId.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * The users an event's `audience` names, each once: active users of the

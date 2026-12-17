@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { objectRefSchema } from "../../../shared/schemas/objectRefSchema.ts";
+import { objectRefSchema } from "../../../schemas/objectRefSchema.ts";
 import { subjectRefSchema } from "./subjectRefSchema.ts";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `Relationship`.

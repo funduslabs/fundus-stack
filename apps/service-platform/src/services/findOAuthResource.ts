@@ -1,4 +1,4 @@
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { OAuthResource } from "../interfaces/OAuthResource.ts";
 import type { ResourcePathInput } from "../interfaces/ResourcePathInput.ts";
 

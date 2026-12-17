@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { FormerUserInput } from "../interfaces/FormerUserInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { deleteSignInRows } from "../repositories/deleteSignInRows.ts";

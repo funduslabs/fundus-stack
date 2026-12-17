@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { operatorPartition } from "../../../shared/operatorPartition.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import type { CredentialCheckInput } from "../interfaces/CredentialCheckInput.ts";
 import { isServiceAccountTokenOpen } from "../repositories/isServiceAccountTokenOpen.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";

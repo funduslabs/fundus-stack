@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tenantUrlHostProblemOf } from "../../../shared/tenantUrlHostProblemOf.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { CustomerServiceTargetInput } from "../interfaces/CustomerServiceTargetInput.ts";
 import { certificateAuthorityProblemOf } from "./certificateAuthorityProblemOf.ts";
 

@@ -1,7 +1,7 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
 import { updateWebhookSubscription } from "../services/updateWebhookSubscription.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateWebhookSubscriptionRequest } from "../interfaces/UpdateWebhookSubscriptionRequest.ts";
 
 /**

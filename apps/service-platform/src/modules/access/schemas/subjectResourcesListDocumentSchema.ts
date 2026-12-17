@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { listLinksSchema } from "../../../shared/schemas/listLinksSchema.ts";
+import { listLinksSchema } from "../../../schemas/listLinksSchema.ts";
 
 /**
  * The OpenAPI component `SubjectResourcesListDocument`.

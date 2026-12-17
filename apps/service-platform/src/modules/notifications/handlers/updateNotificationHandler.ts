@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateNotificationRequest } from "../interfaces/UpdateNotificationRequest.ts";
 import { toNotificationResource } from "../mappers/toNotificationResource.ts";
 import { updateNotification } from "../services/updateNotification.ts";

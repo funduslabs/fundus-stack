@@ -1,9 +1,9 @@
-import { parseInclude } from "../../../http/serverReaders.ts";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { permissionMissingError } from "../../../shared/authorization/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { parseInclude } from "../../../services/serverReaders.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryResult } from "../interfaces/DeliveryResult.ts";
 import type { ReadDeliveryInput } from "../interfaces/ReadDeliveryInput.ts";
 import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";

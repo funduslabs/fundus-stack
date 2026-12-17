@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectRefSchema } from "../../../shared/schemas/objectRefSchema.ts";
+import { objectRefSchema } from "../../../schemas/objectRefSchema.ts";
 
 /**
  * The OpenAPI component `EvaluationItem`: a check about the caller. Strict,

@@ -1,8 +1,8 @@
 import { lookupSubjects } from "@fundusstack/authz";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UserInTransactionInput } from "../interfaces/UserInTransactionInput.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * Whether an active user is the only active owner of its tenant, which the

@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { NewCustomerModule } from "../interfaces/NewCustomerModule.ts";
 import { registryCustomerModule } from "../tables/registryCustomerModule.ts";

@@ -1,7 +1,7 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toUserSessionResource } from "../mappers/toUserSessionResource.ts";
 import { readUserSession } from "../services/readUserSession.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserSessionRequest } from "../interfaces/GetUserSessionRequest.ts";
 
 /**

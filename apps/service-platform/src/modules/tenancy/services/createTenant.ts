@@ -1,7 +1,7 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantCreation } from "../interfaces/TenantCreation.ts";

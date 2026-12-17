@@ -1,10 +1,10 @@
-import { readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
+import { readValidatedRequestBody } from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { refuseSecretInBody } from "../../../../../../http/middlewares/refuseSecretInBody.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { refuseSecretInBody } from "../../../../../../services/refuseSecretInBody.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { revokeTokenHandler } from "../../../../../../modules/identity/handlers/revokeTokenHandler.ts";
 import { revokeTokenRequestBodySchema } from "../../../../../../modules/identity/schemas/revokeTokenRequestBodySchema.ts";
 

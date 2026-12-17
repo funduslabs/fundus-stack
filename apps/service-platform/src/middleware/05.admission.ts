@@ -1,5 +1,5 @@
 import { defineMiddleware } from "nitro";
-import { admissionMiddleware } from "../http/middlewares/admissionMiddleware.ts";
+import { admissionMiddleware } from "../services/admissionMiddleware.ts";
 
 /**
  * The admission of calls to products: answers the request that

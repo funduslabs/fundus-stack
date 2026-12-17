@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
-import { eventTypePattern } from "../../../config/eventTypePattern.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tenantUrlHostProblemOf } from "../../../shared/tenantUrlHostProblemOf.ts";
+import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
 
 /**

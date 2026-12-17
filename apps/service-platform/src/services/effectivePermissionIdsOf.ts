@@ -1,8 +1,8 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import { tenantPermissionCheckOf } from "../shared/authorization/tenantPermissionCheckOf.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../shared/requestTenantOf.ts";
-import { unwrapSpiceDb } from "../shared/authorization/unwrapSpiceDb.ts";
+import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { requestTenantOf } from "./requestTenantOf.ts";
+import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 import type { EffectivePermissionsInput } from "../interfaces/EffectivePermissionsInput.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 

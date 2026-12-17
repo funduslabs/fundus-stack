@@ -1,13 +1,13 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
-import { isOperatorEvent } from "../../../shared/outbox/isOperatorEvent.ts";
-import { platformSlug } from "../../../shared/outbox/platformSlug.ts";
-import { serviceOfEventType } from "../../../shared/outbox/serviceOfEventType.ts";
+import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
+import { platformSlug } from "../../../constants/platformSlug.ts";
+import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
-import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
-import { matchesEventType } from "../../../shared/matchesEventType.ts";
+import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
+import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 
 /**

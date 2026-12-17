@@ -2,7 +2,7 @@ import { readCookie, type OperationResult } from "@fundusstack/server";
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { verifySignInEmailCode } from "../services/verifySignInEmailCode.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { VerifySignInEmailCodeRequest } from "../interfaces/VerifySignInEmailCodeRequest.ts";
 
 /**

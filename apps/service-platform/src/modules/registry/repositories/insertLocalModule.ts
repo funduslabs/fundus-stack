@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import type { NewLocalModule } from "../interfaces/NewLocalModule.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";

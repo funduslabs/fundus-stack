@@ -4,19 +4,19 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "../../../../../../http/serverReaders.ts";
+} from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { idempotency } from "../../../../../../http/middlewares/idempotency.ts";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
+import { idempotency } from "../../../../../../services/idempotency.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { resetUserCredentials } from "../../../../../../modules/identity/services/resetUserCredentials.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { resetTenantOwnerAccessHandler } from "../../../../../../modules/tenancy/handlers/resetTenantOwnerAccessHandler.ts";
 import { resetTenantOwnerAccessHeadersSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessHeadersSchema.ts";
 import { resetTenantOwnerAccessPathSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessPathSchema.ts";
 import { resetTenantOwnerAccessRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessRequestBodySchema.ts";
-import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
-import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
+import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
 
 defineRouteMeta({

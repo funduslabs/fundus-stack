@@ -1,6 +1,6 @@
 import type { User } from "../../../interfaces/User.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * An invitation to accept on the tenant host.

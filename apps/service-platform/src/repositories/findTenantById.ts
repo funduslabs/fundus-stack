@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { DatabaseContext } from "../shared/database/interfaces/DatabaseContext.ts";
+import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantIdInput } from "../interfaces/TenantIdInput.ts";
 import { tenancyTenant } from "../tables/tenancyTenant.ts";

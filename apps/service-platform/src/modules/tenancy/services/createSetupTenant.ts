@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { CreateSetupTenantInput } from "../interfaces/CreateSetupTenantInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
 import { slugOfOrganisation } from "../mappers/slugOfOrganisation.ts";

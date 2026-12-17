@@ -1,6 +1,6 @@
 import { manifestMaxBytes, validateManifest } from "@fundusstack/manifest";
-import type { ProductConfig } from "../../../shared/products/interfaces/ProductConfig.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "../mappers/manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";

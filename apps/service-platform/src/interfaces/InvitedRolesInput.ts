@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "./TenantTransaction.ts";
 
 /**
  * The roles of an accepted invitation to give to its new user.

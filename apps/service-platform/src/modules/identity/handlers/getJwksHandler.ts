@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
-import { publishedJwks } from "../../../shared/signing/publishedJwks.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { publishedJwks } from "../../../services/publishedJwks.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * `GET /auth/oauth/jwks`: the public signing keys, cacheable for

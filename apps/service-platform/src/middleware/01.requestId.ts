@@ -1,6 +1,6 @@
 import { createRequestFieldsMiddleware } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
-import { readApplicationContext } from "../readApplicationContext.ts";
+import { readApplicationContext } from "../services/readApplicationContext.ts";
 
 /**
  * Request id and trace context: creates the request fields (request id,

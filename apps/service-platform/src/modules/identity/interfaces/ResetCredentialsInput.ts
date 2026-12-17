@@ -1,5 +1,5 @@
 import type { Actor } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
  * A user whose authenticator apps and sessions an operator or a server command resets, inside

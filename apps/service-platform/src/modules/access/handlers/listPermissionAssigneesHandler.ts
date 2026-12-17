@@ -1,7 +1,7 @@
 import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "../mappers/toAssigneeIdentifier.ts";
 import { listPermissionAssignees } from "../services/listPermissionAssignees.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListPermissionAssigneesRequest } from "../interfaces/ListPermissionAssigneesRequest.ts";
 
 /**

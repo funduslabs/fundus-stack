@@ -4,12 +4,12 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../http/serverReaders.ts";
+import { parseInclude } from "../../../services/serverReaders.ts";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { listServiceAccounts } from "../services/listServiceAccounts.ts";
 import { serviceAccountIncludes } from "../services/serviceAccountIncludes.ts";
 import { serviceAccountIncludesOf } from "../services/serviceAccountIncludesOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListServiceAccountsRequest } from "../interfaces/ListServiceAccountsRequest.ts";
 
 /**

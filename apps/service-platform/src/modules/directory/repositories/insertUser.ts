@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { InsertUserInput } from "../interfaces/InsertUserInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";

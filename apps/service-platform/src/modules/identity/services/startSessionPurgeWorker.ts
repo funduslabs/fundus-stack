@@ -1,8 +1,8 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import { withSessionPurgeTransaction } from "../../../shared/database/withSessionPurgeTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
+import { withSessionPurgeTransaction } from "../../../repositories/withSessionPurgeTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../services/tracedContextOf.ts";
+import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { deleteExpiredSessions } from "../repositories/deleteExpiredSessions.ts";
 import { deleteExpiredSignIns } from "../repositories/deleteExpiredSignIns.ts";
 

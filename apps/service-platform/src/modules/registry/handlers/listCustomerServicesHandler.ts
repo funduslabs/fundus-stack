@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListCustomerServicesRequest } from "../interfaces/ListCustomerServicesRequest.ts";
 import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
 import { listCustomerServices } from "../services/listCustomerServices.ts";

@@ -1,5 +1,5 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SubscriptionDeliveryTarget } from "../interfaces/SubscriptionDeliveryTarget.ts";
 import { readSubscriptionStatus } from "../repositories/readSubscriptionStatus.ts";

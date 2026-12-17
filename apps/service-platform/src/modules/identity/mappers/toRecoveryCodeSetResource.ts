@@ -1,5 +1,5 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 

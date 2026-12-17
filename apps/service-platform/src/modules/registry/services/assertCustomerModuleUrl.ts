@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tenantUrlHostProblemOf } from "../../../shared/tenantUrlHostProblemOf.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 
 /**
  * Throws `422` `validation_failed` with the pointer of the URL when a

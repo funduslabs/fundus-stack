@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { NewGatewayRoute } from "../interfaces/NewGatewayRoute.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";

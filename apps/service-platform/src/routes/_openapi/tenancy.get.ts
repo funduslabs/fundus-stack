@@ -1,5 +1,5 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { answerNotFound } from "../../http/answerNotFound.ts";
+import { answerNotFound } from "../../services/answerNotFound.ts";
 
 /** The pattern of an address: DNS labels with an optional port (`hostAddressSchema`). */
 const HOST_PATTERN =

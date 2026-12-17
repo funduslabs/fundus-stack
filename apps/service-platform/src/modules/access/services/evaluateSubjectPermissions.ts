@@ -1,6 +1,6 @@
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { subjectOf } from "../../../services/subjectOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateSubjectsInput } from "../interfaces/EvaluateSubjectsInput.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 import { answerChecks } from "./answerChecks.ts";

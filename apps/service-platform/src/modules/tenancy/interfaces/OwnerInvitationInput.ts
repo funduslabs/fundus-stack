@@ -1,5 +1,5 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
  * An address to invite as a new owner, inside a transaction of the tenant.

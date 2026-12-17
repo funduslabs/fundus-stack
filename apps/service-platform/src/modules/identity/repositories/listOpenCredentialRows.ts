@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../shared/database/keysetCondition.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { CredentialSortField } from "../interfaces/CredentialSortField.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";

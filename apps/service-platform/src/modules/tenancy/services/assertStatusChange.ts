@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantChanges } from "../interfaces/TenantChanges.ts";
-import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
+import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 
 /**
  * Refuses (`409` `conflict`) what an operator may not change now: anything

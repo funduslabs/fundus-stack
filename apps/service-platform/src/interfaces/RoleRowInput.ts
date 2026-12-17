@@ -1,4 +1,4 @@
-import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
+import type { PermissionDefinition } from "./PermissionDefinition.ts";
 import type { RoleRow } from "./RoleRow.ts";
 
 /**

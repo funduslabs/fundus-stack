@@ -6,7 +6,7 @@ import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySl
 import { resetOwnerAccessOfTenant } from "../modules/tenancy/services/resetOwnerAccessOfTenant.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { resetUserCredentials } from "../modules/identity/services/resetUserCredentials.ts";
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 
 /** How the command is called. */
 const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";

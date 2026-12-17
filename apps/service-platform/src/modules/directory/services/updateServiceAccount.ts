@@ -1,8 +1,8 @@
-import { assertDocumentId } from "../../../http/serverReaders.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertDocumentId } from "../../../services/serverReaders.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { UpdateServiceAccountInput } from "../interfaces/UpdateServiceAccountInput.ts";
 import { applyServiceAccountUpdate } from "./applyServiceAccountUpdate.ts";

@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
 import type { RoleChangesInput } from "../interfaces/RoleChangesInput.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";

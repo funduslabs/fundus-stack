@@ -2,7 +2,7 @@ import { createResourceDocument, type OperationResult } from "@fundusstack/serve
 import { toRecoveryCodeSetResource } from "../mappers/toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "../services/regenerateUserRecoveryCodes.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RegenerateUserMfaRecoveryCodesRequest } from "../interfaces/RegenerateUserMfaRecoveryCodesRequest.ts";
 
 /**

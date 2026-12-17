@@ -1,13 +1,13 @@
 import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
+import { readValidatedPath, readValidatedQuery } from "../../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { getUserHandler } from "../../../../../../modules/directory/handlers/getUserHandler.ts";
 import { getUserPathSchema } from "../../../../../../modules/directory/schemas/getUserPathSchema.ts";
 import { getUserQuerySchema } from "../../../../../../modules/directory/schemas/getUserQuerySchema.ts";
-import { usersDocumentSchema } from "../../../../../../shared/schemas/usersDocumentSchema.ts";
+import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
 
 defineRouteMeta({
   openAPI: {

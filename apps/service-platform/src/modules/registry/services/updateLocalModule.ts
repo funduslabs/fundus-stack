@@ -1,10 +1,10 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertDocumentId, assertIfMatch } from "../../../services/serverReaders.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import type { UpdateLocalModuleInput } from "../interfaces/UpdateLocalModuleInput.ts";
 import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReadTenantProductInput } from "../interfaces/ReadTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 import { tenantProductViewsOf } from "./tenantProductViewsOf.ts";

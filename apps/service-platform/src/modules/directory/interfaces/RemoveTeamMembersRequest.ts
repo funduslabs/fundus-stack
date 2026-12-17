@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { removeTeamMembersPathSchema } from "../schemas/removeTeamMembersPathSchema.ts";
-import type { toManySchema } from "../../../shared/schemas/toManySchema.ts";
+import type { toManySchema } from "../../../schemas/toManySchema.ts";
 
 /**
  * What `removeTeamMembersHandler` reads from the request.

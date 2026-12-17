@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { listLinksSchema } from "../../../shared/schemas/listLinksSchema.ts";
-import { listMetaSchema } from "../../../shared/schemas/listMetaSchema.ts";
-import { tenantsSchema } from "../../../shared/schemas/tenantsSchema.ts";
+import { listLinksSchema } from "../../../schemas/listLinksSchema.ts";
+import { listMetaSchema } from "../../../schemas/listMetaSchema.ts";
+import { tenantsSchema } from "../../../schemas/tenantsSchema.ts";
 
 /**
  * The OpenAPI component `TenantsListDocument`.

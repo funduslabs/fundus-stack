@@ -1,9 +1,9 @@
 import { findUserById } from "../../../repositories/findUserById.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

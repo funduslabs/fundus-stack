@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "./ApplicationContext.ts";
 import type { InvitationMailInput } from "./InvitationMailInput.ts";
 import type { InvitedUser } from "./InvitedUser.ts";
 import type { InviteUserInput } from "./InviteUserInput.ts";

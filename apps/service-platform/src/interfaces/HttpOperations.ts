@@ -1,5 +1,5 @@
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { ApplicationContext } from "./ApplicationContext.ts";
+import type { RequestContext } from "./RequestContext.ts";
 import type { AuthenticateAccessTokenInput } from "./AuthenticateAccessTokenInput.ts";
 import type { AuthenticateProductJwtInput } from "./AuthenticateProductJwtInput.ts";
 import type { AuthenticateServiceAccountTokenInput } from "./AuthenticateServiceAccountTokenInput.ts";

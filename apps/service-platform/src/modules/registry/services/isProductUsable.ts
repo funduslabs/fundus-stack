@@ -1,5 +1,5 @@
-import { holdsPermission } from "../../../shared/authorization/holdsPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { holdsPermission } from "../../../services/holdsPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 
 /**

@@ -1,5 +1,5 @@
 import type { Actor } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
  * A new user joining teams, inside the transaction that created it.

@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EraseRemovedOperatorsInput } from "../interfaces/EraseRemovedOperatorsInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { deleteSignInRowsOfSubject } from "../repositories/deleteSignInRowsOfSubject.ts";

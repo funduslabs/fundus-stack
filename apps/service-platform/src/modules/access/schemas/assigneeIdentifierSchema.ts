@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { assignmentMetaSchema } from "../../../shared/schemas/assignmentMetaSchema.ts";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { assignmentMetaSchema } from "../../../schemas/assignmentMetaSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 
 /**
  * The OpenAPI component `AssigneeIdentifier`.

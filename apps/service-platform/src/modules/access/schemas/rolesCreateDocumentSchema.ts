@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { permissionLinkageDocumentSchema } from "../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../schemas/permissionLinkageDocumentSchema.ts";
 
 /**
  * The OpenAPI component `RolesCreateDocument`.

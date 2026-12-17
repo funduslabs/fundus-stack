@@ -1,5 +1,5 @@
 import { exponentialBackoff } from "@fundusstack/events-server";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 
 /**
  * How long to wait after the given number of failed attempts:

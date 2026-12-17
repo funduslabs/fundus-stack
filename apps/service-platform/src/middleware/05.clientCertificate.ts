@@ -1,5 +1,5 @@
 import { defineMiddleware } from "nitro";
-import { clientCertificateMiddleware } from "../http/middlewares/clientCertificateMiddleware.ts";
+import { clientCertificateMiddleware } from "../services/clientCertificateMiddleware.ts";
 
 /**
  * Signs the gateway's certificate requests of a tenant with the tenant's

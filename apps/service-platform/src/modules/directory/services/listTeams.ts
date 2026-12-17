@@ -1,11 +1,11 @@
 import { parseFilters } from "@fundusstack/server";
-import { parseInclude, readListPage } from "../../../http/serverReaders.ts";
+import { parseInclude, readListPage } from "../../../services/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { ListTeamsQuery } from "../interfaces/ListTeamsQuery.ts";
-import { lookupPermittedIds } from "../../../shared/authorization/lookupPermittedIds.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Team } from "../interfaces/Team.ts";
 import { teamSortValueOf } from "../mappers/teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";

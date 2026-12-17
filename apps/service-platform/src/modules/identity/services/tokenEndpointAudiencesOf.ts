@@ -1,6 +1,6 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { isInternalHost } from "../../../shared/isInternalHost.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { isInternalHost } from "../../../services/isInternalHost.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 
 /**
  * The values the `aud` of an assertion sent to the token endpoint may have

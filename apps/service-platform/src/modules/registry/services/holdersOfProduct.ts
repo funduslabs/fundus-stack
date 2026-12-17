@@ -1,7 +1,7 @@
 import { lookupSubjects, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /**
  * The ids of the users SpiceDB lists as holding `<slug>.use` in a tenant

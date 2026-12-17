@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { TenantTransaction } from "../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 
 /**
  * Takes the lock that serialises everything that changes which products a

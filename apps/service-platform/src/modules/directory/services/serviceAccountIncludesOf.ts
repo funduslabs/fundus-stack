@@ -1,9 +1,9 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import { subjectOf } from "../../../services/subjectOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";

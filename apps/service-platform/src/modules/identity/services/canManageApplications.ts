@@ -1,5 +1,5 @@
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * Whether the request's principal may see and block the organization's

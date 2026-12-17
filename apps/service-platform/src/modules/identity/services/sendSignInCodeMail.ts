@@ -1,5 +1,5 @@
-import { sendMail } from "../../../shared/clients/mailer/sendMail.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { sendMail } from "../../../services/sendMail.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInCodeMailInput } from "../interfaces/SignInCodeMailInput.ts";
 
 /**

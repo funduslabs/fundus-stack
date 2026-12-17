@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 
 /**
  * Path parameters of `revokeUserApplication` (DELETE /organization/users/{id}/applications/{applicationId}).

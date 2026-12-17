@@ -1,7 +1,7 @@
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
 import { namespaceOf, satisfiesVersionRange } from "@fundusstack/manifest";
-import type { ProductConfig } from "../../../shared/products/interfaces/ProductConfig.ts";
-import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
+import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
+import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 
 /**
  * Why a valid manifest does not fit the configured product and this

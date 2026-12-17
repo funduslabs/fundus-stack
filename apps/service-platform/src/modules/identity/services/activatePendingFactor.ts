@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ActivateFactorInput } from "../interfaces/ActivateFactorInput.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";

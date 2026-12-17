@@ -1,5 +1,5 @@
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 

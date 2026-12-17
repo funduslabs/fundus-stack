@@ -1,7 +1,7 @@
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
 import { toEventResource } from "../mappers/toEventResource.ts";
 import { publishEvent } from "../services/publishEvent.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { PublishEventRequest } from "../interfaces/PublishEventRequest.ts";
 
 /**

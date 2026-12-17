@@ -1,6 +1,6 @@
-import { readListPage } from "../../../http/serverReaders.ts";
+import { readListPage } from "../../../services/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AssigneePageInput } from "../interfaces/AssigneePageInput.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 import { assigneeSortValueOf } from "../mappers/assigneeSortValueOf.ts";

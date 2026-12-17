@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { removeTeamMembers } from "../services/removeTeamMembers.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RemoveTeamMembersRequest } from "../interfaces/RemoveTeamMembersRequest.ts";
 
 /**

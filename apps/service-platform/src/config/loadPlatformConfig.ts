@@ -1,7 +1,7 @@
 import { loadFundusConfig } from "@fundusstack/config";
 import { FundusError } from "@fundusstack/core";
-import type { PlatformConfig } from "./interfaces/PlatformConfig.ts";
-import { platformConfigSchema } from "./platformConfigSchema.ts";
+import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import { platformConfigSchema } from "../schemas/platformConfigSchema.ts";
 
 /**
  * Reads the `platform` section of `fundus.config.yaml` (the file named by

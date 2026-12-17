@@ -1,5 +1,5 @@
 import { lt } from "drizzle-orm";
-import type { PlatformTransaction } from "../../../shared/database/interfaces/PlatformTransaction.ts";
+import type { PlatformTransaction } from "../../../interfaces/PlatformTransaction.ts";
 import type { DeleteExpiredInput } from "../interfaces/DeleteExpiredInput.ts";
 import { identitySignIn } from "../tables/identitySignIn.ts";
 

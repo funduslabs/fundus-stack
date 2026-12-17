@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { SERVICE_JWT_SECONDS } from "../../../shared/signing/SERVICE_JWT_SECONDS.ts";
-import { signServiceJwt } from "../../../shared/signing/signServiceJwt.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
+import { signServiceJwt } from "../../../services/signServiceJwt.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IssueTokenInput } from "../interfaces/IssueTokenInput.ts";
 import type { ServiceToken } from "../interfaces/ServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hostAddressSchema } from "../../../shared/schemas/hostAddressSchema.ts";
+import { hostAddressSchema } from "../../../schemas/hostAddressSchema.ts";
 
 /**
  * The OpenAPI component `TenantsCreateDocument`.

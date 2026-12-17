@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { serviceAccountCredentialsDocumentSchema } from "./serviceAccountCredentialsDocumentSchema.ts";
-import { secretMetaSchema } from "../../../shared/schemas/secretMetaSchema.ts";
+import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
 
 /**
  * Response 201 of `createServiceAccountCredential`: `meta.secret` is only there for a `secret`.

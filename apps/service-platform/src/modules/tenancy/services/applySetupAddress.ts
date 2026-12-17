@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { ApplySetupAddressInput } from "../interfaces/ApplySetupAddressInput.ts";
 import { findTenantByHost } from "../../../repositories/findTenantByHost.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";

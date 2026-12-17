@@ -1,7 +1,7 @@
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
-import type { ProductManifest } from "../../../shared/products/interfaces/ProductManifest.ts";
-import type { ProductStatus } from "../../../shared/products/interfaces/ProductStatus.ts";
+import { platformSchema } from "../../../tables/platformSchema.ts";
+import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
+import type { ProductStatus } from "../../../interfaces/ProductStatus.ts";
 
 /**
  * What the registry last read from each configured product. Like

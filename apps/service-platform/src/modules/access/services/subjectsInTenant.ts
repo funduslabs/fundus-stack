@@ -1,8 +1,8 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 
 /** How many objects one SpiceDB bulk check asks about. */
 const BATCH_SIZE = 100;

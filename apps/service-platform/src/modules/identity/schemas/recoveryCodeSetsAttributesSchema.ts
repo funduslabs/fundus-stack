@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `RecoveryCodeSetsAttributes`.

@@ -1,6 +1,6 @@
 import { lt } from "drizzle-orm";
-import { withWebhookWorkerTransaction } from "../../../shared/database/withWebhookWorkerTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import { withWebhookWorkerTransaction } from "../../../repositories/withWebhookWorkerTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { PurgeDeliveriesInput } from "../interfaces/PurgeDeliveriesInput.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 

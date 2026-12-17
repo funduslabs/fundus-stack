@@ -2,7 +2,7 @@ import { createResourceResult, parseFieldsets, type OperationResult } from "@fun
 import { toRecoveryCodeSetResource } from "../mappers/toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "../services/readUserRecoveryCodes.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRecoveryCodesRequest.ts";
 
 /**

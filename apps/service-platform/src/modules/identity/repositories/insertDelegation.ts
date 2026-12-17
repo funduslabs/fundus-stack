@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { Delegation } from "../interfaces/Delegation.ts";
 import type { NewDelegation } from "../interfaces/NewDelegation.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";

@@ -387,19 +387,13 @@
     },
     {
       "files": [
-        "apps/service-platform/src/shared/**",
-        "apps/service-platform/src/http/**",
         "apps/service-platform/src/modules/*/handlers/**",
         "apps/service-platform/src/modules/*/mappers/**",
         "apps/service-platform/src/modules/*/*.ts",
         "apps/service-platform/src/commands/**",
-        "apps/service-platform/src/config/interfaces/**",
         "apps/service-platform/src/routes/_openapi/**",
-        "apps/service-platform/src/applicationContextKey.ts",
         "apps/service-platform/src/httpOperations.ts",
-        "apps/service-platform/src/outboxConsumers.ts",
-        "apps/service-platform/src/readApplicationContext.ts",
-        "apps/service-platform/src/tenantDataTables.ts"
+        "apps/service-platform/src/outboxConsumers.ts"
       ],
       "rules": {
         "fundus/file-layout": "off",
@@ -408,7 +402,19 @@
     },
     {
       "files": [
-        "apps/service-platform/src/config/platformConfigSchema.ts",
+        "apps/service-platform/src/services/serverReaders.ts",
+        "apps/service-platform/src/services/secretsBridge.ts",
+        "apps/service-platform/src/constants/platformOutbox.ts",
+        "apps/service-platform/src/constants/gatewayName.ts",
+        "apps/service-platform/src/constants/applicationContextKey.ts"
+      ],
+      "rules": {
+        "fundus/one-export": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/service-platform/src/schemas/platformConfigSchema.ts",
         "apps/service-platform/src/routes/_openapi/**"
       ],
       "rules": {

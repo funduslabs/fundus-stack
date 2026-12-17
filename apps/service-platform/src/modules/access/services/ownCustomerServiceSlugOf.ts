@@ -1,7 +1,7 @@
-import { subjectOf } from "../../../shared/authorization/subjectOf.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { subjectOf } from "../../../services/subjectOf.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 
 /**

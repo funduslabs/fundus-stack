@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { mfaFactorsDocumentSchema } from "./mfaFactorsDocumentSchema.ts";
-import { secretMetaSchema } from "../../../shared/schemas/secretMetaSchema.ts";
+import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
 
 /**
  * Response 201 of `createUserMfaFactor`.

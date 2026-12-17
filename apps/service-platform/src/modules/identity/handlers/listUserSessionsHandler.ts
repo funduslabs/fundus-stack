@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import { toUserSessionResource } from "../mappers/toUserSessionResource.ts";
 import { listUserSessions } from "../services/listUserSessions.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequest.ts";
 
 /**

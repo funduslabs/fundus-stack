@@ -1,5 +1,5 @@
 import { asc, inArray } from "drizzle-orm";
-import type { DatabaseContext } from "../../../shared/database/interfaces/DatabaseContext.ts";
+import type { DatabaseContext } from "../../../interfaces/DatabaseContext.ts";
 import type { TenantAwaitingDeletion } from "../interfaces/TenantAwaitingDeletion.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 

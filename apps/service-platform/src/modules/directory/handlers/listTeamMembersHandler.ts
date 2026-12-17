@@ -1,7 +1,7 @@
 import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
 import { toTeamMemberIdentifier } from "../mappers/toTeamMemberIdentifier.ts";
 import { listTeamMembers } from "../services/listTeamMembers.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTeamMembersRequest } from "../interfaces/ListTeamMembersRequest.ts";
 
 /**

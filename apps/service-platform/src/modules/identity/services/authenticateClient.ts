@@ -1,9 +1,9 @@
-import { createClientKeysResolver } from "../../../shared/clientKeys/createClientKeysResolver.ts";
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "../services/readClientAuthentication.ts";
 import { secretMatches } from "../services/secretMatches.ts";

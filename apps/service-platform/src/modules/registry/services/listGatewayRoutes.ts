@@ -1,8 +1,8 @@
 import type { ListPage } from "@fundusstack/server";
-import { readListPage } from "../../../http/serverReaders.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { readListPage } from "../../../services/serverReaders.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
 import type { ListGatewayRoutesQuery } from "../interfaces/ListGatewayRoutesQuery.ts";
 import { gatewayRouteSortValueOf } from "../mappers/gatewayRouteSortValueOf.ts";

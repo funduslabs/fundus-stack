@@ -1,16 +1,16 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
-import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
+import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DelegationIdInput } from "../interfaces/DelegationIdInput.ts";
 import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { endDelegation } from "./endDelegation.ts";
 
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toDelegationResource } from "../mappers/toDelegationResource.ts";
 /**
  * Revokes one of the caller's delegations: deletes it and its SpiceDB

@@ -1,6 +1,6 @@
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { UserApplicationInput } from "../interfaces/UserApplicationInput.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";

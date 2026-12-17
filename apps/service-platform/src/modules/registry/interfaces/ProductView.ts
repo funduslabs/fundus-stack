@@ -1,4 +1,4 @@
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
  * A product with whether it is enabled for the organization.

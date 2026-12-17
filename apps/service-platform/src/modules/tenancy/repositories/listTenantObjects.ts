@@ -1,8 +1,8 @@
 import type { ObjectReference } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
-import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
-import type { TenantDataTable } from "../../../shared/database/interfaces/TenantDataTable.ts";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import { platformSchema } from "../../../tables/platformSchema.ts";
+import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
  * The SpiceDB objects the rows of the transaction's tenant are, from the

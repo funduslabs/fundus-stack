@@ -1,9 +1,9 @@
 import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders, readValidatedQuery } from "../../../../../http/serverReaders.ts";
+import { readValidatedHeaders, readValidatedQuery } from "../../../../../services/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware } from "../../../../../http/middlewares/operationMiddleware.ts";
-import { operationResponses } from "../../../../../http/middlewares/operationResponses.ts";
-import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
+import { operationResponses } from "../../../../../services/operationResponses.ts";
+import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
 import { listSubjectResourcesHandler } from "../../../../../modules/access/handlers/listSubjectResourcesHandler.ts";
 import { listSubjectResourcesQuerySchema } from "../../../../../modules/access/schemas/listSubjectResourcesQuerySchema.ts";

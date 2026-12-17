@@ -4,7 +4,7 @@ import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { singleUserIncludes } from "../services/singleUserIncludes.ts";
 import { userIncludesOf } from "../services/userIncludesOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserRequest } from "../interfaces/GetUserRequest.ts";
 
 /**

@@ -1,6 +1,6 @@
 import type { JsonApiResource } from "@fundusstack/server";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
-import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
+import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 
 /**
  * Turns a tenant into its `tenants` resource, the operator's view of an

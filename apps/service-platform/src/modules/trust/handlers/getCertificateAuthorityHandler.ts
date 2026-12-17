@@ -1,6 +1,6 @@
 import { createResourceResult, type OperationResult, parseFieldsets } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { GetCertificateAuthorityRequest } from "../interfaces/GetCertificateAuthorityRequest.ts";
 import { toCertificateAuthorityResource } from "../mappers/toCertificateAuthorityResource.ts";
 import { readTenantAuthority } from "../services/readTenantAuthority.ts";

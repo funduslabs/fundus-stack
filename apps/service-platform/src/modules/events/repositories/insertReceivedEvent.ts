@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { NewReceivedEvent } from "../interfaces/NewReceivedEvent.ts";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 import { eventsReceivedEvent } from "../tables/eventsReceivedEvent.ts";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { authorizedApplicationsSchema } from "./authorizedApplicationsSchema.ts";
-import { listLinksSchema } from "../../../shared/schemas/listLinksSchema.ts";
-import { listMetaSchema } from "../../../shared/schemas/listMetaSchema.ts";
+import { listLinksSchema } from "../../../schemas/listLinksSchema.ts";
+import { listMetaSchema } from "../../../schemas/listMetaSchema.ts";
 
 /**
  * The OpenAPI component `AuthorizedApplicationsListDocument`.

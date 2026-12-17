@@ -1,7 +1,7 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toAuthorizationResource } from "../mappers/toAuthorizationResource.ts";
 import { readAuthorization } from "../services/readAuthorization.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetAuthorizationRequest } from "../interfaces/GetAuthorizationRequest.ts";
 
 /**

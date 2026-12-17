@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { protectedResourceMetadataOf } from "../services/protectedResourceMetadataOf.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetProtectedResourceMetadataRequest } from "../interfaces/GetProtectedResourceMetadataRequest.ts";
 
 /**

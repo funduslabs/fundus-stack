@@ -1,6 +1,6 @@
 import type { OperationResult } from "@fundusstack/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RemoveServiceAccountPermissionsRequest } from "../interfaces/RemoveServiceAccountPermissionsRequest.ts";
 
 /**

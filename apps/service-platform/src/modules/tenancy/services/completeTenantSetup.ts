@@ -1,5 +1,5 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import type { CompleteTenantSetupInput } from "../interfaces/CompleteTenantSetupInput.ts";
 import { markTenantReady } from "./markTenantReady.ts";
 

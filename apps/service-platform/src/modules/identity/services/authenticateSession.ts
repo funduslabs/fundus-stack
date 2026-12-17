@@ -1,5 +1,5 @@
-import { hashToken } from "../../../shared/crypto/hashToken.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { hashToken } from "../../../services/hashToken.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
 import type { Principal } from "../../../interfaces/Principal.ts";
 import { toPrincipal } from "../mappers/toPrincipal.ts";

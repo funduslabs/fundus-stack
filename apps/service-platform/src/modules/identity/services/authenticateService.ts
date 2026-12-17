@@ -1,7 +1,7 @@
-import { createClientKeysResolver } from "../../../shared/clientKeys/createClientKeysResolver.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { findRegisteredProduct } from "../../../shared/products/findRegisteredProduct.ts";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import type { ServiceAuthenticationInput } from "../interfaces/ServiceAuthenticationInput.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";

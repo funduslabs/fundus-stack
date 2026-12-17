@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";

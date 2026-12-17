@@ -1,7 +1,7 @@
-import { findCatalogPermission } from "../shared/authorization/findCatalogPermission.ts";
-import type { PermissionDefinition } from "../shared/authorization/interfaces/PermissionDefinition.ts";
-import { isCustomerServiceSlug } from "../shared/isCustomerServiceSlug.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import { findCatalogPermission } from "./findCatalogPermission.ts";
+import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { CataloguePermissionInput } from "../interfaces/CataloguePermissionInput.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 

@@ -1,5 +1,5 @@
-import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { ApplicationContext } from "./ApplicationContext.ts";
+import type { RequestContext } from "./RequestContext.ts";
 import type { BuiltInRoles } from "./BuiltInRoles.ts";
 import type { CreateBuiltInRolesInput } from "./CreateBuiltInRolesInput.ts";
 import type { ProductAccessInput } from "./ProductAccessInput.ts";

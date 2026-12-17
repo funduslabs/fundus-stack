@@ -1,5 +1,5 @@
 import type { ReusedGrantInput } from "../interfaces/ReusedGrantInput.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 

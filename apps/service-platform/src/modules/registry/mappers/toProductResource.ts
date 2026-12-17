@@ -1,5 +1,5 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
  * Turns an installed product into its `products` resource: what its

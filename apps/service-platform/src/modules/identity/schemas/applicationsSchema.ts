@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { applicationsAttributesSchema } from "./applicationsAttributesSchema.ts";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
+import { idSchema } from "../../../schemas/idSchema.ts";
 
 /**
  * The OpenAPI component `Applications`.

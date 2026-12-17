@@ -1,4 +1,4 @@
-import type { PlatformConfig } from "../../../config/interfaces/PlatformConfig.ts";
+import type { PlatformConfig } from "../../../interfaces/PlatformConfig.ts";
 import type { ClientRegistrationRequest } from "./ClientRegistrationRequest.ts";
 
 /**

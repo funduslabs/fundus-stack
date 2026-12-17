@@ -1,7 +1,7 @@
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
 import { toSessionResource } from "../mappers/toSessionResource.ts";
 import { reauthenticateCurrentSession } from "../services/reauthenticateCurrentSession.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReauthenticateCurrentSessionRequest } from "../interfaces/ReauthenticateCurrentSessionRequest.ts";
 
 /**

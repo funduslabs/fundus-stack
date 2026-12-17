@@ -1,10 +1,10 @@
 import { FundusError } from "@fundusstack/core";
-import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/applyQueuedRelationships.ts";
-import { reserveQueuedRelationships } from "../../../shared/outbox/reserveQueuedRelationships.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { assertDocumentId, assertIfMatch } from "../../../services/serverReaders.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
+import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";

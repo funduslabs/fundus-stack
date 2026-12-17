@@ -1,6 +1,6 @@
 import { describeOperation, handleVersion } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { readApplicationContext } from "../readApplicationContext.ts";
+import { readApplicationContext } from "../services/readApplicationContext.ts";
 
 defineRouteMeta({
   openAPI: {

@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateServiceAccountCredentialRequest } from "../interfaces/CreateServiceAccountCredentialRequest.ts";
 import { toCredentialResource } from "../mappers/toCredentialResource.ts";
 import { createServiceAccountCredential } from "../services/createServiceAccountCredential.ts";

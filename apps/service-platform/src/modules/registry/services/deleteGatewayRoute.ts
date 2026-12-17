@@ -1,11 +1,11 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../http/serverReaders.ts";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertIfMatch } from "../../../services/serverReaders.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { principalActorOf } from "../../../services/principalActorOf.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteGatewayRouteInput } from "../interfaces/DeleteGatewayRouteInput.ts";
 import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
 import { deleteGatewayRouteRow } from "../repositories/deleteGatewayRouteRow.ts";

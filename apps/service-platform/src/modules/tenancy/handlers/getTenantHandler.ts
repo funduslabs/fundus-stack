@@ -1,7 +1,7 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toTenantResource } from "../mappers/toTenantResource.ts";
 import { readTenant } from "../services/readTenant.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetTenantRequest } from "../interfaces/GetTenantRequest.ts";
 
 /**

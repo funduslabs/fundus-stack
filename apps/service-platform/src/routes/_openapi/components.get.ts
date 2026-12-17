@@ -1,5 +1,5 @@
 import { defineHandler, defineRouteMeta } from "nitro";
-import { answerNotFound } from "../../http/answerNotFound.ts";
+import { answerNotFound } from "../../services/answerNotFound.ts";
 
 // The shared OpenAPI components of the platform API (ADR G-0013 §1.3):
 // security schemes, schemas, responses, parameters and headers that

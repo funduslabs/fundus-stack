@@ -1,7 +1,7 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import { findCatalogPermission } from "../shared/authorization/findCatalogPermission.ts";
-import { isCustomerServiceSlug } from "../shared/isCustomerServiceSlug.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import { findCatalogPermission } from "./findCatalogPermission.ts";
+import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { IncludedPermissionsInput } from "../interfaces/IncludedPermissionsInput.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 import { toPermissionResource } from "./toPermissionResource.ts";

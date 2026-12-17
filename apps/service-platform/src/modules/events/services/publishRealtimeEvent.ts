@@ -1,6 +1,6 @@
-import type { EventConsumer } from "../../../shared/outbox/interfaces/EventConsumer.ts";
-import { isOperatorEvent } from "../../../shared/outbox/isOperatorEvent.ts";
-import { withoutTraceContext } from "../../../shared/outbox/withoutTraceContext.ts";
+import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
+import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
 
 /**
  * Outbox consumer of every event: publishes events with an `audience` to

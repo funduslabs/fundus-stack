@@ -1,4 +1,4 @@
-import type { RegisteredProduct } from "../../../shared/products/interfaces/RegisteredProduct.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
  * A service that asks for a JWT for a receiver in a tenant.

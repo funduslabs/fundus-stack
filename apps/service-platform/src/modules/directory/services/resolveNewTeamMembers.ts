@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ResolveTeamMembersInput } from "../interfaces/ResolveTeamMembersInput.ts";
 import type { TeamMemberReference } from "../interfaces/TeamMemberReference.ts";
 import { toTeamMemberReference } from "../mappers/toTeamMemberReference.ts";

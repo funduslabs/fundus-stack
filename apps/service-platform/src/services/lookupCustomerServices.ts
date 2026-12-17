@@ -1,6 +1,6 @@
-import { withTenantTransaction } from "../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../shared/requestTenantOf.ts";
+import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { requestTenantOf } from "./requestTenantOf.ts";
 import type { CustomerServiceLookupEntry } from "../interfaces/CustomerServiceLookupEntry.ts";
 import { toCustomerServiceLookupEntry } from "./toCustomerServiceLookupEntry.ts";
 import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServiceRows.ts";

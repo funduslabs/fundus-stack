@@ -6,7 +6,7 @@ import {
 } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "../mappers/toWebhookDeliveryResource.ts";
 import { listWebhookDeliveries } from "../services/listWebhookDeliveries.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeliveriesRequest.ts";
 
 /**

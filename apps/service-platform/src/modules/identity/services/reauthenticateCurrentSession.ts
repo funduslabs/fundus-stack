@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import { emitEvent } from "../../../shared/outbox/emitEvent.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../repositories/emitEvent.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { MfaCodeInput } from "../interfaces/MfaCodeInput.ts";
 import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";
 import type { Session } from "../interfaces/Session.ts";

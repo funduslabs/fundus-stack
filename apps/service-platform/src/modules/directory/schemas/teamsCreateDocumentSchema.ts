@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `TeamsCreateDocument`.

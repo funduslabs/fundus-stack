@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { listLinksSchema } from "../../../shared/schemas/listLinksSchema.ts";
-import { listMetaSchema } from "../../../shared/schemas/listMetaSchema.ts";
-import { usersSchema } from "../../../shared/schemas/usersSchema.ts";
+import { listLinksSchema } from "../../../schemas/listLinksSchema.ts";
+import { listMetaSchema } from "../../../schemas/listMetaSchema.ts";
+import { usersSchema } from "../../../schemas/usersSchema.ts";
 
 /**
  * The OpenAPI component `UsersListDocument`.

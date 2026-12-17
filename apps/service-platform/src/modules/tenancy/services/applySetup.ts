@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { findSetupTenant } from "../repositories/findSetupTenant.ts";
 import { applySetupAddress } from "./applySetupAddress.ts";
 import { createSetupTenant } from "./createSetupTenant.ts";

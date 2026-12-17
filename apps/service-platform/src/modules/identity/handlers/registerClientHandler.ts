@@ -1,7 +1,7 @@
 import type { OperationResult } from "@fundusstack/server";
 import { toClientRegistrationResponse } from "../mappers/toClientRegistrationResponse.ts";
 import { registerApplication } from "../services/registerApplication.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RegisterClientRequest } from "../interfaces/RegisterClientRequest.ts";
 
 /**

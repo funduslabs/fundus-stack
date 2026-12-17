@@ -1,6 +1,6 @@
-import { createEmailCode } from "../../../shared/crypto/createEmailCode.ts";
-import { hashCode } from "../../../shared/crypto/hashCode.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { createEmailCode } from "../../../services/createEmailCode.ts";
+import { hashCode } from "../../../services/hashCode.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";

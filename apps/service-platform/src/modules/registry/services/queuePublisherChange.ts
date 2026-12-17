@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/interfaces/TenantTransaction.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/enqueueRelationshipWrite.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { PublisherChangeInput } from "../interfaces/PublisherChangeInput.ts";
 import { toEventPublisherRelationship } from "../mappers/toEventPublisherRelationship.ts";
 

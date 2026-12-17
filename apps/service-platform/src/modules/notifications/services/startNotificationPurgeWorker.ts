@@ -1,8 +1,8 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { tracedContextOf } from "../../../services/tracedContextOf.ts";
+import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIds } from "../../../repositories/listTenantIds.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
 

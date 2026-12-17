@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
 import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
 import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";

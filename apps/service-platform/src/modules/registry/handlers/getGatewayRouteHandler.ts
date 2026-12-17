@@ -1,5 +1,5 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetGatewayRouteRequest } from "../interfaces/GetGatewayRouteRequest.ts";
 import { toGatewayRouteResource } from "../mappers/toGatewayRouteResource.ts";
 import { readGatewayRoute } from "../services/readGatewayRoute.ts";

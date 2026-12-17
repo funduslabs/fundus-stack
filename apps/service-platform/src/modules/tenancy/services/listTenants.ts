@@ -1,7 +1,7 @@
 import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../http/serverReaders.ts";
+import { readListPage } from "../../../services/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { tenantSortValueOf } from "../mappers/tenantSortValueOf.ts";

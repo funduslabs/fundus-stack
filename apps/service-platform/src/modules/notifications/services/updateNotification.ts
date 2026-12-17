@@ -1,9 +1,9 @@
 import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
-import { notFoundError } from "../../../shared/authorization/notFoundError.ts";
-import { withTenantTransaction } from "../../../shared/database/withTenantTransaction.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertDocumentId, assertIfMatch } from "../../../services/serverReaders.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 import type { NotificationReader } from "../interfaces/NotificationReader.ts";
 import type { UpdateNotificationRequest } from "../interfaces/UpdateNotificationRequest.ts";

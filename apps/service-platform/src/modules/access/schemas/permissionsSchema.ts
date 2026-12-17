@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { permissionIdSchema } from "../../../shared/schemas/permissionIdSchema.ts";
+import { permissionIdSchema } from "../../../schemas/permissionIdSchema.ts";
 import { permissionsAttributesSchema } from "./permissionsAttributesSchema.ts";
-import { toManySchema } from "../../../shared/schemas/toManySchema.ts";
-import { toOneSchema } from "../../../shared/schemas/toOneSchema.ts";
+import { toManySchema } from "../../../schemas/toManySchema.ts";
+import { toOneSchema } from "../../../schemas/toOneSchema.ts";
 
 /**
  * The OpenAPI component `Permissions`.

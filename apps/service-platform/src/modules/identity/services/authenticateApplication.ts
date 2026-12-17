@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { ClientRequest } from "../interfaces/ClientRequest.ts";

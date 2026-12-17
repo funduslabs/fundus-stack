@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { authorizationServerMetadataSchema } from "../../../shared/schemas/authorizationServerMetadataSchema.ts";
+import { authorizationServerMetadataSchema } from "../../../schemas/authorizationServerMetadataSchema.ts";
 
 /**
  * The OpenAPI component `OpenIdConfiguration`.

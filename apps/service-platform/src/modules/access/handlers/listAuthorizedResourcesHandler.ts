@@ -5,7 +5,7 @@ import {
   type OperationResult,
 } from "@fundusstack/server";
 import { listAuthorizedResourceIds } from "../services/listAuthorizedResourceIds.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorizedResourcesRequest.ts";
 
 /**

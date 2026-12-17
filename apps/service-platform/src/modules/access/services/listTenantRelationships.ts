@@ -1,11 +1,11 @@
 import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../shared/authorization/assertTenantPermission.ts";
-import { hasTenantPermission } from "../../../shared/authorization/hasTenantPermission.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
-import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
 import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";

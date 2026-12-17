@@ -1,4 +1,4 @@
-import { permissionNotHeldError } from "../../../shared/authorization/permissionNotHeldError.ts";
+import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { NamespaceTypesInput } from "../interfaces/NamespaceTypesInput.ts";
 
 /**
