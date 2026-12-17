@@ -1,7 +1,6 @@
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 import type { IEntitySearch } from "../interfaces/IEntitySearch.ts";
-import { MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
 import { webhookPath } from "../pages/webhooks/webhooksPath.ts";
 
@@ -127,7 +126,7 @@ function applicationSearch(): IEntitySearch {
     id: "applications",
     heading: (i18n) => i18n.t("applications.title"),
     icon: "app-window",
-    permission: MANAGE_APPLICATIONS,
+    permission: PLATFORM_PERMISSIONS.manageApplications,
     find: async (client, text, signal) => {
       const page = await client.applications
         .page({ filter: { search: text }, pageSize: HITS, signal })

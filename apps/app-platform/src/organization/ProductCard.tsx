@@ -1,86 +1,46 @@
-import { Badge, Card, CardContent, CardFooter, CardHeader } from "@fundusstack/ui";
-import { TriangleAlert } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@fundusstack/ui";
+import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
-import type { IOrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
+import type { IProductCardProps } from "./IProductCardProps.ts";
+import { loadProblemOf } from "./loadProblemOf.ts";
+import { ProductDescription } from "./ProductDescription.tsx";
+import { ProductEnabledBadge } from "./ProductEnabledBadge.tsx";
+import { ProductLoadProblem } from "./ProductLoadProblem.tsx";
+import { ProductNote } from "./ProductNote.tsx";
+import { ProductStatusReason } from "./ProductStatusReason.tsx";
 
 /**
  * A product of the installation and whether it is enabled for the
  * organization, with a warning when the console cannot load an enabled
  * product and, for the owner and the admins, the platform's reason why a
  * product is off. Read-only: operators enable and disable products.
+ *
+ * @param props The product.
+ * @returns The card.
  */
-export function ProductCard({ product }: { product: IOrganizationProduct }) {
+export function ProductCard({ product }: IProductCardProps): JSX.Element {
   const { i18n, modules } = useHost();
-  const loadProblem = !product.isEnabled
-    ? undefined
-    : product.status !== "available"
-      ? product.status
-      : modules.some(
-            ({ module, status }) =>
-              module.slug === product.slug && (status === "unavailable" || status === "defective"),
-          )
-        ? "failed"
-        : undefined;
-  const name = i18n.pick(product.name);
-  // Why the platform keeps the product off, for the owner and the admins; the platform says it in English.
+  const loadProblem = loadProblemOf(product, modules);
+  // Why the platform keeps the product off, for the owner and the admins.
   const reason =
-    product.statusReason === undefined ? undefined : (
-      <span className="block">
-        {i18n.t("productOverview.cannotLoad.reason")}{" "}
-        <span lang={i18n.language === "en" ? undefined : "en"}>{product.statusReason}</span>
-      </span>
-    );
+    product.statusReason === undefined ? undefined : <ProductStatusReason reason={product.statusReason} />;
   return (
     <Card isNotched className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader
         titleAs="h2"
-        title={name}
+        title={i18n.pick(product.name)}
         description={
-          product.description === "" ? undefined : (
-            // The platform describes products in English only so far.
-            <span lang={i18n.language === "en" ? undefined : "en"}>{product.description}</span>
-          )
+          product.description === "" ? undefined : <ProductDescription description={product.description} />
         }
-        actions={
-          <Badge tone={product.isEnabled ? "success" : "neutral"} hasDot>
-            {i18n.t(product.isEnabled ? "productOverview.enabled" : "productOverview.notEnabled")}
-          </Badge>
-        }
+        actions={<ProductEnabledBadge isEnabled={product.isEnabled} />}
       />
       {!product.isEnabled && (
         <CardContent className="flex flex-1 flex-col gap-4">
           <p className="text-fg-muted">{i18n.t("productOverview.notEnabledDescription")}</p>
         </CardContent>
       )}
-      {loadProblem !== undefined && (
-        <CardFooter tone="warning" className="items-start gap-3">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <div className="flex flex-col gap-0.5">
-            <p className="font-medium">{i18n.t("productOverview.cannotLoad.title")}</p>
-            <p className="text-fg-muted">
-              {/* What happened, and on its own line what can be done. */}
-              <span className="block">{i18n.t(`productOverview.cannotLoad.${loadProblem}`)}</span>
-              <span className="block">
-                {i18n.t(
-                  loadProblem === "incompatible"
-                    ? "productOverview.cannotLoad.updateHint"
-                    : "productOverview.cannotLoad.retryHint",
-                )}
-              </span>
-              {reason}
-            </p>
-          </div>
-        </CardFooter>
-      )}
-      {loadProblem === undefined && reason !== undefined && (
-        <CardFooter tone="warning" className="items-start gap-3">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <div className="flex flex-col gap-0.5">
-            <p className="font-medium">{i18n.t("productOverview.reasonTitle")}</p>
-            <p className="text-fg-muted">{reason}</p>
-          </div>
-        </CardFooter>
-      )}
+      {loadProblem !== undefined && <ProductLoadProblem problem={loadProblem} reason={reason} />}
+      {loadProblem === undefined && reason !== undefined && <ProductNote reason={reason} />}
     </Card>
   );
 }
