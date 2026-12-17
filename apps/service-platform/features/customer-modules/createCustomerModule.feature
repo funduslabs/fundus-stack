@@ -113,6 +113,9 @@ Feature: Register a customer module
       | https://alice:secret@acme.example.com     |
       | https://invoices.acme.example.com?key=1   |
       | https://invoices.acme.example.com/#top    |
+      | https://127.0.0.1:8443                    |
+      | https://[::1]/                            |
+      | https://169.254.169.254/                  |
 
   Scenario: A text that is no URL is a bad request
     Given the request body is:

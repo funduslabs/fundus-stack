@@ -1,5 +1,6 @@
 Feature: Seeing the organization needs platform.view_directory
-  The organization, its products and the permission catalogue are visible to
+  The organization, its products, the permission catalogue and the
+  certificate of its authority are visible to
   everybody who holds `platform.view_directory`, which the built-in role
   `member` holds. A member whose role lost it is refused with `403`.
 
@@ -28,6 +29,7 @@ Feature: Seeing the organization needs platform.view_directory
     Examples:
       | path                                              |
       | /api/platform/v1/organization                     |
+      | /api/platform/v1/organization/certificate-authority |
       | /api/platform/v1/organization/products            |
       | /api/platform/v1/organization/products/notes       |
       | /api/platform/v1/organization/permissions         |

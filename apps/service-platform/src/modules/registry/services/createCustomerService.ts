@@ -35,7 +35,7 @@ export async function createCustomerService(
 ): Promise<CustomerService> {
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.manage_services" });
-  assertCustomerServiceTarget(input);
+  assertCustomerServiceTarget(context, input);
   const serviceAccountId = input.serviceAccountId ?? null;
   if (serviceAccountId !== null) await assertCustomerServiceAccount(context, { serviceAccountId });
   const customerService = await withTenantTransaction(context, {
@@ -50,6 +50,7 @@ export async function createCustomerService(
       const created = await insertCustomerService(transaction, {
         id: createUuidV7(),
         slug: input.slug,
+        name: input.name ?? input.slug,
         url: input.url,
         certificateAuthority: input.certificateAuthority,
         serviceAccountId,

@@ -4,29 +4,16 @@
  * customer services the gateway must not reach.
  */
 import { After, type DataTable, Given, Then, When } from "@cucumber/cucumber";
-import { interpolate, useDatabase, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { decodeJwt } from "jose";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
 import { startCustomerServer } from "../../stubs/startCustomerServer.ts";
-
-/** The certificate of a tenant's authority, once the platform created it. */
-async function tenantAuthorityOf(world: PlatformWorld, tenantId: string): Promise<string> {
-  return waitUntil(
-    () =>
-      useDatabase(superuserUrl(world), async (sql) => {
-        const rows = await sql<{ certificate: string }[]>`
-          select certificate from platform.trust_tenant_authority where tenant_id = ${tenantId}`;
-        return rows[0]?.certificate;
-      }),
-    { timeoutMs: 15_000, description: `the authority of tenant ${tenantId}` },
-  );
-}
+import { tenantAuthorityOf } from "../../support/trust/tenantAuthorityOf.ts";
 
 Given(
   "a customer server that trusts only the client certificates of {string}",
