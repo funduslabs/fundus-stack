@@ -1,7 +1,8 @@
 Feature: A suspended tenant serves nothing
-  While an operator has suspended a tenant, its origin answers `404` to
-  every request: the API, sign-in and the proxy; products get no
-  credential for it. Suspending ends its sessions, the client secrets and keys of its service
+  While an operator has suspended a tenant, the gateway answers `403` at its
+  address to every request: below `/api/` with the error `tenant_suspended`
+  (the API, sign-in and the proxy), everywhere else with a page that asks
+  people to contact us. Products get no credential for it. Suspending ends its sessions, the client secrets and keys of its service
   accounts and its OAuth authorisations, so nobody comes back to them when an operator reactivates
   the tenant; people sign in again.
 
@@ -20,17 +21,29 @@ Feature: A suspended tenant serves nothing
     And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
     And I remember the response header "ETag" as "suspendedEtag"
 
-  Scenario: The API and the proxy of a suspended tenant are not found
+  Scenario: The API and the proxy of a suspended tenant answer that it is suspended
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
     When "alice" sends GET "/api/notes/notebooks" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
+    And the stub product received no request for "/notes/notebooks"
     Given the request body is:
       """
       { "data": { "type": "sign-ins", "attributes": { "email": "{alice.email}", "principalType": "user" } } }
       """
     When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
+
+  Scenario: Every page of a suspended tenant asks people to contact us
+    When "alice" sends GET "/" to tenant "acme"
+    Then the response status is 403
+    And the response header "Content-Type" is "text/html; charset=utf-8"
+    When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
+    Then the response status is 403
+    And the response header "Content-Type" is "text/html; charset=utf-8"
 
   Scenario: Products get no credential for a suspended tenant
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"

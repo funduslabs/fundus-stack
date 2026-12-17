@@ -72,6 +72,7 @@ Feature: What the platform receives of a request's credential
 
   Scenario: The session of an operator becomes the JWT
     Given the request header "Cookie" is "__Host-fundus_operator_session=user-{scenario}"
+    And the request header "Host" is "operator.stub.test"
     When I send GET "/api/platform/v1/tenants" through that gateway
     Then the stub platform received the header "authorization" with the JWT it issued
     And the stub platform received no header "cookie"

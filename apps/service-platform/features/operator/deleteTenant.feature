@@ -1,6 +1,6 @@
 Feature: Delete a tenant in two steps
   An operator marks a tenant for deletion (`status: deletion_due`): it is
-  shut like a suspended one, and nothing is deleted. Nothing happens by
+  shut like a suspended one (its address answers `403`), and nothing is deleted. Nothing happens by
   itself. Until the final deletion an operator can cancel. No sooner than 30
   days after the mark, an operator starts the final deletion
   (`status: being_deleted`): the platform tells the services
@@ -27,7 +27,8 @@ Feature: Delete a tenant in two steps
     And the outbox of tenant "acme" holds 1 "platform.tenant.updated" event by the operator "{olga.email}" with a time
     And the outbox of tenant "acme" is worked off
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
     And SpiceDB holds of tenant "acme" what it held
     When "olga" sets the status of tenant "acme" to "active"
     Then the response status is 409
@@ -222,6 +223,14 @@ Feature: Delete a tenant in two steps
       { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.tenant.purge_due" } } }
       """
     When "notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "tenant_suspended"
+    Given the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"
+    And the request body is:
+      """
+      { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.tenant.purge_due" } } }
+      """
+    When "notes" sends POST "/api/platform/v1/deletion-confirmations"
     Then the response status is 404
     Given the tenant "acme" was marked for deletion 31 days ago
     And "olga" sets the status of tenant "acme" to "being_deleted"

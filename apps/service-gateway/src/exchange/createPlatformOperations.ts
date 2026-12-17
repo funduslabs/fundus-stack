@@ -45,24 +45,27 @@ export function createPlatformOperations(input: {
     }
   };
 
+  const operationOf: PlatformOperations["operationOf"] = async ({ method, path }) => {
+    if (Date.now() - readAt >= FRESH_MS || templates === undefined) {
+      reading ??= read().finally(() => {
+        reading = undefined;
+      });
+      await reading;
+    }
+    const segments = path.replace(/(?<=.)\/$/u, "").split("/");
+    const name = method === "HEAD" ? "get" : method.toLowerCase();
+    const template = templates?.find(
+      (candidate) =>
+        candidate.segments.length === segments.length &&
+        candidate.segments.every((segment, index) =>
+          segment === undefined ? segments[index] !== "" : segment === segments[index],
+        ),
+    );
+    return template?.methods.get(name);
+  };
+
   return {
-    credentialOf: async ({ method, path }) => {
-      if (Date.now() - readAt >= FRESH_MS || templates === undefined) {
-        reading ??= read().finally(() => {
-          reading = undefined;
-        });
-        await reading;
-      }
-      const segments = path.replace(/(?<=.)\/$/u, "").split("/");
-      const name = method === "HEAD" ? "get" : method.toLowerCase();
-      const template = templates?.find(
-        (candidate) =>
-          candidate.segments.length === segments.length &&
-          candidate.segments.every((segment, index) =>
-            segment === undefined ? segments[index] !== "" : segment === segments[index],
-          ),
-      );
-      return template?.methods.get(name) ?? "unchanged";
-    },
+    operationOf,
+    credentialOf: async (request) => (await operationOf(request))?.credential ?? "unchanged",
   };
 }

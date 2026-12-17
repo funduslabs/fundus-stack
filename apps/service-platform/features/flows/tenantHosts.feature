@@ -1,9 +1,10 @@
 Feature: Tenant hosts
-  Every tenant stores its full address, and the tenant of a request is the
-  one whose address is the `Host` header. The operator address belongs to no
+  Every tenant stores its full address, and the gateway looks up the tenant
+  of a request by the `Host` header. The operator address belongs to no
   tenant. There is no tenancy mode: one tenant or many is data. An operation
   is answered only on the hosts its `servers` list; an unknown host is a
-  404 before authentication.
+  404 before authentication, with the body of an unknown path. The operator
+  address reaches nothing but the operations for operators.
 
   Scenario: A tenant host of an existing tenant reaches the operation
     Given an organization "acme" with the owner "alice"
@@ -38,6 +39,33 @@ Feature: Tenant hosts
     When I send GET "/api/platform/v1/auth/sign-ins/01900000-0005-7616-8263-313233000000"
     Then the response status is 404
     And the response is the error "not_found"
+
+  Scenario: A host outside the installation answers like an unknown path, for pages and products too
+    Given the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"
+    When I send GET "/"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response value "/errors/0/detail" is "No operation has the path /."
+    Given the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"
+    When I send GET "/api/notes/notebooks"
+    Then the response status is 404
+    And the response value "/errors/0/detail" is "No operation has the path /api/notes/notebooks."
+
+  Scenario: The operator address reaches nothing but the operations for operators
+    Given "olga" is signed in as an operator
+    When "olga" sends GET "/"
+    Then the response status is 404
+    And the response is the error "not_found"
+    When "olga" sends GET "/api/notes/notebooks"
+    Then the response status is 404
+    And the response value "/errors/0/detail" is "No operation has the path /api/notes/notebooks."
+    When "olga" sends GET "/_modules/notes/remoteEntry.js"
+    Then the response status is 404
+    When "olga" sends GET "/api/platform/v1/auth/me"
+    Then the response status is 404
+    And the response value "/errors/0/detail" is "No operation has the path /api/platform/v1/auth/me."
+    When "olga" sends GET "/.well-known/fundus-openapi/v1"
+    Then the response status is 200
 
   Scenario: Two tenants at unrelated addresses each have their own issuer
     Given a tenant "acme" at the address "intranet-{scenario}.acme.example:{servicePort}"

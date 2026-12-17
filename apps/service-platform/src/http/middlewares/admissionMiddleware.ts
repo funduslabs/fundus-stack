@@ -74,7 +74,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const product = findRegisteredProduct(caller, slug);
   // A product that is not enabled for the tenant answers exactly like one that does not exist.
   if (product === undefined || !(await isProductEnabled(caller, { tenantId: tenant.id, product: slug }))) {
-    throw new FundusError("not_found", `No product is called ${slug}.`, { status: 404 });
+    throw new FundusError("not_found", `No operation has the path ${context.url.pathname}.`, { status: 404 });
   }
   const windowMs = caller.config.durations.rateLimitWindow;
   await enforceRateLimit(caller, {

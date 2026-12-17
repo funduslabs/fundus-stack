@@ -13,7 +13,7 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * may go on. First the gateway gets the receiver's JWT for the client's
  * session cookie or opaque token by token exchange (`exchangeCredential`,
  * policy § 9.2 (6)): a receiver that is no service the caller may reach is
- * `404`, as a product that does not exist. Then it sends the request as it
+ * `404`, with the body of an unknown path, as a product that does not exist. Then it sends the request as it
  * came (method, host, path and query, but without the body, the cookie and
  * the client's `Authorization`) with that JWT and `X-Fundus-Admission: 1`.
  * The platform resolves the tenant, verifies the JWT, checks that the
@@ -28,7 +28,9 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
     if (exchange.kind === "failed") return { granted: false, answer: exchange.answer };
     if (exchange.kind === "unknownReceiver") {
-      throw new FundusError("not_found", `No product is called ${input.receiver}.`, { status: 404 });
+      throw new FundusError("not_found", `No operation has the path ${fields.url.pathname}.`, {
+        status: 404,
+      });
     }
     if (exchange.kind === "token") {
       token = exchange.token;

@@ -24,7 +24,8 @@ Feature: The gateway's own endpoints
       { "status": "pass", "checks": { "service-platform:connection": [{ "status": "pass" }] } }
       """
 
-  Scenario: Every other request reaches the platform, which answers for the host
-    When I send GET "/api/platform/v1/nothing"
+  Scenario: Every other request at an address reaches the platform, which answers for the host
+    Given a tenant "acme"
+    When I send GET "/api/platform/v1/nothing" to tenant "acme"
     Then the response status is 404
     And the response header "Via" is "1.1 fundus-gateway"

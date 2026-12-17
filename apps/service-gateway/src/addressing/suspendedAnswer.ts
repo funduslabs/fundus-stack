@@ -1,0 +1,40 @@
+import { FundusError } from "@fundusstack/core";
+
+/** `/api/` and what follows it: the paths that answer as an API. */
+const API_PATH = /^\/api(?:\/|$)/u;
+
+/** The page a browser gets at the address of a suspended tenant. */
+const SUSPENDED_PAGE = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation suspended</title>
+</head>
+<body>
+<h1>This organisation is suspended</h1>
+<p>Nobody can sign in here at the moment. Please contact us to have it reactivated.</p>
+</body>
+</html>
+`;
+
+/**
+ * The answer at the address of a suspended tenant (note "Tenancy", States of
+ * a tenant): `403`, below
+ * `/api/` the error `tenant_suspended`, everywhere else a page that asks
+ * people to contact us.
+ */
+export function suspendedAnswer(input: { readonly method: string; readonly path: string }): Response {
+  if (API_PATH.test(input.path)) {
+    throw new FundusError("tenant_suspended", "The organisation is suspended.", { status: 403 });
+  }
+  return new Response(input.method === "HEAD" ? null : SUSPENDED_PAGE, {
+    status: 403,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}

@@ -1,4 +1,5 @@
 import type { ServerApplication } from "@fundusstack/server";
+import type { AddressBook } from "../addressing/interfaces/AddressBook.ts";
 import type { PathTemplates } from "../accessLog/interfaces/PathTemplates.ts";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { ExchangeCache } from "../exchange/interfaces/ExchangeCache.ts";
@@ -13,6 +14,8 @@ import type { TenantTransport } from "../transport/interfaces/TenantTransport.ts
 export interface ApplicationContext extends ServerApplication {
   /** The validated `gateway` section of `fundus.config.yaml`. */
   readonly config: GatewayConfig;
+  /** What the host of a request is: a tenant's address or the operator address. */
+  readonly addressBook: AddressBook;
   /** The JWTs of exchanged credentials. */
   readonly exchangeCache: ExchangeCache;
   /** Which operations of the platform get a JWT instead of the credential. */

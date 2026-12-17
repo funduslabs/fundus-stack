@@ -103,12 +103,16 @@ Feature: The gateway forwards calls to products
     When "alice" sends GET "/api/wiki/pages" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
-    And the response value "/errors/0/detail" is "No product is called wiki."
+    And the response value "/errors/0/detail" is "No operation has the path /api/wiki/pages."
     And the stub product received no request for "/wiki/pages"
     When "alice" sends GET "/api/nonexistent/pages" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
-    And the response value "/errors/0/detail" is "No product is called nonexistent."
+    And the response value "/errors/0/detail" is "No operation has the path /api/nonexistent/pages."
+    When "alice" sends GET "/api/platform/v1/nonexistent" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response value "/errors/0/detail" is "No operation has the path /api/platform/v1/nonexistent."
 
   Scenario: A product that is not enabled is not found even when it is not available
     When "alice" sends GET "/api/offline/anything" to tenant "acme"

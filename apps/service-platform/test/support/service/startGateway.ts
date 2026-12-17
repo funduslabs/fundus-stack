@@ -71,6 +71,8 @@ export function startGateway(input: {
           forwardIdleTimeout: "1s",
           eventStreamIdleTimeout: `${EVENT_STREAM_IDLE_TIMEOUT_MS}ms`,
           revocationCheck: "500ms",
+          // Scenarios suspend, reactivate and create tenants and expect the next request to see it.
+          tenantCache: "0ms",
         },
         telemetry: {
           otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },
