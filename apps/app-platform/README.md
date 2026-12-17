@@ -157,16 +157,6 @@ image is `node /app/serve.mjs health`.
      application at once; unblocking restores nothing. Without the
      permission nothing is read. Logos are not shown (the host's Content
      Security Policy allows images of the tenant origin only).
-   - `/organization/webhooks` (`platform.manage_webhooks`): the subscriptions with their status (also
-     disabled after repeated failures), adding one whose signing secret is
-     shown once, kept only in the dialog and never in the query cache.
-   - `/organization/webhooks/<id>`: enabling and disabling, rotating the
-     secret (shown once), deleting, and the delivery log the platform keeps
-     (30 days by default) with redelivery. This is how a SIEM receives the
-     audit events of a product. These pages read and write through
-     `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
-     create and rotate send no `Idempotency-Key`, so the platform keeps no
-     copy of the secret.
    - `/organization/customer-services` (`platform.manage_services`): the
      services the organisation runs itself, with name (a link), slug, URL and status, and
      registering one (slug `x-…`, name, `https` URL and the certificate
@@ -183,6 +173,26 @@ image is `node /app/serve.mjs health`.
      authority with its fingerprint and validity, to copy or download as
      `certificate-authority.pem`. The platform never shows its key.
    - Teams, roles and permissions: see below.
+
+   Webhooks are the host domain [`src/modules/webhooks/`](./src/modules/webhooks/)
+   (named after the `webhooks` module of `service-platform`). Its texts are in
+   its own locales (`useWebhooksText`, keys prefixed by part: `column…`,
+   `status…`, `form…`, `secret…`, `detail…`, `deliveries…`); every request
+   runs in a query hook of its `hooks/`. Creating a subscription and rotating
+   its secret are mutations that hand the secret to a callback and never
+   return it, so it stays out of the mutation cache. The path of the list
+   (`WEBHOOKS_PATH`) and `platform.manage_webhooks` (in `PLATFORM_PERMISSIONS`)
+   are shared with the navigation and the command menu.
+   - `/organization/webhooks` (`platform.manage_webhooks`): the subscriptions with their status (also
+     disabled after repeated failures), adding one whose signing secret is
+     shown once, kept only in the dialog and never in the query or mutation cache.
+   - `/organization/webhooks/<id>`: enabling and disabling, rotating the
+     secret (shown once), deleting, and the delivery log the platform keeps
+     (30 days by default) with redelivery. This is how a SIEM receives the
+     audit events of a product. These pages read and write through
+     `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
+     create and rotate send no `Idempotency-Key`, so the platform keeps no
+     copy of the secret.
 
    Permissions only hide controls; the platform decides (an unknown resource
    is a 404 and a denied one a 403). Writes send the `ETag` of the answer shown
