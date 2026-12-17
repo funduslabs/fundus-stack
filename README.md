@@ -25,8 +25,11 @@ as a service.
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [`app-platform`](./apps/app-platform/README.md)         | The host: router, layout, navigation, sign-in and administration screens; loads the module of every product |
 | [`service-platform`](./apps/service-platform/README.md) | Tenants, users, teams, service accounts, sign-in, authorisation API, products, webhooks                     |
+| [`service-gateway`](./apps/service-gateway/README.md)   | The single entry point: every request from outside passes it                                                |
 
-The platform ships as the image `ghcr.io/funduslabs/fundus-platform`. To
+Each deployable ships as an image named after it:
+`ghcr.io/funduslabs/app-platform`, `ghcr.io/funduslabs/service-platform` and
+`ghcr.io/funduslabs/service-gateway`, one tag per version of the deployable. To
 develop a product against it, run it locally with
 [`deploy/compose/`](./deploy/compose/README.md):
 `./generate-env.sh && docker compose up -d` in that folder. On Kubernetes,

@@ -70,7 +70,7 @@ jobs:
         run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app-platform:ci
       - run: scripts/smokeTestAppImage.sh app-platform:ci
 
-  # The image fundus-gateway, built and scanned.
+  # The image service-gateway, built and scanned.
   gateway-image:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
@@ -81,12 +81,12 @@ jobs:
         with:
           version: 2026.12.6
           install_args: trivy
-      - run: docker build -f apps/service-gateway/Dockerfile -t fundus-gateway:ci .
+      - run: docker build -f apps/service-gateway/Dockerfile -t service-gateway:ci .
       # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
       - name: Scan the image with Trivy
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fundus-gateway:ci
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-gateway:ci
 
-  # The image fundus-platform and deploy/compose from an empty volume.
+  # The images of service-platform and service-gateway in deploy/compose, from an empty volume.
   compose:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     defaults:
@@ -142,18 +142,18 @@ jobs:
               yq '[.spec.template.spec.containers[0].env[].name] | join(",")')
             pnpm --filter @fundusstack/service-platform config:check "$config" "$env"
           done
-      - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
+      - run: docker build -f apps/service-platform/Dockerfile -t service-platform:ci .
       # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
       - name: Scan the image with Trivy
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fundus-platform:ci
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-platform:ci
       - run: kind create cluster --name fundus --wait 2m
-      - run: kind load docker-image fundus-platform:ci --name fundus
+      - run: kind load docker-image service-platform:ci --name fundus
       - name: Validate the production-like manifests
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
       - name: Install
         run: |
           helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
-            --set image.repository=fundus-platform --set image.tag=ci --set image.pullPolicy=Never \
+            --set image.repository=service-platform --set image.tag=ci --set image.pullPolicy=Never \
             --wait --timeout 6m
       - run: '"$CHART/ci/smoke-test.sh" fundus'
       # The generated secrets are kept, so a new replica still reaches
@@ -161,7 +161,7 @@ jobs:
       - name: Upgrade to three replicas
         run: |
           helm upgrade fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
-            --set image.repository=fundus-platform --set image.tag=ci --set image.pullPolicy=Never \
+            --set image.repository=service-platform --set image.tag=ci --set image.pullPolicy=Never \
             --set replicaCount=3 --wait --timeout 6m
       - run: '"$CHART/ci/smoke-test.sh" fundus'
       - name: State and logs
