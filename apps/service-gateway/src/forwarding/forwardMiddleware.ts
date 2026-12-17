@@ -3,15 +3,16 @@ import { isNormalizedPath } from "@fundusstack/manifest";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../readApplicationContext.ts";
+import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";
+import { forwardProductCall } from "./forwardProductCall.ts";
 import { forwardRequest } from "./forwardRequest.ts";
+import { INTERNAL_HEADERS } from "./INTERNAL_HEADERS.ts";
 import { isEventStream } from "./isEventStream.ts";
 import { rawPathOf } from "./rawPathOf.ts";
-import { admitProductCall } from "./admitProductCall.ts";
-import { callerOfToken } from "./callerOfToken.ts";
+import { versionOf } from "./versionOf.ts";
 import { assertSameOrigin } from "../exchange/assertSameOrigin.ts";
 import { closeOnRevocation } from "../exchange/closeOnRevocation.ts";
 import { replaceCredentials } from "../exchange/replaceCredentials.ts";
-import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 import { OWN_PATHS } from "./OWN_PATHS.ts";
 import { assertJwtOfAddress } from "../addressing/assertJwtOfAddress.ts";
@@ -27,17 +28,8 @@ function isProduct(slug: string | undefined): boolean {
   return slug !== undefined && slug !== "platform";
 }
 
-/** `/api/<slug>/v<N>`: the major version of an API, which names its OpenAPI document. */
-const API_VERSION = /^\/api\/[^/]+\/(v[1-9]\d?)(?:\/|$)/u;
-
-/** Where a service publishes its OpenAPI document (policy § 9.5 (7)), relative to its address. */
-const DOCUMENT_PATH = ".well-known/fundus-openapi";
-
 /** Paths of the platform for the gateway alone, which no client reaches through it, in any spelling. */
 const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
-
-/** Headers of the client that never reach `service-platform` or a product. */
-const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-fundus-lookup"]);
 
 /**
  * The single entry point: every request but the gateway's own `/health/*`
@@ -47,16 +39,10 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * A call to a product, `/api/<slug>/…` of every slug but `platform`, is
  * refused with `400` when its path, as the client sent it, is not in
  * normalized form (`isNormalizedPath`), also when the path only names a
- * product after parsing. Otherwise the gateway gets the product's JWT for the
- * client's credential by token exchange and asks `service-platform` with it
- * whether the call may go on and for the product's address
- * (`admitProductCall`; the answer to a call that may not is the answer to the
- * client), and the request goes to the product with the JWT as bearer token;
- * the cookie and the credential of the client stay behind. A customer service of the tenant
- * (`/api/x-<name>/…`) is reached with the tenant's client certificate,
- * trusted only with the authority its registration names, and only at an
- * address the address guard allows; any other is `502`, and no connection
- * is opened to it.
+ * product after parsing. Otherwise it is admitted by `service-platform` and
+ * goes to the product, the customer service (`/api/x-<name>/…`) or the
+ * target of the gateway route (`/api/<slug>/v1/proxy/<target>/…`) it names
+ * (`forwardProductCall`).
  *
  * `/_internal/…`, where the platform signs the gateway's client
  * certificates, answers `404`: no client reaches it through the gateway.
@@ -112,40 +98,8 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     if (!isNormalizedPath(rawPath)) {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
-    const receiver = (isProduct(slug) ? slug : rawSlug) ?? "";
-    const admission = await admitProductCall({ application, fields, rawPath, receiver });
-    if (!admission.granted) return admission.answer;
-    const caller = callerOfToken(admission.token);
-    fields.identifyCaller(caller);
-    recordAccessTarget(
-      event,
-      admission.tenant === undefined
-        ? {
-            documentUrl: `${admission.base.replace(/\/+$/u, "")}/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
-            fallback: fallbackPathOf(event.url.pathname, slug ?? rawSlug),
-            ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
-          }
-        : { tenantId: admission.tenant.id },
-    );
-    const agent =
-      admission.tenant === undefined
-        ? undefined
-        : await application.tenantTransport.agentFor({
-            tenantId: admission.tenant.id,
-            authority: admission.tenant.authority,
-            signal: fields.request.signal,
-          });
-    return forwardRequest({
-      ...(agent === undefined ? {} : { agent }),
-      fields,
-      durations: application.config.durations,
-      transport: application.transport,
-      base: admission.base,
-      path: admission.path,
-      service: slug ?? "the product",
-      headers: { authorization: `Bearer ${admission.token}` },
-      withhold: new Set(["cookie", "authorization", "host", ...INTERNAL_HEADERS]),
-    });
+    const service = (isProduct(slug) ? slug : rawSlug) ?? "";
+    return forwardProductCall({ event, application, fields, rawPath, service });
   }
   const documentUrl = new URL(
     `/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
@@ -183,8 +137,3 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     { status: answer.status, statusText: answer.statusText, headers: answer.headers },
   );
 };
-
-/** The major version of the API a path names, `v1` when it names none. */
-function versionOf(path: string): string {
-  return API_VERSION.exec(path)?.[1] ?? "v1";
-}

@@ -58,13 +58,23 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
     readonly path?: unknown;
     readonly tenantId?: unknown;
     readonly certificateAuthority?: unknown;
+    readonly route?: unknown;
   };
   if (typeof body.base !== "string" || typeof body.path !== "string" || token === undefined) {
     throw new FundusError("bad_gateway", "service-platform sent no admission.", { status: 502 });
   }
+  const isRoute = body.route === true;
+  // A customer service names the authority of its server; a gateway route may leave it to the public ones.
   const tenant =
-    typeof body.tenantId === "string" && typeof body.certificateAuthority === "string"
-      ? { tenant: { id: body.tenantId, authority: body.certificateAuthority } }
+    typeof body.tenantId === "string" && (typeof body.certificateAuthority === "string" || isRoute)
+      ? {
+          tenant: {
+            id: body.tenantId,
+            ...(typeof body.certificateAuthority === "string"
+              ? { authority: body.certificateAuthority }
+              : {}),
+          },
+        }
       : {};
-  return { granted: true, base: body.base, path: body.path, token, ...tenant };
+  return { granted: true, base: body.base, path: body.path, token, isRoute, ...tenant };
 }
