@@ -10,6 +10,7 @@ import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
+import { createAppPlatformReadinessCheck } from "../modules/hostPage/services/createAppPlatformReadinessCheck.ts";
 import { createModuleFileCache } from "../modules/moduleProxy/services/createModuleFileCache.ts";
 import { createWayOutGuard } from "../modules/wayOut/services/createWayOutGuard.ts";
 import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
@@ -20,8 +21,9 @@ import { createTenantTransport } from "../transport/createTenantTransport.ts";
 /**
  * The one Nitro plugin of the gateway: creates the application context at
  * start (configuration, logger, telemetry, the transport to the services
- * of the installation, the readiness check of `service-platform`, the
- * address guard of every connection to a server of a tenant), starts the way
+ * of the installation, the readiness checks of `service-platform` and
+ * `app-platform`, the address guard of every connection to a server of a
+ * tenant), starts the way
  * out, attaches it to every request event and flushes traces and metrics on
  * shutdown.
  */
@@ -42,7 +44,10 @@ export default definePlugin((nitroApp) => {
     logger,
     build,
     telemetry: createTelemetry({ config: config.telemetry, build, logger }),
-    readinessChecks: [createPlatformReadinessCheck({ config, transport })],
+    readinessChecks: [
+      createPlatformReadinessCheck({ config, transport }),
+      createAppPlatformReadinessCheck(config),
+    ],
     idempotencyStore: createMemoryIdempotencyStore(),
     addressBook: createAddressBook({ config, transport }),
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),

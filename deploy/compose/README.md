@@ -16,16 +16,16 @@ are safe to run in parallel. PostgreSQL, SpiceDB and Valkey run as single
 instances without high availability; production installations use the
 [Helm chart](../charts/fundus-platform/README.md) with their own managed services.
 
-| Service     | What it is                                                                                                      | Reached at                       |
-| ----------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `proxy`     | Caddy: the one published port, in front of the gateway                                                          | `http://localhost:3000`          |
-| `gateway`   | The image `service-gateway` (`apps/service-gateway`): every request passes it                                   | through `proxy`                  |
-| `platform`  | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)                        | through `gateway`                |
-| `host-page` | Copies the build of the image `app-platform` into the volume the platform serves the host page from, then exits | —                                |
-| `postgres`  | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`                      | `docker compose exec postgres …` |
-| `spicedb`   | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                          | `http://spicedb:8443` inside     |
-| `valkey`    | Valkey: realtime fan-out between the replicas                                                                   | `redis://valkey:6379` inside     |
-| `mailpit`   | Mailpit: sign-in codes and invitations                                                                          | `http://localhost:8025`          |
+| Service        | What it is                                                                                                | Reached at                       |
+| -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `proxy`        | Caddy: the one published port, in front of the gateway                                                    | `http://localhost:3000`          |
+| `gateway`      | The image `service-gateway` (`apps/service-gateway`): every request passes it                             | through `proxy`                  |
+| `platform`     | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)                  | through `gateway`                |
+| `app-platform` | The image `app-platform` (`apps/app-platform`): the host page as static files, started before the gateway | through `gateway`                |
+| `postgres`     | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`                | `docker compose exec postgres …` |
+| `spicedb`      | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                    | `http://spicedb:8443` inside     |
+| `valkey`       | Valkey: realtime fan-out between the replicas                                                             | `redis://valkey:6379` inside     |
+| `mailpit`      | Mailpit: sign-in codes and invitations                                                                    | `http://localhost:8025`          |
 
 Image versions are pinned like the test containers of `@fundusstack/testing`.
 
@@ -54,7 +54,7 @@ classic personal access token with `read:packages`.
 
 ```bash
 docker login ghcr.io -u <github-user>   # password: the token
-docker compose pull platform gateway host-page
+docker compose pull platform gateway app-platform
 docker compose up -d --no-build
 ```
 

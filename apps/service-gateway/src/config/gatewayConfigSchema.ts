@@ -16,7 +16,7 @@ const forwardingDurationSchema = z
 
 /**
  * zod schema of the `gateway` section of `fundus.config.yaml`. Only
- * `platformUrl` is required; with `tls` it must be `https:`.
+ * `platformUrl` and `appPlatformUrl` are required; with `tls` it must be `https:`.
  */
 export const gatewayConfigSchema = z
   .object({
@@ -30,9 +30,10 @@ export const gatewayConfigSchema = z
      * says, plain `http:` also with `tls`. The gateway forwards to it every
      * `GET` and `HEAD` at a tenant's address outside the API, the module files
      * and the services' own paths, and sets the Content Security Policy of the
-     * page itself. Without it the host page comes from `service-platform`.
+     * page itself. The plain `http:` hop is temporary: `app-platform` moves
+     * to mutual TLS with the internal authority (FUN-157, part D).
      */
-    appPlatformUrl: z.url().optional(),
+    appPlatformUrl: z.url(),
     /**
      * The installation's Valkey, the one of `service-platform`, where the JWTs
      * of exchanged credentials are cached and revocations delete them; without

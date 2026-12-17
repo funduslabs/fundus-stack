@@ -99,6 +99,7 @@ Given("a gateway whose way out blocks private networks", async function (this: P
   const { environment } = this;
   const wayOutPort = await findFreePort();
   const gateway = await startGateway({
+    appPlatformUrl: environment.hostServer.url,
     name: `private-${this.scenarioId}-gateway`,
     port: await findFreePort(),
     platformPort: environment.platform.port,

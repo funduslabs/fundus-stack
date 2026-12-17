@@ -78,6 +78,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   );
   const platformPort = replicas.at(-1)?.port ?? 0;
   const gateway = await startGateway({
+    appPlatformUrl: environment.hostServer.url,
     name: `setup-${world.scenarioId}-${start}-gateway`,
     port: await findFreePort(),
     platformPort,

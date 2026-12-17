@@ -8,7 +8,7 @@ import { readApplicationContext } from "../readApplicationContext.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 
 /**
- * The host page: with `appPlatformUrl`, answers every `GET` and `HEAD` in
+ * The host page: answers every `GET` and `HEAD` in
  * normalized form at the address of an active tenant outside the API, the
  * module files and the services' own paths with the host page or a file of
  * the host (see `serveHostPage`). Every other request goes on to the
@@ -20,7 +20,7 @@ export default defineMiddleware(async (event, next) => {
   const { appPlatformUrl } = application.config;
   const method = event.req.method;
   const rawPath = rawPathOf(event);
-  if (appPlatformUrl === undefined || (method !== "GET" && method !== "HEAD")) return next();
+  if (method !== "GET" && method !== "HEAD") return next();
   if (RESERVED_PATH.test(event.url.pathname) || !isNormalizedPath(rawPath)) return next();
   const fields = readRequestFields(event);
   if (!fields.isOk) throw toHttpError(fields.error);

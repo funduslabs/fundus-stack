@@ -52,6 +52,7 @@ export async function startReplicaBehindGateway(
   });
   await waitForReadiness(port, input.readyTimeoutMs, tls.platform.authorityFile);
   const gateway = await startGateway({
+    appPlatformUrl: environment.hostServer.url,
     name: `${input.name}-gateway`,
     port: await findFreePort(),
     platformPort: port,

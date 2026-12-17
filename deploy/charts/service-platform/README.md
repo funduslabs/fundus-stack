@@ -1,6 +1,6 @@
 # Helm chart service-platform
 
-service-platform, the authorisation server, tenants, users, the authorisation API, the registry and webhooks of the platform, behind service-gateway. Its NetworkPolicy lets in only the gateway and the pods of the installation, and with mutual TLS only peers with a certificate of the internal authority. It serves the host page from the image of app-platform until FUN-157.
+service-platform, the authorisation server, tenants, users, the authorisation API, the registry and webhooks of the platform, behind service-gateway. Its NetworkPolicy lets in only the gateway and the pods of the installation, and with mutual TLS only peers with a certificate of the internal authority.
 
 The platform needs all three of its deployables, so install the platform chart
 [`fundus-platform`](../fundus-platform/README.md), which includes this chart and sets its values under `service-platform:`. Its

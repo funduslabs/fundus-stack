@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# The image service-platform: the service alone. The host page it serves
-# until the gateway forwards it (FUN-157) is the build of app-platform from
-# that image, mounted at FUNDUS_APP_PLATFORM_DIR by the chart and the compose
-# setup. Built from the repository root:
+# The image service-platform: the service alone, without the host page,
+# which service-gateway forwards to the image of app-platform. Built from the
+# repository root:
 #
 #   docker build -f apps/service-platform/Dockerfile -t service-platform .
 #
@@ -49,8 +48,7 @@ RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
       /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ENV NODE_ENV=production \
     PORT=3000 \
-    FUNDUS_CONFIG=/etc/fundus/fundus.config.yaml \
-    FUNDUS_APP_PLATFORM_DIR=/app/app-platform
+    FUNDUS_CONFIG=/etc/fundus/fundus.config.yaml
 WORKDIR /app
 # Owned by root and read-only for the service user; migrations are read
 # from the working directory.

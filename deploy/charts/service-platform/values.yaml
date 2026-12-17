@@ -183,17 +183,6 @@ affinity: {}
 priorityClassName: ""
 terminationGracePeriodSeconds: 30
 
-# The host page: the build of app-platform, copied from its image into the
-# pod at start, until service-gateway forwards it to app-platform (FUN-157).
-hostPage:
-  enabled: true
-  image:
-    repository: ghcr.io/funduslabs/app-platform
-    # The version of app-platform (scripts/syncChartVersion.ts).
-    tag: "0.14.7"
-    digest: ""
-    pullPolicy: IfNotPresent
-
 # The platform takes connections only from service-gateway and the pods of
 # the installation (`app.kubernetes.io/part-of: fundus`); enforced where the
 # network plugin supports NetworkPolicy.
