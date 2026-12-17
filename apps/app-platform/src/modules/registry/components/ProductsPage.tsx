@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { ProductList } from "./ProductList.tsx";
 import { readOrganizationProducts } from "../services/readOrganizationProducts.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * Products (`/organization/products`): every product of the installation
@@ -14,7 +15,8 @@ import { readOrganizationProducts } from "../services/readOrganizationProducts.t
  * @returns The page.
  */
 export function ProductsPage(): JSX.Element {
-  const { i18n, fetch } = useHost();
+  const t = useRegistryText();
+  const { fetch } = useHost();
   const { tenantId, principalId } = usePlatformClient();
   const products = useQuery({
     queryKey: platformQueryKey({ tenantId, principalId }, "products", "organization"),
@@ -22,10 +24,7 @@ export function ProductsPage(): JSX.Element {
   });
   return (
     <Page>
-      <PageHeader
-        title={i18n.t("productOverview.title")}
-        description={i18n.t("productOverview.description")}
-      />
+      <PageHeader title={t("productsTitle")} description={t("productsDescription")} />
       <ProductList products={products} />
     </Page>
   );

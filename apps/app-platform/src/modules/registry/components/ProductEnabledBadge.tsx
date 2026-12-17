@@ -1,7 +1,7 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IProductEnabledBadgeProps } from "../interfaces/IProductEnabledBadgeProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * Whether a product is enabled for the organization.
@@ -10,10 +10,10 @@ import type { IProductEnabledBadgeProps } from "../interfaces/IProductEnabledBad
  * @returns The badge.
  */
 export function ProductEnabledBadge({ isEnabled }: IProductEnabledBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   return (
     <Badge tone={isEnabled ? "success" : "neutral"} hasDot>
-      {i18n.t(isEnabled ? "productOverview.enabled" : "productOverview.notEnabled")}
+      {t(isEnabled ? "productsEnabled" : "productsNotEnabled")}
     </Badge>
   );
 }

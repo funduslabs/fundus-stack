@@ -2,7 +2,6 @@ import { useApplications } from "@fundusstack/platform-sdk/react";
 import { Card, DataTable } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import { ApplicationsEmpty } from "./ApplicationsEmpty.tsx";
 import { ApplicationsLoadFailed } from "./ApplicationsLoadFailed.tsx";
 import { ApplicationsMore } from "./ApplicationsMore.tsx";
@@ -10,6 +9,7 @@ import { ApplicationsToolbar } from "./ApplicationsToolbar.tsx";
 import { useApplicationColumns } from "../hooks/useApplicationColumns.tsx";
 import { useApplicationConfirmation } from "../hooks/useApplicationConfirmation.ts";
 import { useApplicationFilters } from "../hooks/useApplicationFilters.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * The applications, filtered by status and name, sorted by the platform and
@@ -18,7 +18,7 @@ import { useApplicationFilters } from "../hooks/useApplicationFilters.ts";
  * @returns The table with its toolbar.
  */
 export function ApplicationsTable(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   const filters = useApplicationFilters();
   const applications = useApplications(filters.list.input);
   const { confirmation, ask, close } = useApplicationConfirmation();
@@ -36,7 +36,7 @@ export function ApplicationsTable(): JSX.Element {
       />
       <Card>
         <DataTable
-          caption={i18n.t("applications.caption")}
+          caption={t("applicationsCaption")}
           columns={columns}
           rows={applications.data?.pages.flatMap((page) => page.items) ?? []}
           getRowId={(application) => application.id}

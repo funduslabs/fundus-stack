@@ -1,8 +1,8 @@
 import { EmptyState } from "@fundusstack/ui";
 import { AppWindow } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IApplicationsEmptyProps } from "../interfaces/IApplicationsEmptyProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * What the table shows without rows: that no application matches the
@@ -12,12 +12,12 @@ import type { IApplicationsEmptyProps } from "../interfaces/IApplicationsEmptyPr
  * @returns The empty state.
  */
 export function ApplicationsEmpty({ isFiltered }: IApplicationsEmptyProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   return (
     <EmptyState
       icon={<AppWindow />}
-      title={i18n.t(isFiltered ? "applications.noMatch" : "applications.empty")}
-      description={isFiltered ? undefined : i18n.t("applications.emptyDescription")}
+      title={t(isFiltered ? "applicationsNoMatch" : "applicationsEmpty")}
+      description={isFiltered ? undefined : t("applicationsEmptyDescription")}
     />
   );
 }

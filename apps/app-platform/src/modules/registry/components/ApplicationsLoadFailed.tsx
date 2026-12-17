@@ -1,7 +1,7 @@
 import { Alert, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IApplicationsLoadFailedProps } from "../interfaces/IApplicationsLoadFailedProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * That the applications could not be read, with a button that reads them again.
@@ -10,11 +10,11 @@ import type { IApplicationsLoadFailedProps } from "../interfaces/IApplicationsLo
  * @returns The alert.
  */
 export function ApplicationsLoadFailed({ onRetry }: IApplicationsLoadFailedProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {i18n.t("admin.retry")}
+      {t("retry")}
     </Button>
   );
-  return <Alert tone="danger" title={i18n.t("applications.loadFailed")} actions={retry} />;
+  return <Alert tone="danger" title={t("applicationsLoadFailed")} actions={retry} />;
 }

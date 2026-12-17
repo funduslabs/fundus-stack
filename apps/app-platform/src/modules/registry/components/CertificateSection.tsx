@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
-import { useTrustText } from "../hooks/useTrustText.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICertificateSectionProps } from "../interfaces/ICertificateSectionProps.ts";
 import { downloadPem } from "../services/downloadPem.ts";
 
@@ -18,29 +18,38 @@ const FILE_NAME = "certificate-authority.pem";
  * @returns The section.
  */
 export function CertificateSection({ authority }: ICertificateSectionProps): JSX.Element {
-  const t = useTrustText();
+  const t = useRegistryText();
   const { language } = useHost().i18n;
   const pem = authority.certificate ?? "";
   const actions = (
     <>
-      <CopyButton value={pem} label={t("copy")} copiedLabel={t("copied")} failedLabel={t("copyFailed")} />
+      <CopyButton
+        value={pem}
+        label={t("authorityCopy")}
+        copiedLabel={t("authorityCopied")}
+        failedLabel={t("authorityCopyFailed")}
+      />
       <Button onClick={() => downloadPem(FILE_NAME, pem)}>
         <Download aria-hidden />
-        {t("download")}
+        {t("authorityDownload")}
       </Button>
     </>
   );
   return (
-    <PageSection title={t("certificateTitle")} description={t("certificateDescription")} actions={actions}>
+    <PageSection
+      title={t("authorityCertificateTitle")}
+      description={t("authorityCertificateDescription")}
+      actions={actions}
+    >
       <DescriptionList
         items={[
-          { term: t("subject"), details: authority.subject ?? "" },
+          { term: t("authoritySubject"), details: authority.subject ?? "" },
           {
-            term: t("fingerprint"),
+            term: t("authorityFingerprint"),
             details: <span className="font-mono break-all">{authority.fingerprintSha256}</span>,
           },
-          { term: t("validFrom"), details: formatDateTime(language, authority.validFrom) },
-          { term: t("validUntil"), details: formatDateTime(language, authority.validUntil) },
+          { term: t("authorityValidFrom"), details: formatDateTime(language, authority.validFrom) },
+          { term: t("authorityValidUntil"), details: formatDateTime(language, authority.validUntil) },
         ]}
       />
       <CodeBlock className="mt-4" code={pem} />

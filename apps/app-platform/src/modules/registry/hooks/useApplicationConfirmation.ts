@@ -10,6 +10,7 @@ import { applicationPathOf } from "../services/applicationPathOf.ts";
 import type { IApplicationAttributes } from "../interfaces/IApplicationAttributes.ts";
 import type { IApplicationConfirmation } from "../interfaces/IApplicationConfirmation.ts";
 import { useRefreshApplications } from "./useRefreshApplications.ts";
+import { useRegistryText } from "./useRegistryText.ts";
 import { useSetApplicationStatus } from "./useSetApplicationStatus.ts";
 
 /**
@@ -21,6 +22,7 @@ import { useSetApplicationStatus } from "./useSetApplicationStatus.ts";
  * @returns The question, and what asks and closes it.
  */
 export function useApplicationConfirmation(): IApplicationConfirmation {
+  const t = useRegistryText();
   const { i18n, fetch } = useHost();
   const refresh = useRefreshApplications();
   const setStatus = useSetApplicationStatus(refresh);
@@ -43,7 +45,7 @@ export function useApplicationConfirmation(): IApplicationConfirmation {
     }
     const application = { id: shown.id, ...current.attributes };
     const run = (): Promise<void> => setStatus({ id: shown.id, current });
-    setConfirmation(applicationConfirmationOf({ i18n, application, run }));
+    setConfirmation(applicationConfirmationOf({ t, application, run }));
   };
   return { confirmation, ask, close: () => setConfirmation(undefined) };
 }

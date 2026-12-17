@@ -1,8 +1,9 @@
 import { CardFooter } from "@fundusstack/ui";
 import { TriangleAlert } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { PRODUCT_LOAD_PROBLEM_TEXTS } from "../constants/PRODUCT_LOAD_PROBLEM_TEXTS.ts";
 import type { IProductLoadProblemProps } from "../interfaces/IProductLoadProblemProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * The warning that the console cannot load an enabled product: what
@@ -12,19 +13,15 @@ import type { IProductLoadProblemProps } from "../interfaces/IProductLoadProblem
  * @returns The footer of the product's card.
  */
 export function ProductLoadProblem({ problem, reason }: IProductLoadProblemProps): JSX.Element {
-  const { i18n } = useHost();
-  const hint =
-    problem === "incompatible"
-      ? "productOverview.cannotLoad.updateHint"
-      : "productOverview.cannotLoad.retryHint";
+  const t = useRegistryText();
   return (
     <CardFooter tone="warning" className="items-start gap-3">
       <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="flex flex-col gap-0.5">
-        <p className="font-medium">{i18n.t("productOverview.cannotLoad.title")}</p>
+        <p className="font-medium">{t("productsCannotLoadTitle")}</p>
         <p className="text-fg-muted">
-          <span className="block">{i18n.t(`productOverview.cannotLoad.${problem}`)}</span>
-          <span className="block">{i18n.t(hint)}</span>
+          <span className="block">{t(PRODUCT_LOAD_PROBLEM_TEXTS[problem].what)}</span>
+          <span className="block">{t(PRODUCT_LOAD_PROBLEM_TEXTS[problem].hint)}</span>
           {reason}
         </p>
       </div>
