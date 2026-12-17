@@ -7,6 +7,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -77,6 +78,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
         actor: principalActorOf(context),
         data: { roleId: role.id, changed },
       });
+      await reserveQueuedRelationships(transaction);
       const permissionIds = [
         ...role.permissionIds.filter((id) => !changes.removed.includes(id)),
         ...changes.added,

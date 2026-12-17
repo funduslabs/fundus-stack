@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { lockTenantProducts } from "../repositories/lockTenantProducts.ts";
@@ -64,6 +64,7 @@ export async function syncEnabledProducts(
           const disabled = installed.filter((slug) => !enabled.includes(slug) && held?.has(slug) === true);
           await queueServiceGrants(context, transaction);
           await queueEnabledRelationships(transaction, { enabled, disabled });
+          await reserveQueuedRelationships(transaction);
         },
       });
       const { applied } = await applyQueuedRelationships(context, { tenantId });

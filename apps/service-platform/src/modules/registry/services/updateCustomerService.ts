@@ -3,7 +3,11 @@ import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts"
 import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  reserveQueuedRelationships,
+} from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CustomerService } from "../interfaces/CustomerService.ts";
@@ -71,6 +75,7 @@ export async function updateCustomerService(
         actor: principalActorOf(context),
         data: { customerServiceId: current.id, slug: current.slug, changed: plan.changed },
       });
+      await reserveQueuedRelationships(transaction);
       return { kind: "done", customerService };
     },
   });

@@ -8,6 +8,7 @@ import {
   emitEvent,
   enqueueRelationshipDelete,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -65,6 +66,7 @@ export async function deleteUser(context: RequestContext, input: DeleteUserInput
         actor: principalActorOf(context),
         data: { userId: user.id },
       });
+      await reserveQueuedRelationships(transaction);
       return { kind: "deleted" };
     },
   });

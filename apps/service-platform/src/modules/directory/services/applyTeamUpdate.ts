@@ -1,7 +1,11 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import {
+  emitEvent,
+  enqueueRelationshipWrite,
+  reserveQueuedRelationships,
+} from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ApplyTeamUpdateInput } from "../interfaces/ApplyTeamUpdateInput.ts";
 import type { TeamChange } from "../interfaces/TeamChange.ts";
@@ -18,7 +22,8 @@ import { teamChangesOf } from "./teamChangesOf.ts";
 /**
  * The steps of a team change inside its transaction: load, lock and check
  * the team (`team#manage`, `If-Match`), refuse what the rules forbid, store
- * the change, emit `platform.team.updated` and queue the move to a new parent.
+ * the change, emit `platform.team.updated` and queue the move to a new parent,
+ * reserved for the caller (`reserveQueuedRelationships`).
  */
 export async function applyTeamUpdate(
   context: RequestContext,
@@ -56,6 +61,7 @@ export async function applyTeamUpdate(
     await enqueueRelationshipWrite(transaction, {
       updates: toTeamParentUpdates({ teamId: team.id, from: team.parentId, to: changes.parentId }),
     });
+    await reserveQueuedRelationships(transaction);
   }
   return { kind: "done", team: updated };
 }

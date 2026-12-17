@@ -1,7 +1,7 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import { enqueueRelationshipWrite, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";
 import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
 import { toServiceAccountMembershipUpdate } from "../mappers/toServiceAccountMembershipUpdate.ts";
@@ -17,7 +17,8 @@ import { serviceAccountChangesOf } from "./serviceAccountChangesOf.ts";
  * The steps of a service account change inside its transaction: load,
  * lock and check the account (`service_account#manage`, `If-Match`),
  * refuse a taken name or a passed expiry, store the change, emit its
- * events and queue the membership change of a new status.
+ * events and queue the membership change of a new status, reserved for the
+ * caller (`reserveQueuedRelationships`).
  */
 export async function applyServiceAccountUpdate(
   context: RequestContext,
@@ -44,6 +45,7 @@ export async function applyServiceAccountUpdate(
   await emitServiceAccountChangeEvents(context, { transaction, serviceAccount: updated, changes });
   if (changes.status !== undefined) {
     await enqueueRelationshipWrite(transaction, { updates: [toServiceAccountMembershipUpdate(updated)] });
+    await reserveQueuedRelationships(transaction);
   }
   return { kind: "done", serviceAccount: updated };
 }

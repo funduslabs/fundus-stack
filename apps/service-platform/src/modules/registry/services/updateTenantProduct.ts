@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -83,6 +83,7 @@ export async function updateTenantProduct(
         await disableProduct(transaction, { product, actor });
         await queueEnabledRelationships(transaction, { enabled: [], disabled: [product] });
       }
+      await reserveQueuedRelationships(transaction);
       return true;
     },
   });
