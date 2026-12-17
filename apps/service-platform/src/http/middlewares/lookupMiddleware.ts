@@ -14,8 +14,8 @@ const LOOKUP_HEADER = "x-fundus-lookup";
 /** With it, a request is the gateway's own: the gateway removes it, like the lookup header, from every client request. */
 const ADMISSION_HEADER = "x-fundus-admission";
 
-/** Credentials a lookup may carry: those of the call the gateway routes. */
-const LOOKUP_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken", "oauthAccessToken"]);
+/** The credential a lookup carries: the platform JWT the gateway got for the caller of the call it routes. */
+const LOOKUP_SCHEMES: ReadonlySet<string> = new Set(["productJwt"]);
 
 /**
  * The lookups the gateway may ask for, by the value of the header: each reads
@@ -57,8 +57,9 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
  *   service calls the way out; `401` for anything else. Only with
  *   `X-Fundus-Admission: 1`; the host does not matter.
  *
- * The tenant of the other lookups comes from the host (`404` on any other), and the credential of
- * the call must be valid (`401`): the headers are no secret, and whoever
+ * The tenant of the other lookups comes from the host (`404` on any other), and the platform JWT
+ * the gateway got for the caller of the call it routes must be valid (`401`; no cookie and no
+ * opaque token is read here, policy § 9.5 (3)): the headers are no secret, and whoever
  * reaches this service must learn nothing they have no sign-in for. The
  * gateway removes both from every request of a client. It answers only `GET`
  * (`405`) and only a lookup of the list above (`400`). It runs as a Nitro

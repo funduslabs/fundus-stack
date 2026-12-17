@@ -43,11 +43,12 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * A call to a product, `/api/<slug>/…` of every slug but `platform`, is
  * refused with `400` when its path, as the client sent it, is not in
  * normalized form (`isNormalizedPath`), also when the path only names a
- * product after parsing. Otherwise `service-platform` is asked whether the
- * call may go on and for the product's address and JWT (the answer to a
- * call that may not is the answer to the client), and the request goes to
- * the product with the JWT as bearer token; the cookie and the credential
- * of the client stay behind. A customer service of the tenant
+ * product after parsing. Otherwise the gateway gets the product's JWT for the
+ * client's credential by token exchange and asks `service-platform` with it
+ * whether the call may go on and for the product's address
+ * (`admitProductCall`; the answer to a call that may not is the answer to the
+ * client), and the request goes to the product with the JWT as bearer token;
+ * the cookie and the credential of the client stay behind. A customer service of the tenant
  * (`/api/x-<name>/…`) is reached with the tenant's client certificate,
  * trusted only with the authority its registration names, and only at an
  * address the address guard allows; any other is `502`, and no connection
@@ -87,7 +88,8 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     if (!isNormalizedPath(rawPath)) {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
-    const admission = await admitProductCall({ application, fields, rawPath });
+    const receiver = (isProduct(slug) ? slug : rawSlug) ?? "";
+    const admission = await admitProductCall({ application, fields, rawPath, receiver });
     if (!admission.granted) return admission.answer;
     const caller = callerOfToken(admission.token);
     fields.identifyCaller(caller);

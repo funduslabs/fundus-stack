@@ -19,6 +19,7 @@ const SUBJECT_TOKEN_TYPES: Readonly<Record<PresentedCredential["kind"], string>>
   session: "urn:fundus:params:oauth:token-type:session_id",
   operator: "urn:fundus:params:oauth:token-type:session_id",
   bearer: "urn:ietf:params:oauth:token-type:access_token",
+  oauth: "urn:ietf:params:oauth:token-type:access_token",
 };
 
 /** Headers of the client that do not go to the token endpoint: its credentials and the framing of its body. */
@@ -42,6 +43,7 @@ const WITHHELD: ReadonlySet<string> = new Set([
  * revoked first. It never goes to the client, and neither it nor the
  * credential is logged.
  *
+ * `invalid_target` means the receiver is no service the caller may reach;
  * `invalid_grant` and every other refusal of the credential mean it
  * authenticates nobody. `invalid_client` means the platform does not take
  * the gateway for itself (no mutual TLS, or another certificate): the
@@ -98,8 +100,8 @@ export async function exchangeCredential(
     throw new FundusError("bad_gateway", "service-platform cannot be reached.", { status: 502 });
   }
   if (answer.status !== 200) {
-    await answer.body?.cancel();
-    return { kind: "refused" };
+    const refusal = (await answer.json().catch(() => ({}))) as { readonly error?: unknown };
+    return { kind: refusal.error === "invalid_target" ? "unknownReceiver" : "refused" };
   }
   const body = (await answer.json()) as { readonly access_token?: unknown; readonly expires_in?: unknown };
   if (typeof body.access_token !== "string" || typeof body.expires_in !== "number") {

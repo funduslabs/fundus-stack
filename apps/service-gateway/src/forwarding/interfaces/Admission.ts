@@ -7,7 +7,7 @@ export type Admission =
       readonly base: string;
       /** The path below the product and the query. */
       readonly path: string;
-      /** The product JWT to send as bearer token. */
+      /** The receiver's JWT the gateway got by token exchange, to send as bearer token. */
       readonly token: string;
       /** For a customer service: its tenant and the authority of its server certificate. */
       readonly tenant?: { readonly id: string; readonly authority: string };
