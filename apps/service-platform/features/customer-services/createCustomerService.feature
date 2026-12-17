@@ -1,8 +1,10 @@
 Feature: Register a customer service
   Admins with `platform.manage_services` (owners for now) register a service
   their organization runs itself: a slug that starts with `x-` and is unique
-  in the organization, the `https` URL of the service and the certificate
-  authority of its server certificate. The service belongs to the
+  in the organization, the `https` URL of the service, the certificate
+  authority of its server certificate and a name (the slug when left out).
+  A URL whose host is a loopback, link-local or metadata address is refused,
+  as for webhook endpoints. The service belongs to the
   organization alone; two organizations may use the same slug.
 
   Background:
@@ -18,6 +20,7 @@ Feature: Register a customer service
     Then the response status is 201
     And the response value "/data/type" is "customer-services"
     And the response value "/data/attributes/slug" is "x-invoices"
+    And the response value "/data/attributes/name" is "x-invoices"
     And the response value "/data/attributes/url" is "https://invoices.acme.example.com"
     And the response value "/data/attributes/status" is "active"
     And the response has the value "/data/attributes/certificateAuthority"
@@ -172,6 +175,28 @@ Feature: Register a customer service
       | https://alice:secret@acme.example.com     |
       | https://invoices.acme.example.com?key=1   |
       | https://invoices.acme.example.com/#top    |
+      | https://127.0.0.1:8443                    |
+      | https://[::1]/                            |
+      | https://[::ffff:127.0.0.1]/               |
+      | https://2130706433/                       |
+      | https://0.0.0.0/                          |
+      | https://169.254.169.254/                  |
+      | https://100.100.100.200/                  |
+
+  Scenario: A private address passes, for the gateway decides what it reaches
+    The platform refuses only what no installation reaches, as for webhook
+    endpoints. The networks of the installation and the blocked networks are
+    known to the gateway alone, which refuses them when it connects
+    (`customerServiceProxy.feature`).
+
+    Given the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "name": "Invoices", "url": "https://10.20.30.40:8443", "certificateAuthority": "{customerAuthority}" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/name" is "Invoices"
+    And the response matches the documented schema
 
   Scenario: A text that is no URL is a bad request
     Given the request body is:

@@ -14,7 +14,7 @@ export function customerServiceChangesOf(
   const attributes = data.attributes ?? {};
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};
-  for (const name of ["url", "certificateAuthority", "status"] as const) {
+  for (const name of ["name", "url", "certificateAuthority", "status"] as const) {
     const value = attributes[name];
     if (value !== undefined && value !== current[name]) {
       changes[name] = value;

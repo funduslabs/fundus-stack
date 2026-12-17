@@ -1,6 +1,6 @@
 Feature: Change, disable or enable a customer service
-  Admins with `platform.manage_services` change the URL and the certificate
-  authority of a customer service, or switch it off and on, with the ETag they
+  Admins with `platform.manage_services` change the name, the URL and the
+  certificate authority of a customer service, or switch it off and on, with the ETag they
   last read. Every change emits `platform.customer_service.updated`; the slug
   never changes.
 
@@ -15,20 +15,21 @@ Feature: Change, disable or enable a customer service
     And I remember the response value "/data/id" as "service"
     And I remember the response header "ETag" as "etag"
 
-  Scenario: An owner changes the URL and the certificate authority
+  Scenario: An owner changes the name, the URL and the certificate authority
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "customer-services", "id": "{service}", "attributes": { "url": "https://invoices.acme.example.org:8443", "certificateAuthority": "{otherCustomerAuthority}" } } }
+      { "data": { "type": "customer-services", "id": "{service}", "attributes": { "name": "Invoices", "url": "https://invoices.acme.example.org:8443", "certificateAuthority": "{otherCustomerAuthority}" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
     Then the response status is 200
+    And the response value "/data/attributes/name" is "Invoices"
     And the response value "/data/attributes/url" is "https://invoices.acme.example.org:8443"
     And the response value "/data/attributes/slug" is "x-invoices"
     And the response has the header "ETag"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{service}"
-    And the delivery value "/data/changed" is "[\"url\",\"certificateAuthority\"]"
+    And the delivery value "/data/changed" is "[\"name\",\"url\",\"certificateAuthority\"]"
 
   Scenario: The service account that delivers the events is replaced and removed
     Given the organization "acme" has the service account "first"
@@ -121,17 +122,23 @@ Feature: Change, disable or enable a customer service
     And the response header "ETag" is "{etag}"
     And the webhook receiver receives no delivery of "platform.customer_service.updated"
 
-  Scenario: A URL that is not https is refused
+  Scenario Outline: A URL that cannot be used is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "customer-services", "id": "{service}", "attributes": { "url": "http://invoices.acme.example.com" } } }
+      { "data": { "type": "customer-services", "id": "{service}", "attributes": { "url": "<url>" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/url"
     And the response matches the documented schema
+
+    Examples:
+      | url                              |
+      | http://invoices.acme.example.com |
+      | https://127.0.0.1:8443           |
+      | https://169.254.169.254/         |
 
   Scenario: A certificate authority that is none is refused
     Given the request header "If-Match" is "{etag}"

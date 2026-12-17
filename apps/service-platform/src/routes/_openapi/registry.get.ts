@@ -191,6 +191,12 @@ defineRouteMeta({
                 description:
                   "`x-` and a name, unique in the organization; set when registering, never changes.",
               },
+              name: {
+                type: "string",
+                minLength: 1,
+                maxLength: 100,
+                description: "Name the administration shows; the slug when none was given at registration.",
+              },
               url: {
                 type: "string",
                 format: "uri",
@@ -277,6 +283,12 @@ defineRouteMeta({
                     required: ["slug", "url", "certificateAuthority"],
                     properties: {
                       slug: { type: "string", pattern: "^x-[a-z0-9][a-z0-9-]{0,60}$" },
+                      name: {
+                        type: "string",
+                        minLength: 1,
+                        maxLength: 100,
+                        description: "The slug when left out.",
+                      },
                       url: { type: "string", format: "uri", maxLength: 2048 },
                       certificateAuthority: { type: "string", minLength: 1, maxLength: 65536 },
                       status: { type: "string", enum: ["active", "disabled"] },
@@ -300,6 +312,7 @@ defineRouteMeta({
                   attributes: {
                     type: "object",
                     properties: {
+                      name: { type: "string", minLength: 1, maxLength: 100 },
                       url: { type: "string", format: "uri", maxLength: 2048 },
                       certificateAuthority: { type: "string", minLength: 1, maxLength: 65536 },
                       status: { type: "string", enum: ["active", "disabled"] },

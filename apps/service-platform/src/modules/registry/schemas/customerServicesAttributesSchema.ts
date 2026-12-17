@@ -7,6 +7,7 @@ import { customerServiceSlugSchema } from "./customerServiceSlugSchema.ts";
  */
 export const customerServicesAttributesSchema = z.object({
   slug: customerServiceSlugSchema.optional(),
+  name: z.string().min(1).max(100).optional(),
   url: z.url().max(2048).optional(),
   certificateAuthority: z.string().min(1).max(65536).optional(),
   status: z.enum(["active", "disabled"]).optional(),

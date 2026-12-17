@@ -24,7 +24,7 @@ export async function createCustomerModule(
 ): Promise<CustomerModule> {
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.manage_modules" });
-  assertCustomerModuleUrl(input.url);
+  assertCustomerModuleUrl(context, input.url);
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

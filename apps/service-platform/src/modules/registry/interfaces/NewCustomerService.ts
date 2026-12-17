@@ -6,6 +6,8 @@ export interface NewCustomerService {
   readonly id: string;
   /** Slug, `x-` and a name. */
   readonly slug: string;
+  /** Name for the administration. */
+  readonly name: string;
   /** Base URL, `https`. */
   readonly url: string;
   /** PEM of the certificate authority of the server certificate. */

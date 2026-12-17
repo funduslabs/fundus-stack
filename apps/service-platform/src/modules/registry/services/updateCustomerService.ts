@@ -25,7 +25,7 @@ import { customerServiceChangesOf } from "./customerServiceChangesOf.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
 
 /**
- * Changes the URL, the certificate authority, the status or the service
+ * Changes the name, the URL, the certificate authority, the status or the service
  * account of a customer service (the slug never changes). Emits
  * `platform.customer_service.updated` with what changed; nothing
  * when nothing changed. Needs `platform.manage_services` (else `403`); a
@@ -43,7 +43,7 @@ export async function updateCustomerService(
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.customerServiceId });
   await assertTenantPermission(context, { permission: "platform.manage_services" });
-  assertCustomerServiceTarget(data.attributes ?? {});
+  assertCustomerServiceTarget(context, data.attributes ?? {});
   if (serviceAccountId !== undefined) await assertCustomerServiceAccount(context, { serviceAccountId });
   const change = await withTenantTransaction(context, {
     tenantId,

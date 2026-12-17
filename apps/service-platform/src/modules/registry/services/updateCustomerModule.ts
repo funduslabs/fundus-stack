@@ -31,7 +31,7 @@ export async function updateCustomerModule(
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.customerModuleId });
   await assertTenantPermission(context, { permission: "platform.manage_modules" });
-  assertCustomerModuleUrl(attributes.url);
+  assertCustomerModuleUrl(context, attributes.url);
   const change = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<CustomerModuleChange> => {

@@ -4189,6 +4189,69 @@
         "x-fundus-events": ["platform.application.blocked", "platform.application.unblocked"]
       }
     },
+    "/api/platform/v1/organization/certificate-authority": {
+      "get": {
+        "tags": ["certificate-authority"],
+        "parameters": [
+          {
+            "name": "fields[certificate-authorities]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateAuthoritiesDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getCertificateAuthority",
+        "summary": "Get the certificate authority of your organization",
+        "description": "The certificate of the organization's own authority, which signs the client certificates the gateway presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.view_directory"
+      }
+    },
     "/api/platform/v1/organization/customer-modules": {
       "get": {
         "tags": ["customer-modules"],
@@ -12573,6 +12636,66 @@
           }
         }
       },
+      "CertificateAuthorities": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "certificate-authorities"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/CertificateAuthoritiesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CertificateAuthoritiesAttributes": {
+        "type": "object",
+        "properties": {
+          "certificate": {
+            "type": "string",
+            "description": "The self-signed certificate of the authority as PEM.",
+            "readOnly": true
+          },
+          "subject": {
+            "type": "string",
+            "description": "The subject of the certificate.",
+            "readOnly": true
+          },
+          "fingerprintSha256": {
+            "type": "string",
+            "description": "The SHA-256 fingerprint of the certificate, as colon-separated hex.",
+            "readOnly": true
+          },
+          "validFrom": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "validUntil": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "CertificateAuthoritiesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CertificateAuthorities"
+          }
+        }
+      },
       "ClientCredentialsRequest": {
         "type": "object",
         "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",
@@ -12950,6 +13073,12 @@
             "pattern": "^x-[a-z0-9][a-z0-9-]{0,60}$",
             "description": "`x-` and a name, unique in the organization; set when registering, never changes."
           },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name the administration shows; the slug when none was given at registration."
+          },
           "url": {
             "type": "string",
             "format": "uri",
@@ -12994,6 +13123,12 @@
                   "slug": {
                     "type": "string",
                     "pattern": "^x-[a-z0-9][a-z0-9-]{0,60}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The slug when left out."
                   },
                   "url": {
                     "type": "string",
@@ -13105,6 +13240,11 @@
               "attributes": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
                   "url": {
                     "type": "string",
                     "format": "uri",

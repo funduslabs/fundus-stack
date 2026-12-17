@@ -10,6 +10,7 @@ export function toCustomerServiceResource(customerService: CustomerService): Jso
     id: customerService.id,
     attributes: {
       slug: customerService.slug,
+      name: customerService.name,
       url: customerService.url,
       certificateAuthority: customerService.certificateAuthority,
       status: customerService.status,

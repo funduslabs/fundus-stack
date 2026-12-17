@@ -5,8 +5,8 @@ import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shar
 /**
  * The customer services of a tenant (`Customer services.md`): a service a
  * customer runs itself, registered with a slug that starts with `x-`, the
- * URL of its server and the certificate authority that issued the server
- * certificate. The slug is unique in the tenant and the same slug may exist
+ * URL of its server, the certificate authority that issued the server
+ * certificate and a name for the administration. The slug is unique in the tenant and the same slug may exist
  * in two tenants; row-level security keeps every tenant to its own rows.
  */
 export const registryCustomerService = platformSchema
@@ -19,6 +19,8 @@ export const registryCustomerService = platformSchema
       id: uuidColumn("id").notNull(),
       /** Slug, `x-` and a name, unique in the tenant; never changes. */
       slug: text("slug").notNull(),
+      /** Name the administration shows; the slug when none was given. */
+      name: text("name").notNull(),
       /** Base URL of the service, `https`. */
       url: text("url").notNull(),
       /** PEM of the certificate authority of the service's server certificate. */
