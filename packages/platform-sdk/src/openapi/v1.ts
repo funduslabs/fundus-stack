@@ -3081,6 +3081,8 @@ export interface components {
       readonly title?: string;
       /** @description In the language of the reader. */
       readonly body?: string;
+      /** @description The path in the console of the page the notification is about, `/<slug>/…`; absent when the product names none. */
+      readonly link?: string;
       /** @description Whether the receiver marked it as read. */
       read?: boolean;
       readonly createdAt?: components["schemas"]["Timestamp"];
