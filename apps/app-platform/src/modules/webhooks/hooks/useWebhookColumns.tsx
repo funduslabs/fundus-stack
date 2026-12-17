@@ -1,7 +1,7 @@
 import type { WebhookSubscription } from "@fundusstack/platform-sdk";
 import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 import { EventTypeList } from "../components/EventTypeList.tsx";
 import { WebhookStatusBadge } from "../components/WebhookStatusBadge.tsx";
 import { webhookPathOf } from "../services/webhookPathOf.ts";
@@ -13,11 +13,11 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
  * @returns The columns.
  */
 export function useWebhookColumns(): IDataTableColumn<WebhookSubscription>[] {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return [
     {
       id: "endpoint",
-      header: i18n.t("webhooks.columns.endpoint"),
+      header: t("columnsEndpoint"),
       cell: (row) => (
         <TableCellText
           shouldTruncate
@@ -32,12 +32,12 @@ export function useWebhookColumns(): IDataTableColumn<WebhookSubscription>[] {
     },
     {
       id: "eventTypes",
-      header: i18n.t("webhooks.columns.eventTypes"),
+      header: t("columnsEventTypes"),
       cell: (row) => <EventTypeList eventTypes={row.eventTypes} />,
     },
     {
       id: "status",
-      header: i18n.t("webhooks.columns.status"),
+      header: t("columnsStatus"),
       cell: (row) => <WebhookStatusBadge subscription={row} />,
     },
   ];

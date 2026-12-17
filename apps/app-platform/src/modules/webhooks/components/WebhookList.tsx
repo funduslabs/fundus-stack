@@ -4,7 +4,7 @@ import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { CreateWebhookDialog } from "./CreateWebhookDialog.tsx";
 import type { ICreatedWebhook } from "../interfaces/ICreatedWebhook.ts";
 import { WebhookSecretDialog } from "./WebhookSecretDialog.tsx";
@@ -18,7 +18,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
  * @returns The page.
  */
 export function WebhookList(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
   useRequestedAction("create", () => setIsCreating(true));
@@ -36,12 +36,12 @@ export function WebhookList(): JSX.Element {
   const add = (
     <Button ref={addButton} variant="primary" onClick={() => setIsCreating(true)}>
       <Plus aria-hidden />
-      {i18n.t("webhooks.add")}
+      {t("add")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={i18n.t("webhooks.title")} actions={add} />
+      <PageHeader title={t("title")} actions={add} />
       <WebhooksTable />
       <CreateWebhookDialog
         open={isCreating}

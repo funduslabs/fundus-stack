@@ -1,6 +1,6 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookStatusBadgeProps } from "../interfaces/IWebhookStatusBadgeProps.ts";
 
 /**
@@ -10,22 +10,22 @@ import type { IWebhookStatusBadgeProps } from "../interfaces/IWebhookStatusBadge
  * @returns The badge.
  */
 export function WebhookStatusBadge({ subscription }: IWebhookStatusBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   if (subscription.status === "active") {
     return (
       <Badge tone="success" hasDot>
-        {i18n.t("webhooks.status.active")}
+        {t("statusActive")}
       </Badge>
     );
   }
   return subscription.disabledReason === "consecutive_failures" ? (
     // Shakes: the platform switched it off, and only an admin can switch it on again.
     <Badge tone="danger" hasDot isAnimated>
-      {i18n.t("webhooks.status.disabledAfterFailures")}
+      {t("statusDisabledAfterFailures")}
     </Badge>
   ) : (
     <Badge tone="neutral" hasDot>
-      {i18n.t("webhooks.status.disabled")}
+      {t("statusDisabled")}
     </Badge>
   );
 }

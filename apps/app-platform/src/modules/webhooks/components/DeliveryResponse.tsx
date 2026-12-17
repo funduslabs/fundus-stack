@@ -1,6 +1,6 @@
 import { Code } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";
 
 /**
@@ -11,12 +11,12 @@ import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";
  * @returns The cell.
  */
 export function DeliveryResponse({ delivery }: IDeliveryProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   if (delivery.responseStatus !== null && delivery.responseStatus !== undefined)
     return <Code>{delivery.responseStatus}</Code>;
   return (
     <span className="text-fg-muted">
-      {(delivery.attempts ?? 0) > 0 ? i18n.t("webhooks.deliveries.noResponse") : i18n.t("webhooks.never")}
+      {(delivery.attempts ?? 0) > 0 ? t("deliveriesNoResponse") : t("never")}
     </span>
   );
 }

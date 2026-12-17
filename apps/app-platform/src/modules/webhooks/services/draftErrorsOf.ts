@@ -1,4 +1,4 @@
-import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
+import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import type { IWebhookDraft } from "../interfaces/IWebhookDraft.ts";
 import type { IWebhookFieldErrors } from "../interfaces/IWebhookFieldErrors.ts";
 import { eventTypesOf } from "./eventTypesOf.ts";
@@ -9,14 +9,12 @@ import { isWebUrl } from "./isWebUrl.ts";
  * http(s) URL, and no event type.
  *
  * @param draft What the form holds.
- * @param i18n The host's texts.
+ * @param t The texts of the webhook screens.
  * @returns The errors by field; empty when the draft can be sent.
  */
-export function draftErrorsOf(draft: IWebhookDraft, i18n: IHostI18n): IWebhookFieldErrors {
+export function draftErrorsOf(draft: IWebhookDraft, t: IWebhooksTranslate): IWebhookFieldErrors {
   return {
-    ...(isWebUrl(draft.url.trim()) ? {} : { url: i18n.t("webhooks.form.urlInvalid") }),
-    ...(eventTypesOf(draft.eventTypesText).length > 0
-      ? {}
-      : { eventTypes: i18n.t("webhooks.form.eventTypesMissing") }),
+    ...(isWebUrl(draft.url.trim()) ? {} : { url: t("formUrlInvalid") }),
+    ...(eventTypesOf(draft.eventTypesText).length > 0 ? {} : { eventTypes: t("formEventTypesMissing") }),
   };
 }

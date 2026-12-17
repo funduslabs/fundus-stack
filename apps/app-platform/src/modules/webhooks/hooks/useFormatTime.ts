@@ -1,4 +1,5 @@
 import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 
 /**
  * Formats timestamps of the API as date and time in the page's language.
@@ -6,10 +7,11 @@ import { useHost } from "../../../hooks/useHost.ts";
  * @returns The function that formats a timestamp; a dash without one.
  */
 export function useFormatTime(): (timestamp: string | null | undefined) => string {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
+  const { language } = useHost().i18n;
   return (timestamp) => {
-    if (timestamp === null || timestamp === undefined) return i18n.t("webhooks.never");
-    return new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
+    if (timestamp === null || timestamp === undefined) return t("never");
+    return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(
       new Date(timestamp),
     );
   };

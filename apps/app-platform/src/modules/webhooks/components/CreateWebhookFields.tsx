@@ -1,6 +1,6 @@
 import { Field, Input } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { EventTypesField } from "./EventTypesField.tsx";
 import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFieldsProps.ts";
 
@@ -12,26 +12,21 @@ import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFiel
  * @returns The fields.
  */
 export function CreateWebhookFields({ draft, fields, onChange }: ICreateWebhookFieldsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <>
-      <Field
-        label={i18n.t("webhooks.form.url")}
-        description={i18n.t("webhooks.form.urlDescription")}
-        error={fields.errors.url}
-        required
-      >
+      <Field label={t("formUrl")} description={t("formUrlDescription")} error={fields.errors.url} required>
         <Input
           ref={fields.urlInput}
           type="url"
           inputMode="url"
           autoComplete="off"
-          placeholder={i18n.t("webhooks.form.urlPlaceholder")}
+          placeholder={t("formUrlPlaceholder")}
           value={draft.url}
           onChange={(event) => onChange({ ...draft, url: event.target.value })}
         />
       </Field>
-      <Field label={i18n.t("webhooks.form.label")} description={i18n.t("webhooks.form.labelDescription")}>
+      <Field label={t("formLabel")} description={t("formLabelDescription")}>
         <Input
           maxLength={500}
           value={draft.description}

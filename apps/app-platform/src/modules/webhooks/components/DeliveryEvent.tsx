@@ -1,6 +1,6 @@
 import { Badge, Code } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";
 
 /**
@@ -10,11 +10,11 @@ import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";
  * @returns The cell.
  */
 export function DeliveryEvent({ delivery }: IDeliveryProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <span className="flex flex-col items-start gap-1">
       <Code>{delivery.eventType}</Code>
-      {delivery.redeliveryOf !== null && <Badge>{i18n.t("webhooks.deliveries.redelivery")}</Badge>}
+      {delivery.redeliveryOf !== null && <Badge>{t("deliveriesRedelivery")}</Badge>}
     </span>
   );
 }

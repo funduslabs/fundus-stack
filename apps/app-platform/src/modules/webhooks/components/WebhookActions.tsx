@@ -1,7 +1,7 @@
 import { Button } from "@fundusstack/ui";
 import { KeyRound, Pause, Play, Trash2 } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookActionsProps } from "../interfaces/IWebhookActionsProps.ts";
 
 /**
@@ -12,12 +12,12 @@ import type { IWebhookActionsProps } from "../interfaces/IWebhookActionsProps.ts
  * @returns The buttons.
  */
 export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <div className="flex flex-wrap gap-2">
       <Button isLoading={props.isTogglePending} disabled={props.isRefreshing} onClick={props.onToggle}>
         {props.isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-        {i18n.t(props.isActive ? "webhooks.detail.disable" : "webhooks.detail.enable")}
+        {t(props.isActive ? "detailDisable" : "detailEnable")}
       </Button>
       <Button
         ref={props.rotateButton}
@@ -25,7 +25,7 @@ export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
         onClick={(event) => props.onAsk("rotate", event.currentTarget)}
       >
         <KeyRound aria-hidden />
-        {i18n.t("webhooks.detail.rotate")}
+        {t("detailRotate")}
       </Button>
       <Button
         variant="danger"
@@ -33,7 +33,7 @@ export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
         onClick={(event) => props.onAsk("delete", event.currentTarget)}
       >
         <Trash2 aria-hidden />
-        {i18n.t("webhooks.detail.delete")}
+        {t("detailDelete")}
       </Button>
     </div>
   );

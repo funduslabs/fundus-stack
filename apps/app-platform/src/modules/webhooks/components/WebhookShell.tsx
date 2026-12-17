@@ -11,7 +11,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { WEBHOOKS_PATH } from "../../../constants/WEBHOOKS_PATH.ts";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookShellProps } from "../interfaces/IWebhookShellProps.ts";
 
 /**
@@ -22,8 +22,8 @@ import type { IWebhookShellProps } from "../interfaces/IWebhookShellProps.ts";
  * @returns The page.
  */
 export function WebhookShell(props: IWebhookShellProps): JSX.Element {
-  const { i18n } = useHost();
-  const back = i18n.t("webhooks.detail.back");
+  const t = useWebhooksText();
+  const back = t("detailBack");
   const breadcrumb = (
     <Breadcrumb aria-label={back}>
       <BreadcrumbList>

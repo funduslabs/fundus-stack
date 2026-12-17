@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { CreateWebhookFields } from "./CreateWebhookFields.tsx";
 import { CreateWebhookFooter } from "./CreateWebhookFooter.tsx";
 import type { ICreateWebhookDialogProps } from "../interfaces/ICreateWebhookDialogProps.ts";
@@ -25,7 +25,7 @@ import { useCreateWebhookForm } from "../hooks/useCreateWebhookForm.ts";
  * @returns The dialog.
  */
 export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const form = useCreateWebhookForm(props.onCreated);
   const handleOpenChange = (open: boolean): void => {
     if (open || form.isPending) return;
@@ -35,17 +35,17 @@ export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Eleme
   return (
     <Dialog open={props.open} onOpenChange={handleOpenChange}>
       <DialogContent
-        closeLabel={i18n.t("webhooks.form.cancel")}
+        closeLabel={t("formCancel")}
         onCloseAutoFocus={(event) => focusOnClose(event, props.returnFocusTo)}
       >
         <form noValidate onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
           <DialogHeader>
-            <DialogTitle>{i18n.t("webhooks.form.title")}</DialogTitle>
-            <DialogDescription>{i18n.t("webhooks.form.description")}</DialogDescription>
+            <DialogTitle>{t("formTitle")}</DialogTitle>
+            <DialogDescription>{t("formDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             {form.failure !== undefined && (
-              <Alert tone="danger" role="alert" title={i18n.t("webhooks.form.failed")}>
+              <Alert tone="danger" role="alert" title={t("formFailed")}>
                 {form.failure}
               </Alert>
             )}

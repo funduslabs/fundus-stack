@@ -1,7 +1,7 @@
 import { useWebhookDeliveries } from "@fundusstack/platform-sdk/react";
 import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { DeliveryTable } from "./DeliveryTable.tsx";
 import type { IDeliveryLogProps } from "../interfaces/IDeliveryLogProps.ts";
 import { LoadFailedAlert } from "./LoadFailedAlert.tsx";
@@ -21,7 +21,7 @@ import { useRedeliver } from "../hooks/useRedeliver.ts";
  * @returns The section.
  */
 export function DeliveryLog({ subscriptionId, isActive }: IDeliveryLogProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const deliveries = useWebhookDeliveries({ filter: { subscription: [subscriptionId] } });
   const rows = deliveries.data?.pages.flatMap((page) => page.items) ?? [];
   const { refetch, isFetchingNextPage } = deliveries;
@@ -30,13 +30,10 @@ export function DeliveryLog({ subscriptionId, isActive }: IDeliveryLogProps): JS
   const isAnyInFlight = rows.some((row) => isInFlight(row.status));
   useDeliveryPolling({ subscriptionId, isInFlight: isAnyInFlight, isFetchingNextPage, refetch });
   return (
-    <PageSection
-      title={i18n.t("webhooks.deliveries.title")}
-      description={i18n.t("webhooks.deliveries.description")}
-    >
+    <PageSection title={t("deliveriesTitle")} description={t("deliveriesDescription")}>
       {deliveries.isError ? (
         <LoadFailedAlert
-          title={i18n.t("webhooks.deliveries.loadFailed")}
+          title={t("deliveriesLoadFailed")}
           error={deliveries.error}
           onRetry={() => void deliveries.refetch()}
         />

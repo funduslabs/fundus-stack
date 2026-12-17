@@ -3,7 +3,7 @@ import { DataTable, EmptyState } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Webhook } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { LoadFailedAlert } from "./LoadFailedAlert.tsx";
 import { LoadMoreButton } from "./LoadMoreButton.tsx";
 import { useWebhookColumns } from "../hooks/useWebhookColumns.tsx";
@@ -16,7 +16,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
  * @returns The table, or why it could not be read.
  */
 export function WebhooksTable(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const navigate = useNavigate();
   const subscriptions = useWebhookSubscriptions();
   const columns = useWebhookColumns();
@@ -24,13 +24,13 @@ export function WebhooksTable(): JSX.Element {
     <>
       {subscriptions.isError ? (
         <LoadFailedAlert
-          title={i18n.t("webhooks.loadFailed")}
+          title={t("loadFailed")}
           error={subscriptions.error}
           onRetry={() => void subscriptions.refetch()}
         />
       ) : (
         <DataTable
-          caption={i18n.t("webhooks.list")}
+          caption={t("list")}
           columns={columns}
           rows={subscriptions.data?.pages.flatMap((page) => page.items) ?? []}
           getRowId={(row) => row.id}
@@ -38,11 +38,7 @@ export function WebhooksTable(): JSX.Element {
           getRowLabel={(row) => row.url ?? row.id}
           isLoading={subscriptions.isPending}
           emptyState={
-            <EmptyState
-              icon={<Webhook />}
-              title={i18n.t("webhooks.empty")}
-              description={i18n.t("webhooks.emptyDescription")}
-            />
+            <EmptyState icon={<Webhook />} title={t("empty")} description={t("emptyDescription")} />
           }
         />
       )}

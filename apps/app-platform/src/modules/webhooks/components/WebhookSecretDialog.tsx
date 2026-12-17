@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookSecretDialogProps } from "../interfaces/IWebhookSecretDialogProps.ts";
 import { SecretField } from "./SecretField.tsx";
 import { focusOnClose } from "../services/focusOnClose.ts";
@@ -28,7 +28,7 @@ export function WebhookSecretDialog({
   onDone,
   returnFocusTo,
 }: IWebhookSecretDialogProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
       <DialogContent
@@ -37,16 +37,16 @@ export function WebhookSecretDialog({
         onCloseAutoFocus={(event) => focusOnClose(event, returnFocusTo)}
       >
         <DialogHeader>
-          <DialogTitle>{i18n.t("webhooks.secret.title")}</DialogTitle>
-          <DialogDescription>{i18n.t("webhooks.secret.description")}</DialogDescription>
+          <DialogTitle>{t("secretTitle")}</DialogTitle>
+          <DialogDescription>{t("secretDescription")}</DialogDescription>
         </DialogHeader>
         <DialogBody className="flex flex-col gap-4">
-          <Alert tone="warning">{i18n.t("webhooks.secret.warning")}</Alert>
+          <Alert tone="warning">{t("secretWarning")}</Alert>
           <SecretField secret={secret ?? ""} />
         </DialogBody>
         <DialogFooter>
           <Button variant="primary" onClick={onDone}>
-            {i18n.t("webhooks.secret.done")}
+            {t("secretDone")}
           </Button>
         </DialogFooter>
       </DialogContent>

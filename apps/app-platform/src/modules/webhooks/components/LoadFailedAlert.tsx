@@ -1,6 +1,6 @@
 import { Alert, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ILoadFailedAlertProps } from "../interfaces/ILoadFailedAlertProps.ts";
 
 /**
@@ -10,10 +10,10 @@ import type { ILoadFailedAlertProps } from "../interfaces/ILoadFailedAlertProps.
  * @returns The alert.
  */
 export function LoadFailedAlert({ title, error, onRetry }: ILoadFailedAlertProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {i18n.t("webhooks.retry")}
+      {t("retry")}
     </Button>
   );
   return (
