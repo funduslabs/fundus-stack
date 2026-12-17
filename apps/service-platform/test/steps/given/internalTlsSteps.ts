@@ -57,6 +57,7 @@ Given(
     );
     const wayOutPort = await findFreePort();
     const gateway = await startGateway({
+      appPlatformUrl: environment.hostServer.url,
       // All addresses: its certificate is for `localhost`, whichever address that is.
       wayOut: testWayOut({ port: wayOutPort }),
       ...(this.publicAuthorityFile === undefined

@@ -8,7 +8,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 
 | Request                                                                          | Answer                                                                                                                                                                   |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own: ready when `service-platform` answers its readiness check                                                                                                       |
+| `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own: ready when `service-platform` answers its readiness check and `app-platform` the host page                                                                      |
 | any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
 | any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
 | on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
@@ -206,11 +206,12 @@ module's server (note "Module federation", Module proxy; `src/modules/moduleProx
 
 ## Host page
 
-With `appPlatformUrl` the gateway serves the host `app-platform` (note "Architecture overview";
+The gateway serves the host `app-platform` from the address `appPlatformUrl` (note "Architecture overview";
 `src/modules/hostPage/`): every `GET` and `HEAD` in normalized form at the address of an active tenant, outside `/api`,
 `/_modules`, `/_openapi`, `/_internal`, `/.well-known`, `/health` and `/version`, goes with `GET` to `app-platform`,
 without the query, a cookie or a credential. Its image serves static files over plain HTTP, so the gateway reaches it
-as `appPlatformUrl` says, also with `tls`; it holds no credential or data. The image answers a file of the build or,
+as `appPlatformUrl` says, also with `tls`; it holds no credential or data. This plaintext hop is temporary: the
+page's integrity matters, so `app-platform` moves to mutual TLS with the internal authority (FUN-157, part D). The image answers a file of the build or,
 for every other path, the page, so the host's router handles the path; a missing file below `/static/` is `404`.
 
 - **Files** keep the media type and caching of `app-platform`.
@@ -226,8 +227,6 @@ for every other path, the page, so the host's router handles the path; a missing
 - Every answer has `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and
   `Cross-Origin-Opener-Policy: same-origin`. The gateway checks no permission: the page is public, its API calls are
   not.
-
-Without `appPlatformUrl` these paths still go to `service-platform`, until its image no longer carries the host.
 
 ## Way out
 
@@ -270,26 +269,27 @@ measurement is FUN-165.
 
 The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.config.yaml` in this folder):
 
-| Key                                | Default | Meaning                                                            |
-| ---------------------------------- | ------- | ------------------------------------------------------------------ |
-| `platformUrl`                      | —       | Base URL of `service-platform`, e.g. `http://platform:3000`        |
-| `valkey.url`                       | —       | The platform's Valkey; without it no exchanged JWT is cached       |
-| `logLevel`                         | `info`  | Minimum level of the JSON log lines                                |
-| `http.trustedProxies`              | `[]`    | Addresses whose `X-Forwarded-For` names the client                 |
-| `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)            |
-| `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)       |
-| `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)              |
-| `durations.revocationCheck`        | `5s`    | How often an event stream checks whether its credential is revoked |
-| `durations.tenantCache`            | `5s`    | How long what a host is stays cached; `0ms` asks every time        |
-| `durations.readinessTimeout`       | `2s`    | Time `service-platform` has to answer the readiness check          |
-| `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
-| `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
-| `wayOut.port`                      | —       | Port of the [way out](#way-out); without `wayOut` there is none    |
-| `wayOut.host`                      | all     | Address it listens on                                              |
-| `wayOut.clusterNetworks`           | —       | Networks of the installation's cluster, never reached; required    |
-| `wayOut.blockedNetworks`           | `[]`    | Further addresses and networks never reached                       |
-| `wayOut.blockPrivateNetworks`      | `false` | Whether all private networks are blocked too                       |
-| `wayOut.nat64Prefixes`             | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4          |
+| Key                                | Default | Meaning                                                                               |
+| ---------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `platformUrl`                      | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                           |
+| `appPlatformUrl`                   | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page)) |
+| `valkey.url`                       | —       | The platform's Valkey; without it no exchanged JWT is cached                          |
+| `logLevel`                         | `info`  | Minimum level of the JSON log lines                                                   |
+| `http.trustedProxies`              | `[]`    | Addresses whose `X-Forwarded-For` names the client                                    |
+| `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)                               |
+| `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                          |
+| `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)                                 |
+| `durations.revocationCheck`        | `5s`    | How often an event stream checks whether its credential is revoked                    |
+| `durations.tenantCache`            | `5s`    | How long what a host is stays cached; `0ms` asks every time                           |
+| `durations.readinessTimeout`       | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check         |
+| `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`                     |
+| `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                    |
+| `wayOut.port`                      | —       | Port of the [way out](#way-out); without `wayOut` there is none                       |
+| `wayOut.host`                      | all     | Address it listens on                                                                 |
+| `wayOut.clusterNetworks`           | —       | Networks of the installation's cluster, never reached; required                       |
+| `wayOut.blockedNetworks`           | `[]`    | Further addresses and networks never reached                                          |
+| `wayOut.blockPrivateNetworks`      | `false` | Whether all private networks are blocked too                                          |
+| `wayOut.nat64Prefixes`             | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4                             |
 
 ## Tests
 

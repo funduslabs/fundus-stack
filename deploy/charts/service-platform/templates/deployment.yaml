@@ -43,27 +43,6 @@ spec:
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      {{- if .Values.hostPage.enabled }}
-      # The host page: the build of app-platform, copied from its own image
-      # (no image holds the build of another), served by the platform until
-      # the gateway forwards it to app-platform (FUN-157).
-      initContainers:
-        - name: host-page
-          image: {{ include "service-platform.image" (dict "image" .Values.hostPage.image "default" "") }}
-          imagePullPolicy: {{ .Values.hostPage.image.pullPolicy }}
-          command: ["cp", "-R", "/srv/.", "/app/app-platform/"]
-          securityContext:
-            {{- toYaml .Values.securityContext | nindent 12 }}
-          volumeMounts:
-            - name: host-page
-              mountPath: /app/app-platform
-          resources:
-            requests:
-              cpu: 10m
-              memory: 16Mi
-            limits:
-              memory: 64Mi
-      {{- end }}
       containers:
         - name: platform
           image: {{ include "service-platform.image" (dict "image" .Values.image "default" .Chart.AppVersion) }}
@@ -84,8 +63,6 @@ spec:
               value: "3000"
             - name: FUNDUS_CONFIG
               value: /etc/fundus/fundus.config.yaml
-            - name: FUNDUS_APP_PLATFORM_DIR
-              value: /app/app-platform
             # Referenced by fundus.config.yaml (README: Secrets).
             - name: PLATFORM_DATABASE_URL
               valueFrom:
@@ -129,11 +106,6 @@ spec:
             {{- end }}
             - name: tmp
               mountPath: /tmp
-            {{- if .Values.hostPage.enabled }}
-            - name: host-page
-              mountPath: /app/app-platform
-              readOnly: true
-            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -171,11 +143,6 @@ spec:
         {{- end }}
         - name: tmp
           emptyDir: {}
-        {{- if .Values.hostPage.enabled }}
-        - name: host-page
-          emptyDir:
-            sizeLimit: 64Mi
-        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

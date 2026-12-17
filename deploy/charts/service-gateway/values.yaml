@@ -21,8 +21,8 @@ imagePullSecrets: []
 replicaCount: 2
 
 # The `gateway` section of its fundus.config.yaml, merged over what the chart
-# sets itself (the platform's address, Valkey, mutual TLS, the way out and
-# the durations below), so any key of the gateway's schema can be set or
+# sets itself (the addresses of the platform and app-platform, Valkey, mutual
+# TLS, the way out and the durations below), so any key of the gateway's schema can be set or
 # overridden here, e.g. `http.trustedProxies` with the addresses of the
 # Ingress controller. Never put secrets here.
 config:

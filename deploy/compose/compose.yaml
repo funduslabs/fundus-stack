@@ -78,29 +78,23 @@ services:
     restart: unless-stopped
     networks: [platform]
 
-  # The host page: the build of app-platform, copied from its image into the
-  # volume the platform serves it from, until the gateway forwards it to
-  # app-platform (FUN-157). Copied anew at every start, so a new image's
-  # build replaces the old one.
-  host-page:
+  # The host page: the build of app-platform, served as static files over
+  # plain HTTP to the gateway alone, which sets its Content Security Policy.
+  # It starts before the gateway, which forwards every page to it.
+  app-platform:
     image: ${FUNDUS_APP_PLATFORM_IMAGE:-app-platform:dev}
     build:
       context: ../..
       dockerfile: apps/app-platform/Dockerfile
-    # Root, to write the volume; the files stay readable for the platform.
-    user: "0:0"
-    command: ["sh", "-c", "rm -rf /target/* && cp -R /srv/. /target/"]
-    volumes:
-      - host-page:/target
-    network_mode: none
-    restart: "no"
+    restart: unless-stopped
+    networks: [host]
 
   # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
   # the migrations once under an advisory lock when they start together.
   # `docker compose up --build` builds the image from this checkout. To run
   # a published one, set FUNDUS_PLATFORM_IMAGE, FUNDUS_GATEWAY_IMAGE and
   # FUNDUS_APP_PLATFORM_IMAGE, then `docker compose pull platform gateway
-  # host-page` and `docker compose up -d --no-build` (README: Start).
+  # app-platform` and `docker compose up -d --no-build` (README: Start).
   platform:
     image: ${FUNDUS_PLATFORM_IMAGE:-service-platform:dev}
     build:
@@ -123,13 +117,9 @@ services:
       # Its certificate of the internal authority (./generate-certificates.sh);
       # a folder, so that renewed files reach the running container.
       - ./certificates/platform:/run/fundus/tls:ro
-      # FUNDUS_APP_PLATFORM_DIR of the image.
-      - host-page:/app/app-platform:ro
     secrets:
       - platform-master-key
     depends_on:
-      host-page:
-        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       spicedb:
@@ -154,13 +144,18 @@ services:
       - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
       - ./certificates/gateway:/run/fundus/tls:ro
     depends_on:
-      - platform
-      - valkey
+      app-platform:
+        condition: service_healthy
+      platform:
+        condition: service_started
+      valkey:
+        condition: service_started
     restart: unless-stopped
     networks:
       fundus:
         ipv4_address: 10.89.250.11
       exchange:
+      host:
 
   # http://localhost:3000: spreads requests over the gateways. Its fixed
   # address is the trusted proxy of the gateway.
@@ -177,12 +172,13 @@ services:
       fundus:
         ipv4_address: 10.89.250.10
 
-# Four networks, so that a product container sees only what it needs:
+# Five networks, so that a product container sees only what it needs:
 # `fundus` (the proxy and the platform; products join it), `database`
 # (PostgreSQL; products with their own schema join it) and `platform`
 # (everything the platform uses, products never join it: Mailpit holds
 # sign-in codes, Valkey has no password) and `exchange` (the gateway and
-# Valkey, for the cached JWTs; products never join it either).
+# Valkey, for the cached JWTs; products never join it either) and `host`
+# (the gateway and app-platform, whose pages only the gateway serves).
 networks:
   fundus:
     ipam:
@@ -205,6 +201,10 @@ networks:
     ipam:
       config:
         - subnet: 10.89.253.0/24
+  host:
+    ipam:
+      config:
+        - subnet: 10.89.254.0/24
 
 # The master key of envelope encryption, mounted as
 # /run/secrets/platform-master-key.
@@ -214,4 +214,3 @@ secrets:
 
 volumes:
   postgres-data:
-  host-page:

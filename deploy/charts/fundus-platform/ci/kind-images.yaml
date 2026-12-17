@@ -5,11 +5,6 @@ service-platform:
     repository: service-platform
     tag: ci
     pullPolicy: Never
-  hostPage:
-    image:
-      repository: app-platform
-      tag: ci
-      pullPolicy: Never
 service-gateway:
   image:
     repository: service-gateway

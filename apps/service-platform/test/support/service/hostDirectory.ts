@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { appDirectory } from "../appDirectory.ts";
 
 /**
- * The build of `apps/app-platform` the service serves as the host page
- * (turbo builds it before `test:features`). Fails when it is missing.
+ * The build of `apps/app-platform`, which the run's image of `app-platform`
+ * serves to the gateway (turbo builds it before `test:features`). Fails
+ * when it is missing.
  */
 export function hostDirectory(): string {
   const directory = join(appDirectory, "..", "app-platform", "dist");

@@ -27,6 +27,15 @@
 {{- printf "%s-service-platform" .Release.Name | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
+{{/*
+The Service of app-platform of the release, which serves the host page.
+Plain HTTP, closed to all but the gateway by its NetworkPolicy, for now:
+app-platform moves to mutual TLS with the internal authority (FUN-157, part D).
+*/}}
+{{- define "service-gateway.appPlatformName" -}}
+{{- printf "%s-app-platform" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
 {{/* The installation's Secret (`global.fundus.secretName`, templated). */}}
 {{- define "service-gateway.secretName" -}}
 {{- tpl (required "global.fundus.secretName is required (README of fundus-platform: Secrets)" .Values.global.fundus.secretName) . }}
@@ -76,6 +85,7 @@ merged over it. `{{ … }}` in values is rendered.
 {{- end }}
 {{- $gateway := dict
   "platformUrl" (printf "%s://%s:3000" (ternary "https" "http" $mtls) (include "service-gateway.platformName" .))
+  "appPlatformUrl" (printf "http://%s:8080" (include "service-gateway.appPlatformName" .))
   "valkey" (dict "url" "${env:GATEWAY_VALKEY_URL}")
   "wayOut" (dict
     "port" 3001

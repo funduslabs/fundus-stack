@@ -4,5 +4,7 @@ gateway:
   logLevel: debug
   # The address of service-platform inside the installation.
   platformUrl: http://localhost:3001
+  # The host page: the image of app-platform (`docker run -p 8080:8080 app-platform`).
+  appPlatformUrl: http://localhost:8080
   http:
     trustedProxies: []

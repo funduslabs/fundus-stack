@@ -32,9 +32,10 @@ Needs Kubernetes 1.29 or later, Helm 3.8 or later (OCI charts) or Helm 4, and, w
 [cert-manager](https://cert-manager.io). Release names have at most 49 characters, so the ConfigMap keeps the name
 `<release>-fundus-config` that product charts mount.
 
-**The host page.** Until the gateway forwards the host page to `app-platform` (FUN-157), `service-platform` serves it:
-an init container copies the build from the image of `app-platform` (`service-platform.hostPage.image`) into the pod.
-No image contains the build of another.
+**The host page.** `service-gateway` forwards the host page to `app-platform` (`http://<release>-app-platform:8080`,
+plain HTTP to static files, closed to all but the gateway; mutual TLS follows with FUN-157 part D) and sets its
+Content Security Policy. No image contains the
+build of another.
 
 ## Install
 
@@ -577,20 +578,19 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **`service-platform:`**
 
-| Key                                  | Default                                                  | Description                                                                                            |
-| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `config.platform`                    | `operators: []`                                          | The `platform` section, merged over the chart's ([Configuration](#service-platform))                   |
-| `config.platform.operatorAddress`    | unset                                                    | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress)) |
-| `config.platform.baseDomain`         | unset                                                    | Completes the first part of a tenant's address                                                         |
-| `config.platform.setup`              | unset                                                    | The one tenant of a self-hosted installation ([First run](#first-run))                                 |
-| `config.sections`                    | `{}`                                                     | Further top-level sections of `fundus.config.yaml`                                                     |
-| `products`                           | `{}`                                                     | Products by slug ([Adding a product](#adding-a-product))                                               |
-| `internalSubscribers`                | `{}`                                                     | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))         |
-| `metrics.enabled`, `metrics.port`    | `true`, `9464`                                           | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication      |
-| `metrics.serviceMonitor.enabled`     | `false`                                                  | A ServiceMonitor; `interval` (`30s`) and `labels`                                                      |
-| `hostPage.enabled`, `hostPage.image` | `true`, `ghcr.io/funduslabs/app-platform` at its version | The host page from the image of app-platform, until FUN-157                                            |
-| `networkPolicy.extraFrom`            | `[]`                                                     | Further peers that may reach the platform's port, besides the gateway and the installation's pods      |
-| `networkPolicy.metricsFrom`          | `[]`                                                     | Peers that may scrape the metrics port; empty: every peer                                              |
+| Key                               | Default         | Description                                                                                            |
+| --------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `config.platform`                 | `operators: []` | The `platform` section, merged over the chart's ([Configuration](#service-platform))                   |
+| `config.platform.operatorAddress` | unset           | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress)) |
+| `config.platform.baseDomain`      | unset           | Completes the first part of a tenant's address                                                         |
+| `config.platform.setup`           | unset           | The one tenant of a self-hosted installation ([First run](#first-run))                                 |
+| `config.sections`                 | `{}`            | Further top-level sections of `fundus.config.yaml`                                                     |
+| `products`                        | `{}`            | Products by slug ([Adding a product](#adding-a-product))                                               |
+| `internalSubscribers`             | `{}`            | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))         |
+| `metrics.enabled`, `metrics.port` | `true`, `9464`  | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication      |
+| `metrics.serviceMonitor.enabled`  | `false`         | A ServiceMonitor; `interval` (`30s`) and `labels`                                                      |
+| `networkPolicy.extraFrom`         | `[]`            | Further peers that may reach the platform's port, besides the gateway and the installation's pods      |
+| `networkPolicy.metricsFrom`       | `[]`            | Peers that may scrape the metrics port; empty: every peer                                              |
 
 **`service-gateway:`**
 

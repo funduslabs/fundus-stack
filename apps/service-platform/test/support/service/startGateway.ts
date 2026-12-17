@@ -36,8 +36,8 @@ export function startGateway(input: {
   readonly platformPort: number;
   /** The address of the platform; `http://127.0.0.1:<platformPort>` when absent. */
   readonly platformUrl?: string;
-  /** The address of `app-platform`; without it the host page comes from the platform. */
-  readonly appPlatformUrl?: string;
+  /** The address of the run's image of `app-platform`, which serves the host page. */
+  readonly appPlatformUrl: string;
   /** The `wayOut` section of the gateway; without it there is no way out. */
   readonly wayOut?: Readonly<Record<string, unknown>>;
   /** Further environment variables of the process. */
@@ -64,7 +64,7 @@ export function startGateway(input: {
       gateway: {
         logLevel: "info",
         platformUrl: input.platformUrl ?? `http://127.0.0.1:${input.platformPort}`,
-        ...(input.appPlatformUrl === undefined ? {} : { appPlatformUrl: input.appPlatformUrl }),
+        appPlatformUrl: input.appPlatformUrl,
         ...(input.tls === undefined ? {} : { tls: input.tls }),
         ...(input.wayOut === undefined ? {} : { wayOut: input.wayOut }),
         valkey: { url: input.valkeyUrl },

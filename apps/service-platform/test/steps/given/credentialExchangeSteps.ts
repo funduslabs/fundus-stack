@@ -21,6 +21,7 @@ Given("a gateway in front of a stub platform", async function (this: PlatformWor
   const platform = await startStubPlatform();
   this.stubPlatform = platform;
   const gateway = await startGateway({
+    appPlatformUrl: environment.hostServer.url,
     name: `stub-${this.scenarioId}-gateway`,
     port: await findFreePort(),
     platformPort: Number(new URL(platform.url).port),

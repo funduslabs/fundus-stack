@@ -46,14 +46,6 @@ const files: ReadonlyArray<readonly [string, (content: string) => string]> = [
     "deploy/charts/fundus-platform/Chart.yaml",
     (chart) => dependenciesAt(chartAt(chart, versions["service-platform"])),
   ],
-  [
-    "deploy/charts/service-platform/values.yaml",
-    (values) =>
-      values.replace(
-        /^(hostPage:\n(?:\s.*\n)*?\s+tag: ).*$/mu,
-        (_match, prefix: string) => `${prefix}"${versions["app-platform"]}"`,
-      ),
-  ],
 ];
 
 for (const [file, sync] of files) {
