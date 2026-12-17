@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import type { ChangeAssignmentsInput } from "../interfaces/ChangeAssignmentsInput.ts";
+import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
 import { storeAssignment } from "./storeAssignment.ts";

@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
+import type { AssignmentSubject } from "./AssignmentSubject.ts";
 
 /**
  * One subject, inside the caller's tenant transaction.

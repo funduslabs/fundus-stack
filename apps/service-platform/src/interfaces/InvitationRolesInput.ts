@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { LinkageEntry } from "../../../interfaces/LinkageEntry.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
+import type { LinkageEntry } from "./LinkageEntry.ts";
 
 /**
  * The roles an invitation names, to check before it is stored.
