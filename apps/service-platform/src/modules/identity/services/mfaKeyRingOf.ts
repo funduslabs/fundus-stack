@@ -1,6 +1,6 @@
 import { installationKeyOwner, type KeyRing } from "@fundusstack/secrets";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { SignInRealm } from "../interfaces/SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
 /**
  * The data keys of the authenticator secrets of a realm: those of the

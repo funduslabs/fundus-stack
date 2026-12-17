@@ -11,7 +11,7 @@ import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";

@@ -7,13 +7,13 @@ import {
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
+import { usersDocumentSchema } from "../../../../../shared/schemas/usersDocumentSchema.ts";
 import {
   meUpdateDocumentSchema,
   updateMeHandler,
   updateMeHeadersSchema,
-} from "../../../../../modules/identity/index.ts";
-import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
-import { usersDocumentSchema } from "../../../../../shared/schemas/usersDocumentSchema.ts";
+} from "../../../../../modules/directory/index.ts";
 
 defineRouteMeta({
   openAPI: {

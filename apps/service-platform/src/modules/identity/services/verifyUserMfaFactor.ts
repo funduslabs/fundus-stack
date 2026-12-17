@@ -7,7 +7,7 @@ import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 import { wrongCodeError } from "./wrongCodeError.ts";
 
 /**

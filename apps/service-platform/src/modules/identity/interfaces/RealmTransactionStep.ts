@@ -1,5 +1,5 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { SignInRealm } from "./SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
 /**
  * The common input of the steps a service runs inside its realm transaction.

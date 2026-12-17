@@ -11,7 +11,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /** Member of the request body that holds the emailed code. */
 const CODE_POINTER = "/data/attributes/code";

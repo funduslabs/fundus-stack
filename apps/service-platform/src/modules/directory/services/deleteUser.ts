@@ -15,7 +15,7 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { removeSubjectAssignments } from "../../access/index.ts";
 import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
 import type { UserDeletion } from "../interfaces/UserDeletion.ts";
-import { toUserResource } from "../mappers/toUserResource.ts";
+import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { pseudonymiseInvitationRows } from "../repositories/pseudonymiseInvitationRows.ts";
 import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";

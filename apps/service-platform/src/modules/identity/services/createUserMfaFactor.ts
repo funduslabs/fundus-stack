@@ -12,9 +12,9 @@ import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
-import { partitionOf } from "./partitionOf.ts";
+import { partitionOf } from "../../../services/partitionOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Adds a pending authenticator app for the caller and returns its

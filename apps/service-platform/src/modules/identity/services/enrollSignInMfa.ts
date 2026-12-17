@@ -14,9 +14,9 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
-import { partitionOf } from "./partitionOf.ts";
+import { partitionOf } from "../../../services/partitionOf.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Adds a pending authenticator app to a sign-in in

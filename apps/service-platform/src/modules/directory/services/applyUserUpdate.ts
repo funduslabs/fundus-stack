@@ -6,7 +6,7 @@ import { enqueueRelationshipWrite, reserveQueuedRelationships } from "../../../s
 import type { ApplyUserUpdateInput } from "../interfaces/ApplyUserUpdateInput.ts";
 import type { UserUpdate } from "../interfaces/UserUpdate.ts";
 import { toMembershipUpdate } from "../mappers/toMembershipUpdate.ts";
-import { toUserResource } from "../mappers/toUserResource.ts";
+import { toUserResource } from "../../../services/toUserResource.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { updateUserRow } from "../repositories/updateUserRow.ts";

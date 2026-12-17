@@ -1,6 +1,6 @@
 import type { JsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { User } from "../interfaces/User.ts";
 
 /**
  * Turns a user into its `users` resource.

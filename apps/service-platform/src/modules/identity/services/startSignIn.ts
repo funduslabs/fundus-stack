@@ -6,10 +6,10 @@ import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { StartSignInInput } from "../interfaces/StartSignInInput.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { findSignInSubject } from "./findSignInSubject.ts";
-import { partitionOf } from "./partitionOf.ts";
+import { partitionOf } from "../../../services/partitionOf.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per

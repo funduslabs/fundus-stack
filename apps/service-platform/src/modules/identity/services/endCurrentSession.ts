@@ -1,11 +1,11 @@
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { SignInRealm } from "../interfaces/SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
-import { realmOfPrincipal } from "./realmOfPrincipal.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";

@@ -7,7 +7,7 @@ import { findRoleRows, loadRoles, toIncludedPermissions, toRoleResource } from "
 import type { ServiceAccountIncludes } from "../interfaces/ServiceAccountIncludes.ts";
 import type { ServiceAccountIncludesInput } from "../interfaces/ServiceAccountIncludesInput.ts";
 import { toTeamResource } from "../mappers/toTeamResource.ts";
-import { toUserResource } from "../mappers/toUserResource.ts";
+import { toUserResource } from "../../../services/toUserResource.ts";
 import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
 import { findUsersByIds } from "../repositories/findUsersByIds.ts";

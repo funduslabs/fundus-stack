@@ -1,4 +1,4 @@
-import type { SignInRealm } from "./SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
 /**
  * A session cookie to authenticate.

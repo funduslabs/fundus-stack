@@ -18,7 +18,7 @@ import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 
 /**
