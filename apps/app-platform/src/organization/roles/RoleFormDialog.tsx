@@ -15,12 +15,13 @@ import {
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { PermissionChecklist } from "../access/PermissionChecklist.tsx";
 import { createRole, updateRole } from "../api/organizationWrites.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
 import { useIdempotencyKey } from "../../hooks/useIdempotencyKey.ts";
-import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 import { InlineReadError } from "../../components/InlineReadError.tsx";

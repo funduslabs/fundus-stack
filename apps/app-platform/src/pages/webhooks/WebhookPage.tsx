@@ -39,7 +39,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { KeyRound, Pause, Play, Trash2, Webhook } from "lucide-react";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { DeliveryLog } from "./DeliveryLog.tsx";
 import { formatTime } from "./formatTime.ts";

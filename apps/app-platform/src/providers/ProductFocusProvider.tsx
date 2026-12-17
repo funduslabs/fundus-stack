@@ -1,14 +1,10 @@
 import { useLocation } from "@tanstack/react-router";
-import { createContext, type ReactNode, useContext, useState } from "react";
-import type { HostModule } from "../interfaces/hostState.ts";
-import { isActivePath, ORGANIZATION_PATH, useCurrentModule } from "../hooks/useCurrentModule.ts";
-
-interface ProductFocusValue {
-  readonly focused: string | undefined;
-  readonly focus: (slug: string | undefined) => void;
-}
-
-const ProductFocusContext = createContext<ProductFocusValue>({ focused: undefined, focus: () => {} });
+import { type JSX, useState } from "react";
+import { ORGANIZATION_PATH } from "../constants/ORGANIZATION_PATH.ts";
+import { useCurrentModule } from "../hooks/useCurrentModule.ts";
+import type { IProductFocusProviderProps } from "../interfaces/IProductFocusProviderProps.ts";
+import { isActivePath } from "../services/isActivePath.ts";
+import { ProductFocusContext } from "./ProductFocusContext.ts";
 
 /**
  * Which product the top bar has selected: only choosing a product in the
@@ -16,8 +12,11 @@ const ProductFocusContext = createContext<ProductFocusValue>({ focused: undefine
  * a link, even into a product, keeps "All products". The focus ends when
  * the user leaves the product, except for the organization's area, from
  * which the sidebar leads back.
+ *
+ * @param props See {@link IProductFocusProviderProps}.
+ * @returns The components with the focus.
  */
-export function ProductFocusProvider({ children }: { children: ReactNode }) {
+export function ProductFocusProvider({ children }: IProductFocusProviderProps): JSX.Element {
   const [focused, focus] = useState<string | undefined>(undefined);
   const pathname = useLocation({ select: (location) => location.pathname });
   const current = useCurrentModule();
@@ -26,16 +25,4 @@ export function ProductFocusProvider({ children }: { children: ReactNode }) {
     focus(undefined);
   }
   return <ProductFocusContext.Provider value={{ focused, focus }}>{children}</ProductFocusContext.Provider>;
-}
-
-/** The product the top bar has selected, if the current page is one of its pages. */
-export function useFocusedProduct(): HostModule | undefined {
-  const { focused } = useContext(ProductFocusContext);
-  const current = useCurrentModule();
-  return current !== undefined && current.slug === focused ? current : undefined;
-}
-
-/** Selects a product in the top bar, or "All products" with `undefined`. */
-export function useFocusProduct(): (slug: string | undefined) => void {
-  return useContext(ProductFocusContext).focus;
 }

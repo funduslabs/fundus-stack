@@ -38,7 +38,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { errorText } from "../../services/errorText.ts";
 import { formatDate } from "../../services/formatDate.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { useHolds } from "../../hooks/useHolds.ts";
 import { useReturnFocus } from "../../hooks/useReturnFocus.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";

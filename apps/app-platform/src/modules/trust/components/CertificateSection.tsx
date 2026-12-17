@@ -1,7 +1,7 @@
 import { Button, CodeBlock, CopyButton, DescriptionList, PageSection } from "@fundusstack/ui";
 import { Download } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useTrustText } from "../hooks/useTrustText.ts";
 import type { ICertificateSectionProps } from "../interfaces/ICertificateSectionProps.ts";

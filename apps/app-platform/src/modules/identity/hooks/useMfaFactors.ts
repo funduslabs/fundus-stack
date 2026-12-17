@@ -1,6 +1,6 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 

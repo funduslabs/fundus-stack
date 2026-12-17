@@ -1,6 +1,6 @@
 import { type FormEvent, useRef, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { EMPTY_DRAFT } from "../constants/EMPTY_DRAFT.ts";
 import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
 import type { ICustomerServiceForm } from "../interfaces/ICustomerServiceForm.ts";

@@ -1,8 +1,9 @@
 import { Alert, Button, EmptyState } from "@fundusstack/ui";
 import { Server } from "lucide-react";
 import type { JSX } from "react";
-import { errorText, isHidden } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { errorText } from "../../../services/errorText.ts";
+import { isHidden } from "../../../services/isHidden.ts";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerServiceFailureProps } from "../interfaces/ICustomerServiceFailureProps.ts";
 import { CustomerServiceShell } from "./CustomerServiceShell.tsx";

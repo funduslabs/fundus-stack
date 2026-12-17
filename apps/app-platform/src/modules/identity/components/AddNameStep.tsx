@@ -9,7 +9,7 @@ import {
 } from "@fundusstack/ui";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useAddMfaFactor } from "../hooks/useAddMfaFactor.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IAddNameStepProps } from "../interfaces/IAddNameStepProps.ts";

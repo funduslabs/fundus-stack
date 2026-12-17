@@ -1,6 +1,6 @@
 import { toast } from "@fundusstack/ui";
 import { type FormEvent, useRef, useState } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
 import type { ICustomerServiceForm } from "../interfaces/ICustomerServiceForm.ts";
 import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.ts";

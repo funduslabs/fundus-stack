@@ -18,13 +18,16 @@ import {
 } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 import { PrincipalLink } from "../access/PrincipalLink.tsx";
 import { PrincipalPicker, principalKey } from "../access/PrincipalPicker.tsx";
 import { addTeamMembers, removeTeamMembers } from "../api/organizationWrites.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
-import { type PrincipalReference, usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { useWriteErrorToast } from "../../hooks/useWriteErrorToast.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
+import { usePrincipalNames } from "../../hooks/usePrincipalNames.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
@@ -36,7 +39,7 @@ interface TeamMembersSectionProps {
 }
 
 /** The kinds of principals that can be members of a team. */
-const MEMBER_TYPES: readonly PrincipalReference["type"][] = ["users", "service-accounts"];
+const MEMBER_TYPES: readonly IPrincipalReference["type"][] = ["users", "service-accounts"];
 
 /**
  * The direct members of a team (users and service accounts), with the
@@ -51,7 +54,7 @@ export function TeamMembersSection({ team, manage }: TeamMembersSectionProps) {
   const members = useTeamMembers(team.id);
   const rows = members.data?.pages.flatMap((page) => page.items) ?? [];
   const names = usePrincipalNames(rows);
-  const nameOf = (member: PrincipalReference) => names.get(member.id) ?? member.id;
+  const nameOf = (member: IPrincipalReference) => names.get(member.id) ?? member.id;
   const remove = useOrganizationWrite({
     changes: CHANGES.members,
     write: removeTeamMembers,
@@ -126,7 +129,7 @@ function AddMembersForm({
   readonly onDone: () => void;
 }) {
   const { i18n } = useHost();
-  const [selected, setSelected] = useState<Map<string, PrincipalReference>>(new Map());
+  const [selected, setSelected] = useState<Map<string, IPrincipalReference>>(new Map());
   const write = useOrganizationWrite({
     changes: CHANGES.members,
     write: addTeamMembers,
@@ -169,8 +172,8 @@ function AddMembersForm({
 
 /** What the columns of the members table depend on. */
 interface MemberColumnsInput {
-  readonly i18n: HostI18n;
-  readonly nameOf: (member: PrincipalReference) => string;
+  readonly i18n: IHostI18n;
+  readonly nameOf: (member: IPrincipalReference) => string;
   readonly removing: boolean;
   /** Removes a member; without it the table has no actions. */
   readonly onRemove?: (member: TeamMember) => void;

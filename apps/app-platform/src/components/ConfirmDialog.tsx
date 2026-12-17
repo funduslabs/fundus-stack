@@ -1,61 +1,42 @@
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@fundusstack/ui";
-import { useId, useState } from "react";
-import { useHost } from "../providers/HostProvider.tsx";
-import { useReturnFocus } from "../hooks/useRowReturnFocus.ts";
-
-/** What a confirmation asks and what it does. */
-export interface Confirmation {
-  readonly title: string;
-  readonly description: string;
-  /** Facts that identify what is changed, e.g. a client id; shown below the description. */
-  readonly details?: readonly string[];
-  readonly confirm: string;
-  readonly danger?: boolean;
-  /** The change; the dialog stays open while it runs and closes afterwards. */
-  readonly run: () => Promise<void>;
-}
+import { type JSX, useId, useState } from "react";
+import { useRowReturnFocus } from "../hooks/useRowReturnFocus.ts";
+import type { IConfirmDialogProps } from "../interfaces/IConfirmDialogProps.ts";
+import { ConfirmDialogDetails } from "./ConfirmDialogDetails.tsx";
+import { ConfirmDialogFooter } from "./ConfirmDialogFooter.tsx";
 
 /**
  * Asks before a change of an application (`AlertDialog` of
  * `@fundusstack/ui`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
+ *
+ * @param props See {@link IConfirmDialogProps}.
+ * @returns The dialog.
  */
-export function ConfirmDialog({
-  confirmation,
-  onClose,
-}: {
-  confirmation: Confirmation | undefined;
-  onClose: () => void;
-}) {
-  const { i18n } = useHost();
-  const [running, setRunning] = useState(false);
-  const focus = useReturnFocus();
+export function ConfirmDialog({ confirmation, onClose }: IConfirmDialogProps): JSX.Element {
+  const [isRunning, setIsRunning] = useState(false);
+  const focus = useRowReturnFocus();
   const descriptionId = useId();
   const detailsId = useId();
-  const run = () => {
-    if (confirmation === undefined || running) return;
-    setRunning(true);
+  function handleConfirm(): void {
+    if (confirmation === undefined || isRunning) return;
+    setIsRunning(true);
     void confirmation.run().finally(() => {
-      setRunning(false);
+      setIsRunning(false);
       onClose();
     });
-  };
+  }
+  function handleOpenChange(isOpen: boolean): void {
+    if (!isOpen && !isRunning) onClose();
+  }
   return (
-    <AlertDialog
-      open={confirmation !== undefined}
-      onOpenChange={(open) => {
-        if (!open && !running) onClose();
-      }}
-    >
+    <AlertDialog open={confirmation !== undefined} onOpenChange={handleOpenChange}>
       {confirmation !== undefined && (
         <AlertDialogContent
           {...focus}
@@ -66,28 +47,9 @@ export function ConfirmDialog({
             <AlertDialogDescription id={descriptionId}>{confirmation.description}</AlertDialogDescription>
           </AlertDialogHeader>
           {confirmation.details !== undefined && confirmation.details.length > 0 && (
-            <ul id={detailsId} className="flex flex-col gap-1 text-sm text-fg-muted">
-              {confirmation.details.map((detail) => (
-                <li key={detail} className="break-all">
-                  {detail}
-                </li>
-              ))}
-            </ul>
+            <ConfirmDialogDetails id={detailsId} details={confirmation.details} />
           )}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={running}>{i18n.t("admin.back")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant={confirmation.danger === true ? "danger" : "primary"}
-              aria-disabled={running || undefined}
-              onClick={(event) => {
-                // Stays open until the change is done.
-                event.preventDefault();
-                run();
-              }}
-            >
-              {confirmation.confirm}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          <ConfirmDialogFooter confirmation={confirmation} isRunning={isRunning} onConfirm={handleConfirm} />
         </AlertDialogContent>
       )}
     </AlertDialog>

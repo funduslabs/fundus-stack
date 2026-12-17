@@ -8,13 +8,24 @@ import {
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { AppWindow, LogOut, UserRound } from "lucide-react";
-import { useHost } from "../providers/HostProvider.tsx";
+import type { JSX } from "react";
+import { useHost } from "../hooks/useHost.ts";
 
-/** The signed-in user's avatar at the right of the top bar, with their profile, applications and sign-out. */
-export function UserMenu() {
+/**
+ * The signed-in user's avatar at the right of the top bar, with their profile, applications and sign-out.
+ *
+ * @returns The menu.
+ */
+export function UserMenu(): JSX.Element {
   const { i18n, session, signOut } = useHost();
   const navigate = useNavigate();
   const name = session.principal.displayName;
+  function handleProfileSelect(): void {
+    void navigate({ to: "/account/profile" });
+  }
+  function handleApplicationsSelect(): void {
+    void navigate({ to: "/account/applications" });
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -23,10 +34,10 @@ export function UserMenu() {
         </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom" className="w-56">
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/account/profile" })}>
+        <DropdownMenuItem onSelect={handleProfileSelect}>
           <UserRound aria-hidden="true" /> {i18n.t("shell.profile")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/account/applications" })}>
+        <DropdownMenuItem onSelect={handleApplicationsSelect}>
           <AppWindow aria-hidden="true" /> {i18n.t("shell.myApplications")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>

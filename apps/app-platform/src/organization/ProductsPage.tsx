@@ -2,7 +2,7 @@ import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/r
 import { Alert, Button, EmptyState, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Package } from "lucide-react";
-import { useHost } from "../providers/HostProvider.tsx";
+import { useHost } from "../hooks/useHost.ts";
 import { ProductCard } from "./ProductCard.tsx";
 import { readOrganizationProducts } from "./readOrganizationProducts.ts";
 

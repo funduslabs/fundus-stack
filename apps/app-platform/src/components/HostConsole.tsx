@@ -3,18 +3,12 @@ import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { useMemo, useSyncExternalStore } from "react";
-import type { BootedHost } from "../services/bootHost.ts";
-import { createHostI18n } from "../services/createHostI18n.ts";
+import { type JSX, useMemo, useSyncExternalStore } from "react";
+import { useIsStarting } from "../hooks/useIsStarting.ts";
+import type { IHostConsoleProps } from "../interfaces/IHostConsoleProps.ts";
 import { StartupLoadingPage } from "../pages/StartupLoadingPage.tsx";
 import { HostProvider } from "../providers/HostProvider.tsx";
-import { useIsStarting } from "../hooks/useIsStarting.ts";
-
-export interface HostConsoleProps {
-  readonly host: BootedHost;
-  /** Ends the session and leaves the console. */
-  readonly signOut: () => void;
-}
+import { createHostI18n } from "../services/createHostI18n.ts";
 
 /**
  * The console of a booted host: its providers, the plugins and the event
@@ -22,8 +16,11 @@ export interface HostConsoleProps {
  * the router and the toaster. It shows a loading screen until the modules
  * have arrived (`useIsStarting`), and renders again when the user's
  * permissions, language or theme or the modules change.
+ *
+ * @param props See {@link IHostConsoleProps}.
+ * @returns The console.
  */
-export function HostConsole({ host, signOut }: HostConsoleProps) {
+export function HostConsole({ host, onSignOut }: IHostConsoleProps): JSX.Element {
   const { fetch, events } = host;
   const session = useSyncExternalStore(host.access.subscribe, host.access.session);
   const modules = useSyncExternalStore(host.modules.subscribe, host.modules.states);
@@ -38,7 +35,7 @@ export function HostConsole({ host, signOut }: HostConsoleProps) {
     setPreferences: host.preferences.set,
     fetch,
     events,
-    signOut,
+    signOut: onSignOut,
   };
   return (
     <HostProvider value={value}>

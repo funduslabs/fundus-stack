@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import { toast } from "@fundusstack/ui";
 import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useRegistryText } from "./useRegistryText.ts";
 
 /**

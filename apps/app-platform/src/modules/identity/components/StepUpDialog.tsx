@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../providers/HostProvider.tsx";
+import { useHost } from "../../../hooks/useHost.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IStepUpDialogProps } from "../interfaces/IStepUpDialogProps.ts";
 import { StepUpForm } from "./StepUpForm.tsx";

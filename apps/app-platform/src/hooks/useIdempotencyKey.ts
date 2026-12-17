@@ -7,6 +7,8 @@ import { useRef } from "react";
  * with, so the platform creates the resource only once; another payload
  * gets its own key, since the platform refuses a key reused with another
  * body. A form opened anew starts with new keys.
+ *
+ * @returns The function that gives the key of a payload.
  */
 export function useIdempotencyKey(): (payload: unknown) => string {
   const keys = useRef(new Map<string, string>());

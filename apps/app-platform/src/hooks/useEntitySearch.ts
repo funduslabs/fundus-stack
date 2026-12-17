@@ -1,22 +1,9 @@
 import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
-import { useHost } from "../providers/HostProvider.tsx";
+import type { IEntitySearchState } from "../interfaces/IEntitySearchState.ts";
+import { entitySearches } from "../services/entitySearches.ts";
 import { useDebounced } from "./useDebounced.ts";
-import { type EntityHit, type EntitySearch, entitySearches } from "../services/entitySearches.ts";
-
-/** The objects one kind of search found. */
-export interface EntityResults {
-  readonly search: EntitySearch;
-  readonly hits: readonly EntityHit[];
-}
-
-/** What the platform found for the text of the command menu. */
-export interface EntitySearchState {
-  /** One entry per kind the user may read, once the text has two characters. */
-  readonly results: readonly EntityResults[];
-  /** Whether an answer for the current text is still outstanding. */
-  readonly isSearching: boolean;
-}
+import { useHost } from "./useHost.ts";
 
 /** The fewest characters `filter[search]` accepts. */
 const MIN_SEARCH = 2;
@@ -30,15 +17,16 @@ const DEBOUNCE_MS = 200;
  * holds the permission that reads it, once typing pauses. Answers are
  * cached briefly under the resource's query key, so writes that invalidate
  * the resource refresh them. A kind whose search fails finds nothing.
+ *
  * @param text What the user typed in the command menu.
  * @returns The hits per kind and whether a search is still running.
  */
-export function useEntitySearch(text: string): EntitySearchState {
+export function useEntitySearch(text: string): IEntitySearchState {
   const { session } = useHost();
   const { client, ...scope } = usePlatformClient();
   const typed = text.trim();
   const query = useDebounced(typed, DEBOUNCE_MS);
-  const searches = entitySearches.filter((search) => session.permissions.includes(search.permission));
+  const searches = entitySearches().filter((search) => session.permissions.includes(search.permission));
   const isEnabled = query.length >= MIN_SEARCH;
   const answers = useQueries({
     queries: searches.map((search) => ({

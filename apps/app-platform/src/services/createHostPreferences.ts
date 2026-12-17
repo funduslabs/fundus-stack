@@ -1,3 +1,4 @@
+import { err, type IResult, ok } from "@fundusstack/core";
 import { isLanguage, type ITheme } from "@fundusstack/module-sdk";
 import type { ICreateHostPreferencesArgs } from "../interfaces/ICreateHostPreferencesArgs.ts";
 import type { IHostPreferences } from "../interfaces/IHostPreferences.ts";
@@ -34,7 +35,7 @@ export function createHostPreferences({
   let current: IHostPreferences = Object.freeze({
     language,
     theme: "system",
-    ...readChoices(key),
+    ...valueOrEmpty(readChoices(key)),
     ...account,
   });
   const listeners = new Set<() => void>();
@@ -52,7 +53,8 @@ export function createHostPreferences({
       const next = { ...current, ...changes };
       if (next.language === current.language && next.theme === current.theme) return;
       current = Object.freeze(next);
-      writeChoices(key, { ...readChoices(key), ...changes });
+      // Without storage the choices last until the page closes; they still apply to this page.
+      writeChoices(key, { ...valueOrEmpty(readChoices(key)), ...changes });
       apply();
       for (const listener of Array.from(listeners)) listener();
     },
@@ -69,27 +71,33 @@ function resolve(theme: IThemeChoice, isSystemDark = false): ITheme {
   return theme;
 }
 
-/** What the user chose in this browser; nothing for missing, unreadable or unknown values. */
-function readChoices(key: string): Partial<IHostPreferences> {
+/** What the user chose in this browser; nothing for missing or unknown values, an error for unreadable ones. */
+function readChoices(key: string): IResult<Partial<IHostPreferences>, unknown> {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "{}");
-    if (typeof stored !== "object" || stored === null) return {};
+    if (typeof stored !== "object" || stored === null) return ok({});
     const language = "language" in stored ? stored.language : undefined;
     const theme = "theme" in stored ? stored.theme : undefined;
-    return {
+    return ok({
       ...(typeof language === "string" && isLanguage(language) ? { language } : {}),
       ...(isThemeChoice(theme) ? { theme } : {}),
-    };
-  } catch {
-    return {};
+    });
+  } catch (error) {
+    return err(error);
   }
 }
 
-/** Keeps the user's choices in this browser; without storage they last until the page closes. */
-function writeChoices(key: string, choices: Partial<IHostPreferences>): void {
+/** The choices read, or none when they could not be read. */
+function valueOrEmpty(read: IResult<Partial<IHostPreferences>, unknown>): Partial<IHostPreferences> {
+  return read.isOk ? read.value : {};
+}
+
+/** Keeps the user's choices in this browser; storage may be full or switched off. */
+function writeChoices(key: string, choices: Partial<IHostPreferences>): IResult<void, unknown> {
   try {
     localStorage.setItem(key, JSON.stringify(choices));
-  } catch {
-    // Storage may be full or switched off; the choice still applies to this page.
+    return ok(undefined);
+  } catch (error) {
+    return err(error);
   }
 }

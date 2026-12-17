@@ -7,7 +7,8 @@ import { action } from "storybook/actions";
 import { authPageOf } from "../auth/authPaths.ts";
 import { createAuthPage } from "../auth/renderAuthPage.tsx";
 import { signInPathFor } from "../auth/returnTargetOf.ts";
-import { type BootedHost, bootHost } from "../services/bootHost.ts";
+import type { IBootedHost } from "../interfaces/IBootedHost.ts";
+import { bootHost } from "../services/bootHost.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "../services/createHostI18n.ts";
 import { StartupErrorPage } from "../pages/StartupErrorPage.tsx";
@@ -26,7 +27,7 @@ export interface RouteParameter {
 }
 
 /** What `routeLoader` hands the story: the booted console, or why it could not start. */
-export type RouteLoaded = { readonly host: BootedHost } | { readonly startupError: unknown } | {};
+export type RouteLoaded = { readonly host: IBootedHost } | { readonly startupError: unknown } | {};
 
 const URL_BASE = "http://story.invalid";
 
@@ -70,7 +71,7 @@ export function RouteStory({
   parameters: Record<string, unknown>;
 }) {
   const { path, language = "en" } = routeOf(parameters);
-  if ("host" in loaded) return <HostConsole host={loaded.host} signOut={action("signOut")} />;
+  if ("host" in loaded) return <HostConsole host={loaded.host} onSignOut={action("signOut")} />;
   if ("startupError" in loaded) {
     if (loaded.startupError instanceof FundusError && loaded.startupError.code === "unauthenticated") {
       return <AuthPage path={signInPathFor(path)} language={language} />;

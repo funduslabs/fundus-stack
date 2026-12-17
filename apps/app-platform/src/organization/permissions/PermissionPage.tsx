@@ -14,11 +14,12 @@ import {
   Spinner,
 } from "@fundusstack/ui";
 import { Link as RouterLink, useParams } from "@tanstack/react-router";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { AssigneesSection } from "../access/AssigneesSection.tsx";
 import { useNamespaceName } from "../access/useNamespaceName.ts";
 import { ReadFailure } from "../../components/ReadFailure.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
+import { useCan } from "../../hooks/useCan.ts";
 
 /**
  * A permission: its label, description and namespace, and who holds it

@@ -12,11 +12,12 @@ import {
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 import { useAllRoles } from "../api/useCatalogue.ts";
 import { ReadFailure } from "../../components/ReadFailure.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
+import { useCan } from "../../hooks/useCan.ts";
 import { RoleFormDialog } from "./RoleFormDialog.tsx";
 import { RoleKindBadge } from "./RoleKindBadge.tsx";
 
@@ -61,7 +62,7 @@ export function RolesPage() {
 }
 
 /** The columns of the roles table: name with description (linking to the role) and kind. */
-function roleColumns(i18n: HostI18n): IDataTableColumn<Role>[] {
+function roleColumns(i18n: IHostI18n): IDataTableColumn<Role>[] {
   return [
     {
       id: "name",

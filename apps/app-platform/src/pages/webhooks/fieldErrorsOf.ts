@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { HostI18n } from "../../services/createHostI18n.ts";
+import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
 
 /** Errors of the webhook form by field, as the platform points at them. */
 export interface WebhookFieldErrors {
@@ -15,7 +15,7 @@ export interface WebhookFieldErrors {
 export function fieldErrorsOf(
   error: unknown,
   eventTypes: readonly string[],
-  i18n: HostI18n,
+  i18n: IHostI18n,
 ): WebhookFieldErrors | undefined {
   if (!(error instanceof FundusError) || error.code !== "validation_failed") return undefined;
   const errors =

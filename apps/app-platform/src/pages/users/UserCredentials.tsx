@@ -16,13 +16,14 @@ import {
 } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { errorText, isHidden } from "../../services/errorText.ts";
-import type { ResourceObject } from "../../services/platformDocuments.ts";
-import { writeDocument } from "../../services/platformDocuments.ts";
+import { errorText } from "../../services/errorText.ts";
+import { isHidden } from "../../services/isHidden.ts";
+import type { IResourceObject } from "../../interfaces/IResourceObject.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
 import { useCollection } from "../../hooks/useCollection.ts";
 import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
 import { ConfirmButton } from "../../components/ConfirmButton.tsx";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { formatDateTime } from "../../services/formatDateTime.ts";
 
 /** Attributes of an authenticator app (`mfa-factors`). */
@@ -72,7 +73,7 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
   const canEnd = canManage || self;
   const act = useMutation({
     mutationFn: (input: { method: "POST" | "DELETE"; path: string; done: string }) =>
-      writeDocument(fetch, { method: input.method, path: input.path, idempotent: input.method === "POST" }),
+      writeDocument(fetch, { method: input.method, path: input.path, isIdempotent: input.method === "POST" }),
     onSuccess: (_, input) => toast(input.done, { variant: "success" }),
     onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key("users", userId) }),
@@ -202,9 +203,9 @@ interface CredentialSectionProps<TAttributes> {
   readonly query: ReturnType<typeof useCollection<TAttributes>>;
   readonly columns: readonly string[];
   readonly empty: string;
-  readonly row: (item: ResourceObject<TAttributes>) => readonly ReactNode[];
+  readonly row: (item: IResourceObject<TAttributes>) => readonly ReactNode[];
   /** The action of a row; none without the right to act. */
-  readonly action?: ((item: ResourceObject<TAttributes>) => ReactNode) | undefined;
+  readonly action?: ((item: IResourceObject<TAttributes>) => ReactNode) | undefined;
   /** Actions of the whole section. */
   readonly actions?: ReactNode;
 }

@@ -1,21 +1,23 @@
 import { FundusError } from "@fundusstack/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostModule, HostSession } from "./interfaces/hostState.ts";
-import { watchAccess, type WatchAccessInput } from "./services/watchAccess.ts";
+import type { IHostModule } from "./interfaces/IHostModule.ts";
+import type { IHostSession } from "./interfaces/IHostSession.ts";
+import { watchAccess } from "./services/watchAccess.ts";
+import type { IWatchAccessArgs } from "./interfaces/IWatchAccessArgs.ts";
 
-const session: HostSession = {
+const session: IHostSession = {
   principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
   tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
   permissions: ["notes.use"],
   language: "en",
 };
 
-const notes: HostModule = { slug: "notes", name: "Notes", position: 0 };
+const notes: IHostModule = { slug: "notes", name: "Notes", position: 0 };
 
 /** What the platform answers: the user, the tenant, the permissions and the modules, or an error. */
 interface PlatformState {
   permissions: string[];
-  modules: HostModule[];
+  modules: IHostModule[];
   userId?: string;
   error?: FundusError;
 }
@@ -44,7 +46,7 @@ function platform(state: PlatformState) {
 }
 
 /** Watches with spies for every outcome. */
-function watch(fetch: WatchAccessInput["fetch"], extra: Partial<WatchAccessInput> = {}) {
+function watch(fetch: IWatchAccessArgs["fetch"], extra: Partial<IWatchAccessArgs> = {}) {
   const spies = {
     onRestart: vi.fn<() => void>(),
     onPermissions: vi.fn<(permissions: readonly string[]) => void>(),

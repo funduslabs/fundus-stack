@@ -6,7 +6,7 @@ import { RolePage } from "./roles/RolePage.tsx";
 import { RolesPage } from "./roles/RolesPage.tsx";
 import { TeamPage } from "./teams/TeamPage.tsx";
 import { TeamsPage } from "./teams/TeamsPage.tsx";
-import { PLATFORM_PERMISSIONS } from "../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
 /** A route factory for a page below the layout. */
 function pageRoute(path: string, component: RouteComponent): (parentRoute: AnyRoute) => AnyRoute {

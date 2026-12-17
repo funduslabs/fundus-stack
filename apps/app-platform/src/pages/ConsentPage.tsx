@@ -8,10 +8,10 @@ import {
   hostOf,
   readAuthorization,
 } from "../auth/authorizationApi.ts";
-import type { HostI18n } from "../services/createHostI18n.ts";
+import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 
 export interface ConsentPageProps {
-  readonly i18n: HostI18n;
+  readonly i18n: IHostI18n;
   readonly fetch: PlatformFetch;
   /** The `authorization` parameter of `/consent?authorization=<id>`. */
   readonly authorizationId: string | null;

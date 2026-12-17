@@ -17,9 +17,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { errorText } from "../../services/errorText.ts";
-import { writeDocument } from "../../services/platformDocuments.ts";
+import { writeDocument } from "../../services/writeDocument.ts";
 import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 
 /**
  * Invites someone by email (`POST /organization/invitations`,
@@ -42,7 +42,7 @@ export function InviteUserDialog() {
         method: "POST",
         path: "/api/platform/v1/organization/invitations",
         body: { data: { type: "invitations", attributes: { email: address } } },
-        idempotent: true,
+        isIdempotent: true,
       }),
     onSuccess: async (_, address) => {
       toast(i18n.t("invitations.sent", { email: address }), { variant: "success" });

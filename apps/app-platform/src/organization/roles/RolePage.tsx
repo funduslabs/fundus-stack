@@ -24,16 +24,20 @@ import {
 import { Link as RouterLink, useNavigate, useParams } from "@tanstack/react-router";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { AssigneesSection } from "../access/AssigneesSection.tsx";
 import { PermissionChecklist } from "../access/PermissionChecklist.tsx";
 import { deleteRole, updateRole } from "../api/organizationWrites.ts";
 import { useAllPermissions } from "../api/useCatalogue.ts";
-import { type EditableResource, useOrganizationResource } from "../../hooks/useOrganizationResource.ts";
-import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../../hooks/useOrganizationWrite.ts";
+import type { IEditableResource } from "../../interfaces/IEditableResource.ts";
+import { useOrganizationResource } from "../../hooks/useOrganizationResource.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { useWriteErrorToast } from "../../hooks/useWriteErrorToast.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { ReadFailure } from "../../components/ReadFailure.tsx";
-import { PLATFORM_PERMISSIONS, useCan } from "../../hooks/useCan.ts";
+import { PLATFORM_PERMISSIONS } from "../../constants/PLATFORM_PERMISSIONS.ts";
+import { useCan } from "../../hooks/useCan.ts";
 import { RoleFormDialog } from "./RoleFormDialog.tsx";
 import { RoleKindBadge } from "./RoleKindBadge.tsx";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
@@ -61,7 +65,7 @@ export function RolePage() {
 }
 
 /** The page of a role that was read. */
-function RoleDetails({ role }: { readonly role: EditableResource<RoleAttributes> }) {
+function RoleDetails({ role }: { readonly role: IEditableResource<RoleAttributes> }) {
   const { i18n } = useHost();
   const can = useCan();
   const navigate = useNavigate();
@@ -159,7 +163,7 @@ function RolePermissions({
   role,
   editable,
 }: {
-  readonly role: EditableResource<RoleAttributes>;
+  readonly role: IEditableResource<RoleAttributes>;
   readonly editable: boolean;
 }) {
   const { i18n } = useHost();

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformRoutes } from "@fundusstack/module-sdk";
+import type { IHostModuleState } from "../interfaces/IHostModuleState.ts";
+import type { IModuleHost } from "../interfaces/IModuleHost.ts";
 import type { HostModuleRoutes } from "../router/createHostRouter.tsx";
-import type { ModuleHost } from "./createModuleHost.ts";
-import type { HostModuleState } from "../interfaces/hostState.ts";
 
 /**
  * Keeps the pages of the modules in step with the modules and their
@@ -14,10 +14,13 @@ import type { HostModuleState } from "../interfaces/hostState.ts";
  * module whose first routes are still loading is `loading`; one whose
  * routes fail to load before any page of it is mounted (a file of an old
  * version is gone) is `unavailable`.
+ *
+ * @param moduleHost The modules of the page.
+ * @param onRoutes Called with each module's entry whenever they change.
  * @returns The function that stops watching.
  */
 export function watchModuleRoutes(
-  moduleHost: ModuleHost,
+  moduleHost: IModuleHost,
   onRoutes: (routes: readonly HostModuleRoutes[]) => void,
 ): () => void {
   const results = new Map<string, IResult<unknown, string>>();
@@ -59,7 +62,7 @@ export function watchModuleRoutes(
 
 /** The entry of one module: its status, and once its routes have loaded its pages. */
 function entryOf(
-  state: HostModuleState,
+  state: IHostModuleState,
   keys: readonly string[],
   results: ReadonlyMap<string, IResult<unknown, string>>,
 ): HostModuleRoutes {

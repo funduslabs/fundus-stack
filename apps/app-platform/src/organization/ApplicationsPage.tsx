@@ -21,12 +21,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppWindow, Lock, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useHost } from "../providers/HostProvider.tsx";
+import { useHost } from "../hooks/useHost.ts";
 import { useDebounced } from "../hooks/useDebounced.ts";
-import { type Confirmation, ConfirmDialog } from "../components/ConfirmDialog.tsx";
+import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
+import type { IConfirmation } from "../interfaces/IConfirmation.ts";
 import { errorTextOf } from "../services/errorTextOf.ts";
-import { formatDate } from "../services/formatTimestamp.ts";
-import { patchVersioned, readVersioned, type Versioned } from "../services/versioned.ts";
+import { formatTimestamp } from "../services/formatTimestamp.ts";
+import { patchVersioned } from "../services/patchVersioned.ts";
+import { readVersioned } from "../services/readVersioned.ts";
 
 type ApplicationAttributes = Omit<Application, "id">;
 
@@ -75,7 +77,7 @@ function ApplicationsTable() {
   useRequestedSearch(setSearch);
   const query = useDebounced(search.trim(), 300);
   const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "lastUsedAt", direction: "desc" });
-  const [confirmation, setConfirmation] = useState<Confirmation>();
+  const [confirmation, setConfirmation] = useState<IConfirmation>();
   const latestAction = useRef(0);
   const filter: ApplicationFilter = {
     ...(statuses.length === 0 ? {} : { status: statuses as (typeof STATUSES)[number][] }),
@@ -102,14 +104,13 @@ function ApplicationsTable() {
   const confirm = async (shown: Application) => {
     const path = `/api/platform/v1/organization/applications/${encodeURIComponent(shown.id)}`;
     const ticket = ++latestAction.current;
-    let current: Versioned<ApplicationAttributes>;
-    try {
-      current = await readVersioned<ApplicationAttributes>(fetch, path);
-    } catch (error) {
+    const read = await readVersioned<ApplicationAttributes>(fetch, path);
+    if (!read.isOk) {
       if (ticket !== latestAction.current) return;
-      toast(errorTextOf(error, i18n), { variant: "error" });
+      toast(errorTextOf(read.error, i18n), { variant: "error" });
       return refresh();
     }
+    const current = read.value;
     // Only the latest click may ask: an earlier read that answers late is dropped.
     if (ticket !== latestAction.current) return;
     if (current.attributes.status !== shown.status) {
@@ -129,7 +130,7 @@ function ApplicationsTable() {
         ...(hosts.length === 0 ? [] : [i18n.t("applications.redirectsTo", { hosts: hosts.join(", ") })]),
       ],
       confirm: i18n.t(`applications.${action}`),
-      danger: block,
+      isDanger: block,
       run: async () => {
         const attributes = { status: block ? "blocked" : "active" };
         const send = (etag: string) =>
@@ -142,8 +143,9 @@ function ApplicationsTable() {
             // once more when nothing the question showed changed, else ask again.
             if (!(error instanceof FundusError && error.status === 412)) throw error;
             const again = await readVersioned<ApplicationAttributes>(fetch, path);
-            if (identityOf(again.attributes) !== identityOf(current.attributes)) throw error;
-            await send(again.etag);
+            if (!again.isOk) throw again.error;
+            if (identityOf(again.value.attributes) !== identityOf(current.attributes)) throw error;
+            await send(again.value.etag);
           }
           toast(i18n.t(`applications.${action}Done`, { name }), { variant: "success" });
         } catch (error) {
@@ -190,7 +192,7 @@ function ApplicationsTable() {
       header: i18n.t("applications.registeredAt"),
       isSortable: true,
       cell: (application) => (
-        <span className="text-fg-muted">{formatDate(i18n.language, application.registeredAt)}</span>
+        <span className="text-fg-muted">{formatTimestamp(i18n.language, application.registeredAt)}</span>
       ),
     },
     {
@@ -201,7 +203,7 @@ function ApplicationsTable() {
         <span className="text-fg-muted">
           {application.lastUsedAt == null
             ? i18n.t("applications.never")
-            : formatDate(i18n.language, application.lastUsedAt, true)}
+            : formatTimestamp(i18n.language, application.lastUsedAt, true)}
         </span>
       ),
     },

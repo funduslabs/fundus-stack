@@ -12,26 +12,26 @@ import {
 } from "@fundusstack/ui";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
-import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 /** A principal the picker lists. */
-interface Candidate extends PrincipalReference {
+interface Candidate extends IPrincipalReference {
   readonly name: string;
   readonly detail: string;
 }
 
 /** The key of a principal in a selection. */
-export function principalKey(principal: PrincipalReference): string {
+export function principalKey(principal: IPrincipalReference): string {
   return `${principal.type}:${principal.id}`;
 }
 
 interface PrincipalPickerProps {
   /** The kinds of principals to choose from, in this order. */
-  readonly types: readonly PrincipalReference["type"][];
-  readonly selected: ReadonlyMap<string, PrincipalReference>;
-  readonly onSelectedChange: (selected: Map<string, PrincipalReference>) => void;
+  readonly types: readonly IPrincipalReference["type"][];
+  readonly selected: ReadonlyMap<string, IPrincipalReference>;
+  readonly onSelectedChange: (selected: Map<string, IPrincipalReference>) => void;
   /** Principals that cannot be chosen (members or assignees already), by `principalKey`. */
   readonly excluded?: ReadonlySet<string> | undefined;
 }
@@ -56,7 +56,7 @@ export function PrincipalPicker({ types, selected, onSelectedChange, excluded }:
         <SegmentedControl
           aria-label={i18n.t("orgAccess.picker.kind")}
           value={type}
-          onValueChange={(value) => setType(value as PrincipalReference["type"])}
+          onValueChange={(value) => setType(value as IPrincipalReference["type"])}
         >
           {types.map((candidate) => (
             <SegmentedControlItem key={candidate} value={candidate}>

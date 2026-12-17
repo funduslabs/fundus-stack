@@ -15,7 +15,7 @@ import {
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
 import { Alert, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
 import { useState } from "react";
-import type { FederationRuntime } from "../interfaces/hostState.ts";
+import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
 
 /** The sample module's own texts, in every language. */
@@ -184,7 +184,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
  * version is gone). Any other remote fails to load, as an unreachable one
  * would; a story lists the modules it loads (`platformHandlers`).
  */
-export const sampleFederation: FederationRuntime = {
+export const sampleFederation: IFederationRuntime = {
   registerRemotes: () => {},
   loadRemote: async <T,>(id: string) => {
     const load = exposed[id];

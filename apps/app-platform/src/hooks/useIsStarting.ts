@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { HostModuleState } from "../interfaces/hostState.ts";
+import type { IHostModuleState } from "../interfaces/IHostModuleState.ts";
 
 /** The longest the loading screen waits for the modules of the tenant, so the layout does not jump. */
 const STARTUP_WAIT_MS = 3000;
@@ -13,14 +13,14 @@ const STARTUP_WAIT_MS = 3000;
  * @param modules The modules of the tenant and how far the host got with each.
  * @returns Whether to keep showing the loading screen.
  */
-export function useIsStarting(openedAt: string, modules: readonly HostModuleState[]): boolean {
+export function useIsStarting(openedAt: string, modules: readonly IHostModuleState[]): boolean {
   const slug = openedAt.split("/")[1];
   const own = modules.find((state) => state.module.slug === slug);
-  const [isWaitOver, setWaitOver] = useState(false);
+  const [isWaitOver, setIsWaitOver] = useState(false);
   const isOwnPage = own !== undefined;
   useEffect(() => {
     if (isOwnPage) return undefined;
-    const timer = setTimeout(() => setWaitOver(true), STARTUP_WAIT_MS);
+    const timer = setTimeout(() => setIsWaitOver(true), STARTUP_WAIT_MS);
     return () => clearTimeout(timer);
   }, [isOwnPage]);
   if (own !== undefined) return own.status === "loading";

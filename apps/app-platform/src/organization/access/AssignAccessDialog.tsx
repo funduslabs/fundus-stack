@@ -16,18 +16,19 @@ import {
   toast,
 } from "@fundusstack/ui";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { type AccessInput, assignAccess, directAccessIds } from "../api/organizationWrites.ts";
 import { useAllPermissions, useAllRoles } from "../api/useCatalogue.ts";
-import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
-import type { PrincipalReference } from "../../hooks/usePrincipalNames.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import type { IPrincipalReference } from "../../interfaces/IPrincipalReference.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { PermissionChecklist } from "./PermissionChecklist.tsx";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 import { InlineReadError } from "../../components/InlineReadError.tsx";
 
 interface AssignAccessDialogProps {
-  readonly subject: PrincipalReference;
+  readonly subject: IPrincipalReference;
   /** The subject's name, for the title. */
   readonly subjectName: string;
   readonly kind: "roles" | "permissions";

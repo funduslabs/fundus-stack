@@ -1,7 +1,7 @@
 import { Badge, Card, CardContent, CardFooter, CardHeader } from "@fundusstack/ui";
 import { TriangleAlert } from "lucide-react";
-import { useHost } from "../providers/HostProvider.tsx";
-import type { OrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
+import { useHost } from "../hooks/useHost.ts";
+import type { IOrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
 
 /**
  * A product of the installation and whether it is enabled for the
@@ -9,9 +9,9 @@ import type { OrganizationProduct } from "../interfaces/IOrganizationProduct.ts"
  * product and, for the owner and the admins, the platform's reason why a
  * product is off. Read-only: operators enable and disable products.
  */
-export function ProductCard({ product }: { product: OrganizationProduct }) {
+export function ProductCard({ product }: { product: IOrganizationProduct }) {
   const { i18n, modules } = useHost();
-  const loadProblem = !product.enabled
+  const loadProblem = !product.isEnabled
     ? undefined
     : product.status !== "available"
       ? product.status
@@ -42,12 +42,12 @@ export function ProductCard({ product }: { product: OrganizationProduct }) {
           )
         }
         actions={
-          <Badge tone={product.enabled ? "success" : "neutral"} hasDot>
-            {i18n.t(product.enabled ? "productOverview.enabled" : "productOverview.notEnabled")}
+          <Badge tone={product.isEnabled ? "success" : "neutral"} hasDot>
+            {i18n.t(product.isEnabled ? "productOverview.enabled" : "productOverview.notEnabled")}
           </Badge>
         }
       />
-      {!product.enabled && (
+      {!product.isEnabled && (
         <CardContent className="flex flex-1 flex-col gap-4">
           <p className="text-fg-muted">{i18n.t("productOverview.notEnabledDescription")}</p>
         </CardContent>

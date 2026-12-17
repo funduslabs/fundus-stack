@@ -14,10 +14,11 @@ import {
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useHost } from "../../providers/HostProvider.tsx";
+import { useHost } from "../../hooks/useHost.ts";
 import { createTeam, updateTeam } from "../api/organizationWrites.ts";
 import { useIdempotencyKey } from "../../hooks/useIdempotencyKey.ts";
-import { CHANGES, useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
+import { CHANGES } from "../../constants/CHANGES.ts";
+import { useOrganizationWrite } from "../../hooks/useOrganizationWrite.ts";
 import { describeWriteError } from "../../services/describeWriteError.ts";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus.ts";
 

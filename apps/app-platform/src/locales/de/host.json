@@ -1,5 +1,6 @@
 {
   "shell": {
+    "separator": "/",
     "mainNavigation": "Hauptnavigation",
     "backTo": "Zurück zu {{name}}",
     "home": "Übersicht",
