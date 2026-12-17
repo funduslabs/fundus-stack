@@ -343,6 +343,20 @@ describe("readRelationships", () => {
     });
   });
 
+  it("reads the resources whose id starts with a prefix", async () => {
+    const sent = answerWith(200, streamed());
+    await readRelationships(context, {
+      filter: { resourceType: "customer_resource", resourceIdPrefix: "ten_1/x-invoices/" },
+    });
+    expect(sent[0]?.body).toEqual({
+      consistency: { minimizeLatency: true },
+      relationshipFilter: {
+        resourceType: "customer_resource",
+        optionalResourceIdPrefix: "ten_1/x-invoices/",
+      },
+    });
+  });
+
   it("fails on an error line", async () => {
     answerWith(200, streamed({ error: { message: "boom" } }));
     await expect(readRelationships(context, { filter: {} })).resolves.toMatchObject({
@@ -365,6 +379,19 @@ describe("deleteRelationships", () => {
         resourceType: "team",
         optionalResourceId: "tem_1",
         optionalSubjectFilter: { subjectType: "user" },
+      },
+    });
+  });
+
+  it("deletes the resources whose id starts with a prefix", async () => {
+    const sent = answerWith(200, JSON.stringify({ deletedAt: { token: "zed6" } }));
+    await deleteRelationships(context, {
+      filter: { resourceType: "customer_permission", resourceIdPrefix: "ten_1/x-invoices/" },
+    });
+    expect(sent[0]?.body).toEqual({
+      relationshipFilter: {
+        resourceType: "customer_permission",
+        optionalResourceIdPrefix: "ten_1/x-invoices/",
       },
     });
   });

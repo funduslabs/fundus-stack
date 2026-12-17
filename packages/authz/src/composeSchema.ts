@@ -29,7 +29,11 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * they hold for the service accounts the platform writes to `service`, and,
  * only to deliver events, to `event_publisher` (the accounts of customer
  * services). A service writes only the namespaces whose `product_namespace`
- * names it as `writer`. The operators of the
+ * names it as `writer`. A permission a customer service of a tenant declares
+ * (`x-invoices.approve`) is data, not schema, so the schema stays the same for
+ * every tenant: an object of `customer_permission`, held by the owners of the
+ * tenant, whoever was given it directly (`assignee`) and the assignees of the
+ * roles that contain it (`role`). The operators of the
  * installation are no members of a tenant: each is an `operator` that is a
  * `member` of the one `installation`, which gives it the permission
  * `operator`. A `delegation` lets the service account of a service act for a
@@ -82,6 +86,21 @@ definition role {
 ${permissionNames.map((name) => `  relation ${name}: user:* | service_account:*`).join("\n")}
 
 ${permissionNames.map((name) => `  permission grants_${name} = ${name} & assignee`).join("\n")}
+}
+
+/**
+ * A permission that a customer service of one tenant declares, \`<tenant>/<slug>/<name>\` (\`x-invoices.approve\`):
+ * data instead of a permission of \`tenant\`, which is the same in every tenant.
+ */
+definition customer_permission {
+  relation tenant: tenant
+  /** Whoever was given the permission directly. */
+  relation assignee: ${ASSIGNEE_TYPES}
+  /** The roles that contain the permission. */
+  relation role: role
+
+  /** The owners, the assignees and the assignees of the roles, while they are members of the tenant. */
+  permission held = (tenant->owner + assignee + role->assignee) & tenant->member
 }
 
 /** A user of one tenant; self is the user itself, which may always see itself. */

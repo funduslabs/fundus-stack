@@ -74,6 +74,13 @@ describe("composeSchema", () => {
     expect(schema).toMatch(/definition product_namespace \{[^}]*relation writer: service_account/u);
   });
 
+  it("holds the permissions of customer services as data, for owners, assignees and the assignees of roles", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toMatch(
+      /definition customer_permission \{[^}]*relation tenant: tenant[^}]*relation assignee: user \| service_account \| team#member \| team#all_members[^}]*relation role: role[^}]*permission held = \(tenant->owner \+ assignee \+ role->assignee\) & tenant->member/u,
+    );
+  });
+
   it("lets a delegate act for its delegator only while both are members, until it expires", () => {
     const schema = composeSchema({ permissions, products: [] });
     expect(schema.startsWith("use expiration\n")).toBe(true);
