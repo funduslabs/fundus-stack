@@ -6,7 +6,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 import type { NotificationReader } from "../interfaces/NotificationReader.ts";
-import { notificationSortValueOf } from "../mappers/notificationSortValueOf.ts";
+import { notificationSortValueOf } from "./notificationSortValueOf.ts";
 import { listNotificationRows } from "../repositories/listNotificationRows.ts";
 import { notificationReaderOf } from "./notificationReaderOf.ts";
 

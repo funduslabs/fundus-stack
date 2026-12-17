@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetNotificationRequest } from "../interfaces/GetNotificationRequest.ts";
-import { toNotificationResource } from "../mappers/toNotificationResource.ts";
-import { readNotification } from "../services/readNotification.ts";
+import { toNotificationResource } from "./toNotificationResource.ts";
+import { readNotification } from "./readNotification.ts";
 
 /** `GET /auth/notifications/{id}`: one of the caller's own notifications, with its `ETag`. */
 export async function getNotificationHandler(
