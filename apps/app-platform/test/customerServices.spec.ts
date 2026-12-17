@@ -1,5 +1,5 @@
 import type { Locator } from "playwright/test";
-import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** A PEM the stories' platform accepts as a certificate authority. */
 const AUTHORITY = "-----BEGIN CERTIFICATE-----\nMIIBkTCCATegAwIBAgIUStoryOrders\n-----END CERTIFICATE-----";
