@@ -6,6 +6,7 @@ import { ApplicationActionButton } from "../components/ApplicationActionButton.t
 import { ApplicationLastUse } from "../components/ApplicationLastUse.tsx";
 import { ApplicationName } from "../components/ApplicationName.tsx";
 import { ApplicationStatusBadge } from "../components/ApplicationStatusBadge.tsx";
+import { useRegistryText } from "./useRegistryText.ts";
 
 /**
  * The columns of the applications: name with client id and redirect hosts,
@@ -17,23 +18,24 @@ import { ApplicationStatusBadge } from "../components/ApplicationStatusBadge.tsx
 export function useApplicationColumns(
   onAction: (application: Application) => void,
 ): IDataTableColumn<Application>[] {
+  const t = useRegistryText();
   const { i18n } = useHost();
   const { language } = i18n;
   return [
     {
       id: "clientName",
-      header: i18n.t("applications.name"),
+      header: t("applicationsName"),
       isSortable: true,
       cell: (application) => <ApplicationName application={application} />,
     },
     {
       id: "status",
-      header: i18n.t("applications.status"),
+      header: t("applicationsStatus"),
       cell: (application) => <ApplicationStatusBadge status={application.status} />,
     },
     {
       id: "registeredAt",
-      header: i18n.t("applications.registeredAt"),
+      header: t("applicationsRegisteredAt"),
       isSortable: true,
       cell: (application) => (
         <span className="text-fg-muted">{formatTimestamp(language, application.registeredAt)}</span>
@@ -41,13 +43,13 @@ export function useApplicationColumns(
     },
     {
       id: "lastUsedAt",
-      header: i18n.t("applications.lastUsedAt"),
+      header: t("applicationsLastUsedAt"),
       isSortable: true,
       cell: ({ lastUsedAt }) => <ApplicationLastUse lastUsedAt={lastUsedAt} />,
     },
     {
       id: "actions",
-      header: <span className="sr-only">{i18n.t("applications.actions")}</span>,
+      header: <span className="sr-only">{t("applicationsActions")}</span>,
       align: "end",
       cell: (application) => <ApplicationActionButton application={application} onClick={onAction} />,
     },

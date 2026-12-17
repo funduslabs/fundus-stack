@@ -1,7 +1,7 @@
 import { EmptyState } from "@fundusstack/ui";
 import { AppWindow } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * That the user allowed no application yet, and how one appears.
@@ -9,12 +9,12 @@ import { useHost } from "../../../hooks/useHost.ts";
  * @returns The empty state.
  */
 export function MyApplicationsEmpty(): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   return (
     <EmptyState
       icon={<AppWindow />}
-      title={i18n.t("myApplications.empty")}
-      description={i18n.t("myApplications.emptyDescription")}
+      title={t("myApplicationsEmpty")}
+      description={t("myApplicationsEmptyDescription")}
     />
   );
 }

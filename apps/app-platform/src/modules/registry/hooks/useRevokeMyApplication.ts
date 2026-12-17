@@ -3,6 +3,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 import { useHost } from "../../../hooks/useHost.ts";
 import { authorizedApplicationsPathOf } from "../services/authorizedApplicationsPathOf.ts";
 import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
+import { useRegistryText } from "./useRegistryText.ts";
 
 /**
  * Revokes an application the user authorised: its consents in every
@@ -12,7 +13,8 @@ import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplicatio
  * @returns The mutation.
  */
 export function useRevokeMyApplication(): UseMutationResult<Response, Error, IAuthorizedApplication> {
-  const { i18n, session, fetch } = useHost();
+  const t = useRegistryText();
+  const { session, fetch } = useHost();
   const queryClient = useQueryClient();
   const userId = session.principal.id;
   return useMutation({
@@ -21,11 +23,11 @@ export function useRevokeMyApplication(): UseMutationResult<Response, Error, IAu
         method: "DELETE",
       }),
     onSuccess: (_response, application) => {
-      toast(i18n.t("myApplications.revoked", { application: application.attributes.name }), {
+      toast(t("myApplicationsRevoked", { application: application.attributes.name }), {
         variant: "success",
       });
     },
-    onError: () => toast(i18n.t("myApplications.revokeFailed"), { variant: "error" }),
+    onError: () => toast(t("myApplicationsRevokeFailed"), { variant: "error" }),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["platform", "users", userId, "applications"] }),
   });

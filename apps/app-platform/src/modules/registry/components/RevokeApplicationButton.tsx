@@ -11,8 +11,8 @@ import {
   Button,
 } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRevokeApplicationButtonProps } from "../interfaces/IRevokeApplicationButtonProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * Revokes an application the user authorised, after the user confirmed it.
@@ -25,29 +25,29 @@ export function RevokeApplicationButton({
   isPending,
   onConfirm,
 }: IRevokeApplicationButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
           size="sm"
           isLoading={isPending}
-          aria-label={i18n.t("myApplications.revokeOne", { application: name })}
+          aria-label={t("myApplicationsRevokeOne", { application: name })}
         >
-          {i18n.t("myApplications.revoke")}
+          {t("myApplicationsRevoke")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{i18n.t("myApplications.confirmTitle", { application: name })}</AlertDialogTitle>
+          <AlertDialogTitle>{t("myApplicationsConfirmTitle", { application: name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {i18n.t("myApplications.confirmDescription", { application: name })}
+            {t("myApplicationsConfirmDescription", { application: name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("myApplications.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{t("myApplicationsCancel")}</AlertDialogCancel>
           <AlertDialogAction variant="danger" onClick={onConfirm}>
-            {i18n.t("myApplications.revoke")}
+            {t("myApplicationsRevoke")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

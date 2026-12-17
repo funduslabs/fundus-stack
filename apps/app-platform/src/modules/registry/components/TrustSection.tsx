@@ -1,6 +1,6 @@
 import { PageSection } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useTrustText } from "../hooks/useTrustText.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * What a server of a customer service or customer module trusts, and why
@@ -9,14 +9,14 @@ import { useTrustText } from "../hooks/useTrustText.ts";
  * @returns The section.
  */
 export function TrustSection(): JSX.Element {
-  const t = useTrustText();
+  const t = useRegistryText();
   return (
-    <PageSection title={t("trustTitle")} description={t("trustIntro")}>
+    <PageSection title={t("authorityTrustTitle")} description={t("authorityTrustIntro")}>
       <ul className="flex list-disc flex-col gap-2 pl-5 text-fg-muted">
-        <li>{t("trustServer")}</li>
-        <li>{t("trustOthers")}</li>
-        <li>{t("trustRotation")}</li>
-        <li>{t("trustServerCertificate")}</li>
+        <li>{t("authorityTrustServer")}</li>
+        <li>{t("authorityTrustOthers")}</li>
+        <li>{t("authorityTrustRotation")}</li>
+        <li>{t("authorityTrustServerCertificate")}</li>
       </ul>
     </PageSection>
   );

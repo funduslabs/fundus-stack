@@ -1,8 +1,9 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { APPLICATION_ACTION_TEXTS } from "../constants/APPLICATION_ACTION_TEXTS.ts";
 import { applicationActionOf } from "../services/applicationActionOf.ts";
 import type { IApplicationActionButtonProps } from "../interfaces/IApplicationActionButtonProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * The button that blocks an active application or unblocks a blocked one,
@@ -15,17 +16,18 @@ export function ApplicationActionButton({
   application,
   onClick,
 }: IApplicationActionButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   const name = application.clientName ?? application.id;
-  const isBlock = applicationActionOf(application.status) === "block";
+  const action = applicationActionOf(application.status);
+  const texts = APPLICATION_ACTION_TEXTS[action];
   return (
     <Button
       size="sm"
-      variant={isBlock ? "secondary" : "ghost"}
-      aria-label={i18n.t(isBlock ? "applications.blockLabel" : "applications.unblockLabel", { name })}
+      variant={action === "block" ? "secondary" : "ghost"}
+      aria-label={t(texts.label, { name })}
       onClick={() => onClick(application)}
     >
-      {i18n.t(isBlock ? "applications.block" : "applications.unblock")}
+      {t(texts.button)}
     </Button>
   );
 }

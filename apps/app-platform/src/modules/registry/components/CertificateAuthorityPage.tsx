@@ -3,7 +3,7 @@ import { Alert, Button, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useTrustText } from "../hooks/useTrustText.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { CertificateSection } from "./CertificateSection.tsx";
 import { TrustSection } from "./TrustSection.tsx";
 
@@ -15,17 +15,17 @@ import { TrustSection } from "./TrustSection.tsx";
  * @returns The page.
  */
 export function CertificateAuthorityPage(): JSX.Element {
-  const t = useTrustText();
+  const t = useRegistryText();
   const { i18n } = useHost();
   const authority = useCertificateAuthority();
   return (
     <Page>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("authorityPageTitle")} description={t("authorityPageDescription")} />
       <TrustSection />
       {authority.isError ? (
         <Alert
           tone="danger"
-          title={t("loadFailed")}
+          title={t("authorityLoadFailed")}
           actions={
             <Button size="sm" onClick={() => void authority.refetch()}>
               {t("retry")}

@@ -1,7 +1,7 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IApplicationStatusBadgeProps } from "../interfaces/IApplicationStatusBadgeProps.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
  * Whether an application is active or blocked.
@@ -10,14 +10,14 @@ import type { IApplicationStatusBadgeProps } from "../interfaces/IApplicationSta
  * @returns The badge.
  */
 export function ApplicationStatusBadge({ status }: IApplicationStatusBadgeProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useRegistryText();
   return status === "blocked" ? (
     <Badge tone="danger" hasDot>
-      {i18n.t("applications.blocked")}
+      {t("applicationsBlocked")}
     </Badge>
   ) : (
     <Badge tone="success" hasDot>
-      {i18n.t("applications.active")}
+      {t("applicationsActive")}
     </Badge>
   );
 }
