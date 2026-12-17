@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/service-platform",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "private": true,
   "description": "The platform monolith of the Fundus Stack: identity, tenants, authorisation API, registry, webhooks and realtime events.",
   "license": "Apache-2.0",
