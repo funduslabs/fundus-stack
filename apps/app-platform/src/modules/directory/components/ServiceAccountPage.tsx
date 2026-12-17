@@ -2,6 +2,7 @@ import { useServiceAccount } from "@fundusstack/platform-sdk/react";
 import { Page, Skeleton } from "@fundusstack/ui";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
+import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";
 import { ServiceAccountDetails } from "./ServiceAccountDetails.tsx";
 import { ServiceAccountReadError } from "./ServiceAccountReadError.tsx";
 
@@ -10,9 +11,10 @@ import { ServiceAccountReadError } from "./ServiceAccountReadError.tsx";
  * its owner and expiry, suspending, reactivating and deleting it, its
  * client credentials, and the roles and permissions given to it.
  *
+ * @param props The access given to the account, from the access screens.
  * @returns The page.
  */
-export function ServiceAccountPage(): JSX.Element {
+export function ServiceAccountPage({ accessSection }: IAccessSlotProps): JSX.Element {
   const { serviceAccountId } = useParams({ strict: false });
   const account = useServiceAccount(serviceAccountId);
   function handleRetry(): void {
@@ -26,5 +28,5 @@ export function ServiceAccountPage(): JSX.Element {
     );
   }
   if (account.isError) return <ServiceAccountReadError error={account.error} onRetry={handleRetry} />;
-  return <ServiceAccountDetails serviceAccount={account.data} />;
+  return <ServiceAccountDetails serviceAccount={account.data} accessSection={accessSection} />;
 }

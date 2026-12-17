@@ -39,7 +39,7 @@ export function useClientCredentialIssue({
       const publicKey = kind === "key" ? publicKeyOf(publicKeyText) : undefined;
       const isRefused = kind === "key" && publicKey === undefined;
       setIsPublicKeyRefused(isRefused);
-      if (!isRefused) void request.issue(name.trim(), publicKey);
+      if (!isRefused) request.issue({ name: name.trim(), publicKey });
     },
     handleClose: () => {
       // A secret being created would be live without anyone having seen it.
