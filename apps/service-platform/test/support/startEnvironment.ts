@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startOtlpCollector } from "../stubs/startOtlpCollector.ts";
+import { startHostServer } from "../stubs/startHostServer.ts";
 import { startStubProduct } from "../stubs/startStubProduct.ts";
 import { startWebhookReceiver } from "../stubs/startWebhookReceiver.ts";
 import { startContainers } from "./containers/startContainers.ts";
@@ -15,6 +16,7 @@ import { harnessOperatorEmail } from "./identity/harnessOperatorEmail.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { internalDirectoryOf } from "./service/internalDirectoryOf.ts";
 import { internalTlsOf } from "./service/internalTlsOf.ts";
+import { hostDirectory } from "./service/hostDirectory.ts";
 import { startGateway } from "./service/startGateway.ts";
 import { startService } from "./service/startService.ts";
 import { waitForReadiness } from "./service/waitForReadiness.ts";
@@ -26,7 +28,7 @@ import { testBaseHost } from "./testBaseHost.ts";
 /**
  * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
  * Mailpit containers (empty), the build of the sample remote, the run's
- * internal authority, the stub product, the webhook receiver and the stub OTLP collector, then the service as a real process with a generated test
+ * internal authority, the stub product, the image of `app-platform`, the webhook receiver and the stub OTLP collector, then the service as a real process with a generated test
  * `fundus.config.yaml`, waits until it has migrated the database and
  * written the SpiceDB schema, then `service-gateway` in front of it on the
  * public port (`service`), and saves the platform's published OpenAPI
@@ -50,6 +52,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     startOtlpCollector(),
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
+  const hostServer = await startHostServer(hostDirectory());
   const stubProduct = await startStubProduct({ servicePort, moduleDirectory, tls: certificates.product });
   const tls = internalTlsOf(runDirectory);
   const configFile = writeTestConfig({
@@ -72,6 +75,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     port: servicePort,
     platformPort,
     platformUrl: `https://localhost:${platformPort}`,
+    appPlatformUrl: hostServer.url,
     tls: tls.gateway,
     valkeyUrl: containers.valkey.url,
     // All addresses: its certificate is for `localhost`, whichever address that is.
@@ -107,6 +111,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     internalFetch: internalFetch.fetch,
     wayOutUrl: `https://localhost:${wayOutPort}`,
     stubProduct,
+    hostServer,
     webhookReceiver,
     otlpCollector,
     metricsUrl: `http://127.0.0.1:${prometheusPort}/metrics`,

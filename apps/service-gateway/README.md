@@ -152,7 +152,7 @@ fallback to plain HTTP. Renewed files are used for new connections within `reloa
 and streams finish on the old ones. Without `tls` the gateway logs a warning at start that these connections are not
 encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
 
-Later tickets move the rest of the entry point here: rate limits (FUN-162) and the host page with its CSP (FUN-157).
+Later tickets move the rest of the entry point here: rate limits (FUN-162).
 
 ## Customer services
 
@@ -203,6 +203,31 @@ module's server (note "Module federation", Module proxy; `src/modules/moduleProx
   `private, max-age=31536000, immutable` and kept in the Valkey of `valkey.url` for a week, up to 8 MiB, under the
   tenant, the module and the hash of the path, once it arrived whole: a file served to one tenant is never served to
   another. Without `valkey.url`, or while Valkey does not answer, every file is fetched.
+
+## Host page
+
+With `appPlatformUrl` the gateway serves the host `app-platform` (note "Architecture overview";
+`src/modules/hostPage/`): every `GET` and `HEAD` in normalized form at the address of an active tenant, outside `/api`,
+`/_modules`, `/_openapi`, `/_internal`, `/.well-known`, `/health` and `/version`, goes with `GET` to `app-platform`,
+without the query, a cookie or a credential. Its image serves static files over plain HTTP, so the gateway reaches it
+as `appPlatformUrl` says, also with `tls`; it holds no credential or data. The image answers a file of the build or,
+for every other path, the page, so the host's router handles the path; a missing file below `/static/` is `404`.
+
+- **Files** keep the media type and caching of `app-platform`.
+- **The page** gets a fresh nonce in place of `__FUNDUS_CSP_NONCE__`, `Cache-Control: no-store` and the Content
+  Security Policy: `default-src 'self'`, scripts, images, fonts and connections of the tenant's origin only, styles
+  only with the nonce, no objects, frames, base or foreign forms. A browser without the cookie `fundus_browser` gets
+  it, for the sign-in API only.
+- **Local modules.** For a request with a session, the gateway looks up the modules (`X-Fundus-Lookup: modules`) and
+  adds the origin of each active local module of the user to `script-src`, `style-src`, `img-src`, `font-src` and
+  `connect-src`, with its WebSocket (`ws:`) for the development server. The platform names them only while the user
+  holds `platform.develop_modules`; another user of the tenant never gets them. Without a session, or when the lookup
+  fails, the page has the policy without them.
+- Every answer has `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and
+  `Cross-Origin-Opener-Policy: same-origin`. The gateway checks no permission: the page is public, its API calls are
+  not.
+
+Without `appPlatformUrl` these paths still go to `service-platform`, until its image no longer carries the host.
 
 ## Way out
 

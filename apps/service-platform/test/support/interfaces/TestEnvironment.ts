@@ -25,6 +25,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly internalFetch: IMtlsFetch["fetch"];
   /** The stub product that records requests and verifies platform JWTs. */
   readonly stubProduct: StubProduct;
+  /** The image of `app-platform`: the build of the host, which the gateway forwards. */
+  readonly hostServer: { readonly url: string; readonly stop: () => Promise<void> };
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
   /** The stub OTLP collector the service exports traces and metrics to. */
