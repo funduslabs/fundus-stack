@@ -68,7 +68,7 @@ image is `node /app/serve.mjs health`.
    `/<slug>` and `/<slug>/$`, and pages once mounted stay), so the router
    never meets a match without its route. While a module loads its address
    shows a loading state; when it is unavailable or defective, a page that
-   says so (with a reload for an unavailable one).
+   says so (with a reload for an unavailable one; `components/ModuleStatusPage.tsx`).
 4. **Plugins.** Everything a module adds is a plugin of an extension point
    of the host (`PLATFORM_EXTENSION_POINTS`, see
    [`.docs/host-extension-points-and-events.md`](../../.docs/host-extension-points-and-events.md)):
@@ -131,6 +131,17 @@ image is `node /app/serve.mjs health`.
    are in its own locales (`useDirectoryText`); every request runs in a
    query hook of its `hooks/`. The client secret is created by a mutation on
    a query client of the dialog's own, dropped with the dialog.
+
+   Products, applications, customer services and the certificate authority
+   are the host domain [`src/modules/registry/`](./src/modules/registry/)
+   (named after the `registry` module of `service-platform`, which holds the
+   organisation's customer services and their certificate authority). Its
+   texts are in its own locales (`useRegistryText`, keys prefixed by screen:
+   `products…`, `applications…`, `myApplications…`, `authority…`); every
+   request runs in a query hook of its `hooks/` or of
+   `@fundusstack/platform-sdk/react`. The permissions the navigation and the
+   registry both check (`platform.manage_applications`,
+   `platform.manage_services`) are in the shared `PLATFORM_PERMISSIONS`.
    - `/organization/products` (`platform.manage_organization` in the
      sidebar): every product the installation offers, marked as enabled or not
      enabled for the organisation, read-only. Organisations never enable or
@@ -156,9 +167,8 @@ image is `node /app/serve.mjs health`.
      `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
      create and rotate send no `Idempotency-Key`, so the platform keeps no
      copy of the secret.
-   - `/organization/customer-services` (`platform.manage_services`), in
-     [`src/modules/registry/`](./src/modules/registry/): the services the
-     organisation runs itself, with name (a link), slug, URL and status, and
+   - `/organization/customer-services` (`platform.manage_services`): the
+     services the organisation runs itself, with name (a link), slug, URL and status, and
      registering one (slug `x-…`, name, `https` URL and the certificate
      authority of its server, also `?action=register`). The platform's
      refusals show at their field: a taken slug, a URL at a loopback,
@@ -168,11 +178,10 @@ image is `node /app/serve.mjs health`.
      enabling and removing it.
    - `/organization/certificate-authority` (sidebar for
      `platform.manage_services` or `platform.manage_modules`, read with
-     `platform.view_directory`), in [`src/modules/trust/`](./src/modules/trust/):
-     what the servers of customer services and customer modules trust, and
-     the certificate of the organisation's own authority with its fingerprint
-     and validity, to copy or download as `certificate-authority.pem`. The
-     platform never shows its key.
+     `platform.view_directory`): what the servers of customer services and
+     customer modules trust, and the certificate of the organisation's own
+     authority with its fingerprint and validity, to copy or download as
+     `certificate-authority.pem`. The platform never shows its key.
    - Teams, roles and permissions: see below.
 
    Permissions only hide controls; the platform decides (an unknown resource
@@ -180,6 +189,7 @@ image is `node /app/serve.mjs health`.
    in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate
    excepted).
    Application changes read the resource again with its `ETag`
+   (`useReadApplication`, a query fetched afresh on each click)
    just before they ask, so the question describes that state (when access
    ends, for example) and the change is sent against it; only the latest
    click may ask. When the answer to an acquisition is lost, its dialog
@@ -203,8 +213,9 @@ navigation, so the console starts afresh with the new session.
 Any other address without a session shows the sign-in, which returns to it:
 `startHost` gets that from `src/index.tsx` as a callback (`renderSignIn`), as
 shared code imports no domain.
-"My applications" (`/account/applications`, from the user menu) lists the
-applications the user allowed to act as them and revokes them.
+"My applications" (`/account/applications`, from the user menu, in the
+registry domain) lists the applications the user allowed to act as them and
+revokes them.
 
 ## Profile
 
@@ -353,22 +364,22 @@ are the same route objects in every router of the page.
 
 The layout follows policy 07 § 7.2: shared code in the top-level folders,
 each domain in `src/modules/<domain>/` (FUN-237 moves the remaining
-folders `pages/` and `organization/` there).
+folder `pages/` there).
 
-| Path                              | Contents                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/index.tsx`                   | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
-| `src/components/`                 | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
-| `src/hooks/`                      | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
-| `src/providers/`                  | The host's context and the product focus                                                                                       |
-| `src/services/`                   | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
-| `src/interfaces/`                 | The interfaces of the shared code                                                                                              |
-| `src/constants/`                  | Shared constants: permissions, paths, limits                                                                                   |
-| `src/locales/`                    | The host's English and German texts                                                                                            |
-| `src/modules/`                    | Host domains named after the modules of `service-platform`                                                                     |
-| `src/routes/`                     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
-| `src/pages/`, `src/organization/` | Screens that move to their domains                                                                                             |
-| `src/testing/`                    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
+| Path              | Contents                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.tsx`   | The entry: fonts, styles, then a screen without the console or `startHost`, after `src/cspNonce.ts` (first entry of the build) |
+| `src/components/` | `HostConsole`, the shell, sidebar, menus and compositions of `@fundusstack/ui` they share                                      |
+| `src/hooks/`      | Shared hooks: `useHost`, sign-out, the command menu, focus, debouncing, scoped query keys                                      |
+| `src/providers/`  | The host's context and the product focus                                                                                       |
+| `src/services/`   | Bootstrap (`startHost`, `bootHost`), loading and checking modules, the access check, JSON:API                                  |
+| `src/interfaces/` | The interfaces of the shared code                                                                                              |
+| `src/constants/`  | Shared constants: permissions, paths, limits                                                                                   |
+| `src/locales/`    | The host's English and German texts                                                                                            |
+| `src/modules/`    | Host domains named after the modules of `service-platform`                                                                     |
+| `src/routes/`     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
+| `src/pages/`      | Screens that move to their domains                                                                                             |
+| `src/testing/`    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
 ## Development
 
