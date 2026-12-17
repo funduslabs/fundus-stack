@@ -63,13 +63,15 @@ describe("composeSchema", () => {
   it("gives only services the permissions of services, which no role or assignment holds", () => {
     const schema = composeSchema({ permissions, products: [] });
     expect(schema).toContain("relation service: service_account\n");
-    expect(schema).toContain("permission platform_write_relationships = service\n");
+    expect(schema).toContain("permission platform_write_relationships = service + event_publisher\n");
     expect(schema).toContain("relation event_publisher: service_account\n");
     expect(schema).toContain("permission platform_publish_events = service + event_publisher\n");
     expect(schema).toContain(
-      "permission platform_check_access = platform_view_access + (service & member)\n",
+      "permission platform_check_access = platform_view_access + (service & member) + (event_publisher & member)\n",
     );
-    expect(schema).toContain("permission platform_read_relationships = platform_view_access + service\n");
+    expect(schema).toContain(
+      "permission platform_read_relationships = platform_view_access + service + event_publisher\n",
+    );
     expect(schema).not.toContain("assigned_platform_write_relationships");
     expect(schema).toMatch(/definition product_namespace \{[^}]*relation writer: service_account/u);
   });
@@ -79,6 +81,14 @@ describe("composeSchema", () => {
     expect(schema).toMatch(
       /definition customer_permission \{[^}]*relation tenant: tenant[^}]*relation assignee: user \| service_account \| team#member \| team#all_members[^}]*relation role: role[^}]*permission held = \(tenant->owner \+ assignee \+ role->assignee\) & tenant->member/u,
     );
+  });
+
+  it("gives the resources of customer services owners, editors, viewers and a parent to inherit from", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toContain("permission manage = (owner + parent->manage) & tenant->member\n");
+    expect(schema).toContain("permission edit = (owner + editor + parent->edit) & tenant->member\n");
+    expect(schema).toContain("permission view = (owner + editor + viewer + parent->view) & tenant->member\n");
+    expect(schema).toMatch(/definition customer_resource \{[^}]*relation parent: customer_resource/u);
   });
 
   it("lets a delegate act for its delegator only while both are members, until it expires", () => {
