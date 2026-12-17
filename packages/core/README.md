@@ -29,7 +29,8 @@ runs in Node and the browser.
   `ActorDelegate`), `eventEnvelopeSchema`, `actorSchema`: the event every
   service sends and every webhook receives. `data` and `actor` carry ids,
   never names; a pseudonymised person is a `user` whose `id` is a pseudonym
-  (`psn_…`)
+  (`psn_…`). `traceparent` names the span that published the event; it
+  travels only between the services of the installation
 
 ## Tests
 
