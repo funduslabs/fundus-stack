@@ -1,14 +1,14 @@
 import type { ILoginAction } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { IDisabledActions } from "../interfaces/IDisabledActions.ts";
 
-/** The actions of the `LoginScreen` that are off for a while, and how to turn one off. */
-export interface DisabledActions {
-  readonly disabledActions: readonly ILoginAction[];
-  readonly disableFor: (action: ILoginAction, seconds: number) => void;
-}
-
-/** Actions that are off for some seconds after a `429`; their timers end with the screen. */
-export function useDisabledActions(): DisabledActions {
+/**
+ * Actions of the `LoginScreen` that are off for some seconds after a
+ * `429`; their timers end with the screen.
+ *
+ * @returns The actions that are off, and how to turn one off.
+ */
+export function useDisabledActions(): IDisabledActions {
   const [disabledActions, setDisabledActions] = useState<readonly ILoginAction[]>([]);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const disableFor = useCallback((action: ILoginAction, seconds: number) => {

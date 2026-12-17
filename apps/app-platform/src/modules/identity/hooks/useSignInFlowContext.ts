@@ -1,0 +1,48 @@
+import type { ILoginStep } from "@fundusstack/ui";
+import { useCallback, useRef, useState } from "react";
+import type { IPendingSignIn } from "../interfaces/IPendingSignIn.ts";
+import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
+import type { ISignInFlowState } from "../interfaces/ISignInFlowState.ts";
+import type { IUseSignInFlowArgs } from "../interfaces/IUseSignInFlowArgs.ts";
+import { rememberSignIn } from "../services/rememberSignIn.ts";
+import { useAuthText } from "./useAuthText.ts";
+import { useDisabledActions } from "./useDisabledActions.ts";
+
+/**
+ * The state of the sign-in flow, and what its steps read and change.
+ *
+ * @param args The API, the texts' language, the `Retry-After` and what follows the sign-in.
+ * @returns The steps' context and the state the screen shows.
+ */
+export function useSignInFlowContext(
+  args: IUseSignInFlowArgs,
+): readonly [ISignInFlowContext, ISignInFlowState] {
+  const requests = args.api;
+  const t = useAuthText(args.language);
+  const signIn = useRef<IPendingSignIn | undefined>(undefined);
+  const [step, setStep] = useState<ILoginStep | undefined>(undefined);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [isPending, setIsPending] = useState(false);
+  const [hasLostRecoveryCodes, setHasLostRecoveryCodes] = useState(false);
+  const [isStalled, setIsStalled] = useState(false);
+  const { disabledActions, disableFor } = useDisabledActions();
+  const remember = useCallback((pendingSignIn: IPendingSignIn | undefined) => {
+    signIn.current = pendingSignIn;
+    rememberSignIn(pendingSignIn);
+  }, []);
+  const flow: ISignInFlowContext = {
+    requests,
+    t,
+    retryAfter: args.retryAfter,
+    onComplete: args.onComplete,
+    signIn: () => signIn.current,
+    remember,
+    setStep,
+    setError,
+    setIsPending,
+    setIsStalled,
+    setHasLostRecoveryCodes,
+    disableFor,
+  };
+  return [flow, { step, hasLostRecoveryCodes, isStalled, error, isPending, disabledActions }];
+}
