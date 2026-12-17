@@ -21,6 +21,7 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   await Promise.all(world.pausedContainers.map((container) => setContainerPaused(container, "running")));
   await Promise.allSettled(world.backgroundRequests);
   await Promise.all(world.replicas.map((replica) => replica.stop()));
+  await Promise.all(world.hostServers.map((server) => server.stop()));
   await world.targetServer?.close();
   await writeTestRelationships(world.environment.spiceDb, {
     operation: "touch",

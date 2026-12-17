@@ -7,7 +7,9 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
 
 /**
  * Asks `app-platform` for the path with `GET`, without the query, a cookie
- * or a credential, and without following a redirect.
+ * or a credential, and without following a redirect, over the transport of
+ * the installation: mutual TLS with `gateway.tls`, which refuses an `http:`
+ * address.
  *
  * @param args - The request and the address of `app-platform`.
  * @returns The answer of `app-platform`, or `bad_gateway`, `gateway_timeout`
@@ -28,7 +30,7 @@ export async function fetchHostFile(args: IServeHostPageArgs): Promise<IResult<R
   const timeout = AbortSignal.timeout(args.application.config.durations.forwardTimeout);
   const base = args.appPlatformUrl.replace(/\/+$/u, "");
   const answer = await attempt(() =>
-    fetch(`${base}${args.rawPath}`, {
+    args.application.transport.fetch(`${base}${args.rawPath}`, {
       // HEAD too: the page is answered with the length it has after its nonce is set.
       method: "GET",
       headers,

@@ -79,13 +79,17 @@ services:
     networks: [platform]
 
   # The host page: the build of app-platform, served as static files over
-  # plain HTTP to the gateway alone, which sets its Content Security Policy.
+  # mutual TLS to the gateway alone, which sets its Content Security Policy.
   # It starts before the gateway, which forwards every page to it.
   app-platform:
     image: ${FUNDUS_APP_PLATFORM_IMAGE:-app-platform:dev}
     build:
       context: ../..
       dockerfile: apps/app-platform/Dockerfile
+    volumes:
+      - ./app-platform.config.yaml:/etc/fundus/fundus.config.yaml:ro
+      # Its certificate of the internal authority (./generate-certificates.sh).
+      - ./certificates/app-platform:/run/fundus/tls:ro
     restart: unless-stopped
     networks: [host]
 

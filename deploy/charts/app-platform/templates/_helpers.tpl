@@ -46,3 +46,16 @@ app.kubernetes.io/component: host
 {{- printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) }}
 {{- end }}
 {{- end }}
+
+{{/*
+The `appPlatform` section of its fundus.config.yaml: with mutual TLS the
+files of its certificate of the internal authority, which is also the only
+authority of its clients (the gateway).
+*/}}
+{{- define "app-platform.config" -}}
+{{- $section := dict "logLevel" .Values.logLevel }}
+{{- if .Values.global.fundus.mtls.enabled }}
+{{- $_ := set $section "tls" (dict "certificateFile" "/etc/fundus-tls/tls.crt" "privateKeyFile" "/etc/fundus-tls/tls.key" "authorityFile" "/etc/fundus-tls/ca.crt") }}
+{{- end }}
+{{- toYaml (dict "appPlatform" $section) }}
+{{- end }}

@@ -7,7 +7,7 @@
 # client certificate for each named product (DNS names: the name,
 # host.docker.internal and localhost).
 #
-#   ./generate-certificates.sh            # the platform and the gateway
+#   ./generate-certificates.sh            # the platform, the gateway and app-platform
 #   ./generate-certificates.sh example    # also certificates/products/example
 set -eu
 
@@ -57,6 +57,7 @@ issue() {
 
 issue platform service-platform serverAuth,clientAuth platform
 issue gateway service-gateway serverAuth,clientAuth gateway
+issue app-platform app-platform serverAuth app-platform
 for product in "$@"; do
   issue "products/$product" "$product" serverAuth,clientAuth "$product,host.docker.internal,localhost"
 done

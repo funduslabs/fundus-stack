@@ -84,6 +84,8 @@ export interface PlatformWorld extends IWorld {
   startsReplicas: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
+  /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
+  hostServers: { readonly stop: () => Promise<void> }[];
   /** Mail servers of the scenario's own, closed after it. */
   mailServers: Server[];
   /** The config file of the self-hosted installation the scenario started. */

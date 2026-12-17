@@ -12,7 +12,9 @@ import type { InternalCertificates } from "../../support/interfaces/InternalCert
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
+import { hostDirectory } from "../../support/service/hostDirectory.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
+import { startHostServer } from "../../stubs/startHostServer.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeInternalCertificates } from "../../support/service/writeInternalCertificates.ts";
@@ -56,8 +58,14 @@ Given(
       { timeoutMs: 60_000, description: "the platform with mutual TLS to become ready" },
     );
     const wayOutPort = await findFreePort();
+    // An image of app-platform with a certificate of the scenario's authority, the only one its gateway trusts.
+    const hostServer = await startHostServer({
+      directory: hostDirectory(),
+      tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
+    });
+    this.hostServers.push(hostServer);
     const gateway = await startGateway({
-      appPlatformUrl: environment.hostServer.url,
+      appPlatformUrl: hostServer.url,
       // All addresses: its certificate is for `localhost`, whichever address that is.
       wayOut: testWayOut({ port: wayOutPort }),
       ...(this.publicAuthorityFile === undefined

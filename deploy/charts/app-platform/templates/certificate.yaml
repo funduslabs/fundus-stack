@@ -1,0 +1,34 @@
+{{- if .Values.global.fundus.mtls.enabled }}
+{{- $fullname := include "app-platform.fullname" . }}
+{{- $ref := deepCopy .Values.global.fundus.mtls.issuerRef }}
+{{- $_ := set $ref "name" (tpl (required "global.fundus.mtls.issuerRef.name is required with global.fundus.mtls.enabled" $ref.name) .) }}
+# The server certificate of app-platform of the internal authority, from the
+# same issuer as the platform's and the gateway's: the
+# gateway reaches the host page over mutual TLS only, so nobody inside the
+# cluster can rewrite it on the way. cert-manager renews it `renewBefore` its
+# end; the server reads the files again without a restart.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $fullname }}-internal-tls
+  labels:
+    {{- include "app-platform.labels" . | nindent 4 }}
+spec:
+  secretName: {{ $fullname }}-internal-tls
+  commonName: app-platform
+  dnsNames:
+    - {{ $fullname }}
+    - {{ $fullname }}.{{ .Release.Namespace }}.svc
+    - {{ $fullname }}.{{ .Release.Namespace }}.svc.cluster.local
+  duration: {{ .Values.global.fundus.mtls.duration }}
+  renewBefore: {{ .Values.global.fundus.mtls.renewBefore }}
+  usages:
+    - digital signature
+    - server auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    {{- toYaml $ref | nindent 4 }}
+{{- end }}

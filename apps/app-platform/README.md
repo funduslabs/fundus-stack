@@ -21,16 +21,21 @@ docker build -f apps/app-platform/Dockerfile -t app-platform .
 scripts/smokeTestAppImage.sh app-platform
 ```
 
-The image serves the build on port 8080 ([`Caddyfile`](./Caddyfile)): files
-below `/static/` cached for good (a missing one is `404`), other files with
-`no-cache`, and every other path `index.html` with `no-store`. It sets no
-Content Security Policy: whoever forwards the page sets it and replaces
-`__FUNDUS_CSP_NONCE__` ([`src/cspNonce.ts`](./src/cspNonce.ts)).
+The image serves the build on port 8080 with
+[`@fundusstack/static-server`](../../packages/static-server/README.md), bundled
+into one file and started by [`serve.mjs`](./serve.mjs): files below
+`/static/` cached for good (a missing one is `404`), other files with
+`no-cache` and an `ETag`, and every other path `index.html` with `no-store`.
+It sets no Content Security Policy: `service-gateway` forwards the page, sets
+it and replaces `__FUNDUS_CSP_NONCE__` ([`src/cspNonce.ts`](./src/cspNonce.ts)).
 
-Caddy is built from source in the image (`xcaddy`) and runs on Alpine: the
-binary of the `caddy` image carries Go modules with fixable HIGH findings,
-which the Trivy scan in CI rejects. The Dockerfile raises each of them with
-a `--replace` until Caddy requires the fixed version itself.
+Its own `/etc/fundus/fundus.config.yaml` has an empty section `appPlatform`:
+plain HTTP, for a local run. An installation mounts one whose `appPlatform.tls`
+names the files of its certificate of the internal authority: then it serves
+only mutual TLS, answers `403` to a client without a certificate of that
+authority but its health checks (`/health/live`, `/health/ready`), and reads
+renewed files within a minute, without a restart. The health check of the
+image is `node /app/serve.mjs health`.
 
 ## What it does
 

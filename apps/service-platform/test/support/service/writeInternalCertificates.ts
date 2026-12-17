@@ -15,7 +15,7 @@ const VALID_FOR_MS = 86_400_000;
 /**
  * Creates an internal authority for a scenario with `@fundusstack/mtls`
  * and writes it to the folder with the certificates of the platform, the
- * gateway and the stub product, and a client certificate of another
+ * gateway, the stub product and app-platform, and a client certificate of another
  * authority.
  */
 export async function writeInternalCertificates(directory: string): Promise<InternalCertificates> {
@@ -46,6 +46,12 @@ export async function writeInternalCertificates(directory: string): Promise<Inte
       usages: ["server", "client"],
     }),
     product: await writeIssued({ authority: internal, directory, name: "stub-product", usages: ["server"] }),
+    appPlatform: await writeIssued({
+      authority: internal,
+      directory,
+      name: "app-platform",
+      usages: ["server"],
+    }),
     stranger: await writeIssued({ authority: other, directory, name: "stranger", usages: ["client"] }),
   };
 }

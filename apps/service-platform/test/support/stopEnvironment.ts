@@ -10,6 +10,7 @@ export async function stopEnvironment(environment: TestEnvironment): Promise<voi
   await Promise.all([
     environment.stubProduct.stop(),
     environment.hostServer.stop(),
+    environment.plainHostServer.stop(),
     environment.webhookReceiver.stop(),
     environment.otlpCollector.stop(),
     ...environment.containers.map((container) => container.stop()),

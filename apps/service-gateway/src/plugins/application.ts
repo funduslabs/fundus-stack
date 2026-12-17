@@ -46,7 +46,7 @@ export default definePlugin((nitroApp) => {
     telemetry: createTelemetry({ config: config.telemetry, build, logger }),
     readinessChecks: [
       createPlatformReadinessCheck({ config, transport }),
-      createAppPlatformReadinessCheck(config),
+      createAppPlatformReadinessCheck(config, transport),
     ],
     idempotencyStore: createMemoryIdempotencyStore(),
     addressBook: createAddressBook({ config, transport }),

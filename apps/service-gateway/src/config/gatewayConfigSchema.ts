@@ -25,13 +25,12 @@ export const gatewayConfigSchema = z
     /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
     platformUrl: z.url(),
     /**
-     * Base URL of `app-platform`, which serves the host page and its files as
-     * static files without credentials or data, so it is reached as the URL
-     * says, plain `http:` also with `tls`. The gateway forwards to it every
-     * `GET` and `HEAD` at a tenant's address outside the API, the module files
-     * and the services' own paths, and sets the Content Security Policy of the
-     * page itself. The plain `http:` hop is temporary: `app-platform` moves
-     * to mutual TLS with the internal authority (FUN-157, part D).
+     * Base URL of `app-platform`, which serves the host page and its files.
+     * The gateway forwards to it every `GET` and `HEAD` at a tenant's address
+     * outside the API, the module files and the services' own paths, and sets
+     * the Content Security Policy of the page itself. With `tls` it must be
+     * `https:`: the page's integrity matters, so it is reached over mutual
+     * TLS like every service of the installation.
      */
     appPlatformUrl: z.url(),
     /**
@@ -117,5 +116,9 @@ export const gatewayConfigSchema = z
   })
   .refine((config) => config.tls === undefined || new URL(config.platformUrl).protocol === "https:", {
     path: ["platformUrl"],
+    message: "Must be an https: URL when tls is set.",
+  })
+  .refine((config) => config.tls === undefined || new URL(config.appPlatformUrl).protocol === "https:", {
+    path: ["appPlatformUrl"],
     message: "Must be an https: URL when tls is set.",
   });

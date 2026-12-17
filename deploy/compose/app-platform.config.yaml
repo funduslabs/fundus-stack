@@ -1,0 +1,9 @@
+# Configuration of app-platform in the compose setup: the image's own
+# settings (the build, its app shell, /static/) and mutual TLS with the
+# internal authority (README: Mutual TLS). Only the gateway, with its
+# certificate of that authority, gets the host page.
+appPlatform:
+  tls:
+    certificateFile: /run/fundus/tls/tls.crt
+    privateKeyFile: /run/fundus/tls/tls.key
+    authorityFile: /run/fundus/tls/ca.crt
