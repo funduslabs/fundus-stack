@@ -49,3 +49,6 @@ export { resetTenantOwnerAccessRequestBodySchema } from "./schemas/resetTenantOw
 export { resendTenantOwnerInvitationHeadersSchema } from "./schemas/resendTenantOwnerInvitationHeadersSchema.ts";
 export { resendTenantOwnerInvitationPathSchema } from "./schemas/resendTenantOwnerInvitationPathSchema.ts";
 export { startDataDeletionWorker } from "./services/startDataDeletionWorker.ts";
+export { assertTenantActive } from "./services/assertTenantActive.ts";
+export { assertTenantChangeable } from "./services/assertTenantChangeable.ts";
+export { readTenant } from "./services/readTenant.ts";

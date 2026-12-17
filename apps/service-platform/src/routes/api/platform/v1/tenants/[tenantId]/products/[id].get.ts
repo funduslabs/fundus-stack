@@ -9,6 +9,7 @@ import {
   tenantProductsDocumentSchema,
   getTenantProductHandler,
 } from "../../../../../../../modules/registry/index.ts";
+import { readTenant } from "../../../../../../../modules/tenancy/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,6 +64,8 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, tenantProductPathSchema);
     const query = await readValidatedQuery(event, { schema: getTenantProductQuerySchema });
-    return getTenantProductHandler(readRequestContext(event), { path, query });
+    const context = readRequestContext(event);
+    await readTenant(context, { tenantId: path.tenantId });
+    return getTenantProductHandler(context, { path, query });
   },
 });

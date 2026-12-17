@@ -5,7 +5,6 @@ import {
   type OperationResult,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { readTenant } from "../../tenancy/services/readTenant.ts";
 import { listTenantProducts } from "../services/listTenantProducts.ts";
 import { toTenantProductResource } from "../mappers/toTenantProductResource.ts";
 import type { ListTenantProductsRequest } from "../interfaces/ListTenantProductsRequest.ts";
@@ -14,15 +13,14 @@ import { countActiveUsersOf } from "../services/countActiveUsersOf.ts";
 /**
  * `GET /tenants/{tenantId}/products`: a page of the products and extensions
  * of the installation with whether each is enabled for the tenant and, for
- * the enabled ones, how many active users hold `<slug>.use` (operators). An
- * unknown tenant is `404`.
+ * the enabled ones, how many active users hold `<slug>.use` (operators). The
+ * route has checked the tenant before.
  */
 export async function listTenantProductsHandler(
   context: RequestContext,
   input: ListTenantProductsRequest,
 ): Promise<OperationResult> {
   const { tenantId } = input.path;
-  await readTenant(context, { tenantId });
   const page = await listTenantProducts(context, {
     tenantId,
     query: input.query,
