@@ -45,6 +45,25 @@ Feature: List the resources the caller may use
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:listAuthorizedResources:400
+  Scenario: The relations internal to the schema are a bad request
+    Given the product "notes" is enabled for the organization "acme"
+    And "alice" gave the permission "notes.use" to "bob" in "acme"
+    And "alice" created the role "Writers" with the permissions "notes.manage" in "acme"
+    And "alice" gave the role "Writers" to "bob" in "acme"
+    And the product "notes" is not enabled any more for the organization "acme"
+    And the request header "Fundus-Consistency" is "full"
+    When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=tenant&filter[permission]=assigned_notes_use" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+    Given the request header "Fundus-Consistency" is "full"
+    When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=role&filter[permission]=grants_notes_manage" to tenant "acme"
+    Then the response status is 400
+    Given the request header "Fundus-Consistency" is "full"
+    When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=role&filter[permission]=notes_manage" to tenant "acme"
+    Then the response status is 400
+
   @operation:listAuthorizedResources:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=view" to tenant "acme"

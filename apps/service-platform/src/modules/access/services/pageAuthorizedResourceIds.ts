@@ -4,6 +4,7 @@ import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
+import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
@@ -14,13 +15,15 @@ import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
  * (SpiceDB `LookupResources`), sorted and paged by id. A subject of another
  * tenant has none, and a type of a product that is not enabled for the
  * tenant lists none (`typesOfEnabledProducts`). Unknown types or
- * permissions are `400`.
+ * permissions are `400`, and so are the relations internal to the schema
+ * (`assertNoSchemaInternal`).
  */
 export async function pageAuthorizedResourceIds(
   context: RequestContext,
   input: SubjectResourcesInput,
 ): Promise<ListPage<string>> {
   const { query, subject } = input;
+  assertNoSchemaInternal([{ type: query["filter[type]"], permission: query["filter[permission]"] }]);
   if (subject === undefined) return { rows: [] };
   const consistency = consistencyOf(input.consistency);
   const ids = await askSpiceDb(async () => {
