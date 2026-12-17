@@ -5,8 +5,8 @@ import {
   type OperationResult,
 } from "@fundusstack/server";
 import { parseInclude } from "../../../http/serverReaders.ts";
-import { toIncludedPermissions } from "../mappers/toIncludedPermissions.ts";
-import { toRoleResource } from "../mappers/toRoleResource.ts";
+import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
+import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { listRoles } from "../services/listRoles.ts";
 import { roleIncludes } from "../services/roleIncludes.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

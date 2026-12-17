@@ -1,4 +1,4 @@
-import type { Assignment } from "./Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /**
  * An assignment to turn into its SpiceDB relationship.

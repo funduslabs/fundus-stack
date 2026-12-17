@@ -1,4 +1,5 @@
-import type { AssignmentKind, LinkageEntry } from "../../access/index.ts";
+import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
+import type { LinkageEntry } from "../../../interfaces/LinkageEntry.ts";
 import type { AssignmentHolder } from "./AssignmentHolder.ts";
 
 /**

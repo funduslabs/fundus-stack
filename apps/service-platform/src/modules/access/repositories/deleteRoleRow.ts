@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
-import { accessRole } from "../tables/accessRole.ts";
+import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * Deletes a role; its permission rows go with it.

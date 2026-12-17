@@ -11,9 +11,9 @@ import {
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateRoleInput } from "../interfaces/CreateRoleInput.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
-import { toRole } from "../mappers/toRole.ts";
+import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";

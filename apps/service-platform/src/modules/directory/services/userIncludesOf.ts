@@ -3,14 +3,12 @@ import { hasTenantPermission, subjectOf } from "../../../shared/authorization/in
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import {
-  effectivePermissionIdsOf,
-  findRoleRows,
-  listSubjectAssignments,
-  loadRoles,
-  toIncludedPermissions,
-  toRoleResource,
-} from "../../access/index.ts";
+import { effectivePermissionIdsOf } from "../../../services/effectivePermissionIdsOf.ts";
+import { findRoleRows } from "../../../repositories/findRoleRows.ts";
+import { listSubjectAssignments } from "../../../services/listSubjectAssignments.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
+import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
+import { toRoleResource } from "../../../services/toRoleResource.ts";
 import type { UserIncludes } from "../interfaces/UserIncludes.ts";
 import type { UserIncludesInput } from "../interfaces/UserIncludesInput.ts";
 import { toTeamResource } from "../mappers/toTeamResource.ts";

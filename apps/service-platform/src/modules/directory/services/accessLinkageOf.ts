@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { effectivePermissionIdsOf, listSubjectAssignments } from "../../access/index.ts";
+import { effectivePermissionIdsOf } from "../../../services/effectivePermissionIdsOf.ts";
+import { listSubjectAssignments } from "../../../services/listSubjectAssignments.ts";
 import type { AccessLinkage } from "../interfaces/AccessLinkage.ts";
 import type { AccessLinkageInput } from "../interfaces/AccessLinkageInput.ts";
 

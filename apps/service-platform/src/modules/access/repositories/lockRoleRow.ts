@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
-import type { RoleRow } from "../interfaces/RoleRow.ts";
-import { accessRole } from "../tables/accessRole.ts";
+import type { RoleRow } from "../../../interfaces/RoleRow.ts";
+import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * Finds a role of the transaction's tenant and locks it until the

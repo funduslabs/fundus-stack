@@ -1,6 +1,6 @@
 import type { PageQuery } from "@fundusstack/server";
-import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
-import type { TransactionInput } from "./TransactionInput.ts";
+import type { TargetAssignmentsInput } from "../../../interfaces/TargetAssignmentsInput.ts";
+import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 
 /**
  * One page of the direct assignees of a role or permission, inside the

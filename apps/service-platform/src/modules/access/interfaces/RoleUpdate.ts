@@ -1,4 +1,4 @@
-import type { Role } from "./Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 
 /**
  * The result of a role update.

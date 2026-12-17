@@ -1,9 +1,9 @@
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleInTransactionInput } from "../interfaces/RoleInTransactionInput.ts";
 import { lockRoleRow } from "../repositories/lockRoleRow.ts";
-import { loadRoles } from "./loadRoles.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
 
 /**
  * Loads and locks a role the principal may change

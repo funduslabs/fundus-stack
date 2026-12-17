@@ -2,10 +2,10 @@ import { notFoundError, assertTenantPermission } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
-import { findRoleRows } from "../repositories/findRoleRows.ts";
-import { loadRoles } from "./loadRoles.ts";
+import { findRoleRows } from "../../../repositories/findRoleRows.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
 
 /**
  * Reads one role of the organization with its permissions. Needs

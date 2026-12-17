@@ -5,7 +5,7 @@ import { lookupPermittedIds } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { findUserIdsWithRoles } from "../../access/index.ts";
+import { findUserIdsWithRoles } from "../../../repositories/findUserIdsWithRoles.ts";
 import type { ListUsersInput } from "../interfaces/ListUsersInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { userSortValueOf } from "../mappers/userSortValueOf.ts";

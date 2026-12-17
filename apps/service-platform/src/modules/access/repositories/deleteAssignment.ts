@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { AssignmentKeyInput } from "../interfaces/AssignmentKeyInput.ts";
-import { accessAssignment } from "../tables/accessAssignment.ts";
+import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
 
 /**

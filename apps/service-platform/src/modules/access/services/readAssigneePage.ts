@@ -2,9 +2,9 @@ import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AssigneePageInput } from "../interfaces/AssigneePageInput.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import { assigneeSortValueOf } from "../mappers/assigneeSortValueOf.ts";
-import { listTargetAssignmentRows } from "../repositories/listTargetAssignmentRows.ts";
+import { listTargetAssignmentRows } from "../../../repositories/listTargetAssignmentRows.ts";
 
 /**
  * Reads one page of the direct assignees of a role or permission, in the

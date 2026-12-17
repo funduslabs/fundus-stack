@@ -13,14 +13,14 @@ import {
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { DeleteRoleInput } from "../interfaces/DeleteRoleInput.ts";
-import { toRoleResource } from "../mappers/toRoleResource.ts";
+import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { deleteRoleRow } from "../repositories/deleteRoleRow.ts";
 import { deleteTargetAssignmentRows } from "../repositories/deleteTargetAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 import { dropAssignment } from "./dropAssignment.ts";
 import { lockManageableRole } from "./lockManageableRole.ts";
-import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
+import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 
 /**
  * Deletes a custom role with all its assignments (`platform.role.unassigned` for

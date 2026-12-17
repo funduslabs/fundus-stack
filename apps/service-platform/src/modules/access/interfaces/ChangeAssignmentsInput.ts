@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { AssignmentKind } from "./AssignmentKind.ts";
-import type { AssignmentSubject } from "./AssignmentSubject.ts";
-import type { LinkageEntry } from "./LinkageEntry.ts";
+import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
+import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
+import type { LinkageEntry } from "../../../interfaces/LinkageEntry.ts";
 
 /**
  * Roles or permissions to give to or take from one subject, inside the

@@ -1,5 +1,5 @@
 import type { RolesUpdateDocument } from "../interfaces/RolesUpdateDocument.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 

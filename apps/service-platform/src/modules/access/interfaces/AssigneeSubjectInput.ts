@@ -1,4 +1,4 @@
-import type { AssignmentSubject } from "./AssignmentSubject.ts";
+import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
 
 /**
  * Who an assignment reaches.

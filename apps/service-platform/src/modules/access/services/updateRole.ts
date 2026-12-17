@@ -11,12 +11,12 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleUpdate } from "../interfaces/RoleUpdate.ts";
 import type { UpdateRoleInput } from "../interfaces/UpdateRoleInput.ts";
-import { toRole } from "../mappers/toRole.ts";
+import { toRole } from "../../../services/toRole.ts";
 import { toRolePermissionUpdates } from "../mappers/toRolePermissionUpdates.ts";
-import { toRoleResource } from "../mappers/toRoleResource.ts";
+import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { deleteRolePermissions } from "../repositories/deleteRolePermissions.ts";
 import { findRoleIdByName } from "../repositories/findRoleIdByName.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";

@@ -1,4 +1,4 @@
-import type { Assignment } from "./Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /**
  * The result of storing an assignment: the stored row and the row it

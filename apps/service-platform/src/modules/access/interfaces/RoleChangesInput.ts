@@ -1,5 +1,5 @@
 import type { RolesUpdateDocument } from "./RolesUpdateDocument.ts";
-import type { Role } from "./Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 
 /**
  * A role and the update document to compare it with.

@@ -1,5 +1,5 @@
 import { foreignKey, primaryKey, text } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 import { accessRole } from "./accessRole.ts";
 
 /**

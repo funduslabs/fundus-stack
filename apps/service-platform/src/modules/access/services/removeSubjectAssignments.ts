@@ -3,7 +3,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { SubjectInTransactionInput } from "../interfaces/SubjectInTransactionInput.ts";
 import { deleteSubjectAssignmentRows } from "../repositories/deleteSubjectAssignmentRows.ts";
 import { dropAssignment } from "./dropAssignment.ts";
-import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
+import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 
 /**
  * Removes every role and permission of a subject that goes away (a deleted

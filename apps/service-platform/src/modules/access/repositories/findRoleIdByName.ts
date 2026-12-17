@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { RoleNameInput } from "../interfaces/RoleNameInput.ts";
-import { accessRole } from "../tables/accessRole.ts";
+import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * The id of the role of the transaction's tenant with this name.

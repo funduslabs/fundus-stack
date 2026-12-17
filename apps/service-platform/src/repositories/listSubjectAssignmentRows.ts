@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import type { SubjectAssignmentsInput } from "../interfaces/SubjectAssignmentsInput.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";

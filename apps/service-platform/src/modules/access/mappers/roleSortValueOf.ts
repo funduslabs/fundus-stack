@@ -1,4 +1,4 @@
-import type { RoleRow } from "../interfaces/RoleRow.ts";
+import type { RoleRow } from "../../../interfaces/RoleRow.ts";
 import type { RoleSortField } from "../interfaces/RoleSortField.ts";
 
 /**

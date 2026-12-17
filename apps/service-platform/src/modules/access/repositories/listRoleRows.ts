@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, exists, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition, type TenantTransaction } from "../../../shared/database/index.ts";
 import type { RoleListQuery } from "../interfaces/RoleListQuery.ts";
-import type { RoleRow } from "../interfaces/RoleRow.ts";
+import type { RoleRow } from "../../../interfaces/RoleRow.ts";
 import type { RoleSortField } from "../interfaces/RoleSortField.ts";
-import { accessRole } from "../tables/accessRole.ts";
-import { accessRolePermission } from "../tables/accessRolePermission.ts";
+import { accessRole } from "../../../tables/accessRole.ts";
+import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 import { roleSortColumns } from "./roleSortColumns.ts";
 
 /**

@@ -3,9 +3,9 @@ import { notFoundError, assertTenantPermission } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { ListAssigneesInput } from "../interfaces/ListAssigneesInput.ts";
-import { findRoleRows } from "../repositories/findRoleRows.ts";
+import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { readAssigneePage } from "./readAssigneePage.ts";
 
 /**

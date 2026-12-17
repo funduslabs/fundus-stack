@@ -3,12 +3,12 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
 import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
 import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
-import type { Role } from "../interfaces/Role.ts";
-import { findRoleRows } from "../repositories/findRoleRows.ts";
+import type { Role } from "../../../interfaces/Role.ts";
+import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { assertProductsEnabled } from "./assertProductsEnabled.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
-import { loadRoles } from "./loadRoles.ts";
-import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
+import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { validationError } from "./validationError.ts";
 
 /**
