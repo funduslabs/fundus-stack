@@ -1,0 +1,44 @@
+import { useCertificateAuthority } from "@fundusstack/platform-sdk/react";
+import { Alert, Button, Page, PageHeader, Skeleton } from "@fundusstack/ui";
+import type { JSX } from "react";
+import { errorText } from "../../../api/errorText.ts";
+import { useHost } from "../../../host/HostContext.tsx";
+import { useTrustText } from "../hooks/useTrustText.ts";
+import { CertificateSection } from "./CertificateSection.tsx";
+import { TrustSection } from "./TrustSection.tsx";
+
+/**
+ * The organization's certificate authority (`/organization/certificate-authority`):
+ * what the servers of its customer services and customer modules trust, and
+ * the certificate to copy or download. The platform never shows its key.
+ *
+ * @returns The page.
+ */
+export function CertificateAuthorityPage(): JSX.Element {
+  const t = useTrustText();
+  const { i18n } = useHost();
+  const authority = useCertificateAuthority();
+  return (
+    <Page>
+      <PageHeader title={t("title")} description={t("description")} />
+      <TrustSection />
+      {authority.isError ? (
+        <Alert
+          tone="danger"
+          title={t("loadFailed")}
+          actions={
+            <Button size="sm" onClick={() => void authority.refetch()}>
+              {t("retry")}
+            </Button>
+          }
+        >
+          {errorText(i18n, authority.error)}
+        </Alert>
+      ) : authority.data === undefined ? (
+        <Skeleton className="h-64 w-full" aria-busy />
+      ) : (
+        <CertificateSection authority={authority.data} />
+      )}
+    </Page>
+  );
+}

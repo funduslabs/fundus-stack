@@ -1,0 +1,18 @@
+import { toast } from "@fundusstack/ui";
+import { useNavigate } from "@tanstack/react-router";
+import { CUSTOMER_SERVICES_PATH } from "../constants/CUSTOMER_SERVICES_PATH.ts";
+import { useRegistryText } from "./useRegistryText.ts";
+
+/**
+ * Says that a customer service was removed, and goes back to the list.
+ *
+ * @returns The function to call with the name of the removed service.
+ */
+export function useRemoved(): (name: string) => void {
+  const t = useRegistryText();
+  const navigate = useNavigate();
+  return (name) => {
+    toast(t("removed", { name }), { variant: "success" });
+    void navigate({ to: CUSTOMER_SERVICES_PATH });
+  };
+}

@@ -121,7 +121,9 @@ a `--replace` until Caddy requires the fixed version itself.
    - `/organization/products` (`platform.manage_organization` in the
      sidebar): every product the installation offers, marked as enabled or not
      enabled for the organisation, read-only. Organisations never enable or
-     disable a product: only operators do.
+     disable a product: only operators do. For the owner and the admins a
+     product the platform keeps off shows the platform's reason, such as an
+     invalid manifest (`statusReason`).
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered
@@ -141,6 +143,23 @@ a `--replace` until Caddy requires the fixed version itself.
      `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
      create and rotate send no `Idempotency-Key`, so the platform keeps no
      copy of the secret.
+   - `/organization/customer-services` (`platform.manage_services`), in
+     [`src/modules/registry/`](./src/modules/registry/): the services the
+     organisation runs itself, with name (a link), slug, URL and status, and
+     registering one (slug `x-…`, name, `https` URL and the certificate
+     authority of its server, also `?action=register`). The platform's
+     refusals show at their field: a taken slug, a URL at a loopback,
+     link-local or metadata address, an authority that is none.
+   - `/organization/customer-services/<id>`: its address in the gateway
+     (`/api/<slug>`), changing its name, URL and authority, disabling,
+     enabling and removing it.
+   - `/organization/certificate-authority` (sidebar for
+     `platform.manage_services` or `platform.manage_modules`, read with
+     `platform.view_directory`), in [`src/modules/trust/`](./src/modules/trust/):
+     what the servers of customer services and customer modules trust, and
+     the certificate of the organisation's own authority with its fingerprint
+     and validity, to copy or download as `certificate-authority.pem`. The
+     platform never shows its key.
    - Teams, roles and permissions: see below.
 
    Permissions only hide controls; the platform decides (an unknown resource

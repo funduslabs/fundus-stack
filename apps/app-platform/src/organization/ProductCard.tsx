@@ -6,7 +6,8 @@ import type { OrganizationProduct } from "./interfaces.ts";
 /**
  * A product of the installation and whether it is enabled for the
  * organization, with a warning when the console cannot load an enabled
- * product. Read-only: operators enable and disable products.
+ * product and, for the owner and the admins, the platform's reason why a
+ * product is off. Read-only: operators enable and disable products.
  */
 export function ProductCard({ product }: { product: OrganizationProduct }) {
   const { i18n, modules } = useHost();
@@ -21,6 +22,14 @@ export function ProductCard({ product }: { product: OrganizationProduct }) {
         ? "failed"
         : undefined;
   const name = i18n.pick(product.name);
+  // Why the platform keeps the product off, for the owner and the admins; the platform says it in English.
+  const reason =
+    product.statusReason === undefined ? undefined : (
+      <span className="block">
+        {i18n.t("productOverview.cannotLoad.reason")}{" "}
+        <span lang={i18n.language === "en" ? undefined : "en"}>{product.statusReason}</span>
+      </span>
+    );
   return (
     <Card isNotched className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader
@@ -58,7 +67,17 @@ export function ProductCard({ product }: { product: OrganizationProduct }) {
                     : "productOverview.cannotLoad.retryHint",
                 )}
               </span>
+              {reason}
             </p>
+          </div>
+        </CardFooter>
+      )}
+      {loadProblem === undefined && reason !== undefined && (
+        <CardFooter tone="warning" className="items-start gap-3">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <p className="font-medium">{i18n.t("productOverview.reasonTitle")}</p>
+            <p className="text-fg-muted">{reason}</p>
           </div>
         </CardFooter>
       )}

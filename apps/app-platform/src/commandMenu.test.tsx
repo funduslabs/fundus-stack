@@ -65,6 +65,8 @@ describe("the command menu", () => {
       "Organization settingsOrganization",
       "ProductsOrganization",
       "ApplicationsOrganization",
+      "Customer servicesOrganization",
+      "Certificate authorityOrganization",
       "WebhooksOrganization",
     ]);
     expect(optionsOf("Account")).toEqual(["Profile", "My applications", "Sign out"]);

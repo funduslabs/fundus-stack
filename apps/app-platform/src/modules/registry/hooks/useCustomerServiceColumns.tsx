@@ -1,0 +1,34 @@
+import type { CustomerService } from "@fundusstack/platform-sdk";
+import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { Link as RouterLink } from "@tanstack/react-router";
+import { CustomerServiceStatusBadge } from "../components/CustomerServiceStatusBadge.tsx";
+import { customerServicePathOf } from "../services/customerServicePathOf.ts";
+import { useRegistryText } from "./useRegistryText.ts";
+
+/**
+ * The columns of the list of customer services: the name as a link to the
+ * service, its slug, URL and status.
+ *
+ * @returns The columns.
+ */
+export function useCustomerServiceColumns(): IDataTableColumn<CustomerService>[] {
+  const t = useRegistryText();
+  return [
+    {
+      id: "name",
+      header: t("columnName"),
+      cell: (row) => (
+        <Link asChild>
+          <RouterLink to={customerServicePathOf(row.id)}>{row.name ?? row.slug}</RouterLink>
+        </Link>
+      ),
+    },
+    { id: "slug", header: t("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
+    { id: "url", header: t("columnUrl"), cell: (row) => <TableCellText shouldTruncate title={row.url} /> },
+    {
+      id: "status",
+      header: t("columnStatus"),
+      cell: (row) => <CustomerServiceStatusBadge status={row.status} />,
+    },
+  ];
+}

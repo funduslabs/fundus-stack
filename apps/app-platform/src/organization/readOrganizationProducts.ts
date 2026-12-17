@@ -35,6 +35,7 @@ export async function readOrganizationProducts(
         description: attributes.description ?? "",
         status: attributes.status ?? "available",
         enabled: attributes.enabled ?? false,
+        ...(attributes.statusReason === undefined ? {} : { statusReason: attributes.statusReason }),
       });
     }
     next = page.links?.next;

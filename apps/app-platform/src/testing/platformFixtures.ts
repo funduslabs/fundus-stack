@@ -25,6 +25,8 @@ const PLATFORM_PERMISSIONS = [
   ["platform.manage_service_accounts", "Manage service accounts"],
   ["platform.manage_applications", "Manage applications"],
   ["platform.manage_webhooks", "Manage webhooks"],
+  ["platform.manage_modules", "Manage modules"],
+  ["platform.manage_services", "Manage services"],
 ] as const;
 
 /** The owner of the organization: every `platform.*` permission and every product. */
@@ -598,6 +600,7 @@ export const products: Schema<"Products">[] = [
       name: "Legacy",
       description: "A product whose version this platform does not support.",
       status: "incompatible",
+      statusReason: "the manifest is invalid: /permissions/0/name must match pattern ^[a-z][a-z0-9_]*$",
       enabled: true,
       localizedName: { en: "Legacy", de: "Altsystem" },
     },
@@ -916,3 +919,54 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
     };
   }),
 ];
+
+/** A PEM as the stories show it; no real certificate. */
+function pemOf(body: string): string {
+  return `-----BEGIN CERTIFICATE-----\n${body}\n-----END CERTIFICATE-----\n`;
+}
+
+/** The customer services of the organization: one active, one disabled. */
+export const customerServices: Schema<"CustomerServices">[] = [
+  {
+    type: "customer-services",
+    id: "01900000-0013-7000-8000-000000000001",
+    attributes: {
+      slug: "x-invoices",
+      name: "Invoices",
+      url: "https://invoices.kestrel.example",
+      certificateAuthority: pemOf("MIIBkTCCATegAwIBAgIUStoryInvoicesAuthority"),
+      status: "active",
+      createdAt: "2026-11-02T09:15:00.000Z",
+      updatedAt: "2026-12-01T14:30:00.000Z",
+    },
+    relationships: { serviceAccount: { data: null } },
+  },
+  {
+    type: "customer-services",
+    id: "01900000-0013-7000-8000-000000000002",
+    attributes: {
+      slug: "x-expenses",
+      name: "Expenses",
+      url: "https://expenses.kestrel.example:8443/api",
+      certificateAuthority: pemOf("MIIBkTCCATegAwIBAgIUStoryExpensesAuthority"),
+      status: "disabled",
+      createdAt: "2026-11-20T11:00:00.000Z",
+      updatedAt: "2026-11-21T08:45:00.000Z",
+    },
+    relationships: { serviceAccount: { data: null } },
+  },
+];
+
+/** The certificate of the organization's own authority (`GET /organization/certificate-authority`). */
+export const certificateAuthority: Schema<"CertificateAuthorities"> = {
+  type: "certificate-authorities",
+  id: "01900000-0001-7413-8100-000000000000",
+  attributes: {
+    certificate: pemOf("MIIBszCCAVmgAwIBAgIUStoryTenantAuthorityOfKestrel"),
+    subject: "CN=Fundus tenant 01900000-0001-7413-8100-000000000000",
+    fingerprintSha256:
+      "3F:A2:9C:11:0B:7E:54:D8:6A:21:C3:9F:E0:47:B5:12:88:6D:F4:2A:91:0C:7B:E3:55:18:AF:60:D2:4C:93:7E",
+    validFrom: "2026-10-01T00:00:00.000Z",
+    validUntil: "2046-09-26T00:00:00.000Z",
+  },
+};
