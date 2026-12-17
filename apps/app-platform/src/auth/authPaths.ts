@@ -10,11 +10,11 @@ export const AUTH_PATHS = {
   acceptInvitation: "/invitations/accept",
 } as const;
 
+/** The screens without the console, in the order `authPageOf` checks them. */
+const AUTH_PAGES: readonly (keyof typeof AUTH_PATHS)[] = ["signIn", "consent", "acceptInvitation"];
+
 /** Which screen without the console a path is, if any. */
 export function authPageOf(pathname: string): keyof typeof AUTH_PATHS | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/u, "") : pathname;
-  for (const [page, pagePath] of Object.entries(AUTH_PATHS)) {
-    if (path === pagePath) return page as keyof typeof AUTH_PATHS;
-  }
-  return undefined;
+  return AUTH_PAGES.find((page) => AUTH_PATHS[page] === path);
 }

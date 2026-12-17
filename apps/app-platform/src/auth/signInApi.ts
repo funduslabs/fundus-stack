@@ -46,6 +46,17 @@ export interface SignInApi {
 const JSON_API = "application/vnd.api+json";
 const SIGN_INS = "/api/platform/v1/auth/sign-ins";
 
+/** The parts of `GET /auth/me` the sign-in reads. */
+interface MeDocument {
+  readonly data?: { readonly attributes?: { readonly email?: unknown } };
+}
+
+/** A request of the sign-in API. */
+interface SignInRequest {
+  readonly method: "GET" | "POST";
+  readonly body?: unknown;
+}
+
 /**
  * The sign-in API over the platform's `fetch`. Every `POST` carries a new
  * `Idempotency-Key`, so a request the browser repeats is not counted twice;
@@ -53,61 +64,62 @@ const SIGN_INS = "/api/platform/v1/auth/sign-ins";
  * `fetch`.
  */
 export function createSignInApi(fetch: PlatformFetch): SignInApi {
-  const call = async (path: string, init: { method: "GET" | "POST"; body?: unknown }) => {
-    const headers: Record<string, string> = { accept: JSON_API };
-    if (init.method === "POST") headers["idempotency-key"] = randomKey();
-    if (init.body !== undefined) headers["content-type"] = JSON_API;
-    const response = await fetch(path, {
-      method: init.method,
-      headers,
-      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
-    });
-    return (await response.json()) as SignInDocument;
-  };
+  const call = (path: string, request: SignInRequest): Promise<SignInDocument> =>
+    sendSignInRequest(fetch, path, request);
+  const post = (path: string, type: string, attributes: unknown): Promise<SignInDocument> =>
+    call(path, { method: "POST", body: { data: { type, attributes } } });
   return {
-    start: (email) =>
-      call(SIGN_INS, { method: "POST", body: { data: { type: "sign-ins", attributes: { email } } } }),
+    start: (email) => post(SIGN_INS, "sign-ins", { email }),
     read: (id) => call(signIn(id), { method: "GET" }),
-    verifyEmailCode: (id, code) =>
-      call(signIn(id, "verify-email-code"), {
-        method: "POST",
-        body: { data: { type: "sign-in-codes", attributes: { code } } },
-      }),
+    verifyEmailCode: (id, code) => post(signIn(id, "verify-email-code"), "sign-in-codes", { code }),
     resendCode: (id) => call(signIn(id, "resend-code"), { method: "POST" }),
-    enrollMfa: (id, name) =>
-      call(signIn(id, "enroll-mfa"), {
-        method: "POST",
-        body: { data: { type: "mfa-factors", attributes: { name } } },
-      }),
-    verifyMfa: (id, submission) =>
-      call(signIn(id, "verify-mfa"), {
-        method: "POST",
-        body: { data: { type: "mfa-codes", attributes: submission } },
-      }),
+    enrollMfa: (id, name) => post(signIn(id, "enroll-mfa"), "mfa-factors", { name }),
+    verifyMfa: (id, submission) => post(signIn(id, "verify-mfa"), "mfa-codes", submission),
     acceptInvitation: (token, displayName) =>
-      call("/api/platform/v1/auth/invitations/accept", {
-        method: "POST",
-        body: { data: { type: "invitation-acceptances", attributes: { token, displayName } } },
-      }),
-    sessionEmail: async () => {
-      try {
-        const response = await fetch("/api/platform/v1/auth/me", { headers: { accept: JSON_API } });
-        const me = (await response.json()) as { data?: { attributes?: { email?: unknown } } };
-        const email = me.data?.attributes?.email;
-        return typeof email === "string" ? email : undefined;
-      } catch {
-        return undefined;
-      }
-    },
-    hasSession: async () => {
-      try {
-        await fetch("/api/platform/v1/auth/sessions/current", { headers: { accept: JSON_API } });
-        return true;
-      } catch {
-        return false;
-      }
-    },
+      post("/api/platform/v1/auth/invitations/accept", "invitation-acceptances", { token, displayName }),
+    sessionEmail: () => sessionEmailOf(fetch),
+    hasSession: () => hasSessionAt(fetch),
   };
+}
+
+/** Sends a request of the sign-in API and answers its document. */
+async function sendSignInRequest(
+  fetch: PlatformFetch,
+  path: string,
+  request: SignInRequest,
+): Promise<SignInDocument> {
+  const headers: Record<string, string> = { accept: JSON_API };
+  if (request.method === "POST") headers["idempotency-key"] = randomKey();
+  if (request.body !== undefined) headers["content-type"] = JSON_API;
+  const response = await fetch(path, {
+    method: request.method,
+    headers,
+    ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
+  });
+  const document: SignInDocument = await response.json();
+  return document;
+}
+
+/** The address of the session's user; `undefined` without a session. */
+async function sessionEmailOf(fetch: PlatformFetch): Promise<string | undefined> {
+  try {
+    const response = await fetch("/api/platform/v1/auth/me", { headers: { accept: JSON_API } });
+    const me: MeDocument = await response.json();
+    const email = me.data?.attributes?.email;
+    return typeof email === "string" ? email : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether the browser has a session. */
+async function hasSessionAt(fetch: PlatformFetch): Promise<boolean> {
+  try {
+    await fetch("/api/platform/v1/auth/sessions/current", { headers: { accept: JSON_API } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** The path of a sign-in, or of an operation on it. */

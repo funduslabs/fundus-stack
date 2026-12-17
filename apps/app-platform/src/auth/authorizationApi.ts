@@ -28,7 +28,7 @@ export async function readAuthorization(fetch: PlatformFetch, id: string): Promi
   const response = await fetch(`/api/platform/v1/auth/authorizations/${encodeURIComponent(id)}`, {
     headers: { accept: JSON_API },
   });
-  const { data } = (await response.json()) as AuthorizationDocument;
+  const { data }: AuthorizationDocument = await response.json();
   return { ...data.attributes, id: data.id };
 }
 
@@ -49,7 +49,7 @@ export async function decideAuthorization(
     headers: { accept: JSON_API, "content-type": JSON_API },
     body: JSON.stringify({ data: { type: "authorization-decisions", attributes: { approved } } }),
   });
-  const document = (await response.json()) as AuthorizationDocument;
+  const document: AuthorizationDocument = await response.json();
   const redirectUri = document.meta?.redirectUri;
   if (redirectUri === undefined || !isNavigable(redirectUri) || !sameCallback(redirectUri, input.expected)) {
     throw new Error("The decision has no redirect URI to follow.");
