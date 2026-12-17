@@ -43,9 +43,17 @@ Feature: Add users or service accounts to a team
     And the error source pointer is "/data/1"
     And the response matches the documented schema
 
-  Scenario: A deleted user cannot be added
+  Scenario: A deleted user gets the same answer as an unknown one
     Given the organization "acme" has the member "carl"
     And "alice" deleted the user "carl" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "01900000-0000-7756-8e6b-6e6f776e0000" } ] }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    And the response status is 422
+    And I remember the response value "/errors/0/title" as "unknownTitle"
+    And I remember the response value "/errors/0/detail" as "unknownDetail"
     And the request body is:
       """
       { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "{carl.id}" } ] }
@@ -54,6 +62,9 @@ Feature: Add users or service accounts to a team
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/1"
+    And the response value "/errors/0/title" matches "^{unknownTitle}$"
+    And the response value "/errors/0/detail" matches "^{unknownDetail}$"
+    And the response matches the documented schema
     And SpiceDB has no relationship "team:{platform.id}#member@user:{carl.id}"
 
   Scenario: Nobody adds members to a team that confers more than they hold
