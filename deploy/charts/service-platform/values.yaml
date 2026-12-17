@@ -190,7 +190,7 @@ hostPage:
   image:
     repository: ghcr.io/funduslabs/app-platform
     # The version of app-platform (scripts/syncChartVersion.ts).
-    tag: "0.12.0"
+    tag: "0.13.0"
     digest: ""
     pullPolicy: IfNotPresent
 

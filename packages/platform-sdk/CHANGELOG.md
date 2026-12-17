@@ -1,5 +1,13 @@
 # @fundusstack/platform-sdk
 
+## 0.16.0
+
+### Minor Changes
+
+- 7956f6b: `client.certificateAuthority.get()` and `useCertificateAuthority()` read the certificate of the organisation's
+  authority (`GET /organization/certificate-authority`), and a customer service has a `name` that `customerServices.create`
+  and `.update` set.
+
 ## 0.15.0
 
 ### Minor Changes
