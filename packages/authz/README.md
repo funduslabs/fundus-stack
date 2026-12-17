@@ -29,7 +29,9 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 
 The platform owns the base schema (`tenant`, `role`, `user`,
 `service_account`, `team`, `product`, `product_namespace`, `operator`,
-`installation`). The
+`installation`, `delegation`). It starts with `use expiration`, so a
+relationship may carry `expiresAt`, which `writeRelationships` sends and
+`readRelationships` returns. The
 operators of an installation are `operator` objects that are a `member` of
 the one `installation`, which gives them its permission `operator`.
 `composeSchema({ permissions, products })` writes one `tenant` permission
@@ -53,6 +55,14 @@ service that writes a namespace:
 | `tenant#platform_write_relationships` | every `service`                                            |
 | `tenant#platform_publish_events`      | every `service`                                            |
 | `product_namespace#write`             | the `writer` of the namespace                              |
+
+A `delegation` (policy § 9.7 (2)) is written by the platform alone, since
+it is no definition of a product's namespace: `tenant`, the user as
+`delegator`, the service account of a service as `delegate` with the
+delegation's expiry, and the service account of every receiver it may call
+for the user as `receiver` (`platform` for the platform). The platform
+issues a JWT for the user to the service only when `act` (the service),
+`delegator_active` (the user) and `reach` (the receiver) all hold.
 
 `schemaFragmentProblemOf({ namespace, fragment })` checks a product's
 fragment before it is composed. It returns why the fragment is refused:
