@@ -1,9 +1,8 @@
+import { ASSIGNEE_TYPES } from "./assigneeTypes.ts";
+import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
 import type { SchemaInput } from "./interfaces/SchemaInput.ts";
 import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
-
-/** Who can be given a role or permission: users, service accounts and the members of a team, with or without its subteams. */
-const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members";
 
 /**
  * Composes the SpiceDB schema (ADR G-0011 §7.2, ADR G-0012 §6.6) the
@@ -26,14 +25,18 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * whose `principal` is every user and service account. The permissions of
  * services (`platform_write_relationships` and the others on `service`) are
  * no permissions of the catalogue, so no tenant can give them to anyone:
- * they hold for the service accounts the platform writes to `service`, and,
- * only to deliver events, to `event_publisher` (the accounts of customer
- * services). A service writes only the namespaces whose `product_namespace`
- * names it as `writer`. A permission a customer service of a tenant declares
+ * they hold for the service accounts the platform writes to `service` and
+ * to `event_publisher` (the accounts of customer services). A service writes
+ * only the namespaces whose `product_namespace` names it as `writer`. A permission a customer service of a tenant declares
  * (`x-invoices.approve`) is data, not schema, so the schema stays the same for
  * every tenant: an object of `customer_permission`, held by the owners of the
  * tenant, whoever was given it directly (`assignee`) and the assignees of the
- * roles that contain it (`role`). The operators of the
+ * roles that contain it (`role`), and a customer service's resources are
+ * objects of `customer_resource`, with `owner`, `editor`, `viewer` and a
+ * `parent`. The service account a customer service is registered with
+ * (`event_publisher`) delivers its events, writes and reads relationships
+ * (only below its own slug, which the platform enforces) and asks about
+ * other subjects. The operators of the
  * installation are no members of a tenant: each is an `operator` that is a
  * `member` of the one `installation`, which gives it the permission
  * `operator`. A `delegation` lets the service account of a service act for a
@@ -53,19 +56,19 @@ definition tenant {
   relation role: role
   /** The service accounts of the services of the installation, each a service of every tenant. */
   relation service: service_account
-  /** The service accounts of the tenant's customer services, which only deliver events. */
+  /** The service accounts of the tenant's customer services, each writing only below its own slug. */
   relation event_publisher: service_account
 ${namespaces.map((namespace) => `  relation enabled_${namespace}: product`).join("\n")}
 ${permissionNames.map((name) => `  relation assigned_${name}: ${ASSIGNEE_TYPES}`).join("\n")}
 
   /** An active holder of the built-in role owner. */
   permission is_owner = owner & member
-  /** Ask what another subject may do: whoever may view access, and a service while the tenant has it enabled. */
-  permission platform_check_access = platform_view_access + (service & member)
-  /** Read relationships: whoever may view access, and every service, which reads only its namespaces. */
-  permission platform_read_relationships = platform_view_access + service
-  /** Write and delete relationships, only services, each only in its namespaces. */
-  permission platform_write_relationships = service
+  /** Ask what another subject may do: whoever may view access, a service while the tenant has it enabled, and a customer service. */
+  permission platform_check_access = platform_view_access + (service & member) + (event_publisher & member)
+  /** Read relationships: whoever may view access, and every service and customer service, which reads only its own. */
+  permission platform_read_relationships = platform_view_access + service + event_publisher
+  /** Write and delete relationships, only services and customer services, each only in its own namespace. */
+  permission platform_write_relationships = service + event_publisher
   /** Deliver events, only services and customer services. */
   permission platform_publish_events = service + event_publisher
 ${input.permissions.map((permission) => tenantPermissionOf(permission)).join("\n")}
@@ -88,20 +91,7 @@ ${permissionNames.map((name) => `  relation ${name}: user:* | service_account:*`
 ${permissionNames.map((name) => `  permission grants_${name} = ${name} & assignee`).join("\n")}
 }
 
-/**
- * A permission that a customer service of one tenant declares, \`<tenant>/<slug>/<name>\` (\`x-invoices.approve\`):
- * data instead of a permission of \`tenant\`, which is the same in every tenant.
- */
-definition customer_permission {
-  relation tenant: tenant
-  /** Whoever was given the permission directly. */
-  relation assignee: ${ASSIGNEE_TYPES}
-  /** The roles that contain the permission. */
-  relation role: role
-
-  /** The owners, the assignees and the assignees of the roles, while they are members of the tenant. */
-  permission held = (tenant->owner + assignee + role->assignee) & tenant->member
-}
+${customerServiceDefinitions}
 
 /** A user of one tenant; self is the user itself, which may always see itself. */
 definition user {

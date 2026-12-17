@@ -49,7 +49,9 @@ same for every tenant: it is the object
 tenant's owners hold, as do its `assignee`s and the assignees of the `role`s
 that contain it, while they are members of the tenant. Its relationships are
 data the platform writes, so registering a customer service never changes
-the schema.
+the schema. Its resources are objects of `customer_resource`,
+`<tenant>/<slug>/<kind>/<id>`, with `owner`, `editor`, `viewer` and a
+`parent`: `manage`, `edit` and `view` follow the parent.
 
 The base schema also holds the permissions of services, which are no
 permissions of the catalogue, so no tenant can give them to anyone. The
@@ -57,13 +59,13 @@ platform writes `tenant#service@service_account:<slug>` for the service
 account of each service, and `product_namespace:<namespace>#writer` for the
 service that writes a namespace:
 
-| Permission                            | Held by                                                    |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `tenant#platform_check_access`        | `platform_view_access`, and a `service` that is a `member` |
-| `tenant#platform_read_relationships`  | `platform_view_access` and every `service`                 |
-| `tenant#platform_write_relationships` | every `service`                                            |
-| `tenant#platform_publish_events`      | every `service`                                            |
-| `product_namespace#write`             | the `writer` of the namespace                              |
+| Permission                            | Held by                                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `tenant#platform_check_access`        | `platform_view_access`, a `service` that is a `member`, and an `event_publisher` that is one |
+| `tenant#platform_read_relationships`  | `platform_view_access`, every `service` and `event_publisher`                                |
+| `tenant#platform_write_relationships` | every `service` and `event_publisher`                                                        |
+| `tenant#platform_publish_events`      | every `service` and `event_publisher`                                                        |
+| `product_namespace#write`             | the `writer` of the namespace                                                                |
 
 A `delegation` (policy § 9.7 (2)) is written by the platform alone, since
 it is no definition of a product's namespace: `tenant`, the user as
