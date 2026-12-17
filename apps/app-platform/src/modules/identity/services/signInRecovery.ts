@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { ILoginAction } from "@fundusstack/ui";
 import type { SignInDocument } from "./signInApi.ts";
-import type { SignInFlowContext } from "./signInFlowContext.ts";
+import type { SignInFlowContext } from "../interfaces/signInFlowContext.ts";
 import { isRecord, savedSignIn } from "./signInHistory.ts";
 import { applySignIn, restartSignIn } from "./signInSteps.ts";
 

@@ -1,5 +1,5 @@
 import type { SignInDocument } from "./signInApi.ts";
-import type { SignInFlowContext } from "./signInFlowContext.ts";
+import type { SignInFlowContext } from "../interfaces/signInFlowContext.ts";
 
 /** Starts again with the email address, with a message or without. */
 export function restartSignIn(flow: SignInFlowContext, message?: string): void {

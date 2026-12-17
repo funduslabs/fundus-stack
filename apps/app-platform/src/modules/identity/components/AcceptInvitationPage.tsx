@@ -1,9 +1,9 @@
 import { FundusError } from "@fundusstack/core";
 import { Alert, AuthLayout, Button, Field, Input } from "@fundusstack/ui";
 import { type ChangeEvent, type FormEvent, type ReactElement, useEffect, useState } from "react";
-import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
-import { hasSavedSignIn } from "../auth/signInHistory.ts";
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import type { SignInApi, SignInDocument } from "../services/signInApi.ts";
+import { hasSavedSignIn } from "../services/signInHistory.ts";
+import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 import { SignInPage } from "./SignInPage.tsx";
 
 export interface AcceptInvitationPageProps {
