@@ -1,13 +1,9 @@
 import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/ui";
-import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
+import { useOrganizationSettings } from "../hooks/useOrganizationSettings.ts";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
 import { errorText } from "../../../services/errorText.ts";
-import { readDocument } from "../../../services/readDocument.ts";
-import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
-import { ORGANIZATION_API_PATH } from "../constants/ORGANIZATION_API_PATH.ts";
 import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
 
 /**
@@ -20,16 +16,9 @@ import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
  * @returns The page.
  */
 export function OrganizationSettingsPage(): JSX.Element {
-  const { i18n, fetch } = useHost();
+  const { i18n } = useHost();
   const t = useTenancyText();
-  const key = useScopedQueryKey();
-  const organization = useQuery({
-    queryKey: key("organization"),
-    queryFn: ({ signal }) => readDocument<IOrganizationAttributes>(fetch, ORGANIZATION_API_PATH, signal),
-    // Read once: a background refetch would start the form again and drop a draft.
-    staleTime: Number.POSITIVE_INFINITY,
-    refetchOnWindowFocus: false,
-  });
+  const organization = useOrganizationSettings();
   return (
     <Page>
       <PageHeader title={t("title")} />
