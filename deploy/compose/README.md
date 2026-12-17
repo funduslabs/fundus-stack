@@ -104,7 +104,7 @@ never loopback, metadata addresses or the project's own networks; `wayOut.blocke
 
 ## Mutual TLS
 
-The gateway reaches the platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
+The gateway reaches the platform and app-platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
 the platform serves only HTTPS inside, answers no request without a client certificate of the internal authority but its
 health checks, and the gateway refuses every plain `http:` address. `./generate-env.sh` runs
 [`./generate-certificates.sh`](./generate-certificates.sh), which writes to `certificates/` (ignored by git):
@@ -114,13 +114,15 @@ health checks, and the gateway refuses every plain `http:` address. `./generate-
 | `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                           |
 | `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`              |
 | `gateway/`         | The gateway's certificate for `gateway` (server of the way out and client): `tls.crt`, `tls.key`, `ca.crt` |
+| `app-platform/`    | The certificate of app-platform for `app-platform` (server): `tls.crt`, `tls.key`, `ca.crt`                |
 | `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product))   |
 
 The certificates are valid for 90 days. Run `./generate-certificates.sh` again to renew them: it keeps the authority,
-and the platform and the gateway read the new files within a minute, without a restart. Each container mounts its own
+and the platform, the gateway and app-platform read the new files within a minute, without a restart. Each container mounts its own
 folder at `/run/fundus/tls`; the keys there are readable by every local user, as the containers run as another user.
-Without a `certificates/` folder (a `.env` of an earlier setup) the platform and the gateway do not start: run
-`./generate-certificates.sh`. Certificates issued before the way out existed do not let the platform reach it (the
+Without a `certificates/` folder (a `.env` of an earlier setup) the platform, the gateway and app-platform do not
+start: run `./generate-certificates.sh`. Certificates issued before app-platform served mutual TLS lack
+`app-platform/`: run it again. Certificates issued before the way out existed do not let the platform reach it (the
 deliveries to tenant webhooks fail): run `./generate-certificates.sh` again.
 
 ## First run

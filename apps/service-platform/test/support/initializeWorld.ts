@@ -45,6 +45,7 @@ export function initializeWorld(
   world.exchanges = [];
   world.startsReplicas = tags.includes(REPLICA_TAG);
   world.replicas = [];
+  world.hostServers = [];
   world.mailServers = [];
   world.operatorsReconfigured = false;
   world.harnessOperatorErased = false;

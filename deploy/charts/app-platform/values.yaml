@@ -20,10 +20,14 @@ imagePullSecrets: []
 # Several replicas by default; static files only.
 replicaCount: 2
 
+# Minimum level of its JSON log lines.
+logLevel: info
+
 extraVolumes: []
 extraVolumeMounts: []
 
-# service-gateway reaches it here (FUN-157); no Ingress names it.
+# service-gateway reaches it here, over mutual TLS with
+# `global.fundus.mtls.enabled`; no Ingress names it.
 service:
   type: ClusterIP
   port: 8080
@@ -62,26 +66,26 @@ securityContext:
 resources:
   requests:
     cpu: 10m
-    memory: 32Mi
+    memory: 64Mi
   limits:
-    memory: 128Mi
+    memory: 256Mi
 
 startupProbe:
   httpGet:
-    path: /
+    path: /health/live
     port: http
   periodSeconds: 2
   failureThreshold: 15
 livenessProbe:
   httpGet:
-    path: /
+    path: /health/live
     port: http
   periodSeconds: 10
   timeoutSeconds: 3
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /
+    path: /health/ready
     port: http
   periodSeconds: 5
   timeoutSeconds: 3
@@ -98,4 +102,15 @@ affinity: {}
 priorityClassName: ""
 terminationGracePeriodSeconds: 30
 
-global: {}
+# Settings shared with the other charts of the platform; fundus-platform sets
+# them for all (README of fundus-platform: Global values). `{{ … }}` is
+# rendered.
+global:
+  fundus:
+    mtls:
+      enabled: true
+      issuerRef:
+        kind: Issuer
+        name: "{{ .Release.Name }}-fundus-platform-internal"
+      duration: 2160h
+      renewBefore: 720h

@@ -52,7 +52,11 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     startOtlpCollector(),
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
-  const hostServer = await startHostServer(hostDirectory());
+  const hostServer = await startHostServer({
+    directory: hostDirectory(),
+    tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
+  });
+  const plainHostServer = await startHostServer({ directory: hostDirectory() });
   const stubProduct = await startStubProduct({ servicePort, moduleDirectory, tls: certificates.product });
   const tls = internalTlsOf(runDirectory);
   const configFile = writeTestConfig({
@@ -112,6 +116,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     wayOutUrl: `https://localhost:${wayOutPort}`,
     stubProduct,
     hostServer,
+    plainHostServer,
     webhookReceiver,
     otlpCollector,
     metricsUrl: `http://127.0.0.1:${prometheusPort}/metrics`,

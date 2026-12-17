@@ -209,10 +209,10 @@ module's server (note "Module federation", Module proxy; `src/modules/moduleProx
 The gateway serves the host `app-platform` from the address `appPlatformUrl` (note "Architecture overview";
 `src/modules/hostPage/`): every `GET` and `HEAD` in normalized form at the address of an active tenant, outside `/api`,
 `/_modules`, `/_openapi`, `/_internal`, `/.well-known`, `/health` and `/version`, goes with `GET` to `app-platform`,
-without the query, a cookie or a credential. Its image serves static files over plain HTTP, so the gateway reaches it
-as `appPlatformUrl` says, also with `tls`; it holds no credential or data. This plaintext hop is temporary: the
-page's integrity matters, so `app-platform` moves to mutual TLS with the internal authority (FUN-157, part D). The image answers a file of the build or,
-for every other path, the page, so the host's router handles the path; a missing file below `/static/` is `404`.
+without the query, a cookie or a credential, over the transport of the installation: with `tls` mutual TLS with the
+internal authority, like every service, and `appPlatformUrl` must be `https:`. The page's integrity matters: whoever
+could rewrite it could run script past the Content Security Policy. Its image (`@fundusstack/static-server`) answers a
+file of the build or, for every other path, the page, so the host's router handles the path; a missing file below `/static/` is `404`.
 
 - **Files** keep the media type and caching of `app-platform`.
 - **The page** gets a fresh nonce in place of `__FUNDUS_CSP_NONCE__`, `Cache-Control: no-store` and the Content

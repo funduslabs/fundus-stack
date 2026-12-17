@@ -32,10 +32,9 @@ Needs Kubernetes 1.29 or later, Helm 3.8 or later (OCI charts) or Helm 4, and, w
 [cert-manager](https://cert-manager.io). Release names have at most 49 characters, so the ConfigMap keeps the name
 `<release>-fundus-config` that product charts mount.
 
-**The host page.** `service-gateway` forwards the host page to `app-platform` (`http://<release>-app-platform:8080`,
-plain HTTP to static files, closed to all but the gateway; mutual TLS follows with FUN-157 part D) and sets its
-Content Security Policy. No image contains the
-build of another.
+**The host page.** `service-gateway` forwards the host page to `app-platform` (`https://<release>-app-platform:8080`,
+over mutual TLS, closed to all but the gateway) and sets its Content Security Policy. No image contains the build of
+another.
 
 ## Install
 
@@ -292,6 +291,7 @@ chart sets:
 | Key                                                                        | Set to                                                                                      |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `platformUrl`                                                              | `https://<release>-service-platform:3000` (`http://` without mutual TLS)                    |
+| `appPlatformUrl`                                                           | `https://<release>-app-platform:8080` (`http://` without mutual TLS)                        |
 | `valkey.url`                                                               | `${env:GATEWAY_VALKEY_URL}`, the `valkey-url` of the Secret                                 |
 | `tls`                                                                      | its certificate of the internal authority (CN `service-gateway`), with mutual TLS           |
 | `wayOut`                                                                   | port 3001, `clusterNetworks` from the global values, the rest from `service-gateway.wayOut` |
@@ -344,7 +344,8 @@ Ingress controller, so rate limits and logs see the client. The platform trusts 
 With `global.fundus.mtls.enabled` (the default) the services of the installation connect over mutual TLS only (note
 "API gateway", section mTLS, in the vault). The platform serves only HTTPS and answers no request without a client
 certificate of the internal authority but its health checks (its probes switch to `scheme: HTTPS` and need no
-certificate). The gateway reaches the platform and the products over mutual TLS, and serves its way out with it. It
+certificate); so does `app-platform`. The gateway reaches the platform, `app-platform` and the products over mutual
+TLS, and serves its way out with it. It
 needs [cert-manager](https://cert-manager.io):
 
 - **The internal authority.** With `mtls.createAuthority` (the default) the chart creates a self-signed root (ECDSA
@@ -354,7 +355,9 @@ needs [cert-manager](https://cert-manager.io):
   certificates it issues rotate.
 - **The certificates.** From that issuer: `<release>-service-platform-internal-tls` (CN `service-platform`, the names
   of its Service) and `<release>-service-gateway-internal-tls` (CN `service-gateway`, which the platform requires of the
-  gateway, and the names of the way out's Service), each for server and client, valid for `global.fundus.mtls.duration`
+  gateway, and the names of the way out's Service), each for server and client, and
+  `<release>-app-platform-internal-tls` (CN `app-platform`, the names of its Service, server only), valid for
+  `global.fundus.mtls.duration`
   (90 days) and renewed with a new key `renewBefore` (30 days) before its end: in that overlap the old and the new
   certificate are both valid. The Secrets are mounted as folders at `/etc/fundus-tls`, so the services read a renewal
   within a minute, without a restart.

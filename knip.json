@@ -3,7 +3,8 @@
   "ignoreBinaries": ["actionlint", "gitleaks", "oasdiff", "openssl", "shellcheck", "trivy", "yamllint"],
   "workspaces": {
     "apps/app-platform": {
-      "entry": ["playwright.config.ts", "test/**/*.spec.ts"]
+      "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
+      "ignore": ["serve.mjs"]
     },
     "apps/service-platform": {
       "entry": [
@@ -25,7 +26,8 @@
       "ignore": ["src/openapi/v1.ts"]
     },
     "packages/ui": {
-      "entry": ["playwright.config.ts", "test/**/*.spec.ts"]
+      "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
+      "ignore": ["serve.mjs"]
     },
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
@@ -46,7 +48,8 @@
       ]
     },
     "packages/module-sdk": {
-      "entry": ["playwright.config.ts", "test/**/*.spec.ts"]
+      "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
+      "ignore": ["serve.mjs"]
     }
   }
 }

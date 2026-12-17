@@ -5,7 +5,7 @@ set -euo pipefail
 
 image=${1:?usage: smokeTestAppImage.sh <image>}
 container=$(docker run -d --cap-drop ALL --security-opt no-new-privileges --read-only \
-  --tmpfs /data --tmpfs /config -p 127.0.0.1::8080 "$image")
+  -p 127.0.0.1::8080 "$image")
 trap 'docker rm -f "$container" > /dev/null' EXIT
 url="http://$(docker port "$container" 8080/tcp)"
 
