@@ -147,6 +147,10 @@ start; send the invitation again, with a new link, until the owner accepted it:
 kubectl exec deployment/<release>-fundus-platform -- node .output/commands/index.mjs send-owner-invitation
 ```
 
+A locked-out owner or operator gets back in with a command on the server
+(the service README lists them): `reset-owner-access <email> [<tenant slug>]`
+and `reset-operator-access <email>`, run the same way.
+
 **Many tenants.** Without `setup`, operators create tenants: set
 `operatorAddress` and `operators`, sign in there (`principalType: operator`)
 and `POST /api/platform/v1/tenants`.
