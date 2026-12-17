@@ -7,6 +7,7 @@ import type { PlatformClient } from "./interfaces/PlatformClient.ts";
 import type { PlatformClientInput } from "./interfaces/PlatformClientInput.ts";
 import type { paths } from "./openapi/v1.ts";
 import { createApplicationsResource } from "./organization/createApplicationsResource.ts";
+import { createCertificateAuthorityResource } from "./organization/createCertificateAuthorityResource.ts";
 import { createCustomerModulesResource } from "./registry/createCustomerModulesResource.ts";
 import { createCustomerServicesResource } from "./registry/createCustomerServicesResource.ts";
 import { createLocalModulesResource } from "./registry/createLocalModulesResource.ts";
@@ -47,6 +48,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     applications: createApplicationsResource(api),
     permissions: createPermissionsResource(api),
     roles: createRolesResource(api),
+    certificateAuthority: createCertificateAuthorityResource(api),
     customerServices: createCustomerServicesResource(api),
     customerModules: createCustomerModulesResource(api),
     localModules: createLocalModulesResource(api),

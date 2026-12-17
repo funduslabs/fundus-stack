@@ -38,6 +38,8 @@ export type { AuthzResource } from "./interfaces/AuthzResource.ts";
 export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
+export type { CertificateAuthority } from "./interfaces/CertificateAuthority.ts";
+export type { CertificateAuthorityResource } from "./interfaces/CertificateAuthorityResource.ts";
 export type { CreateCustomerServiceInput } from "./interfaces/CreateCustomerServiceInput.ts";
 export type { CreatedServiceAccountCredential } from "./interfaces/CreatedServiceAccountCredential.ts";
 export type { CreateWebhookSubscriptionInput } from "./interfaces/CreateWebhookSubscriptionInput.ts";

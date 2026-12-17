@@ -92,6 +92,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
                 type: TYPE,
                 attributes: {
                   slug: input.slug,
+                  ...(input.name === undefined ? {} : { name: input.name }),
                   url: input.url,
                   certificateAuthority: input.certificateAuthority,
                   ...(input.status === undefined ? {} : { status: input.status }),
