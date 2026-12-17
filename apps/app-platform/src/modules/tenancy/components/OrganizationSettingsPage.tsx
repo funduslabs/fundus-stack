@@ -1,12 +1,12 @@
 import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { useHost } from "../../hooks/useHost.ts";
-import { useScopedQueryKey } from "../../hooks/useScopedQueryKey.ts";
-import { errorText } from "../../services/errorText.ts";
-import { readDocument } from "../../services/readDocument.ts";
-import type { IOrganizationAttributes } from "./IOrganizationAttributes.ts";
-import { ORGANIZATION_API_PATH } from "./ORGANIZATION_API_PATH.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
+import { errorText } from "../../../services/errorText.ts";
+import { readDocument } from "../../../services/readDocument.ts";
+import type { IOrganizationAttributes } from "../interfaces/IOrganizationAttributes.ts";
+import { ORGANIZATION_API_PATH } from "../constants/ORGANIZATION_API_PATH.ts";
 import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
 
 /**

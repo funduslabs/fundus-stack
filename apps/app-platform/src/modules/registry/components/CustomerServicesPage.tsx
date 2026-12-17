@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { NotFoundPage } from "../../../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { AuthorityNotice } from "./AuthorityNotice.tsx";
 import { CustomerServicesTable } from "./CustomerServicesTable.tsx";

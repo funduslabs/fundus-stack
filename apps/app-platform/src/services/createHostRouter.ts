@@ -2,7 +2,7 @@ import { createRouter } from "@tanstack/react-router";
 import type { ICreatedHostRouter } from "../interfaces/ICreatedHostRouter.ts";
 import type { ICreateHostRouterArgs } from "../interfaces/ICreateHostRouterArgs.ts";
 import type { IHostRouterContext } from "../interfaces/IHostRouterContext.ts";
-import { NotFoundPage } from "../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "../components/NotFoundPage.tsx";
 import { assembleRouteTree } from "./assembleRouteTree.ts";
 import { moduleRoutesOf } from "./moduleRoutesOf.ts";
 

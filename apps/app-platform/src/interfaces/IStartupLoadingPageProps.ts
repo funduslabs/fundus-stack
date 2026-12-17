@@ -1,4 +1,4 @@
-import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import type { IHostI18n } from "./IHostI18n.ts";
 
 /** The props of `StartupLoadingPage`. */
 export interface IStartupLoadingPageProps {

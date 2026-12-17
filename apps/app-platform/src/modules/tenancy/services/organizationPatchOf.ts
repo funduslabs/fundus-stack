@@ -1,4 +1,4 @@
-import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
+import type { IOrganizationSettingsDraft } from "../interfaces/IOrganizationSettingsDraft.ts";
 
 /**
  * The JSON:API document of `PATCH /organization` that saves `draft`.

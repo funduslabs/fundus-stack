@@ -1,6 +1,6 @@
 import { AuthLayout, Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import type { IStartupErrorPageProps } from "./IStartupErrorPageProps.ts";
+import type { IStartupErrorPageProps } from "../interfaces/IStartupErrorPageProps.ts";
 
 /**
  * What the host shows when it cannot start because the platform cannot be

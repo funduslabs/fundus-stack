@@ -3,7 +3,7 @@ import { Alert, Page } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IReadFailureProps } from "../interfaces/IReadFailureProps.ts";
-import { NotFoundPage } from "../pages/NotFoundPage.tsx";
+import { NotFoundPage } from "./NotFoundPage.tsx";
 
 /**
  * The page of a resource that could not be read: not found (the API says

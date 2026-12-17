@@ -1,8 +1,8 @@
 import { isLanguage } from "@fundusstack/module-sdk";
 import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../hooks/useHost.ts";
-import type { IOrganizationLocaleFieldProps } from "./IOrganizationLocaleFieldProps.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import type { IOrganizationLocaleFieldProps } from "../interfaces/IOrganizationLocaleFieldProps.ts";
 
 /**
  * The language new members start with, one of the console's languages.

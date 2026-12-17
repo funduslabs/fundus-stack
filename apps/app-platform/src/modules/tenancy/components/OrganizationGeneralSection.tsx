@@ -1,8 +1,8 @@
 import type { Language } from "@fundusstack/module-sdk";
 import { Field, Input, PageSection } from "@fundusstack/ui";
 import type { ChangeEvent, JSX } from "react";
-import { useHost } from "../../hooks/useHost.ts";
-import type { IOrganizationGeneralSectionProps } from "./IOrganizationGeneralSectionProps.ts";
+import { useHost } from "../../../hooks/useHost.ts";
+import type { IOrganizationGeneralSectionProps } from "../interfaces/IOrganizationGeneralSectionProps.ts";
 import { OrganizationLocaleField } from "./OrganizationLocaleField.tsx";
 
 /**

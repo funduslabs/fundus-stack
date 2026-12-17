@@ -1,6 +1,6 @@
 import { Spinner } from "@fundusstack/ui";
 import type { JSX } from "react";
-import type { IStartupLoadingPageProps } from "./IStartupLoadingPageProps.ts";
+import type { IStartupLoadingPageProps } from "../interfaces/IStartupLoadingPageProps.ts";
 
 /**
  * The full-page loading screen while the console waits for the modules

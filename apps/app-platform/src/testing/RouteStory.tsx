@@ -11,7 +11,7 @@ import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import { bootHost } from "../services/bootHost.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "../services/createHostI18n.ts";
-import { StartupErrorPage } from "../pages/StartupErrorPage.tsx";
+import { StartupErrorPage } from "../components/StartupErrorPage.tsx";
 import { sampleFederation } from "./sampleModules.tsx";
 
 /** `parameters.route` of a story of `routes.stories.tsx`. */
