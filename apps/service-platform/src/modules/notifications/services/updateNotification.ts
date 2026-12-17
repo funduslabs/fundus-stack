@@ -7,7 +7,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 import type { NotificationReader } from "../interfaces/NotificationReader.ts";
 import type { UpdateNotificationRequest } from "../interfaces/UpdateNotificationRequest.ts";
-import { toNotificationResource } from "../mappers/toNotificationResource.ts";
+import { toNotificationResource } from "./toNotificationResource.ts";
 import { findNotification } from "../repositories/findNotification.ts";
 import { setNotificationRead } from "../repositories/setNotificationRead.ts";
 import { notificationReaderOf } from "./notificationReaderOf.ts";

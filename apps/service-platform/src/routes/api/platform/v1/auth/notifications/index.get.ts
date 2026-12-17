@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { listNotificationsHandler } from "../../../../../../modules/notifications/handlers/listNotificationsHandler.ts";
+import { listNotificationsHandler } from "../../../../../../modules/notifications/services/listNotificationsHandler.ts";
 import { listNotificationsQuerySchema } from "../../../../../../modules/notifications/schemas/listNotificationsQuerySchema.ts";
 import { notificationsListDocumentSchema } from "../../../../../../modules/notifications/schemas/notificationsListDocumentSchema.ts";
 

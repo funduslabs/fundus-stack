@@ -6,8 +6,8 @@ import {
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
-import { toNotificationResource } from "../mappers/toNotificationResource.ts";
-import { listNotifications } from "../services/listNotifications.ts";
+import { toNotificationResource } from "./toNotificationResource.ts";
+import { listNotifications } from "./listNotifications.ts";
 
 /** `GET /auth/notifications`: a page of the caller's own notifications. */
 export async function listNotificationsHandler(

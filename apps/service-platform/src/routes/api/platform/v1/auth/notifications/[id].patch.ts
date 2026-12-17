@@ -12,7 +12,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { notificationPathSchema } from "../../../../../../modules/notifications/schemas/notificationPathSchema.ts";
 import { notificationsDocumentSchema } from "../../../../../../modules/notifications/schemas/notificationsDocumentSchema.ts";
 import { notificationsUpdateDocumentSchema } from "../../../../../../modules/notifications/schemas/notificationsUpdateDocumentSchema.ts";
-import { updateNotificationHandler } from "../../../../../../modules/notifications/handlers/updateNotificationHandler.ts";
+import { updateNotificationHandler } from "../../../../../../modules/notifications/services/updateNotificationHandler.ts";
 import { updateNotificationHeadersSchema } from "../../../../../../modules/notifications/schemas/updateNotificationHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
