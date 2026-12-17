@@ -1,6 +1,6 @@
 import { createRoute } from "@tanstack/react-router";
 import { ServiceAccountPage } from "../modules/directory/components/ServiceAccountPage.tsx";
-import { ServiceAccountAccessSection } from "../organization/access/ServiceAccountAccessSection.tsx";
+import { ServiceAccountAccessSection } from "../modules/access/components/ServiceAccountAccessSection.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
 /**
