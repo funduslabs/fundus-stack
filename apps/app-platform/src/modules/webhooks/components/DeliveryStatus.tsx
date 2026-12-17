@@ -1,6 +1,7 @@
 import { Badge } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
+import { DELIVERY_STATUS_TEXTS } from "../constants/DELIVERY_STATUS_TEXTS.ts";
 import { DELIVERY_TONES } from "../constants/DELIVERY_TONES.ts";
 import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";
 import { isInFlight } from "../services/isInFlight.ts";
@@ -13,7 +14,7 @@ import { useFormatTime } from "../hooks/useFormatTime.ts";
  * @returns The cell.
  */
 export function DeliveryStatus({ delivery }: IDeliveryProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const formatTime = useFormatTime();
   const { status, nextAttemptAt } = delivery;
   return (
@@ -21,12 +22,12 @@ export function DeliveryStatus({ delivery }: IDeliveryProps): JSX.Element {
       {status !== undefined && (
         // Only deliveries still on their way move: pending pings, failed ticks until the next attempt.
         <Badge tone={DELIVERY_TONES[status]} hasDot isAnimated={isInFlight(status)}>
-          {i18n.t(`webhooks.deliveries.status.${status}`)}
+          {t(DELIVERY_STATUS_TEXTS[status])}
         </Badge>
       )}
       {status === "failed" && nextAttemptAt !== undefined && nextAttemptAt !== null && (
         <span className="text-sm text-fg-muted">
-          {i18n.t("webhooks.deliveries.nextAttempt", { time: formatTime(nextAttemptAt) })}
+          {t("deliveriesNextAttempt", { time: formatTime(nextAttemptAt) })}
         </span>
       )}
     </span>

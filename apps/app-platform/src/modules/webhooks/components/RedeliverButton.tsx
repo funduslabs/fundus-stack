@@ -1,7 +1,7 @@
 import { Button } from "@fundusstack/ui";
 import { Send } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IRedeliverButtonProps } from "../interfaces/IRedeliverButtonProps.ts";
 import { useFormatTime } from "../hooks/useFormatTime.ts";
 
@@ -12,24 +12,24 @@ import { useFormatTime } from "../hooks/useFormatTime.ts";
  * @returns The button.
  */
 export function RedeliverButton({ delivery, isActive, redelivery }: IRedeliverButtonProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const formatTime = useFormatTime();
   const isRedelivering = redelivery.redelivering.has(delivery.id);
   return (
     <Button
       size="sm"
       // The visible label first, then which delivery (WCAG 2.5.3).
-      aria-label={i18n.t("webhooks.deliveries.redeliverLabel", {
-        event: delivery.eventType,
+      aria-label={t("deliveriesRedeliverLabel", {
+        event: delivery.eventType ?? "",
         time: formatTime(delivery.createdAt),
       })}
       disabled={!isActive || isRedelivering}
       isLoading={isRedelivering}
-      title={isActive ? undefined : i18n.t("webhooks.deliveries.redeliverDisabled")}
+      title={isActive ? undefined : t("deliveriesRedeliverDisabled")}
       onClick={() => void redelivery.redeliver(delivery.id)}
     >
       <Send aria-hidden />
-      {i18n.t("webhooks.deliveries.redeliver")}
+      {t("deliveriesRedeliver")}
     </Button>
   );
 }

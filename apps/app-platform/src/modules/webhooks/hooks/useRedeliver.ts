@@ -3,7 +3,7 @@ import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/
 import { toast } from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 import type { IRedelivery } from "../interfaces/IRedelivery.ts";
 
 /**
@@ -14,7 +14,7 @@ import type { IRedelivery } from "../interfaces/IRedelivery.ts";
  * @returns The deliveries being redelivered, and what redelivers one.
  */
 export function useRedeliver(): IRedelivery {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const { client, tenantId, principalId } = usePlatformClient();
   const scope = { tenantId, principalId };
   const queryClient = useQueryClient();
@@ -26,7 +26,7 @@ export function useRedeliver(): IRedelivery {
       await client.webhookDeliveries
         .redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() })
         .then(valueOrThrow);
-      toast(i18n.t("webhooks.deliveries.redelivered"), { variant: "success" });
+      toast(t("deliveriesRedelivered"), { variant: "success" });
       // Without cancelling a page that "Load more" is reading.
       void queryClient.invalidateQueries(
         { queryKey: platformQueryKey(scope, "webhookDeliveries") },
@@ -34,11 +34,11 @@ export function useRedeliver(): IRedelivery {
       );
     } catch (error) {
       if (error instanceof FundusError && error.code === "subscription_disabled") {
-        toast(i18n.t("webhooks.deliveries.redeliverDisabled"), { variant: "error" });
+        toast(t("deliveriesRedeliverDisabled"), { variant: "error" });
         void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
       } else {
         const description = error instanceof Error ? error.message : String(error);
-        toast(i18n.t("webhooks.deliveries.redeliverFailed"), { description, variant: "error" });
+        toast(t("deliveriesRedeliverFailed"), { description, variant: "error" });
       }
     } finally {
       setRedelivering((ids) => new Set([...ids].filter((id) => id !== deliveryId)));

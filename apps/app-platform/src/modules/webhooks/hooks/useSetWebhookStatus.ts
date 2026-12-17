@@ -2,7 +2,7 @@ import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 import type { IWebhookStatus } from "../interfaces/IWebhookStatus.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
@@ -18,7 +18,7 @@ export function useSetWebhookStatus(
   subscription: VersionedWebhookSubscription,
   onError: (error: Error) => void,
 ): UseMutationResult<VersionedWebhookSubscription, Error, IWebhookStatus> {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const refresh = useRefreshWebhooks();
@@ -33,7 +33,7 @@ export function useSetWebhookStatus(
         platformQueryKey(scope, "webhookSubscriptions", "get", subscription.id),
         updated,
       );
-      toast(i18n.t(updated.status === "active" ? "webhooks.detail.enabled" : "webhooks.detail.disabled"), {
+      toast(t(updated.status === "active" ? "detailEnabled" : "detailDisabled"), {
         variant: "success",
       });
       void refresh();

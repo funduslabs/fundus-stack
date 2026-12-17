@@ -1,7 +1,7 @@
 import { DataTable, EmptyState } from "@fundusstack/ui";
 import { Send } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IDeliveryTableProps } from "../interfaces/IDeliveryTableProps.ts";
 import { useDeliveryColumns } from "../hooks/useDeliveryColumns.tsx";
 import { useFormatTime } from "../hooks/useFormatTime.ts";
@@ -14,12 +14,12 @@ import { useFormatTime } from "../hooks/useFormatTime.ts";
  * @returns The table.
  */
 export function DeliveryTable({ rows, isLoading, isActive, redelivery }: IDeliveryTableProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const formatTime = useFormatTime();
   const columns = useDeliveryColumns(isActive, redelivery);
   return (
     <DataTable
-      caption={i18n.t("webhooks.deliveries.caption")}
+      caption={t("deliveriesCaption")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.id}
@@ -28,8 +28,8 @@ export function DeliveryTable({ rows, isLoading, isActive, redelivery }: IDelive
       emptyState={
         <EmptyState
           icon={<Send />}
-          title={i18n.t("webhooks.deliveries.empty")}
-          description={i18n.t("webhooks.deliveries.emptyDescription")}
+          title={t("deliveriesEmpty")}
+          description={t("deliveriesEmptyDescription")}
         />
       }
     />

@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from "@fundusstack/ui";
 import type { JSX, MouseEvent } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookConfirmDialogProps } from "../interfaces/IWebhookConfirmDialogProps.ts";
 
 /**
@@ -20,7 +20,7 @@ import type { IWebhookConfirmDialogProps } from "../interfaces/IWebhookConfirmDi
  * @returns The dialog.
  */
 export function WebhookConfirmDialog({ confirmation, url }: IWebhookConfirmDialogProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const isDelete = confirmation.confirm === "delete";
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     // Stays open until the platform answered.
@@ -34,23 +34,19 @@ export function WebhookConfirmDialog({ confirmation, url }: IWebhookConfirmDialo
     >
       <AlertDialogContent onCloseAutoFocus={confirmation.onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {i18n.t(isDelete ? "webhooks.detail.deleteTitle" : "webhooks.detail.rotateTitle")}
-          </AlertDialogTitle>
+          <AlertDialogTitle>{t(isDelete ? "detailDeleteTitle" : "detailRotateTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {isDelete
-              ? i18n.t("webhooks.detail.deleteDescription", { url })
-              : i18n.t("webhooks.detail.rotateDescription")}
+            {isDelete ? t("detailDeleteDescription", { url: url ?? "" }) : t("detailRotateDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("webhooks.detail.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{t("detailCancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant={isDelete ? "danger" : "primary"}
             disabled={confirmation.isPending}
             onClick={handleClick}
           >
-            {i18n.t(isDelete ? "webhooks.detail.deleteConfirm" : "webhooks.detail.rotateConfirm")}
+            {t(isDelete ? "detailDeleteConfirm" : "detailRotateConfirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

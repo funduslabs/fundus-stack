@@ -1,6 +1,6 @@
 import { Field, Textarea } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFieldsProps.ts";
 
 /**
@@ -11,11 +11,11 @@ import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFiel
  * @returns The field.
  */
 export function EventTypesField({ draft, fields, onChange }: ICreateWebhookFieldsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <Field
-      label={i18n.t("webhooks.form.eventTypes")}
-      description={i18n.t("webhooks.form.eventTypesDescription")}
+      label={t("formEventTypes")}
+      description={t("formEventTypesDescription")}
       error={fields.errors.eventTypes}
       required
     >
@@ -23,7 +23,7 @@ export function EventTypesField({ draft, fields, onChange }: ICreateWebhookField
         ref={fields.eventTypesInput}
         rows={3}
         className="font-mono"
-        placeholder={i18n.t("webhooks.form.eventTypesPlaceholder")}
+        placeholder={t("formEventTypesPlaceholder")}
         spellCheck={false}
         value={draft.eventTypesText}
         onChange={(event) => onChange({ ...draft, eventTypesText: event.target.value })}

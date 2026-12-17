@@ -1,6 +1,6 @@
 import { Alert } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookSubscriptionProps } from "../interfaces/IWebhookSubscriptionProps.ts";
 
 /**
@@ -11,12 +11,12 @@ import type { IWebhookSubscriptionProps } from "../interfaces/IWebhookSubscripti
  * @returns The notice, or nothing.
  */
 export function WebhookDisabledNotice({ subscription }: IWebhookSubscriptionProps): JSX.Element | null {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   if (subscription.status === "active") return null;
   const isAfterFailures = subscription.disabledReason === "consecutive_failures";
   return (
     <Alert tone={isAfterFailures ? "danger" : "neutral"} className="mb-6">
-      {i18n.t(isAfterFailures ? "webhooks.detail.disabledAfterFailures" : "webhooks.detail.disabledManually")}
+      {t(isAfterFailures ? "detailDisabledAfterFailures" : "detailDisabledManually")}
     </Alert>
   );
 }

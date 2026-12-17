@@ -1,6 +1,6 @@
 import { CopyButton, Field, Input } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ISecretFieldProps } from "../interfaces/ISecretFieldProps.ts";
 
 /**
@@ -10,9 +10,9 @@ import type { ISecretFieldProps } from "../interfaces/ISecretFieldProps.ts";
  * @returns The field.
  */
 export function SecretField({ secret }: ISecretFieldProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
-    <Field label={i18n.t("webhooks.secret.label")}>
+    <Field label={t("secretLabel")}>
       <Input
         readOnly
         value={secret}
@@ -21,9 +21,9 @@ export function SecretField({ secret }: ISecretFieldProps): JSX.Element {
         trailing={
           <CopyButton
             value={secret}
-            label={i18n.t("webhooks.secret.copy")}
-            copiedLabel={i18n.t("webhooks.secret.copied")}
-            failedLabel={i18n.t("webhooks.secret.copyFailed")}
+            label={t("secretCopy")}
+            copiedLabel={t("secretCopied")}
+            failedLabel={t("secretCopyFailed")}
           />
         }
       />

@@ -3,7 +3,7 @@ import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { WEBHOOKS_PATH } from "../../../constants/WEBHOOKS_PATH.ts";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 import type { IUseDeleteWebhookArgs } from "../interfaces/IUseDeleteWebhookArgs.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
@@ -19,7 +19,7 @@ export function useDeleteWebhook({
   onSettled,
   onError,
 }: IUseDeleteWebhookArgs): UseMutationResult<void, Error, void> {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export function useDeleteWebhook({
       client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }).then(valueOrThrow),
     onSuccess: () => {
       onSettled();
-      toast(i18n.t("webhooks.detail.deleted"), { variant: "success" });
+      toast(t("detailDeleted"), { variant: "success" });
       queryClient.removeQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions", "get") });
       void refresh();
       void navigate({ to: WEBHOOKS_PATH });

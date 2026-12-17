@@ -1,6 +1,6 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ILoadMoreButtonProps } from "../interfaces/ILoadMoreButtonProps.ts";
 
 /**
@@ -10,12 +10,12 @@ import type { ILoadMoreButtonProps } from "../interfaces/ILoadMoreButtonProps.ts
  * @returns The button, or nothing.
  */
 export function LoadMoreButton(props: ILoadMoreButtonProps): JSX.Element | null {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   if (!props.hasNextPage) return null;
   return (
     <div className="mt-4 flex justify-center">
       <Button isLoading={props.isFetchingNextPage} onClick={props.onLoadMore}>
-        {i18n.t("webhooks.loadMore")}
+        {t("loadMore")}
       </Button>
     </div>
   );

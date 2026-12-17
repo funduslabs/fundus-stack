@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import { EmptyState } from "@fundusstack/ui";
 import { Webhook } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookFailureProps } from "../interfaces/IWebhookFailureProps.ts";
 import { LoadFailedAlert } from "./LoadFailedAlert.tsx";
 import { WebhookShell } from "./WebhookShell.tsx";
@@ -15,14 +15,14 @@ import { WebhookShell } from "./WebhookShell.tsx";
  * @returns The page.
  */
 export function WebhookFailure({ subscriptionId, error, onRetry }: IWebhookFailureProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const isMissing = error instanceof FundusError && error.code === "not_found";
   return (
-    <WebhookShell current={subscriptionId} title={i18n.t("webhooks.title")}>
+    <WebhookShell current={subscriptionId} title={t("title")}>
       {isMissing ? (
-        <EmptyState icon={<Webhook />} title={i18n.t("webhooks.detail.notFound")} />
+        <EmptyState icon={<Webhook />} title={t("detailNotFound")} />
       ) : (
-        <LoadFailedAlert title={i18n.t("webhooks.loadFailed")} error={error} onRetry={onRetry} />
+        <LoadFailedAlert title={t("loadFailed")} error={error} onRetry={onRetry} />
       )}
     </WebhookShell>
   );

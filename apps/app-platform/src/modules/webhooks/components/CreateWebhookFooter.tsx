@@ -1,6 +1,6 @@
 import { Button, DialogFooter } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ICreateWebhookFooterProps } from "../interfaces/ICreateWebhookFooterProps.ts";
 
 /**
@@ -10,14 +10,14 @@ import type { ICreateWebhookFooterProps } from "../interfaces/ICreateWebhookFoot
  * @returns The footer.
  */
 export function CreateWebhookFooter({ isPending, onCancel }: ICreateWebhookFooterProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   return (
     <DialogFooter>
       <Button type="button" variant="secondary" disabled={isPending} onClick={onCancel}>
-        {i18n.t("webhooks.form.cancel")}
+        {t("formCancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isPending}>
-        {i18n.t("webhooks.form.submit")}
+        {t("formSubmit")}
       </Button>
     </DialogFooter>
   );

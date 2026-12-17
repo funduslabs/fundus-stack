@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
+import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import type { IWebhookFieldErrors } from "../interfaces/IWebhookFieldErrors.ts";
 
 /**
@@ -9,21 +9,21 @@ import type { IWebhookFieldErrors } from "../interfaces/IWebhookFieldErrors.ts";
  *
  * @param error What the platform answered.
  * @param eventTypes The event types that were sent.
- * @param i18n The host's texts.
+ * @param t The texts of the webhook screens.
  * @returns The errors by field, or `undefined`.
  */
 export function fieldErrorsOf(
   error: unknown,
   eventTypes: readonly string[],
-  i18n: IHostI18n,
+  t: IWebhooksTranslate,
 ): IWebhookFieldErrors | undefined {
   if (!(error instanceof FundusError) || error.code !== "validation_failed") return undefined;
   const fields: { url?: string; eventTypes?: string } = {};
   for (const pointer of pointersOf(error.details)) {
-    if (pointer === "/data/attributes/url") fields.url = i18n.t("webhooks.form.urlRefused");
+    if (pointer === "/data/attributes/url") fields.url = t("formUrlRefused");
     const entry = /^\/data\/attributes\/eventTypes\/(\d+)$/u.exec(pointer);
     if (entry !== null) {
-      fields.eventTypes = i18n.t("webhooks.form.eventTypeRefused", {
+      fields.eventTypes = t("formEventTypeRefused", {
         eventType: eventTypes[Number(entry[1])] ?? "",
       });
     }

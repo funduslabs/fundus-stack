@@ -1,6 +1,6 @@
 import type { WebhookSecret } from "@fundusstack/platform-sdk";
 import { type FormEvent, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { useWebhooksText } from "./useWebhooksText.ts";
 import { EMPTY_WEBHOOK_DRAFT } from "../constants/EMPTY_WEBHOOK_DRAFT.ts";
 import type { ICreateWebhookForm } from "../interfaces/ICreateWebhookForm.ts";
 import type { ICreateWebhookInput } from "../interfaces/ICreateWebhookInput.ts";
@@ -20,7 +20,7 @@ import { useWebhookFieldErrors } from "./useWebhookFieldErrors.ts";
  * @returns The state of the form.
  */
 export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void): ICreateWebhookForm {
-  const { i18n } = useHost();
+  const t = useWebhooksText();
   const [draft, setDraft] = useState<IWebhookDraft>(EMPTY_WEBHOOK_DRAFT);
   const fields = useWebhookFieldErrors();
   const [failure, setFailure] = useState<string>();
@@ -30,7 +30,7 @@ export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void
     setFailure(undefined);
   };
   const handleError = (error: unknown, input: ICreateWebhookInput): void => {
-    const found = fieldErrorsOf(error, input.eventTypes, i18n);
+    const found = fieldErrorsOf(error, input.eventTypes, t);
     if (found === undefined) setFailure(error instanceof Error ? error.message : String(error));
     else fields.showErrors(found);
   };
@@ -42,7 +42,7 @@ export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (create.isPending) return;
-    const found = draftErrorsOf(draft, i18n);
+    const found = draftErrorsOf(draft, t);
     setFailure(undefined);
     fields.showErrors(found);
     if (found.url !== undefined || found.eventTypes !== undefined) return;
