@@ -4,6 +4,7 @@ import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IRoleFormDialogProps } from "../interfaces/IRoleFormDialogProps.ts";
 import { RoleForm } from "./RoleForm.tsx";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Creates a custom role with its permissions and opens it, or renames a
@@ -15,11 +16,10 @@ import { RoleForm } from "./RoleForm.tsx";
  */
 export function RoleFormDialog(props: IRoleFormDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const returnFocus = useDialogReturnFocus();
   const title =
-    props.mode === "edit"
-      ? i18n.t("orgAccess.roles.editTitle", { name: props.role.name })
-      : i18n.t("orgAccess.roles.createTitle");
+    props.mode === "edit" ? t("rolesEditTitle", { name: props.role.name }) : t("rolesCreateTitle");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -29,7 +29,7 @@ export function RoleFormDialog(props: IRoleFormDialogProps): JSX.Element {
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{i18n.t("orgAccess.roles.formDescription")}</DialogDescription>
+          <DialogDescription>{t("rolesFormDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <RoleForm {...props} />}
       </DialogContent>

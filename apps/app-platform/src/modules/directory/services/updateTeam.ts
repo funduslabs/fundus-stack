@@ -2,7 +2,7 @@ import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { segment } from "../../../services/segment.ts";
 import { sendJsonApi } from "../../../services/sendJsonApi.ts";
 import type { IUpdateTeamArgs } from "../interfaces/IUpdateTeamArgs.ts";
-import { ifMatchOf } from "./ifMatchOf.ts";
+import { ifMatchOf } from "../../../services/ifMatchOf.ts";
 
 /**
  * Renames a team and changes its description (`PATCH /teams/{id}` with `If-Match`).

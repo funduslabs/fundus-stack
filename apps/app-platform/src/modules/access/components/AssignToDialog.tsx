@@ -4,6 +4,7 @@ import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { AssignToForm } from "./AssignToForm.tsx";
 import type { IAssignToDialogProps } from "../interfaces/IAssignToDialogProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Gives a role or permission to users, teams and service accounts chosen
@@ -15,13 +16,14 @@ import type { IAssignToDialogProps } from "../interfaces/IAssignToDialogProps.ts
  */
 export function AssignToDialog(props: IAssignToDialogProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useAccessText();
   const returnFocus = useDialogReturnFocus();
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
-          <DialogTitle>{i18n.t("orgAccess.assignees.assignTitle", { name: props.target.name })}</DialogTitle>
-          <DialogDescription>{i18n.t("orgAccess.grants.assign.description")}</DialogDescription>
+          <DialogTitle>{t("assigneesAssignTitle", { name: props.target.name })}</DialogTitle>
+          <DialogDescription>{t("grantsAssignDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <AssignToForm {...props} />}
       </DialogContent>

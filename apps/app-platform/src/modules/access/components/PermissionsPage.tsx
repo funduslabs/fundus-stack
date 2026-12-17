@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { groupPermissions } from "../services/groupPermissions.ts";
-import { useAllPermissions } from "../hooks/useCatalogue.ts";
+import { useAllPermissions } from "../hooks/useAllPermissions.ts";
 import { PermissionGroupTable } from "./PermissionGroupTable.tsx";
 
 /**

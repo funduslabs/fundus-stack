@@ -3,6 +3,7 @@ import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { RoleKindBadge } from "../components/RoleKindBadge.tsx";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * The columns of the roles table: name with description (linking to the role) and kind.
@@ -11,6 +12,7 @@ import { RoleKindBadge } from "../components/RoleKindBadge.tsx";
  */
 export function useRoleColumns(): IDataTableColumn<Role>[] {
   const { i18n } = useHost();
+  const t = useAccessText();
   return [
     {
       id: "name",
@@ -28,6 +30,6 @@ export function useRoleColumns(): IDataTableColumn<Role>[] {
         />
       ),
     },
-    { id: "kind", header: i18n.t("orgAccess.roles.kind"), cell: (role) => <RoleKindBadge role={role} /> },
+    { id: "kind", header: t("rolesKind"), cell: (role) => <RoleKindBadge role={role} /> },
   ];
 }

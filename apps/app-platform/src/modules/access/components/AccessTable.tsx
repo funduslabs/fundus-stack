@@ -1,11 +1,12 @@
 import { Button, PageSection } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import { AccessList } from "./AccessList.tsx";
 import { AssignAccessDialog } from "./AssignAccessDialog.tsx";
 import type { IAccessTableProps } from "../interfaces/IAccessTableProps.ts";
 import { useAccessColumns } from "../hooks/useAccessColumns.tsx";
+import { useAccessText } from "../hooks/useAccessText.ts";
+import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
 
 /**
  * The roles or the permissions of a subject in a section of the page, with
@@ -21,7 +22,7 @@ export function AccessTable({
   access,
   canManage,
 }: IAccessTableProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   const [isAssigning, setIsAssigning] = useState(false);
   const columns = useAccessColumns({ kind, subject, rows: access.rows, canManage });
   function handleAssign(): void {
@@ -30,13 +31,13 @@ export function AccessTable({
   // Only once the assignments are known: giving one again would replace its reach.
   const assignButton = canManage && !access.isLoading && access.error === null && (
     <Button onClick={handleAssign}>
-      <Plus /> {i18n.t(`orgAccess.grants.assign.${kind}`)}
+      <Plus /> {t(ACCESS_KIND_TEXTS[kind].assign)}
     </Button>
   );
   return (
     <PageSection
-      title={i18n.t(`orgAccess.grants.${kind}Title`)}
-      description={i18n.t(`orgAccess.grants.${kind}Description`)}
+      title={t(ACCESS_KIND_TEXTS[kind].title)}
+      description={t(ACCESS_KIND_TEXTS[kind].description)}
       actions={assignButton}
     >
       <AccessList kind={kind} subjectName={subjectName} access={access} columns={columns} />

@@ -2,7 +2,7 @@ import { Spinner } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useAllPermissions } from "../hooks/useCatalogue.ts";
+import { useAllPermissions } from "../hooks/useAllPermissions.ts";
 import type { IAllPermissionsChecklistProps } from "../interfaces/IAllPermissionsChecklistProps.ts";
 import { PermissionChecklist } from "./PermissionChecklist.tsx";
 

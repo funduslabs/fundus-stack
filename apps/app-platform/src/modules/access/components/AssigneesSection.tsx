@@ -3,12 +3,13 @@ import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../../hooks/useCan.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
 import { AssigneesList } from "./AssigneesList.tsx";
 import type { IAssigneesSectionProps } from "../interfaces/IAssigneesSectionProps.ts";
 import { useAssigneeColumns } from "../hooks/useAssigneeColumns.tsx";
 import { useAssignees } from "../hooks/useAssignees.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
+import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
 
 /**
  * Who holds a role or permission directly: users, teams (with or without
@@ -20,7 +21,7 @@ import { useAssignees } from "../hooks/useAssignees.ts";
  * @returns The section.
  */
 export function AssigneesSection({ kind, target, isAssignable }: IAssigneesSectionProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   const can = useCan();
   const [isAssigning, setIsAssigning] = useState(false);
   const query = useAssignees(kind, target.id);
@@ -32,13 +33,13 @@ export function AssigneesSection({ kind, target, isAssignable }: IAssigneesSecti
   }
   const assignButton = canManage && (
     <Button onClick={handleAssign}>
-      <Plus /> {i18n.t("orgAccess.assignees.assign")}
+      <Plus /> {t("assigneesAssign")}
     </Button>
   );
   return (
     <PageSection
-      title={i18n.t("orgAccess.assignees.title")}
-      description={i18n.t(`orgAccess.assignees.${kind}Description`)}
+      title={t("assigneesTitle")}
+      description={t(ACCESS_KIND_TEXTS[kind].assignees)}
       actions={assignButton}
     >
       <AssigneesList query={query} assignees={assignees} columns={columns} />

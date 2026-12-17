@@ -1,7 +1,7 @@
 import { Button } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRolePermissionsActionsProps } from "../interfaces/IRolePermissionsActionsProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Resetting and saving the permissions of a role.
@@ -14,17 +14,17 @@ export function RolePermissionsActions({
   isSaving,
   onSave,
 }: IRolePermissionsActionsProps): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   function handleReset(): void {
     draft.reset();
   }
   return (
     <>
       <Button disabled={!draft.isChanged || isSaving} onClick={handleReset}>
-        {i18n.t("orgAccess.roles.reset")}
+        {t("rolesReset")}
       </Button>
       <Button variant="primary" disabled={!draft.isChanged} isLoading={isSaving} onClick={onSave}>
-        {i18n.t("orgAccess.roles.savePermissions")}
+        {t("rolesSavePermissions")}
       </Button>
     </>
   );

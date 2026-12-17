@@ -1,10 +1,11 @@
-import { Button, DialogBody, DialogFooter } from "@fundusstack/ui";
+import { DialogBody } from "@fundusstack/ui";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { AllPermissionsChecklist } from "./AllPermissionsChecklist.tsx";
 import { WriteRefusal } from "./WriteRefusal.tsx";
 import type { IRoleFormDialogProps } from "../interfaces/IRoleFormDialogProps.ts";
 import { RoleFormFields } from "./RoleFormFields.tsx";
+import { RoleFormFooter } from "./RoleFormFooter.tsx";
 import { useSaveRole } from "../hooks/useSaveRole.ts";
 
 /**
@@ -42,14 +43,12 @@ export function RoleForm(props: IRoleFormDialogProps): JSX.Element {
         )}
         <WriteRefusal title={i18n.t("orgAccess.notSaved")} error={write.error} />
       </DialogBody>
-      <DialogFooter>
-        <Button type="button" onClick={handleCancel}>
-          {i18n.t("orgAccess.cancel")}
-        </Button>
-        <Button type="submit" variant="primary" isLoading={write.isPending} disabled={name.trim() === ""}>
-          {props.mode === "edit" ? i18n.t("orgAccess.save") : i18n.t("orgAccess.roles.create")}
-        </Button>
-      </DialogFooter>
+      <RoleFormFooter
+        mode={props.mode}
+        isPending={write.isPending}
+        isEmpty={name.trim() === ""}
+        onCancel={handleCancel}
+      />
     </form>
   );
 }

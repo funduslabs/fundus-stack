@@ -2,6 +2,7 @@ import type { Permission } from "@fundusstack/platform-sdk";
 import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * The columns of a permissions table: label with description (linking to the permission) and id.
@@ -10,6 +11,7 @@ import { useHost } from "../../../hooks/useHost.ts";
  */
 export function usePermissionColumns(): IDataTableColumn<Permission>[] {
   const { i18n } = useHost();
+  const t = useAccessText();
   return [
     {
       id: "name",
@@ -27,6 +29,6 @@ export function usePermissionColumns(): IDataTableColumn<Permission>[] {
         />
       ),
     },
-    { id: "id", header: i18n.t("orgAccess.id"), cell: (permission) => <Code>{permission.id}</Code> },
+    { id: "id", header: t("id"), cell: (permission) => <Code>{permission.id}</Code> },
   ];
 }

@@ -1,12 +1,13 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CHANGES } from "../../../constants/CHANGES.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useIdempotencyKey } from "../../../hooks/useIdempotencyKey.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import { createRole, updateRole } from "../services/organizationWrites.ts";
+import { createRole } from "../services/createRole.ts";
+import { updateRole } from "../services/updateRole.ts";
 import type { IRoleFormDialogProps } from "../interfaces/IRoleFormDialogProps.ts";
 import type { IRoleInput } from "../interfaces/IRoleInput.ts";
+import { useAccessText } from "./useAccessText.ts";
 
 /**
  * Creates a custom role with its permissions and opens it, or renames a
@@ -23,7 +24,7 @@ export function useSaveRole(
   etag: string | undefined,
   selected: ReadonlySet<string>,
 ): UseMutationResult<string, Error, IRoleInput> {
-  const { i18n } = useHost();
+  const t = useAccessText();
   const navigate = useNavigate();
   const idempotencyKey = useIdempotencyKey();
   return useOrganizationWrite({
@@ -38,7 +39,7 @@ export function useSaveRole(
       return createRole(fetch, { ...input, permissionIds, idempotencyKey: key });
     },
     success: (input) =>
-      i18n.t(props.mode === "edit" ? "orgAccess.roles.saved" : "orgAccess.roles.created", {
+      t(props.mode === "edit" ? "rolesSaved" : "rolesCreated", {
         name: input.name,
       }),
     done: (id) => {

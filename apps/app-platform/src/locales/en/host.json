@@ -55,7 +55,6 @@
   "orgAccess": {
     "name": "Name",
     "description": "Description",
-    "id": "ID",
     "actions": "Actions",
     "cancel": "Cancel",
     "close": "Close",
@@ -86,75 +85,13 @@
       "title": "Teams"
     },
     "roles": {
-      "title": "Roles",
-      "kind": "Kind",
-      "builtIn": "Built-in",
-      "custom": "Custom",
-      "create": "Create role",
-      "createTitle": "Create a role",
-      "formDescription": "You can only give a role permissions that you hold yourself.",
-      "edit": "Rename",
-      "editTitle": "Rename {{name}}",
-      "created": "Role {{name}} created",
-      "saved": "Role {{name}} saved",
-      "delete": "Delete role",
-      "deleteTitle": "Delete {{name}}?",
-      "deleteDescription": "Everyone who holds this role loses its permissions.",
-      "deleted": "Role {{name}} deleted",
-      "permissions": "Permissions",
-      "permissionsDescription": "What everyone who holds this role may do.",
-      "ownerPermissions": "The owner holds every permission; this cannot be changed.",
-      "reset": "Reset",
-      "savePermissions": "Save permissions",
-      "permissionsSaved": "Permissions of {{name}} saved"
+      "title": "Roles"
     },
     "permissions": {
-      "title": "Permissions",
-      "details": "Details",
-      "namespace": "Platform or product"
-    },
-    "grants": {
-      "platformNamespace": "Platform",
-      "rolesTitle": "Roles",
-      "rolesDescription": "Roles given directly.",
-      "rolesEmpty": "No roles given to {{name}} directly",
-      "permissionsTitle": "Permissions",
-      "permissionsDescription": "Permissions given directly, in addition to those of the roles.",
-      "permissionsEmpty": "No permissions given to {{name}} directly",
-      "reach": "Reaches",
-      "withSubteams": "Members and subteams",
-      "directOnly": "Direct members",
-      "includeSubteams": "Include subteams",
-      "includeSubteamsDescription": "Also give it to the members of every subteam, at any depth.",
-      "remove": "Remove {{name}}",
-      "removed": "{{name}} removed",
-      "removedFrom": "{{name}} taken from {{subject}}",
-      "assign": {
-        "roles": "Assign roles",
-        "permissions": "Assign permissions",
-        "rolesTitle": "Assign roles to {{name}}",
-        "permissionsTitle": "Assign permissions to {{name}}",
-        "description": "You can only give access that you hold yourself.",
-        "submit": "Assign",
-        "refused": "Not assigned",
-        "rolesDone_one": "{{count}} role assigned",
-        "rolesDone_other": "{{count}} roles assigned",
-        "permissionsDone_one": "{{count}} permission assigned",
-        "permissionsDone_other": "{{count}} permissions assigned"
-      }
+      "title": "Permissions"
     },
     "assignees": {
-      "title": "Assigned to",
-      "rolesDescription": "Users, teams and service accounts that hold this role directly.",
-      "permissionsDescription": "Users, teams and service accounts that hold this permission directly, not through a role.",
-      "type": "Kind",
-      "assign": "Assign",
-      "assignTitle": "Assign {{name}}",
-      "empty": "Not assigned to anyone directly",
-      "assigned_one": "{{name}} assigned to {{count}} principal",
-      "assigned_other": "{{name}} assigned to {{count}} principals",
-      "alreadyHeld_one": "{{count}} already held it and was left as it is.",
-      "alreadyHeld_other": "{{count}} already held it and were left as they are."
+      "type": "Kind"
     },
     "picker": {
       "kind": "Kind",
@@ -232,27 +169,8 @@
     "save": "Save changes",
     "saved": "Settings saved"
   },
-  "access": {
-    "roles": "Roles",
-    "permissions": "Permissions",
-    "name": "Name",
-    "add": "Add",
-    "remove": "Remove {{name}}",
-    "roleEmpty": "No roles given directly.",
-    "permissionEmpty": "No permissions given directly.",
-    "roleSelect": "Role to add",
-    "permissionSelect": "Permission to add",
-    "rolePlaceholder": "Select a role",
-    "permissionPlaceholder": "Select a permission",
-    "added": "{{name}} was given.",
-    "removed": "{{name}} was taken away."
-  },
   "serviceAccounts": {
-    "title": "Service accounts",
-    "access": {
-      "title": "Roles and permissions",
-      "description": "Given to this account directly. It holds no permission until it is given one."
-    }
+    "title": "Service accounts"
   },
   "admin": {
     "back": "Cancel",

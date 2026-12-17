@@ -1,8 +1,8 @@
 import { IconButton } from "@fundusstack/ui";
 import { X } from "lucide-react";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { IRemoveAccessButtonProps } from "../interfaces/IRemoveAccessButtonProps.ts";
+import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * Takes a role or permission back from a subject; waits while any removal is sent.
@@ -15,13 +15,13 @@ export function RemoveAccessButton<TItem>({
   name,
   removal,
 }: IRemoveAccessButtonProps<TItem>): JSX.Element {
-  const { i18n } = useHost();
+  const t = useAccessText();
   function handleClick(): void {
     removal.remove(item);
   }
   return (
     <IconButton
-      label={i18n.t("orgAccess.grants.remove", { name })}
+      label={t("grantsRemove", { name })}
       icon={<X />}
       variant="danger-ghost"
       size="sm"
