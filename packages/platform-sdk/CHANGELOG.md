@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.19.1
+
+### Patch Changes
+
+- e5073de: The types of `deleteCustomerService` describe that deleting a customer service takes its permissions from every role and assignment of the organization.
+
 ## 0.19.0
 
 ### Minor Changes
