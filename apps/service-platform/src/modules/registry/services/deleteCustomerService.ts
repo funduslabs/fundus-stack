@@ -18,7 +18,9 @@ import { queuePublisherChange } from "./queuePublisherChange.ts";
 
 /**
  * Removes a customer service and emits `platform.customer_service.deleted`;
- * its service account may deliver no events any more.
+ * its service account may deliver no events any more, and its permissions
+ * leave the roles and subjects of the organization with their relationships
+ * (`deleteCustomerServiceAccess`).
  * Needs `platform.manage_services` (else `403`); a missing service is
  * `404`, a stale `If-Match` `412`.
  */
@@ -38,6 +40,7 @@ export async function deleteCustomerService(
         currentEtag: computeEtag(toCustomerServiceResource(current)),
       });
       await deleteCustomerServiceRow(transaction, input);
+      await input.access.deleteCustomerServiceAccess(context, { transaction, slug: current.slug });
       await queuePublisherChange(transaction, { from: current.serviceAccountId, to: null });
       await emitEvent(transaction, {
         type: "platform.customer_service.deleted",

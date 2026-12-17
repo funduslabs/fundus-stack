@@ -253,6 +253,13 @@
       "when": 1797600000010,
       "tag": "0035_delegation",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797537374924,
+      "tag": "0036_customer_service_manifest",
+      "breakpoints": true
     }
   ]
 }

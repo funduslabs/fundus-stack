@@ -22,7 +22,7 @@ export async function getRoleHandler(
     resource: toRoleResource(context, role),
     fieldsets: parseFieldsets(input.query),
     ...(include.includes("permissions")
-      ? { included: toIncludedPermissions(context, role.permissionIds) }
+      ? { included: await toIncludedPermissions(context, { permissionIds: role.permissionIds }) }
       : {}),
   });
 }

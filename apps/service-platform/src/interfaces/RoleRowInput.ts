@@ -1,3 +1,4 @@
+import type { PermissionDefinition } from "../shared/authorization/index.ts";
 import type { RoleRow } from "./RoleRow.ts";
 
 /**
@@ -8,4 +9,6 @@ export interface RoleRowInput {
   readonly row: RoleRow;
   /** Ids of its stored permissions. */
   readonly permissionIds: readonly string[];
+  /** The tenant's catalogue, whose permissions the built-in `owner` holds; the installation's without it. */
+  readonly catalogue?: readonly PermissionDefinition[];
 }

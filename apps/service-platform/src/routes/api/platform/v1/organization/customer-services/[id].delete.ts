@@ -11,6 +11,7 @@ import {
   deleteCustomerServiceHeadersSchema,
   deleteCustomerServicePathSchema,
 } from "../../../../../../modules/registry/index.ts";
+import { accessOperations } from "../../../../../../modules/access/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -19,7 +20,7 @@ defineRouteMeta({
     tags: ["customer-services"],
     summary: "Delete a customer service",
     description:
-      "Removes the registration; the gateway no longer reaches the service, and its service account delivers no events any more. Needs `platform.manage_services`.",
+      "Removes the registration; the gateway no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {
@@ -50,6 +51,10 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteCustomerServicePathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteCustomerServiceHeadersSchema);
-    return deleteCustomerServiceHandler(readRequestContext(event), { path, headers });
+    return deleteCustomerServiceHandler(readRequestContext(event), {
+      path,
+      headers,
+      access: accessOperations,
+    });
   },
 });

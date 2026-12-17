@@ -5,6 +5,7 @@ import type { CreateBuiltInRolesInput } from "./CreateBuiltInRolesInput.ts";
 import type { ProductAccessInput } from "./ProductAccessInput.ts";
 import type { TenantRelationshipsInput } from "./TenantRelationshipsInput.ts";
 import type { ChangeAssignmentsInput } from "./ChangeAssignmentsInput.ts";
+import type { CustomerServiceAccessInput } from "./CustomerServiceAccessInput.ts";
 import type { InvitationRolesInput } from "./InvitationRolesInput.ts";
 import type { InvitedRolesInput } from "./InvitedRolesInput.ts";
 import type { SubjectInTransactionInput } from "./SubjectInTransactionInput.ts";
@@ -12,7 +13,7 @@ import type { TakenAssignments } from "./TakenAssignments.ts";
 import type { TeamAccessInput } from "./TeamAccessInput.ts";
 
 /**
- * The writes of access that directory and tenancy run inside their own
+ * The writes of access that directory, registry and tenancy run inside their own
  * transactions. access implements them (`accessOperations`); the routes,
  * commands and plugins pass them on, so that no module imports another
  * (07 Code style § 7.8 (4)).
@@ -48,4 +49,9 @@ export interface AccessOperations {
   ) => Promise<void>;
   /** Deletes what a product granted in a tenant whose data of the product is deleted. */
   readonly deleteProductAccess: (context: ApplicationContext, input: ProductAccessInput) => Promise<void>;
+  /** Deletes what a customer service granted in its tenant when it is deleted. */
+  readonly deleteCustomerServiceAccess: (
+    context: RequestContext,
+    input: CustomerServiceAccessInput,
+  ) => Promise<void>;
 }

@@ -61,7 +61,7 @@ export async function userIncludesOf(
           (kind === "role" ? roleIds : permissionIds).push(...ids);
         }
         if (wanted.has("effectivePermissions") && mayViewAccess) {
-          const ids = await effectivePermissionIdsOf(context, subject);
+          const ids = await effectivePermissionIdsOf(context, { subject, transaction });
           linkage["effectivePermissions"] = { data: ids.map((id) => ({ type: "permissions", id })) };
           permissionIds.push(...ids);
         }
@@ -77,6 +77,6 @@ export async function userIncludesOf(
       for (const role of roles) included.push(toRoleResource(context, role));
     },
   });
-  included.push(...toIncludedPermissions(context, permissionIds));
+  included.push(...(await toIncludedPermissions(context, { permissionIds })));
   return { relationships, included };
 }

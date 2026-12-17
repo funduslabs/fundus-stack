@@ -1,4 +1,3 @@
-import { findCatalogPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
 import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
@@ -9,11 +8,12 @@ import { assertProductsEnabled } from "./assertProductsEnabled.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
+import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import { validationError } from "./validationError.ts";
 
 /**
  * Resolves the entries of a role or permission linkage document: each must
- * name a role of the organization or a permission of the catalogue (`422`
+ * name a role of the organization or a permission of its catalogue (`422`
  * with the entry's pointer, or left out when taking away),
  * `meta.includeSubteams` is for teams only (`422`), and the built-in
  * `member` cannot be given or taken, since every active user holds it
@@ -34,8 +34,13 @@ export async function resolveAssignmentTargets(
   });
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (input.kind === "permission") {
+    const known = new Set(
+      (await tenantCatalogPermissions(context, { transaction: input.transaction })).map(
+        (permission) => permission.id,
+      ),
+    );
     const targets = entries.filter((entry) => {
-      if (findCatalogPermission(context, entry.id) !== undefined) return true;
+      if (known.has(entry.id)) return true;
       if (input.unknown === "refuse") throw validationError("The permission does not exist.", entry.pointer);
       return false;
     });

@@ -1,3 +1,5 @@
+import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
+
 /**
  * What `DELETE /organization/customer-services/{id}` asks for.
  */
@@ -6,4 +8,6 @@ export interface DeleteCustomerServiceInput {
   readonly customerServiceId: string;
   /** `If-Match`: the strong `ETag` the caller last saw. */
   readonly ifMatch: string;
+  /** The writes of access that the deletion runs in its transaction, passed in by the route. */
+  readonly access: AccessOperations;
 }

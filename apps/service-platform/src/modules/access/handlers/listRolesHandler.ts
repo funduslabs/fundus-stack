@@ -32,10 +32,9 @@ export async function listRolesHandler(
       url: context.url,
       ...(include.includes("permissions")
         ? {
-            included: toIncludedPermissions(
-              context,
-              page.rows.flatMap((role) => role.permissionIds),
-            ),
+            included: await toIncludedPermissions(context, {
+              permissionIds: page.rows.flatMap((role) => role.permissionIds),
+            }),
           }
         : {}),
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),

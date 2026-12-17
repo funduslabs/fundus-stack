@@ -1,0 +1,11 @@
+import type { FundusManifest } from "@fundusstack/manifest";
+
+/**
+ * The manifest of a customer service of a tenant.
+ */
+export interface CustomerServiceManifest {
+  /** Slug of the customer service, `x-…`. */
+  readonly slug: string;
+  /** Its last valid manifest. */
+  readonly manifest: FundusManifest;
+}

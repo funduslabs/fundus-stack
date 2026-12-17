@@ -23,6 +23,11 @@ export function toNewRoleUpdates(role: Role): RelationshipUpdate[] {
           },
         ]
       : []),
-    ...toRolePermissionUpdates({ roleId: role.id, permissionIds: role.permissionIds, operation: "touch" }),
+    ...toRolePermissionUpdates({
+      tenantId: role.tenantId,
+      roleId: role.id,
+      permissionIds: role.permissionIds,
+      operation: "touch",
+    }),
   ];
 }

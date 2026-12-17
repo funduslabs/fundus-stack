@@ -3,8 +3,8 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { TenantPermission } from "./interfaces/TenantPermission.ts";
 import type { TenantPermissionsInput } from "./interfaces/TenantPermissionsInput.ts";
-import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 import { subjectOf } from "./subjectOf.ts";
+import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 
 /**
@@ -22,8 +22,7 @@ export async function heldTenantPermissions(
   const result = unwrapSpiceDb(
     await checkBulkPermissions(context, {
       checks: input.permissions.map((permission) => ({
-        resource: { type: "tenant", id: tenant.id },
-        permission: spiceDbPermissionOf(permission),
+        ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
         subject,
       })),
       consistency: authorizationConsistency,

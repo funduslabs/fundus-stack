@@ -13,6 +13,7 @@ export async function deleteCustomerServiceHandler(
   await deleteCustomerService(context, {
     customerServiceId: input.path.id,
     ifMatch: input.headers["if-match"],
+    access: input.access,
   });
   return { status: 204 };
 }
