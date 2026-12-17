@@ -13,6 +13,7 @@ export async function resetTenantOwnerAccessHandler(
   input: ResetTenantOwnerAccessRequest,
 ): Promise<OperationResult> {
   const tenant = await resetTenantOwnerAccess(context, {
+    directory: input.directory,
     tenantId: input.path.id,
     ...input.body.data.attributes,
     resetUserCredentials: input.resetUserCredentials,

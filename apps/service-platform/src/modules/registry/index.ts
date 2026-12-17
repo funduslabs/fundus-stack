@@ -6,17 +6,7 @@
  */
 export { getProductHandler } from "./handlers/getProductHandler.ts";
 export { listProductsHandler } from "./handlers/listProductsHandler.ts";
-export { holdersOfProduct } from "./services/holdersOfProduct.ts";
-export { listTenantProducts } from "./services/listTenantProducts.ts";
-export { readTenantProduct } from "./services/readTenantProduct.ts";
-export { updateTenantProduct } from "./services/updateTenantProduct.ts";
-export { toTenantProductResource } from "./mappers/toTenantProductResource.ts";
-export { toTenantProductResult } from "./mappers/toTenantProductResult.ts";
-export type { GetTenantProductRequest } from "./interfaces/GetTenantProductRequest.ts";
-export type { ListTenantProductsRequest } from "./interfaces/ListTenantProductsRequest.ts";
-export type { UpdateTenantProductRequest } from "./interfaces/UpdateTenantProductRequest.ts";
 export { findNotificationTemplate } from "./services/findNotificationTemplate.ts";
-export { queueServiceGrants } from "./services/queueServiceGrants.ts";
 export { refreshProducts } from "./services/refreshProducts.ts";
 export { syncEnabledProducts } from "./services/syncEnabledProducts.ts";
 export { unlinkDeletedServiceAccount } from "./services/unlinkDeletedServiceAccount.ts";
@@ -88,3 +78,4 @@ export { modulesListDocumentSchema } from "./schemas/modulesListDocumentSchema.t
 export { getTenantProductHandler } from "./handlers/getTenantProductHandler.ts";
 export { listTenantProductsHandler } from "./handlers/listTenantProductsHandler.ts";
 export { updateTenantProductHandler } from "./handlers/updateTenantProductHandler.ts";
+export { registryOperations } from "./services/registryOperations.ts";

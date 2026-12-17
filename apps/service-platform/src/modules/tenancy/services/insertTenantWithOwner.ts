@@ -1,8 +1,5 @@
 import { emitEvent, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { createBuiltInRoles } from "../../access/index.ts";
-import { inviteUser } from "../../directory/index.ts";
-import { queueServiceGrants } from "../../registry/index.ts";
 import type { InsertTenantWithOwnerInput } from "../interfaces/InsertTenantWithOwnerInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
@@ -23,9 +20,9 @@ export async function insertTenantWithOwner(
   const { transaction, actor } = input;
   const tenant = await insertTenant(transaction, input.tenant);
   if (tenant === undefined) return undefined;
-  const roles = await createBuiltInRoles(context, { transaction, actor });
-  await queueServiceGrants(context, transaction);
-  const invited = await inviteUser(context, {
+  const roles = await input.access.createBuiltInRoles(context, { transaction, actor });
+  await input.registry.queueServiceGrants(context, transaction);
+  const invited = await input.directory.inviteUser(context, {
     transaction,
     email: input.ownerEmail,
     roles: [roles.owner],

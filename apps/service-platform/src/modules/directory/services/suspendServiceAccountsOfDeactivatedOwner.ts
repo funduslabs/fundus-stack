@@ -1,5 +1,5 @@
 import type { EventConsumer } from "../../../shared/outbox/index.ts";
-import { suspendServiceAccountsOfOwner } from "../../directory/index.ts";
+import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 
 /**

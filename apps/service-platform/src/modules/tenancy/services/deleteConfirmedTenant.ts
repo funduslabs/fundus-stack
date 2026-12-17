@@ -1,7 +1,6 @@
 import { withTenantTransaction, type TenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { hasPendingMessages } from "../../../shared/outbox/index.ts";
-import { deleteTenantRelationships } from "../../access/index.ts";
 import type { DeleteConfirmedTenantInput } from "../interfaces/DeleteConfirmedTenantInput.ts";
 import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
@@ -43,7 +42,7 @@ export async function deleteConfirmedTenant(
       }
       if (await hasPendingMessages(transaction)) return false;
       await assertDeletionCoversSchema(transaction, tables);
-      await deleteTenantRelationships(context, {
+      await input.access.deleteTenantRelationships(context, {
         tenantId,
         objects: await listTenantObjects(transaction, tables),
       });

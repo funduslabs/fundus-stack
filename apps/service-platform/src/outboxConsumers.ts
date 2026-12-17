@@ -11,10 +11,8 @@ import {
   revokeSessionsOfTenant,
 } from "./modules/identity/index.ts";
 import { findNotificationTemplate, unlinkDeletedServiceAccount } from "./modules/registry/index.ts";
-import {
-  completeSetupOfCreatedTenant,
-  suspendServiceAccountsOfDeactivatedOwner,
-} from "./modules/tenancy/index.ts";
+import { completeSetupOfCreatedTenant } from "./modules/tenancy/index.ts";
+import { suspendServiceAccountsOfDeactivatedOwner } from "./modules/directory/index.ts";
 import { publishRealtimeEvent } from "./modules/events/index.ts";
 import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import { createNotifications, removeNotificationsOfDeletedUser } from "./modules/notifications/index.ts";

@@ -15,7 +15,6 @@ export { updateTenantHandler } from "./handlers/updateTenantHandler.ts";
 export { completeSetupOfCreatedTenant } from "./services/completeSetupOfCreatedTenant.ts";
 export { applySetup } from "./services/applySetup.ts";
 export { findSetupTenant } from "./repositories/findSetupTenant.ts";
-export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";
 export { findTenantBySlug } from "./repositories/findTenantBySlug.ts";
 export { startTenantDeletionWorker } from "./services/startTenantDeletionWorker.ts";
 export { isTenantChangeable } from "./services/isTenantChangeable.ts";

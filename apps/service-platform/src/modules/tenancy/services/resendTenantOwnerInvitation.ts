@@ -1,7 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { sendInvitationMail } from "../../directory/index.ts";
 import { readTenant } from "../services/readTenant.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { ResendOwnerInvitationInput } from "../interfaces/ResendOwnerInvitationInput.ts";
@@ -22,6 +21,7 @@ export async function resendTenantOwnerInvitation(
 ): Promise<Tenant> {
   const tenant = await readTenant(context, input);
   const invited = await reissueOwnerInvitationOfTenant(context, {
+    directory: input.directory,
     tenantId: tenant.id,
     actor: principalActorOf(context),
   });
@@ -32,16 +32,18 @@ export async function resendTenantOwnerInvitation(
       { status: 409 },
     );
   }
-  await sendInvitationMail(context, {
-    to: invited.invitation.email,
-    organizationName: tenant.name,
-    host: tenant.host,
-    token: invited.token,
-  }).catch((error: unknown) => {
-    context.logger.error("owner invitation mail failed", {
-      tenantId: tenant.id,
-      error,
+  await input.directory
+    .sendInvitationMail(context, {
+      to: invited.invitation.email,
+      organizationName: tenant.name,
+      host: tenant.host,
+      token: invited.token,
+    })
+    .catch((error: unknown) => {
+      context.logger.error("owner invitation mail failed", {
+        tenantId: tenant.id,
+        error,
+      });
     });
-  });
   return tenant;
 }

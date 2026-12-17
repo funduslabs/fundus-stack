@@ -45,7 +45,6 @@ export { resendSignInCodeHandler } from "./handlers/resendSignInCodeHandler.ts";
 export { verifySignInEmailCodeHandler } from "./handlers/verifySignInEmailCodeHandler.ts";
 export { verifySignInMfaHandler } from "./handlers/verifySignInMfaHandler.ts";
 export { authenticateSession } from "./services/authenticateSession.ts";
-export { isCredentialOpen } from "./services/isCredentialOpen.ts";
 export { resetOperatorAccess } from "./services/resetOperatorAccess.ts";
 export { eraseUserIdentityData } from "./services/eraseUserIdentityData.ts";
 export { syncOperators } from "./services/syncOperators.ts";
@@ -155,7 +154,6 @@ export { endAuthorizationsOfRemovedUser } from "./services/endAuthorizationsOfRe
 export { endAuthorizationsOfSuspendedTenant } from "./services/endAuthorizationsOfSuspendedTenant.ts";
 export { revokeGrantsOfMovedTenant } from "./services/revokeGrantsOfMovedTenant.ts";
 export { invalidTokenError } from "./services/invalidTokenError.ts";
-export { isOAuthAccessTokenOpen } from "./services/isOAuthAccessTokenOpen.ts";
 export { resourceMetadataChallengeOf } from "./services/resourceMetadataChallengeOf.ts";
 export { applicationsDocumentSchema } from "./schemas/applicationsDocumentSchema.ts";
 export { applicationsListDocumentSchema } from "./schemas/applicationsListDocumentSchema.ts";

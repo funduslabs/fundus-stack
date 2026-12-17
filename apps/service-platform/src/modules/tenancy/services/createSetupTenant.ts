@@ -36,6 +36,9 @@ export async function createSetupTenant(
       const state = await readSetupState(transaction);
       if (state !== "free") return state;
       const created = await insertTenantWithOwner(context, {
+        directory: input.directory,
+        access: input.access,
+        registry: input.registry,
         transaction,
         actor: START_ACTOR,
         ownerEmail: setup.ownerEmail,
@@ -71,5 +74,9 @@ export async function createSetupTenant(
     context.logger.warn("tenant setup not complete", { tenantId, error });
   });
   // Not awaited: a mail server that does not answer must not hold back the start. It never rejects.
-  void mailOwnerInvitation(context, { ...creation, ownerEmail: setup.ownerEmail });
+  void mailOwnerInvitation(context, {
+    directory: input.directory,
+    ...creation,
+    ownerEmail: setup.ownerEmail,
+  });
 }

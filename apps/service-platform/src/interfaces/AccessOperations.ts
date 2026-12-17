@@ -1,4 +1,9 @@
+import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import type { BuiltInRoles } from "./BuiltInRoles.ts";
+import type { CreateBuiltInRolesInput } from "./CreateBuiltInRolesInput.ts";
+import type { ProductAccessInput } from "./ProductAccessInput.ts";
+import type { TenantRelationshipsInput } from "./TenantRelationshipsInput.ts";
 import type { ChangeAssignmentsInput } from "./ChangeAssignmentsInput.ts";
 import type { InvitationRolesInput } from "./InvitationRolesInput.ts";
 import type { InvitedRolesInput } from "./InvitedRolesInput.ts";
@@ -7,9 +12,10 @@ import type { TakenAssignments } from "./TakenAssignments.ts";
 import type { TeamAccessInput } from "./TeamAccessInput.ts";
 
 /**
- * The writes of access that directory runs inside its own transactions.
- * access implements them (`accessOperations`); the routes pass them to
- * directory, which imports no other module (07 Code style § 7.8 (4)).
+ * The writes of access that directory and tenancy run inside their own
+ * transactions. access implements them (`accessOperations`); the routes,
+ * commands and plugins pass them on, so that no module imports another
+ * (07 Code style § 7.8 (4)).
  */
 export interface AccessOperations {
   /** Gives roles or permissions to a user, team or service account. */
@@ -30,4 +36,16 @@ export interface AccessOperations {
   readonly giveInvitedRoles: (context: RequestContext, input: InvitedRolesInput) => Promise<void>;
   /** Refuses new members of a team that confers access the caller does not hold. */
   readonly assertTeamAccessHeld: (context: RequestContext, input: TeamAccessInput) => Promise<void>;
+  /** Creates the built-in roles of a new tenant. */
+  readonly createBuiltInRoles: (
+    context: ApplicationContext,
+    input: CreateBuiltInRolesInput,
+  ) => Promise<BuiltInRoles>;
+  /** Deletes the relationships of a tenant that is deleted for good. */
+  readonly deleteTenantRelationships: (
+    context: ApplicationContext,
+    input: TenantRelationshipsInput,
+  ) => Promise<void>;
+  /** Deletes what a product granted in a tenant whose data of the product is deleted. */
+  readonly deleteProductAccess: (context: ApplicationContext, input: ProductAccessInput) => Promise<void>;
 }

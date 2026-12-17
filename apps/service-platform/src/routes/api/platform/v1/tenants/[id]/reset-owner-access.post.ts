@@ -21,6 +21,7 @@ import {
 } from "../../../../../../modules/tenancy/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
+import { directoryOperations } from "../../../../../../modules/directory/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -106,6 +107,7 @@ export default defineHandler({
       schema: resetTenantOwnerAccessRequestBodySchema,
     });
     return resetTenantOwnerAccessHandler(readRequestContext(event), {
+      directory: directoryOperations,
       path,
       headers,
       body,

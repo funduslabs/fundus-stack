@@ -3,7 +3,6 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
-import { inviteUser, reissueOpenInvitation } from "../../directory/index.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
 import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
@@ -49,7 +48,7 @@ export async function resetOwnerAccessOfTenant(
       await assertTenantChangeable(transaction);
       const outcome: OwnerAccessReset =
         user === undefined
-          ? await inviteOwner(context, { transaction, email })
+          ? await inviteOwner(context, { directory: input.directory, transaction, email })
           : {
               kind: "reset",
               userId: user.id,
@@ -82,7 +81,12 @@ async function inviteOwner(
 ): Promise<OwnerAccessReset> {
   const ownerRoleId = await ownerRoleIdOf(context, input);
   const invited =
-    (await reissueOpenInvitation(context, { ...input, roleId: ownerRoleId })) ??
-    (await inviteUser(context, { ...input, roles: [ownerRoleId], teams: [], invitedBy: null }));
+    (await input.directory.reissueOpenInvitation(context, { ...input, roleId: ownerRoleId })) ??
+    (await input.directory.inviteUser(context, {
+      ...input,
+      roles: [ownerRoleId],
+      teams: [],
+      invitedBy: null,
+    }));
   return { kind: "invited", invitationId: invited.invitation.id, token: invited.token };
 }

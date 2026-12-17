@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 
 /**
@@ -10,4 +11,6 @@ export interface OwnerInvitationMailInput {
   readonly invitationToken: string;
   /** The invited owner. */
   readonly ownerEmail: string;
+  /** The steps of directory, passed in by the route, command or plugin. */
+  readonly directory: DirectoryOperations;
 }

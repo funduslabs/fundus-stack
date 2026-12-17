@@ -3,6 +3,7 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
+import type { DataDeletionWorkerInput } from "../interfaces/DataDeletionWorkerInput.ts";
 import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
 import { sendDeletionReminders } from "./sendDeletionReminders.ts";
 
@@ -14,9 +15,12 @@ import { sendDeletionReminders } from "./sendDeletionReminders.ts";
  * passed (`sendDeletionReminders`). A product that fails is logged and tried
  * again; it holds back no other.
  */
-export function startDataDeletionWorker(context: ApplicationContext): BackgroundWorker {
+export function startDataDeletionWorker(
+  context: ApplicationContext,
+  input: DataDeletionWorkerInput,
+): BackgroundWorker {
   return startPollingWorker({
-    runRound: (trace) => runDeletionRound(tracedContextOf(context, trace)),
+    runRound: (trace) => runDeletionRound(tracedContextOf(context, trace), input),
     intervalMs: context.config.durations.tenantDeletionPoll,
     logger: context.logger,
     name: "data-deletion",
@@ -25,11 +29,14 @@ export function startDataDeletionWorker(context: ApplicationContext): Background
 }
 
 /** One round: the confirmed deletions of products' data and the reminders; a product that fails is logged. */
-async function runDeletionRound(context: ApplicationContext): Promise<"idle"> {
+async function runDeletionRound(
+  context: ApplicationContext,
+  input: DataDeletionWorkerInput,
+): Promise<"idle"> {
   for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
     if (purgeDueAt === null) continue;
     try {
-      if (await deleteConfirmedProductData(context, { tenantId, product })) {
+      if (await deleteConfirmedProductData(context, { tenantId, product, access: input.access })) {
         context.logger.info("product data deleted", { tenantId, product });
       }
     } catch (error) {

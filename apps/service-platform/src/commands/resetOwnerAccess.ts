@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sendInvitationMail } from "../modules/directory/index.ts";
+import { sendInvitationMail, directoryOperations } from "../modules/directory/index.ts";
 import { findSetupTenant, findTenantBySlug, resetOwnerAccessOfTenant } from "../modules/tenancy/index.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { resetUserCredentials } from "../modules/identity/index.ts";
@@ -32,6 +32,7 @@ export async function resetOwnerAccess(
     email: email.data,
     actor: { type: "system" },
     resetUserCredentials,
+    directory: directoryOperations,
   });
   if (reset.kind === "reset") {
     return (

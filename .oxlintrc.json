@@ -381,16 +381,7 @@
         "apps/service-platform/src/http/middlewares/authenticateRequest.ts",
         "apps/service-platform/src/http/middlewares/clientCertificateMiddleware.ts",
         "apps/service-platform/src/http/middlewares/lookupMiddleware.ts",
-        "apps/service-platform/src/http/middlewares/refuseSecretInBody.ts",
-        "apps/service-platform/src/modules/tenancy/services/deleteConfirmedProductData.ts",
-        "apps/service-platform/src/modules/tenancy/services/deleteConfirmedTenant.ts",
-        "apps/service-platform/src/modules/tenancy/services/insertTenantWithOwner.ts",
-        "apps/service-platform/src/modules/tenancy/services/mailOwnerInvitation.ts",
-        "apps/service-platform/src/modules/tenancy/services/reissueOwnerInvitationOfTenant.ts",
-        "apps/service-platform/src/modules/tenancy/services/resendTenantOwnerInvitation.ts",
-        "apps/service-platform/src/modules/tenancy/services/resetOwnerAccessOfTenant.ts",
-        "apps/service-platform/src/modules/tenancy/services/resetTenantOwnerAccess.ts",
-        "apps/service-platform/src/modules/tenancy/services/suspendServiceAccountsOfDeactivatedOwner.ts"
+        "apps/service-platform/src/http/middlewares/refuseSecretInBody.ts"
       ],
       "rules": {
         "fundus/no-module-import": "off"

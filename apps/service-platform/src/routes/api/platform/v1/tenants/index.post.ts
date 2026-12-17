@@ -18,6 +18,9 @@ import {
 } from "../../../../../modules/tenancy/index.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../shared/schemas/tenantsDocumentSchema.ts";
+import { accessOperations } from "../../../../../modules/access/index.ts";
+import { directoryOperations } from "../../../../../modules/directory/index.ts";
+import { registryOperations } from "../../../../../modules/registry/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -80,6 +83,12 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: tenantsCreateDocumentSchema,
     });
-    return createTenantHandler(readRequestContext(event), { headers, body });
+    return createTenantHandler(readRequestContext(event), {
+      headers,
+      body,
+      directory: directoryOperations,
+      access: accessOperations,
+      registry: registryOperations,
+    });
   },
 });

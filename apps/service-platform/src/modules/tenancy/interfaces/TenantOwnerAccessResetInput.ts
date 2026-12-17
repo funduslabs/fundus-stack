@@ -1,3 +1,4 @@
+import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
@@ -24,4 +25,6 @@ export interface TenantOwnerAccessResetInput {
       readonly actor: Actor;
     },
   ) => Promise<string[]>;
+  /** The steps of directory, passed in by the route, command or plugin. */
+  readonly directory: DirectoryOperations;
 }
