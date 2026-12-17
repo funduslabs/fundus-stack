@@ -6,7 +6,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryPage } from "../interfaces/DeliveryPage.ts";
-import { deliverySortValueOf } from "../mappers/deliverySortValueOf.ts";
+import { deliverySortValueOf } from "./deliverySortValueOf.ts";
 import { listWebhookDeliveryRows } from "../repositories/listWebhookDeliveryRows.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";

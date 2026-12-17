@@ -8,7 +8,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteWebhookSubscriptionInput } from "../interfaces/DeleteWebhookSubscriptionInput.ts";
-import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
+import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { deleteWebhookSubscriptionRow } from "../repositories/deleteWebhookSubscriptionRow.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";

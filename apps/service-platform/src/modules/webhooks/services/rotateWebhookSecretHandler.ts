@@ -1,6 +1,6 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
-import { rotateWebhookSecret } from "../services/rotateWebhookSecret.ts";
+import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
+import { rotateWebhookSecret } from "./rotateWebhookSecret.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RotateWebhookSecretRequest } from "../interfaces/RotateWebhookSecretRequest.ts";
 

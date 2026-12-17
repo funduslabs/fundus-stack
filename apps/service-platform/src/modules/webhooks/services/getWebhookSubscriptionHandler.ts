@@ -1,6 +1,6 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
-import { readWebhookSubscription } from "../services/readWebhookSubscription.ts";
+import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
+import { readWebhookSubscription } from "./readWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetWebhookSubscriptionRequest } from "../interfaces/GetWebhookSubscriptionRequest.ts";
 

@@ -7,7 +7,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
-import { subscriptionSortValueOf } from "../mappers/subscriptionSortValueOf.ts";
+import { subscriptionSortValueOf } from "./subscriptionSortValueOf.ts";
 import { listWebhookSubscriptionRows } from "../repositories/listWebhookSubscriptionRows.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 

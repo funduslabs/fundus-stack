@@ -10,7 +10,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SubscriptionChange } from "../interfaces/SubscriptionChange.ts";
 import type { UpdateWebhookSubscriptionInput } from "../interfaces/UpdateWebhookSubscriptionInput.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
-import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
+import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
