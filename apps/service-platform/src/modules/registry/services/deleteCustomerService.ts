@@ -3,7 +3,11 @@ import { assertIfMatch } from "../../../http/serverReaders.ts";
 import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  reserveQueuedRelationships,
+} from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
@@ -40,6 +44,7 @@ export async function deleteCustomerService(
         actor: principalActorOf(context),
         data: { customerServiceId: current.id, slug: current.slug },
       });
+      await reserveQueuedRelationships(transaction);
       return true;
     },
   });

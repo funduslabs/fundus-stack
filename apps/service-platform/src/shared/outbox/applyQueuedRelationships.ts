@@ -6,7 +6,8 @@ import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
  * Writes the relationship changes a tenant's state change queued to
  * SpiceDB right after its commit, so the caller's next request is
  * authorised with them. Services call it after `withTenantTransaction`
- * when they queued relationships. Messages the outbox dispatcher has
+ * when they queued relationships, which they reserve in the transaction
+ * (`reserveQueuedRelationships`), so no dispatcher batch holds them. Messages the outbox dispatcher has
  * claimed meanwhile are waited for (at most two seconds), so a permission
  * given or taken applies to the next request. What fails stays in the
  * outbox for the dispatcher. Never throws; tells whether everything was

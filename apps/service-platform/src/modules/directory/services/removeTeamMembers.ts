@@ -5,6 +5,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -39,6 +40,7 @@ export async function removeTeamMembers(
           toTeamMembershipUpdate({ operation: "delete", teamId: team.id, member }),
         ),
       });
+      await reserveQueuedRelationships(transaction);
       for (const member of removed) {
         await emitEvent(transaction, {
           type: "platform.team.member_removed",

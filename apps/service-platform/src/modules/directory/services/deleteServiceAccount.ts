@@ -8,6 +8,7 @@ import {
   emitEvent,
   enqueueRelationshipDelete,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -54,6 +55,7 @@ export async function deleteServiceAccount(
       await enqueueRelationshipDelete(transaction, {
         filter: { resourceType: "service_account", resourceId: subject.id },
       });
+      await reserveQueuedRelationships(transaction);
       await emitEvent(transaction, {
         type: "platform.service_account.deleted",
         actor: principalActorOf(context),

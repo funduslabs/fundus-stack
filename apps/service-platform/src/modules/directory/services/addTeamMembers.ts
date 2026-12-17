@@ -6,6 +6,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -43,6 +44,7 @@ export async function addTeamMembers(context: RequestContext, input: ChangeTeamM
           toTeamMembershipUpdate({ operation: "touch", teamId: team.id, member }),
         ),
       });
+      await reserveQueuedRelationships(transaction);
       for (const member of added) {
         await emitEvent(transaction, {
           type: "platform.team.member_added",

@@ -10,6 +10,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -89,6 +90,7 @@ export async function createUser(context: RequestContext, input: CreateUserInput
         teamIds: teams,
         actor: principalActorOf(context),
       });
+      await reserveQueuedRelationships(transaction);
       return { kind: "created", user };
     },
   });

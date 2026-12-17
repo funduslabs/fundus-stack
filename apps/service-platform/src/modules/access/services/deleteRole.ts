@@ -8,6 +8,7 @@ import {
   emitEvent,
   enqueueRelationshipDelete,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -57,6 +58,7 @@ export async function deleteRole(context: RequestContext, input: DeleteRoleInput
         ],
       });
       await enqueueRelationshipDelete(transaction, { filter: { resourceType: "role", resourceId: role.id } });
+      await reserveQueuedRelationships(transaction);
       await emitEvent(transaction, { type: "platform.role.deleted", actor, data: { roleId: role.id } });
     },
   });

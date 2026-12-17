@@ -8,6 +8,7 @@ import {
   applyQueuedRelationships,
   enqueueRelationshipDelete,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { operatorSyncLockKey } from "../operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
@@ -72,7 +73,9 @@ export async function syncOperators(context: ApplicationContext): Promise<void> 
         });
       }
       await eraseRemovedOperators({ transaction, retainedIds: configured });
-      return added.length + removed.length > 0;
+      const changed = added.length + removed.length > 0;
+      if (changed) await reserveQueuedRelationships(transaction);
+      return changed;
     },
   });
   if (!queued) return;

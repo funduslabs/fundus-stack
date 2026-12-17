@@ -7,6 +7,7 @@ import {
   emitEvent,
   enqueueRelationshipDelete,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -45,6 +46,7 @@ export async function deleteTeam(context: RequestContext, input: DeleteTeamInput
           updates: toTeamParentUpdates({ teamId: team.id, from: team.parentId, to: null }),
         });
       }
+      await reserveQueuedRelationships(transaction);
       await emitEvent(transaction, {
         type: "platform.team.deleted",
         actor: principalActorOf(context),

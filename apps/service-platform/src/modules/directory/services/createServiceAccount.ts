@@ -6,6 +6,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -57,6 +58,7 @@ export async function createServiceAccount(
         actor: principalActorOf(context),
         data: { serviceAccountId: serviceAccount.id, ownerId: serviceAccount.ownerId },
       });
+      await reserveQueuedRelationships(transaction);
       return { kind: "done", serviceAccount };
     },
   });

@@ -2,7 +2,11 @@ import { createUuidV7 } from "@fundusstack/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  reserveQueuedRelationships,
+} from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreateCustomerServiceInput } from "../interfaces/CreateCustomerServiceInput.ts";
@@ -58,6 +62,7 @@ export async function createCustomerService(
         actor: principalActorOf(context),
         data: { customerServiceId: created.id, slug: created.slug },
       });
+      await reserveQueuedRelationships(transaction);
       return created;
     },
   });

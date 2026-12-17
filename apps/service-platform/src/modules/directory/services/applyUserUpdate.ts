@@ -2,7 +2,7 @@ import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
+import { enqueueRelationshipWrite, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { ApplyUserUpdateInput } from "../interfaces/ApplyUserUpdateInput.ts";
 import type { UserUpdate } from "../interfaces/UserUpdate.ts";
 import { toMembershipUpdate } from "../mappers/toMembershipUpdate.ts";
@@ -20,7 +20,7 @@ import { userChangesOf } from "./userChangesOf.ts";
  * `platform.manage_users` (`403`), load and lock the user (`404`), check
  * `If-Match` (`412`), refuse what the rules
  * forbid, store the change, emit its events and queue the membership change
- * of a new status.
+ * of a new status, reserved for the caller (`reserveQueuedRelationships`).
  */
 export async function applyUserUpdate(
   context: RequestContext,
@@ -45,6 +45,9 @@ export async function applyUserUpdate(
   const updated = await updateUserRow(transaction, { userId: user.id, changes });
   await emitUserChangeEvents(context, { transaction, user: updated, changes });
   const statusChanged = changes.status !== undefined;
-  if (statusChanged) await enqueueRelationshipWrite(transaction, { updates: [toMembershipUpdate(updated)] });
+  if (statusChanged) {
+    await enqueueRelationshipWrite(transaction, { updates: [toMembershipUpdate(updated)] });
+    await reserveQueuedRelationships(transaction);
+  }
   return { kind: "updated", user: updated, statusChanged };
 }

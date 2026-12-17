@@ -6,6 +6,7 @@ import {
   applyQueuedRelationships,
   emitEvent,
   enqueueRelationshipWrite,
+  reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -49,6 +50,7 @@ export async function createRole(context: RequestContext, input: CreateRoleInput
         actor: principalActorOf(context),
         data: { roleId: created.id },
       });
+      await reserveQueuedRelationships(transaction);
       return created;
     },
   });

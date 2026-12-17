@@ -1,7 +1,7 @@
 import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships, reserveQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { giveAssignments, takeAssignments } from "../../access/index.ts";
 import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAssignmentsInput.ts";
@@ -36,10 +36,12 @@ export async function changeHolderAssignments(
       };
       if (input.operation === "give") {
         await giveAssignments(context, change);
+        await reserveQueuedRelationships(transaction);
         return;
       }
       const taken = await takeAssignments(context, change);
       if (taken.ownerRemoved) await assertOwnerRemains(context, { transaction });
+      await reserveQueuedRelationships(transaction);
     },
   });
   await applyQueuedRelationships(context, { tenantId });
