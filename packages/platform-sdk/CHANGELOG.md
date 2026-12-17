@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.14.0
+
+### Minor Changes
+
+- 87d794a: The OpenAPI types include `updateMe` (`PATCH /auth/me`), its `MeUpdateDocument` and the new `theme` attribute of
+  `users`.
+
 ## 0.13.0
 
 ### Minor Changes
