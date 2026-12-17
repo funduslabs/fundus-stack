@@ -12,16 +12,14 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    uses: ./.github/workflows/ci.yml
-
+  # CI is disabled by Luis's decision of 2026-12-18: changes are tested locally
+  # before they merge, so Release publishes without running CI first and the
+  # version PR gets no CI dispatch.
   release:
-    needs: check
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -53,19 +51,11 @@ jobs:
           version-script: pnpm changeset:version
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-      # Pushes made with GITHUB_TOKEN start no pull_request workflows, so the
-      # version PR gets its CI run through a dispatch on its branch.
-      - name: Run CI on the version PR
-        if: steps.changesets.outputs.pr-number != ''
-        run: gh workflow run ci.yml --ref changeset-release/main
-        env:
-          GH_TOKEN: ${{ github.token }}
 
   # One image per deployable, named after it (Components and deployment,
   # Packaging): published once per version of the deployable, like the
   # packages after their version PR is merged.
   image:
-    needs: check
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
       contents: read
