@@ -1,4 +1,5 @@
 import type { components } from "../openapi/v1.ts";
+import type { JwtBearerGrant } from "./JwtBearerGrant.ts";
 import type { PlatformApi } from "./PlatformApi.ts";
 import type { ServiceClientAuthentication } from "./ServiceClientAuthentication.ts";
 
@@ -15,7 +16,8 @@ export interface CredentialRequestInput {
   /** The grant and its parameters, without client authentication. */
   readonly grant:
     | components["schemas"]["ClientCredentialsRequest"]
-    | components["schemas"]["TokenExchangeRequest"];
+    | components["schemas"]["TokenExchangeRequest"]
+    | JwtBearerGrant;
   /** The tenant the JWT must be issued for. */
   readonly tenantId: string;
 }

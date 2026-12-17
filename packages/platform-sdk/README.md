@@ -13,9 +13,7 @@ is [`@fundusstack/api-client`](../api-client/README.md); the types and
 | Export                                | Purpose                                                                                   |
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
-| `createServiceCredentials`            | The JWTs of a service: `.forTenant(tenantId)` for itself, `.exchange(jwt)` for its caller |
-| `forwardedJwt`                        | Deprecated: sends the received JWT on, which policy § 9.7 (1) forbids; use `.exchange`    |
-| `createProductCredentials`            | Deprecated: `createServiceCredentials(…).forTenant` with a client secret                  |
+| `createServiceCredentials`            | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
 | `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
 | `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`        |
 | `paths`, `components`, `operations`   | The generated OpenAPI types                                                               |
@@ -55,6 +53,14 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
 
 // A JWT for another service of the installation, sent by the service's own HTTP client.
 const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).credential();
+
+// For a user outside a request, a scheduled job say: needs private_key_jwt and the user's delegation.
+const keyed = createServiceCredentials({
+  platformUrl,
+  serviceSlug: "mcp-gateway",
+  authentication: { privateKey },
+});
+const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUser(tenantId, userId) });
 ```
 
 - **Token exchange** (§ 9.7 (1)): `exchange(receivedJwt, { audience })`
@@ -68,6 +74,16 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
   `resource=urn:fundus:tenant:<id>` and the receiver as `audience`. The
   receiver sees the service in `sub`, no `act`. **One cached JWT per tenant
   and receiver.**
+- **jwt-bearer** (§ 9.7 (2)): `forUser(tenantId, userId, { audience })`
+  asks for `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer` with an
+  assertion for the user, signed with the key of `private_key_jwt` (`iss` the
+  slug, `sub` the user, `tenantId`, `aud` the token endpoint, a new `jti` per
+  request, one minute), and the receiver as `audience`. The receiver sees
+  the user in `sub`, the service in `act` and itself in `aud`. The platform
+  issues it only while the user delegates to the service for that receiver
+  (`POST /auth/delegations`), otherwise `invalid_grant`. With a client
+  secret, or a tenant or user that is no id, it fails as `bad_request`
+  before anything is sent. **One cached JWT per user and receiver.**
 - **Authentication** (§ 9.7 (4)): `{ clientSecret }` sends
   `client_secret_basic` (`client_id` = service slug); `{ privateKey, keyId? }`
   signs a `private_key_jwt` assertion (RFC 7523: `iss` and `sub` the slug,
@@ -81,10 +97,6 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
   receiver answers `401` the JWT is dropped and the request sent once more
   with a new one (a JWT rejected twice is dropped too). A JWT issued for
   another tenant than requested is refused.
-- **Deprecated:** `forwardedJwt(jwt)` sends the received JWT on as it is and
-  `createProductCredentials({ platformUrl, productSlug, clientSecret })` is
-  `createServiceCredentials(…).forTenant` with a client secret. Both go away
-  with the platform's acceptance of forwarded JWTs.
 - **Internal address:** inside the installation a service calls the
   platform at its internal address, never through the public address of a
   tenant (note "Tenancy", section Addressing, in the vault). Pass
@@ -358,8 +370,8 @@ the shape `@fundusstack/server` writes, `retryAfter` the seconds of
 `Retry-After`. An invalid id or filter is `bad_request` before anything is
 sent. A transport's `credential()` returns an `IResult` too; a credential that
 cannot be had or belongs to another tenant fails the request with its error,
-and a malformed JWT given to `forwardedJwt` or `exchange` fails on the first call. OAuth errors of the token endpoint map `invalid_client` to
-`unauthenticated` and `invalid_target` (the product is not enabled for the tenant) to
+and a malformed JWT given to `exchange` fails on the first call. OAuth errors of the token endpoint map `invalid_client` to
+`unauthenticated` and `invalid_target` (the service is not enabled for the tenant) to
 `forbidden`, and keep `Retry-After` too. A platform that cannot be reached
 or answers with a redirect is `unavailable` (`503`); a success answer that is
 not the documented body is `internal` (`502`).

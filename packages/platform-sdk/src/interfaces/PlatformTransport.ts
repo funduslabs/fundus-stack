@@ -5,8 +5,9 @@ import type { PlatformCredential } from "./PlatformCredential.ts";
 /**
  * A server transport that sends a bearer token (ADR G-0012 §11.3): a JWT of
  * the service for one tenant (`createServiceCredentials(…).forTenant(tenantId)`)
- * or one exchanged for the caller of the current request
- * (`createServiceCredentials(…).exchange(receivedJwt)`).
+ * one exchanged for the caller of the current request
+ * (`createServiceCredentials(…).exchange(receivedJwt)`), or one for a user
+ * outside a request (`createServiceCredentials(…).forUser(tenantId, userId)`).
  */
 export interface PlatformTransport {
   /** The credential for the next request. */

@@ -7,11 +7,13 @@ import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts
 const ASSERTION_SECONDS = 60;
 
 /**
- * Signs a client assertion for `private_key_jwt` (RFC 7523 §3): `iss` and
- * `sub` are the service, `aud` is the token endpoint, a new `jti` every
- * time, valid one minute. The algorithm follows from the key.
+ * Signs an assertion (RFC 7523 §3): `iss` is the service, `aud` the token
+ * endpoint, a new `jti` every time, valid one minute. For
+ * `private_key_jwt` the service is also `sub`; for the jwt-bearer grant
+ * `sub` is the user and `tenantId` the user's tenant. The algorithm follows
+ * from the key.
  *
- * @param input - The service, token endpoint, private key and key id.
+ * @param input - The service, token endpoint, private key, key id and, for a grant, the user and tenant.
  * @returns The assertion, or `bad_request` for a key of another algorithm and
  *   `internal` when signing fails.
  */
@@ -23,7 +25,8 @@ export async function signClientAssertion(input: ClientAssertionInput): Promise<
   const header = { alg: algorithm, typ: "JWT", ...(input.keyId === undefined ? {} : { kid: input.keyId }) };
   const payload = {
     iss: input.serviceSlug,
-    sub: input.serviceSlug,
+    sub: input.subject ?? input.serviceSlug,
+    ...(input.tenantId === undefined ? {} : { tenantId: input.tenantId }),
     aud: input.tokenEndpoint,
     jti: crypto.randomUUID(),
     iat: now,
@@ -35,7 +38,7 @@ export async function signClientAssertion(input: ClientAssertionInput): Promise<
   );
   if (!signature.isOk)
     return err({
-      ...platformError("internal", "The client assertion cannot be signed."),
+      ...platformError("internal", "The assertion cannot be signed."),
       cause: signature.error,
     });
   return ok(`${signingInput}.${base64Url(new Uint8Array(signature.value))}`);

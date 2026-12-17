@@ -6,11 +6,9 @@ import {
   createPlatformClient as createResultClient,
   type DeliverableEvent,
   type PlatformCredential,
-  createProductCredentials,
+  type PlatformTransport,
   createServiceCredentials,
-  forwardedJwt,
   moduleFetch,
-  type ProductCredentials,
 } from "@fundusstack/platform-sdk";
 import { unwrapped, valueOf } from "./support/unwrapped.ts";
 
@@ -152,31 +150,32 @@ function resourceOf(id: string): unknown {
   return { type: "resources", id, attributes: { resourceType: "mcp_gateway/server" } };
 }
 
-/** The product credentials of the stub product. */
-function productCredentials(): ProductCredentials {
-  return createProductCredentials({
-    platformUrl: platform.url,
-    productSlug: "mcp-gateway",
-    clientSecret: "s3cret ü",
-  });
+/**
+ * A transport that sends `token` as it is, so the tests reach the client's
+ * handling of a credential without a token request.
+ */
+function bearerTransport(token: string): PlatformTransport {
+  const claims = claimsOf(token);
+  const credential = { token, issuer: String(claims.iss), tenantId: String(claims.tenantId) };
+  return { credential: async () => ok(credential) };
 }
 
-/** A client of tenant `01900000-0001-7413-8100-000000000000` with a forwarded JWT. */
-function forwardingClient(): ReturnType<typeof createPlatformClient> {
+/** A client of tenant `01900000-0001-7413-8100-000000000000` with a JWT that needs no token request. */
+function bearerClient(): ReturnType<typeof createPlatformClient> {
   return createPlatformClient({
     platformUrl: platform.url,
-    transport: forwardedJwt(
+    transport: bearerTransport(
       jwt({ iss: `${platform.url}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
     ),
   });
 }
 
-/** A client of tenant `01900000-0001-7413-8100-000000000000` with a product credential. */
+/** A client of tenant `01900000-0001-7413-8100-000000000000` with the service's own JWT. */
 function productClient(): ReturnType<typeof createPlatformClient> {
   issueCredentials();
   return createPlatformClient({
     platformUrl: platform.url,
-    transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+    transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
   });
 }
 
@@ -204,13 +203,13 @@ async function rejectionOf(promise: Promise<unknown>): Promise<FundusError> {
   return error as FundusError;
 }
 
-describe("product credential", () => {
+describe("client credentials", () => {
   it("requests a credential for the tenant with the client credentials grant", async () => {
     issueCredentials();
     allowEverything();
     const platformClient = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     await platformClient.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
@@ -234,7 +233,7 @@ describe("product credential", () => {
   it("caches one credential per tenant and shares concurrent requests", async () => {
     issueCredentials();
     allowEverything();
-    const credentials = productCredentials();
+    const credentials = serviceCredentials();
     const tenantA = createPlatformClient({
       platformUrl: platform.url,
       transport: credentials.forTenant("01900000-0001-7413-8100-000000000000"),
@@ -271,7 +270,7 @@ describe("product credential", () => {
     allowEverything();
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -299,7 +298,7 @@ describe("product credential", () => {
     });
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(
@@ -315,7 +314,7 @@ describe("product credential", () => {
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -331,7 +330,7 @@ describe("product credential", () => {
   it("refuses a tenant id that is none", async () => {
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000&resource=x"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000&resource=x"),
     });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
@@ -344,7 +343,7 @@ describe("product credential", () => {
     platform.answer(EVALUATIONS, () => ({ status: 401 }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -362,7 +361,7 @@ describe("product credential", () => {
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
@@ -382,8 +381,9 @@ function claimsOf(token: string | undefined): Record<string, unknown> {
 /**
  * The token endpoint of the stub as the platform issues service JWTs: for
  * `client_credentials` `sub` is the service, for `token-exchange` the `sub`
- * of the subject token with the service in `act`; `aud` is the requested
- * receiver, `n` counts the JWTs issued.
+ * of the subject token and for `jwt-bearer` the `sub` of the assertion, both
+ * with the service in `act`; `aud` is the requested receiver, `n` counts the
+ * JWTs issued.
  */
 function issueServiceTokens(expiresIn = 60): void {
   let issued = 0;
@@ -391,7 +391,8 @@ function issueServiceTokens(expiresIn = 60): void {
     issued += 1;
     const form = new URLSearchParams(request.body);
     const audience = form.get("audience") ?? "platform";
-    const subject = form.has("subject_token") ? claimsOf(form.get("subject_token") ?? "") : undefined;
+    const presented = form.get("subject_token") ?? form.get("assertion");
+    const subject = presented === null ? undefined : claimsOf(presented);
     const claims =
       subject === undefined
         ? { sub: "mcp-gateway", tenantId: form.get("resource")?.replace("urn:fundus:tenant:", "") }
@@ -640,6 +641,136 @@ describe("service credentials", () => {
   });
 });
 
+describe("work for a user", () => {
+  /** The user the stub service works for. */
+  const ALICE = "01900000-0002-7413-8100-000000000000";
+
+  /** The tenant of alice. */
+  const ACME = "01900000-0001-7413-8100-000000000000";
+
+  /** Service credentials of the stub service with a new ECDSA P-256 key. */
+  async function keyedCredentials(): Promise<{
+    readonly credentials: ReturnType<typeof createServiceCredentials>;
+    readonly publicKey: CryptoKey;
+  }> {
+    const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
+      "sign",
+      "verify",
+    ]);
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      serviceSlug: "mcp-gateway",
+      authentication: { privateKey: keys.privateKey, keyId: "key-1" },
+    });
+    return { credentials, publicKey: keys.publicKey };
+  }
+
+  it("gets a JWT for the user with the jwt-bearer grant: sub the user, act the service", async () => {
+    issueServiceTokens();
+    allowEverything();
+    const { credentials, publicKey } = await keyedCredentials();
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: credentials.forUser(ACME, ALICE),
+    });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    const forWiki = await credentials.forUser(ACME, ALICE, { audience: "wiki" }).credential().then(valueOf);
+
+    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
+      sub: ALICE,
+      act: { sub: "mcp-gateway" },
+      aud: "platform",
+      tenantId: ACME,
+    });
+    expect(claimsOf(forWiki.token)).toMatchObject({ sub: ALICE, act: { sub: "mcp-gateway" }, aud: "wiki" });
+    const [form] = requestsTo(TOKEN).map((request) => new URLSearchParams(request.body));
+    expect(form?.get("grant_type")).toBe("urn:ietf:params:oauth:grant-type:jwt-bearer");
+    expect(form?.get("audience")).toBe("platform");
+    expect(form?.get("client_assertion_type")).toBe("urn:ietf:params:oauth:client-assertion-type:jwt-bearer");
+    expect(requestsTo(TOKEN)[0]?.headers.authorization).toBeUndefined();
+    const assertion = form?.get("assertion") ?? "";
+    expect(claimsOf(assertion)).toMatchObject({
+      iss: "mcp-gateway",
+      sub: ALICE,
+      tenantId: ACME,
+      aud: `${platform.url}/api/platform/v1/auth/oauth/token`,
+    });
+    expect(claimsOf(assertion).jti).not.toBe(claimsOf(form?.get("client_assertion") ?? "").jti);
+    const [header, payload, signature] = assertion.split(".");
+    expect(
+      await crypto.subtle.verify(
+        { name: "ECDSA", hash: "SHA-256" },
+        publicKey,
+        Buffer.from(signature ?? "", "base64url"),
+        new TextEncoder().encode(`${header}.${payload}`),
+      ),
+    ).toBe(true);
+  });
+
+  it("caches one JWT per user and receiver and signs a new assertion for each request", async () => {
+    issueServiceTokens();
+    const { credentials } = await keyedCredentials();
+
+    const [first, second] = await Promise.all([
+      credentials.forUser(ACME, ALICE).credential().then(valueOf),
+      credentials.forUser(ACME, ALICE).credential().then(valueOf),
+    ]);
+    await credentials.forUser(ACME, ALICE, { audience: "wiki" }).credential().then(valueOf);
+    await credentials.forUser(ACME, "01900000-0002-7413-8100-000000000001").credential().then(valueOf);
+
+    expect(second.token).toBe(first.token);
+    const assertions = requestsTo(TOKEN).map((request) => new URLSearchParams(request.body).get("assertion"));
+    expect(assertions).toHaveLength(3);
+    expect(new Set(assertions.map((assertion) => claimsOf(assertion ?? "").jti)).size).toBe(3);
+  });
+
+  it("asks again when the receiver answers 401", async () => {
+    issueServiceTokens();
+    let calls = 0;
+    platform.answer(EVALUATIONS, () => {
+      calls += 1;
+      return calls === 1
+        ? { status: 401, body: { errors: [{ code: "unauthenticated" }] } }
+        : { status: 200, body: evaluations(true) };
+    });
+    const { credentials } = await keyedCredentials();
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: credentials.forUser(ACME, ALICE),
+    });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    expect(requestsTo(TOKEN)).toHaveLength(2);
+  });
+
+  it("maps a missing delegation to FundusError", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 400,
+      body: { error: "invalid_grant", error_description: "The assertion is not valid for this service." },
+    }));
+    const { credentials } = await keyedCredentials();
+
+    const error = await rejectionOf(credentials.forUser(ACME, ALICE).credential().then(valueOf));
+
+    expect(error.details?.["errors"]).toContainEqual(expect.objectContaining({ code: "invalid_grant" }));
+  });
+
+  it.each([
+    { name: "a client secret", tenantId: ACME, userId: ALICE, secret: true },
+    { name: "a user id that is no id", tenantId: ACME, userId: "alice", secret: false },
+    { name: "a tenant id that is no id", tenantId: "acme", userId: ALICE, secret: false },
+  ])("refuses $name without asking the platform", async ({ tenantId, userId, secret }) => {
+    const credentials = secret ? serviceCredentials() : (await keyedCredentials()).credentials;
+
+    const error = await rejectionOf(credentials.forUser(tenantId, userId).credential().then(valueOf));
+
+    expect(error.code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+});
+
 describe("internal address", () => {
   /** The platform's address inside the installation in these tests. */
   const INTERNAL_URL = "https://platform.internal:3443";
@@ -702,7 +833,7 @@ describe("internal address", () => {
     const client = createPlatformClient({
       platformUrl: platform.url,
       internalUrl: INTERNAL_URL,
-      transport: forwardedJwt(
+      transport: bearerTransport(
         jwt({ iss: "http://attacker.test/", tenantId: "01900000-0001-7413-8100-000000000000" }),
       ),
       fetch: recordingFetch(sentTo),
@@ -731,15 +862,15 @@ describe("internal address", () => {
   });
 });
 
-describe("forwarded JWT", () => {
-  it("sends the JWT of the request to its tenant", async () => {
+describe("bearer credential", () => {
+  it("sends the credential to its tenant", async () => {
     allowEverything();
     const token = jwt({
       iss: `${platform.url}/`,
       tenantId: "01900000-0001-7413-8100-000000000000",
       aud: "mcp-gateway",
     });
-    const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
+    const client = createPlatformClient({ platformUrl: platform.url, transport: bearerTransport(token) });
 
     await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
 
@@ -749,7 +880,7 @@ describe("forwarded JWT", () => {
 
   it("never sends a token to an issuer outside the platform", async () => {
     const token = jwt({ iss: "http://attacker.test/", tenantId: "01900000-0001-7413-8100-000000000000" });
-    const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
+    const client = createPlatformClient({ platformUrl: platform.url, transport: bearerTransport(token) });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
 
@@ -757,17 +888,12 @@ describe("forwarded JWT", () => {
     expect(platform.requests).toHaveLength(0);
   });
 
-  it("refuses a token that is not a platform JWT", async () => {
-    const error = await rejectionOf(forwardedJwt("not-a-jwt").credential().then(valueOf));
-    expect(error.code).toBe("unauthenticated");
-  });
-
   it("sends the request to the tenant origin even when the path starts with two slashes", async () => {
     allowEverything();
     const sentTo: string[] = [];
     const client = createPlatformClient({
       platformUrl: `${platform.url}//`,
-      transport: forwardedJwt(
+      transport: bearerTransport(
         jwt({ iss: `${platform.url}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
       ),
       fetch: (request) => {
@@ -787,7 +913,7 @@ describe("forwarded JWT", () => {
       headers: { location: "http://example.invalid/collect" },
     }));
 
-    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+    const error = await rejectionOf(bearerClient().authz.check({ resource: "a:b", permission: "c" }));
 
     expect(error).toMatchObject({ code: "unavailable", status: 503 });
     expect(platform.requests).toHaveLength(1);
@@ -798,7 +924,7 @@ describe("authz", () => {
   it("evaluates the caller's own checks and sends the consistency", async () => {
     platform.answer(EVALUATIONS, () => ({ status: 200, body: evaluations(true) }));
 
-    const allowed = await forwardingClient().authz.evaluate({
+    const allowed = await bearerClient().authz.evaluate({
       checks: [{ resource: "mcp_gateway/server:srv_1", permission: "call" }],
       consistency: { kind: "full" },
     });
@@ -821,7 +947,7 @@ describe("authz", () => {
     }));
 
     const ids: string[] = [];
-    for await (const id of forwardingClient().authz.listResources({
+    for await (const id of bearerClient().authz.listResources({
       type: "mcp_gateway/server",
       permission: "call",
       subject: "user:01900000-0000-7320-8000-000000000000",
@@ -842,7 +968,7 @@ describe("authz", () => {
       body: subjectAnswerOf(evaluations(true, false)),
     }));
 
-    const allowed = await forwardingClient().authz.evaluate({
+    const allowed = await bearerClient().authz.evaluate({
       checks: [
         { resource: "mcp_gateway/server:srv_1", permission: "call" },
         {
@@ -878,13 +1004,10 @@ describe("authz", () => {
   it("takes 1 to 500 checks", async () => {
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
-    expect((await rejectionOf(forwardingClient().authz.evaluate({ checks: [] }))).code).toBe("bad_request");
+    expect((await rejectionOf(bearerClient().authz.evaluate({ checks: [] }))).code).toBe("bad_request");
     expect(
-      (
-        await rejectionOf(
-          forwardingClient().authz.evaluate({ checks: Array.from({ length: 501 }, () => check) }),
-        )
-      ).code,
+      (await rejectionOf(bearerClient().authz.evaluate({ checks: Array.from({ length: 501 }, () => check) })))
+        .code,
     ).toBe("bad_request");
     expect(platform.requests).toHaveLength(0);
   });
@@ -903,7 +1026,7 @@ describe("authz", () => {
     );
 
     const ids: string[] = [];
-    for await (const id of forwardingClient().authz.listResources({
+    for await (const id of bearerClient().authz.listResources({
       type: "mcp_gateway/server",
       permission: "call",
       pageSize: 2,
@@ -944,7 +1067,7 @@ describe("authz", () => {
     }));
 
     const relationships = [];
-    for await (const found of forwardingClient().authz.listRelationships({
+    for await (const found of bearerClient().authz.listRelationships({
       resourceType: "mcp_gateway/server",
       relation: "owner",
     })) {
@@ -974,11 +1097,11 @@ describe("authz", () => {
       },
     };
 
-    const written = await forwardingClient().authz.updateRelationships({
+    const written = await bearerClient().authz.updateRelationships({
       updates: [update],
       idempotencyKey: "msg_1",
     });
-    const deleted = await forwardingClient().authz.deleteRelationships({
+    const deleted = await bearerClient().authz.deleteRelationships({
       resourceType: "mcp_gateway/server",
       resourceId: "srv_1",
     });
@@ -1015,7 +1138,7 @@ describe("authz", () => {
     }));
 
     const error = await rejectionOf(
-      forwardingClient().authz.check({
+      bearerClient().authz.check({
         resource: "mcp_gateway/server:srv_1",
         permission: "call",
         subject: "user:01900000-0000-7320-8000-000000000000",
@@ -1033,7 +1156,7 @@ describe("authz", () => {
   it("maps a rate limit with Retry-After", async () => {
     platform.answer(EVALUATIONS, () => ({ status: 429, headers: { "retry-after": "7" } }));
 
-    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+    const error = await rejectionOf(bearerClient().authz.check({ resource: "a:b", permission: "c" }));
 
     expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 7 } });
   });
@@ -1045,7 +1168,7 @@ describe("authz", () => {
       headers: { "content-type": "text/html" },
     }));
 
-    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+    const error = await rejectionOf(bearerClient().authz.check({ resource: "a:b", permission: "c" }));
 
     expect(error).toMatchObject({ code: "internal", status: 502 });
   });
@@ -1054,7 +1177,7 @@ describe("authz", () => {
     const unreachable = `http://127.0.0.1:1`;
     const offline = createPlatformClient({
       platformUrl: unreachable,
-      transport: forwardedJwt(
+      transport: bearerTransport(
         jwt({ iss: `${unreachable}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
       ),
     });
@@ -1140,7 +1263,7 @@ describe("events", () => {
     let active = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
       traceparent: () => active,
     });
     const published = "00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01";
@@ -1261,7 +1384,7 @@ describe("organization resources", () => {
     );
 
     const users = await collect(
-      forwardingClient().users.list({
+      bearerClient().users.list({
         filter: {
           status: ["active", "deactivated"],
           search: "ad",
@@ -1299,7 +1422,7 @@ describe("organization resources", () => {
       },
     }));
 
-    const page = await forwardingClient().teams.page({ after: "c1" });
+    const page = await bearerClient().teams.page({ after: "c1" });
 
     expect(page).toEqual({
       items: [{ id: "01900000-0003-7310-8000-000000000000", name: "Platform" }],
@@ -1323,7 +1446,7 @@ describe("organization resources", () => {
         body: { data: resource(type, id, { name: type }) },
       }));
     }
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const read = await Promise.all([
       client.users.get("01900000-0000-7310-8000-000000000000"),
@@ -1344,7 +1467,7 @@ describe("organization resources", () => {
         body: { data: [resource(type, `${type}_1`)] },
       }));
     }
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const lists = await Promise.all([
       collect(client.serviceAccounts.list({ filter: { owner: ["01900000-0000-7310-8000-000000000000"] } })),
@@ -1394,7 +1517,7 @@ describe("organization resources", () => {
       status: 200,
       body: { data: [{ type: "users", id: "01900000-0000-7320-8000-000000000000" }] },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(await collect(client.teams.members("01900000-0003-7310-8000-000000000000"))).toEqual([
       { type: "users", id: "01900000-0000-7310-8000-000000000000" },
@@ -1414,7 +1537,7 @@ describe("organization resources", () => {
   });
 
   it("refuses an empty id and filter values that would change the filter", async () => {
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect((await rejectionOf(client.users.get(""))).code).toBe("bad_request");
     expect((await rejectionOf(client.users.page({ filter: { email: ["a@x.test,b@x.test"] } }))).code).toBe(
@@ -1436,7 +1559,7 @@ describe("organization resources", () => {
         errors: [{ status: "404", code: "not_found", detail: "No such application." }],
       },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"))).toMatchObject({
       code: "internal",
@@ -1451,7 +1574,7 @@ describe("organization resources", () => {
 
 describe("organization answers and inputs", () => {
   it("refuses ids that would change the route and blank filter values", async () => {
-    const client = forwardingClient();
+    const client = bearerClient();
 
     for (const id of [
       ".",
@@ -1491,7 +1614,7 @@ describe("organization answers and inputs", () => {
         },
       },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"))).toMatchObject({
       code: "internal",
@@ -1516,7 +1639,7 @@ describe("organization answers and inputs", () => {
       },
     }));
 
-    const error = await rejectionOf(collect(forwardingClient().roles.list()));
+    const error = await rejectionOf(collect(bearerClient().roles.list()));
 
     expect(error).toMatchObject({ code: "internal", status: 502 });
     expect(requestsTo(`${ORGANIZATION}/roles`)).toHaveLength(3);
@@ -1544,7 +1667,7 @@ describe("service account management", () => {
   it("creates an account with its owner as JSON:API and reads the owner back", async () => {
     platform.answer(ACCOUNTS, () => ({ status: 201, body: { data: stored } }));
 
-    const created = await forwardingClient().serviceAccounts.create({
+    const created = await bearerClient().serviceAccounts.create({
       name: "ci",
       ownerId: "01900000-0000-7310-8000-000000000000",
       expiresAt: "2027-01-01T00:00:00Z",
@@ -1576,7 +1699,7 @@ describe("service account management", () => {
             }
           : { status: 204 },
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const suspended = await client.serviceAccounts.update({
       serviceAccount: read,
@@ -1605,7 +1728,7 @@ describe("service account management", () => {
       body: { data: { ...stored, attributes: { ...attributes, updatedAt: "2026-12-01T11:00:00Z" } } },
       headers: { etag: '"v2"' },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(
       await rejectionOf(client.serviceAccounts.update({ serviceAccount: read, changes: { name: "deploy" } })),
@@ -1621,7 +1744,7 @@ describe("service account management", () => {
       headers: { etag: '"v2"' },
     }));
 
-    expect(await rejectionOf(forwardingClient().serviceAccounts.delete(read))).toMatchObject({
+    expect(await rejectionOf(bearerClient().serviceAccounts.delete(read))).toMatchObject({
       code: "precondition_failed",
       status: 412,
     });
@@ -1653,7 +1776,7 @@ describe("service account management", () => {
           },
     );
     platform.answer(`${ACCOUNT}/credentials/01900000-001d-7310-8000-000000000000`, () => ({ status: 204 }));
-    const credentials = forwardingClient().serviceAccounts.credentials;
+    const credentials = bearerClient().serviceAccounts.credentials;
 
     const created = await credentials.create({
       serviceAccountId: "01900000-0004-7310-8000-000000000000",
@@ -1692,7 +1815,7 @@ describe("service account management", () => {
 
     expect(
       await rejectionOf(
-        forwardingClient().serviceAccounts.credentials.create({
+        bearerClient().serviceAccounts.credentials.create({
           serviceAccountId: "01900000-0004-7310-8000-000000000000",
           name: "x",
         }),
@@ -1722,7 +1845,7 @@ describe("service account management", () => {
         ? { status: 200, body: { data: [{ type: "permissions", id: "mcp-gateway.use" }] } }
         : { status: 204 },
     );
-    const accounts = forwardingClient().serviceAccounts;
+    const accounts = bearerClient().serviceAccounts;
 
     expect(await accounts.roles("01900000-0004-7310-8000-000000000000")).toEqual([
       { id: "01900000-0002-7310-8000-000000000000", assignedAt: "2026-12-01T10:00:00Z" },
@@ -1769,7 +1892,7 @@ describe("service account management", () => {
             },
           },
     );
-    const accounts = forwardingClient().serviceAccounts;
+    const accounts = bearerClient().serviceAccounts;
 
     expect(await accounts.roles("01900000-0004-7310-8000-000000000000", { pageSize: 1 })).toEqual([
       { id: "01900000-0002-7310-8000-000000000000" },
@@ -1781,7 +1904,7 @@ describe("service account management", () => {
   });
 
   it("refuses empty or malformed ids before anything is sent", async () => {
-    const accounts = forwardingClient().serviceAccounts;
+    const accounts = bearerClient().serviceAccounts;
 
     expect(
       (
@@ -1862,7 +1985,7 @@ describe("customer services", () => {
       },
     }));
 
-    const created = await forwardingClient().customerServices.create({
+    const created = await bearerClient().customerServices.create({
       slug: "x-invoices",
       name: "Invoices",
       url: "https://invoices.test",
@@ -1909,7 +2032,7 @@ describe("customer services", () => {
             },
           },
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const updated = await client.customerServices.update("01900000-000f-7310-8000-000000000000", {
       etag: '"v1"',
@@ -1951,7 +2074,7 @@ describe("customer services", () => {
         },
       },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const linked = await client.customerServices.update("01900000-000f-7310-8000-000000000000", {
       etag: '"v2"',
@@ -1976,7 +2099,7 @@ describe("customer services", () => {
         data: { type: "customer-services", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
       },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(
       (await rejectionOf(client.customerServices.get("01900000-000f-7310-8000-000000000000"))).status,
@@ -2006,7 +2129,7 @@ describe("certificate authority", () => {
       },
     }));
 
-    const authority = await forwardingClient().certificateAuthority.get();
+    const authority = await bearerClient().certificateAuthority.get();
 
     expect(authority).toEqual({
       id: "01900000-0001-7310-8000-000000000000",
@@ -2023,7 +2146,7 @@ describe("certificate authority", () => {
       body: { data: { type: "organizations", id: "01900000-0001-7310-8000-000000000000", attributes: {} } },
     }));
 
-    expect((await rejectionOf(forwardingClient().certificateAuthority.get())).status).toBe(502);
+    expect((await rejectionOf(bearerClient().certificateAuthority.get())).status).toBe(502);
   });
 });
 
@@ -2050,7 +2173,7 @@ describe("modules", () => {
       },
     }));
 
-    const created = await forwardingClient().customerModules.create({
+    const created = await bearerClient().customerModules.create({
       slug: "x-invoices",
       name: "Invoices",
       url: "https://invoices.test",
@@ -2090,7 +2213,7 @@ describe("modules", () => {
             },
           },
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const updated = await client.customerModules.update("01900000-000f-7310-8000-000000000000", {
       etag: '"v1"',
@@ -2131,7 +2254,7 @@ describe("modules", () => {
             },
           },
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const created = await client.localModules.create({ slug: "x-invoices", url: "http://localhost:5173" });
     const updated = await client.localModules.update(created.id, { etag: created.etag, enabled: false });
@@ -2167,7 +2290,7 @@ describe("modules", () => {
       },
     }));
 
-    const page = await forwardingClient().modules.page();
+    const page = await bearerClient().modules.page();
 
     expect(page.items.map((module) => module.id)).toEqual(["notes", "x-invoices"]);
     expect(page.items[1]).toMatchObject({ source: "tenant", position: 1 });
@@ -2189,7 +2312,7 @@ describe("webhooks", () => {
       },
     }));
 
-    const created = await forwardingClient().webhookSubscriptions.create({
+    const created = await bearerClient().webhookSubscriptions.create({
       url: "https://siem.test/in",
       eventTypes: ["mcp_gateway.*"],
       description: "SIEM",
@@ -2233,7 +2356,7 @@ describe("webhooks", () => {
             },
           },
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const updated = await client.webhookSubscriptions.update("01900000-000f-7310-8000-000000000000", {
       etag: '"v1"',
@@ -2267,7 +2390,7 @@ describe("webhooks", () => {
       `${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000/rotate-secret`,
       () => answer,
     );
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(await client.webhookSubscriptions.rotateSecret("01900000-000f-7310-8000-000000000000")).toEqual({
       subscription: { id: "01900000-000f-7310-8000-000000000000", etag: '"v3"' },
@@ -2320,7 +2443,7 @@ describe("webhooks", () => {
         ),
       },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     const page = await client.webhookDeliveries.page({
       filter: { subscription: ["01900000-000f-7310-8000-000000000000"] },
@@ -2357,7 +2480,7 @@ describe("webhooks", () => {
       status: 409,
       body: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
     }));
-    const client = forwardingClient();
+    const client = bearerClient();
 
     expect(
       await rejectionOf(client.webhookDeliveries.redeliver("01900000-000e-7310-8000-000000000000")),

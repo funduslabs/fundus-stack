@@ -20,8 +20,8 @@ const DEFAULT_RENEW_BEFORE_EXPIRY = 10_000;
 /** The path of the token endpoint. */
 const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 
-/** A tenant id as the platform creates it. */
-const TENANT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+/** A tenant or user id as the platform creates it. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /** The receiver when none is named. */
 const PLATFORM = "platform";
@@ -33,7 +33,9 @@ const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
  * The JWTs of one service (policy § 9.7): `forTenant` for its own work with
  * the client credentials grant, one JWT per tenant and receiver; `exchange`
  * for a call while it handles a request with the token exchange grant, one
- * JWT per received JWT and receiver. Each is cached and renewed
+ * JWT per received JWT and receiver; `forUser` for work for a user outside a
+ * request with the jwt-bearer grant and `private_key_jwt`, one JWT per user
+ * and receiver. Each is cached and renewed
  * `renewBeforeExpiry` before it expires (at most half its lifetime);
  * concurrent calls share one token request; a failed request is not cached;
  * a JWT the receiver answers `401` to is dropped and requested again. With
@@ -97,7 +99,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
     forTenant: (tenantId, options) => {
       const audience = options?.audience ?? PLATFORM;
       if (internal?.isOk === false) return refusedTransport(internal.error);
-      if (!TENANT_ID.test(tenantId)) {
+      if (!UUID.test(tenantId)) {
         return refusedTransport(platformError("bad_request", `${tenantId} is not a tenant id.`));
       }
       return transportOf(`client_credentials\u0000${audience}\u0000${tenantId}`, {
@@ -119,6 +121,20 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
           subject_token_type: ACCESS_TOKEN_TYPE,
           audience,
         },
+      });
+    },
+    forUser: (tenantId, userId, options) => {
+      const audience = options?.audience ?? PLATFORM;
+      if (internal?.isOk === false) return refusedTransport(internal.error);
+      if (!("privateKey" in input.authentication)) {
+        return refusedTransport(platformError("bad_request", "The jwt-bearer grant needs private_key_jwt."));
+      }
+      for (const id of [tenantId, userId]) {
+        if (!UUID.test(id)) return refusedTransport(platformError("bad_request", `${id} is not an id.`));
+      }
+      return transportOf(`jwt-bearer\u0000${audience}\u0000${tenantId}\u0000${userId}`, {
+        tenantId,
+        grant: { grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", audience, userId },
       });
     },
   };

@@ -18,4 +18,11 @@ export interface ServiceCredentials {
    * names the service in `act`. The received JWT is never sent on.
    */
   readonly exchange: (receivedJwt: string, options?: ReceiverOptions) => PlatformTransport;
+  /**
+   * The transport for work for a user outside a request (`jwt-bearer`,
+   * § 9.7 (2)): `sub` is the user, `act` the service. The service needs
+   * `private_key_jwt`, and the platform issues the JWT only while the user
+   * delegates to the service for the receiver (`POST /auth/delegations`).
+   */
+  readonly forUser: (tenantId: string, userId: string, options?: ReceiverOptions) => PlatformTransport;
 }
