@@ -2,7 +2,7 @@ import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
 import type { PresentedClient } from "../interfaces/PresentedClient.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /** `Authorization: Basic <base64>`. */
 const BASIC = /^Basic +([A-Za-z0-9+/]+=*)$/iu;

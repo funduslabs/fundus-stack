@@ -6,7 +6,7 @@ import type { ServiceToken } from "../interfaces/ServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /** `urn:fundus:tenant:<tenantId>`. */
 const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;

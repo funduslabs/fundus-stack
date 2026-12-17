@@ -7,7 +7,7 @@ import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertDelegated } from "./assertDelegated.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { verifyGrantAssertion } from "./verifyGrantAssertion.ts";
 

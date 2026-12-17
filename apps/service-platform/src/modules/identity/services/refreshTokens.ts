@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import { oauthError } from "../services/oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import type { Grant } from "../interfaces/Grant.ts";
 import type { RefreshInput } from "../interfaces/RefreshInput.ts";
 import type { TokenExchange } from "../interfaces/TokenExchange.ts";

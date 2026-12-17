@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { oauthError } from "../services/oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
 import { claimsOfScope } from "../mappers/claimsOfScope.ts";
 import { clientKeysProblemOf } from "../mappers/clientKeysProblemOf.ts";

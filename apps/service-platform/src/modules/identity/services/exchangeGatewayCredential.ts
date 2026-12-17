@@ -14,7 +14,7 @@ import type { ServiceToken } from "../interfaces/ServiceToken.ts";
 import type { TokenExchangeRequest } from "../interfaces/TokenExchangeRequest.ts";
 import { authenticateServiceAccountToken } from "./authenticateServiceAccountToken.ts";
 import { authenticateSession } from "./authenticateSession.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { servesOperators } from "./servesOperators.ts";
 

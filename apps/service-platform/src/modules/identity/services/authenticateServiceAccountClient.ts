@@ -9,7 +9,7 @@ import type { PresentedClient } from "../interfaces/PresentedClient.ts";
 import type { ServiceAccountClientInput } from "../interfaces/ServiceAccountClientInput.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";

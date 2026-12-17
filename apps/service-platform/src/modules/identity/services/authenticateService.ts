@@ -2,7 +2,7 @@ import { createClientKeysResolver } from "../../../shared/clientKeys/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct, type RegisteredProduct } from "../../../shared/products/index.ts";
 import type { ServiceAuthenticationInput } from "../interfaces/ServiceAuthenticationInput.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { tokenEndpointAudiencesOf } from "./tokenEndpointAudiencesOf.ts";

@@ -3,7 +3,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ReceiverInput } from "../interfaces/ReceiverInput.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
  * Refuses (`invalid_target`) a JWT that a service may not have for this

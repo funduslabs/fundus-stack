@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { GrantAssertionInput } from "../interfaces/GrantAssertionInput.ts";
 import type { GrantAssertionSubject } from "../interfaces/GrantAssertionSubject.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 import { tokenEndpointAudiencesOf } from "./tokenEndpointAudiencesOf.ts";
 
 /** How far the clocks of a service and the platform may differ, in seconds. */

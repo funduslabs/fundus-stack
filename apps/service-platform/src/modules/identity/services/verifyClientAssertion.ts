@@ -4,7 +4,7 @@ import { clientAssertionAlgorithms } from "../../../shared/clientKeys/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { VerifyClientAssertionInput } from "../interfaces/VerifyClientAssertionInput.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /** How far the clocks of a client and the platform may differ, in seconds. */
 const TOLERANCE_SECONDS = 5;

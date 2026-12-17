@@ -53,7 +53,6 @@ export { revokeSessionsOfDeactivatedUser } from "./services/revokeSessionsOfDeac
 export { revokeSessionsOfTenant } from "./services/revokeSessionsOfTenant.ts";
 export { revokeServiceAccountTokensOfMovedTenant } from "./services/revokeServiceAccountTokensOfMovedTenant.ts";
 export { servesOperators } from "./services/servesOperators.ts";
-export { browserCookieName } from "./mappers/browserCookieName.ts";
 export { authenticateProductJwt } from "./services/authenticateProductJwt.ts";
 export { getAuthorizationServerMetadataHandler } from "./handlers/getAuthorizationServerMetadataHandler.ts";
 export { getJwksHandler } from "./handlers/getJwksHandler.ts";
@@ -69,7 +68,6 @@ export { delegationsListDocumentSchema } from "./schemas/delegationsListDocument
 export { listDelegationsQuerySchema } from "./schemas/listDelegationsQuerySchema.ts";
 export { revokeDelegationHeadersSchema } from "./schemas/revokeDelegationHeadersSchema.ts";
 export { revokeDelegationPathSchema } from "./schemas/revokeDelegationPathSchema.ts";
-export { oauthError } from "./services/oauthError.ts";
 export { invitationAcceptancesCreateDocumentSchema } from "./schemas/invitationAcceptancesCreateDocumentSchema.ts";
 export { createSignInHeadersSchema } from "./schemas/createSignInHeadersSchema.ts";
 export { createUserMfaFactorHeadersSchema } from "./schemas/createUserMfaFactorHeadersSchema.ts";
@@ -153,8 +151,6 @@ export { authenticateOAuthAccessToken } from "./services/authenticateOAuthAccess
 export { endAuthorizationsOfRemovedUser } from "./services/endAuthorizationsOfRemovedUser.ts";
 export { endAuthorizationsOfSuspendedTenant } from "./services/endAuthorizationsOfSuspendedTenant.ts";
 export { revokeGrantsOfMovedTenant } from "./services/revokeGrantsOfMovedTenant.ts";
-export { invalidTokenError } from "./services/invalidTokenError.ts";
-export { resourceMetadataChallengeOf } from "./services/resourceMetadataChallengeOf.ts";
 export { applicationsDocumentSchema } from "./schemas/applicationsDocumentSchema.ts";
 export { applicationsListDocumentSchema } from "./schemas/applicationsListDocumentSchema.ts";
 export { applicationsUpdateDocumentSchema } from "./schemas/applicationsUpdateDocumentSchema.ts";

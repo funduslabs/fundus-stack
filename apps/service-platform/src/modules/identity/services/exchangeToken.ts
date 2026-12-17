@@ -8,7 +8,7 @@ import type { ServiceToken } from "../interfaces/ServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
-import { oauthError } from "./oauthError.ts";
+import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
  * The token endpoint's token exchange grant (RFC 8693, policy § 9.7 (1)): a
