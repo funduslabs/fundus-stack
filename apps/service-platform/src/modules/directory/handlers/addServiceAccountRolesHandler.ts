@@ -11,6 +11,7 @@ export async function addServiceAccountRolesHandler(
   input: AddServiceAccountRolesRequest,
 ): Promise<OperationResult> {
   await changeHolderAssignments(context, {
+    access: input.access,
     holder: { type: "service_account", id: input.path.id },
     kind: "role",
     operation: "give",

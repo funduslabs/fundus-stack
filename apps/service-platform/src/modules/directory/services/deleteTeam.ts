@@ -11,7 +11,6 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { removeSubjectAssignments } from "../../access/index.ts";
 import type { DeleteTeamInput } from "../interfaces/DeleteTeamInput.ts";
 import type { TeamRefusal } from "../interfaces/TeamRefusal.ts";
 import { toTeamParentUpdates } from "../mappers/toTeamParentUpdates.ts";
@@ -38,7 +37,10 @@ export async function deleteTeam(context: RequestContext, input: DeleteTeamInput
       if ((await listSubteamIds(transaction, { teamId: team.id })).length > 0) {
         return { kind: "team_has_subteams" };
       }
-      await removeSubjectAssignments(context, { transaction, subject: { type: "team", id: team.id } });
+      await input.access.removeSubjectAssignments(context, {
+        transaction,
+        subject: { type: "team", id: team.id },
+      });
       await deleteTeamRow(transaction, { teamId: team.id });
       await enqueueRelationshipDelete(transaction, { filter: { resourceType: "team", resourceId: team.id } });
       if (team.parentId !== null) {

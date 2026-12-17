@@ -13,6 +13,7 @@ import {
 } from "../../../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
+import { accessOperations } from "../../../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,6 +58,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: toManySchema,
     });
-    return addTeamMembersHandler(readRequestContext(event), { path, body });
+    return addTeamMembersHandler(readRequestContext(event), { path, body, access: accessOperations });
   },
 });

@@ -12,7 +12,6 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { removeSubjectAssignments } from "../../access/index.ts";
 import type { DeleteServiceAccountInput } from "../interfaces/DeleteServiceAccountInput.ts";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
@@ -41,7 +40,7 @@ export async function deleteServiceAccount(
         ifMatch: input.ifMatch,
         currentEtag: computeEtag(toServiceAccountResource(context, serviceAccount)),
       });
-      await removeSubjectAssignments(context, { transaction, subject });
+      await input.access.removeSubjectAssignments(context, { transaction, subject });
       await removeMemberships(context, { transaction, memberType: subject.type, memberId: subject.id });
       await deleteServiceAccountRow(transaction, input);
       await enqueueRelationshipWrite(transaction, {

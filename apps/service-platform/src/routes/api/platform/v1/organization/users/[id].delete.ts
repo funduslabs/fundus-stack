@@ -13,6 +13,7 @@ import {
 } from "../../../../../../modules/directory/index.ts";
 import { eraseUserIdentityData } from "../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { accessOperations } from "../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,6 +53,10 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteUserPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteUserHeadersSchema);
-    return deleteUserHandler(readRequestContext(event), { path, headers }, eraseUserIdentityData);
+    return deleteUserHandler(
+      readRequestContext(event),
+      { path, headers, access: accessOperations },
+      eraseUserIdentityData,
+    );
   },
 });

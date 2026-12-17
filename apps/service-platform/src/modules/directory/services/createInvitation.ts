@@ -8,7 +8,6 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { checkInvitationRoles } from "../../access/index.ts";
 import type { CreateInvitationInput } from "../interfaces/CreateInvitationInput.ts";
 import type { Invitation } from "../interfaces/Invitation.ts";
 import type { InvitationChange } from "../interfaces/InvitationChange.ts";
@@ -47,7 +46,7 @@ export async function createInvitation(
       if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
         return { kind: "already_invited" };
       }
-      const roles = await checkInvitationRoles(context, {
+      const roles = await input.access.checkInvitationRoles(context, {
         transaction,
         entries: relationships?.roles?.data ?? [],
       });

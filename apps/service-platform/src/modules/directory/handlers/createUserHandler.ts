@@ -11,6 +11,9 @@ export async function createUserHandler(
   context: RequestContext,
   input: CreateUserRequest,
 ): Promise<OperationResult> {
-  const user = await createUser(context, { document: input.body });
+  const user = await createUser(context, {
+    access: input.access,
+    document: input.body,
+  });
   return createResourceResult({ status: 201, resource: toUserResource(context, user) });
 }

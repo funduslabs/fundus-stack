@@ -12,6 +12,7 @@ import {
   deleteServiceAccountPathSchema,
 } from "../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { accessOperations } from "../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -50,6 +51,10 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteServiceAccountPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteServiceAccountHeadersSchema);
-    return deleteServiceAccountHandler(readRequestContext(event), { path, headers });
+    return deleteServiceAccountHandler(readRequestContext(event), {
+      path,
+      headers,
+      access: accessOperations,
+    });
   },
 });

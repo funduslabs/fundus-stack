@@ -6,7 +6,6 @@ import {
   reserveQueuedRelationships,
 } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { giveInvitedRoles } from "../../access/index.ts";
 import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
 import type { Invitation } from "../interfaces/Invitation.ts";
 import type { User } from "../../../interfaces/User.ts";
@@ -41,7 +40,7 @@ export async function acceptInvitationToken(
   if (user === undefined) return undefined;
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
   await enqueueRelationshipWrite(transaction, { updates: toNewUserRelationships(user) });
-  await giveInvitedRoles(context, { transaction, roleIds: invitation.roles, userId: user.id });
+  await input.access.giveInvitedRoles(context, { transaction, roleIds: invitation.roles, userId: user.id });
   await joinInvitedTeams(context, { transaction, invitation, user });
   await emitEvent(transaction, {
     type: "platform.user.created",

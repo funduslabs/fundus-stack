@@ -14,6 +14,7 @@ import {
 } from "../../../../../../modules/identity/index.ts";
 import { acceptInvitationToken } from "../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { accessOperations } from "../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -83,6 +84,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: invitationAcceptancesCreateDocumentSchema,
     });
-    return acceptInvitationHandler(readRequestContext(event), { body, acceptInvitationToken });
+    return acceptInvitationHandler(readRequestContext(event), {
+      body,
+      acceptInvitationToken: (context, input) =>
+        acceptInvitationToken(context, { ...input, access: accessOperations }),
+    });
   },
 });

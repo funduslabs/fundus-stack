@@ -12,6 +12,7 @@ import {
   deleteTeamPathSchema,
 } from "../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { accessOperations } from "../../../../../../modules/access/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -51,6 +52,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteTeamPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteTeamHeadersSchema);
-    return deleteTeamHandler(readRequestContext(event), { path, headers });
+    return deleteTeamHandler(readRequestContext(event), { path, headers, access: accessOperations });
   },
 });

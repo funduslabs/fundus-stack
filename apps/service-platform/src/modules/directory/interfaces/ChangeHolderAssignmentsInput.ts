@@ -1,3 +1,4 @@
+import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
 import type { LinkageEntry } from "../../../interfaces/LinkageEntry.ts";
 import type { AssignmentHolder } from "./AssignmentHolder.ts";
@@ -15,4 +16,6 @@ export interface ChangeHolderAssignmentsInput {
   readonly operation: "give" | "take";
   /** The entries of the validated linkage document. */
   readonly entries: readonly LinkageEntry[];
+  /** The writes of access that the change runs in its transaction, passed in by the route. */
+  readonly access: AccessOperations;
 }

@@ -12,7 +12,6 @@ import {
 } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { removeSubjectAssignments } from "../../access/index.ts";
 import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
 import type { UserDeletion } from "../interfaces/UserDeletion.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
@@ -46,7 +45,7 @@ export async function deleteUser(context: RequestContext, input: DeleteUserInput
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });
       if (user.managedBy !== null) return { kind: "managed_externally" };
       if (await isLastActiveOwner(context, { transaction, user })) return { kind: "last_owner" };
-      await removeSubjectAssignments(context, { transaction, subject });
+      await input.access.removeSubjectAssignments(context, { transaction, subject });
       await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
       await pseudonymiseUserRow(transaction, input);
       const formerUser = { userId: user.id, email: user.email };

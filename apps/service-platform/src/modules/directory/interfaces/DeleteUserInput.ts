@@ -1,3 +1,4 @@
+import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { EraseUserData } from "./EraseUserData.ts";
 
 /**
@@ -10,4 +11,6 @@ export interface DeleteUserInput {
   readonly ifMatch: string;
   /** Erases the user's sign-in data, which the identity module owns. */
   readonly eraseSignInData: EraseUserData;
+  /** The writes of access that the change runs in its transaction, passed in by the route. */
+  readonly access: AccessOperations;
 }

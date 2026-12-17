@@ -11,6 +11,7 @@ export async function addUserPermissionsHandler(
   input: AddUserPermissionsRequest,
 ): Promise<OperationResult> {
   await changeHolderAssignments(context, {
+    access: input.access,
     holder: { type: "user", id: input.path.id },
     kind: "permission",
     operation: "give",

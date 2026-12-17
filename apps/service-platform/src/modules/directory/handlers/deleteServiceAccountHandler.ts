@@ -11,6 +11,7 @@ export async function deleteServiceAccountHandler(
   input: DeleteServiceAccountRequest,
 ): Promise<OperationResult> {
   await deleteServiceAccount(context, {
+    access: input.access,
     serviceAccountId: input.path.id,
     ifMatch: input.headers["if-match"],
   });
