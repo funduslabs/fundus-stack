@@ -4,8 +4,9 @@ import type { ClaimInput } from "./interfaces/ClaimInput.ts";
 
 /**
  * Claims the claimable relationship writes and deletes of one tenant,
- * like `claimMessagesStatement`; by `claimableCondition` that is at most
- * the oldest pending one.
+ * like `claimMessagesStatement`, including those reserved for the request
+ * that queued them; by `claimableCondition` that is at most the oldest
+ * pending one.
  */
 export function claimTenantRelationshipsStatement(
   table: string,
@@ -20,7 +21,7 @@ export function claimTenantRelationshipsStatement(
     select candidate.tenant_id, candidate.id from ${table} candidate
     where candidate.tenant_id = $3
       and candidate.payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
-      and ${claimableCondition(table)}
+      and ${claimableCondition(table, { reserved: true })}
     order by candidate.position
     limit $2::integer
     for update of candidate skip locked
