@@ -8,8 +8,8 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ChangeTeamMembersInput } from "../interfaces/ChangeTeamMembersInput.ts";
-import { toTeamMemberReference } from "../mappers/toTeamMemberReference.ts";
-import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
+import { toTeamMemberReference } from "./toTeamMemberReference.ts";
+import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteTeamMembers } from "../repositories/deleteTeamMembers.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
 

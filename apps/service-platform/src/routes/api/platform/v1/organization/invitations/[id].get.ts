@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { getInvitationHandler } from "../../../../../../modules/directory/handlers/getInvitationHandler.ts";
+import { getInvitationHandler } from "../../../../../../modules/directory/services/getInvitationHandler.ts";
 import { getInvitationPathSchema } from "../../../../../../modules/directory/schemas/getInvitationPathSchema.ts";
 import { getInvitationQuerySchema } from "../../../../../../modules/directory/schemas/getInvitationQuerySchema.ts";
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";

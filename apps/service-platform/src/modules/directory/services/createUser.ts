@@ -13,7 +13,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateUserInput } from "../interfaces/CreateUserInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UserCreation } from "../interfaces/UserCreation.ts";
-import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
+import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
 import { insertUser } from "../repositories/insertUser.ts";

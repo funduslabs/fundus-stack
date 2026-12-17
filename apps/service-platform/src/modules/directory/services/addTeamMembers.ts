@@ -8,7 +8,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { AddTeamMembersInput } from "../interfaces/AddTeamMembersInput.ts";
-import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
+import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";

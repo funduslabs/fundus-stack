@@ -7,7 +7,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Team } from "../interfaces/Team.ts";
-import { teamSortValueOf } from "../mappers/teamSortValueOf.ts";
+import { teamSortValueOf } from "./teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";
 import { teamFiltersOf } from "./teamFiltersOf.ts";
 import { teamIncludes } from "./teamIncludes.ts";

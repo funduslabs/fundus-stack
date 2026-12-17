@@ -10,7 +10,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { InvitationRevocation } from "../interfaces/InvitationRevocation.ts";
 import type { UpdateInvitationInput } from "../interfaces/UpdateInvitationInput.ts";
-import { toInvitationResource } from "../mappers/toInvitationResource.ts";
+import { toInvitationResource } from "./toInvitationResource.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationRefusalError } from "./invitationRefusalError.ts";

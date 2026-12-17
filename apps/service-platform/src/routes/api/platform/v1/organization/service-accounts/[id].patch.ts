@@ -11,7 +11,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
 import { serviceAccountsUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsUpdateDocumentSchema.ts";
-import { updateServiceAccountHandler } from "../../../../../../modules/directory/handlers/updateServiceAccountHandler.ts";
+import { updateServiceAccountHandler } from "../../../../../../modules/directory/services/updateServiceAccountHandler.ts";
 import { updateServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountHeadersSchema.ts";
 import { updateServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

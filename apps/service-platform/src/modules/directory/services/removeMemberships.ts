@@ -3,7 +3,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { MemberInTransactionInput } from "../interfaces/MemberInTransactionInput.ts";
-import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
+import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteMemberships } from "../repositories/deleteMemberships.ts";
 
 /**

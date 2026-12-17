@@ -9,7 +9,7 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { createUserHandler } from "../../../../../../modules/directory/handlers/createUserHandler.ts";
+import { createUserHandler } from "../../../../../../modules/directory/services/createUserHandler.ts";
 import { createUserHeadersSchema } from "../../../../../../modules/directory/schemas/createUserHeadersSchema.ts";
 import { usersCreateDocumentSchema } from "../../../../../../modules/directory/schemas/usersCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";

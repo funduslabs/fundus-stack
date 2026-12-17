@@ -8,7 +8,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserIdsWithRoles } from "../../../repositories/findUserIdsWithRoles.ts";
 import type { ListUsersInput } from "../interfaces/ListUsersInput.ts";
 import type { User } from "../../../interfaces/User.ts";
-import { userSortValueOf } from "../mappers/userSortValueOf.ts";
+import { userSortValueOf } from "./userSortValueOf.ts";
 import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";
 

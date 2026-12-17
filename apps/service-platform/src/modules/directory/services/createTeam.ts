@@ -11,7 +11,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateTeamInput } from "../interfaces/CreateTeamInput.ts";
 import type { Team } from "../interfaces/Team.ts";
 import type { TeamChange } from "../interfaces/TeamChange.ts";
-import { toTeamParentUpdates } from "../mappers/toTeamParentUpdates.ts";
+import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { insertTeam } from "../repositories/insertTeam.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";
 import { parentIdOf } from "./parentIdOf.ts";

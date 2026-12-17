@@ -10,7 +10,7 @@ import { operationMiddleware } from "../../../../../../../services/operationMidd
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { invitationsDocumentSchema } from "../../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
-import { resendInvitationHandler } from "../../../../../../../modules/directory/handlers/resendInvitationHandler.ts";
+import { resendInvitationHandler } from "../../../../../../../modules/directory/services/resendInvitationHandler.ts";
 import { resendInvitationHeadersSchema } from "../../../../../../../modules/directory/schemas/resendInvitationHeadersSchema.ts";
 import { resendInvitationPathSchema } from "../../../../../../../modules/directory/schemas/resendInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";

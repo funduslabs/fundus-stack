@@ -3,7 +3,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { OwnedServiceAccountsInput } from "../../../interfaces/OwnedServiceAccountsInput.ts";
-import { toServiceAccountMembershipUpdate } from "../mappers/toServiceAccountMembershipUpdate.ts";
+import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 import { lockActiveServiceAccountsOfOwner } from "../repositories/lockActiveServiceAccountsOfOwner.ts";
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";
 

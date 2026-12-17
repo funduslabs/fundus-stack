@@ -2,7 +2,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { JoinTeamsInput } from "../interfaces/JoinTeamsInput.ts";
-import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
+import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 
