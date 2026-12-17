@@ -1,8 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { authenticateWayOutCaller } from "../../modules/identity/index.ts";
-import { lookupModules } from "../../modules/registry/index.ts";
 import { lookupCustomerServices } from "../../services/lookupCustomerServices.ts";
 import { findTenantByHost } from "../../repositories/findTenantByHost.ts";
 import type { Tenant } from "../../interfaces/Tenant.ts";
@@ -24,7 +22,7 @@ const ADMISSION_HEADER = "x-fundus-admission";
  */
 const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<object>>> = {
   "customer-services": async (context) => ({ services: await lookupCustomerServices(context) }),
-  modules: lookupModules,
+  modules: (context) => context.httpOperations.lookupModules(context),
 };
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
@@ -65,7 +63,8 @@ async function lookupAddress(context: RequestContext): Promise<Response> {
 /** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
 async function lookupWayOutCaller(context: RequestContext, request: Request): Promise<Response> {
   const token = readBearerToken(request);
-  const caller = token === undefined ? undefined : await authenticateWayOutCaller(context, token);
+  const caller =
+    token === undefined ? undefined : await context.httpOperations.authenticateWayOutCaller(context, token);
   if (caller === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }

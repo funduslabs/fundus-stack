@@ -1,12 +1,4 @@
 import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
-import {
-  authenticateOAuthAccessToken,
-  authenticateOperatorJwt,
-  authenticateProductJwt,
-  authenticateServiceAccountToken,
-  authenticateSession,
-  servesOperators,
-} from "../../modules/identity/index.ts";
 import type { Principal } from "../../interfaces/Principal.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 
@@ -54,7 +46,10 @@ async function authenticateUserSession(
 ): Promise<Principal | undefined> {
   const token = readCookie(context.request, sessionCookieNames.user);
   if (!schemes.has("sessionCookie") || context.tenant === undefined || token === undefined) return undefined;
-  return authenticateSession(context, { realm: { kind: "user", tenant: context.tenant }, token });
+  return context.httpOperations.authenticateSession(context, {
+    realm: { kind: "user", tenant: context.tenant },
+    token,
+  });
 }
 
 /** The principal of an `Authorization: Bearer` token on a tenant host, or of an operator's JWT on the operator address. */
@@ -67,20 +62,23 @@ async function authenticateBearer(
   const tenant = context.tenant;
   if (token === undefined) return undefined;
   if (tenant === undefined) {
-    const isOperatorJwt = JWT_PATTERN.test(token) && schemes.has("productJwt") && servesOperators(context);
-    return isOperatorJwt ? authenticateOperatorJwt(context, { token }) : undefined;
+    const isOperatorJwt =
+      JWT_PATTERN.test(token) && schemes.has("productJwt") && context.httpOperations.servesOperators(context);
+    return isOperatorJwt ? context.httpOperations.authenticateOperatorJwt(context, { token }) : undefined;
   }
   if (JWT_PATTERN.test(token)) {
-    return schemes.has("productJwt") ? authenticateProductJwt(context, { tenant, token }) : undefined;
+    return schemes.has("productJwt")
+      ? context.httpOperations.authenticateProductJwt(context, { tenant, token })
+      : undefined;
   }
   if (token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) {
     return schemes.has("oauthAccessToken")
-      ? authenticateOAuthAccessToken(context, { tenant, token })
+      ? context.httpOperations.authenticateOAuthAccessToken(context, { tenant, token })
       : undefined;
   }
   if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) {
     return schemes.has("bearerToken")
-      ? authenticateServiceAccountToken(context, { tenant, token, audience })
+      ? context.httpOperations.authenticateServiceAccountToken(context, { tenant, token, audience })
       : undefined;
   }
   return undefined;
@@ -92,6 +90,11 @@ async function authenticateOperatorSession(
   schemes: ReadonlySet<string>,
 ): Promise<Principal | undefined> {
   const token = readCookie(context.request, sessionCookieNames.operator);
-  if (!schemes.has("operatorSession") || !servesOperators(context) || token === undefined) return undefined;
-  return authenticateSession(context, { realm: { kind: "operator" }, token });
+  if (
+    !schemes.has("operatorSession") ||
+    !context.httpOperations.servesOperators(context) ||
+    token === undefined
+  )
+    return undefined;
+  return context.httpOperations.authenticateSession(context, { realm: { kind: "operator" }, token });
 }

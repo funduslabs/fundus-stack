@@ -84,6 +84,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     refuseExchanges: createExchangeRefusals({ valkey, logger }),
     rateLimitStore: createValkeyRateLimitStore(valkey),
     outboxConsumers: input.outboxConsumers,
+    httpOperations: input.httpOperations,
     registry: createProductRegistry(config),
     signingKeyCache: createSigningKeyCache(),
     clientKeysCache: createClientKeysCache(),

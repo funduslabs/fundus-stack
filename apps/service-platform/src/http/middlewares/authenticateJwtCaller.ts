@@ -1,6 +1,5 @@
 import { FundusError } from "@fundusstack/core";
 import { readBearerToken } from "@fundusstack/server";
-import { authenticateOperatorJwt, authenticateProductJwt } from "../../modules/identity/index.ts";
 import type { Principal } from "../../interfaces/Principal.ts";
 import type { Tenant } from "../../interfaces/Tenant.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
@@ -35,11 +34,14 @@ export async function authenticateJwtCaller(
   if (tenant === "none") {
     const operator = isInternalHost(context.config, context.url.host)
       ? undefined
-      : await authenticateOperatorJwt(context, { token });
+      : await context.httpOperations.authenticateOperatorJwt(context, { token });
     if (operator === undefined) throw refused();
     return { principal: operator };
   }
-  const principal = await authenticateProductJwt({ ...context, tenant }, { tenant, token });
+  const principal = await context.httpOperations.authenticateProductJwt(
+    { ...context, tenant },
+    { tenant, token },
+  );
   if (principal === undefined) throw refused();
   return { tenant, principal };
 }
