@@ -8,7 +8,7 @@ import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Sends a new code for a sign-in in `code_sent`: the previous code stops

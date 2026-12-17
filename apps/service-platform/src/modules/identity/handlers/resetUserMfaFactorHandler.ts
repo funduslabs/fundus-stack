@@ -1,5 +1,5 @@
 import { createResourceResult, type OperationResult } from "@fundusstack/server";
-import { toUserResource } from "../../directory/index.ts";
+import { toUserResource } from "../../../services/toUserResource.ts";
 import { resetUserMfaFactor } from "../services/resetUserMfaFactor.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ResetUserMfaFactorRequest } from "../interfaces/ResetUserMfaFactorRequest.ts";

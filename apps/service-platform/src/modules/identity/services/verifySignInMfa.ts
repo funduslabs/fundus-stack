@@ -15,7 +15,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Verifies the second factor of a sign-in and completes it with a session

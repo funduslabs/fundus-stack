@@ -6,7 +6,7 @@ import { toPrincipal } from "../mappers/toPrincipal.ts";
 import { findActiveSessionByTokenHash } from "../repositories/findActiveSessionByTokenHash.ts";
 import { isSessionSubjectActive } from "./isSessionSubjectActive.ts";
 import { touchSession } from "./touchSession.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Authenticates a session cookie in its realm: the session must exist

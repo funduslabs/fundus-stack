@@ -1,6 +1,6 @@
 import type { IssuedSession } from "./IssuedSession.ts";
 import type { SignIn } from "./SignIn.ts";
-import type { SignInRealm } from "./SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
 /**
  * What a sign-in operation returns to its handler: the sign-in and what

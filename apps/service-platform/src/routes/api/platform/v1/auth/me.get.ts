@@ -3,8 +3,8 @@ import { readValidatedQuery } from "../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
-import { getMeHandler, getMeQuerySchema } from "../../../../../modules/identity/index.ts";
 import { usersDocumentSchema } from "../../../../../shared/schemas/usersDocumentSchema.ts";
+import { getMeHandler, getMeQuerySchema } from "../../../../../modules/directory/index.ts";
 
 defineRouteMeta({
   openAPI: {

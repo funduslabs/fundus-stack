@@ -5,7 +5,7 @@ import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Counts the unused recovery codes of one of the caller's authenticator

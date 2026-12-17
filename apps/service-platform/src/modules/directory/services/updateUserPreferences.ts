@@ -4,7 +4,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { UpdateUserPreferencesInput } from "../interfaces/UpdateUserPreferencesInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UserChanges } from "../interfaces/UserChanges.ts";
-import { toUserResource } from "../mappers/toUserResource.ts";
+import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { updateUserRow } from "../repositories/updateUserRow.ts";
 import { emitUserChangeEvents } from "./emitUserChangeEvents.ts";

@@ -6,11 +6,11 @@ import { acceptInvitationToken } from "../../directory/index.ts";
 import type { AcceptInvitationInput } from "../interfaces/AcceptInvitationInput.ts";
 import type { InvitedSignInInput } from "../interfaces/InvitedSignInInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { SignInRealm } from "../interfaces/SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Accepts an invitation on its tenant host and signs the new user in

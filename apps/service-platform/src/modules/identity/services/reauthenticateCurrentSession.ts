@@ -11,9 +11,9 @@ import { codePointerOf } from "./codePointerOf.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
-import { realmOfPrincipal } from "./realmOfPrincipal.ts";
+import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { recordReauthenticationFailure } from "./recordReauthenticationFailure.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 import { wrongCodeError } from "./wrongCodeError.ts";
 
 /**

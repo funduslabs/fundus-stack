@@ -8,7 +8,7 @@ import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Replaces the recovery codes of one of the caller's active authenticator

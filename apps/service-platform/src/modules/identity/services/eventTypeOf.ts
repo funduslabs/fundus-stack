@@ -1,4 +1,4 @@
-import type { SignInRealm } from "../interfaces/SignInRealm.ts";
+import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
 /**
  * The event type of a sign-in or session change in a realm: the type is

@@ -3,7 +3,7 @@ import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Reads the state of a sign-in for the browser that started it, so the

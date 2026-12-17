@@ -2,8 +2,8 @@ import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { User } from "../../../interfaces/User.ts";
-import { realmOfPrincipal } from "./realmOfPrincipal.ts";
-import { withRealmTransaction } from "./withRealmTransaction.ts";
+import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
+import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
 /**
  * Reads the user behind the request's credential. A principal that is no
