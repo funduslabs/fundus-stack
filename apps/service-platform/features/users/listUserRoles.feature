@@ -30,6 +30,11 @@ Feature: List the roles of a user
     When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
+  Scenario: A deleted user is not found
+    Given "alice" deleted the user "carol" in "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
+    Then the response status is 404
+
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
     Then the response status is 401

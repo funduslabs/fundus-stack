@@ -47,6 +47,16 @@ Feature: Give permissions to a user
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
+  Scenario: A deleted user is not found
+    Given "alice" deleted the user "bob" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "permissions", "id": "platform.manage_teams" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
   Scenario: A product permission needs the product to be enabled
     Given the request body is:
       """

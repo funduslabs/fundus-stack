@@ -91,6 +91,17 @@ Feature: Give roles to a user
     When "alice" sends POST "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
+  Scenario: A deleted user is not found
+    Given "alice" deleted the user "bob" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+    And SpiceDB has no relationship "role:{adminRole}#assignee@user:{bob.id}"
+
   Scenario: Without a session nothing is given
     Given the request body is:
       """
