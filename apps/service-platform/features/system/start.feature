@@ -71,8 +71,8 @@ Feature: Start against empty infrastructure
     Given the tenant "acme" is a tenant of the database too
     When 2 replicas of the service without operators start on that database at the same time
     Then every replica becomes ready
-    And the tenant "acme" has 10 enabled products
-    And the outbox of tenant "acme" holds exactly one "platform.product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"
+    And the tenant "acme" has 11 enabled products
+    And the outbox of tenant "acme" holds exactly one "platform.product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky,work-log"
 
   @replica
   Scenario: A replica removes the relationships of a product that has no row for a tenant

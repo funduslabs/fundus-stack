@@ -10,8 +10,9 @@ import { testServiceKey } from "./testServiceKey.ts";
  * `wonky` (its manifest is invalid), `ungated` (its SpiceDB fragment has a
  * permission without `& tenant->member`), `copycat` (claims the event
  * prefix of `notes`, listed before it), `bulky` (its manifest is too
- * large), `moved` (its manifest redirects) and `garbled` (its manifest is
- * malformed JSON).
+ * large), `moved` (its manifest redirects), `garbled` (its manifest is
+ * malformed JSON) and `work-log` (a slug with a hyphen, whose permission
+ * ids changed with migration 0016).
  * `notes`, `wiki` and `legacy` also name a module address (`module.url`), in this
  * order, so the module list has something to order.
  * The secrets are test values only.
@@ -44,5 +45,6 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
     { slug: "bulky", origin: `${stubProductUrl}/bulky` },
     { slug: "moved", origin: `${stubProductUrl}/moved` },
     { slug: "garbled", origin: `${stubProductUrl}/garbled` },
+    { slug: "work-log", origin: `${stubProductUrl}/work-log` },
   ];
 }

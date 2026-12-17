@@ -23,8 +23,10 @@ const base = { requiredPlatformVersion: platformRange };
  * exist; `wonky` is invalid (a misspelled `apiRoute`, and it declares the
  * implicit `use`); `ungated` has a permission that does not end with
  * `& tenant->member`; `copycat` keeps `eventPrefix`, a member of the
- * earlier format; `bulky` is larger than 256 KiB. `moved` is served as a
- * redirect (see `startStubProduct`).
+ * earlier format; `bulky` is larger than 256 KiB; `work-log` has a slug
+ * with a hyphen, so its permission ids changed with migration 0016
+ * (`work_log.read_records` before). `moved` is served as a redirect (see
+ * `startStubProduct`).
  */
 export const stubManifests: Readonly<Record<string, unknown>> = {
   notes: {
@@ -110,5 +112,17 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     slug: "bulky",
     name: text("Bulky"),
     schema: `/* ${"x".repeat(256 * 1024)} */`,
+  },
+  "work-log": {
+    ...base,
+    slug: "work-log",
+    name: text("Work log"),
+    permissions: [
+      {
+        name: "read_records",
+        title: text("Read work records"),
+        description: text("Read the records of the work log."),
+      },
+    ],
   },
 };

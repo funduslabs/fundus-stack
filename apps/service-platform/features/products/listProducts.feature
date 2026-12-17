@@ -18,7 +18,7 @@ Feature: List the products of the installation
   Scenario: The owner lists every configured product by name, none enabled yet
     When "alice" sends GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response status is 200
-    And the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky" in this order
+    And the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky,work-log" in this order
     And the response value "/data/5/attributes/name" is "Notes"
     And the response value "/data/5/attributes/description" is "Shared notebooks."
     And the response value "/data/5/attributes/status" is "available"
@@ -69,12 +69,12 @@ Feature: List the products of the installation
     And the response value "/data/0/attributes/enabled" is "true"
     And the response matches the documented schema
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=false" to tenant "acme"
-    Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky" in this order
+    Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky,work-log" in this order
     And the response value "/data/0/attributes/enabled" is "false"
     When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resources "notes,wiki" in this order
     When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=false" to tenant "acme"
-    Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky" in this order
+    Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky,work-log" in this order
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resources "wiki" in this order
     When "bob" sends GET "/api/platform/v1/organization/products?filter[enabled]=false" to tenant "acme"
@@ -110,11 +110,11 @@ Feature: List the products of the installation
 
   Scenario: The products are paged with cursors and sorted
     When "alice" sends GET "/api/platform/v1/organization/products?page[size]=3&sort=-name&fields[products]=name" to tenant "acme"
-    Then the response lists the resources "wonky,wiki,ungated" in this order
+    Then the response lists the resources "work-log,wonky,wiki" in this order
     And the response has no value "/data/0/attributes/status"
     And I remember the response value "/links/next" as "next"
     When "alice" sends GET "{next}" to tenant "acme"
-    Then the response lists the resources "offline,notes,moved" in this order
+    Then the response lists the resources "ungated,offline,notes" in this order
 
   Scenario: Only declared query parameters are accepted
     When "bob" sends GET "/api/platform/v1/organization/products?filter[licensed]=true" to tenant "acme"
