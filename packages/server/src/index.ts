@@ -56,7 +56,9 @@ export type { ServerSettings } from "./interfaces/ServerSettings.ts";
 export type { TraceContext } from "./interfaces/TraceContext.ts";
 
 export { createTelemetry } from "./telemetry/createTelemetry.ts";
+export { runInSpan } from "./telemetry/runInSpan.ts";
 export { telemetryConfigSchema } from "./telemetry/telemetryConfigSchema.ts";
+export type { SpanInput } from "./telemetry/interfaces/SpanInput.ts";
 export type { Telemetry } from "./telemetry/interfaces/Telemetry.ts";
 export type { TelemetryConfig } from "./telemetry/interfaces/TelemetryConfig.ts";
 export type { TelemetryInput } from "./telemetry/interfaces/TelemetryInput.ts";

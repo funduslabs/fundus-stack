@@ -3,6 +3,8 @@ import { parseTraceparent } from "../requests/parseTraceparent.ts";
 import type { RequestSpan } from "./interfaces/RequestSpan.ts";
 import type { Telemetry } from "./interfaces/Telemetry.ts";
 import { normalizeMethod } from "./normalizeMethod.ts";
+import { remoteSpanContextOf } from "./remoteSpanContextOf.ts";
+import { traceContextOf } from "./traceContextOf.ts";
 
 /**
  * Starts the server span of a request as a child of the caller's W3C
@@ -14,14 +16,7 @@ export function startRequestSpan(telemetry: Telemetry, request: Request): Reques
   const startedAt = performance.now();
   const parent = parseTraceparent(request.headers.get("traceparent"));
   const parentContext =
-    parent === undefined
-      ? ROOT_CONTEXT
-      : trace.setSpanContext(ROOT_CONTEXT, {
-          traceId: parent.traceId,
-          spanId: parent.parentSpanId,
-          traceFlags: Number.parseInt(parent.flags, 16),
-          isRemote: true,
-        });
+    parent === undefined ? ROOT_CONTEXT : trace.setSpanContext(ROOT_CONTEXT, remoteSpanContextOf(parent));
   const method = normalizeMethod(request.method);
   // No `url.path`: paths carry caller-controlled values (ids, product
   // paths behind the proxy) that must not leave the process. The
@@ -34,16 +29,5 @@ export function startRequestSpan(telemetry: Telemetry, request: Request): Reques
     },
     parentContext,
   );
-  const spanContext = span.spanContext();
-  return {
-    span,
-    method,
-    startedAt,
-    trace: {
-      traceId: spanContext.traceId,
-      spanId: spanContext.spanId,
-      flags: spanContext.traceFlags.toString(16).padStart(2, "0"),
-      ...(parent === undefined ? {} : { parentSpanId: parent.parentSpanId }),
-    },
-  };
+  return { span, method, startedAt, trace: traceContextOf(span, parent) };
 }

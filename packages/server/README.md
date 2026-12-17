@@ -193,6 +193,27 @@ with the labels `http_request_method`, `http_response_status_code`,
 `fundus_operation_id` and `error_type`: request count, duration and server
 errors per operation. Unknown methods are counted as `_OTHER`.
 
+Work outside a request runs in a span of its own with `runInSpan`
+(policy § 10.7 (4)): a round of a background job, the handling of an event
+or other message, a delivery. With `traceparent`, such as the one an event
+carries, the span continues that trace as its child and links to it
+(§ 10.7 (3)); without, it starts a new one. The work gets the span's
+`TraceContext` to log and to send as `traceparent` (`formatTraceparent`)
+with the calls it makes inside the installation; a rejection or a failed
+`IResult` marks the span failed. A service that receives an event links
+its handling the same way:
+
+```ts
+await runInSpan(
+  application.telemetry,
+  { name: "handle event", kind: "consumer", traceparent: event.traceparent },
+  (trace) => handle(event, { trace }),
+);
+```
+
+Without telemetry (`undefined`) the work still gets trace ids that continue
+`traceparent`, but no span is recorded.
+
 A product registers its own metrics on `telemetry.meter`; they appear on
 the Prometheus endpoint and in the OTLP export next to the request metrics.
 Their attributes become Prometheus labels: use a small, fixed set of
