@@ -388,11 +388,19 @@ Feature: Deliver an event of a service
     And the response is the error "permission_missing"
 
   @operation:publishEvent:403
-  Scenario: A product forwarding its caller's JWT does not deliver events
+  Scenario: A service acting for its caller does not deliver events
     Given "alice" sends GET "/api/notes/items" to tenant "acme"
     And the stub product received GET "/notes/items" with a valid platform JWT
     And I remember the platform JWT as "forwarded"
-    And "notes-for-alice" uses the bearer token "{forwarded}"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "notes-for-alice" uses the bearer token "{exchanged}"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
     And the request body is:

@@ -270,7 +270,15 @@ Feature: Delete a tenant in two steps
     And "alice" sends GET "/api/notes/items" to tenant "acme"
     And the stub product received GET "/notes/items" with a valid platform JWT
     And I remember the platform JWT as "forwarded"
-    And "notes-for-alice" uses the bearer token "{forwarded}"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "notes-for-alice" uses the bearer token "{exchanged}"
     And "olga" sets the status of tenant "acme" to "deletion_due"
     And the tenant "acme" was marked for deletion 31 days ago
     And "olga" sets the status of tenant "acme" to "being_deleted"
