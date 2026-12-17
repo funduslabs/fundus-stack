@@ -393,10 +393,7 @@
       }
     },
     {
-      "files": [
-        "apps/service-platform/src/schemas/platformConfigSchema.ts",
-        "apps/service-platform/src/routes/_openapi/**"
-      ],
+      "files": ["apps/service-platform/src/routes/_openapi/**"],
       "rules": {
         "max-lines": "off"
       }
