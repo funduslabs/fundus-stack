@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IHostSession } from "./interfaces/IHostSession.ts";
 import { HostProvider } from "./providers/HostProvider.tsx";
 import { createHostI18n } from "./services/createHostI18n.ts";
-import { createHostRouter } from "./router/createHostRouter.tsx";
+import { createHostRouter } from "./services/createHostRouter.ts";
 
 afterEach(cleanup);
 

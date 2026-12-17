@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformRoutes } from "@fundusstack/module-sdk";
+import type { IHostModuleRoutes } from "../interfaces/IHostModuleRoutes.ts";
 import type { IHostModuleState } from "../interfaces/IHostModuleState.ts";
 import type { IModuleHost } from "../interfaces/IModuleHost.ts";
-import type { HostModuleRoutes } from "../router/createHostRouter.tsx";
 
 /**
  * Keeps the pages of the modules in step with the modules and their
@@ -21,7 +21,7 @@ import type { HostModuleRoutes } from "../router/createHostRouter.tsx";
  */
 export function watchModuleRoutes(
   moduleHost: IModuleHost,
-  onRoutes: (routes: readonly HostModuleRoutes[]) => void,
+  onRoutes: (routes: readonly IHostModuleRoutes[]) => void,
 ): () => void {
   const results = new Map<string, IResult<unknown, string>>();
   /** The keys of the plugins of `platform.routes` ever enabled, by module, in their order. */
@@ -65,7 +65,7 @@ function entryOf(
   state: IHostModuleState,
   keys: readonly string[],
   results: ReadonlyMap<string, IResult<unknown, string>>,
-): HostModuleRoutes {
+): IHostModuleRoutes {
   const { module, status, platform } = state;
   if (status !== "ready" || platform === undefined) {
     return { module, status: status === "ready" ? "loading" : status };

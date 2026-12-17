@@ -8,7 +8,8 @@ import {
 } from "@fundusstack/ui";
 import { Fragment, type JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
-import { hostNavigationOf, sectionsOf } from "../router/hostNavigationOf.ts";
+import { hostNavigationOf } from "../services/hostNavigationOf.ts";
+import { sectionsOf } from "../services/sectionsOf.ts";
 import { OrganizationMenuItem } from "./OrganizationMenuItem.tsx";
 import { TenantName } from "./TenantName.tsx";
 

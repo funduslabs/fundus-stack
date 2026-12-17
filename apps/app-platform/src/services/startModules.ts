@@ -1,10 +1,10 @@
 import { PLUGIN_FALLBACKS } from "../constants/PLUGIN_FALLBACKS.ts";
 import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import type { IStartModulesArgs } from "../interfaces/IStartModulesArgs.ts";
-import { mountModules } from "../router/createHostRouter.tsx";
 import { createAccess } from "./createAccess.ts";
 import { createChangeQueue } from "./createChangeQueue.ts";
 import { createModuleHost } from "./createModuleHost.ts";
+import { mountModules } from "./mountModules.ts";
 import { showToast } from "./showToast.ts";
 import { watchModuleRoutes } from "./watchModuleRoutes.ts";
 

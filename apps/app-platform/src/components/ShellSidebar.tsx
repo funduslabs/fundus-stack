@@ -7,7 +7,7 @@ import { useHost } from "../hooks/useHost.ts";
 import { useLastPathOutsideOrganization } from "../hooks/useLastPathOutsideOrganization.ts";
 import { useModuleNavigation } from "../hooks/useModuleNavigation.ts";
 import { useOpenModules } from "../hooks/useOpenModules.ts";
-import { hostNavigationOf } from "../router/hostNavigationOf.ts";
+import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { currentPathOf } from "../services/currentPathOf.ts";
 import { isActivePath } from "../services/isActivePath.ts";
 import { SidebarOrganizationArea } from "./SidebarOrganizationArea.tsx";

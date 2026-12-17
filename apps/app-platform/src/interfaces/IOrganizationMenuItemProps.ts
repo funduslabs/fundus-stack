@@ -1,7 +1,7 @@
-import type { HostPageNavigation } from "../router/hostPages.tsx";
+import type { IHostNavigationEntry } from "./IHostNavigationEntry.ts";
 
 /** Props of `OrganizationMenuItem`. */
 export interface IOrganizationMenuItemProps {
   /** The page of the organization. */
-  readonly entry: HostPageNavigation;
+  readonly entry: IHostNavigationEntry;
 }

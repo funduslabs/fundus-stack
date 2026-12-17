@@ -24,7 +24,7 @@ export function OrganizationMenuItem({ entry }: IOrganizationMenuItemProps): JSX
       aria-current={isActivePath(pathname, entry.path) ? "page" : undefined}
     >
       <NavigationIcon name={entry.icon} />
-      <span className="flex-1 truncate">{entry.label(i18n)}</span>
+      <span className="flex-1 truncate">{i18n.t(entry.label)}</span>
     </DropdownMenuItem>
   );
 }
