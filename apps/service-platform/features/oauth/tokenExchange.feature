@@ -51,6 +51,12 @@ Feature: Token exchange for a call between services
     When "notes-for-alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
 
+  Scenario: The platform answers 401 to the JWT a service received and sends on
+    Given "notes-for-alice" uses the bearer token "{forwarded}"
+    When "notes-for-alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
   Scenario: The operator address needs no tenant, the JWT names it
     Given the request body is:
       """

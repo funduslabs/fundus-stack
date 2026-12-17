@@ -1,13 +1,13 @@
 /**
- * The credential of a request a service makes on behalf of its caller
- * (policy § 9.7 (1)): the JWT the proxy minted, forwarded with `aud` set to
- * the calling service, or the JWT the service got for it by token exchange,
- * with the service in `act`. The principal is the caller.
+ * The credential of a request a service makes for a user or service account:
+ * the JWT it got by token exchange while it handles that caller's request
+ * (policy § 9.7 (1)) or by jwt-bearer for a user outside a request
+ * (§ 9.7 (2)), with the service in `act`. The principal is the caller.
  */
 export interface ProductJwtCredential {
   /** Kind of credential. */
   readonly type: "productJwt";
-  /** Slug of the service that forwarded or exchanged it. */
+  /** Slug of the service in `act`. */
   readonly product: string;
   /** The JWT's `jti`. */
   readonly tokenId: string;

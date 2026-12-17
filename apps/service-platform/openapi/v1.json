@@ -18154,7 +18154,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "Calls of services: the forwarded request JWT (`aud` = product), a JWT with `aud: platform` from the token exchange grant (`sub` the principal, `act` the service), or the JWT of a service for itself (`aud: platform`, `sub` the slug of the service) from the client credentials grant at `/auth/oauth/token`, with the tenant named as `resource=urn:fundus:tenant:<tenantId>` (`ClientCredentialsRequest`, `TokenExchangeRequest`)."
+        "description": "Calls of services: a JWT with `aud: platform` from the token exchange grant (`sub` the principal, `act` the service), from the jwt-bearer grant (`sub` the user, `act` the service), or the JWT of a service for itself (`aud: platform`, `sub` the slug of the service) from the client credentials grant at `/auth/oauth/token`, with the tenant named as `resource=urn:fundus:tenant:<tenantId>` (`ClientCredentialsRequest`, `TokenExchangeRequest`, `JwtBearerRequest`)."
       },
       "sessionCookie": {
         "type": "apiKey",

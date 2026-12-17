@@ -49,17 +49,8 @@ Feature: Change relationships in a service's namespace
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
     And I remember the response value "/access_token" as "exchanged"
-    Given "forwarded-jwt" uses the bearer token "{forwarded}"
-    And "exchanged-jwt" uses the bearer token "{exchanged}"
+    Given "exchanged-jwt" uses the bearer token "{exchanged}"
     And the request header "Content-Type" is "application/vnd.api+json"
-    And the request body is:
-      """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
-      """
-    When "forwarded-jwt" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
       { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
