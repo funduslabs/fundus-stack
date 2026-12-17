@@ -18,7 +18,9 @@ export interface StubProduct {
   readonly failManifest: (product: string, failure?: ManifestFailure) => void;
   /** How often a product's manifest has been asked for. */
   readonly manifestReads: (product: string) => number;
-  /** Forgets the recorded requests, closed answers and failures to come (before each scenario). */
+  /** Answers a path (without query) with this text from now on, as a new build of a module would. */
+  readonly serveModuleFile: (path: string, body: string) => void;
+  /** Forgets the recorded requests, closed answers, failures to come and files set (before each scenario). */
   readonly clear: () => void;
   /** Stops the server. */
   readonly stop: () => Promise<void>;

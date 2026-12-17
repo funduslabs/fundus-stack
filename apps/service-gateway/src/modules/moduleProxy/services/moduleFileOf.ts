@@ -1,0 +1,36 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import { isNormalizedPath } from "@fundusstack/manifest";
+import type { RequestError } from "@fundusstack/server";
+
+/** `/_modules/<slug>/<path>`. */
+const MODULE_FILE = /^\/_modules\/([a-z][a-z0-9-]*)\/(.+)$/u;
+
+/**
+ * The module and the file a request below `/_modules/` asks for.
+ *
+ * @param input - The method, the parsed path and the path as the client sent it.
+ * @returns The slug and the path below the module's address, `invalid_request`
+ *   for a path that is not in normalized form, `method_not_allowed` for
+ *   anything but `GET` and `HEAD`, and `not_found` for a path that names no file.
+ */
+export function moduleFileOf(input: {
+  readonly method: string;
+  readonly path: string;
+  readonly rawPath: string;
+}): IResult<{ readonly slug: string; readonly path: string }, RequestError> {
+  if (!isNormalizedPath(input.rawPath)) {
+    return err({ code: "invalid_request", detail: "The path is not in normalized form." });
+  }
+  if (input.method !== "GET" && input.method !== "HEAD") {
+    return err({
+      code: "method_not_allowed",
+      detail: `${input.method} is not allowed here.`,
+      headers: { allow: "GET, HEAD" },
+    });
+  }
+  const match = MODULE_FILE.exec(input.path);
+  if (match?.[1] === undefined || match[2] === undefined) {
+    return err({ code: "not_found", detail: "No such module file." });
+  }
+  return ok({ slug: match[1], path: match[2] });
+}

@@ -110,6 +110,18 @@ Then(
 );
 
 Then(
+  "the stub product received {int} request(s) for {string}",
+  async function (this: PlatformWorld, count: number, path: string) {
+    const expectedPath = interpolate(path, this.values);
+    await sleep(300);
+    const received = this.environment.stubProduct
+      .requests()
+      .filter((request) => request.path === expectedPath).length;
+    strictEqual(received, count, `The stub product received ${received} requests for ${expectedPath}.`);
+  },
+);
+
+Then(
   "the stub product received no request below {string}",
   async function (this: PlatformWorld, prefix: string) {
     const expectedPrefix = interpolate(prefix, this.values);
