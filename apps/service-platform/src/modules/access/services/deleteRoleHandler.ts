@@ -1,5 +1,5 @@
 import type { OperationResult } from "@fundusstack/server";
-import { deleteRole } from "../services/deleteRole.ts";
+import { deleteRole } from "./deleteRole.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteRoleRequest } from "../interfaces/DeleteRoleRequest.ts";
 

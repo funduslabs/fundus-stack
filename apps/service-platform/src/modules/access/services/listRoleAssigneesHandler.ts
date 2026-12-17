@@ -1,18 +1,18 @@
 import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
-import { toAssigneeIdentifier } from "../mappers/toAssigneeIdentifier.ts";
-import { listPermissionAssignees } from "../services/listPermissionAssignees.ts";
+import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
+import { listRoleAssignees } from "./listRoleAssignees.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListPermissionAssigneesRequest } from "../interfaces/ListPermissionAssigneesRequest.ts";
+import type { ListRoleAssigneesRequest } from "../interfaces/ListRoleAssigneesRequest.ts";
 
 /**
- * `GET /organization/permissions/{id}/relationships/assignees`: who was
- * given the permission directly (linkage).
+ * `GET /organization/roles/{id}/relationships/assignees`: who holds the
+ * role directly (linkage).
  */
-export async function listPermissionAssigneesHandler(
+export async function listRoleAssigneesHandler(
   context: RequestContext,
-  input: ListPermissionAssigneesRequest,
+  input: ListRoleAssigneesRequest,
 ): Promise<OperationResult> {
-  const page = await listPermissionAssignees(context, { targetId: input.path.id, query: input.query });
+  const page = await listRoleAssignees(context, { targetId: input.path.id, query: input.query });
   return {
     status: 200,
     document: createCollectionDocument({

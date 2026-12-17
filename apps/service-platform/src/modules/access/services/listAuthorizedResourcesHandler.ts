@@ -4,20 +4,21 @@ import {
   parseFieldsets,
   type OperationResult,
 } from "@fundusstack/server";
-import { toRelationshipResource } from "../mappers/toRelationshipResource.ts";
-import { listTenantRelationships } from "../services/listTenantRelationships.ts";
+import { listAuthorizedResourceIds } from "./listAuthorizedResourceIds.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListRelationshipsRequest } from "../interfaces/ListRelationshipsRequest.ts";
+import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorizedResourcesRequest.ts";
 
 /**
- * `GET /authz/relationships`: a page of the relationships of the organization.
+ * `GET /authz/resources`: a page of the resources a subject has a
+ * permission on. SpiceDB alone identifies them, so their id is its object
+ * id (policy 08 § 8.7 (1)).
  */
-export async function listRelationshipsHandler(
+export async function listAuthorizedResourcesHandler(
   context: RequestContext,
-  input: ListRelationshipsRequest,
+  input: ListAuthorizedResourcesRequest,
 ): Promise<OperationResult> {
   const consistency = input.headers["fundus-consistency"];
-  const page = await listTenantRelationships(context, {
+  const page = await listAuthorizedResourceIds(context, {
     query: input.query,
     ...(consistency === undefined ? {} : { consistency }),
   });
@@ -25,8 +26,11 @@ export async function listRelationshipsHandler(
   return {
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((relationship) =>
-        applySparseFieldsets({ resource: toRelationshipResource(relationship), fieldsets }),
+      resources: page.rows.map((id) =>
+        applySparseFieldsets({
+          resource: { type: "resources", id, attributes: { resourceType: input.query["filter[type]"] } },
+          fieldsets,
+        }),
       ),
       url: context.url,
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),

@@ -11,7 +11,7 @@ import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateRoleInput } from "../interfaces/CreateRoleInput.ts";
 import type { Role } from "../../../interfaces/Role.ts";
-import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
+import { toNewRoleUpdates } from "./toNewRoleUpdates.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";

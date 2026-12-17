@@ -2,8 +2,8 @@ import { createResourceResult, parseFieldsets, type OperationResult } from "@fun
 import { parseInclude } from "../../../services/serverReaders.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
-import { readRole } from "../services/readRole.ts";
-import { roleIncludes } from "../services/roleIncludes.ts";
+import { readRole } from "./readRole.ts";
+import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
 

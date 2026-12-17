@@ -4,7 +4,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { listRolesHandler } from "../../../../../../modules/access/handlers/listRolesHandler.ts";
+import { listRolesHandler } from "../../../../../../modules/access/services/listRolesHandler.ts";
 import { listRolesQuerySchema } from "../../../../../../modules/access/schemas/listRolesQuerySchema.ts";
 import { rolesListDocumentSchema } from "../../../../../../modules/access/schemas/rolesListDocumentSchema.ts";
 

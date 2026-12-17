@@ -5,11 +5,11 @@ import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.t
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductRelationshipsInput } from "../interfaces/ProductRelationshipsInput.ts";
-import { customerResourceTypeOf } from "../mappers/customerResourceTypeOf.ts";
-import { toCustomerTenantLinks } from "../mappers/toCustomerTenantLinks.ts";
-import { toInternalObject } from "../mappers/toInternalObject.ts";
-import { toObjectReference } from "../mappers/toObjectReference.ts";
-import { toSubjectReference } from "../mappers/toSubjectReference.ts";
+import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
+import { toCustomerTenantLinks } from "./toCustomerTenantLinks.ts";
+import { toInternalObject } from "./toInternalObject.ts";
+import { toObjectReference } from "./toObjectReference.ts";
+import { toSubjectReference } from "./toSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";

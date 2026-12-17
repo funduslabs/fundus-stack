@@ -7,8 +7,8 @@ import {
 import { parseInclude } from "../../../services/serverReaders.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
-import { listRoles } from "../services/listRoles.ts";
-import { roleIncludes } from "../services/roleIncludes.ts";
+import { listRoles } from "./listRoles.ts";
+import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
 

@@ -5,7 +5,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
 import type { CreateBuiltInRolesInput } from "../../../interfaces/CreateBuiltInRolesInput.ts";
-import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
+import { toNewRoleUpdates } from "./toNewRoleUpdates.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";

@@ -7,7 +7,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
 import type { Role } from "../../../interfaces/Role.ts";
-import { roleSortValueOf } from "../mappers/roleSortValueOf.ts";
+import { roleSortValueOf } from "./roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";

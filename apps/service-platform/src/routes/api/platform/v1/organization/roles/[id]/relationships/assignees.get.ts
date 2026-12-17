@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../../../../services/operationM
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
 import { assigneeLinkageDocumentSchema } from "../../../../../../../../modules/access/schemas/assigneeLinkageDocumentSchema.ts";
-import { listRoleAssigneesHandler } from "../../../../../../../../modules/access/handlers/listRoleAssigneesHandler.ts";
+import { listRoleAssigneesHandler } from "../../../../../../../../modules/access/services/listRoleAssigneesHandler.ts";
 import { listRoleAssigneesPathSchema } from "../../../../../../../../modules/access/schemas/listRoleAssigneesPathSchema.ts";
 import { listRoleAssigneesQuerySchema } from "../../../../../../../../modules/access/schemas/listRoleAssigneesQuerySchema.ts";
 

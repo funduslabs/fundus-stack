@@ -7,10 +7,10 @@ import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.t
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
-import { customerResourcePrefixOf } from "../mappers/customerResourcePrefixOf.ts";
-import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
-import { toExternalObject } from "../mappers/toExternalObject.ts";
-import { toInternalFilter } from "../mappers/toInternalFilter.ts";
+import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
+import { formatSubjectReference } from "./formatSubjectReference.ts";
+import { toExternalObject } from "./toExternalObject.ts";
+import { toInternalFilter } from "./toInternalFilter.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { consistencyOf } from "./consistencyOf.ts";

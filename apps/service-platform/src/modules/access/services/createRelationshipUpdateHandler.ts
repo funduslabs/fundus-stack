@@ -1,6 +1,6 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { createResourceDocument, type OperationResult } from "@fundusstack/server";
-import { writeProductRelationships } from "../services/writeProductRelationships.ts";
+import { writeProductRelationships } from "./writeProductRelationships.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateRelationshipUpdateRequest } from "../interfaces/CreateRelationshipUpdateRequest.ts";
 

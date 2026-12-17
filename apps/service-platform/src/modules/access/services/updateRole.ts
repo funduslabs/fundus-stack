@@ -14,7 +14,7 @@ import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleUpdate } from "../interfaces/RoleUpdate.ts";
 import type { UpdateRoleInput } from "../interfaces/UpdateRoleInput.ts";
 import { toRole } from "../../../services/toRole.ts";
-import { toRolePermissionUpdates } from "../mappers/toRolePermissionUpdates.ts";
+import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { deleteRolePermissions } from "../repositories/deleteRolePermissions.ts";
 import { findRoleIdByName } from "../repositories/findRoleIdByName.ts";

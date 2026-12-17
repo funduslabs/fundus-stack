@@ -1,6 +1,6 @@
 import type { ReadRelationshipsFilter } from "@fundusstack/authz";
 import type { ListRelationshipsQuery } from "../interfaces/ListRelationshipsQuery.ts";
-import { toSubjectReference } from "../mappers/toSubjectReference.ts";
+import { toSubjectReference } from "./toSubjectReference.ts";
 
 /**
  * The SpiceDB filter of the `filter[…]` parameters of the relationship list.

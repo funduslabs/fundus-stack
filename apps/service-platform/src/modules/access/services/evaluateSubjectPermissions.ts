@@ -2,7 +2,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateSubjectsInput } from "../interfaces/EvaluateSubjectsInput.ts";
-import { toSubjectReference } from "../mappers/toSubjectReference.ts";
+import { toSubjectReference } from "./toSubjectReference.ts";
 import { answerChecks } from "./answerChecks.ts";
 
 /**
