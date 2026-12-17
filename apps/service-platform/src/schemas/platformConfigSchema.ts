@@ -1,12 +1,25 @@
-import { durationSchema } from "@fundusstack/config";
 import { keyManagementSchema } from "@fundusstack/secrets";
 import { telemetryConfigSchema } from "@fundusstack/server";
-import { tlsFilesSchema } from "@fundusstack/mtls";
 import { z } from "zod";
 import { hostAddressSchema } from "./hostAddressSchema.ts";
-import { internalSubscriberConfigSchema } from "./internalSubscriberConfigSchema.ts";
-import { productConfigSchema } from "./productConfigSchema.ts";
 import { setupConfigSchema } from "./setupConfigSchema.ts";
+import { databaseConfigSchema } from "./databaseConfigSchema.ts";
+import { spiceDbConfigSchema } from "./spiceDbConfigSchema.ts";
+import { outboxConfigSchema } from "./outboxConfigSchema.ts";
+import { httpConfigSchema } from "./httpConfigSchema.ts";
+import { operatorsConfigSchema } from "./operatorsConfigSchema.ts";
+import { mailConfigSchema } from "./mailConfigSchema.ts";
+import { mfaConfigSchema } from "./mfaConfigSchema.ts";
+import { valkeyConfigSchema } from "./valkeyConfigSchema.ts";
+import { webhooksConfigSchema } from "./webhooksConfigSchema.ts";
+import { internalSubscribersConfigSchema } from "./internalSubscribersConfigSchema.ts";
+import { productsConfigSchema } from "./productsConfigSchema.ts";
+import { licensingConfigSchema } from "./licensingConfigSchema.ts";
+import { signInConfigSchema } from "./signInConfigSchema.ts";
+import { oauthConfigSchema } from "./oauthConfigSchema.ts";
+import { sessionsConfigSchema } from "./sessionsConfigSchema.ts";
+import { rateLimitsConfigSchema } from "./rateLimitsConfigSchema.ts";
+import { durationsConfigSchema } from "./durationsConfigSchema.ts";
 
 /**
  * The keys of the `platform` section of `fundus.config.yaml`. Every key
@@ -60,47 +73,13 @@ const platformSettingsSchema = z.object({
    */
   publicScheme: z.enum(["https", "http"]).default("https"),
   /** PostgreSQL: the service's schema `platform` and its two roles. */
-  database: z.object({
-    /** Connection URL of the application role: no owner of the tables, no `BYPASSRLS`. */
-    url: z.string().min(1),
-    /** Connection URL of the owner role, which runs the migrations and grants the application role its rights. */
-    ownerUrl: z.string().min(1),
-    /** Maximum number of connections of the application role. */
-    poolSize: z.number().int().positive().default(10),
-  }),
+  database: databaseConfigSchema,
   /** SpiceDB, reached through its HTTP API. */
-  spiceDb: z.object({
-    /** Base URL of the HTTP API, e.g. `http://spicedb:8443`. */
-    url: z.url(),
-    /** Preshared key SpiceDB was started with. */
-    presharedKey: z.string().min(1),
-  }),
+  spiceDb: spiceDbConfigSchema,
   /** The outbox of state changes: events and SpiceDB relationship writes. */
-  outbox: z
-    .object({
-      /** How many messages one replica claims at once. */
-      batchSize: z.number().int().positive().default(20),
-      /** Attempts before a message is set aside as `dead`. */
-      maxAttempts: z.number().int().positive().default(10),
-    })
-    .prefault({}),
+  outbox: outboxConfigSchema,
   /** HTTP behaviour of the routes and the error handler. */
-  http: z
-    .object({
-      /** Validate every handler result against the documented response schema (on in tests, off in production). */
-      validateResponses: z.boolean().default(false),
-      /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
-      trustedProxies: z.array(z.string().min(1)).default([]),
-      /**
-       * Mutual TLS inside the installation: the platform's certificate, its
-       * key and the internal authority, as files that are read again when
-       * they change. With it the platform serves only HTTPS, answers no
-       * request without a client certificate of the internal authority but
-       * its health checks, and calls the products over mutual TLS only.
-       */
-      tls: tlsFilesSchema.optional(),
-    })
-    .prefault({}),
+  http: httpConfigSchema,
   /**
    * The way out of `service-gateway` (policy § 9.5 (6)), where the platform
    * calls URLs that tenants entered. With it, webhook deliveries to tenant
@@ -114,84 +93,22 @@ const platformSettingsSchema = z.object({
   /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */
   telemetry: telemetryConfigSchema,
   /** The operators of the installation: email addresses that sign in on the operator address (ADR G-0012 §1.5). */
-  operators: z
-    .array(z.email())
-    .default([])
-    .transform((addresses) => addresses.map((address) => address.toLowerCase())),
+  operators: operatorsConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
-  mail: z
-    .object({
-      /** Sender of every mail. */
-      from: z.string().min(1).default("Fundus <no-reply@localhost>"),
-      /** The SMTP server mails are handed to. */
-      smtp: z
-        .object({
-          /** Host name of the SMTP server. */
-          host: z.string().min(1).default("localhost"),
-          /** Port of the SMTP server. */
-          port: z.number().int().positive().default(587),
-          /** Use TLS from the start (port 465); otherwise STARTTLS when the server offers it. */
-          tls: z.enum(["implicit", "starttls"]).default("starttls"),
-          /** User name, when the server needs authentication. */
-          user: z.string().min(1).optional(),
-          /** Password of `user`, a reference such as `${env:NAME}`. */
-          password: z.string().min(1).optional(),
-        })
-        .prefault({}),
-    })
-    .prefault({}),
+  mail: mailConfigSchema,
   /** Authenticator apps (TOTP). */
-  mfa: z
-    .object({
-      /** Issuer shown in authenticator apps. */
-      issuer: z.string().min(1).default("Fundus"),
-      /** Removed: the authenticator secrets are encrypted with the data keys of `keyManagement`. */
-      encryptionKeys: z
-        .never({ error: "platform.mfa.encryptionKeys is gone: set platform.keyManagement." })
-        .optional(),
-    })
-    .prefault({}),
+  mfa: mfaConfigSchema,
   /** Valkey: realtime fan-out between replicas (pub/sub, ADR G-0011 §8.7). */
-  valkey: z.object({
-    /** Connection URL, `redis://[user:password@]host:port[/db]`; a reference such as `${env:NAME}` when it holds a password. */
-    url: z.string().min(1),
-  }),
+  valkey: valkeyConfigSchema,
   /** Tenant webhooks (ADR G-0012 §9.4). */
-  webhooks: z
-    .object({
-      /** Removed: the signing secrets are encrypted with the data keys of `keyManagement`. */
-      encryptionKeys: z
-        .never({ error: "platform.webhooks.encryptionKeys is gone: set platform.keyManagement." })
-        .optional(),
-      /** Attempts of one delivery before it is `dead`; retries wait `durations.webhookRetry`, doubled each time. */
-      maxAttempts: z.number().int().positive().default(8),
-      /** Failed attempts in a row after which a subscription disables itself (`consecutive_failures`). */
-      disableAfterFailures: z.number().int().positive().default(50),
-      /** Deliveries one replica attempts at the same time. */
-      concurrency: z.number().int().positive().default(10),
-      /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
-      allowHttp: z.boolean().default(false),
-      /**
-       * Private, loopback and link-local addresses endpoints may still resolve to
-       * (exact IP addresses). Every other such address is refused, at subscription
-       * time for IP literals and at connection time for host names.
-       */
-      allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
-    })
-    .prefault({}),
+  webhooks: webhooksConfigSchema,
   /**
    * The services of the installation that react to events of others
    * (`Webhooks and realtime`): each gets the events of every tenant whose
    * type matches, signed Standard Webhooks. A subscriber may be any service,
    * whether or not it is a product.
    */
-  internalSubscribers: z
-    .array(internalSubscriberConfigSchema)
-    .default([])
-    .refine(
-      (subscribers) => new Set(subscribers.map((subscriber) => subscriber.name)).size === subscribers.length,
-      "Every internal subscriber name may appear once.",
-    ),
+  internalSubscribers: internalSubscribersConfigSchema,
   /**
    * The one tenant of a self-hosted installation, created at the first
    * start. Without it the start creates no tenant: operators create them.
@@ -202,13 +119,7 @@ const platformSettingsSchema = z.object({
    * reached and its credential secret. Every product listed is installed;
    * which tenants have it enabled is data (`Product enablement`).
    */
-  products: z
-    .array(productConfigSchema)
-    .default([])
-    .refine(
-      (products) => new Set(products.map((product) => product.slug)).size === products.length,
-      "Every product slug may appear once.",
-    ),
+  products: productsConfigSchema,
   /** Removed: the private signing keys are encrypted with the data key of the installation. */
   signingKeys: z.never({ error: "platform.signingKeys is gone: set platform.keyManagement." }).optional(),
   /**
@@ -218,148 +129,17 @@ const platformSettingsSchema = z.object({
    */
   keyManagement: keyManagementSchema,
   /** Removed: products are enabled per tenant, not licensed. */
-  licensing: z
-    .never({
-      error:
-        "platform.licensing is gone: products have no licenses, plans or retention. A product is enabled or not for each tenant; a self-hosted platform enables every installed product at each start.",
-    })
-    .optional(),
+  licensing: licensingConfigSchema,
   /** Limits of passwordless sign-in. */
-  signIn: z
-    .object({
-      /** Wrong codes (email, authenticator or recovery) before a sign-in fails. */
-      maxAttempts: z.number().int().positive().default(5),
-      /** How many times the email code of one sign-in can be sent again. */
-      maxResends: z.number().int().nonnegative().default(3),
-    })
-    .prefault({}),
+  signIn: signInConfigSchema,
   /** The screens the OAuth authorization endpoint sends browsers to, as paths on the tenant origin. */
-  oauth: z
-    .object({
-      /** Sign-in screen; gets the authorization request to repeat as `returnTo`. */
-      signInPath: z.string().startsWith("/").default("/sign-in"),
-      /** Consent screen; gets the pending authorization as `authorization`. */
-      consentPath: z.string().startsWith("/").default("/consent"),
-      /** Fetching the keys of clients that registered a `jwks_uri`. */
-      jwksUri: z
-        .object({
-          /** Whether a `jwks_uri` may use plain `http`; off, only `https`. */
-          allowHttp: z.boolean().default(false),
-          /**
-           * Private, loopback and link-local addresses a `jwks_uri` may still
-           * resolve to (exact IP addresses). Every other such address is refused.
-           */
-          allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
-          /** How long fetched keys are used before they are fetched again. */
-          maxAge: durationSchema.prefault("5m"),
-        })
-        .prefault({}),
-    })
-    .prefault({}),
+  oauth: oauthConfigSchema,
   /** Limits of browser sessions. */
-  sessions: z
-    .object({
-      /** Wrong codes at `reauthenticate` before the session is revoked. */
-      maxReauthenticationFailures: z.number().int().positive().default(5),
-    })
-    .prefault({}),
+  sessions: sessionsConfigSchema,
   /** Request limits; counted in windows of `durations.rateLimitWindow`. */
-  rateLimits: z
-    .object({
-      /** Requests per client address and window. */
-      requestsPerClient: z.number().int().positive().default(600),
-      /** Sign-ins started per email address within `durations.signInAddressWindow`. */
-      signInsPerAddress: z.number().int().positive().default(5),
-    })
-    .prefault({}),
+  rateLimits: rateLimitsConfigSchema,
   /** Lifetimes and intervals; short in the test configuration. */
-  durations: z
-    .object({
-      /** How long an emailed sign-in code is valid. */
-      signInCode: durationSchema.prefault("10m"),
-      /** Minimum time between two resends of a sign-in code. */
-      signInCodeResend: durationSchema.prefault("30s"),
-      /** How long a sign-in counts as recent for operations that need reauthentication. */
-      reauthentication: durationSchema.prefault("10m"),
-      /** How long an unwrapped data key is kept in memory. */
-      dataKeyCache: durationSchema.prefault("1m"),
-      /** Lifetime of a browser session. */
-      session: durationSchema.prefault("12h"),
-      /** Lifetime of an OAuth authorization code. */
-      authorizationCode: durationSchema.prefault("60s"),
-      /** How long a pending authorization waits on the consent screen. */
-      authorizationRequest: durationSchema.prefault("10m"),
-      /** Lifetime of an OAuth access token. */
-      accessToken: durationSchema.prefault("1h"),
-      /** Lifetime of an OAuth refresh token. */
-      refreshToken: durationSchema.prefault("30d"),
-      /** How long an invitation can be accepted. */
-      invitation: durationSchema.prefault("7d"),
-      /** Window in which `rateLimits.requestsPerClient` is counted. */
-      rateLimitWindow: durationSchema.prefault("1m"),
-      /** Window in which `rateLimits.signInsPerAddress` is counted. */
-      signInAddressWindow: durationSchema.prefault("10m"),
-      /** How often `lastActiveAt` of a session is updated at most. */
-      sessionActivity: durationSchema.prefault("1m"),
-      /** How long expired sessions and sign-ins are kept before they are deleted. */
-      sessionRetention: durationSchema.prefault("30d"),
-      /** Pause between two deletions of the sessions and sign-ins past `sessionRetention`. */
-      sessionPurge: durationSchema.prefault("1h"),
-      /** How long in-app notifications are kept before they are deleted. */
-      notificationRetention: durationSchema.prefault("90d"),
-      /** Pause between two deletions of the notifications past `notificationRetention`. */
-      notificationPurge: durationSchema.prefault("1h"),
-      /**
-       * Pause between two checks for tenants, and disabled products' data, whose
-       * final deletion can run (all services confirmed), and for reminders of what
-       * waits. The 30 days before a final deletion are fixed.
-       */
-      tenantDeletionPoll: durationSchema.prefault("1m"),
-      /** How long a stored response is replayed for the same `Idempotency-Key`. */
-      idempotencyKey: durationSchema.prefault("24h"),
-      /** How long one readiness check may take before it counts as failed. */
-      readinessTimeout: durationSchema.prefault("2s"),
-      /** Pause before a failed start step (migrations, SpiceDB schema) is tried again. */
-      startRetry: durationSchema.prefault("2s"),
-      /** Pause of the outbox dispatcher when it found nothing to do. */
-      outboxPoll: durationSchema.prefault("1s"),
-      /** How long a claimed outbox message stays with its replica before another may take it. */
-      outboxLease: durationSchema.prefault("1m"),
-      /** Delay before the first retry of a failed outbox message; doubles with every attempt. */
-      outboxRetry: durationSchema.prefault("5s"),
-      /** How long processed outbox messages are kept before they are deleted; `dead` ones stay. */
-      outboxRetention: durationSchema.prefault("7d"),
-      /** How long a webhook endpoint may take to answer a delivery. */
-      webhookTimeout: durationSchema.prefault("10s"),
-      /** Delay before the first retry of a failed delivery; doubles with every attempt. */
-      webhookRetry: durationSchema.prefault("30s"),
-      /** Pause of the delivery worker when no delivery was due. */
-      webhookPoll: durationSchema.prefault("1s"),
-      /** How long the previous secret keeps signing after a rotation. */
-      webhookSecretOverlap: durationSchema.prefault("24h"),
-      /** Removed: nothing expires by itself any more. */
-      licenseSweep: z
-        .never({ error: "platform.durations.licenseSweep is gone: nothing expires by itself any more." })
-        .optional(),
-      /** How long deliveries are kept and listed. */
-      webhookRetention: durationSchema.prefault("30d"),
-      /** Interval of the keep-alive comment on open event streams. */
-      eventStreamHeartbeat: durationSchema.prefault("25s"),
-      /**
-       * How long a client certificate of a tenant is valid that the platform
-       * signs for the gateway; the gateway renews it after two thirds.
-       */
-      tenantClientCertificate: durationSchema.prefault("1d"),
-      /** How long a signing key signs before the next one takes over. */
-      signingKeyRotation: durationSchema.prefault("30d"),
-      /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */
-      jwksMaxAge: durationSchema.prefault("5m"),
-      /** How often the manifests of the products are fetched again. */
-      manifestRefresh: durationSchema.prefault("1m"),
-      /** How long fetching one product manifest may take. */
-      manifestTimeout: durationSchema.prefault("5s"),
-    })
-    .prefault({}),
+  durations: durationsConfigSchema,
 });
 
 /**

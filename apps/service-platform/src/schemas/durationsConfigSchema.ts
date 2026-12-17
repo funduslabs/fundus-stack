@@ -1,0 +1,91 @@
+import { z } from "zod";
+import { durationSchema } from "@fundusstack/config";
+
+/** Lifetimes and intervals; short in the test configuration. */
+export const durationsConfigSchema = z
+  .object({
+    /** How long an emailed sign-in code is valid. */
+    signInCode: durationSchema.prefault("10m"),
+    /** Minimum time between two resends of a sign-in code. */
+    signInCodeResend: durationSchema.prefault("30s"),
+    /** How long a sign-in counts as recent for operations that need reauthentication. */
+    reauthentication: durationSchema.prefault("10m"),
+    /** How long an unwrapped data key is kept in memory. */
+    dataKeyCache: durationSchema.prefault("1m"),
+    /** Lifetime of a browser session. */
+    session: durationSchema.prefault("12h"),
+    /** Lifetime of an OAuth authorization code. */
+    authorizationCode: durationSchema.prefault("60s"),
+    /** How long a pending authorization waits on the consent screen. */
+    authorizationRequest: durationSchema.prefault("10m"),
+    /** Lifetime of an OAuth access token. */
+    accessToken: durationSchema.prefault("1h"),
+    /** Lifetime of an OAuth refresh token. */
+    refreshToken: durationSchema.prefault("30d"),
+    /** How long an invitation can be accepted. */
+    invitation: durationSchema.prefault("7d"),
+    /** Window in which `rateLimits.requestsPerClient` is counted. */
+    rateLimitWindow: durationSchema.prefault("1m"),
+    /** Window in which `rateLimits.signInsPerAddress` is counted. */
+    signInAddressWindow: durationSchema.prefault("10m"),
+    /** How often `lastActiveAt` of a session is updated at most. */
+    sessionActivity: durationSchema.prefault("1m"),
+    /** How long expired sessions and sign-ins are kept before they are deleted. */
+    sessionRetention: durationSchema.prefault("30d"),
+    /** Pause between two deletions of the sessions and sign-ins past `sessionRetention`. */
+    sessionPurge: durationSchema.prefault("1h"),
+    /** How long in-app notifications are kept before they are deleted. */
+    notificationRetention: durationSchema.prefault("90d"),
+    /** Pause between two deletions of the notifications past `notificationRetention`. */
+    notificationPurge: durationSchema.prefault("1h"),
+    /**
+     * Pause between two checks for tenants, and disabled products' data, whose
+     * final deletion can run (all services confirmed), and for reminders of what
+     * waits. The 30 days before a final deletion are fixed.
+     */
+    tenantDeletionPoll: durationSchema.prefault("1m"),
+    /** How long a stored response is replayed for the same `Idempotency-Key`. */
+    idempotencyKey: durationSchema.prefault("24h"),
+    /** How long one readiness check may take before it counts as failed. */
+    readinessTimeout: durationSchema.prefault("2s"),
+    /** Pause before a failed start step (migrations, SpiceDB schema) is tried again. */
+    startRetry: durationSchema.prefault("2s"),
+    /** Pause of the outbox dispatcher when it found nothing to do. */
+    outboxPoll: durationSchema.prefault("1s"),
+    /** How long a claimed outbox message stays with its replica before another may take it. */
+    outboxLease: durationSchema.prefault("1m"),
+    /** Delay before the first retry of a failed outbox message; doubles with every attempt. */
+    outboxRetry: durationSchema.prefault("5s"),
+    /** How long processed outbox messages are kept before they are deleted; `dead` ones stay. */
+    outboxRetention: durationSchema.prefault("7d"),
+    /** How long a webhook endpoint may take to answer a delivery. */
+    webhookTimeout: durationSchema.prefault("10s"),
+    /** Delay before the first retry of a failed delivery; doubles with every attempt. */
+    webhookRetry: durationSchema.prefault("30s"),
+    /** Pause of the delivery worker when no delivery was due. */
+    webhookPoll: durationSchema.prefault("1s"),
+    /** How long the previous secret keeps signing after a rotation. */
+    webhookSecretOverlap: durationSchema.prefault("24h"),
+    /** Removed: nothing expires by itself any more. */
+    licenseSweep: z
+      .never({ error: "platform.durations.licenseSweep is gone: nothing expires by itself any more." })
+      .optional(),
+    /** How long deliveries are kept and listed. */
+    webhookRetention: durationSchema.prefault("30d"),
+    /** Interval of the keep-alive comment on open event streams. */
+    eventStreamHeartbeat: durationSchema.prefault("25s"),
+    /**
+     * How long a client certificate of a tenant is valid that the platform
+     * signs for the gateway; the gateway renews it after two thirds.
+     */
+    tenantClientCertificate: durationSchema.prefault("1d"),
+    /** How long a signing key signs before the next one takes over. */
+    signingKeyRotation: durationSchema.prefault("30d"),
+    /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */
+    jwksMaxAge: durationSchema.prefault("5m"),
+    /** How often the manifests of the products are fetched again. */
+    manifestRefresh: durationSchema.prefault("1m"),
+    /** How long fetching one product manifest may take. */
+    manifestTimeout: durationSchema.prefault("5s"),
+  })
+  .prefault({});
