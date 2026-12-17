@@ -1,4 +1,5 @@
-import type { SessionCredential, UserPrincipal } from "../../identity/index.ts";
+import type { SessionCredential } from "../interfaces/SessionCredential.ts";
+import type { UserPrincipal } from "../interfaces/UserPrincipal.ts";
 
 /**
  * The signed-in user of the browser, from the `__Host-fundus_session` cookie.

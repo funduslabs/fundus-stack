@@ -1,13 +1,13 @@
 import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
 import {
+  authenticateOAuthAccessToken,
   authenticateOperatorJwt,
   authenticateProductJwt,
   authenticateServiceAccountToken,
   authenticateSession,
-  type Principal,
   servesOperators,
+  type Principal,
 } from "../../modules/identity/index.ts";
-import { authenticateOAuthAccessToken } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 
 /** Prefix of the OAuth access tokens of users. */

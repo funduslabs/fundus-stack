@@ -1,11 +1,14 @@
 import {
+  endAuthorizationsOfRemovedUser,
+  endAuthorizationsOfSuspendedTenant,
   endDelegationsOfDisabledProduct,
   endDelegationsOfRemovedUser,
   revokeCredentialsOfServiceAccount,
   revokeCredentialsOfSuspendedTenant,
+  revokeGrantsOfMovedTenant,
+  revokeServiceAccountTokensOfMovedTenant,
   revokeSessionsOfDeactivatedUser,
   revokeSessionsOfTenant,
-  revokeServiceAccountTokensOfMovedTenant,
 } from "./modules/identity/index.ts";
 import { unlinkDeletedServiceAccount } from "./modules/registry/index.ts";
 import {
@@ -13,11 +16,6 @@ import {
   suspendServiceAccountsOfDeactivatedOwner,
 } from "./modules/tenancy/index.ts";
 import { publishRealtimeEvent } from "./modules/events/index.ts";
-import {
-  endAuthorizationsOfRemovedUser,
-  endAuthorizationsOfSuspendedTenant,
-  revokeGrantsOfMovedTenant,
-} from "./modules/oauth/index.ts";
 import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import { createNotifications, removeNotificationsOfDeletedUser } from "./modules/notifications/index.ts";
 import { createAuthorityOfCreatedTenant } from "./modules/trust/index.ts";

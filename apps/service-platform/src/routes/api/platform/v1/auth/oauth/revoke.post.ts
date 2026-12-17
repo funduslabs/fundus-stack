@@ -7,7 +7,10 @@ import {
   refuseSecretInBody,
 } from "../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
-import { revokeTokenHandler, revokeTokenRequestBodySchema } from "../../../../../../modules/oauth/index.ts";
+import {
+  revokeTokenHandler,
+  revokeTokenRequestBodySchema,
+} from "../../../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {

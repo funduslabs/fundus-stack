@@ -7,7 +7,7 @@ import {
   clientRegistrationRequestSchema,
   clientRegistrationResponseSchema,
   registerClientHandler,
-} from "../../../../../../modules/oauth/index.ts";
+} from "../../../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {

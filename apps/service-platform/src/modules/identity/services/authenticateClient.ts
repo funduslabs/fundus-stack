@@ -4,12 +4,10 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import {
-  oauthError,
-  readClientAuthentication,
-  secretMatches,
-  verifyClientAssertion,
-} from "../../identity/index.ts";
+import { oauthError } from "../services/oauthError.ts";
+import { readClientAuthentication } from "../services/readClientAuthentication.ts";
+import { secretMatches } from "../services/secretMatches.ts";
+import { verifyClientAssertion } from "../services/verifyClientAssertion.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { AssertionAuthenticationInput } from "../interfaces/AssertionAuthenticationInput.ts";
 import type { ClientRequest } from "../interfaces/ClientRequest.ts";

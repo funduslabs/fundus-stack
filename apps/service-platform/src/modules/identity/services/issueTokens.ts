@@ -4,17 +4,15 @@ import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { GATEWAY_NAME } from "../../../shared/gatewayName.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import {
-  exchangeGatewayCredential,
-  exchangeToken,
-  findServiceAccountClient,
-  issueDelegatedToken,
-  issueServiceAccountToken,
-  issueServiceToken,
-  oauthError,
-  readClientAuthentication,
-} from "../../identity/index.ts";
-import type { ServiceAccountAccessToken } from "../../identity/index.ts";
+import { exchangeGatewayCredential } from "../services/exchangeGatewayCredential.ts";
+import { exchangeToken } from "../services/exchangeToken.ts";
+import { findServiceAccountClient } from "../services/findServiceAccountClient.ts";
+import { issueDelegatedToken } from "../services/issueDelegatedToken.ts";
+import { issueServiceAccountToken } from "../services/issueServiceAccountToken.ts";
+import { issueServiceToken } from "../services/issueServiceToken.ts";
+import { oauthError } from "../services/oauthError.ts";
+import { readClientAuthentication } from "../services/readClientAuthentication.ts";
+import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";
 import { authenticateOAuthAccessToken } from "./authenticateOAuthAccessToken.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
