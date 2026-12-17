@@ -2110,6 +2110,114 @@ describe("customer services", () => {
   });
 });
 
+const GATEWAY_ROUTES = "/api/platform/v1/gateway-routes";
+
+describe("gateway routes", () => {
+  it("registers a route of the service, off unless switched on, and returns its etag", async () => {
+    platform.answer(GATEWAY_ROUTES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "gateway-routes",
+          id: "01900000-0010-7310-8000-000000000000",
+          attributes: {
+            service: "connector",
+            target: "jira",
+            url: "https://connector.test",
+            isEnabled: false,
+          },
+        },
+      },
+    }));
+
+    const created = await bearerClient().gatewayRoutes.create({
+      target: "jira",
+      url: "https://connector.test",
+    });
+
+    expect(created).toEqual({
+      id: "01900000-0010-7310-8000-000000000000",
+      service: "connector",
+      target: "jira",
+      url: "https://connector.test",
+      isEnabled: false,
+      etag: '"v1"',
+    });
+    const [sent] = requestsTo(GATEWAY_ROUTES);
+    expect(sent?.method).toBe("POST");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: { type: "gateway-routes", attributes: { target: "jira", url: "https://connector.test" } },
+    });
+  });
+
+  it("switches a route on and deletes it with If-Match", async () => {
+    platform.answer(`${GATEWAY_ROUTES}/01900000-0010-7310-8000-000000000000`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: {
+                type: "gateway-routes",
+                id: "01900000-0010-7310-8000-000000000000",
+                attributes: { isEnabled: true, certificateAuthority: null },
+              },
+            },
+          },
+    );
+    const client = bearerClient();
+
+    const updated = await client.gatewayRoutes.update("01900000-0010-7310-8000-000000000000", {
+      etag: '"v1"',
+      isEnabled: true,
+      certificateAuthority: null,
+    });
+    await client.gatewayRoutes.delete("01900000-0010-7310-8000-000000000000", { etag: '"v2"' });
+
+    expect(updated).toEqual({
+      id: "01900000-0010-7310-8000-000000000000",
+      isEnabled: true,
+      certificateAuthority: null,
+      etag: '"v2"',
+    });
+    const [patch, removal] = requestsTo(`${GATEWAY_ROUTES}/01900000-0010-7310-8000-000000000000`);
+    expect(patch?.headers["if-match"]).toBe('"v1"');
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: {
+        type: "gateway-routes",
+        id: "01900000-0010-7310-8000-000000000000",
+        attributes: { isEnabled: true, certificateAuthority: null },
+      },
+    });
+    expect(removal?.method).toBe("DELETE");
+    expect(removal?.headers["if-match"]).toBe('"v2"');
+  });
+
+  it("lists the routes of the service and refuses an id that is no id", async () => {
+    platform.answer(GATEWAY_ROUTES, () => ({
+      status: 200,
+      body: {
+        data: [
+          {
+            type: "gateway-routes",
+            id: "01900000-0010-7310-8000-000000000000",
+            attributes: { target: "jira" },
+          },
+        ],
+      },
+    }));
+    const client = bearerClient();
+
+    const routes = await collect(client.gatewayRoutes.list({ sort: "target" }));
+
+    expect(routes).toEqual([{ id: "01900000-0010-7310-8000-000000000000", target: "jira" }]);
+    expect(requestsTo(GATEWAY_ROUTES)[0]?.url.searchParams.get("sort")).toBe("target");
+    expect((await rejectionOf(client.gatewayRoutes.get("../x"))).code).toBe("bad_request");
+  });
+});
+
 const CERTIFICATE_AUTHORITY = "/api/platform/v1/organization/certificate-authority";
 
 describe("certificate authority", () => {

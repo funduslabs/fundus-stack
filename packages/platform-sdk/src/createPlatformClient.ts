@@ -9,6 +9,7 @@ import type { paths } from "./openapi/v1.ts";
 import { createApplicationsResource } from "./organization/createApplicationsResource.ts";
 import { createCertificateAuthorityResource } from "./organization/createCertificateAuthorityResource.ts";
 import { createCustomerModulesResource } from "./registry/createCustomerModulesResource.ts";
+import { createGatewayRoutesResource } from "./registry/createGatewayRoutesResource.ts";
 import { createCustomerServicesResource } from "./registry/createCustomerServicesResource.ts";
 import { createLocalModulesResource } from "./registry/createLocalModulesResource.ts";
 import { createModulesResource } from "./registry/createModulesResource.ts";
@@ -50,6 +51,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     roles: createRolesResource(api),
     certificateAuthority: createCertificateAuthorityResource(api),
     customerServices: createCustomerServicesResource(api),
+    gatewayRoutes: createGatewayRoutesResource(api),
     customerModules: createCustomerModulesResource(api),
     localModules: createLocalModulesResource(api),
     notifications: createNotificationsResource(api),
