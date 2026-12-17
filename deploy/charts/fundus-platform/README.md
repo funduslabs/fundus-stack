@@ -48,6 +48,34 @@ kubectl create secret docker-registry ghcr --docker-server=ghcr.io \
   --docker-username=<github-user> --docker-password=<token>
 ```
 
+### Verify the signatures
+
+Every image and every chart is signed by its digest with [cosign](https://docs.sigstore.dev/cosign/), keyless:
+the release workflow of this repository signs with its GitHub OIDC token, so there is no key to distribute, and the
+signature is recorded in Sigstore's public transparency log. Each also carries a SLSA build provenance
+(`https://slsa.dev/provenance/v1`), signed the same way, that names the commit it was built from. Verify both before
+you install a version, with cosign 3 logged in to ghcr.io (`cosign login ghcr.io -u <github-user>`, or
+`docker login`):
+
+```bash
+verify() { # verify <artifact> <version>
+  local identity='https://github.com/funduslabs/fundusstack/.github/workflows/release.yml@refs/heads/main'
+  local issuer='https://token.actions.githubusercontent.com'
+  cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2"
+  cosign verify-attestation --type slsaprovenance1 \
+    --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2" > /dev/null
+}
+verify charts/fundus-platform <version>   # the version of service-platform
+verify service-platform <version>
+verify service-gateway <version>
+verify app-platform <version>
+```
+
+Verify the chart of each deployable (`charts/<deployable>`) the same way when you install it on its own. `cosign verify`
+prints the digest it verified: pin each image to it (`<deployable>.image.digest`) so the cluster runs exactly what was
+verified. To enforce the signatures in the cluster, give an admission controller such as Sigstore's policy-controller
+or Kyverno the same identity and issuer for `ghcr.io/funduslabs/*`. Versions released before signing began carry no signature.
+
 ### Evaluation
 
 Everything in the cluster, with random secrets, one tenant on `http://localhost:3000`. cert-manager first:
@@ -597,6 +625,7 @@ CI runs the same (`.github/workflows/ci.yml`, job `chart`), with cert-manager pi
 `appVersion` of each chart of a deployable follow its `apps/<deployable>/package.json`, and this chart follows
 `service-platform`; `pnpm changeset:version` sets them and the versions of the dependencies
 (`scripts/syncChartVersion.ts`), and the release workflow pushes every chart to `oci://ghcr.io/funduslabs/charts` with
-the images of those versions. A change to a chart is released with the next version of its deployable: add a changeset
+the images of those versions. It signs every image and chart it pushes, with its provenance (`scripts/signArtifact.sh`,
+[Verify the signatures](#verify-the-signatures)). A change to a chart is released with the next version of its deployable: add a changeset
 for it (for this chart, `@fundusstack/service-platform`). The charts of the deployables are kept in `charts/` by
 `helm dependency build`, which is never committed.

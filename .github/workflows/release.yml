@@ -70,6 +70,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # The OIDC token that signs the image (scripts/signArtifact.sh).
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +88,7 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.6
-          install_args: jq
+          install_args: jq cosign
       - name: Find the version to publish
         id: version
         env:
@@ -170,10 +172,26 @@ jobs:
             --tag "$IMAGE:latest" \
             "$IMAGE:${{ steps.version.outputs.version }}"
       - name: Name the digest
+        id: digest
         if: steps.version.outputs.published != ''
         run: |
           digest=$(docker buildx imagetools inspect "$IMAGE:${{ steps.version.outputs.version }}" --format '{{json .Manifest}}' | jq -r .digest)
           echo "$IMAGE:${{ steps.version.outputs.version }}@$digest" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          # Only an image built from this commit is signed with its
+          # provenance: when a run that pushed it failed before signing, it
+          # is signed when the run is run again. An older version stays as
+          # the run of its own commit left it.
+          revision=$(docker buildx imagetools inspect "$IMAGE@$digest" --format '{{json .Image}}' \
+            | jq -r '."linux/amd64".config.Labels["org.opencontainers.image.revision"]')
+          if [ "$revision" = "${{ github.sha }}" ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$IMAGE:${{ steps.version.outputs.version }} was built from $revision, not from this commit: not signed again."
+          fi
+      - name: Sign the version with its provenance
+        if: steps.digest.outputs.sign == 'true'
+        run: scripts/signArtifact.sh "$IMAGE" "${{ steps.digest.outputs.digest }}"
 
   # The charts of the deployables and the platform chart that includes
   # them: published with the images of the same versions, as OCI artifacts
@@ -184,6 +202,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # The OIDC token that signs the chart (scripts/signArtifact.sh).
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -209,7 +229,7 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.6
-          install_args: helm jq
+          install_args: helm jq cosign
       - name: Find the version to publish
         id: version
         env:
@@ -234,6 +254,10 @@ jobs:
             "https://$REGISTRY/v2/$REPOSITORY/manifests/$version")
           if [ "$status" = 200 ]; then
             echo "oci://$REGISTRY/$REPOSITORY:$version is published already."
+            {
+              echo "version=$version"
+              echo "published=true"
+            } >> "$GITHUB_OUTPUT"
           elif [ "$status" = 404 ] && jq -e '[.errors[].code] | any(. == "MANIFEST_UNKNOWN" or . == "NAME_UNKNOWN")' lookup.json > /dev/null; then
             # As for the images: only from a commit without pending
             # changesets, so the chart and its images are of one version.
@@ -241,13 +265,16 @@ jobs:
               echo "::notice::oci://$REGISTRY/$REPOSITORY:$version is not published, and changesets are pending: the version PR publishes the next version."
               exit 0
             fi
-            echo "version=$version" >> "$GITHUB_OUTPUT"
+            {
+              echo "version=$version"
+              echo "published=false"
+            } >> "$GITHUB_OUTPUT"
           else
             echo "Could not look up oci://$REGISTRY/$REPOSITORY:$version (HTTP $status): $(cat lookup.json)" >&2
             exit 1
           fi
       - name: Package and push the version
-        if: steps.version.outputs.version != ''
+        if: steps.version.outputs.published == 'false'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -256,3 +283,42 @@ jobs:
           helm dependency build "$CHART"
           helm package "$CHART" --destination dist
           helm push "dist/${{ matrix.chart }}-${{ steps.version.outputs.version }}.tgz" "oci://$REGISTRY/funduslabs/charts"
+      # cosign reads the login of Docker.
+      - if: steps.version.outputs.version != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Name the digest
+        id: digest
+        if: steps.version.outputs.version != ''
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          token=$(curl -sf -u "${{ github.actor }}:$TOKEN" \
+            "https://$REGISTRY/token?service=$REGISTRY&scope=repository:$REPOSITORY:pull" | jq -er .token)
+          digest=$(curl -sfI -H "Authorization: Bearer $token" -H "Accept: application/vnd.oci.image.manifest.v1+json" \
+            "https://$REGISTRY/v2/$REPOSITORY/manifests/$VERSION" | tr -d '\r' | awk 'tolower($1) == "docker-content-digest:" { print $2 }')
+          if [ -z "$digest" ]; then
+            echo "Could not find the digest of oci://$REGISTRY/$REPOSITORY:$VERSION." >&2
+            exit 1
+          fi
+          echo "oci://$REGISTRY/$REPOSITORY:$VERSION@$digest" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          # Like the image: only a chart of this commit is signed. The chart
+          # has no revision of its own, but its version is the version of
+          # its image, which the image job signed only if built from this
+          # commit.
+          image="$REGISTRY/funduslabs/$DEPLOYABLE:$VERSION"
+          if cosign verify --certificate-identity "${{ github.server_url }}/${{ github.workflow_ref }}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-github-workflow-sha "${{ github.sha }}" "$image" > /dev/null 2>&1; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$image was not signed on this commit: oci://$REGISTRY/$REPOSITORY:$VERSION is not signed again."
+          fi
+      - name: Sign the version with its provenance
+        if: steps.digest.outputs.sign == 'true'
+        run: scripts/signArtifact.sh "$REGISTRY/$REPOSITORY" "${{ steps.digest.outputs.digest }}"

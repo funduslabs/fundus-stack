@@ -36,7 +36,9 @@ develop a product against it, run it locally with
 install the platform chart
 [`deploy/charts/fundus-platform/`](./deploy/charts/fundus-platform/README.md)
 (`oci://ghcr.io/funduslabs/charts/fundus-platform`), which includes the chart
-of each deployable (`deploy/charts/<deployable>/`).
+of each deployable (`deploy/charts/<deployable>/`). Every image and chart is signed keyless with cosign
+and carries a SLSA build provenance: verify them as
+[the platform chart describes](./deploy/charts/fundus-platform/README.md#verify-the-signatures).
 
 ## Packages
 
