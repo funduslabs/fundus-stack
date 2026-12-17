@@ -11,6 +11,10 @@ export async function revokeUserApplicationHandler(
   context: RequestContext,
   input: RevokeUserApplicationRequest,
 ): Promise<OperationResult> {
-  await revokeUserApplication(context, { userId: input.path.id, applicationId: input.path.applicationId });
+  await revokeUserApplication(context, {
+    userId: input.path.id,
+    applicationId: input.path.applicationId,
+    ifMatch: input.headers["if-match"],
+  });
   return { status: 204 };
 }

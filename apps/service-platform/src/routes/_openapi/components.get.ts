@@ -503,6 +503,13 @@ defineRouteMeta({
             schema: { type: "string" },
             description: "Strong `ETag` of the resource.",
           },
+          IfMatchWhenSent: {
+            name: "If-Match",
+            in: "header",
+            schema: { type: "string" },
+            description:
+              "Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412.",
+          },
           IdempotencyKey: {
             name: "Idempotency-Key",
             in: "header",

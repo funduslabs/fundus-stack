@@ -1,9 +1,14 @@
-import { readValidatedPath, readValidatedQuery } from "../../../../../../http/serverReaders.ts";
+import {
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+} from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
 import {
   deleteUserMfaFactorHandler,
+  deleteUserMfaFactorHeadersSchema,
   deleteUserMfaFactorPathSchema,
 } from "../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
@@ -16,16 +21,18 @@ defineRouteMeta({
     description:
       "Also deletes the recovery codes of this app. Refused (409) for the last active factor while MFA is required: always for break-glass accounts, and when the organization requires MFA. Removing an active app needs a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot remove the second factor; a `pending` app is removed without it. To remove another user's factor, an admin uses `reset`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
-    parameters: [{ $ref: "#/components/parameters/Id" }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatchWhenSent" }],
     responses: {
       "204": { $ref: "#/components/responses/NoContent" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/ReauthenticationRequired" },
       "404": { $ref: "#/components/responses/NotFound" },
       "409": { $ref: "#/components/responses/Conflict" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }],
+    "x-fundus-ends-access": true,
     "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
     "x-fundus-events": ["platform.mfa_factor.deleted"],
@@ -45,6 +52,7 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, deleteUserMfaFactorPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return deleteUserMfaFactorHandler(readRequestContext(event), { path });
+    const headers = readValidatedHeaders(event, deleteUserMfaFactorHeadersSchema);
+    return deleteUserMfaFactorHandler(readRequestContext(event), { path, headers });
   },
 });

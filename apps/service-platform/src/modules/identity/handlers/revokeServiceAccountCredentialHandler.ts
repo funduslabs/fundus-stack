@@ -14,6 +14,7 @@ export async function revokeServiceAccountCredentialHandler(
   await revokeServiceAccountCredential(context, {
     serviceAccountId: input.path.id,
     credentialId: input.path.credentialId,
+    ifMatch: input.headers["if-match"],
   });
   return { status: 204 };
 }

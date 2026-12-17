@@ -19,6 +19,7 @@ export { createServiceAccountCredentialPathSchema } from "./schemas/createServic
 export { createServiceAccountCredentialResponse201Schema } from "./schemas/createServiceAccountCredentialResponse201Schema.ts";
 export { listServiceAccountCredentialsPathSchema } from "./schemas/listServiceAccountCredentialsPathSchema.ts";
 export { listServiceAccountCredentialsQuerySchema } from "./schemas/listServiceAccountCredentialsQuerySchema.ts";
+export { revokeServiceAccountCredentialHeadersSchema } from "./schemas/revokeServiceAccountCredentialHeadersSchema.ts";
 export { revokeServiceAccountCredentialPathSchema } from "./schemas/revokeServiceAccountCredentialPathSchema.ts";
 export { serviceAccountCredentialsCreateDocumentSchema } from "./schemas/serviceAccountCredentialsCreateDocumentSchema.ts";
 export { serviceAccountCredentialsListDocumentSchema } from "./schemas/serviceAccountCredentialsListDocumentSchema.ts";
@@ -36,6 +37,7 @@ export { verifyUserMfaFactorHandler } from "./handlers/verifyUserMfaFactorHandle
 export { acceptInvitationHandler } from "./handlers/acceptInvitationHandler.ts";
 export { createSignInHandler } from "./handlers/createSignInHandler.ts";
 export { deleteCurrentSessionHandler } from "./handlers/deleteCurrentSessionHandler.ts";
+export { deleteCurrentSessionHeadersSchema } from "./schemas/deleteCurrentSessionHeadersSchema.ts";
 export { enrollSignInMfaHandler } from "./handlers/enrollSignInMfaHandler.ts";
 export { getCurrentSessionHandler } from "./handlers/getCurrentSessionHandler.ts";
 export { getMeHandler } from "./handlers/getMeHandler.ts";
@@ -80,6 +82,7 @@ export { delegationsCreateDocumentSchema } from "./schemas/delegationsCreateDocu
 export { delegationsDocumentSchema } from "./schemas/delegationsDocumentSchema.ts";
 export { delegationsListDocumentSchema } from "./schemas/delegationsListDocumentSchema.ts";
 export { listDelegationsQuerySchema } from "./schemas/listDelegationsQuerySchema.ts";
+export { revokeDelegationHeadersSchema } from "./schemas/revokeDelegationHeadersSchema.ts";
 export { revokeDelegationPathSchema } from "./schemas/revokeDelegationPathSchema.ts";
 export { issueServiceToken } from "./services/issueServiceToken.ts";
 export { oauthError } from "./services/oauthError.ts";
@@ -92,6 +95,7 @@ export { invitationAcceptancesCreateDocumentSchema } from "./schemas/invitationA
 export { createSignInHeadersSchema } from "./schemas/createSignInHeadersSchema.ts";
 export { createUserMfaFactorHeadersSchema } from "./schemas/createUserMfaFactorHeadersSchema.ts";
 export { createUserMfaFactorResponse201Schema } from "./schemas/createUserMfaFactorResponse201Schema.ts";
+export { deleteUserMfaFactorHeadersSchema } from "./schemas/deleteUserMfaFactorHeadersSchema.ts";
 export { deleteUserMfaFactorPathSchema } from "./schemas/deleteUserMfaFactorPathSchema.ts";
 export { enrollSignInMfaHeadersSchema } from "./schemas/enrollSignInMfaHeadersSchema.ts";
 export { enrollSignInMfaPathSchema } from "./schemas/enrollSignInMfaPathSchema.ts";
@@ -122,6 +126,7 @@ export { resendSignInCodeHeadersSchema } from "./schemas/resendSignInCodeHeaders
 export { resendSignInCodePathSchema } from "./schemas/resendSignInCodePathSchema.ts";
 export { resetUserMfaFactorHeadersSchema } from "./schemas/resetUserMfaFactorHeadersSchema.ts";
 export { resetUserMfaFactorPathSchema } from "./schemas/resetUserMfaFactorPathSchema.ts";
+export { revokeUserSessionHeadersSchema } from "./schemas/revokeUserSessionHeadersSchema.ts";
 export { revokeUserSessionPathSchema } from "./schemas/revokeUserSessionPathSchema.ts";
 export { revokeUserSessionsPathSchema } from "./schemas/revokeUserSessionsPathSchema.ts";
 export { sessionsDocumentSchema } from "./schemas/sessionsDocumentSchema.ts";
@@ -139,3 +144,17 @@ export { verifyUserMfaFactorHeadersSchema } from "./schemas/verifyUserMfaFactorH
 export { verifyUserMfaFactorPathSchema } from "./schemas/verifyUserMfaFactorPathSchema.ts";
 export { verifyUserMfaFactorRequestBodySchema } from "./schemas/verifyUserMfaFactorRequestBodySchema.ts";
 export { verifyUserMfaFactorResponse200Schema } from "./schemas/verifyUserMfaFactorResponse200Schema.ts";
+export { getDelegationHandler } from "./handlers/getDelegationHandler.ts";
+export { getDelegationPathSchema } from "./schemas/getDelegationPathSchema.ts";
+export { getDelegationQuerySchema } from "./schemas/getDelegationQuerySchema.ts";
+export { getUserMfaFactorHandler } from "./handlers/getUserMfaFactorHandler.ts";
+export { getUserMfaFactorPathSchema } from "./schemas/getUserMfaFactorPathSchema.ts";
+export { getUserMfaFactorQuerySchema } from "./schemas/getUserMfaFactorQuerySchema.ts";
+export { mfaFactorsDocumentSchema } from "./schemas/mfaFactorsDocumentSchema.ts";
+export { getServiceAccountCredentialHandler } from "./handlers/getServiceAccountCredentialHandler.ts";
+export { getServiceAccountCredentialPathSchema } from "./schemas/getServiceAccountCredentialPathSchema.ts";
+export { getServiceAccountCredentialQuerySchema } from "./schemas/getServiceAccountCredentialQuerySchema.ts";
+export { serviceAccountCredentialsDocumentSchema } from "./schemas/serviceAccountCredentialsDocumentSchema.ts";
+export { getUserSessionHandler } from "./handlers/getUserSessionHandler.ts";
+export { getUserSessionPathSchema } from "./schemas/getUserSessionPathSchema.ts";
+export { getUserSessionQuerySchema } from "./schemas/getUserSessionQuerySchema.ts";

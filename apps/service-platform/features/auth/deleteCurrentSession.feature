@@ -32,3 +32,19 @@ Feature: Sign out
     When "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 429
     And the response matches the documented schema
+
+  Scenario: Revoking needs no If-Match, but a stale one is refused
+    Given an organization "acme" with the owner "alice"
+    Given the request header "If-Match" is "\"stale\""
+    When "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    Then the response status is 412
+    And the response is the error "precondition_failed"
+    And the response matches the documented schema
+
+  Scenario: The current ETag is accepted
+    Given an organization "acme" with the owner "alice"
+    When "alice" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    And the request header "If-Match" is "{etag}"
+    And "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    Then the response status is 204

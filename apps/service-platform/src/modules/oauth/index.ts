@@ -51,6 +51,7 @@ export { listUserApplicationsQuerySchema } from "./schemas/listUserApplicationsQ
 export { openIdConfigurationSchema } from "./schemas/openIdConfigurationSchema.ts";
 export { protectedResourceMetadataSchema } from "./schemas/protectedResourceMetadataSchema.ts";
 export { revokeTokenRequestBodySchema } from "./schemas/revokeTokenRequestBodySchema.ts";
+export { revokeUserApplicationHeadersSchema } from "./schemas/revokeUserApplicationHeadersSchema.ts";
 export { revokeUserApplicationPathSchema } from "./schemas/revokeUserApplicationPathSchema.ts";
 export { tokenRequestBodySchema } from "./schemas/tokenRequestBodySchema.ts";
 export { tokenResponse200Schema } from "./schemas/tokenResponse200Schema.ts";

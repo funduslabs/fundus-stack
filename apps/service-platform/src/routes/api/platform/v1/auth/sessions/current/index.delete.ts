@@ -1,8 +1,11 @@
-import { readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
+import { readValidatedHeaders, readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
-import { deleteCurrentSessionHandler } from "../../../../../../../modules/identity/index.ts";
+import {
+  deleteCurrentSessionHandler,
+  deleteCurrentSessionHeadersSchema,
+} from "../../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -19,12 +22,15 @@ defineRouteMeta({
         variables: { operatorHost: { default: "example.com" } },
       },
     ],
+    parameters: [{ $ref: "#/components/parameters/IfMatchWhenSent" }],
     responses: {
       "204": { $ref: "#/components/responses/NoContent" },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { operatorSession: [] }],
+    "x-fundus-ends-access": true,
     "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
     "x-fundus-events": ["platform.session.revoked", "platform.operator_session.revoked"],
@@ -43,6 +49,7 @@ export default defineHandler({
   ],
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return deleteCurrentSessionHandler(readRequestContext(event));
+    const headers = readValidatedHeaders(event, deleteCurrentSessionHeadersSchema);
+    return deleteCurrentSessionHandler(readRequestContext(event), { headers });
   },
 });

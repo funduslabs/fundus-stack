@@ -42,3 +42,17 @@ Feature: Revoke an application's access and its tokens
     Given "alice" has used up the rate limit
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 429
+
+  Scenario: Revoking needs no If-Match, but a stale one is refused
+    Given the request header "If-Match" is "\"stale\""
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 412
+    And the response is the error "precondition_failed"
+    And the response matches the documented schema
+
+  Scenario: The current ETag is accepted
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    And the request header "If-Match" is "{etag}"
+    And "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 204

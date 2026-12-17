@@ -78,3 +78,31 @@ Feature: Remove an authenticator app
     And "alice" has used up the rate limit
     When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 429
+
+  Scenario: Revoking needs no If-Match, but a stale one is refused
+    Given an organization "acme" with the owner "alice"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
+    And I remember the response value "/data/id" as "factor"
+    Given the request header "If-Match" is "\"stale\""
+    When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/{factor}" to tenant "acme"
+    Then the response status is 412
+    And the response is the error "precondition_failed"
+    And the response matches the documented schema
+
+  Scenario: The current ETag is accepted
+    Given an organization "acme" with the owner "alice"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
+    And I remember the response value "/data/id" as "factor"
+    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    And the request header "If-Match" is "{etag}"
+    And "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/{factor}" to tenant "acme"
+    Then the response status is 204

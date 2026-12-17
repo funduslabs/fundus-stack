@@ -12,6 +12,10 @@ export async function deleteUserMfaFactorHandler(
   context: RequestContext,
   input: DeleteUserMfaFactorRequest,
 ): Promise<OperationResult> {
-  await deleteUserMfaFactor(context, { userId: ownUserIdOf(context), factorId: input.path.id });
+  await deleteUserMfaFactor(context, {
+    userId: ownUserIdOf(context),
+    factorId: input.path.id,
+    ifMatch: input.headers["if-match"],
+  });
   return { status: 204 };
 }

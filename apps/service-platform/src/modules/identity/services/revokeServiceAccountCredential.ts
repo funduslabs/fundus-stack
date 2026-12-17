@@ -8,16 +8,21 @@ import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.
 import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 
+import { computeEtag } from "@fundusstack/server";
+import { assertIfMatch } from "../../../http/serverReaders.ts";
+import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { toCredentialResource } from "../mappers/toCredentialResource.ts";
 /**
  * Revokes one credential of a service account at once, with the access
  * tokens it got, and emits `platform.service_account_credential.revoked`
  * (reason `revoked`). Needs `platform.manage_service_accounts` (`403`). An
  * unknown account, and a credential of another account or one already
- * revoked, are `404`.
+ * revoked, are `404`. `If-Match` is not required; when sent, a mismatch is
+ * `412` (policy 08 § 8.10 (4)).
  */
 export async function revokeServiceAccountCredential(
   context: RequestContext,
-  input: RevokeCredentialInput,
+  input: RevokeCredentialInput & IfMatchCondition,
 ): Promise<void> {
   await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
@@ -29,6 +34,12 @@ export async function revokeServiceAccountCredential(
       if (serviceAccount === undefined) throw notFoundError("The credential");
       const credential = await lockOpenCredential(transaction, input);
       if (credential === undefined) throw notFoundError("The credential");
+      if (input.ifMatch !== undefined) {
+        assertIfMatch({
+          ifMatch: input.ifMatch,
+          currentEtag: computeEtag(toCredentialResource(context, credential)),
+        });
+      }
       await endServiceAccountCredentials({
         transaction,
         credentials: [credential],

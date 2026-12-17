@@ -1,9 +1,14 @@
-import { readValidatedPath, readValidatedQuery } from "../../../../../../../../http/serverReaders.ts";
+import {
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+} from "../../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
 import {
   revokeUserSessionHandler,
+  revokeUserSessionHeadersSchema,
   revokeUserSessionPathSchema,
 } from "../../../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
@@ -19,15 +24,18 @@ defineRouteMeta({
     parameters: [
       { $ref: "#/components/parameters/Id" },
       { name: "sessionId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
+      { $ref: "#/components/parameters/IfMatchWhenSent" },
     ],
     responses: {
       "204": { $ref: "#/components/responses/NoContent" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-ends-access": true,
     "x-fundus-credential": "forwarded",
     "x-fundus-permission": "user#manage_credentials",
     "x-fundus-events": ["platform.session.revoked"],
@@ -47,6 +55,7 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, revokeUserSessionPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return revokeUserSessionHandler(readRequestContext(event), { path });
+    const headers = readValidatedHeaders(event, revokeUserSessionHeadersSchema);
+    return revokeUserSessionHandler(readRequestContext(event), { path, headers });
   },
 });

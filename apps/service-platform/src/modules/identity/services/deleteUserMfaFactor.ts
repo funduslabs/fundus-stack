@@ -13,19 +13,33 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
+import { computeEtag } from "@fundusstack/server";
+import { assertIfMatch } from "../../../http/serverReaders.ts";
+import type { IfMatchCondition } from "../../../shared/interfaces/IfMatchCondition.ts";
+import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 /**
  * Removes one of the caller's authenticator apps with its recovery codes
  * and emits `platform.mfa_factor.deleted`; `mfaEnabled` follows. An active app needs
  * a recent session (`403`), and the last active one stays while MFA is
  * required for the user (`409` `mfa_required`). Someone else's app is `404`.
+ * `If-Match` is not required; when sent, a mismatch is `412` (policy 08 § 8.10 (4)).
  */
-export async function deleteUserMfaFactor(context: RequestContext, input: UserFactorInput): Promise<void> {
+export async function deleteUserMfaFactor(
+  context: RequestContext,
+  input: UserFactorInput & IfMatchCondition,
+): Promise<void> {
   const tenant = requestTenantOf(context);
   await withRealmTransaction(context, {
     realm: userRealmOf(context),
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
       if (factor === undefined) throw notFoundError("The authenticator app");
+      if (input.ifMatch !== undefined) {
+        assertIfMatch({
+          ifMatch: input.ifMatch,
+          currentEtag: computeEtag(toMfaFactorResource(context, factor)),
+        });
+      }
       if (factor.status === "active") {
         assertRecentAuthentication(context);
         const user = await findUserById(transaction, { userId: input.userId });

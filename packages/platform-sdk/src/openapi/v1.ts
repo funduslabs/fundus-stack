@@ -173,7 +173,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Get a service that may act for you
+     * @description One of your own delegations; another user's is 404.
+     */
+    get: operations["getDelegation"];
     put?: never;
     post?: never;
     /**
@@ -309,7 +313,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Get one of your authenticator apps
+     * @description Someone else's app is 404.
+     */
+    get: operations["getUserMfaFactor"];
     put?: never;
     post?: never;
     /**
@@ -1500,7 +1508,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Get a service account's client secret or public key
+     * @description Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.
+     */
+    get: operations["getServiceAccountCredential"];
     put?: never;
     post?: never;
     /**
@@ -1913,7 +1925,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Get one of a user's active sessions
+     * @description Users read their own (`current: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.
+     */
+    get: operations["getUserSession"];
     put?: never;
     post?: never;
     /**
@@ -4823,6 +4839,8 @@ export interface components {
     IdempotencyKey: string;
     /** @description Strong `ETag` of the resource. */
     IfMatch: string;
+    /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+    IfMatchWhenSent: string;
     /** @description Cursor from `links.next`. */
     PageAfter: string;
     /** @description Cursor from `links.prev`. */
@@ -5073,10 +5091,41 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getDelegation: {
+    parameters: {
+      query?: {
+        "fields[delegations]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DelegationsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   revokeDelegation: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path: {
         id: components["parameters"]["Id"];
       };
@@ -5087,6 +5136,7 @@ export interface operations {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -5384,10 +5434,41 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getUserMfaFactor: {
+    parameters: {
+      query?: {
+        "fields[mfa-factors]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["MfaFactorsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   deleteUserMfaFactor: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path: {
         id: components["parameters"]["Id"];
       };
@@ -5400,6 +5481,7 @@ export interface operations {
       403: components["responses"]["ReauthenticationRequired"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -5888,7 +5970,10 @@ export interface operations {
   deleteCurrentSession: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path?: never;
       cookie?: never;
     };
@@ -5896,6 +5981,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -7854,10 +7940,43 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getServiceAccountCredential: {
+    parameters: {
+      query?: {
+        "fields[service-account-credentials]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+        credentialId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   revokeServiceAccountCredential: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path: {
         id: components["parameters"]["Id"];
         credentialId: components["schemas"]["Id"];
@@ -7870,6 +7989,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8683,7 +8803,10 @@ export interface operations {
   revokeUserApplication: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path: {
         id: components["parameters"]["Id"];
         applicationId: components["schemas"]["Id"];
@@ -8696,6 +8819,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8975,10 +9099,43 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getUserSession: {
+    parameters: {
+      query?: {
+        "fields[sessions]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+        sessionId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SessionsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   revokeUserSession: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
       path: {
         id: components["parameters"]["Id"];
         sessionId: components["schemas"]["Id"];
@@ -8991,6 +9148,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
