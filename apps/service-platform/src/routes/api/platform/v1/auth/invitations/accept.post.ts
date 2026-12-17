@@ -12,6 +12,7 @@ import {
   invitationAcceptancesCreateDocumentSchema,
   signInsDocumentSchema,
 } from "../../../../../../modules/identity/index.ts";
+import { acceptInvitationToken } from "../../../../../../modules/directory/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -82,6 +83,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: invitationAcceptancesCreateDocumentSchema,
     });
-    return acceptInvitationHandler(readRequestContext(event), { body });
+    return acceptInvitationHandler(readRequestContext(event), { body, acceptInvitationToken });
   },
 });
