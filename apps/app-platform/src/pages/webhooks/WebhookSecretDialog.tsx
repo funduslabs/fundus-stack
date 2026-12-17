@@ -1,7 +1,6 @@
 import {
   Alert,
   Button,
-  CopyButton,
   Dialog,
   DialogBody,
   DialogContent,
@@ -9,40 +8,33 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Field,
-  Input,
 } from "@fundusstack/ui";
-import type { RefObject } from "react";
+import type { JSX } from "react";
 import { useHost } from "../../hooks/useHost.ts";
+import type { IWebhookSecretDialogProps } from "./IWebhookSecretDialogProps.ts";
+import { SecretField } from "./SecretField.tsx";
+import { focusOnClose } from "./focusOnClose.ts";
 
 /**
  * Shows a new signing secret, which the platform answers only once (after
  * creating a webhook or rotating its secret), until the user is done. A
  * click outside does not close it, so the secret is not lost by accident.
+ *
+ * @param props The secret, what ends it and where focus goes back to.
+ * @returns The dialog.
  */
 export function WebhookSecretDialog({
   secret,
   onDone,
   returnFocusTo,
-}: {
-  secret: string | undefined;
-  onDone: () => void;
-  /** The control focus goes back to on closing; the page's default otherwise. */
-  returnFocusTo?: RefObject<HTMLElement | null>;
-}) {
+}: IWebhookSecretDialogProps): JSX.Element {
   const { i18n } = useHost();
   return (
     <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
       <DialogContent
         isCloseHidden
         onInteractOutside={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => {
-          const target = returnFocusTo?.current;
-          if (target !== null && target !== undefined && target.isConnected) {
-            event.preventDefault();
-            target.focus();
-          }
-        }}
+        onCloseAutoFocus={(event) => focusOnClose(event, returnFocusTo)}
       >
         <DialogHeader>
           <DialogTitle>{i18n.t("webhooks.secret.title")}</DialogTitle>
@@ -50,22 +42,7 @@ export function WebhookSecretDialog({
         </DialogHeader>
         <DialogBody className="flex flex-col gap-4">
           <Alert tone="warning">{i18n.t("webhooks.secret.warning")}</Alert>
-          <Field label={i18n.t("webhooks.secret.label")}>
-            <Input
-              readOnly
-              value={secret ?? ""}
-              inputClassName="font-mono"
-              onFocus={(event) => event.currentTarget.select()}
-              trailing={
-                <CopyButton
-                  value={secret ?? ""}
-                  label={i18n.t("webhooks.secret.copy")}
-                  copiedLabel={i18n.t("webhooks.secret.copied")}
-                  failedLabel={i18n.t("webhooks.secret.copyFailed")}
-                />
-              }
-            />
-          </Field>
+          <SecretField secret={secret ?? ""} />
         </DialogBody>
         <DialogFooter>
           <Button variant="primary" onClick={onDone}>

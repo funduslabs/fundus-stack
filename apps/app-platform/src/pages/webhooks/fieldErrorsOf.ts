@@ -1,28 +1,25 @@
 import { FundusError } from "@fundusstack/core";
 import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
-
-/** Errors of the webhook form by field, as the platform points at them. */
-export interface WebhookFieldErrors {
-  readonly url?: string;
-  readonly eventTypes?: string;
-}
+import type { IWebhookFieldErrors } from "./IWebhookFieldErrors.ts";
 
 /**
  * The field errors of a refused subscription (`422` with `source.pointer`
  * at `url` or an entry of `eventTypes`), in the page's language; none when
  * the error points at no field.
+ *
+ * @param error What the platform answered.
+ * @param eventTypes The event types that were sent.
+ * @param i18n The host's texts.
+ * @returns The errors by field, or `undefined`.
  */
 export function fieldErrorsOf(
   error: unknown,
   eventTypes: readonly string[],
   i18n: IHostI18n,
-): WebhookFieldErrors | undefined {
+): IWebhookFieldErrors | undefined {
   if (!(error instanceof FundusError) || error.code !== "validation_failed") return undefined;
-  const errors =
-    (error.details as { errors?: { source?: { pointer?: unknown } }[] } | undefined)?.errors ?? [];
   const fields: { url?: string; eventTypes?: string } = {};
-  for (const { source } of errors) {
-    const pointer = typeof source?.pointer === "string" ? source.pointer : "";
+  for (const pointer of pointersOf(error.details)) {
     if (pointer === "/data/attributes/url") fields.url = i18n.t("webhooks.form.urlRefused");
     const entry = /^\/data\/attributes\/eventTypes\/(\d+)$/u.exec(pointer);
     if (entry !== null) {
@@ -32,4 +29,23 @@ export function fieldErrorsOf(
     }
   }
   return fields.url === undefined && fields.eventTypes === undefined ? undefined : fields;
+}
+
+/**
+ * The `source.pointer` of every error of an answer; an empty one where an
+ * error has none.
+ *
+ * @param details The details of the `FundusError`.
+ * @returns The pointers.
+ */
+function pointersOf(details: unknown): string[] {
+  if (typeof details !== "object" || details === null || !("errors" in details)) return [];
+  const { errors } = details;
+  if (!Array.isArray(errors)) return [];
+  return errors.map((entry: unknown) => {
+    if (typeof entry !== "object" || entry === null || !("source" in entry)) return "";
+    const { source } = entry;
+    if (typeof source !== "object" || source === null || !("pointer" in source)) return "";
+    return typeof source.pointer === "string" ? source.pointer : "";
+  });
 }

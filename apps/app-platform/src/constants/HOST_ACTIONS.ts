@@ -1,4 +1,3 @@
-import { MANAGE_WEBHOOKS } from "../pages/webhooks/manageWebhooks.ts";
 import { PLATFORM_PERMISSIONS } from "./PLATFORM_PERMISSIONS.ts";
 
 /**
@@ -53,6 +52,6 @@ export const HOST_ACTIONS = [
     icon: "webhook",
     path: "/organization/webhooks",
     action: "create",
-    permission: MANAGE_WEBHOOKS,
+    permission: PLATFORM_PERMISSIONS.manageWebhooks,
   },
 ] as const;
