@@ -5,7 +5,8 @@
  * a service by token exchange, jwt-bearer and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their credentials, its customer services and its webhooks, the deletion of a
+ * service accounts and their credentials, its customer services and its webhooks, the gateway routes
+ * of a service, the deletion of a
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user. React hooks:
  * `@fundusstack/platform-sdk/react`.
@@ -46,6 +47,11 @@ export type { CreateWebhookSubscriptionInput } from "./interfaces/CreateWebhookS
 export type { CustomerService } from "./interfaces/CustomerService.ts";
 export type { CustomerServiceFilter } from "./interfaces/CustomerServiceFilter.ts";
 export type { CustomerServicesResource } from "./interfaces/CustomerServicesResource.ts";
+export type { CreateGatewayRouteInput } from "./interfaces/CreateGatewayRouteInput.ts";
+export type { GatewayRoute } from "./interfaces/GatewayRoute.ts";
+export type { GatewayRoutesResource } from "./interfaces/GatewayRoutesResource.ts";
+export type { UpdateGatewayRouteInput } from "./interfaces/UpdateGatewayRouteInput.ts";
+export type { VersionedGatewayRoute } from "./interfaces/VersionedGatewayRoute.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { DirectAssignment } from "./interfaces/DirectAssignment.ts";

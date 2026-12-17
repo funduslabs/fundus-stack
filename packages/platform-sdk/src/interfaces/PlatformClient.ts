@@ -3,6 +3,7 @@ import type { AuthzResource } from "./AuthzResource.ts";
 import type { CustomerModulesResource } from "./CustomerModulesResource.ts";
 import type { CertificateAuthorityResource } from "./CertificateAuthorityResource.ts";
 import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
+import type { GatewayRoutesResource } from "./GatewayRoutesResource.ts";
 import type { DeletionConfirmationsResource } from "./DeletionConfirmationsResource.ts";
 import type { LocalModulesResource } from "./LocalModulesResource.ts";
 import type { ModulesResource } from "./ModulesResource.ts";
@@ -40,6 +41,8 @@ export interface PlatformClient {
   readonly certificateAuthority: CertificateAuthorityResource;
   /** Customer services of the organisation, `/organization/customer-services`. */
   readonly customerServices: CustomerServicesResource;
+  /** The gateway routes of the calling service, `/gateway-routes`; server transports only. */
+  readonly gatewayRoutes: GatewayRoutesResource;
   /** The customer modules of the organisation, `/organization/customer-modules`. */
   readonly customerModules: CustomerModulesResource;
   /** The local modules of the signed-in user, `/auth/local-modules`. */

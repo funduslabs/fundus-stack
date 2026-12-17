@@ -250,6 +250,21 @@ The organisation's customer services (services it runs itself, registered with t
 A slug starts with `x-`, never changes and is unique in the organisation. `url` must be `https`;
 `certificateAuthority` is the PEM of the certificate authority of the server certificate.
 
+### Gateway routes
+
+The routes of the calling service to targets outside the installation, which signed-in users and service accounts of
+the organisation reach at `/api/<slug>/v1/proxy/<target>/…` through the gateway, with a JWT whose `aud` is
+`<slug>/<target>`; the target verifies it. Server transports only, with the service's own credential (client
+credentials); every other credential is `403`. A route is off until it is switched on.
+
+| Call                                             | Operation                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `gatewayRoutes.list`, `.page`                    | `GET /gateway-routes`, the service's own, by target                             |
+| `gatewayRoutes.get(id)`                          | `GET /gateway-routes/{id}`, with its `etag`                                     |
+| `gatewayRoutes.create(input)`                    | `POST /gateway-routes`; `409` `conflict` for a target it has a route to, `422`  |
+| `gatewayRoutes.update(id, { etag, ...changes })` | `PATCH /gateway-routes/{id}` with `If-Match`; `isEnabled` switches it on or off |
+| `gatewayRoutes.delete(id, { etag })`             | `DELETE /gateway-routes/{id}` with `If-Match`                                   |
+
 ### Customer modules, local modules and the module list
 
 The user interface modules of the organisation (`Module federation` in the vault).

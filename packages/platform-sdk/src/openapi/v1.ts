@@ -1003,6 +1003,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/gateway-routes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the gateway routes of the calling service
+     * @description The routes the calling service registered in the organization; those of other services are not listed. Only with the credential of a service (403). Default order: by target.
+     */
+    get: operations["listGatewayRoutes"];
+    put?: never;
+    /**
+     * Register a gateway route of the calling service
+     * @description Opens a target outside the installation to the signed-in callers of the organization at `/api/<slug>/v1/proxy/<target>/…`, where `<slug>` is always the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403. The gateway forwards such a call to `url` over mTLS with the client certificate of the organization and a JWT whose `aud` is `<slug>/<target>`, and checks no permission: the target must verify the JWT. The route is off unless `isEnabled` is `true`. `target` is unique per service (409 `conflict`) and never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority`, when given, the PEM of the certificate authority of the target's server certificate; without it a public authority must have issued it. Otherwise 422 with `source.pointer`.
+     */
+    post: operations["createGatewayRoute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/gateway-routes/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a gateway route of the calling service
+     * @description Only with the credential of a service (403). A route of another service or of another organization is 404.
+     */
+    get: operations["getGatewayRoute"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a gateway route of the calling service
+     * @description Removes the route; its address answers 404 from the next call on. Only with the credential of a service (403); a route of another service is 404.
+     */
+    delete: operations["deleteGatewayRoute"];
+    options?: never;
+    head?: never;
+    /**
+     * Change, switch on or switch off a gateway route of the calling service
+     * @description Changes `url`, `certificateAuthority` (`null`: a public authority) or `isEnabled`; the target never changes. The gateway takes the change with the next call, without a restart: a route that is off answers 404 there. `url` and `certificateAuthority` follow the rules of registering a route (422). Only with the credential of a service (403); a route of another service is 404.
+     */
+    patch: operations["updateGatewayRoute"];
+    trace?: never;
+  };
   "/api/platform/v1/organization": {
     parameters: {
       query?: never;
@@ -2977,6 +3029,70 @@ export interface components {
     };
     EventsDocument: {
       data: components["schemas"]["Events"];
+    };
+    GatewayRoutes: {
+      /** @constant */
+      type: "gateway-routes";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["GatewayRoutesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    GatewayRoutesAttributes: {
+      /** @description Slug of the service that registered the route: always the calling service. */
+      readonly service?: string;
+      /** @description Name of the target, the path segment after `proxy/`, unique per service; set when registering, never changes. */
+      target?: string;
+      /**
+       * Format: uri
+       * @description Base URL of the target, `https`.
+       */
+      url?: string;
+      /** @description PEM of the certificate authority of the target's server certificate; `null` for a public one. */
+      certificateAuthority?: string | null;
+      /** @description Whether the gateway forwards calls; a route that is off answers 404 there. */
+      isEnabled?: boolean;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    GatewayRoutesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "gateway-routes";
+        attributes: {
+          target: string;
+          /** Format: uri */
+          url: string;
+          /** @description A public authority when left out. */
+          certificateAuthority?: string;
+          /** @description Off when left out. */
+          isEnabled?: boolean;
+        };
+      };
+    };
+    GatewayRoutesDocument: {
+      data: components["schemas"]["GatewayRoutes"];
+      included?: Record<string, unknown>[];
+    };
+    GatewayRoutesListDocument: {
+      data: components["schemas"]["GatewayRoutes"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    GatewayRoutesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "gateway-routes";
+        id: components["schemas"]["Id"];
+        attributes?: {
+          /** Format: uri */
+          url?: string;
+          certificateAuthority?: string | null;
+          isEnabled?: boolean;
+        };
+      };
     };
     /**
      * Format: uuid
@@ -6623,6 +6739,162 @@ export interface operations {
       };
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listGatewayRoutes: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `target`, `createdAt`. */
+        sort?: string;
+        "fields[gateway-routes]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["GatewayRoutesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createGatewayRoute: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["GatewayRoutesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getGatewayRoute: {
+    parameters: {
+      query?: {
+        "fields[gateway-routes]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteGatewayRoute: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateGatewayRoute: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["GatewayRoutesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };
