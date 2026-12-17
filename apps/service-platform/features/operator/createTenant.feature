@@ -1,7 +1,8 @@
 Feature: Create a tenant
   `POST /tenants` creates a tenant on the operator address with an operator
   session and mails the owner invitation. The slug is the subdomain of the
-  tenant's origin and unique.
+  tenant's origin and unique. The tenant is served at its address as soon as
+  the answer comes, however busy the outbox dispatcher is.
 
   Background:
     Given "olga" is signed in as an operator
@@ -46,6 +47,13 @@ Feature: Create a tenant
     And I remember the response value "/data/id" as "initechId"
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.created" event by the operator "{olga.email}" with a time
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.ready" event by the system with a time
+
+  Scenario: A new tenant is served at its address at once, however busy the outbox dispatcher is
+    Given another replica claims every outbox message the moment it is committed and stays busy
+    And an organization "acme" with the owner "alice"
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
+    Then the response status is 200
+    And the response value "/data/attributes/status" is "active"
 
   Scenario: A slug that is taken is a conflict
     Given a tenant "acme"

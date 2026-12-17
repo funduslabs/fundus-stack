@@ -105,6 +105,8 @@ export interface PlatformWorld extends IWorld {
   wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
   /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */
   publicAuthorityFile?: string;
+  /** Whether a busy replica claims every outbox message at its commit (`claimOutboxAtCommit`), stopped after the scenario. */
+  outboxClaimedAtCommit: boolean;
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: StartedTestContainer[];
   /** Relationships the scenario took from SpiceDB, written again afterwards. */
