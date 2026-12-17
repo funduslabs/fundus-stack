@@ -1131,6 +1131,31 @@ describe("events", () => {
     expect(JSON.parse(request?.body ?? "").data.attributes.actor).toEqual(actor);
   });
 
+  it("sends the trace of the publishing span in the body and the caller's active span as traceparent", async () => {
+    platform.answer(EVENTS, () => ({
+      status: 201,
+      body: { data: { type: "events", id: event.id, attributes: {} } },
+    }));
+    issueCredentials();
+    let active = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
+      traceparent: () => active,
+    });
+    const published = "00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01";
+
+    await client.events.publish({ ...event, traceparent: published });
+    active = "00-4bf92f3577b34da6a3ce929d0e0e4736-53995c3f42cd8ad8-01";
+    await client.events.publish(event);
+
+    const [first, second] = requestsTo(EVENTS);
+    expect(first?.headers["traceparent"]).toBe("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01");
+    expect(JSON.parse(first?.body ?? "").data.attributes.traceparent).toBe(published);
+    expect(second?.headers["traceparent"]).toBe(active);
+    expect(JSON.parse(second?.body ?? "").data.attributes).not.toHaveProperty("traceparent");
+  });
+
   it("recognises a retried delivery", async () => {
     platform.answer(EVENTS, () => ({
       status: 200,

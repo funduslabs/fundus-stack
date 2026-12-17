@@ -34,6 +34,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     transport: input.transport,
     ...(input.internalUrl === undefined ? {} : { internalUrl: input.internalUrl }),
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+    ...(input.traceparent === undefined ? {} : { traceparent: input.traceparent }),
   };
   const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: createTransportFetch(transport) });
   return {

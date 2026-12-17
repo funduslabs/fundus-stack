@@ -11,6 +11,8 @@ export interface TransportFetchInput {
   readonly transport: ClientTransport;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: FetchFunction;
+  /** The `traceparent` of the caller's active span, sent with every request of a server transport. */
+  readonly traceparent?: () => string | undefined;
   /** When given, every credential used, the retry's included, must belong to this tenant. */
   readonly tenantId?: string;
 }

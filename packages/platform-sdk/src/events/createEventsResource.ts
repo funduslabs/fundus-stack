@@ -15,7 +15,8 @@ import type { components } from "../openapi/v1.ts";
  * included, must belong to the event's tenant, since the platform takes the
  * tenant and the producing service from the token. Only `201` (accepted) and
  * `200` (accepted earlier) with the event the platform stored count as
- * delivered. The actor goes with `type`, `id` and
+ * delivered. The event's `traceparent` (of the span that published it)
+ * goes with it, so the platform's handling links to it. The actor goes with `type`, `id` and
  * `act` only, since events carry ids, never names.
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
@@ -60,6 +61,7 @@ function toEventsCreateDocument(
         occurredAt: event.occurredAt,
         data,
         ...(event.audience === undefined ? {} : { audience: [...event.audience] }),
+        ...(event.traceparent === undefined ? {} : { traceparent: event.traceparent }),
       },
     },
   });

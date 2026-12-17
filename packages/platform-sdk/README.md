@@ -10,17 +10,17 @@ JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
 
-| Export                                | Purpose                                                                                    |
-| ------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch? })` → `{ authz, events, users, … }` |
-| `createServiceCredentials`            | The JWTs of a service: `.forTenant(tenantId)` for itself, `.exchange(jwt)` for its caller  |
-| `forwardedJwt`                        | Deprecated: sends the received JWT on, which policy § 9.7 (1) forbids; use `.exchange`     |
-| `createProductCredentials`            | Deprecated: `createServiceCredentials(…).forTenant` with a client secret                   |
-| `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`           |
-| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`         |
-| `paths`, `components`, `operations`   | The generated OpenAPI types                                                                |
-| `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                           |
-| `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                    |
+| Export                                | Purpose                                                                                   |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
+| `createServiceCredentials`            | The JWTs of a service: `.forTenant(tenantId)` for itself, `.exchange(jwt)` for its caller |
+| `forwardedJwt`                        | Deprecated: sends the received JWT on, which policy § 9.7 (1) forbids; use `.exchange`    |
+| `createProductCredentials`            | Deprecated: `createServiceCredentials(…).forTenant` with a client secret                  |
+| `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
+| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`        |
+| `paths`, `components`, `operations`   | The generated OpenAPI types                                                               |
+| `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                          |
+| `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                   |
 
 The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 (see [React hooks](#react-hooks)).
@@ -43,7 +43,12 @@ const credentials = createServiceCredentials({
 });
 
 // For the caller of the request being handled: the JWT the service received and verified is exchanged.
-const platform = createPlatformClient({ platformUrl, transport: credentials.exchange(receivedJwt) });
+// `traceparent` sends the request span with every call, so the platform continues the trace (policy § 10.7 (2)).
+const platform = createPlatformClient({
+  platformUrl,
+  transport: credentials.exchange(receivedJwt),
+  traceparent: () => formatTraceparent(fields.trace), // of @fundusstack/server
+});
 
 // For the service itself, outside a request, in one tenant.
 const tenantPlatform = createPlatformClient({ platformUrl, transport: credentials.forTenant(tenantId) });

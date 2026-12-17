@@ -23,4 +23,11 @@ export interface PlatformClientInput {
   readonly transport: ClientTransport;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: FetchFunction;
+  /**
+   * The W3C `traceparent` of the caller's active span (`formatTraceparent`
+   * of `@fundusstack/server`), read for every request of a server transport
+   * and sent with it, so the platform continues the caller's trace (policy
+   * § 10.7 (2)). In the browser the module host sends its own.
+   */
+  readonly traceparent?: () => string | undefined;
 }
