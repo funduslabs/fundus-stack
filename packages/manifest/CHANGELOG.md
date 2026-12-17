@@ -1,5 +1,12 @@
 # @fundusstack/manifest
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [70a6a04]
+  - @fundusstack/core@0.6.0
+
 ## 0.8.0
 
 ### Minor Changes

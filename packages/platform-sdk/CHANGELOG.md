@@ -1,5 +1,18 @@
 # @fundusstack/platform-sdk
 
+## 0.15.0
+
+### Minor Changes
+
+- 5722020: `createPlatformClient({ traceparent })` sends the caller's `traceparent` with every request of a server transport
+  (policy § 10.7 (2)), and `events.publish` sends the event's `traceparent` as the attribute of the same name.
+
+### Patch Changes
+
+- Updated dependencies [70a6a04]
+  - @fundusstack/core@0.6.0
+  - @fundusstack/api-client@0.3.1
+
 ## 0.14.0
 
 ### Minor Changes

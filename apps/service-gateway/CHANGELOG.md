@@ -1,5 +1,26 @@
 # @fundusstack/service-gateway
 
+## 0.21.0
+
+### Minor Changes
+
+- e186047: A stream of server-sent events (`text/event-stream`) has its own idle limit, `durations.eventStreamIdleTimeout`
+  (default `75s`, three heartbeats of `service-platform`'s event stream), instead of `durations.forwardIdleTimeout`. It
+  stays open through the silence between two events and is still closed when its service hangs and sends no keep-alive
+  comment any more. Every other streamed answer is still closed after `durations.forwardIdleTimeout` of silence, and
+  `durations.forwardTimeout` still limits the wait for status and headers. Keep `eventStreamIdleTimeout` above the
+  heartbeat of every service behind the gateway.
+
+### Patch Changes
+
+- Updated dependencies [70a6a04]
+- Updated dependencies [74bd8ed]
+  - @fundusstack/core@0.6.0
+  - @fundusstack/server@0.15.0
+  - @fundusstack/config@0.3.2
+  - @fundusstack/manifest@0.8.1
+  - @fundusstack/mtls@0.3.1
+
 ## 0.20.0
 
 ### Minor Changes
