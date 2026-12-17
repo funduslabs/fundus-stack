@@ -6,7 +6,7 @@ import { defineConfig } from "rolldown";
  * `.output/`.
  */
 export default defineConfig({
-  input: "src/commands/index.ts",
+  input: "src/commands.ts",
   platform: "node",
   output: { dir: ".output/commands", entryFileNames: "index.mjs", format: "esm", sourcemap: true },
 });
