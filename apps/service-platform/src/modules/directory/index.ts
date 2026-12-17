@@ -23,15 +23,11 @@ export { updateUserHandler } from "./handlers/updateUserHandler.ts";
 export type { InvitedUser } from "./interfaces/InvitedUser.ts";
 export { listActiveUserIds } from "./repositories/listActiveUserIds.ts";
 export { listEveryActiveUserId } from "./repositories/listEveryActiveUserId.ts";
-export { requestedIncludes } from "./services/requestedIncludes.ts";
-export { singleUserIncludes } from "./services/singleUserIncludes.ts";
-export { userIncludesOf } from "./services/userIncludesOf.ts";
 export { acceptInvitationToken } from "./services/acceptInvitationToken.ts";
 export { inviteUser } from "./services/inviteUser.ts";
 export { reissueOpenInvitation } from "./services/reissueOpenInvitation.ts";
 export { reissueOwnerInvitation } from "./services/reissueOwnerInvitation.ts";
 export { sendInvitationMail } from "./services/sendInvitationMail.ts";
-export { updateUserPreferences } from "./services/updateUserPreferences.ts";
 
 export { addTeamPermissionsHandler } from "./handlers/addTeamPermissionsHandler.ts";
 export { addTeamRolesHandler } from "./handlers/addTeamRolesHandler.ts";
