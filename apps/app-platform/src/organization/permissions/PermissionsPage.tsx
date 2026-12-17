@@ -1,34 +1,21 @@
-import type { Permission } from "@fundusstack/platform-sdk";
-import {
-  Code,
-  DataTable,
-  type IDataTableColumn,
-  Link,
-  Page,
-  PageHeader,
-  PageSection,
-  Spinner,
-  TableCellText,
-} from "@fundusstack/ui";
-import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
-import { useHost } from "../../hooks/useHost.ts";
-import type { IHostI18n } from "../../interfaces/IHostI18n.ts";
-import { groupPermissions } from "../access/groupPermissions.ts";
-import { useNamespaceName } from "../access/useNamespaceName.ts";
-import { useAllPermissions } from "../api/useCatalogue.ts";
+import { Page, PageHeader, Spinner } from "@fundusstack/ui";
+import type { JSX } from "react";
 import { ReadFailure } from "../../components/ReadFailure.tsx";
+import { useHost } from "../../hooks/useHost.ts";
+import { groupPermissions } from "../access/groupPermissions.ts";
+import { useAllPermissions } from "../api/useCatalogue.ts";
+import { PermissionGroupTable } from "./PermissionGroupTable.tsx";
 
 /**
  * Every permission the organisation can give: the platform's and, per
  * product, `<slug>.use` and those its manifest declares, with their
  * labels. Each opens a page with who holds it directly.
+ *
+ * @returns The page.
  */
-export function PermissionsPage() {
+export function PermissionsPage(): JSX.Element {
   const { i18n } = useHost();
-  const navigate = useNavigate();
-  const namespaceName = useNamespaceName();
   const permissions = useAllPermissions();
-  const columns = permissionColumns(i18n);
   return (
     <Page>
       <PageHeader title={i18n.t("orgAccess.permissions.title")} />
@@ -37,43 +24,10 @@ export function PermissionsPage() {
       ) : permissions.data === undefined ? (
         <Spinner label={i18n.t("orgAccess.loading")} />
       ) : (
-        groupPermissions(permissions.data).map(({ namespace, permissions: inNamespace }) => (
-          <PageSection key={namespace} title={namespaceName(namespace)}>
-            <DataTable
-              caption={namespaceName(namespace)}
-              columns={columns}
-              rows={inNamespace}
-              getRowId={(permission) => permission.id}
-              onRowClick={(permission) =>
-                void navigate({ to: `/organization/permissions/${encodeURIComponent(permission.id)}` })
-              }
-            />
-          </PageSection>
+        groupPermissions(permissions.data).map((group) => (
+          <PermissionGroupTable key={group.namespace} group={group} />
         ))
       )}
     </Page>
   );
-}
-
-/** The columns of a permissions table: label with description (linking to the permission) and id. */
-function permissionColumns(i18n: IHostI18n): IDataTableColumn<Permission>[] {
-  return [
-    {
-      id: "name",
-      header: i18n.t("orgAccess.name"),
-      cell: (permission) => (
-        <TableCellText
-          title={
-            <Link asChild>
-              <RouterLink to={`/organization/permissions/${encodeURIComponent(permission.id)}`}>
-                {permission.name ?? permission.id}
-              </RouterLink>
-            </Link>
-          }
-          description={permission.description}
-        />
-      ),
-    },
-    { id: "id", header: i18n.t("orgAccess.id"), cell: (permission) => <Code>{permission.id}</Code> },
-  ];
 }

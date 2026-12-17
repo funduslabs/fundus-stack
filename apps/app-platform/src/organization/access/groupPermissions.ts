@@ -1,20 +1,18 @@
 import type { Permission } from "@fundusstack/platform-sdk";
-
-/** The permissions of one namespace. */
-interface PermissionGroup {
-  /** `platform` or a product's slug, e.g. `mcp-gateway`. */
-  readonly namespace: string;
-  readonly permissions: readonly Permission[];
-}
+import type { IPermissionGroup } from "./IPermissionGroup.ts";
+import { namespaceOf } from "./namespaceOf.ts";
 
 /**
  * Permissions grouped by namespace, the platform's first and then the
  * products' in alphabetical order; inside a group in the catalogue's order.
+ *
+ * @param permissions The permissions in the catalogue's order.
+ * @returns One group per namespace.
  */
-export function groupPermissions(permissions: readonly Permission[]): PermissionGroup[] {
-  const groups = new Map<string, Permission[]>();
+export function groupPermissions(permissions: readonly Permission[]): readonly IPermissionGroup[] {
+  const groups = new Map<string, readonly Permission[]>();
   for (const permission of permissions) {
-    const namespace = permission.namespace ?? permission.id.split(".")[0] ?? "";
+    const namespace = namespaceOf(permission);
     groups.set(namespace, [...(groups.get(namespace) ?? []), permission]);
   }
   return [...groups]

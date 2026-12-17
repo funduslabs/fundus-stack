@@ -1,0 +1,41 @@
+import { Field, Input, Textarea } from "@fundusstack/ui";
+import type { ChangeEvent, JSX } from "react";
+import { useHost } from "../../hooks/useHost.ts";
+import type { IRoleFormFieldsProps } from "./IRoleFormFieldsProps.ts";
+import { MAX_ROLE_DESCRIPTION_LENGTH } from "./MAX_ROLE_DESCRIPTION_LENGTH.ts";
+import { MAX_ROLE_NAME_LENGTH } from "./MAX_ROLE_NAME_LENGTH.ts";
+
+/**
+ * The name and description of a role.
+ *
+ * @param props The values and their changes.
+ * @returns The fields.
+ */
+export function RoleFormFields({
+  name,
+  description,
+  onNameChange,
+  onDescriptionChange,
+}: IRoleFormFieldsProps): JSX.Element {
+  const { i18n } = useHost();
+  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
+    onNameChange(event.target.value);
+  }
+  function handleDescriptionChange(event: ChangeEvent<HTMLTextAreaElement>): void {
+    onDescriptionChange(event.target.value);
+  }
+  return (
+    <>
+      <Field label={i18n.t("orgAccess.name")} required>
+        <Input value={name} maxLength={MAX_ROLE_NAME_LENGTH} onChange={handleNameChange} />
+      </Field>
+      <Field label={i18n.t("orgAccess.description")}>
+        <Textarea
+          value={description}
+          maxLength={MAX_ROLE_DESCRIPTION_LENGTH}
+          onChange={handleDescriptionChange}
+        />
+      </Field>
+    </>
+  );
+}
