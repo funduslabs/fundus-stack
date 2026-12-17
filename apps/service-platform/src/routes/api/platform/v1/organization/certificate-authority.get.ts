@@ -5,7 +5,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { certificateAuthoritiesDocumentSchema } from "../../../../../modules/trust/schemas/certificateAuthoritiesDocumentSchema.ts";
-import { getCertificateAuthorityHandler } from "../../../../../modules/trust/handlers/getCertificateAuthorityHandler.ts";
+import { getCertificateAuthorityHandler } from "../../../../../modules/trust/services/getCertificateAuthorityHandler.ts";
 import { getCertificateAuthorityQuerySchema } from "../../../../../modules/trust/schemas/getCertificateAuthorityQuerySchema.ts";
 
 defineRouteMeta({
