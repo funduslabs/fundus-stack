@@ -1,5 +1,5 @@
 import type { RelationshipUpdate } from "@fundusstack/authz";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 
 /**

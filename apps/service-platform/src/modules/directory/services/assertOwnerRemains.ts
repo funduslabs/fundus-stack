@@ -1,7 +1,7 @@
 import { lookupSubjects } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { listOwnerAssignments } from "../../access/index.ts";
+import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../repositories/listActiveUserIds.ts";
 import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";

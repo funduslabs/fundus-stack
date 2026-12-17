@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 
 /**
  * Work inside the caller's tenant transaction.

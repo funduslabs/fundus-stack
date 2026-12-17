@@ -1,9 +1,9 @@
 import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { SubjectReference } from "@fundusstack/authz";
-import { catalogPermissions } from "../../../shared/authorization/index.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
+import { catalogPermissions } from "../shared/authorization/index.ts";
+import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../shared/requestTenantOf.ts";
+import { unwrapSpiceDb } from "../shared/authorization/unwrapSpiceDb.ts";
 
 /**
  * Every permission of the catalogue (products' included) a subject holds in the request's

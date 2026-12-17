@@ -1,5 +1,5 @@
 import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
-import { toAssignedIdentifier } from "../../access/index.ts";
+import { toAssignedIdentifier } from "../../../services/toAssignedIdentifier.ts";
 import { readHolderAssignments } from "../services/readHolderAssignments.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListServiceAccountPermissionsRequest } from "../interfaces/ListServiceAccountPermissionsRequest.ts";

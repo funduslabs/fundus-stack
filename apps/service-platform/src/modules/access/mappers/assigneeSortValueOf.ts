@@ -1,4 +1,4 @@
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /**
  * The cursor value of an assignee: its kind and id, `user:<id>`.

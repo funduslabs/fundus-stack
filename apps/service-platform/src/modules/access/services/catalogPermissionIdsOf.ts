@@ -1,4 +1,4 @@
-import type { LinkageEntry } from "../interfaces/LinkageEntry.ts";
+import type { LinkageEntry } from "../../../interfaces/LinkageEntry.ts";
 import { findCatalogPermission } from "../../../shared/authorization/index.ts";
 import type { RegistryContext } from "../../../shared/products/index.ts";
 import { validationError } from "./validationError.ts";

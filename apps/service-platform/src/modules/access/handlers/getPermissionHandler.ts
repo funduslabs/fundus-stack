@@ -1,5 +1,5 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { toPermissionResource } from "../mappers/toPermissionResource.ts";
+import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { readPermission } from "../services/readPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { GetPermissionRequest } from "../interfaces/GetPermissionRequest.ts";

@@ -1,5 +1,5 @@
 import type { RoleIdInput } from "./RoleIdInput.ts";
-import type { TransactionInput } from "./TransactionInput.ts";
+import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 
 /**
  * One role, inside the caller's tenant transaction.

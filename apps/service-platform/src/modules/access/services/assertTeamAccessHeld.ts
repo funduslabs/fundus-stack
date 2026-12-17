@@ -1,10 +1,10 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { TeamAccessInput } from "../interfaces/TeamAccessInput.ts";
-import { findRoleRows } from "../repositories/findRoleRows.ts";
-import { listSubjectAssignmentRows } from "../repositories/listSubjectAssignmentRows.ts";
+import { findRoleRows } from "../../../repositories/findRoleRows.ts";
+import { listSubjectAssignmentRows } from "../../../repositories/listSubjectAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
-import { loadRoles } from "./loadRoles.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
 
 /**
  * Throws `403` `permission_not_held` unless the caller holds everything a

@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
+import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { findBuiltInRole } from "../repositories/findBuiltInRole.ts";
 

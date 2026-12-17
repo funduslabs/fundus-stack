@@ -1,4 +1,4 @@
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /**
  * The data of `platform.role.assigned`, `platform.role.unassigned`, `platform.permission.assigned`

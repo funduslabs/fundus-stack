@@ -1,4 +1,4 @@
-import type { BuiltInRoleName } from "./BuiltInRoleName.ts";
+import type { BuiltInRoleName } from "../../../interfaces/BuiltInRoleName.ts";
 
 /**
  * A role to store.

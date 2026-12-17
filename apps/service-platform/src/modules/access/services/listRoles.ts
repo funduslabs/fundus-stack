@@ -6,10 +6,10 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { Role } from "../../../interfaces/Role.ts";
 import { roleSortValueOf } from "../mappers/roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
-import { loadRoles } from "./loadRoles.ts";
+import { loadRoles } from "../../../services/loadRoles.ts";
 
 /**
  * Lists the roles of the organization with their permissions, filtered,

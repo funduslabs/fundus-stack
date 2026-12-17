@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { TargetAssignmentsInput } from "../interfaces/TargetAssignmentsInput.ts";
-import { accessAssignment } from "../tables/accessAssignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
+import type { TargetAssignmentsInput } from "../../../interfaces/TargetAssignmentsInput.ts";
+import { accessAssignment } from "../../../tables/accessAssignment.ts";
 
 /**
  * Deletes every assignment of one role or permission and returns them.

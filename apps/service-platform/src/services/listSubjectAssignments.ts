@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import type { SubjectAssignmentsInput } from "../interfaces/SubjectAssignmentsInput.ts";
 import { listSubjectAssignmentRows } from "../repositories/listSubjectAssignmentRows.ts";

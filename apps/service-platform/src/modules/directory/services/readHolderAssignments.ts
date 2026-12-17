@@ -3,7 +3,8 @@ import { notFoundError, assertTenantPermission } from "../../../shared/authoriza
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import { readSubjectAssignmentPage, type Assignment } from "../../access/index.ts";
+import { readSubjectAssignmentPage } from "../../../services/readSubjectAssignmentPage.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { HolderAssignmentsInput } from "../interfaces/HolderAssignmentsInput.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderFound } from "./holderFound.ts";

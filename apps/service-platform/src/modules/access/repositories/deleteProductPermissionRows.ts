@@ -1,8 +1,8 @@
 import { and, eq, like } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ProductPrefixInput } from "../interfaces/ProductPrefixInput.ts";
-import { accessAssignment } from "../tables/accessAssignment.ts";
-import { accessRolePermission } from "../tables/accessRolePermission.ts";
+import { accessAssignment } from "../../../tables/accessAssignment.ts";
+import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 
 /**
  * Takes every permission of a product out of the roles of the transaction's

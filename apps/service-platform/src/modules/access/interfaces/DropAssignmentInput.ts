@@ -1,6 +1,6 @@
 import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { Assignment } from "./Assignment.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /**
  * A removed assignment whose relationship and event follow.

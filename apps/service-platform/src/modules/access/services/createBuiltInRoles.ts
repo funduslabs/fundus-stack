@@ -4,7 +4,7 @@ import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/inde
 import type { BuiltInRoles } from "../interfaces/BuiltInRoles.ts";
 import type { CreateBuiltInRolesInput } from "../interfaces/CreateBuiltInRolesInput.ts";
 import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
-import { toRole } from "../mappers/toRole.ts";
+import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
 import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";

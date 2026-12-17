@@ -1,5 +1,5 @@
-import type { AssignmentKind } from "./AssignmentKind.ts";
-import type { AssignmentSubject } from "./AssignmentSubject.ts";
+import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
+import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
 
 /**
  * Names one assignment: what is given to whom.

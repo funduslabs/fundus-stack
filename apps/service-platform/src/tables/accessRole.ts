@@ -1,5 +1,5 @@
 import { primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 
 /**
  * The roles of a tenant: the built-in `owner`, `admin` and `member`, made

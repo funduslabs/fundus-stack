@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { AssignmentChange } from "../interfaces/AssignmentChange.ts";
 import type { UpsertAssignmentInput } from "../interfaces/UpsertAssignmentInput.ts";
-import { accessAssignment } from "../tables/accessAssignment.ts";
+import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
 
 /**

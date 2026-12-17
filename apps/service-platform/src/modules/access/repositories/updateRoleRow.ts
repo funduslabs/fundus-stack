@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { RoleRow } from "../interfaces/RoleRow.ts";
+import type { RoleRow } from "../../../interfaces/RoleRow.ts";
 import type { UpdateRoleRowInput } from "../interfaces/UpdateRoleRowInput.ts";
-import { accessRole } from "../tables/accessRole.ts";
+import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * Writes changed attributes of a role and sets `updatedAt`.

@@ -5,7 +5,7 @@ import {
   type OperationResult,
 } from "@fundusstack/server";
 import { parseInclude } from "../../../http/serverReaders.ts";
-import { toPermissionResource } from "../mappers/toPermissionResource.ts";
+import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "../services/listPermissions.ts";
 import { permissionIncludes } from "../services/permissionIncludes.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

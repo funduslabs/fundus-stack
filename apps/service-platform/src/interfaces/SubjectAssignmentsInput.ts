@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { TenantTransaction } from "../shared/database/index.ts";
 import type { AssignmentKind } from "./AssignmentKind.ts";
 import type { AssignmentSubject } from "./AssignmentSubject.ts";
 
