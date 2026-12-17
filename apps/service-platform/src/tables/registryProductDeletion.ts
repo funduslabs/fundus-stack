@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../shared/database/index.ts";
 
 /**
  * The products a tenant had disabled whose data is still to be deleted: one

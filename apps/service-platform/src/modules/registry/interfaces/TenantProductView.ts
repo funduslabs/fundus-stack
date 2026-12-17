@@ -1,5 +1,5 @@
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
-import type { ProductDeletion } from "./ProductDeletion.ts";
+import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 
 /**
  * A product of the installation as an operator sees it for one tenant.

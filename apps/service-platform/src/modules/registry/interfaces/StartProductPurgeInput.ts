@@ -1,6 +1,6 @@
 import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { ProductDeletion } from "./ProductDeletion.ts";
+import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 
 /** An operator's start of the final deletion of a product's data for the transaction's tenant. */
 export interface StartProductPurgeInput {

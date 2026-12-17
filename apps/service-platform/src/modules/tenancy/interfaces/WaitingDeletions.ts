@@ -1,4 +1,4 @@
-import type { TenantProductDeletion } from "../../registry/index.ts";
+import type { TenantProductDeletion } from "../../../interfaces/TenantProductDeletion.ts";
 import type { DeletionReminderItem } from "./DeletionReminderItem.ts";
 
 /** Everything that waits to be deleted, with what to record as reminded. */

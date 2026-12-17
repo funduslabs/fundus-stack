@@ -1,7 +1,7 @@
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import { deletionPeriodMs } from "../../../shared/deletionPeriodMs.ts";
 import type { StartProductPurgeInput } from "../interfaces/StartProductPurgeInput.ts";
-import { emitProductPurgeDue } from "./emitProductPurgeDue.ts";
+import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { productDataConflict } from "./productDataConflict.ts";
 
 /**

@@ -5,12 +5,10 @@ import { hasOpenRelationships } from "../../../shared/outbox/index.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { purgeDueRepeatMs } from "../../../shared/purgeDueRepeatMs.ts";
 import { deleteProductAccess } from "../../access/index.ts";
-import {
-  deleteProductDeletion,
-  emitProductPurgeDue,
-  findProductDeletion,
-  lockTenantProducts,
-} from "../../registry/index.ts";
+import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
+import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
+import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
+import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { lockTenantStatus } from "../services/lockTenantStatus.ts";
 import type { DeleteConfirmedProductDataInput } from "../interfaces/DeleteConfirmedProductDataInput.ts";

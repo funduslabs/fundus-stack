@@ -2,7 +2,7 @@ import { startPollingWorker } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { tracedContextOf } from "../../../shared/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
-import { listAllProductDeletions } from "../../registry/index.ts";
+import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
 import { sendDeletionReminders } from "./sendDeletionReminders.ts";
 
