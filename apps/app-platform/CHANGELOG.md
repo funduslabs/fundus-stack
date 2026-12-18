@@ -1,5 +1,13 @@
 # @fundusstack/module-platform
 
+## 0.15.20
+
+### Patch Changes
+
+- Updated dependencies [1dac9d5]
+  - @fundusstack/platform-sdk@0.25.0
+  - @fundusstack/module-sdk@0.40.0
+
 ## 0.15.19
 
 ### Patch Changes
