@@ -486,6 +486,59 @@ describe("createOutboxDispatcher", () => {
     ]);
   });
 
+  it("waits for an older relationship change that another replica holds behind a slow event, however long the event takes", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      eventTargets: ["platform"],
+    });
+    const written: string[] = [];
+    const relationships = {
+      write: async ({ updates }: { readonly updates: readonly string[] }) => {
+        written.push(updates.join());
+        return ok(undefined);
+      },
+      delete: async () => ok(undefined),
+    };
+    const eventStarted = deferred();
+    // Longer than any fixed wait of a request: the replica's batch holds the older change until the event is done.
+    const busy = dispatcherOf<string, string>({
+      outbox,
+      targets: {
+        events: {
+          platform: async () => {
+            eventStarted.resolve();
+            await sleep(2500);
+            return ok(undefined);
+          },
+        },
+        relationships,
+      },
+    });
+    const request = dispatcherOf<string, string>({
+      outbox,
+      targets: { events: { platform: async () => ok(undefined) }, relationships },
+    });
+    await inTenantTransaction(TENANT_B, (transaction) =>
+      outbox.emitEvent(transaction, { type: "product.thing.created", actor: ACTOR, data: {} }),
+    );
+    await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipWrite(transaction, { updates: ["older"] }),
+    );
+    const batch = busy.dispatchBatch();
+    await eventStarted.promise;
+    const own = await inTenantTransaction(TENANT_A, async (transaction) => {
+      const id = await outbox.enqueueRelationshipWrite(transaction, { updates: ["own"] });
+      await outbox.reserveQueuedRelationships(transaction);
+      return id;
+    });
+
+    expect(await request.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [own ?? ""] })).toEqual({
+      isApplied: true,
+    });
+    expect(written).toEqual(["older", "own"]);
+    expect(await batch).toBe(2);
+  });
+
   it("gives reserved relationship changes to the dispatcher once the reservation ends, when the caller is gone", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,

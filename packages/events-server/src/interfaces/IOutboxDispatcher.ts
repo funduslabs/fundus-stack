@@ -11,7 +11,8 @@ export interface IOutboxDispatcher {
   /**
    * Applies the relationship changes a tenant's state change queued right
    * after its commit, in queue order, so the next request is authorised
-   * with them; waits up to two seconds for those another replica holds.
+   * with them; waits for those another replica holds until it delivered
+   * them or their lease ran out, then claims them itself.
    * What fails stays for the dispatcher. Never throws; tells whether
    * everything was applied.
    */
