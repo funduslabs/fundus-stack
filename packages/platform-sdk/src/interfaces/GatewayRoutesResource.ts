@@ -1,4 +1,9 @@
-import type { ApiError, ListOperations, RequestOptions, SortedListInput } from "@fundusstack/api-client";
+import type {
+  IApiError,
+  IListOperations,
+  IRequestSettings,
+  ISortedListSelection,
+} from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { CreateGatewayRouteInput } from "./CreateGatewayRouteInput.ts";
 import type { GatewayRoute } from "./GatewayRoute.ts";
@@ -12,9 +17,12 @@ import type { VersionedGatewayRoute } from "./VersionedGatewayRoute.ts";
  * `aud` is `<slug>/<target>`. Server transports with the service's own
  * credential only (client credentials); every other credential is `403`.
  */
-export interface GatewayRoutesResource extends ListOperations<SortedListInput<object>, GatewayRoute> {
+export interface GatewayRoutesResource extends IListOperations<ISortedListSelection<object>, GatewayRoute> {
   /** `GET /gateway-routes/{id}`, with its `etag`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<IResult<VersionedGatewayRoute, ApiError>>;
+  readonly get: (
+    id: string,
+    options?: IRequestSettings,
+  ) => Promise<IResult<VersionedGatewayRoute, IApiError>>;
   /**
    * `POST /gateway-routes`: registers a route, off unless `isEnabled`. A
    * target the service has a route to is a `409` `conflict`, a URL or
@@ -22,18 +30,18 @@ export interface GatewayRoutesResource extends ListOperations<SortedListInput<ob
    */
   readonly create: (
     input: CreateGatewayRouteInput,
-    options?: RequestOptions,
-  ) => Promise<IResult<VersionedGatewayRoute, ApiError>>;
+    options?: IRequestSettings,
+  ) => Promise<IResult<VersionedGatewayRoute, IApiError>>;
   /** `PATCH /gateway-routes/{id}` with `If-Match`: changes it, or switches it on or off. */
   readonly update: (
     id: string,
     input: UpdateGatewayRouteInput,
-    options?: RequestOptions,
-  ) => Promise<IResult<VersionedGatewayRoute, ApiError>>;
+    options?: IRequestSettings,
+  ) => Promise<IResult<VersionedGatewayRoute, IApiError>>;
   /** `DELETE /gateway-routes/{id}` with `If-Match`. */
   readonly delete: (
     id: string,
     input: { readonly etag: string },
-    options?: RequestOptions,
-  ) => Promise<IResult<void, ApiError>>;
+    options?: IRequestSettings,
+  ) => Promise<IResult<void, IApiError>>;
 }

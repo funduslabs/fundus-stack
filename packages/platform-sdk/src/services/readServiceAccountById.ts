@@ -1,4 +1,4 @@
-import { jsonApiAccept, signalOption, type ApiError } from "@fundusstack/api-client";
+import { jsonApiAccept, signalOption, type IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import { SERVICE_ACCOUNT_PATH } from "../constants/SERVICE_ACCOUNT_PATH.ts";
 import { requireId } from "./requireId.ts";
@@ -18,7 +18,7 @@ export async function readServiceAccountById(
   api: PlatformApi,
   id: string,
   signal?: AbortSignal,
-): Promise<IResult<VersionedServiceAccount, ApiError>> {
+): Promise<IResult<VersionedServiceAccount, IApiError>> {
   const checkedId = requireId(id, "service account");
   if (!checkedId.isOk) return checkedId;
   return readServiceAccount(

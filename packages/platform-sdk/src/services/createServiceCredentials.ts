@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import createClient from "openapi-fetch";
@@ -54,7 +54,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
   const credentialFor = (
     key: string,
     request: Pick<CredentialRequestInput, "grant" | "tenantId">,
-  ): Promise<IResult<PlatformCredential, ApiError>> => {
+  ): Promise<IResult<PlatformCredential, IApiError>> => {
     const cached = cache.get(key);
     if (cached !== undefined && (cached.renewAt === undefined || Date.now() < cached.renewAt))
       return cached.promise;
@@ -141,7 +141,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
 }
 
 /** A transport whose every credential fails with `error`, so nothing is sent. */
-function refusedTransport(error: ApiError): PlatformTransport {
+function refusedTransport(error: IApiError): PlatformTransport {
   return { credential: async () => err(error) };
 }
 

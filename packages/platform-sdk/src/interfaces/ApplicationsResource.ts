@@ -1,6 +1,6 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
-import type { ListOperations, RequestOptions, SortedListInput } from "@fundusstack/api-client";
+import type { IListOperations, IRequestSettings, ISortedListSelection } from "@fundusstack/api-client";
 import type { Application } from "./Application.ts";
 import type { ApplicationFilter } from "./ApplicationFilter.ts";
 
@@ -9,10 +9,10 @@ import type { ApplicationFilter } from "./ApplicationFilter.ts";
  * `/organization/applications`. Reading them needs
  * `platform.manage_applications`.
  */
-export interface ApplicationsResource extends ListOperations<
-  SortedListInput<ApplicationFilter>,
+export interface ApplicationsResource extends IListOperations<
+  ISortedListSelection<ApplicationFilter>,
   Application
 > {
   /** `GET /organization/applications/{id}`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<IResult<Application, ApiError>>;
+  readonly get: (id: string, options?: IRequestSettings) => Promise<IResult<Application, IApiError>>;
 }

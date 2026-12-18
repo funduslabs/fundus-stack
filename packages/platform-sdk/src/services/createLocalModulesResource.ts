@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { answerOf } from "./answerOf.ts";
 import { listOperations } from "./listOperations.ts";
@@ -29,7 +29,7 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedLocalModule, ApiError> => {
+  ): IResult<VersionedLocalModule, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const resource = toResource<LocalModule>(answer.data, { operation: of, type: TYPE });
     return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;

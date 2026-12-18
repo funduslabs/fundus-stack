@@ -449,6 +449,7 @@
     },
     {
       "files": [
+        "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",

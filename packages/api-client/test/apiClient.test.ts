@@ -4,34 +4,34 @@ import {
   createJsonApiClient,
   filterQuery,
   jsonApiAccept,
-  type ApiError,
-  type JsonApiAnswer,
+  type IApiError,
+  type IJsonApiAnswer,
   listQuery,
   moduleFetch,
   readRetryAfter,
-  type ResourcePage,
+  type IResourcePage,
   signalOption,
 } from "@fundusstack/api-client";
 
 const gateway = createJsonApiClient({ service: "gateway" });
 
 /** An `openapi-fetch` answer: `data` on success, `error` otherwise. */
-function answer(status: number, body: unknown, headers: Record<string, string> = {}): JsonApiAnswer {
+function answer(status: number, body: unknown, headers: Record<string, string> = {}): IJsonApiAnswer {
   const response = new Response(null, { status, headers });
   return status < 400 ? { data: body, response } : { error: body, response };
 }
 
 /** The error of a failed result. */
 async function failure(
-  result: Promise<IResult<unknown, ApiError>> | IResult<unknown, ApiError>,
-): Promise<ApiError> {
+  result: Promise<IResult<unknown, IApiError>> | IResult<unknown, IApiError>,
+): Promise<IApiError> {
   const settled = await result;
   if (settled.isOk) throw new Error("Expected a failure.");
   return settled.error;
 }
 
 /** The error of the answer of a transport that could not send its request. */
-async function failureOfResponse(response: Promise<Response>): Promise<ApiError> {
+async function failureOfResponse(response: Promise<Response>): Promise<IApiError> {
   const answered = await response;
   return gateway.toError(answered, await answered.json());
 }
@@ -143,16 +143,16 @@ describe("createJsonApiClient", () => {
   });
 
   it("iterates every page and refuses a repeated cursor", async () => {
-    const pages: Record<string, ResourcePage<number>> = {
+    const pages: Record<string, IResourcePage<number>> = {
       first: { items: [1, 2], after: "c1" },
       c1: { items: [3], after: undefined },
     };
-    const items: IResult<number, ApiError>[] = [];
+    const items: IResult<number, IApiError>[] = [];
     for await (const item of gateway.readPages(async (after) => ok(pages[after ?? "first"]!)))
       items.push(item);
     expect(items).toEqual([ok(1), ok(2), ok(3)]);
 
-    const looping: IResult<number, ApiError>[] = [];
+    const looping: IResult<number, IApiError>[] = [];
     for await (const item of gateway.readPages(async () => ok({ items: [1], after: "same" })))
       looping.push(item);
     expect(looping.slice(0, 2)).toEqual([ok(1), ok(1)]);
@@ -172,7 +172,7 @@ describe("createJsonApiClient", () => {
     await expect(operations.page({ pageSize: 5, after: "c1", signal })).resolves.toEqual(
       ok({ items: ["b"], after: undefined }),
     );
-    const items: IResult<string, ApiError>[] = [];
+    const items: IResult<string, IApiError>[] = [];
     for await (const item of operations.list({ pageSize: 5 })) items.push(item);
     expect(items).toEqual([ok("a"), ok("b")]);
     expect(calls[0]).toEqual([{ pageSize: 5, after: "c1", signal }, "c1", signal]);

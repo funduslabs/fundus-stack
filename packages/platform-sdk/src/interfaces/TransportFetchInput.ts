@@ -1,4 +1,4 @@
-import type { FetchFunction } from "@fundusstack/api-client";
+import type { IFetchFunction } from "@fundusstack/api-client";
 import type { ClientTransport } from "./ClientTransport.ts";
 
 /** Input of `createTransportFetch`. */
@@ -10,7 +10,7 @@ export interface TransportFetchInput {
   /** Where the credential comes from. */
   readonly transport: ClientTransport;
   /** `fetch` to use instead of the global one. */
-  readonly fetch?: FetchFunction;
+  readonly fetch?: IFetchFunction;
   /** The `traceparent` of the caller's active span, sent with every request of a server transport. */
   readonly traceparent?: () => string | undefined;
   /** When given, every credential used, the retry's included, must belong to this tenant. */

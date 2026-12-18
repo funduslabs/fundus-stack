@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { platformError } from "../errors/platformError.ts";
@@ -21,7 +21,7 @@ import { sameRepresentation } from "./sameRepresentation.ts";
 export async function serviceAccountEtagOf(
   api: PlatformApi,
   expected: ServiceAccount,
-): Promise<IResult<string, ApiError>> {
+): Promise<IResult<string, IApiError>> {
   const current = await readServiceAccountById(api, expected.id);
   if (!current.isOk) return current;
   const { serviceAccount, etag } = current.value;

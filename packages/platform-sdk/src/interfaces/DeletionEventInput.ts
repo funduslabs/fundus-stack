@@ -1,4 +1,4 @@
-import type { FetchFunction } from "@fundusstack/api-client";
+import type { IFetchFunction } from "@fundusstack/api-client";
 import type { IEventEnvelope, IResult } from "@fundusstack/core";
 import type { ServiceCredentials } from "./ServiceCredentials.ts";
 
@@ -26,5 +26,5 @@ export interface DeletionEventInput {
    */
   readonly deleteData: (tenantId: string) => Promise<IResult<unknown, unknown>>;
   /** `fetch` to use for the platform instead of the global one. */
-  readonly fetch?: FetchFunction;
+  readonly fetch?: IFetchFunction;
 }

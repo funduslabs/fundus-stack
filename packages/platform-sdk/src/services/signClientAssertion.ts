@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
@@ -17,7 +17,7 @@ const ASSERTION_SECONDS = 60;
  * @returns The assertion, or `bad_request` for a key of another algorithm and
  *   `internal` when signing fails.
  */
-export async function signClientAssertion(input: ClientAssertionInput): Promise<IResult<string, ApiError>> {
+export async function signClientAssertion(input: ClientAssertionInput): Promise<IResult<string, IApiError>> {
   const signing = algorithmOf(input.privateKey);
   if (!signing.isOk) return signing;
   const { algorithm, signParams } = signing.value;
@@ -47,7 +47,7 @@ export async function signClientAssertion(input: ClientAssertionInput): Promise<
 /** The JWS algorithm of a key and the parameters WebCrypto signs with. */
 function algorithmOf(
   key: CryptoKey,
-): IResult<{ algorithm: string; signParams: AlgorithmIdentifier | RsaPssParams | EcdsaParams }, ApiError> {
+): IResult<{ algorithm: string; signParams: AlgorithmIdentifier | RsaPssParams | EcdsaParams }, IApiError> {
   const algorithm: Partial<RsaHashedKeyAlgorithm & EcKeyAlgorithm> = key.algorithm;
   const { name } = key.algorithm;
   const hash = algorithm.hash?.name;

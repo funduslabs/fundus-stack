@@ -1,7 +1,7 @@
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
-import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
+import type { IApiError, IJsonApiAnswer } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 
 /** A JSON:API document with one resource, as answered. */
@@ -20,9 +20,9 @@ interface DocumentAnswer {
  * resources whose relationships, meta or version matter.
  */
 export async function readDocument(
-  request: () => Promise<JsonApiAnswer>,
+  request: () => Promise<IJsonApiAnswer>,
   operation: string,
-): Promise<IResult<DocumentAnswer, ApiError>> {
+): Promise<IResult<DocumentAnswer, IApiError>> {
   const answer = await answerOf(request());
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;

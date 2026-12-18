@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
@@ -7,7 +7,7 @@ import type { Assignee } from "../interfaces/Assignee.ts";
 const ASSIGNEE_TYPES: readonly unknown[] = ["users", "teams", "service-accounts"] as const;
 
 /** A resource identifier of a `relationships/assignees` answer as an `Assignee`. */
-export function toAssignee(value: unknown, operation: string): IResult<Assignee, ApiError> {
+export function toAssignee(value: unknown, operation: string): IResult<Assignee, IApiError> {
   if (
     typeof value !== "object" ||
     value === null ||

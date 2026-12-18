@@ -1,4 +1,4 @@
-import type { ApiError, PageCursor, RequestOptions } from "@fundusstack/api-client";
+import type { IApiError, IPageCursor, IRequestSettings } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { PlatformClient } from "./PlatformClient.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
@@ -12,6 +12,6 @@ export interface IPlatformListQuery<TInput extends object, TItem> {
   /** Reads one page. */
   readonly readPage: (
     client: PlatformClient,
-    input: TInput & PageCursor & RequestOptions,
-  ) => Promise<IResult<PlatformPage<TItem>, ApiError>>;
+    input: TInput & IPageCursor & IRequestSettings,
+  ) => Promise<IResult<PlatformPage<TItem>, IApiError>>;
 }

@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
@@ -7,7 +7,7 @@ import { malformedAnswer } from "../errors/malformedAnswer.ts";
 export function toDirectAssignment(
   value: unknown,
   reading: { readonly operation: string; readonly type: "roles" | "permissions" },
-): IResult<DirectAssignment, ApiError> {
+): IResult<DirectAssignment, IApiError> {
   if (
     typeof value !== "object" ||
     value === null ||

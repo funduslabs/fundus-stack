@@ -1,11 +1,11 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { CreatedServiceAccountCredential } from "./CreatedServiceAccountCredential.ts";
 import type { NewServiceAccountCredential } from "./NewServiceAccountCredential.ts";
-import type { PageCursor } from "@fundusstack/api-client";
+import type { IPageCursor } from "@fundusstack/api-client";
 import type { PageSizeInput } from "./PageSizeInput.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
-import type { RequestOptions } from "@fundusstack/api-client";
+import type { IRequestSettings } from "@fundusstack/api-client";
 import type { ServiceAccountCredential } from "./ServiceAccountCredential.ts";
 import type { ServiceAccountCredentialReference } from "./ServiceAccountCredentialReference.ts";
 
@@ -15,16 +15,16 @@ export interface ServiceAccountCredentialsResource {
   readonly list: (
     serviceAccountId: string,
     input?: PageSizeInput,
-  ) => AsyncIterable<IResult<ServiceAccountCredential, ApiError>>;
+  ) => AsyncIterable<IResult<ServiceAccountCredential, IApiError>>;
   /** One page of the credentials. */
   readonly page: (
     serviceAccountId: string,
-    input?: PageSizeInput & PageCursor & RequestOptions,
-  ) => Promise<IResult<PlatformPage<ServiceAccountCredential>, ApiError>>;
+    input?: PageSizeInput & IPageCursor & IRequestSettings,
+  ) => Promise<IResult<PlatformPage<ServiceAccountCredential>, IApiError>>;
   /** `POST …/credentials`: a new credential; a client secret is shown this once. At most 2 are open at a time. */
   readonly create: (
     input: NewServiceAccountCredential,
-  ) => Promise<IResult<CreatedServiceAccountCredential, ApiError>>;
+  ) => Promise<IResult<CreatedServiceAccountCredential, IApiError>>;
   /** `DELETE …/credentials/{credentialId}`: revokes the credential and the access tokens it issued at once. */
-  readonly revoke: (input: ServiceAccountCredentialReference) => Promise<IResult<void, ApiError>>;
+  readonly revoke: (input: ServiceAccountCredentialReference) => Promise<IResult<void, IApiError>>;
 }

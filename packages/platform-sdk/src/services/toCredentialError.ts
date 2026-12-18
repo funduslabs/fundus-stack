@@ -1,4 +1,4 @@
-import { type ApiError, readRetryAfter } from "@fundusstack/api-client";
+import { type IApiError, readRetryAfter } from "@fundusstack/api-client";
 import type { IErrorCode } from "@fundusstack/core";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 
@@ -17,7 +17,7 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
  * anything else like any platform error. `Retry-After` goes to
  * `retryAfter`, the OAuth error to `errors`.
  */
-export function toCredentialError(response: Response, body: unknown): ApiError {
+export function toCredentialError(response: Response, body: unknown): IApiError {
   if (typeof body !== "object" || body === null || !("error" in body) || typeof body.error !== "string") {
     return toPlatformError(response, body);
   }

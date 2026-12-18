@@ -1,9 +1,9 @@
 import { type IResult } from "@fundusstack/core";
 import {
-  type ApiError,
+  type IApiError,
   jsonApiAccept,
   listQuery,
-  type RequestOptions,
+  type IRequestSettings,
   signalOption,
 } from "@fundusstack/api-client";
 import { listOperations } from "./listOperations.ts";
@@ -26,9 +26,9 @@ export function createTeamsResource(api: PlatformApi): TeamsResource {
   /** One page of the direct members of a team. */
   const membersPage = async (
     id: string,
-    input: (PageSizeInput & RequestOptions) | undefined,
+    input: (PageSizeInput & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<TeamMember>, ApiError>> => {
+  ): Promise<IResult<PlatformPage<TeamMember>, IApiError>> => {
     const checkedId = requireId(id, "team");
     if (!checkedId.isOk) return checkedId;
     const query = listQuery(input, after);

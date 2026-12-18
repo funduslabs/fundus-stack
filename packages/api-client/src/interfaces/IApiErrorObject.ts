@@ -1,5 +1,5 @@
 /** One error object of an error answer of a Fundus service. */
-export interface ApiErrorObject {
+export interface IApiErrorObject {
   /** Its code, when the service sent one. */
   readonly code?: string;
   /** What happened, when the service said it. */

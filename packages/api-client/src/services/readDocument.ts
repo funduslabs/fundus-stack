@@ -1,6 +1,6 @@
 import { err, type IResult } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { JsonApiAnswer } from "../interfaces/JsonApiAnswer.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IJsonApiAnswer } from "../interfaces/IJsonApiAnswer.ts";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toServiceError } from "../errors/toServiceError.ts";
@@ -16,10 +16,10 @@ import { toServiceError } from "../errors/toServiceError.ts";
  */
 export async function readDocument<TResource>(
   service: string,
-  request: () => Promise<JsonApiAnswer>,
+  request: () => Promise<IJsonApiAnswer>,
   operation: string,
-  toItem: (value: unknown) => IResult<TResource, ApiError>,
-): Promise<IResult<TResource, ApiError>> {
+  toItem: (value: unknown) => IResult<TResource, IApiError>,
+): Promise<IResult<TResource, IApiError>> {
   const answer = await answerOf(service, request());
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;

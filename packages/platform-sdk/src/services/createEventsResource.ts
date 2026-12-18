@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { type IActor, err, type IResult, ok } from "@fundusstack/core";
 import { createTransportFetch } from "./createTransportFetch.ts";
 import { platformError } from "../errors/platformError.ts";
@@ -49,7 +49,7 @@ export function createEventsResource(input: EventsResourceInput): EventsResource
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */
 function toEventsCreateDocument(
   event: DeliverableEvent,
-): IResult<components["schemas"]["EventsCreateDocument"], ApiError> {
+): IResult<components["schemas"]["EventsCreateDocument"], IApiError> {
   const data: unknown = event.data;
   if (!isRecord(data)) {
     return err(platformError("bad_request", `The data of event ${event.id} is not an object.`));

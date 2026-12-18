@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import { answerOf } from "./answerOf.ts";
@@ -24,7 +24,7 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
  */
 export async function requestServiceCredential(
   input: CredentialRequestInput,
-): Promise<IResult<IssuedCredential, ApiError>> {
+): Promise<IResult<IssuedCredential, IApiError>> {
   const { authentication } = input;
   const keyed =
     "privateKey" in authentication
@@ -89,7 +89,7 @@ async function signedGrantOf(
 ): Promise<
   IResult<
     Exclude<CredentialRequestInput["grant"], JwtBearerGrant> | components["schemas"]["JwtBearerRequest"],
-    ApiError
+    IApiError
   >
 > {
   if (input.grant.grant_type !== "urn:ietf:params:oauth:grant-type:jwt-bearer") return ok(input.grant);

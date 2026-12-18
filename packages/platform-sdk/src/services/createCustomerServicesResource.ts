@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { answerOf } from "./answerOf.ts";
 import { listOperations } from "./listOperations.ts";
@@ -23,7 +23,7 @@ function serviceAccountOf(
   serviceAccountId: string | null | undefined,
 ): IResult<
   { relationships?: { serviceAccount: { data: { type: "service-accounts"; id: string } | null } } },
-  ApiError
+  IApiError
 > {
   if (serviceAccountId === undefined) return ok({});
   if (serviceAccountId === null) return ok({ relationships: { serviceAccount: { data: null } } });
@@ -43,7 +43,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedCustomerService, ApiError> => {
+  ): IResult<VersionedCustomerService, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const customerService = toCustomerService(answer.data, of);
     return customerService.isOk ? ok({ ...customerService.value, etag: answer.etag }) : customerService;

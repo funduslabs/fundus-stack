@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { listOperations } from "./listOperations.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
@@ -18,7 +18,7 @@ const TYPE = "webhook-deliveries";
  * A `webhook-deliveries` resource as a delivery: its attributes, the id of
  * its subscription and of the delivery it repeats.
  */
-function toWebhookDelivery(value: unknown, operation: string): IResult<WebhookDelivery, ApiError> {
+function toWebhookDelivery(value: unknown, operation: string): IResult<WebhookDelivery, IApiError> {
   const delivery = toResource<Omit<WebhookDelivery, "subscriptionId" | "redeliveryOf">>(value, {
     operation,
     type: TYPE,

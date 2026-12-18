@@ -1,4 +1,4 @@
-import { jsonApiAccept, listQuery, signalOption, type ApiError } from "@fundusstack/api-client";
+import { jsonApiAccept, listQuery, signalOption, type IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import { SERVICE_ACCOUNT_PATH } from "../constants/SERVICE_ACCOUNT_PATH.ts";
 import { readResourcePage } from "./readResourcePage.ts";
@@ -19,7 +19,7 @@ import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 export async function serviceAccountRolesPage(
   api: PlatformApi,
   request: AssignmentPageRequest,
-): Promise<IResult<PlatformPage<DirectAssignment>, ApiError>> {
+): Promise<IResult<PlatformPage<DirectAssignment>, IApiError>> {
   const operation = "GET /organization/service-accounts/{id}/relationships/roles";
   const checkedId = requireId(request.id, "service account");
   if (!checkedId.isOk) return checkedId;

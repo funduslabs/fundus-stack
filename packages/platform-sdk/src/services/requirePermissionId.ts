@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 
@@ -6,7 +6,7 @@ import { platformError } from "../errors/platformError.ts";
 const PERMISSION_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$/u;
 
 /** Refuses a permission id that is none before it becomes a path segment. */
-export function requirePermissionId(id: string): IResult<string, ApiError> {
+export function requirePermissionId(id: string): IResult<string, IApiError> {
   if (!PERMISSION_ID.test(id)) {
     return err(platformError("bad_request", `${JSON.stringify(id)} is not the id of a permission.`));
   }

@@ -1,5 +1,5 @@
 /** One error object of a JSON:API error document, as far as the SDK reads it. */
-export interface ErrorObject {
+export interface IErrorObject {
   /** The `FundusError` code. */
   readonly code?: unknown;
   /** Short summary. */

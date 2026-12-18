@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { JsonApiAnswer } from "../interfaces/JsonApiAnswer.ts";
-import type { ResourcePage } from "../interfaces/ResourcePage.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IJsonApiAnswer } from "../interfaces/IJsonApiAnswer.ts";
+import type { IResourcePage } from "../interfaces/IResourcePage.ts";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { nextCursor } from "./nextCursor.ts";
@@ -19,10 +19,10 @@ import { toServiceError } from "../errors/toServiceError.ts";
  */
 export async function readResourcePage<TItem>(
   service: string,
-  request: () => Promise<JsonApiAnswer>,
+  request: () => Promise<IJsonApiAnswer>,
   operation: string,
-  toItem: (value: unknown) => IResult<TItem, ApiError>,
-): Promise<IResult<ResourcePage<TItem>, ApiError>> {
+  toItem: (value: unknown) => IResult<TItem, IApiError>,
+): Promise<IResult<IResourcePage<TItem>, IApiError>> {
   const answer = await answerOf(service, request());
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;

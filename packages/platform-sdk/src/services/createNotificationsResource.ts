@@ -1,9 +1,9 @@
 import {
-  type ApiError,
+  type IApiError,
   jsonApiAccept,
   listQuery,
   signalOption,
-  type SortedListInput,
+  type ISortedListSelection,
 } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { listOperations } from "./listOperations.ts";
@@ -26,9 +26,9 @@ const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+js
 
 /** The query of one page: `filter[read]` is written as `true` or `false`. */
 function notificationListQuery(
-  input: SortedListInput<NotificationFilter> | undefined,
+  input: ISortedListSelection<NotificationFilter> | undefined,
   after: string | undefined,
-): IResult<Record<string, string | number>, ApiError> {
+): IResult<Record<string, string | number>, IApiError> {
   const read = input?.filter?.read;
   const filter = { ...input?.filter, read: read === undefined ? undefined : String(read) };
   return listQuery({ ...input, filter }, after);
@@ -38,7 +38,7 @@ function notificationListQuery(
 function toVersioned(
   answer: { readonly data: unknown; readonly etag: string | null },
   operation: string,
-): IResult<VersionedNotification, ApiError> {
+): IResult<VersionedNotification, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(operation));
   const notification = toResource<Notification>(answer.data, { operation, type: TYPE });
   return notification.isOk ? ok({ ...notification.value, etag: answer.etag }) : notification;

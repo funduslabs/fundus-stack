@@ -1,4 +1,4 @@
-import type { ApiError } from "../interfaces/ApiError.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
 
 /**
  * The `internal` (`502`) error of a success answer with an undocumented body.
@@ -7,7 +7,7 @@ import type { ApiError } from "../interfaces/ApiError.ts";
  * @param operation - The operation that was answered.
  * @returns The error.
  */
-export function malformedAnswer(service: string, operation: string): ApiError {
+export function malformedAnswer(service: string, operation: string): IApiError {
   return {
     code: "internal",
     detail: `The ${service} answered ${operation} with an unexpected body.`,

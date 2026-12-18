@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 
@@ -7,7 +7,7 @@ import { platformError } from "../errors/platformError.ts";
  * in a browser must be the origin of the page itself, so the session's
  * `fetch` is never handed a request for another site.
  */
-export function moduleOrigin(platformUrl: string): IResult<string, ApiError> {
+export function moduleOrigin(platformUrl: string): IResult<string, IApiError> {
   const origin = new URL(platformUrl, globalThis.location?.href).origin;
   const page = globalThis.location?.origin;
   if (page !== undefined && origin !== page) {

@@ -1,4 +1,4 @@
-import { type ApiError, type FetchFunction, toErrorResponse } from "@fundusstack/api-client";
+import { type IApiError, type IFetchFunction, toErrorResponse } from "@fundusstack/api-client";
 import { attempt, err, type IResult, isErrorCode, ok } from "@fundusstack/core";
 import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
 import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";
@@ -27,7 +27,7 @@ import { tenantOrigin } from "./tenantOrigin.ts";
  * @param input - The transport, platform URL, `fetch` and tenant of the client.
  * @returns The `fetch`.
  */
-export function createTransportFetch(input: TransportFetchInput): FetchFunction {
+export function createTransportFetch(input: TransportFetchInput): IFetchFunction {
   const { transport } = input;
   if ("tenantId" in input && (typeof input.tenantId !== "string" || input.tenantId === "")) {
     return refuseEvery(platformError("bad_request", "The request names no tenant."));
@@ -59,7 +59,7 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
   const send = reachPlatform(input.fetch);
   const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
   if (internal !== undefined && !internal.isOk) return refuseEvery(internal.error);
-  const credentialOf = async (): Promise<IResult<PlatformCredential, ApiError>> => {
+  const credentialOf = async (): Promise<IResult<PlatformCredential, IApiError>> => {
     // A transport of the caller may still reject instead of returning its failure.
     const attempted = await attempt(() => transport.credential());
     if (!attempted.isOk) return err(failureOfCredential(attempted.error));
@@ -102,12 +102,12 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
 }
 
 /** A `fetch` that answers every request with the same error. */
-function refuseEvery(error: ApiError): FetchFunction {
+function refuseEvery(error: IApiError): IFetchFunction {
   return async () => toErrorResponse(error);
 }
 
 /** The error of a credential that could not be had: its code and status when it has them, else `unavailable`. */
-function failureOfCredential(error: unknown): ApiError {
+function failureOfCredential(error: unknown): IApiError {
   if (error instanceof Error && "code" in error && isErrorCode(error.code)) {
     const status = "status" in error && typeof error.status === "number" ? error.status : undefined;
     const coded = platformError(error.code, error.message);

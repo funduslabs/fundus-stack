@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { attempt, createUuidV7, type IEventEnvelope, type IResult } from "@fundusstack/core";
 import {
-  type ApiError,
+  type IApiError,
   createPlatformClient,
   createServiceCredentials,
   handleDeletionEvent,
@@ -353,7 +353,7 @@ function send(response: ServerResponse, answer: SampleAnswer): void {
 }
 
 /** The value of a call of the platform SDK; its error fails the request, as a thrown error did before. */
-function valueOf<TValue>(result: IResult<TValue, ApiError>): TValue {
+function valueOf<TValue>(result: IResult<TValue, IApiError>): TValue {
   if (!result.isOk) throw new Error(result.error.detail);
   return result.value;
 }

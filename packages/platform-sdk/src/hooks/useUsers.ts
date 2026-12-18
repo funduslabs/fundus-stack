@@ -1,4 +1,4 @@
-import type { SortedListInput } from "@fundusstack/api-client";
+import type { ISortedListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { User } from "../interfaces/User.ts";
 import type { UserFilter } from "../interfaces/UserFilter.ts";
@@ -12,7 +12,7 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useUsers(
-  input?: SortedListInput<UserFilter>,
+  input?: ISortedListSelection<UserFilter>,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<User>, string | undefined>> {
   return usePlatformList({
     key: ["users", "list"],

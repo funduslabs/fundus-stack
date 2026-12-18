@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { type ApiError, jsonApiAccept } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept } from "@fundusstack/api-client";
 import { jsonApiContent } from "../constants/jsonApiContent.ts";
 import { answerOf } from "./answerOf.ts";
 import { listQuery } from "@fundusstack/api-client";
@@ -12,11 +12,11 @@ import { signalOption } from "@fundusstack/api-client";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
-import type { PageCursor } from "@fundusstack/api-client";
+import type { IPageCursor } from "@fundusstack/api-client";
 import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { RequestOptions } from "@fundusstack/api-client";
+import type { IRequestSettings } from "@fundusstack/api-client";
 import type { ServiceAccountCredentialsResource } from "../interfaces/ServiceAccountCredentialsResource.ts";
 
 /** The client secrets and public keys of service accounts (`/organization/service-accounts/{serviceAccountId}/service-account-credentials`). */
@@ -27,9 +27,9 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
   /** One page of the credentials of a service account. */
   const page = async (
     serviceAccountId: string,
-    input: (PageSizeInput & RequestOptions) | undefined,
+    input: (PageSizeInput & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<ServiceAccountCredential>, ApiError>> => {
+  ): Promise<IResult<PlatformPage<ServiceAccountCredential>, IApiError>> => {
     const checkedServiceAccountId = requireId(serviceAccountId, "service account");
     if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
     const query = listQuery(input, after);
@@ -57,7 +57,7 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
   };
   return {
     list: (serviceAccountId, input) => readPages((after) => page(serviceAccountId, input, after)),
-    page: (serviceAccountId, input?: PageSizeInput & PageCursor & RequestOptions) =>
+    page: (serviceAccountId, input?: PageSizeInput & IPageCursor & IRequestSettings) =>
       page(serviceAccountId, input, input?.after),
     create: async (input) => {
       const kind = input.kind ?? "secret";

@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { ResourceReading } from "../interfaces/ResourceReading.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IResourceReading } from "../interfaces/IResourceReading.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 
 /**
@@ -14,8 +14,8 @@ import { malformedAnswer } from "../errors/malformedAnswer.ts";
 export function toResource<TResource>(
   service: string,
   value: unknown,
-  reading: ResourceReading,
-): IResult<TResource, ApiError> {
+  reading: IResourceReading,
+): IResult<TResource, IApiError> {
   if (
     !isRecord(value) ||
     value.type !== reading.type ||

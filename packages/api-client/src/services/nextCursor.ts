@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 
 /**
@@ -15,7 +15,7 @@ export function nextCursor(
   service: string,
   link: string | null | undefined,
   operation: string,
-): IResult<string | undefined, ApiError> {
+): IResult<string | undefined, IApiError> {
   if (link === null || link === undefined) return ok(undefined);
   const cursors = URL.canParse(link, "http://service.invalid")
     ? new URL(link, "http://service.invalid").searchParams.getAll("page[after]")

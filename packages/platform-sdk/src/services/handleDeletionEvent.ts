@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { createPlatformClient } from "./createPlatformClient.ts";
 import { platformError } from "../errors/platformError.ts";
@@ -29,7 +29,7 @@ import type { PlatformClient } from "../interfaces/PlatformClient.ts";
  */
 export async function handleDeletionEvent(
   input: DeletionEventInput,
-): Promise<IResult<DeletionOutcome, ApiError>> {
+): Promise<IResult<DeletionOutcome, IApiError>> {
   const { event, serviceSlug } = input;
   if (event.type === "platform.tenant.purge_due") return handleTenantPurge(input, clientOf(input));
   if (event.type !== "platform.product.purge_due") return ok("ignored");
@@ -51,7 +51,7 @@ function clientOf(input: DeletionEventInput): PlatformClient {
 async function handleTenantPurge(
   input: DeletionEventInput,
   platform: PlatformClient,
-): Promise<IResult<DeletionOutcome, ApiError>> {
+): Promise<IResult<DeletionOutcome, IApiError>> {
   const deleted = await deleteDataOf(input);
   if (!deleted.isOk) return deleted;
   const confirmed = await platform.deletionConfirmations.confirm("platform.tenant.purge_due");
@@ -63,7 +63,7 @@ async function handleTenantPurge(
 async function handleProductPurge(
   input: DeletionEventInput,
   platform: PlatformClient,
-): Promise<IResult<DeletionOutcome, ApiError>> {
+): Promise<IResult<DeletionOutcome, IApiError>> {
   const pending = await platform.deletionConfirmations.get("platform.product.purge_due");
   if (!pending.isOk) return isGone(pending.error) ? ok("notPending") : pending;
   if (pending.value.confirmedAt !== null) return ok("alreadyDone");
@@ -76,7 +76,7 @@ async function handleProductPurge(
 }
 
 /** Runs the service's deletion; what it returns or throws as failure becomes the error. */
-async function deleteDataOf(input: DeletionEventInput): Promise<IResult<void, ApiError>> {
+async function deleteDataOf(input: DeletionEventInput): Promise<IResult<void, IApiError>> {
   const run = await attempt(() => input.deleteData(input.event.tenantId));
   const outcome = run.isOk ? run.value : run;
   if (outcome.isOk) return ok(undefined);
@@ -87,7 +87,7 @@ async function deleteDataOf(input: DeletionEventInput): Promise<IResult<void, Ap
 }
 
 /** Whether an error says that the platform waits for nothing: no such tenant, or no token for it. */
-function isGone(error: ApiError): boolean {
+function isGone(error: IApiError): boolean {
   return error.status === 404 || error.errors.some(({ code }) => code === "invalid_target");
 }
 
