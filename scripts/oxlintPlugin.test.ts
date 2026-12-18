@@ -289,6 +289,25 @@ void describe("fundus/module-state", () => {
     deepStrictEqual(lines("service-x/src/services/forbidden.ts", source), [1, 2, 3, 4, 5, 6, 7]);
   });
 
+  void it("allows Playwright's extended test and members of an imported JSON module", () => {
+    const allowed = [
+      'import { test as base } from "playwright/test";',
+      'import packageJson from "../package.json" with { type: "json" };',
+      "export const test = base.extend({});",
+      "export const VERSION = packageJson.version;",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/allowed.ts", allowed), []);
+    const forbidden = [
+      'import { other } from "./other.ts";',
+      'import { test } from "vitest";',
+      "const extended = test.extend({});",
+      "const version = other.version;",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/forbidden.ts", forbidden), [3, 4]);
+  });
+
   void it("allows the meta object and story objects in a stories file", () => {
     const source =
       "const meta = { title: 'Card' };\nexport default meta;\nexport const Plain = story({ args: {} });\n";
