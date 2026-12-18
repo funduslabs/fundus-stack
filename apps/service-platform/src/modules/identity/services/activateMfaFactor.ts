@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -9,32 +11,40 @@ import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Activates a pending authenticator app when the code is its current one:
  * marks a user `mfaEnabled`, generates the app's recovery codes and emits
  * `platform.mfa_factor.activated` and `platform.recovery_codes.generated`. Returns the active
  * app with the recovery codes (shown once), or `undefined` for a wrong code.
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the realm, the pending app, the code and the key ring.
+ * @returns The activated app, `undefined` for a wrong code, or why it failed.
  */
 export async function activateMfaFactor(
   context: RequestContext,
   input: ActivateMfaFactorInput,
-): Promise<ActivatedMfaFactor | undefined> {
+): Promise<IResult<ActivatedMfaFactor | undefined, RequestError>> {
   const { transaction, realm, factor } = input;
-  const secret = orThrowHttpError(
-    decryptSecret({
-      keyRing: input.keyRing,
-      ciphertext: factor.secret,
-      associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
-    }),
-  );
-  const counter = findTotpCounter({ secret, code: input.code, at: Date.now(), lastUsedCounter: null });
-  if (counter === undefined) return undefined;
+  const secret = decryptSecret({
+    keyRing: input.keyRing,
+    ciphertext: factor.secret,
+    associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
+  });
+  if (!secret.isOk) return secret;
+  const counter = findTotpCounter({
+    secret: secret.value,
+    code: input.code,
+    at: Date.now(),
+    lastUsedCounter: null,
+  });
+  if (counter === undefined) return ok(undefined);
   const activated = await updateMfaFactor(transaction, {
     factorId: factor.id,
     changes: { status: "active", lastUsedCounter: counter, activatedAt: new Date() },
   });
+  if (!activated.isOk) return activated;
   if (realm.kind === "user")
     await setUserMfaEnabled(transaction, { userId: factor.subjectId, mfaEnabled: true });
   await emitEvent(transaction, {
@@ -42,6 +52,6 @@ export async function activateMfaFactor(
     actor: { type: "user", id: factor.subjectId },
     data: { factorId: factor.id },
   });
-  const recoveryCodes = await generateRecoveryCodes(context, { transaction, realm, factor: activated });
-  return { factor: activated, recoveryCodes };
+  const recoveryCodes = await generateRecoveryCodes(context, { transaction, realm, factor: activated.value });
+  return ok({ factor: activated.value, recoveryCodes });
 }

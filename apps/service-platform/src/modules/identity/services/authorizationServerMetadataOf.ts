@@ -1,17 +1,15 @@
 import type { AuthorizationServerMetadata } from "../../../interfaces/AuthorizationServerMetadata.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The Authorization Server Metadata (RFC 8414) of the host's tenant: its
  * issuer, the endpoints under `/api/platform/v1/auth/oauth/` and what they
  * support. Products find the JWKS through it (`jwks_uri`).
+ *
+ * @param issuer - The issuer of the host's tenant.
+ * @returns The metadata.
  */
-export function authorizationServerMetadataOf(context: RequestContext): AuthorizationServerMetadata {
-  const issuer = tenantIssuerOf(context, orThrowHttpError(requestTenantOf(context)));
+export function authorizationServerMetadataOf(issuer: string): AuthorizationServerMetadata {
   const endpoint = (name: string): string => `${issuer}api/platform/v1/auth/oauth/${name}`;
   return {
     issuer,

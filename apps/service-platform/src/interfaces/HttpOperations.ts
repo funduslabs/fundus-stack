@@ -23,11 +23,11 @@ import type { UserPrincipal } from "./UserPrincipal.ts";
  * module (07 Code style § 7.8 (5)).
  */
 export interface HttpOperations {
-  /** The principal of a browser session; identity's. */
+  /** The principal of a browser session (`undefined` when it does not check out); identity's. */
   readonly authenticateSession: (
     context: RequestContext,
     input: AuthenticateSessionInput,
-  ) => Promise<Principal | undefined>;
+  ) => Promise<IResult<Principal | undefined, RequestError>>;
   /** The user of an OAuth access token; identity's. */
   readonly authenticateOAuthAccessToken: (
     context: RequestContext,
@@ -61,7 +61,7 @@ export interface HttpOperations {
     token: string,
   ) => Promise<{ readonly tenantId: string } | undefined>;
   /** The modules of the request's tenant and user; registry's. */
-  readonly lookupModules: (context: RequestContext) => Promise<ModuleLookupAnswer>;
+  readonly lookupModules: (context: RequestContext) => Promise<IResult<ModuleLookupAnswer, RequestError>>;
   /** Signs a client certificate of a tenant; trust's. */
   readonly signTenantClientCertificate: (
     context: ApplicationContext,

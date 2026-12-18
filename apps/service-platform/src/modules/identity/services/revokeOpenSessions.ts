@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RevokeSessionsInput } from "../interfaces/RevokeSessionsInput.ts";
@@ -7,11 +9,15 @@ import { updateSession } from "../repositories/updateSession.ts";
 /**
  * Revokes every session of a user that has not ended yet, except the one
  * to keep, and emits one `platform.session.revoked` per session.
+ *
+ * @param _context - The context of the application.
+ * @param input - The transaction, the user, the session to keep, the reason and the actor.
+ * @returns Nothing, or why a session could not be revoked.
  */
 export async function revokeOpenSessions(
   _context: ApplicationContext,
   input: RevokeSessionsInput,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const now = new Date();
   const sessions = await lockOpenSessionsOfSubject(input.transaction, {
     subjectId: input.userId,
@@ -21,11 +27,16 @@ export async function revokeOpenSessions(
     (session) => session.expiresAt > now && session.id !== input.keepSessionId,
   );
   for (const session of revocable) {
-    await updateSession(input.transaction, { sessionId: session.id, changes: { revokedAt: now } });
+    const revoked = await updateSession(input.transaction, {
+      sessionId: session.id,
+      changes: { revokedAt: now },
+    });
+    if (!revoked.isOk) return revoked;
     await emitEvent(input.transaction, {
       type: "platform.session.revoked",
       actor: input.actor,
       data: { sessionId: session.id, reason: input.reason },
     });
   }
+  return ok(undefined);
 }

@@ -1,5 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
@@ -8,37 +8,43 @@ import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { wrongCodeError } from "./wrongCodeError.ts";
 
 /**
  * Activates one of the caller's pending authenticator apps with its first
  * code and returns its recovery codes once. An app of someone else or an
  * unknown one is `404`, an active one `409`, a wrong code `422`.
+ *
+ * @param context - The context of the request.
+ * @param input - The user, the app and the code.
+ * @returns The active app with its recovery codes, or why it was not activated.
  */
 export async function verifyUserMfaFactor(
   context: RequestContext,
   input: VerifyUserMfaFactorInput,
-): Promise<ActivatedMfaFactor> {
+): Promise<IResult<ActivatedMfaFactor, RequestError>> {
   const realm = userRealmOf(context);
-  const keyRing = await mfaKeyRingOf(context, realm);
-  return withRealmTransaction(context, {
-    realm,
+  if (!realm.isOk) return realm;
+  const keyRing = await mfaKeyRingOf(context, realm.value);
+  return runRealmTransaction(context, {
+    realm: realm.value,
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
-      if (factor === undefined) throw toHttpError(notFoundError("The authenticator app"));
+      if (factor === undefined) return err(notFoundError("The authenticator app"));
       if (factor.status === "active") {
-        throw new FundusError("conflict", "The authenticator app is active already.", { status: 409 });
+        return err({ code: "conflict", detail: "The authenticator app is active already." });
       }
       const activated = await activateMfaFactor(context, {
         transaction,
-        realm,
+        realm: realm.value,
         factor,
         code: input.code,
         keyRing,
       });
-      if (activated === undefined) throw wrongCodeError("/data/attributes/code");
-      return activated;
+      if (!activated.isOk) return activated;
+      if (activated.value === undefined) return err(wrongCodeError("/data/attributes/code"));
+      return ok(activated.value);
     },
   });
 }

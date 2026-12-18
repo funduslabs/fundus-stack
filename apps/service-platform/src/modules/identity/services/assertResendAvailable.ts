@@ -1,17 +1,23 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { SignIn } from "../interfaces/SignIn.ts";
 
 /**
- * Throws `429` `rate_limited` with `Retry-After` when the code of a sign-in
- * may not be sent again yet, or no resend is left.
+ * Refuses with `429` `rate_limited` and `Retry-After` when the code of a
+ * sign-in may not be sent again yet, or no resend is left.
+ *
+ * @param signIn - The sign-in.
+ * @param at - Now.
+ * @returns Nothing, or the `429`.
  */
-export function assertResendAvailable(signIn: SignIn, at: Date): void {
+export function assertResendAvailable(signIn: SignIn, at: Date): IResult<void, RequestError> {
   const availableAt = signIn.resendsRemaining > 0 ? signIn.resendAvailableAt : null;
-  if (availableAt !== null && availableAt.getTime() <= at.getTime()) return;
+  if (availableAt !== null && availableAt.getTime() <= at.getTime()) return ok(undefined);
   const until = availableAt ?? signIn.expiresAt;
   const retryAfter = String(Math.max(1, Math.ceil((until.getTime() - at.getTime()) / 1000)));
-  throw new FundusError("rate_limited", "The code cannot be sent again yet.", {
-    status: 429,
-    details: { headers: { "retry-after": retryAfter } },
+  return err({
+    code: "rate_limited",
+    detail: "The code cannot be sent again yet.",
+    headers: { "retry-after": retryAfter },
   });
 }

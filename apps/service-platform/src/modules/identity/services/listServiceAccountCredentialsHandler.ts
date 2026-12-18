@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListServiceAccountCredentialsRequest } from "../interfaces/ListServiceAccountCredentialsRequest.ts";
 import { credentialListResult } from "./credentialListResult.ts";
@@ -7,14 +8,19 @@ import { listServiceAccountCredentials } from "./listServiceAccountCredentials.t
 /**
  * `GET /organization/service-accounts/{id}/credentials`: a page of the
  * service account's client secrets and public keys.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be listed.
  */
 export async function listServiceAccountCredentialsHandler(
   context: RequestContext,
   input: ListServiceAccountCredentialsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const page = await listServiceAccountCredentials(context, {
     serviceAccountId: input.path.id,
     query: input.query,
   });
-  return credentialListResult(context, { page, query: input.query });
+  if (!page.isOk) return page;
+  return ok(credentialListResult(context, { page: page.value, query: input.query }));
 }

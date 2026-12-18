@@ -1,6 +1,8 @@
-import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { OperatorAccessReset } from "../interfaces/OperatorAccessReset.ts";
@@ -25,35 +27,25 @@ const SESSION_REASON = "operator_access_reset";
  * `platform.operator.access_reset` by the system, also when nothing was
  * left to delete, so every use is recorded. An address that is not in
  * `platform.operators` is `404` `not_found`.
+ *
+ * @param context - The context of the application.
+ * @param input - The address of the operator.
+ * @returns What the reset did, or why it was refused.
  */
 export async function resetOperatorAccess(
   context: ApplicationContext,
   input: OperatorAccessResetInput,
-): Promise<OperatorAccessReset> {
+): Promise<IResult<OperatorAccessReset, RequestError>> {
   const email = input.email.toLowerCase();
   if (!context.config.operators.some((operator) => operator.toLowerCase() === email)) {
-    throw new FundusError("not_found", `${input.email} is no operator of platform.operators.`, {
-      status: 404,
-    });
+    return err({ code: "not_found", detail: `${input.email} is no operator of platform.operators.` });
   }
   const operatorId = operatorIdOf(email);
-  return withTenantTransaction(context, {
+  return runTenantTransaction(context, {
     tenantId: operatorPartition,
-    work: async (transaction): Promise<OperatorAccessReset> => {
-      const now = new Date();
-      const sessions = await lockOpenSessionsOfSubject(transaction, {
-        subjectId: operatorId,
-        createdUntil: now,
-      });
-      const revocable = sessions.filter((session) => session.expiresAt > now);
-      for (const session of revocable) {
-        await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });
-        await emitEvent(transaction, {
-          type: "platform.operator_session.revoked",
-          actor: { type: "system" },
-          data: { sessionId: session.id, reason: SESSION_REASON },
-        });
-      }
+    work: async (transaction) => {
+      const revokedSessions = await revokeSessionsOf(transaction, operatorId);
+      if (!revokedSessions.isOk) return revokedSessions;
       const deletedFactorIds = await deleteMfaFactorsOfSubject(transaction, { subjectId: operatorId });
       await deleteSignInRowsOfSubject(transaction, { subjectId: operatorId });
       await emitEvent(transaction, {
@@ -61,7 +53,27 @@ export async function resetOperatorAccess(
         actor: { type: "system" },
         data: { operatorId, deletedFactorIds },
       });
-      return { operatorId, deletedFactorIds, revokedSessions: revocable.length };
+      return ok({ operatorId, deletedFactorIds, revokedSessions: revokedSessions.value });
     },
   });
+}
+
+/** Revokes the open sessions of the operator and returns how many. */
+async function revokeSessionsOf(
+  transaction: TenantTransaction,
+  operatorId: string,
+): Promise<IResult<number, RequestError>> {
+  const now = new Date();
+  const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId: operatorId, createdUntil: now });
+  const revocable = sessions.filter((session) => session.expiresAt > now);
+  for (const session of revocable) {
+    const revoked = await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });
+    if (!revoked.isOk) return revoked;
+    await emitEvent(transaction, {
+      type: "platform.operator_session.revoked",
+      actor: { type: "system" },
+      data: { sessionId: session.id, reason: SESSION_REASON },
+    });
+  }
+  return ok(revocable.length);
 }

@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { listApplications } from "./listApplications.ts";
@@ -11,14 +13,20 @@ import type { ListApplicationsRequest } from "../interfaces/ListApplicationsRequ
 
 /**
  * `GET /organization/applications`: a page of the organization's applications.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be listed.
  */
 export async function listApplicationsHandler(
   context: RequestContext,
   input: ListApplicationsRequest,
-): Promise<OperationResult> {
-  const page = await listApplications(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listApplications(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((application) =>
@@ -28,5 +36,5 @@ export async function listApplicationsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

@@ -1,14 +1,17 @@
-import { toHttpError } from "@fundusstack/server";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
+import type { Application } from "../interfaces/Application.ts";
 import type { DecideAuthorizationInput } from "../interfaces/DecideAuthorizationInput.ts";
 import type { DecidedAuthorization } from "../interfaces/DecidedAuthorization.ts";
-import type { Decision } from "../interfaces/Decision.ts";
+import type { PendingAuthorization } from "../interfaces/PendingAuthorization.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
 import { lockSessionAuthorization } from "../repositories/lockSessionAuthorization.ts";
@@ -20,7 +23,14 @@ import { issueAuthorizationCode } from "./issueAuthorizationCode.ts";
 import { mayUseProduct } from "./mayUseProduct.ts";
 import { readAuthorization } from "./readAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+
+/** What the transaction of a decision knows besides the request. */
+interface DecisionStep {
+  readonly transaction: TenantTransaction;
+  readonly authorization: PendingAuthorization;
+  readonly application: Application;
+  readonly back: (parameters: Readonly<Record<string, string>>) => string;
+}
 
 /**
  * Records the user's decision on a pending authorization of their own
@@ -28,82 +38,132 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * application is active (`unauthorized_client` otherwise) and, with a
  * product, the user may still use it (`access_denied` otherwise),
  * remembers the consents, emits `platform.authorized_application.created` or
- * `.updated`, and redirects with a new code. A decided authorization is
- * `409`; another session's, expired or unknown `404`.
+ * `.updated`, and redirects with a new code.
+ *
+ * @param context - The request.
+ * @param input - The authorization and the decision.
+ * @returns The decided authorization; a decided one is `409`, another session's, expired or unknown `404`.
  */
 export async function decideAuthorization(
   context: RequestContext,
   input: DecideAuthorizationInput,
-): Promise<DecidedAuthorization> {
+): Promise<IResult<DecidedAuthorization, RequestError>> {
   const session = sessionOfPrincipal(context);
+  if (!session.isOk) return session;
   const view = await readAuthorization(context, { authorizationId: input.authorizationId });
-  const product = view.authorization.product;
+  if (!view.isOk) return view;
+  const product = view.value.authorization.product;
   const usable =
-    product === null || (await mayUseProduct(context, { principal: session.principal, product }));
-  const decision = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
-    work: async (transaction): Promise<Decision> => {
+    product === null
+      ? ok(true)
+      : await mayUseProduct(context, { principal: session.value.principal, product });
+  if (!usable.isOk) return usable;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const issuer = tenantIssuerOf(context, tenant.value);
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: async (transaction): Promise<IResult<DecidedAuthorization, RequestError>> => {
       const authorization = await lockSessionAuthorization(transaction, {
         authorizationId: input.authorizationId,
-        sessionId: session.credential.sessionId,
+        sessionId: session.value.credential.sessionId,
       });
-      if (authorization === undefined) return { kind: "not_found" };
-      if (authorization.status !== "pending") return { kind: "conflict" };
+      if (authorization === undefined) return err(notFoundError("The authorization"));
+      if (authorization.status !== "pending") {
+        return err({ code: "conflict", detail: "The authorization was decided already." });
+      }
       const application = await findApplication(transaction, { applicationId: authorization.applicationId });
-      if (application === undefined) return { kind: "not_found" };
+      if (application === undefined) return err(notFoundError("The authorization"));
       const back = (parameters: Readonly<Record<string, string>>): string =>
-        authorizationRedirectOf(context, {
+        authorizationRedirectOf(issuer, {
           redirectUri: authorization.redirectUri,
           state: authorization.state,
           parameters,
         });
-      const refusal = !input.approved
-        ? { error: "access_denied", error_description: "The user denied the authorization." }
-        : application.status !== "active"
-          ? { error: "unauthorized_client", error_description: "The application is blocked." }
-          : !usable
-            ? { error: "access_denied", error_description: "The user may not use this product." }
-            : undefined;
-      if (refusal !== undefined) {
-        const denied = await setAuthorizationStatus(transaction, { id: authorization.id, status: "denied" });
-        return { kind: "done", authorization: denied, application, redirectUri: back(refusal) };
-      }
-      const subject = { userId: authorization.userId, applicationId: authorization.applicationId };
-      const before = (await listConsentRows(transaction, subject)).map((row) => row.consent);
-      const at = new Date();
-      if (authorization.product !== null) {
-        await upsertConsent(transaction, { ...subject, product: authorization.product, claims: [], at });
-      }
-      if (authorization.claims.length > 0) {
-        await upsertConsent(transaction, { ...subject, product: null, claims: authorization.claims, at });
-      }
-      const after = (await listConsentRows(transaction, subject)).map((row) => row.consent);
-      const type = consentEventOf({ before, after });
-      if (type !== undefined) {
-        await emitEvent(transaction, {
-          type,
-          actor: principalActorOf(context),
-          data: {
-            ...subject,
-            products: after.flatMap((consent) => (consent.product === null ? [] : [consent.product])),
-            claims: after.find((consent) => consent.product === null)?.claims ?? [],
-          },
-        });
-      }
-      const code = await issueAuthorizationCode(context, {
-        transaction,
-        draft: authorization,
-      });
-      const approved = await setAuthorizationStatus(transaction, {
-        id: authorization.id,
-        status: "approved",
-      });
-      return { kind: "done", authorization: approved, application, redirectUri: back({ code }) };
+      const step = { transaction, authorization, application, back };
+      const refusal = refusalOf({ approved: input.approved, application, usable: usable.value });
+      return refusal === undefined ? approve(context, step) : deny(step, refusal);
     },
   });
-  if (decision.kind === "not_found") throw toHttpError(notFoundError("The authorization"));
-  if (decision.kind === "conflict") {
-    throw new FundusError("conflict", "The authorization was decided already.", { status: 409 });
+}
+
+/** Why the authorization is refused, as the error parameters of the redirect; `undefined` to approve it. */
+function refusalOf(input: {
+  readonly approved: boolean;
+  readonly application: Application;
+  readonly usable: boolean;
+}): Readonly<Record<string, string>> | undefined {
+  if (!input.approved) {
+    return { error: "access_denied", error_description: "The user denied the authorization." };
   }
-  return decision;
+  if (input.application.status !== "active") {
+    return { error: "unauthorized_client", error_description: "The application is blocked." };
+  }
+  if (!input.usable)
+    return { error: "access_denied", error_description: "The user may not use this product." };
+  return undefined;
+}
+
+/** Marks the authorization denied and redirects with the refusal. */
+async function deny(
+  step: DecisionStep,
+  refusal: Readonly<Record<string, string>>,
+): Promise<IResult<DecidedAuthorization, RequestError>> {
+  const denied = await setAuthorizationStatus(step.transaction, {
+    id: step.authorization.id,
+    status: "denied",
+  });
+  if (!denied.isOk) return denied;
+  return ok({ authorization: denied.value, application: step.application, redirectUri: step.back(refusal) });
+}
+
+/** Remembers the consents, issues a code and marks the authorization approved. */
+async function approve(
+  context: RequestContext,
+  step: DecisionStep,
+): Promise<IResult<DecidedAuthorization, RequestError>> {
+  const { transaction, authorization } = step;
+  const remembered = await rememberConsents(context, step);
+  if (!remembered.isOk) return remembered;
+  const code = await issueAuthorizationCode(context, { transaction, draft: authorization });
+  if (!code.isOk) return code;
+  const approved = await setAuthorizationStatus(transaction, { id: authorization.id, status: "approved" });
+  if (!approved.isOk) return approved;
+  return ok({
+    authorization: approved.value,
+    application: step.application,
+    redirectUri: step.back({ code: code.value }),
+  });
+}
+
+/** Records the consents of the authorization and emits the change of the authorized application. */
+async function rememberConsents(
+  context: RequestContext,
+  step: DecisionStep,
+): Promise<IResult<void, RequestError>> {
+  const { transaction, authorization } = step;
+  const subject = { userId: authorization.userId, applicationId: authorization.applicationId };
+  const before = (await listConsentRows(transaction, subject)).map((row) => row.consent);
+  const at = new Date();
+  const consents = [
+    ...(authorization.product === null ? [] : [{ product: authorization.product, claims: [] }]),
+    ...(authorization.claims.length > 0 ? [{ product: null, claims: authorization.claims }] : []),
+  ];
+  for (const consent of consents) {
+    const upserted = await upsertConsent(transaction, { ...subject, ...consent, at });
+    if (!upserted.isOk) return upserted;
+  }
+  const after = (await listConsentRows(transaction, subject)).map((row) => row.consent);
+  const type = consentEventOf({ before, after });
+  if (type === undefined) return ok(undefined);
+  await emitEvent(transaction, {
+    type,
+    actor: principalActorOf(context),
+    data: {
+      ...subject,
+      products: after.flatMap((consent) => (consent.product === null ? [] : [consent.product])),
+      claims: after.find((consent) => consent.product === null)?.claims ?? [],
+    },
+  });
+  return ok(undefined);
 }

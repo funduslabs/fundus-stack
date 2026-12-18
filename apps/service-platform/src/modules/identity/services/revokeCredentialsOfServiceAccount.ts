@@ -1,4 +1,5 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { ok } from "@fundusstack/core";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
@@ -21,15 +22,15 @@ const REASONS: Readonly<Record<string, string>> = {
 export const revokeCredentialsOfServiceAccount: EventConsumer = async (context, event) => {
   const reason = REASONS[event.type];
   const serviceAccountId = (event.data as Readonly<Record<string, unknown>>)["serviceAccountId"];
-  if (reason === undefined || typeof serviceAccountId !== "string") return;
-  await withTenantTransaction(context, {
+  if (reason === undefined || typeof serviceAccountId !== "string") return ok(undefined);
+  return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const credentials = await lockOpenCredentialsOfServiceAccount(transaction, {
         serviceAccountId,
         createdUntil: new Date(event.occurredAt),
       });
-      await endServiceAccountCredentials({ transaction, credentials, actor: event.actor, reason });
+      return endServiceAccountCredentials({ transaction, credentials, actor: event.actor, reason });
     },
   });
 };

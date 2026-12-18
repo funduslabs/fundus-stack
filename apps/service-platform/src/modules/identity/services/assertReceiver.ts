@@ -1,4 +1,5 @@
-import { WAY_OUT_AUDIENCE, toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { type RequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -17,21 +18,25 @@ import { oauthError } from "../../../errors/oauthError.ts";
  *
  * @param context - The request.
  * @param input - The calling service, the tenant and the receiver.
- * @returns Nothing.
+ * @returns Nothing, or `invalid_target`.
  */
-export async function assertReceiver(context: RequestContext, input: ReceiverInput): Promise<void> {
+export async function assertReceiver(
+  context: RequestContext,
+  input: ReceiverInput,
+): Promise<IResult<void, RequestError>> {
   const { service, tenantId, audience } = input;
   // The platform and the way out of the gateway belong to the installation: no tenant enables them.
   const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;
   const receiver = ofInstallation ? undefined : findRegisteredProduct(context, audience);
   if (!ofInstallation && (receiver === undefined || receiver.slug === service.slug)) {
-    throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
+    return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   const enabled = await isProductEnabled(context, { tenantId, product: service.slug });
   if (!enabled && !(audience === "platform" && input.mayBeDisabled)) {
-    throw toHttpError(oauthError("invalid_target", "this product is not enabled for the tenant"));
+    return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {
-    throw toHttpError(oauthError("invalid_target", "audience is not enabled for the tenant"));
+    return err(oauthError("invalid_target", "audience is not enabled for the tenant"));
   }
+  return ok(undefined);
 }

@@ -1,21 +1,19 @@
-import { toHttpError } from "@fundusstack/server";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import type { CreatedCredential } from "../interfaces/CreatedCredential.ts";
 import type { CreateCredentialInput } from "../interfaces/CreateCredentialInput.ts";
-import type { CredentialCreation } from "../interfaces/CredentialCreation.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
 import { insertCredential } from "../repositories/insertCredential.ts";
-import { credentialRefusalError } from "./credentialRefusalError.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** How many credentials of one service account may be open at a time: the one in use and its successor. */
 const MAX_OPEN_CREDENTIALS = 2;
@@ -31,43 +29,71 @@ const SECRET_PREFIX = "fcs_";
  * organization does not have is `404`; a taken name, or two open credentials already, `409`. The account is
  * locked while the credentials are counted, so concurrent calls cannot
  * exceed the limit.
+ *
+ * @param context - The context of the request.
+ * @param input - The service account and the credential to create.
+ * @returns The credential with its secret, or why it was not created.
  */
 export async function createServiceAccountCredential(
   context: RequestContext,
   input: CreateCredentialInput,
-): Promise<CreatedCredential> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+): Promise<IResult<CreatedCredential, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const { serviceAccountId } = input;
-  const creation = await withTenantTransaction(context, {
-    tenantId,
-    work: async (transaction): Promise<CredentialCreation> => {
-      const serviceAccount = orThrowHttpError(
-        await loadManageableServiceAccount(context, { transaction, serviceAccountId }),
-      );
-      if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: async (transaction) => {
+      const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
+      if (!serviceAccount.isOk) return serviceAccount;
+      if (serviceAccount.value === undefined) return err(notFoundError("The service account"));
       const open = await findOpenCredentials(transaction, { serviceAccountId });
-      if (open.length >= MAX_OPEN_CREDENTIALS) return { kind: "limit_reached" };
-      const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;
-      const credential = await insertCredential(transaction, {
-        id: createUuidV7(),
-        serviceAccountId,
-        kind: input.kind,
-        name: input.name,
-        secretHash: secret === undefined ? null : hashToken(secret),
-        publicKey: input.publicKey ?? null,
-      });
-      if (credential === undefined) return { kind: "name_taken" };
-      await emitEvent(transaction, {
-        type: "platform.service_account_credential.created",
-        actor: principalActorOf(context),
-        data: { credentialId: credential.id, serviceAccountId, kind: credential.kind },
-      });
-      return { kind: "created", credential, ...(secret === undefined ? {} : { secret }) };
+      if (open.length >= MAX_OPEN_CREDENTIALS) {
+        return err({
+          code: "credential_limit_reached",
+          detail: "A service account has at most two credentials that are not revoked; revoke one first.",
+        });
+      }
+      return insertNewCredential(context, transaction, input);
     },
   });
-  if (creation.kind !== "created") throw credentialRefusalError(creation);
-  return {
-    credential: creation.credential,
-    ...(creation.secret === undefined ? {} : { secret: creation.secret }),
-  };
+}
+
+/**
+ * Inserts the credential and emits its event; a name another open
+ * credential of the account has is `409` `name_taken`.
+ *
+ * @param context - The context of the request.
+ * @param transaction - The transaction of the tenant.
+ * @param input - The service account and the credential to create.
+ * @returns The credential with its secret, or the refusal.
+ */
+async function insertNewCredential(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: CreateCredentialInput,
+): Promise<IResult<CreatedCredential, RequestError>> {
+  const { serviceAccountId } = input;
+  const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;
+  const credential = await insertCredential(transaction, {
+    id: createUuidV7(),
+    serviceAccountId,
+    kind: input.kind,
+    name: input.name,
+    secretHash: secret === undefined ? null : hashToken(secret),
+    publicKey: input.publicKey ?? null,
+  });
+  if (credential === undefined) {
+    return err({
+      code: "name_taken",
+      detail: "Another credential of the service account that is not revoked has this name.",
+      source: { pointer: "/data/attributes/name" },
+    });
+  }
+  await emitEvent(transaction, {
+    type: "platform.service_account_credential.created",
+    actor: principalActorOf(context),
+    data: { credentialId: credential.id, serviceAccountId, kind: credential.kind },
+  });
+  return ok({ credential, ...(secret === undefined ? {} : { secret }) });
 }

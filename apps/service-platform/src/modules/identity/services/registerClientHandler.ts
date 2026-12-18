@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { toClientRegistrationResponse } from "./toClientRegistrationResponse.ts";
 import { registerApplication } from "./registerApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,14 +7,20 @@ import type { RegisterClientRequest } from "../interfaces/RegisterClientRequest.
 
 /**
  * `POST /auth/oauth/register`: registers an application of the organization.
+ *
+ * @param context - The request.
+ * @param input - The validated body.
+ * @returns The answer, or the OAuth error.
  */
 export async function registerClientHandler(
   context: RequestContext,
   input: RegisterClientRequest,
-): Promise<OperationResult> {
-  return {
+): Promise<IResult<OperationResult, RequestError>> {
+  const registered = await registerApplication(context, input.body);
+  if (!registered.isOk) return registered;
+  return ok({
     status: 201,
-    document: toClientRegistrationResponse(await registerApplication(context, input.body)),
+    document: toClientRegistrationResponse(registered.value),
     headers: { "cache-control": "no-store" },
-  };
+  });
 }

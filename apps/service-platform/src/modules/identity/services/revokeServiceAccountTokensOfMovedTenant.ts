@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
@@ -9,10 +10,11 @@ import { revokeServiceAccountTokensOfTenant } from "../repositories/revokeServic
  * get new tokens at the new address.
  */
 export const revokeServiceAccountTokensOfMovedTenant: EventConsumer = async (context, event) => {
-  if (!isTenantAddressChangedEvent(event)) return;
+  if (!isTenantAddressChangedEvent(event)) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: (transaction) =>
       revokeServiceAccountTokensOfTenant(transaction, { createdUntil: new Date(event.occurredAt) }),
   });
+  return ok(undefined);
 };

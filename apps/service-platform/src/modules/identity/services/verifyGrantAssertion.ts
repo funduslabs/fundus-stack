@@ -1,5 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
-import { isUuid } from "@fundusstack/core";
+import { attempt, err, type IResult, isUuid, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
@@ -26,59 +26,58 @@ const MAX_LIFETIME_SECONDS = 300;
  *
  * @param context - The request.
  * @param input - The assertion and the service that presents it.
- * @returns The user and the tenant. Fails with `invalid_grant` when a check fails.
+ * @returns The user and the tenant, or `invalid_grant` when a check fails.
  */
 export async function verifyGrantAssertion(
   context: RequestContext,
   input: GrantAssertionInput,
-): Promise<GrantAssertionSubject> {
-  const claims = await verifiedClaimsOf(context, input);
+): Promise<IResult<GrantAssertionSubject, RequestError>> {
+  const verified = await verifiedClaimsOf(context, input);
+  if (!verified.isOk) return verified;
+  const claims = verified.value;
   const { aud, exp, jti, sub } = claims;
   const now = Math.floor(Date.now() / 1000);
-  if (typeof aud !== "string" || !tokenEndpointAudiencesOf(context).includes(aud)) throw refused();
-  if (exp === undefined || exp - now > MAX_LIFETIME_SECONDS + TOLERANCE_SECONDS) throw refused();
-  if (typeof jti !== "string" || jti === "" || sub === undefined || !isUuid(sub)) throw refused();
+  if (typeof aud !== "string" || !tokenEndpointAudiencesOf(context).includes(aud)) return err(refused());
+  if (exp === undefined || exp - now > MAX_LIFETIME_SECONDS + TOLERANCE_SECONDS) return err(refused());
+  if (typeof jti !== "string" || jti === "" || sub === undefined || !isUuid(sub)) return err(refused());
   const tenantId = tenantOf(context, claims);
+  if (tenantId === undefined) return err(refused());
   const digest = createHash("sha256").update(jti, "utf8").digest("base64url");
   const isNew = await reserveAssertionId(context, {
     key: `grant:${input.service.slug}:${digest}`,
     ttlMs: (exp - now + TOLERANCE_SECONDS + 1) * 1000,
   });
-  if (!isNew) throw refused();
-  return { userId: sub, tenantId };
+  return isNew ? ok({ userId: sub, tenantId }) : err(refused());
 }
 
 /** The claims of an assertion whose signature, `iss` and times hold. */
-async function verifiedClaimsOf(context: RequestContext, input: GrantAssertionInput): Promise<JWTPayload> {
+async function verifiedClaimsOf(
+  context: RequestContext,
+  input: GrantAssertionInput,
+): Promise<IResult<JWTPayload, RequestError>> {
   const jwks = input.service.config.jwks;
-  if (jwks === undefined) throw refused();
-  try {
-    const verified = await jwtVerify(
-      input.assertion,
-      createClientKeysResolver(context, { jwks, jwksUri: null }),
-      {
-        algorithms: [...clientAssertionAlgorithms],
-        issuer: input.service.slug,
-        clockTolerance: TOLERANCE_SECONDS,
-        requiredClaims: ["sub", "aud", "exp", "jti"],
-      },
-    );
-    return verified.payload;
-  } catch {
-    throw refused();
-  }
+  if (jwks === undefined) return err(refused());
+  const verified = await attempt(() =>
+    jwtVerify(input.assertion, createClientKeysResolver(context, { jwks, jwksUri: null }), {
+      algorithms: [...clientAssertionAlgorithms],
+      issuer: input.service.slug,
+      clockTolerance: TOLERANCE_SECONDS,
+      requiredClaims: ["sub", "aud", "exp", "jti"],
+    }),
+  );
+  return verified.isOk ? ok(verified.value.payload) : err(refused());
 }
 
-/** The tenant the assertion names, which must be the host's when there is one. */
-function tenantOf(context: RequestContext, claims: JWTPayload): string {
+/** The tenant the assertion names, which must be the host's when there is one; `undefined` otherwise. */
+function tenantOf(context: RequestContext, claims: JWTPayload): string | undefined {
   const named = claims["tenantId"];
   const host = context.tenant?.id;
   if (named === undefined && host !== undefined) return host;
-  if (typeof named !== "string" || !isUuid(named) || (host !== undefined && named !== host)) throw refused();
+  if (typeof named !== "string" || !isUuid(named) || (host !== undefined && named !== host)) return undefined;
   return named;
 }
 
 /** The one answer to every assertion that is not accepted. */
-function refused(): Error {
-  return toHttpError(oauthError("invalid_grant", "The assertion is not valid for this service."));
+function refused(): RequestError {
+  return oauthError("invalid_grant", "The assertion is not valid for this service.");
 }

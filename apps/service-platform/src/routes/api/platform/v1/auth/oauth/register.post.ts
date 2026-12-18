@@ -1,4 +1,4 @@
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import { readValidatedRequestBody, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -7,7 +7,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { clientRegistrationRequestSchema } from "../../../../../../modules/identity/schemas/clientRegistrationRequestSchema.ts";
 import { clientRegistrationResponseSchema } from "../../../../../../modules/identity/schemas/clientRegistrationResponseSchema.ts";
 import { registerClientHandler } from "../../../../../../modules/identity/services/registerClientHandler.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,6 +64,11 @@ export default defineHandler({
       schema: clientRegistrationRequestSchema,
       validationError: oauthValidationError,
     });
-    return registerClientHandler(orThrowHttpError(readRequestContext(event)), { body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await registerClientHandler(context.value, { body: body.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

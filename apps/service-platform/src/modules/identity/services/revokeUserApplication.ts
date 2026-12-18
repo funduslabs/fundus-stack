@@ -1,18 +1,17 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { UserApplicationInput } from "../interfaces/UserApplicationInput.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
-
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+
 /**
  * Revokes a user's authorisation of an application: every consent of the
  * user to it, its grants and their tokens, at once, with
@@ -21,26 +20,47 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * `platform.manage_users` have (`403`); an unknown user or an application
  * the user never authorised is `404`. `If-Match` is not required; when
  * sent, a mismatch is `412` (policy 08 § 8.10 (4)).
+ *
+ * @param context - The context of the request.
+ * @param input - The user, the application and `If-Match`.
+ * @returns Nothing, or why the authorisation was not revoked.
  */
 export async function revokeUserApplication(
   context: RequestContext,
   input: UserApplicationInput & IfMatchCondition,
-): Promise<void> {
-  orThrowHttpError(
-    await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" }),
-  );
-  if (input.ifMatch !== undefined) {
-    // Read as `getUserApplication` shows it; the consents end in a transaction of their own.
-    const authorized = await readUserApplication(context, input);
-    assertIfMatch({
-      ifMatch: input.ifMatch,
-      currentEtag: computeEtag(toAuthorizedApplicationResource(context, authorized)),
-    });
-  }
+): Promise<IResult<void, RequestError>> {
+  const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
+  if (!user.isOk) return user;
+  const ifMatch = await checkUserApplicationIfMatch(context, input);
+  if (!ifMatch.isOk) return ifMatch;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const ended = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
+    tenantId: tenant.value.id,
     work: (transaction) =>
       endAuthorizations({ transaction, ...input, reason: "revoked", actor: principalActorOf(context) }),
   });
-  if (ended.consents.length === 0) throw toHttpError(notFoundError("The authorized application"));
+  if (ended.consents.length === 0) return err(notFoundError("The authorized application"));
+  return ok(undefined);
+}
+
+/**
+ * Checks a sent `If-Match` against the authorized application as
+ * `getUserApplication` shows it; the consents end in a transaction of their own.
+ *
+ * @param context - The context of the request.
+ * @param input - The user, the application and `If-Match`.
+ * @returns Nothing, or the `404` or `412` of the check.
+ */
+async function checkUserApplicationIfMatch(
+  context: RequestContext,
+  input: UserApplicationInput & IfMatchCondition,
+): Promise<IResult<void, RequestError>> {
+  if (input.ifMatch === undefined) return ok(undefined);
+  const authorized = await readUserApplication(context, input);
+  if (!authorized.isOk) return authorized;
+  return checkIfMatch({
+    ifMatch: input.ifMatch,
+    currentEtag: computeEtag(toAuthorizedApplicationResource(context, authorized.value)),
+  });
 }

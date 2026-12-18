@@ -1,18 +1,17 @@
+import { err, type IResult } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
 import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
-
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+
 /**
  * Revokes one credential of a service account at once, with the access
  * tokens it got, and emits `platform.service_account_credential.revoked`
@@ -20,30 +19,31 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * unknown account, and a credential of another account or one already
  * revoked, are `404`. `If-Match` is not required; when sent, a mismatch is
  * `412` (policy 08 § 8.10 (4)).
+ *
+ * @param context - The context of the request.
+ * @param input - The service account, the credential and `If-Match`.
+ * @returns Nothing, or why the credential was not revoked.
  */
 export async function revokeServiceAccountCredential(
   context: RequestContext,
   input: RevokeCredentialInput & IfMatchCondition,
-): Promise<void> {
-  await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) => {
-      const serviceAccount = orThrowHttpError(
-        await loadManageableServiceAccount(context, {
-          transaction,
-          serviceAccountId: input.serviceAccountId,
-        }),
-      );
-      if (serviceAccount === undefined) throw toHttpError(notFoundError("The credential"));
+      const { serviceAccountId } = input;
+      const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
+      if (!serviceAccount.isOk) return serviceAccount;
+      if (serviceAccount.value === undefined) return err(notFoundError("The credential"));
       const credential = await lockOpenCredential(transaction, input);
-      if (credential === undefined) throw toHttpError(notFoundError("The credential"));
-      if (input.ifMatch !== undefined) {
-        assertIfMatch({
-          ifMatch: input.ifMatch,
-          currentEtag: computeEtag(toCredentialResource(context, credential)),
-        });
-      }
-      await endServiceAccountCredentials({
+      if (credential === undefined) return err(notFoundError("The credential"));
+      const currentEtag = computeEtag(toCredentialResource(context, credential));
+      const ifMatch =
+        input.ifMatch === undefined ? undefined : checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+      if (ifMatch?.isOk === false) return ifMatch;
+      return endServiceAccountCredentials({
         transaction,
         credentials: [credential],
         actor: principalActorOf(context),

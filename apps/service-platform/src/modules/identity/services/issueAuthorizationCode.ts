@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,12 +12,16 @@ import { recordConsentUse } from "../repositories/recordConsentUse.ts";
  * Creates the grant of an authorization and its code: high-entropy,
  * stored as a hash, valid `durations.authorizationCode` (60 seconds),
  * bound to the grant, `redirect_uri`, PKCE challenge and `nonce`. Records
- * the use of the user's consents. Returns the code in the clear.
+ * the use of the user's consents.
+ *
+ * @param context - The request.
+ * @param input - The transaction and the draft of the grant.
+ * @returns The code in the clear, or why it could not be stored.
  */
 export async function issueAuthorizationCode(
   context: RequestContext,
   input: IssueCodeInput,
-): Promise<string> {
+): Promise<IResult<string, RequestError>> {
   const { transaction, draft } = input;
   const at = new Date();
   const grant = await insertGrant(transaction, {
@@ -31,17 +36,19 @@ export async function issueAuthorizationCode(
     sessionId: draft.sessionId,
     createdAt: at,
   });
+  if (!grant.isOk) return grant;
   const code = createOpaqueToken();
-  await insertAuthorizationCode(transaction, {
+  const stored = await insertAuthorizationCode(transaction, {
     id: createUuidV7(),
     codeHash: hashToken(code),
-    grantId: grant.id,
+    grantId: grant.value.id,
     redirectUri: draft.redirectUri,
     codeChallenge: draft.codeChallenge,
     nonce: draft.nonce,
     expiresAt: new Date(at.getTime() + context.config.durations.authorizationCode),
     createdAt: at,
   });
+  if (!stored.isOk) return stored;
   await recordConsentUse(transaction, { userId: draft.userId, applicationId: draft.applicationId, at });
-  return code;
+  return ok(code);
 }

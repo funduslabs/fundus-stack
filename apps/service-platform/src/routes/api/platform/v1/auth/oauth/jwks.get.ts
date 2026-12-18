@@ -1,10 +1,10 @@
+import { toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { getJwksHandler } from "../../../../../../modules/identity/services/getJwksHandler.ts";
 import { jwksSchema } from "../../../../../../modules/identity/schemas/jwksSchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -45,6 +45,10 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    return getJwksHandler(orThrowHttpError(readRequestContext(event)));
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await getJwksHandler(context.value);
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

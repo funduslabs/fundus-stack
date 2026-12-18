@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
@@ -10,7 +11,7 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
  * application is authorised again by signing in, without the consent screen.
  */
 export const revokeGrantsOfMovedTenant: EventConsumer = async (context, event) => {
-  if (!isTenantAddressChangedEvent(event)) return;
+  if (!isTenantAddressChangedEvent(event)) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
@@ -21,4 +22,5 @@ export const revokeGrantsOfMovedTenant: EventConsumer = async (context, event) =
       await revokeTokensOfGrants(transaction, { grantIds, at: new Date() });
     },
   });
+  return ok(undefined);
 };

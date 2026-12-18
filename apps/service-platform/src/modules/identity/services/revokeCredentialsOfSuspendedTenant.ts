@@ -1,4 +1,5 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { ok } from "@fundusstack/core";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenCredentialsOfTenant } from "../repositories/lockOpenCredentialsOfTenant.ts";
@@ -11,14 +12,14 @@ import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts"
  * `tenant_suspended`) for each. Credentials created later stay.
  */
 export const revokeCredentialsOfSuspendedTenant: EventConsumer = async (context, event) => {
-  if (!isTenantSuspendedEvent(event)) return;
-  await withTenantTransaction(context, {
+  if (!isTenantSuspendedEvent(event)) return ok(undefined);
+  return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const credentials = await lockOpenCredentialsOfTenant(transaction, {
         createdUntil: new Date(event.occurredAt),
       });
-      await endServiceAccountCredentials({
+      return endServiceAccountCredentials({
         transaction,
         credentials,
         actor: event.actor,

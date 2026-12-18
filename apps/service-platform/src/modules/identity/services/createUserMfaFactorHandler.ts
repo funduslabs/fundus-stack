@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { createUserMfaFactor } from "./createUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -8,18 +9,27 @@ import type { CreateUserMfaFactorRequest } from "../interfaces/CreateUserMfaFact
 /**
  * `POST /auth/mfa-factors`: adds a pending authenticator app;
  * its `otpauth://` URI is in `meta.secret`, once.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the app was not added.
  */
 export async function createUserMfaFactorHandler(
   context: RequestContext,
   input: CreateUserMfaFactorRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
   const created = await createUserMfaFactor(context, {
-    userId: ownUserIdOf(context),
+    userId: userId.value,
     name: input.body.data.attributes.name,
   });
-  return createResourceResult({
-    status: 201,
-    resource: toMfaFactorResource(context, created.factor),
-    meta: { secret: created.otpauthUri },
-  });
+  if (!created.isOk) return created;
+  return ok(
+    createResourceResult({
+      status: 201,
+      resource: toMfaFactorResource(context, created.value.factor),
+      meta: { secret: created.value.otpauthUri },
+    }),
+  );
 }

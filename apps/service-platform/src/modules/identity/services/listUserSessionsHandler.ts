@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { listUserSessions } from "./listUserSessions.ts";
@@ -12,14 +14,20 @@ import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequ
 /**
  * `GET /organization/users/{id}/sessions`: a page of the user's sessions
  * that have not ended; `current` marks the caller's.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be listed.
  */
 export async function listUserSessionsHandler(
   context: RequestContext,
   input: ListUserSessionsRequest,
-): Promise<OperationResult> {
-  const page = await listUserSessions(context, { userId: input.path.id, query: input.query });
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listUserSessions(context, { userId: input.path.id, query: input.query });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((session) =>
@@ -29,5 +37,5 @@ export async function listUserSessionsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

@@ -1,8 +1,9 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { findOAuthResource } from "../../../services/findOAuthResource.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The slug of the product whose OAuth resource a `resource` URL (RFC 8707)
@@ -10,11 +11,20 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * must be in its canonical form, without query or fragment (not even an
  * empty one) and dot segments, so the grant holds the URL the metadata
  * names.
+ *
+ * @param context - The request.
+ * @param resource - The URL.
+ * @returns The slug or `undefined`, or `404` on a host without a tenant.
  */
-export function productOfResource(context: RequestContext, resource: string): string | undefined {
+export function productOfResource(
+  context: RequestContext,
+  resource: string,
+): IResult<string | undefined, RequestError> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const url = URL.parse(resource);
-  const issuer = tenantIssuerOf(context, orThrowHttpError(requestTenantOf(context)));
+  const issuer = tenantIssuerOf(context, tenant.value);
   if (url === null || `${url.origin}/` !== issuer || `${url.origin}${url.pathname}` !== resource)
-    return undefined;
-  return findOAuthResource(context, { path: url.pathname })?.product.slug;
+    return ok(undefined);
+  return ok(findOAuthResource(context, { path: url.pathname })?.product.slug);
 }

@@ -1,6 +1,8 @@
-import { createUuidV7 } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { Consent } from "../interfaces/Consent.ts";
 import type { ConsentUpsert } from "../interfaces/ConsentUpsert.ts";
 import { oauthConsent } from "../tables/oauthConsent.ts";
@@ -9,7 +11,10 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
  * Records a consent of a user to an application for a product or for
  * sign-in; an existing one keeps its `authorizedAt` and gains the claims.
  */
-export async function upsertConsent(transaction: TenantTransaction, input: ConsentUpsert): Promise<Consent> {
+export async function upsertConsent(
+  transaction: TenantTransaction,
+  input: ConsentUpsert,
+): Promise<IResult<Consent, RequestError>> {
   const [consent] = await transaction.database
     .insert(oauthConsent)
     .values({
@@ -30,6 +35,6 @@ export async function upsertConsent(transaction: TenantTransaction, input: Conse
       },
     })
     .returning();
-  if (consent === undefined) throw new Error("The consent was not recorded.");
-  return consent;
+  if (consent === undefined) return err(internalError("The consent was not recorded."));
+  return ok(consent);
 }

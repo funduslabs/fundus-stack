@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toCredentialResource } from "./toCredentialResource.ts";
 import { readServiceAccountCredential } from "./readServiceAccountCredential.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,18 +12,25 @@ import type { GetServiceAccountCredentialRequest } from "../interfaces/GetServic
 
 /**
  * `GET /organization/service-accounts/{id}/credentials/{credentialId}`: one client secret or public key of a service account, never its secret, with its `ETag`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the credential cannot be read.
  */
 export async function getServiceAccountCredentialHandler(
   context: RequestContext,
   input: GetServiceAccountCredentialRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const found = await readServiceAccountCredential(context, {
     serviceAccountId: input.path.id,
     credentialId: input.path.credentialId,
   });
-  return createResourceResult({
-    status: 200,
-    resource: toCredentialResource(context, found),
-    fieldsets: parseFieldsets(input.query),
-  });
+  if (!found.isOk) return found;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toCredentialResource(context, found.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

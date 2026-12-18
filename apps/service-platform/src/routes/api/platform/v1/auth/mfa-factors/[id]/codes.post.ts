@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { regenerateUserMfaRecoveryCodesHandler } from "../../../../../../../modu
 import { regenerateUserMfaRecoveryCodesPathSchema } from "../../../../../../../modules/identity/schemas/regenerateUserMfaRecoveryCodesPathSchema.ts";
 import { regenerateUserMfaRecoveryCodesResponse201Schema } from "../../../../../../../modules/identity/schemas/regenerateUserMfaRecoveryCodesResponse201Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,8 +60,14 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, regenerateUserMfaRecoveryCodesPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return regenerateUserMfaRecoveryCodesHandler(orThrowHttpError(readRequestContext(event)), { path });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await regenerateUserMfaRecoveryCodesHandler(context.value, { path: path.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

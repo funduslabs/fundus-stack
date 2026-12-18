@@ -1,9 +1,10 @@
-import { toHttpError } from "@fundusstack/server";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
 import type { PresentedClient } from "../interfaces/PresentedClient.ts";
-import { oauthError } from "../../../errors/oauthError.ts";
+import { invalidClientError } from "./invalidClientError.ts";
 
 /** `Authorization: Basic <base64>`. */
 const BASIC = /^Basic +([A-Za-z0-9+/]+=*)$/iu;
@@ -25,14 +26,14 @@ const JWT_BEARER = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 export function readClientAuthentication(
   context: RequestContext,
   body: ClientAuthenticationFields,
-): PresentedClient | undefined {
+): IResult<PresentedClient | undefined, RequestError> {
   const header = context.request.headers.get("authorization")?.trim() ?? "";
   const basic = BASIC.exec(header)?.[1];
   const usesAssertion = body.client_assertion !== undefined || body.client_assertion_type !== undefined;
-  if (basic !== undefined && usesAssertion) throw refused();
+  if (basic !== undefined && usesAssertion) return err(invalidClientError());
   if (usesAssertion) return readAssertion(body);
-  if (basic !== undefined) return readBasic(basic);
-  return body.client_id === undefined ? undefined : { method: "none", clientId: body.client_id };
+  if (basic !== undefined) return ok(readBasic(basic));
+  return ok(body.client_id === undefined ? undefined : { method: "none", clientId: body.client_id });
 }
 
 /** The client id and secret of HTTP Basic. */
@@ -48,25 +49,17 @@ function readBasic(encoded: string): PresentedClient | undefined {
 }
 
 /** The assertion and the client it names in `sub`, which `client_id` must repeat when sent. */
-function readAssertion(body: ClientAuthenticationFields): PresentedClient {
+function readAssertion(body: ClientAuthenticationFields): IResult<PresentedClient, RequestError> {
   const assertion = body.client_assertion;
-  if (body.client_assertion_type !== JWT_BEARER || assertion === undefined) throw refused();
+  if (body.client_assertion_type !== JWT_BEARER || assertion === undefined) return err(invalidClientError());
   const clientId = subjectOf(assertion);
   if (clientId === undefined || (body.client_id !== undefined && body.client_id !== clientId))
-    throw refused();
-  return { method: "private_key_jwt", clientId, assertion };
+    return err(invalidClientError());
+  return ok({ method: "private_key_jwt", clientId, assertion });
 }
 
 /** The unverified `sub` of a JWT, or `undefined` when there is none. */
 function subjectOf(assertion: string): string | undefined {
-  try {
-    return decodeJwt(assertion).sub;
-  } catch {
-    return undefined;
-  }
-}
-
-/** The one answer to every failed client authentication. */
-function refused(): Error {
-  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
+  const decoded = attemptSync(() => decodeJwt(assertion));
+  return decoded.isOk ? decoded.value.sub : undefined;
 }

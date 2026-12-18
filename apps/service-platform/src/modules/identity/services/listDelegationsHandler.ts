@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListDelegationsRequest } from "../interfaces/ListDelegationsRequest.ts";
@@ -12,14 +14,22 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
 
 /**
  * `GET /auth/delegations`: a page of the caller's own delegations that have not expired.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be listed.
  */
 export async function listDelegationsHandler(
   context: RequestContext,
   input: ListDelegationsRequest,
-): Promise<OperationResult> {
-  const page = await listDelegations(context, { userId: ownUserIdOf(context), query: input.query });
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const listed = await listDelegations(context, { userId: userId.value, query: input.query });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((delegation) =>
@@ -29,5 +39,5 @@ export async function listDelegationsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { toSignInResult } from "./toSignInResult.ts";
 import { startSignIn } from "./startSignIn.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,12 +7,17 @@ import type { CreateSignInRequest } from "../interfaces/CreateSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins`: starts a sign-in and sets the interaction cookie.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the step was refused.
  */
 export async function createSignInHandler(
   context: RequestContext,
   input: CreateSignInRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const { email, principalType } = input.body.data.attributes;
   const outcome = await startSignIn(context, { email, principalType: principalType ?? "user" });
-  return toSignInResult(context, { outcome, status: 201 });
+  if (!outcome.isOk) return outcome;
+  return ok(toSignInResult(context, { outcome: outcome.value, status: 201 }));
 }

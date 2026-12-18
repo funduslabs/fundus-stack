@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { serviceAccountCredentialsDocumentSchema } from "../../../../../../../..
 import { getServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/services/getServiceAccountCredentialHandler.ts";
 import { getServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialPathSchema.ts";
 import { getServiceAccountCredentialQuerySchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -60,8 +57,17 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, getServiceAccountCredentialPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: getServiceAccountCredentialQuerySchema });
-    return getServiceAccountCredentialHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await getServiceAccountCredentialHandler(context.value, {
+      path: path.value,
+      query: query.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { readDelegation } from "./readDelegation.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -7,15 +13,24 @@ import type { GetDelegationRequest } from "../interfaces/GetDelegationRequest.ts
 
 /**
  * `GET /auth/delegations/{id}`: one of the caller's delegations, with its `ETag`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the delegation cannot be read.
  */
 export async function getDelegationHandler(
   context: RequestContext,
   input: GetDelegationRequest,
-): Promise<OperationResult> {
-  const found = await readDelegation(context, { userId: ownUserIdOf(context), delegationId: input.path.id });
-  return createResourceResult({
-    status: 200,
-    resource: toDelegationResource(found),
-    fieldsets: parseFieldsets(input.query),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const found = await readDelegation(context, { userId: userId.value, delegationId: input.path.id });
+  if (!found.isOk) return found;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toDelegationResource(found.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

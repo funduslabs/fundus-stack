@@ -1,3 +1,6 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EraseRemovedOperatorsInput } from "../interfaces/EraseRemovedOperatorsInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
@@ -15,25 +18,41 @@ import { updateSession } from "../repositories/updateSession.ts";
  * codes and its sign-ins are deleted, and its sessions lose address, user
  * agent and IP address. An address that is added again enrols a new app.
  * Returns the ids of the operators it erased.
+ *
+ * @param input - The transaction of the operator partition and the configured operator ids.
+ * @returns The ids of the erased operators, or why one could not be erased.
  */
-export async function eraseRemovedOperators(input: EraseRemovedOperatorsInput): Promise<string[]> {
+export async function eraseRemovedOperators(
+  input: EraseRemovedOperatorsInput,
+): Promise<IResult<string[], RequestError>> {
   const { transaction } = input;
   const known = await listOperatorSubjectIds(transaction);
   const removed = [...known].filter((id) => !input.retainedIds.has(id));
-  const now = new Date();
   for (const subjectId of removed) {
-    const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId, createdUntil: now });
-    for (const session of sessions) {
-      await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });
-      await emitEvent(transaction, {
-        type: "platform.session.revoked",
-        actor: { type: "system" },
-        data: { sessionId: session.id, reason: "operator_removed" },
-      });
-    }
+    const revoked = await revokeOperatorSessions(transaction, subjectId);
+    if (!revoked.isOk) return revoked;
     await deleteMfaFactorsOfSubject(transaction, { subjectId });
     await deleteSignInRowsOfSubject(transaction, { subjectId });
     await pseudonymiseSessionRows(transaction, { subjectId });
   }
-  return removed;
+  return ok(removed);
+}
+
+/** Revokes the open sessions of a removed operator (`operator_removed`). */
+async function revokeOperatorSessions(
+  transaction: TenantTransaction,
+  subjectId: string,
+): Promise<IResult<void, RequestError>> {
+  const now = new Date();
+  const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId, createdUntil: now });
+  for (const session of sessions) {
+    const revoked = await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });
+    if (!revoked.isOk) return revoked;
+    await emitEvent(transaction, {
+      type: "platform.session.revoked",
+      actor: { type: "system" },
+      data: { sessionId: session.id, reason: "operator_removed" },
+    });
+  }
+  return ok(undefined);
 }

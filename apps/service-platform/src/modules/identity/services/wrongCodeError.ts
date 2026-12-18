@@ -1,11 +1,11 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `422` of a wrong, expired or used code, naming the member that held it.
+ *
+ * @param pointer - The member of the request body that held the code.
+ * @returns The error.
  */
-export function wrongCodeError(pointer: string): FundusError {
-  return new FundusError("validation_failed", "The code is not valid.", {
-    status: 422,
-    details: { source: { pointer } },
-  });
+export function wrongCodeError(pointer: string): RequestError {
+  return { code: "validation_failed", detail: "The code is not valid.", source: { pointer } };
 }

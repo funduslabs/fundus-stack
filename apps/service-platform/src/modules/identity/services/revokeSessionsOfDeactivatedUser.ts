@@ -1,4 +1,5 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { ok } from "@fundusstack/core";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
@@ -19,10 +20,10 @@ const REASONS: Readonly<Record<string, string>> = {
  */
 export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, event) => {
   const reason = REASONS[event.type];
-  if (reason === undefined) return;
+  if (reason === undefined) return ok(undefined);
   const { userId } = event.data as { readonly userId?: unknown };
-  if (typeof userId !== "string") return;
-  await withTenantTransaction(context, {
+  if (typeof userId !== "string") return ok(undefined);
+  return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const sessions = await lockOpenSessionsOfSubject(transaction, {
@@ -30,13 +31,18 @@ export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, ev
         createdUntil: new Date(event.occurredAt),
       });
       for (const session of sessions) {
-        await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: new Date() } });
+        const revoked = await updateSession(transaction, {
+          sessionId: session.id,
+          changes: { revokedAt: new Date() },
+        });
+        if (!revoked.isOk) return revoked;
         await emitEvent(transaction, {
           type: "platform.session.revoked",
           actor: event.actor,
           data: { sessionId: session.id, reason },
         });
       }
+      return ok(undefined);
     },
   });
 };

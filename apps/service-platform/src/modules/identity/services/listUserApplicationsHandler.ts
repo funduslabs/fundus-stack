@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { listUserApplications } from "./listUserApplications.ts";
@@ -12,14 +14,20 @@ import type { ListUserApplicationsRequest } from "../interfaces/ListUserApplicat
 /**
  * `GET /organization/users/{id}/applications`: a page of the applications
  * the user has authorised.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be listed.
  */
 export async function listUserApplicationsHandler(
   context: RequestContext,
   input: ListUserApplicationsRequest,
-): Promise<OperationResult> {
-  const page = await listUserApplications(context, { userId: input.path.id, query: input.query });
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listUserApplications(context, { userId: input.path.id, query: input.query });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((authorized) =>
@@ -29,5 +37,5 @@ export async function listUserApplicationsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

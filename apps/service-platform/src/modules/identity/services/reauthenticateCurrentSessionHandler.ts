@@ -1,4 +1,5 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toSessionResource } from "./toSessionResource.ts";
 import { reauthenticateCurrentSession } from "./reauthenticateCurrentSession.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,12 +7,20 @@ import type { ReauthenticateCurrentSessionRequest } from "../interfaces/Reauthen
 
 /**
  * `POST /auth/sessions/current/reauthenticate`: confirms the session with a factor.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the session was not confirmed.
  */
 export async function reauthenticateCurrentSessionHandler(
   context: RequestContext,
   input: ReauthenticateCurrentSessionRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const { code, recoveryCode } = input.body.data.attributes;
   const session = await reauthenticateCurrentSession(context, { code, recoveryCode });
-  return { status: 200, document: createResourceDocument({ resource: toSessionResource(context, session) }) };
+  if (!session.isOk) return session;
+  return ok({
+    status: 200,
+    document: createResourceDocument({ resource: toSessionResource(context, session.value) }),
+  });
 }

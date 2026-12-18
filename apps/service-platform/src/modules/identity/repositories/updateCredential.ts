@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import type { UpdateCredentialInput } from "../interfaces/UpdateCredentialInput.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
@@ -10,7 +13,7 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 export async function updateCredential(
   transaction: TenantTransaction,
   input: UpdateCredentialInput,
-): Promise<ServiceAccountCredential> {
+): Promise<IResult<ServiceAccountCredential, RequestError>> {
   const [credential] = await transaction.database
     .update(identityServiceAccountCredential)
     .set(input.changes)
@@ -21,6 +24,6 @@ export async function updateCredential(
       ),
     )
     .returning();
-  if (credential === undefined) throw new Error(`Credential ${input.credentialId} was not found.`);
-  return credential;
+  if (credential === undefined) return err(internalError(`Credential ${input.credentialId} was not found.`));
+  return ok(credential);
 }

@@ -1,5 +1,4 @@
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../../../../../services/readRequest
 import { revokeUserSessionsHandler } from "../../../../../../../../modules/identity/services/revokeUserSessionsHandler.ts";
 import { revokeUserSessionsPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -42,8 +40,14 @@ export default defineHandler({
     operationResponses({ "204": {} }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, revokeUserSessionsPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return revokeUserSessionsHandler(orThrowHttpError(readRequestContext(event)), { path });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await revokeUserSessionsHandler(context.value, { path: path.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

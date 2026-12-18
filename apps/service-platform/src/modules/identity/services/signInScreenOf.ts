@@ -11,12 +11,21 @@ import { screenUrlOf } from "./screenUrlOf.ts";
  * `prompt=login` tells the screen to sign in even with a session: for
  * `prompt=login`, and for `max_age`, whose session is too old.
  * `login_hint` prefills the address.
+ *
+ * @param context - The request.
+ * @param request - The authorization request.
+ * @param issuer - The issuer of the host's tenant.
+ * @returns The URL of the sign-in screen.
  */
-export function signInScreenOf(context: RequestContext, request: AuthorizationRequest): string {
+export function signInScreenOf(
+  context: RequestContext,
+  request: AuthorizationRequest,
+  issuer: string,
+): string {
   const again = new URL(context.url);
   if (request.prompt === "login") again.searchParams.delete("prompt");
   again.searchParams.delete("max_age");
-  return screenUrlOf(context, {
+  return screenUrlOf(issuer, {
     path: context.config.oauth.signInPath,
     parameters: {
       returnTo: `${again.pathname}${again.search}`,

@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "./readUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -8,16 +14,25 @@ import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRec
 /**
  * `GET /auth/mfa-factors/{id}/codes`: how many recovery
  * codes of the app are left.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the codes cannot be counted.
  */
 export async function getUserMfaRecoveryCodesHandler(
   context: RequestContext,
   input: GetUserMfaRecoveryCodesRequest,
-): Promise<OperationResult> {
-  const target = { userId: ownUserIdOf(context), factorId: input.path.id };
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const target = { userId: userId.value, factorId: input.path.id };
   const set = await readUserRecoveryCodes(context, target);
-  return createResourceResult({
-    status: 200,
-    resource: toRecoveryCodeSetResource(context, { ...target, set }),
-    fieldsets: parseFieldsets(input.query),
-  });
+  if (!set.isOk) return set;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toRecoveryCodeSetResource(context, { ...target, set: set.value }),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

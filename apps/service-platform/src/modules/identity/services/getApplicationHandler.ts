@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { readApplication } from "./readApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,17 +12,22 @@ import type { GetApplicationRequest } from "../interfaces/GetApplicationRequest.
 
 /**
  * `GET /organization/applications/{id}`: one application.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the application cannot be read.
  */
 export async function getApplicationHandler(
   context: RequestContext,
   input: GetApplicationRequest,
-): Promise<OperationResult> {
-  return createResourceResult({
-    status: 200,
-    resource: toApplicationResource(
-      context,
-      await readApplication(context, { applicationId: input.path.id }),
-    ),
-    fieldsets: parseFieldsets(input.query),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const application = await readApplication(context, { applicationId: input.path.id });
+  if (!application.isOk) return application;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toApplicationResource(context, application.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

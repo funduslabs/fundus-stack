@@ -1,4 +1,5 @@
-import { isUuid } from "@fundusstack/core";
+import { type IResult, isUuid, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
@@ -11,16 +12,24 @@ import { readClientAuthentication } from "./readClientAuthentication.ts";
  * its client: its `client_id` is the id of the account (`undefined` for any
  * other client, an application or a service of the installation). Service
  * accounts live in tenants, so the operator address knows none.
+ *
+ * @param context - The request.
+ * @param body - The form body.
+ * @returns The service account or `undefined`, or `invalid_client` for a broken client authentication.
  */
 export async function findServiceAccountClient(
   context: RequestContext,
   body: ClientAuthenticationFields,
-): Promise<ServiceAccount | undefined> {
+): Promise<IResult<ServiceAccount | undefined, RequestError>> {
   const tenant = context.tenant;
-  const clientId = readClientAuthentication(context, body)?.clientId;
-  if (tenant === undefined || clientId === undefined || !isUuid(clientId)) return undefined;
-  return withTenantTransaction(context, {
-    tenantId: tenant.id,
-    work: (transaction) => findServiceAccountById(transaction, { serviceAccountId: clientId }),
-  });
+  const presented = readClientAuthentication(context, body);
+  if (!presented.isOk) return presented;
+  const clientId = presented.value?.clientId;
+  if (tenant === undefined || clientId === undefined || !isUuid(clientId)) return ok(undefined);
+  return ok(
+    await withTenantTransaction(context, {
+      tenantId: tenant.id,
+      work: (transaction) => findServiceAccountById(transaction, { serviceAccountId: clientId }),
+    }),
+  );
 }

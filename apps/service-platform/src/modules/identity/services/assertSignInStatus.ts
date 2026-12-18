@@ -1,15 +1,24 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { SignIn } from "../interfaces/SignIn.ts";
 import { effectiveStatusOf } from "./effectiveStatusOf.ts";
 
 /**
- * Throws `409` `conflict` unless the sign-in is in one of the statuses
- * (an expired one is `expired`).
+ * Refuses with `409` `conflict` unless the sign-in is in one of the
+ * statuses (an expired one is `expired`).
+ *
+ * @param signIn - The sign-in.
+ * @param allowed - The statuses the step needs.
+ * @returns Nothing, or the `409`.
  */
-export function assertSignInStatus(signIn: SignIn, allowed: readonly SignIn["status"][]): void {
+export function assertSignInStatus(
+  signIn: SignIn,
+  allowed: readonly SignIn["status"][],
+): IResult<void, RequestError> {
   const status = effectiveStatusOf(signIn, new Date());
-  if (allowed.includes(status)) return;
-  throw new FundusError("conflict", `The sign-in is ${status}; this step needs ${allowed.join(" or ")}.`, {
-    status: 409,
+  if (allowed.includes(status)) return ok(undefined);
+  return err({
+    code: "conflict",
+    detail: `The sign-in is ${status}; this step needs ${allowed.join(" or ")}.`,
   });
 }

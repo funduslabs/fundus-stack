@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TokenResponseInput } from "../interfaces/TokenResponseInput.ts";
@@ -6,23 +8,24 @@ import { signIdToken } from "./signIdToken.ts";
 /**
  * The token response of a code exchange or refresh: the opaque access and
  * refresh tokens, and with `openid` an ID token and the granted scopes.
+ *
+ * @param context - The request.
+ * @param input - The grant, the user, the tokens and the nonce.
+ * @returns The response, or why the ID token could not be signed.
  */
 export async function tokenResponseOf(
   context: RequestContext,
   input: TokenResponseInput,
-): Promise<UserTokenResponse> {
+): Promise<IResult<UserTokenResponse, RequestError>> {
   const { grant, tokens } = input;
-  const openid = grant.claims.includes("openid");
-  return {
+  const response: UserTokenResponse = {
     access_token: tokens.accessToken,
     token_type: "Bearer",
     expires_in: Math.floor(context.config.durations.accessToken / 1000),
     refresh_token: tokens.refreshToken,
-    ...(openid
-      ? {
-          id_token: await signIdToken(context, { grant, user: input.user, nonce: input.nonce }),
-          scope: grant.claims.join(" "),
-        }
-      : {}),
   };
+  if (!grant.claims.includes("openid")) return ok(response);
+  const idToken = await signIdToken(context, { grant, user: input.user, nonce: input.nonce });
+  if (!idToken.isOk) return idToken;
+  return ok({ ...response, id_token: idToken.value, scope: grant.claims.join(" ") });
 }

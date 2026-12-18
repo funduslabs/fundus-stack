@@ -1,4 +1,4 @@
-import { readValidatedPath } from "../../../services/readValidatedPath.ts";
+import { readValidatedPath, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../services/operationResponses.ts";
@@ -6,7 +6,6 @@ import { readRequestContext } from "../../../services/readRequestContext.ts";
 import { getProtectedResourceMetadataHandler } from "../../../modules/identity/services/getProtectedResourceMetadataHandler.ts";
 import { getProtectedResourceMetadataPathSchema } from "../../../modules/identity/schemas/getProtectedResourceMetadataPathSchema.ts";
 import { protectedResourceMetadataSchema } from "../../../modules/identity/schemas/protectedResourceMetadataSchema.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -66,6 +65,11 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, getProtectedResourceMetadataPathSchema);
-    return getProtectedResourceMetadataHandler(orThrowHttpError(readRequestContext(event)), { path });
+    if (!path.isOk) throw toHttpError(path.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await getProtectedResourceMetadataHandler(context.value, { path: path.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

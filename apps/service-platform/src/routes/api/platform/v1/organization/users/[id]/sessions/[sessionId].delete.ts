@@ -1,6 +1,9 @@
-import { readValidatedHeaders } from "../../../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import {
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +12,6 @@ import { revokeUserSessionHandler } from "../../../../../../../../modules/identi
 import { revokeUserSessionHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionHeadersSchema.ts";
 import { revokeUserSessionPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -50,9 +52,19 @@ export default defineHandler({
     operationResponses({ "204": {} }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, revokeUserSessionPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, revokeUserSessionHeadersSchema);
-    return revokeUserSessionHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const result = await revokeUserSessionHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

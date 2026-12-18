@@ -1,10 +1,14 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
- * The error page of the authorization endpoint (`400`, `text/html`): for
- * requests that must not be redirected (unknown or blocked application,
- * unregistered `redirect_uri`, parameters that do not match the API).
+ * The error page of the authorization endpoint (`400` `invalid_request`,
+ * `text/html`): for requests that must not be redirected (unknown or
+ * blocked application, unregistered `redirect_uri`, parameters that do not
+ * match the API).
+ *
+ * @param description - What is wrong with the request.
+ * @returns The error.
  */
-export function authorizePageError(description: string): FundusError {
-  return new FundusError("invalid_request", description, { status: 400 });
+export function authorizePageError(description: string): RequestError {
+  return { code: "invalid_request", detail: description };
 }

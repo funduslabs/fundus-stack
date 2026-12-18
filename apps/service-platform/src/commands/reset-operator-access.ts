@@ -24,9 +24,10 @@ export default async function resetOperatorAccess(
   const email = z.email().safeParse(address);
   if (!email.success || rest.length > 0) return err({ code: "invalid_request", detail: USAGE });
   const reset = await resetAccess(context, { email: email.data });
+  if (!reset.isOk) return reset;
   return ok(
-    `Reset the access of the operator ${email.data}: deleted ${reset.deletedFactorIds.length} authenticator ` +
-      `apps with their recovery codes and ended ${reset.revokedSessions} sessions. ` +
+    `Reset the access of the operator ${email.data}: deleted ${reset.value.deletedFactorIds.length} authenticator ` +
+      `apps with their recovery codes and ended ${reset.value.revokedSessions} sessions. ` +
       "They enrol a new authenticator app at their next sign-in.",
   );
 }

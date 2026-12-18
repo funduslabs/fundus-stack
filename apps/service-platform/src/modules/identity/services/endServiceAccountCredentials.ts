@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { revokeServiceAccountTokens } from "../repositories/revokeServiceAccountTokens.ts";
@@ -6,12 +8,21 @@ import type { EndCredentialsInput } from "../interfaces/EndCredentialsInput.ts";
 /**
  * Revokes the credentials at once with every access token that was issued
  * for them, and emits `platform.service_account_credential.revoked` for each.
+ *
+ * @param input - The transaction, the credentials, the actor and the reason.
+ * @returns Nothing, or why a credential could not be revoked.
  */
-export async function endServiceAccountCredentials(input: EndCredentialsInput): Promise<void> {
+export async function endServiceAccountCredentials(
+  input: EndCredentialsInput,
+): Promise<IResult<void, RequestError>> {
   const { transaction, credentials } = input;
   const at = new Date();
   for (const credential of credentials) {
-    await updateCredential(transaction, { credentialId: credential.id, changes: { revokedAt: at } });
+    const revoked = await updateCredential(transaction, {
+      credentialId: credential.id,
+      changes: { revokedAt: at },
+    });
+    if (!revoked.isOk) return revoked;
     await emitEvent(transaction, {
       type: "platform.service_account_credential.revoked",
       actor: input.actor,
@@ -24,4 +35,5 @@ export async function endServiceAccountCredentials(input: EndCredentialsInput): 
     });
   }
   await revokeServiceAccountTokens(transaction, { credentialIds: credentials.map(({ id }) => id) });
+  return ok(undefined);
 }

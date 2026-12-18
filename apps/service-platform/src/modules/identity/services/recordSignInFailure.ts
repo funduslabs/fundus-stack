@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInFailureInput } from "../interfaces/SignInFailureInput.ts";
@@ -13,19 +15,20 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 export async function recordSignInFailure(
   _context: RequestContext,
   input: SignInFailureInput,
-): Promise<VerificationResult> {
+): Promise<IResult<VerificationResult, RequestError>> {
   const attemptsRemaining = Math.max(0, input.signIn.attemptsRemaining - 1);
-  await updateSignIn(input.transaction, {
+  const updated = await updateSignIn(input.transaction, {
     signInId: input.signIn.id,
     changes: {
       attemptsRemaining,
       ...(attemptsRemaining === 0 ? { status: "failed", resendAvailableAt: null } : {}),
     },
   });
+  if (!updated.isOk) return updated;
   await emitEvent(input.transaction, {
     type: eventTypeOf(input.realm, "sign_in.failed"),
     actor: actorOf(input.signIn.subjectId),
     data: { signInId: input.signIn.id, attemptsRemaining },
   });
-  return { kind: "wrong_code", pointer: input.pointer };
+  return ok({ kind: "wrong_code", pointer: input.pointer });
 }

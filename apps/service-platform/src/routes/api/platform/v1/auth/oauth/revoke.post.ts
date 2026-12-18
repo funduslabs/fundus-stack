@@ -1,4 +1,4 @@
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import { readValidatedRequestBody, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -7,7 +7,6 @@ import { refuseSecretInBody } from "../../../../../../services/refuseSecretInBod
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { revokeTokenHandler } from "../../../../../../modules/identity/services/revokeTokenHandler.ts";
 import { revokeTokenRequestBodySchema } from "../../../../../../modules/identity/schemas/revokeTokenRequestBodySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -75,6 +74,11 @@ export default defineHandler({
       schema: revokeTokenRequestBodySchema,
       validationError: oauthValidationError,
     });
-    return revokeTokenHandler(orThrowHttpError(readRequestContext(event)), { body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await revokeTokenHandler(context.value, { body: body.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

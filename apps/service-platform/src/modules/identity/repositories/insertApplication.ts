@@ -1,4 +1,7 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { NewApplication } from "../interfaces/NewApplication.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
@@ -9,11 +12,11 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 export async function insertApplication(
   transaction: TenantTransaction,
   input: NewApplication,
-): Promise<Application> {
+): Promise<IResult<Application, RequestError>> {
   const [application] = await transaction.database
     .insert(oauthApplication)
     .values({ tenantId: transaction.tenantId, ...input })
     .returning();
-  if (application === undefined) throw new Error("The application was not inserted.");
-  return application;
+  if (application === undefined) return err(internalError("The application was not inserted."));
+  return ok(application);
 }

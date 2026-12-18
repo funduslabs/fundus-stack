@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
 import type { UpdateMfaFactorInput } from "../interfaces/UpdateMfaFactorInput.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
@@ -10,7 +13,7 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 export async function updateMfaFactor(
   transaction: TenantTransaction,
   input: UpdateMfaFactorInput,
-): Promise<MfaFactor> {
+): Promise<IResult<MfaFactor, RequestError>> {
   const [factor] = await transaction.database
     .update(identityMfaFactor)
     .set(input.changes)
@@ -19,6 +22,6 @@ export async function updateMfaFactor(
     )
     .returning();
   if (factor === undefined)
-    throw new Error(`Authenticator app ${input.factorId} was not found for the update.`);
-  return factor;
+    return err(internalError(`Authenticator app ${input.factorId} was not found for the update.`));
+  return ok(factor);
 }

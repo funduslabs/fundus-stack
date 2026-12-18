@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { issueTokens } from "./issueTokens.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TokenRequest } from "../interfaces/TokenRequest.ts";
@@ -6,11 +7,16 @@ import type { TokenRequest } from "../interfaces/TokenRequest.ts";
 /**
  * `POST /auth/oauth/token`: exchanges a code, refreshes tokens, or issues
  * the JWT of a service.
+ *
+ * @param context - The request.
+ * @param input - The form body and the peer of the connection.
+ * @returns The answer, or the OAuth error.
  */
-export async function tokenHandler(context: RequestContext, input: TokenRequest): Promise<OperationResult> {
-  return {
-    status: 200,
-    document: await issueTokens(context, input.body, input.peerName),
-    headers: { "cache-control": "no-store" },
-  };
+export async function tokenHandler(
+  context: RequestContext,
+  input: TokenRequest,
+): Promise<IResult<OperationResult, RequestError>> {
+  const tokens = await issueTokens(context, input.body, input.peerName);
+  if (!tokens.isOk) return tokens;
+  return ok({ status: 200, document: tokens.value, headers: { "cache-control": "no-store" } });
 }

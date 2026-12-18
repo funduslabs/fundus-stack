@@ -1,24 +1,28 @@
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import type { IResult } from "@fundusstack/core";
+import { readListPage, type ListPage, type RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Delegation } from "../interfaces/Delegation.ts";
 import type { ListDelegationsInput } from "../interfaces/ListDelegationsInput.ts";
 import { delegationSortValueOf } from "./delegationSortValueOf.ts";
 import { listDelegationRows } from "../repositories/listDelegationRows.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the delegations of a user that have not expired, oldest first.
+ *
+ * @param context - The context of the request.
+ * @param input - The user and the query of the page.
+ * @returns The page, or why it cannot be listed.
  */
 export async function listDelegations(
   context: RequestContext,
   input: ListDelegationsInput,
-): Promise<ListPage<Delegation>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  return withTenantTransaction(context, {
-    tenantId,
+): Promise<IResult<ListPage<Delegation>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: (transaction) =>
       readListPage({
         query: input.query,
