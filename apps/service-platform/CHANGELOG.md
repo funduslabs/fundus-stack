@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.41.4
+
+### Patch Changes
+
+- 78b6122: Breaking for `@fundusstack/events-server`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>`; the arguments of a function are `I<Function>Args` (`OutboxInput` → `IDefineOutboxArgs`, `OutboxDispatcherInput` → `ICreateOutboxDispatcherArgs`, `PollingWorkerInput` → `IStartPollingWorkerArgs`, `WebhookSignatureInput` → `ISignWebhookArgs`, `WebhookVerificationInput` → `IVerifyWebhookSignatureArgs`, …); `EventTarget` and `OutboxExecute` are interfaces with a call signature. `QueuedRelationshipsOutcome.applied` is `isApplied`. The platform follows the renames.
+- Updated dependencies [78b6122]
+  - @fundusstack/events-server@0.10.0
+
 ## 0.41.3
 
 ### Patch Changes
