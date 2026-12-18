@@ -1,5 +1,5 @@
 import type { ILogger } from "@fundusstack/core";
-import type { Telemetry } from "@fundusstack/server";
+import type { ITelemetry } from "@fundusstack/server";
 import type { IOutbox } from "./IOutbox.ts";
 import type { IOutboxExecute } from "./IOutboxExecute.ts";
 import type { IOutboxTargets } from "./IOutboxTargets.ts";
@@ -26,7 +26,7 @@ export interface ICreateOutboxDispatcherArgs<TUpdate, TFilter> {
    * `traceparent`. Without it the targets still get trace ids that continue
    * the event's trace.
    */
-  readonly telemetry?: Pick<Telemetry, "tracer">;
+  readonly telemetry?: Pick<ITelemetry, "tracer">;
   /** Messages one replica claims at once; default 20. */
   readonly batchSize?: number;
   /** Attempts before a message is `dead`; default 10. */

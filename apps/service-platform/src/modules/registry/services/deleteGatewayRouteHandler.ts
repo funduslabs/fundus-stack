@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteGatewayRouteRequest } from "../interfaces/DeleteGatewayRouteRequest.ts";
 import { deleteGatewayRoute } from "./deleteGatewayRoute.ts";
@@ -10,7 +10,7 @@ import { deleteGatewayRoute } from "./deleteGatewayRoute.ts";
 export async function deleteGatewayRouteHandler(
   context: RequestContext,
   input: DeleteGatewayRouteRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await deleteGatewayRoute(context, {
     gatewayRouteId: input.path.id,
     ifMatch: input.headers["if-match"],

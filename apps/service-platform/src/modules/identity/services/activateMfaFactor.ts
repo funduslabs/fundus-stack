@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -25,7 +25,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 export async function activateMfaFactor(
   context: RequestContext,
   input: ActivateMfaFactorInput,
-): Promise<IResult<ActivatedMfaFactor | undefined, RequestError>> {
+): Promise<IResult<ActivatedMfaFactor | undefined, IRequestError>> {
   const { transaction, realm, factor } = input;
   const secret = decryptSecret({
     keyRing: input.keyRing,

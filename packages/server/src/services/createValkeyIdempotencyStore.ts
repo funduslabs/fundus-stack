@@ -1,7 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
-import type { IdempotencyStore } from "../interfaces/IdempotencyStore.ts";
-import type { ValkeyIdempotencyStoreInput } from "../interfaces/ValkeyIdempotencyStoreInput.ts";
+import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
+import type { IIdempotencyStore } from "../interfaces/IIdempotencyStore.ts";
+import type { ICreateValkeyIdempotencyStoreArgs } from "../interfaces/ICreateValkeyIdempotencyStoreArgs.ts";
 
 /** Prefix of the Valkey keys of `Idempotency-Key` records; the service and the scoped key follow. */
 const KEY_PREFIX = "fundus:idempotency:";
@@ -23,8 +23,8 @@ const CLAIM_ATTEMPTS = 3;
  * @returns The store, or `invalid_config` for a `service` that is no slug.
  */
 export function createValkeyIdempotencyStore(
-  input: ValkeyIdempotencyStoreInput,
-): IResult<IdempotencyStore, IError<"invalid_config">> {
+  input: ICreateValkeyIdempotencyStoreArgs,
+): IResult<IIdempotencyStore, IError<"invalid_config">> {
   if (!SERVICE_PATTERN.test(input.service)) {
     return err({ code: "invalid_config", detail: `${input.service} is no service slug.` });
   }
@@ -42,7 +42,7 @@ export function createValkeyIdempotencyStore(
         );
         if (stored === "OK") return ok(undefined);
         const current = await valkey.get(`${prefix}${key}`);
-        if (current !== null) return ok(JSON.parse(current) as IdempotencyRecord);
+        if (current !== null) return ok(JSON.parse(current) as IIdempotencyRecord);
       }
       return err({ code: "unavailable", detail: "The Idempotency-Key could not be claimed." });
     },

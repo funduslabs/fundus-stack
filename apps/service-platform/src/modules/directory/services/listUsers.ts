@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -24,7 +24,7 @@ import { userFiltersOf } from "./userFiltersOf.ts";
 export async function listUsers(
   context: RequestContext,
   query: ListUsersInput,
-): Promise<IResult<ListPage<User>, RequestError>> {
+): Promise<IResult<IListPage<User>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);

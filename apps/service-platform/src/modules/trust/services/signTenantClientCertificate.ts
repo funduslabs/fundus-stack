@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { signCertificateRequest } from "@fundusstack/mtls";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { SignTenantClientCertificateInput } from "../../../interfaces/SignTenantClientCertificateInput.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
@@ -16,7 +16,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function signTenantClientCertificate(
   context: WorkContext,
   input: SignTenantClientCertificateInput,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const authority = await ensureTenantAuthority(context, input.tenantId);
   if (!authority.isOk) return authority;
   const signed = await signCertificateRequest({

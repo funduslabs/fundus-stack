@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -65,7 +65,7 @@ export default defineHandler({
     idempotency(),
     operationResponses({
       "201": {
-        contentType: jsonApiMediaType,
+        contentType: JSON_API_MEDIA_TYPE,
         headers: ["Fundus-ZedToken"],
         schema: relationshipUpdatesDocumentSchema,
       },
@@ -79,7 +79,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, createRelationshipUpdateHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: relationshipUpdatesCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

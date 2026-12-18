@@ -1,4 +1,4 @@
-import type { ExchangeKeys } from "../interfaces/ExchangeKeys.ts";
+import type { IExchangeKeys } from "../interfaces/IExchangeKeys.ts";
 
 /** Prefix of the Valkey keys of the gateway's credential exchange. */
 const KEY_PREFIX = "fundus:exchange:";
@@ -11,7 +11,7 @@ const KEY_PREFIX = "fundus:exchange:";
  *
  * @param credentialHash - SHA-256 of the credential, base64url (`hashOfCredential`).
  */
-export function exchangeKeysOf(credentialHash: string): ExchangeKeys {
+export function exchangeKeysOf(credentialHash: string): IExchangeKeys {
   return {
     cache: `${KEY_PREFIX}cache:${credentialHash}`,
     revoked: `${KEY_PREFIX}revoked:${credentialHash}`,

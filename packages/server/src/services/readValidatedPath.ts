@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { getRouterParams, type H3Event } from "h3";
 import type { z } from "zod";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { resourceNotFoundError } from "../errors/resourceNotFoundError.ts";
 
 /**
@@ -16,7 +16,7 @@ import { resourceNotFoundError } from "../errors/resourceNotFoundError.ts";
 export async function readValidatedPath<TOutput>(
   event: H3Event,
   schema: z.ZodType<TOutput>,
-): Promise<IResult<TOutput, RequestError>> {
+): Promise<IResult<TOutput, IRequestError>> {
   const result = await schema.safeParseAsync(getRouterParams(event, { decode: true }));
   return result.success ? ok(result.data) : err(resourceNotFoundError());
 }

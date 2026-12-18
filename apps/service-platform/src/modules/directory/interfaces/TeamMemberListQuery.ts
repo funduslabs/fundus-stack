@@ -1,9 +1,9 @@
-import type { ListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server";
 
 /**
  * One page of the members of a team to read.
  */
-export interface TeamMemberListQuery extends ListRowsRequest {
+export interface TeamMemberListQuery extends IListRowsRequest {
   /** Id of the team. */
   readonly teamId: string;
 }

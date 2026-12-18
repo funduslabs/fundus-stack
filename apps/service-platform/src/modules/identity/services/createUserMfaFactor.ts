@@ -1,6 +1,6 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -32,7 +32,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export async function createUserMfaFactor(
   context: RequestContext,
   input: CreateUserMfaFactorInput,
-): Promise<IResult<CreatedMfaFactor, RequestError>> {
+): Promise<IResult<CreatedMfaFactor, IRequestError>> {
   if (input.name.trim() === "") {
     return err({
       code: "validation_failed",
@@ -56,7 +56,7 @@ async function addFactor(
   context: RequestContext,
   step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: CreateUserMfaFactorInput,
-): Promise<IResult<CreatedMfaFactor, RequestError>> {
+): Promise<IResult<CreatedMfaFactor, IRequestError>> {
   const { transaction, realm } = step;
   const subjectId = input.userId;
   if ((await countActiveMfaFactors(transaction, { subjectId })) > 0) {

@@ -1,5 +1,5 @@
 import { ERROR_CODES } from "@fundusstack/core";
-import type { RequestError } from "../../../interfaces/RequestError.ts";
+import type { IRequestError } from "../../../interfaces/IRequestError.ts";
 
 /**
  * The `Error` that Node.js expects in the callback of a lookup or a
@@ -9,7 +9,7 @@ import type { RequestError } from "../../../interfaces/RequestError.ts";
  * @param error - Why the connection is refused.
  * @returns The error to pass to the callback.
  */
-export function toConnectionError(error: RequestError): Error {
+export function toConnectionError(error: IRequestError): Error {
   return Object.assign(new Error(error.detail), {
     code: error.code,
     status: ERROR_CODES[error.code].status,

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { heldTenantPermissions } from "../../../services/heldTenantPermissions.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
@@ -20,7 +20,7 @@ import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts
 export async function assertConferredHeld(
   context: RequestContext,
   input: ConferredPermissions,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const needed: TenantPermission[] = input.owner
     ? ["owner"]
     : [...new Set(input.permissionIds as TenantPermission[])];

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -27,7 +27,7 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
 export async function applyTeamUpdate(
   context: RequestContext,
   input: ApplyTeamUpdateInput,
-): Promise<IResult<Team, RequestError>> {
+): Promise<IResult<Team, IRequestError>> {
   const { transaction } = input;
   const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
   if (!team.isOk) return team;

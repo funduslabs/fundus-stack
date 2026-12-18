@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
@@ -21,7 +21,7 @@ import { storeAssignment } from "./storeAssignment.ts";
 export async function giveAssignments(
   context: RequestContext,
   input: ChangeAssignmentsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const resolved = await resolveAssignmentTargets(context, { ...input, unknown: "refuse" });
   if (!resolved.isOk) return resolved;
   const held = await assertConferredHeld(context, resolved.value.conferred);

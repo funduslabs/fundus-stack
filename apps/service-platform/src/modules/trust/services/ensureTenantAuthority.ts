@@ -6,7 +6,7 @@ import {
   revealPrivateKey,
   type ICertificateAuthority,
 } from "@fundusstack/mtls";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -28,7 +28,7 @@ const AUTHORITY_VALID_FOR_MS = 630_720_000_000;
 export async function ensureTenantAuthority(
   context: WorkContext,
   tenantId: string,
-): Promise<IResult<ICertificateAuthority, RequestError>> {
+): Promise<IResult<ICertificateAuthority, IRequestError>> {
   const ring = await keyRingOf(tenantId);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;

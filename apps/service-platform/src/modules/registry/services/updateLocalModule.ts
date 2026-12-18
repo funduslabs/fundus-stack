@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -25,7 +25,7 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
 export async function updateLocalModule(
   context: RequestContext,
   input: UpdateLocalModuleInput,
-): Promise<IResult<LocalModule, RequestError>> {
+): Promise<IResult<LocalModule, IRequestError>> {
   const { id, attributes } = input.document.data;
   const document = checkDocumentId({ documentId: id, resourceId: input.localModuleId });
   if (!document.isOk) return document;

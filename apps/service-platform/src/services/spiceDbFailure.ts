@@ -1,5 +1,5 @@
 import type { ISpiceDbError } from "@fundusstack/authz";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `RequestError` of a failed call of `@fundusstack/authz`: `500`
@@ -9,6 +9,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param error - The error of the call.
  * @returns The error.
  */
-export function spiceDbFailure(error: ISpiceDbError): RequestError {
+export function spiceDbFailure(error: ISpiceDbError): IRequestError {
   return { code: "internal", detail: "The request could not be completed.", cause: error };
 }

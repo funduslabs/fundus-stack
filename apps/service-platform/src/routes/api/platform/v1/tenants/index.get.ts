@@ -1,4 +1,4 @@
-import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
+import { JSON_API_MEDIA_TYPE, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -70,7 +70,7 @@ export default defineHandler({
       security: [["productJwt"]],
       permission: "operator",
     }),
-    operationResponses({ "200": { contentType: jsonApiMediaType, schema: tenantsListDocumentSchema } }),
+    operationResponses({ "200": { contentType: JSON_API_MEDIA_TYPE, schema: tenantsListDocumentSchema } }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -29,7 +29,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function deleteCustomerService(
   context: RequestContext,
   input: DeleteCustomerServiceInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const deleted = await runTenantTransaction(context, {

@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `already_member` of an address that already has a user in the
@@ -6,7 +6,7 @@ import type { RequestError } from "@fundusstack/server";
  *
  * @returns The error.
  */
-export function alreadyMemberError(): RequestError {
+export function alreadyMemberError(): IRequestError {
   return {
     code: "already_member",
     detail: "The address already has a user in the organization.",

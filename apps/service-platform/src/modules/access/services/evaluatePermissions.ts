@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateInput } from "../interfaces/EvaluateInput.ts";
@@ -16,7 +16,7 @@ import { answerChecks } from "./answerChecks.ts";
 export async function evaluatePermissions(
   context: RequestContext,
   input: EvaluateInput,
-): Promise<IResult<boolean[], RequestError>> {
+): Promise<IResult<boolean[], IRequestError>> {
   const subject = subjectOf(context);
   return answerChecks(context, {
     checks: input.request.checks.map(({ resource, permission }) => ({ resource, permission, subject })),

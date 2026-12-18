@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -22,7 +22,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  */
 export async function createBuiltInRoles(
   input: CreateBuiltInRolesInput,
-): Promise<IResult<BuiltInRoles, RequestError>> {
+): Promise<IResult<BuiltInRoles, IRequestError>> {
   const ids: Record<string, string> = {};
   const createdAt = Date.now();
   for (const [index, definition] of builtInRoleDefinitions().entries()) {

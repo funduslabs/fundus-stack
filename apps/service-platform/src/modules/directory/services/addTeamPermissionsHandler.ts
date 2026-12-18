@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AddTeamPermissionsRequest } from "../interfaces/AddTeamPermissionsRequest.ts";
@@ -10,7 +10,7 @@ import type { AddTeamPermissionsRequest } from "../interfaces/AddTeamPermissions
 export async function addTeamPermissionsHandler(
   context: RequestContext,
   input: AddTeamPermissionsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await changeHolderAssignments(context, {
     access: input.access,
     holder: { type: "team", id: input.path.id },

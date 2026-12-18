@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -18,7 +18,7 @@ import { sessionIdOf } from "./sessionIdOf.ts";
 export async function loadCurrentSession(
   context: RequestContext,
   transaction: TenantTransaction,
-): Promise<IResult<Session, RequestError>> {
+): Promise<IResult<Session, IRequestError>> {
   const sessionId = sessionIdOf(context) ?? "";
   const session = await findSession(transaction, { sessionId });
   if (session === undefined) return err(internalError(`The session ${sessionId} of the request is gone.`));

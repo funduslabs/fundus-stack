@@ -1,5 +1,5 @@
 import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationResult } from "@fundusstack/server";
+import type { IOperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CredentialListResultInput } from "../interfaces/CredentialListResultInput.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
@@ -11,7 +11,7 @@ import { toCredentialResource } from "./toCredentialResource.ts";
 export function credentialListResult(
   context: RequestContext,
   input: CredentialListResultInput,
-): OperationResult {
+): IOperationResult {
   const { page } = input;
   const fieldsets = parseFieldsets(input.query);
   return {

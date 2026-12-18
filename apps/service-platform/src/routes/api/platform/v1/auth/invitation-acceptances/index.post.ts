@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedQuery,
   readValidatedRequestBody,
   toHttpError,
@@ -76,7 +76,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({ operationId: "createInvitationAcceptance", security: [] }),
     idempotency({ replay: "conflict" }),
-    operationResponses({ "201": { contentType: jsonApiMediaType, schema: signInsDocumentSchema } }),
+    operationResponses({ "201": { contentType: JSON_API_MEDIA_TYPE, schema: signInsDocumentSchema } }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);
@@ -84,7 +84,7 @@ export default defineHandler({
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: invitationAcceptancesCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

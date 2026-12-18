@@ -1,6 +1,6 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
@@ -18,7 +18,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
 export async function effectivePermissionIdsOf(
   context: RequestContext,
   input: EffectivePermissionsInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const catalogue = await tenantCatalogPermissions(context, input);

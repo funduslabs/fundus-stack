@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ProtectedResourceMetadata } from "../interfaces/ProtectedResourceMetadata.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -20,7 +20,7 @@ import { findOAuthResource } from "../../../services/findOAuthResource.ts";
 export function protectedResourceMetadataOf(
   context: RequestContext,
   input: ResourcePathInput,
-): IResult<ProtectedResourceMetadata, RequestError> {
+): IResult<ProtectedResourceMetadata, IRequestError> {
   const resource = findOAuthResource(input);
   if (resource === undefined) {
     return err({ code: "not_found", detail: "No product declares this path as an OAuth resource." });

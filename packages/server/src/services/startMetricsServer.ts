@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { MetricsServer } from "../interfaces/MetricsServer.ts";
-import type { MetricsServerInput } from "../interfaces/MetricsServerInput.ts";
+import type { IMetricsServer } from "../interfaces/IMetricsServer.ts";
+import type { IStartMetricsServerArgs } from "../interfaces/IStartMetricsServerArgs.ts";
 
 const METRICS_PATH = "/metrics";
 
@@ -12,7 +12,7 @@ const METRICS_PATH = "/metrics";
  * meant for a loopback or private scrape network. A port that is taken is
  * logged as an error; the service keeps running without the endpoint.
  */
-export function startMetricsServer(input: MetricsServerInput): MetricsServer {
+export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServer {
   const server = createServer((request, response) => {
     // Compared as text: the request target is never parsed, so no target can make it throw.
     const path = (request.url ?? "").split("?", 1)[0];

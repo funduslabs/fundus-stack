@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../tables/platformSchema.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
@@ -9,7 +9,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * (ADR G-0011 §7.4.3): a superuser, a role with `BYPASSRLS`, or the owner of
  * a table of the `platform` schema.
  */
-export async function assertApplicationRole(): Promise<IResult<void, RequestError>> {
+export async function assertApplicationRole(): Promise<IResult<void, IRequestError>> {
   const [role] = await useDatabase().execute<{
     readonly name: string;
     readonly superuser: boolean;
@@ -29,6 +29,6 @@ export async function assertApplicationRole(): Promise<IResult<void, RequestErro
 }
 
 /** The failure of the start step, with the reason as its detail, which the readiness probe shows. */
-function refused(detail: string): IResult<never, RequestError> {
+function refused(detail: string): IResult<never, IRequestError> {
   return err({ code: "invalid_config", detail });
 }

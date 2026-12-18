@@ -1,16 +1,16 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { H3Event } from "h3";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { checkOperationResult } from "./checkOperationResult.ts";
 import { isOperationResult } from "./isOperationResult.ts";
 import { toOperationResponse } from "./toOperationResponse.ts";
 import { checkAcceptable } from "./checkAcceptable.ts";
-import type { OperationResponseInput } from "../interfaces/OperationResponseInput.ts";
+import type { IRespondToOperationArgs } from "../interfaces/IRespondToOperationArgs.ts";
 
 /**
  * Runs the handler of an operation and writes the `OperationResult` it
  * returns as the response (media type, headers, cookies, a computed
- * `ETag`); when `validateResponses` is on, it checks the result against the
+ * `ETag`); when `shouldValidateResponses` is on, it checks the result against the
  * documented responses first. A service runs it in the last route
  * middleware, the one closest to the handler, after `Idempotency-Key`, which
  * stores the written response, and throws a failure with `toHttpError`.
@@ -25,13 +25,13 @@ import type { OperationResponseInput } from "../interfaces/OperationResponseInpu
 export async function respondToOperation(
   event: H3Event,
   next: () => unknown,
-  input: OperationResponseInput,
-): Promise<IResult<unknown, RequestError>> {
+  input: IRespondToOperationArgs,
+): Promise<IResult<unknown, IRequestError>> {
   const acceptable = checkAcceptable({ accept: event.req.headers.get("accept"), responses: input.responses });
   if (!acceptable.isOk) return acceptable;
   const result = await next();
   if (!isOperationResult(result)) return ok(result);
-  if (input.applicationOf(event).server.validateResponses) {
+  if (input.applicationOf(event).server.shouldValidateResponses) {
     const checked = checkOperationResult({ result, responses: input.responses });
     if (!checked.isOk) return checked;
   }

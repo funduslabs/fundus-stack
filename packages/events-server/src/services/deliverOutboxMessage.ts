@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { TraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server";
 import type { IEventTarget } from "../interfaces/IEventTarget.ts";
 import type { ICreateOutboxDispatcherArgs } from "../interfaces/ICreateOutboxDispatcherArgs.ts";
 import type { IOutboxEventPayload } from "../interfaces/IOutboxEventPayload.ts";
@@ -27,7 +27,7 @@ function eventTargetOf<TUpdate, TFilter>(
 export async function deliverOutboxMessage<TUpdate, TFilter>(
   input: Pick<ICreateOutboxDispatcherArgs<TUpdate, TFilter>, "outbox" | "targets">,
   message: IOutboxMessage<TUpdate, TFilter>,
-  trace: TraceContext,
+  trace: ITraceContext,
 ): Promise<IResult<void, unknown>> {
   const { targets } = input;
   const { payload, tenantId } = message;

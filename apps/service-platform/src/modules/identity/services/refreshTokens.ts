@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -37,14 +37,14 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function refreshTokens(
   context: RequestContext,
   input: RefreshInput,
-): Promise<IResult<UserTokenResponse, RequestError>> {
+): Promise<IResult<UserTokenResponse, IRequestError>> {
   const { application, body } = input;
   const at = new Date();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const exchange = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<TokenExchange, RequestError>> => {
+    work: async (transaction): Promise<IResult<TokenExchange, IRequestError>> => {
       const token = await lockTokenByHash(transaction, { hash: hashToken(body.refresh_token) });
       if (token?.kind !== "refresh") return ok(refusedExchange("The refresh token is unknown."));
       const grant = (await lockGrant(transaction, { grantId: token.grantId })) as Grant;
@@ -87,7 +87,7 @@ export async function refreshTokens(
 async function mayStillUseProduct(
   context: RequestContext,
   input: GrantPrincipalInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const product = input.grant.product;
   if (product === null) return ok(true);
   return mayUseProduct(context, { principal: toGrantPrincipal(input), product });

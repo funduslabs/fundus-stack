@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { revokeInvitation } from "./revokeInvitation.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,7 +11,7 @@ import type { UpdateInvitationRequest } from "../interfaces/UpdateInvitationRequ
 export async function updateInvitationHandler(
   context: RequestContext,
   input: UpdateInvitationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const invitation = await revokeInvitation(context, {
     invitationId: input.path.id,
     document: input.body,

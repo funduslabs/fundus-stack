@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateLocalModuleInput } from "../interfaces/CreateLocalModuleInput.ts";
@@ -23,7 +23,7 @@ import { localModuleSlugTakenError } from "./localModuleSlugTakenError.ts";
 export async function createLocalModule(
   context: RequestContext,
   input: CreateLocalModuleInput,
-): Promise<IResult<LocalModule, RequestError>> {
+): Promise<IResult<LocalModule, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;
   const url = assertLocalModuleUrl(input.url);

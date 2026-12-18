@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
   parseInclude,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { readTeam } from "./readTeam.ts";
@@ -19,7 +19,7 @@ import type { GetTeamRequest } from "../interfaces/GetTeamRequest.ts";
 export async function getTeamHandler(
   context: RequestContext,
   input: GetTeamRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: teamIncludes });
   if (!include.isOk) return include;
   const team = await readTeam(context, { teamId: input.path.id });

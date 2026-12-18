@@ -4,10 +4,10 @@ import type { AddressInfo } from "node:net";
 import type { IResult } from "@fundusstack/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  alwaysForbiddenNetworks,
+  ALWAYS_FORBIDDEN_NETWORKS,
   createAddressGuard,
   createProtectedAddressGuard,
-  type ProtectedAddressGuard,
+  type IProtectedAddressGuard,
   resolveHostAddresses,
 } from "@fundusstack/server";
 
@@ -25,7 +25,7 @@ const protectedGuardOf = (...input: Parameters<typeof createProtectedAddressGuar
   valueOf(createProtectedAddressGuard(...input));
 
 /** The current guard of a protected address guard. */
-const currentOf = async (guard: ProtectedAddressGuard, signal?: AbortSignal) =>
+const currentOf = async (guard: IProtectedAddressGuard, signal?: AbortSignal) =>
   valueOf(await guard.current(signal));
 
 describe("createAddressGuard", () => {
@@ -98,8 +98,8 @@ describe("createAddressGuard", () => {
     expect(guard64.isForbidden("10.0.0.7")).toBe(false);
   });
 
-  it("keeps ::1 loopback under allowLoopback and :: refused", () => {
-    const local = guardOf({ allowLoopback: true });
+  it("keeps ::1 loopback under isLoopbackAllowed and :: refused", () => {
+    const local = guardOf({ isLoopbackAllowed: true });
     expect(local.isForbidden("::1")).toBe(false);
     expect(local.isForbidden("127.0.0.1")).toBe(false);
     expect(local.isForbidden("::")).toBe(true);
@@ -159,8 +159,8 @@ describe("createAddressGuard", () => {
   });
 
   it("lists the fixed networks", () => {
-    expect(alwaysForbiddenNetworks).toContain("169.254.0.0/16");
-    expect(alwaysForbiddenNetworks).not.toContain("10.0.0.0/8");
+    expect(ALWAYS_FORBIDDEN_NETWORKS).toContain("169.254.0.0/16");
+    expect(ALWAYS_FORBIDDEN_NETWORKS).not.toContain("10.0.0.0/8");
   });
 });
 
@@ -196,14 +196,14 @@ describe("createAgent", () => {
   });
 
   it("connects when the address is allowed", async () => {
-    const local = guardOf({ allowLoopback: true });
+    const local = guardOf({ isLoopbackAllowed: true });
     expect(await fetchThrough(local, "127.0.0.1")).toBe(200);
     expect(await fetchThrough(local, "localhost")).toBe(200);
     expect(local.isForbidden("169.254.169.254")).toBe(true);
   });
 
   it("refuses the product's addresses even with loopback allowed", async () => {
-    const local = guardOf({ allowLoopback: true, forbidden: ["127.0.0.1"] });
+    const local = guardOf({ isLoopbackAllowed: true, forbidden: ["127.0.0.1"] });
     expect(await fetchThrough(local, "127.0.0.1")).toMatchObject({ code: "outbound_address_forbidden" });
   });
 });
@@ -264,7 +264,7 @@ describe("guardAgent", () => {
 
   it("returns the agent it was given, which connects when the address is allowed", async () => {
     const original = new Agent();
-    const agent = guardOf({ allowLoopback: true }).guardAgent(original);
+    const agent = guardOf({ isLoopbackAllowed: true }).guardAgent(original);
     expect(agent).toBe(original);
     expect(await fetchThrough(agent, "127.0.0.1")).toBe(200);
     expect(await fetchThrough(agent, "localhost")).toBe(200);
@@ -313,10 +313,10 @@ describe("createProtectedAddressGuard", () => {
     guard.close();
   });
 
-  it("allows protected addresses on loopback only with allowLoopback", async () => {
+  it("allows protected addresses on loopback only with isLoopbackAllowed", async () => {
     const guard = protectedGuardOf({
       protectedHosts: ["127.0.0.1", "10.0.0.7"],
-      allowLoopback: true,
+      isLoopbackAllowed: true,
     });
     const current = await currentOf(guard);
     expect(guard.protectedAddresses()).toEqual(["10.0.0.7"]);

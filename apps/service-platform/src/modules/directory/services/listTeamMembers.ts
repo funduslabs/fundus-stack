@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -19,7 +19,7 @@ import { readTeam } from "./readTeam.ts";
 export async function listTeamMembers(
   context: RequestContext,
   input: ListTeamMembersInput,
-): Promise<IResult<ListPage<TeamMember>, RequestError>> {
+): Promise<IResult<IListPage<TeamMember>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const team = await readTeam(context, { teamId: input.teamId });

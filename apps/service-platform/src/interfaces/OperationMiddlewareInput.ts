@@ -1,4 +1,4 @@
-import type { ErrorFormat } from "@fundusstack/server";
+import type { IErrorFormat } from "@fundusstack/server";
 import type { SecurityScheme } from "./SecurityScheme.ts";
 
 /**
@@ -25,5 +25,5 @@ export interface OperationMiddlewareInput {
   /** `x-fundus-permission` of `defineRouteMeta` when it is `operator`: the principal must hold the permission `operator` on the installation. */
   readonly permission?: "operator";
   /** How errors are written, when not as JSON:API in `application/vnd.api+json` (OAuth, `application/json`, HTML). */
-  readonly errorFormat?: ErrorFormat;
+  readonly errorFormat?: IErrorFormat;
 }

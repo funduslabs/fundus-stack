@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toProductResource } from "./toProductResource.ts";
 import { readProduct } from "./readProduct.ts";
@@ -18,7 +18,7 @@ import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
 export async function getProductHandler(
   context: RequestContext,
   input: GetProductRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const view = await readProduct(context, { product: input.path.id });
   if (!view.isOk) return view;
   const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });

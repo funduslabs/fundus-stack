@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { readPermission } from "./readPermission.ts";
@@ -17,7 +17,7 @@ import type { GetPermissionRequest } from "../interfaces/GetPermissionRequest.ts
 export async function getPermissionHandler(
   context: RequestContext,
   input: GetPermissionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const permission = await readPermission(context, { permissionId: input.path.id });
   if (!permission.isOk) return permission;
   return ok(

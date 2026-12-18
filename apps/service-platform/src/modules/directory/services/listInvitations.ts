@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import {
-  type ListPage,
+  type IListPage,
   parseFilters,
   parseInclude,
   readListPage,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -27,7 +27,7 @@ import { listInvitationRows } from "../repositories/listInvitationRows.ts";
 export async function listInvitations(
   context: RequestContext,
   query: ListInvitationsQuery,
-): Promise<IResult<ListPage<Invitation>, RequestError>> {
+): Promise<IResult<IListPage<Invitation>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: ["invitedBy"] });

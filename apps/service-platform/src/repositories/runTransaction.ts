@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { PlatformDatabase } from "../interfaces/PlatformDatabase.ts";
 import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
 import { requestErrorOf } from "../services/requestErrorOf.ts";
@@ -14,10 +14,10 @@ import { requestErrorOf } from "../services/requestErrorOf.ts";
  * @param work - The reads and writes.
  * @returns The value of the work, or why it failed.
  */
-export async function runTransaction<TValue, TError extends RequestError>(
+export async function runTransaction<TValue, TError extends IRequestError>(
   database: PlatformDatabase,
   work: (transaction: PlatformTransaction) => Promise<IResult<TValue, TError>>,
-): Promise<IResult<TValue, TError | RequestError>> {
+): Promise<IResult<TValue, TError | IRequestError>> {
   // The refusal of the work, kept here because Drizzle rolls back only on a thrown error.
   const outcome: { refusal?: TError } = {};
   const committed = await attempt(() =>

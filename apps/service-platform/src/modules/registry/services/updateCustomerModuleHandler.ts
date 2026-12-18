@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateCustomerModuleRequest } from "../interfaces/UpdateCustomerModuleRequest.ts";
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
@@ -12,7 +12,7 @@ import { updateCustomerModule } from "./updateCustomerModule.ts";
 export async function updateCustomerModuleHandler(
   context: RequestContext,
   input: UpdateCustomerModuleRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const customerModule = await updateCustomerModule(context, {
     customerModuleId: input.path.id,
     document: input.body,

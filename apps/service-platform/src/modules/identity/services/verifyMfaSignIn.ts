@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
@@ -33,7 +33,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export async function verifyMfaSignIn(
   context: RequestContext,
   input: VerifyMfaInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -51,7 +51,7 @@ async function verifyInTransaction(
   context: RequestContext,
   realmStep: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, RequestError>> {
+): Promise<IResult<VerificationResult, IRequestError>> {
   const signIn = await loadSignIn(realmStep.transaction, input);
   if (!signIn.isOk) return signIn;
   const status = assertSignInStatus(signIn.value, ["mfa_required", "mfa_enrollment_required"]);
@@ -69,7 +69,7 @@ async function verifyEnrollment(
   context: RequestContext,
   step: SignInStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, RequestError>> {
+): Promise<IResult<VerificationResult, IRequestError>> {
   const recoveryCodes = await activatePendingFactor(context, { ...step, ...input });
   if (!recoveryCodes.isOk) return recoveryCodes;
   if (recoveryCodes.value === undefined)
@@ -84,7 +84,7 @@ async function verifyActiveFactor(
   context: RequestContext,
   step: SignInStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, RequestError>> {
+): Promise<IResult<VerificationResult, IRequestError>> {
   const subjectId = step.signIn.subjectId ?? "";
   const accepted = await checkMfaCode(context, { ...step, ...input, subjectId });
   if (!accepted.isOk) return accepted;

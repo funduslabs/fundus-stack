@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * Checks that a URL is the address of a module on the developer's own
@@ -12,7 +12,7 @@ import type { RequestError } from "@fundusstack/server";
  * @param value - The URL, if the request sets one.
  * @returns Nothing, or why the URL cannot be used.
  */
-export function assertLocalModuleUrl(value: string | undefined): IResult<void, RequestError> {
+export function assertLocalModuleUrl(value: string | undefined): IResult<void, IRequestError> {
   if (value === undefined) return ok(undefined);
   const url = new URL(value);
   if (url.protocol !== "http:" && url.protocol !== "https:") {
@@ -30,6 +30,6 @@ export function assertLocalModuleUrl(value: string | undefined): IResult<void, R
 }
 
 /** The `422` of the URL. */
-function invalid(detail: string): RequestError {
+function invalid(detail: string): IRequestError {
   return { code: "validation_failed", detail, source: { pointer: "/data/attributes/url" } };
 }

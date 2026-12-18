@@ -1,6 +1,6 @@
 import { lookupSubjects, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
@@ -13,7 +13,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param input - The tenant and the product.
  * @returns The ids of the users, or a `500` when SpiceDB fails.
  */
-export async function holdersOfProduct(input: TenantProductInput): Promise<IResult<string[], RequestError>> {
+export async function holdersOfProduct(input: TenantProductInput): Promise<IResult<string[], IRequestError>> {
   const holders = await lookupSubjects(useSpiceDb(), {
     resource: { type: "tenant", id: input.tenantId },
     permission: spiceDbPermissionNameOf(`${input.product}.use`),

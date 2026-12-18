@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
@@ -14,7 +14,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
  */
 export async function signingSecretsOf(
   subscription: WebhookSubscription,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const ring = await keyRingOf(subscription.tenantId);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;

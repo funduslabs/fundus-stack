@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -78,7 +78,7 @@ export default defineHandler({
       security: [["sessionCookie"]],
     }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: decideAuthorizationResponse200Schema },
+      "200": { contentType: JSON_API_MEDIA_TYPE, schema: decideAuthorizationResponse200Schema },
     }),
   ],
   handler: async (event) => {
@@ -87,7 +87,7 @@ export default defineHandler({
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: authorizationDecisionsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

@@ -1,5 +1,5 @@
 import { type IResult, isUuid, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
@@ -20,7 +20,7 @@ import { readClientAuthentication } from "./readClientAuthentication.ts";
 export async function findServiceAccountClient(
   context: RequestContext,
   body: ClientAuthenticationFields,
-): Promise<IResult<ServiceAccount | undefined, RequestError>> {
+): Promise<IResult<ServiceAccount | undefined, IRequestError>> {
   const tenant = context.tenant;
   const presented = readClientAuthentication(context, body);
   if (!presented.isOk) return presented;

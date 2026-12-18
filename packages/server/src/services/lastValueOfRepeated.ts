@@ -1,12 +1,12 @@
 import { z } from "zod";
-import type { LastValueInput } from "../interfaces/LastValueInput.ts";
+import type { ILastValueOfRepeatedArgs } from "../interfaces/ILastValueOfRepeatedArgs.ts";
 
 /**
  * A repeated query parameter (`?a=1&a=2`) arrives as an array. Unless the
  * schema declares the parameter as an array, only its last value counts,
  * as with `Object.fromEntries(url.searchParams)`.
  */
-export function lastValueOfRepeated(input: LastValueInput): Record<string, unknown> {
+export function lastValueOfRepeated(input: ILastValueOfRepeatedArgs): Record<string, unknown> {
   const shape = input.schema instanceof z.ZodObject ? input.schema.shape : {};
   return Object.fromEntries(
     Object.entries(input.query).map(([name, value]) => [

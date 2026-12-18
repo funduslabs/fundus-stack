@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateServiceAccountCredentialRequest } from "../interfaces/CreateServiceAccountCredentialRequest.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
@@ -17,7 +17,7 @@ import { createServiceAccountCredential } from "./createServiceAccountCredential
 export async function createServiceAccountCredentialHandler(
   context: RequestContext,
   input: CreateServiceAccountCredentialRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const { attributes } = input.body.data;
   const created = await createServiceAccountCredential(context, {
     serviceAccountId: input.path.serviceAccountId,

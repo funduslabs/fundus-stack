@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { updateWebhookSubscription } from "./updateWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { UpdateWebhookSubscriptionRequest } from "../interfaces/UpdateWebho
 export async function updateWebhookSubscriptionHandler(
   context: RequestContext,
   input: UpdateWebhookSubscriptionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const subscription = await updateWebhookSubscription(context, {
     subscriptionId: input.path.id,
     document: input.body,

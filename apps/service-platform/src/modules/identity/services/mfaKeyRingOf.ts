@@ -1,6 +1,6 @@
 import { INSTALLATION_KEY_OWNER, type IKeyRing } from "@fundusstack/secrets";
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 
@@ -9,6 +9,6 @@ import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
  * tenant, or of the installation for operators. Get it before the
  * transaction that uses it.
  */
-export function mfaKeyRingOf(realm: SignInRealm): Promise<IResult<IKeyRing, RequestError>> {
+export function mfaKeyRingOf(realm: SignInRealm): Promise<IResult<IKeyRing, IRequestError>> {
   return keyRingOf(realm.kind === "user" ? realm.tenant.id : INSTALLATION_KEY_OWNER);
 }

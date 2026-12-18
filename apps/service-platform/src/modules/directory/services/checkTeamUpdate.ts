@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CheckTeamUpdateInput } from "../interfaces/CheckTeamUpdateInput.ts";
 import type { TeamChanges } from "../interfaces/TeamChanges.ts";
@@ -24,7 +24,7 @@ import { teamChangesOf } from "./teamChangesOf.ts";
 export async function checkTeamUpdate(
   context: RequestContext,
   input: CheckTeamUpdateInput,
-): Promise<IResult<TeamChanges, RequestError>> {
+): Promise<IResult<TeamChanges, IRequestError>> {
   const { transaction, team } = input;
   const { attributes, relationships } = input.document.data;
   const parentId = parentIdOf(relationships?.parent);

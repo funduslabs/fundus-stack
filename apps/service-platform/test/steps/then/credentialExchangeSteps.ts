@@ -6,7 +6,7 @@
 import { ok, strictEqual } from "node:assert";
 import { Then } from "@cucumber/cucumber";
 import { requireLastExchange, type SentRequest } from "@fundusstack/testing";
-import { exchangeKeysOf, hashOfCredential, sessionCookieNames } from "@fundusstack/server";
+import { exchangeKeysOf, hashOfCredential, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import { Valkey } from "iovalkey";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -81,7 +81,7 @@ Then(
   async function (this: PlatformWorld, alias: string, tenant: string) {
     const { host } = requireTenant(this, tenant);
     const cookies = requirePrincipal(this, alias).client.cookies.get(host);
-    const session = cookies?.get(sessionCookieNames.user);
+    const session = cookies?.get(SESSION_COOKIE_NAMES.user);
     ok(session !== undefined, `"${alias}" has no session in "${tenant}".`);
     const keys = exchangeKeysOf(hashOfCredential(session));
     const valkey = new Valkey(this.environment.valkey.url);

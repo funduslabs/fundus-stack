@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
@@ -34,7 +34,7 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
 export async function issueServiceToken(
   context: RequestContext,
   input: IssueTokenInput,
-): Promise<IResult<ServiceToken, RequestError>> {
+): Promise<IResult<ServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;
@@ -62,7 +62,10 @@ export async function issueServiceToken(
 }
 
 /** The tenant `resource` names, or the host's; another one than the host's is `invalid_target`. */
-function namedTenantOf(context: RequestContext, resource: string | undefined): IResult<string, RequestError> {
+function namedTenantOf(
+  context: RequestContext,
+  resource: string | undefined,
+): IResult<string, IRequestError> {
   const named = resource === undefined ? undefined : TENANT_RESOURCE.exec(resource)?.[1];
   if (context.tenant !== undefined && named !== undefined && named !== context.tenant.id) {
     return err(oauthError("invalid_target", "resource names another tenant than the host."));

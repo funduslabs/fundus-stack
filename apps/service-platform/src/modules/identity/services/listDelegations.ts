@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { readListPage, type ListPage, type RequestError } from "@fundusstack/server";
+import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -18,7 +18,7 @@ import { listDelegationRows } from "../repositories/listDelegationRows.ts";
 export async function listDelegations(
   context: RequestContext,
   input: ListDelegationsInput,
-): Promise<IResult<ListPage<Delegation>, RequestError>> {
+): Promise<IResult<IListPage<Delegation>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

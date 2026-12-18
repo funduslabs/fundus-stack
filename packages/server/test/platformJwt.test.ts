@@ -11,10 +11,10 @@ import {
   createRequestFieldsMiddleware,
   createValkeyIdempotencyStore,
   describeOperation,
-  type HttpApplication,
-  type IdempotencyValkey,
-  type PlatformJwtVerifier,
-  type PlatformJwtVerifierInput,
+  type IHttpApplication,
+  type IIdempotencyValkey,
+  type IPlatformJwtVerifier,
+  type ICreatePlatformJwtVerifierArgs,
   readPlatformCaller,
 } from "@fundusstack/server";
 import { orThrow } from "./support/orThrow.ts";
@@ -35,7 +35,7 @@ const GLOBEX_ISSUER = "https://intranet.globex.example/";
 const OPERATOR_ISSUER = "https://operators.fundus.test/";
 
 /** The tenants of the installation and their issuers; a tenant has any address, no tenancy mode. */
-const ISSUERS: PlatformJwtVerifierInput["issuers"] = {
+const ISSUERS: ICreatePlatformJwtVerifierArgs["issuers"] = {
   issuerOf: (tenantId) => ({ ten_1: ACME_ISSUER, ten_2: GLOBEX_ISSUER })[tenantId],
 };
 
@@ -102,7 +102,10 @@ function createFakeJwks(keys: JWK[]): FakeJwks {
 }
 
 /** Creates the verifier of the `gateway` product on an installation with the tenants `ten_1` and `ten_2`. */
-function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput> = {}): PlatformJwtVerifier {
+function createVerifier(
+  jwks: FakeJwks,
+  input: Partial<ICreatePlatformJwtVerifierArgs> = {},
+): IPlatformJwtVerifier {
   return createPlatformJwtVerifier({
     platformUrl: PLATFORM_URL,
     issuers: ISSUERS,
@@ -115,17 +118,17 @@ function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput>
 }
 
 /** An h3 app wired like a product service, whose route answers with the caller of the request. */
-async function createApp(verifier: PlatformJwtVerifier, entries: ILogEntry[] = []): Promise<H3> {
-  const application: HttpApplication = {
+async function createApp(verifier: IPlatformJwtVerifier, entries: ILogEntry[] = []): Promise<H3> {
+  const application: IHttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
       level: "debug",
       sink: (entry) => entries.push(entry),
     }),
     idempotencyStore: createMemoryIdempotencyStore(),
-    server: { validateResponses: false, trustedProxies: [] },
+    server: { shouldValidateResponses: false, trustedProxies: [] },
   };
-  const applicationOf = (): HttpApplication => application;
+  const applicationOf = (): IHttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(createErrorMiddleware({ applicationOf }));
@@ -161,7 +164,7 @@ async function createApp(verifier: PlatformJwtVerifier, entries: ILogEntry[] = [
 }
 
 /** An in-memory stand-in for the Valkey commands the store uses. */
-function createFakeValkey(): IdempotencyValkey & { readonly entries: Map<string, string> } {
+function createFakeValkey(): IIdempotencyValkey & { readonly entries: Map<string, string> } {
   const entries = new Map<string, string>();
   return {
     entries,
@@ -169,7 +172,7 @@ function createFakeValkey(): IdempotencyValkey & { readonly entries: Map<string,
       if (condition === "NX" && entries.has(key)) return null;
       entries.set(key, value);
       return "OK";
-    }) as IdempotencyValkey["set"],
+    }) as IIdempotencyValkey["set"],
     get: async (key) => entries.get(key) ?? null,
     del: async (key) => (entries.delete(key) ? 1 : 0),
   };
@@ -563,7 +566,7 @@ describe("authenticateProductRequest", () => {
 });
 
 /** A Valkey store of a service; fails the test when the store cannot be created. */
-function valkeyStoreOf(valkey: IdempotencyValkey, service: string) {
+function valkeyStoreOf(valkey: IIdempotencyValkey, service: string) {
   const store = createValkeyIdempotencyStore({ valkey, service });
   if (!store.isOk) throw new Error(store.error.detail);
   return store.value;

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
@@ -15,7 +15,7 @@ import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
  */
 export async function writableNamespacesOf(
   context: RequestContext,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const namespaces = await lookupPermittedIds(context, {
     resourceType: "product_namespace",
     permission: "write",

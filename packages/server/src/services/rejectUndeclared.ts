@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**
  * Fails with `400` `invalid_request` for the first value that the operation does
@@ -9,7 +9,7 @@ export function rejectUndeclared(
   parameter: string,
   values: readonly string[],
   allowed: readonly string[],
-): IResult<void, RequestError> {
+): IResult<void, IRequestError> {
   const undeclared = values.find((value) => !allowed.includes(value));
   if (undeclared === undefined) return ok(undefined);
   return err({

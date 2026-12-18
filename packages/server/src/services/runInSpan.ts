@@ -1,9 +1,9 @@
 import { type Link, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
-import type { TraceContext } from "../interfaces/TraceContext.ts";
+import type { ITraceContext } from "../interfaces/ITraceContext.ts";
 import { parseTraceparent } from "./parseTraceparent.ts";
 import { readTraceContext } from "./readTraceContext.ts";
-import type { SpanInput } from "../interfaces/SpanInput.ts";
-import type { Telemetry } from "../interfaces/Telemetry.ts";
+import type { IRunInSpanArgs } from "../interfaces/IRunInSpanArgs.ts";
+import type { ITelemetry } from "../interfaces/ITelemetry.ts";
 import { remoteSpanContextOf } from "./remoteSpanContextOf.ts";
 import { traceContextOf } from "./traceContextOf.ts";
 
@@ -25,9 +25,9 @@ import { traceContextOf } from "./traceContextOf.ts";
  * @returns What the work returns.
  */
 export function runInSpan<TResult>(
-  telemetry: Pick<Telemetry, "tracer"> | undefined,
-  input: SpanInput,
-  work: (trace: TraceContext) => Promise<TResult>,
+  telemetry: Pick<ITelemetry, "tracer"> | undefined,
+  input: IRunInSpanArgs,
+  work: (trace: ITraceContext) => Promise<TResult>,
 ): Promise<TResult> {
   if (telemetry === undefined) return work(readTraceContext(input.traceparent ?? null));
   const parent = parseTraceparent(input.traceparent ?? null);

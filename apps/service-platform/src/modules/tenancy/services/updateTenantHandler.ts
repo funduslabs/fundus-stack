@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { updateTenant } from "./updateTenant.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { UpdateTenantRequest } from "../interfaces/UpdateTenantRequest.ts";
 export async function updateTenantHandler(
   context: RequestContext,
   input: UpdateTenantRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await updateTenant(context, {
     tenantId: input.path.id,
     document: input.body,

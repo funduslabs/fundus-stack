@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toEventResource } from "./toEventResource.ts";
 import { publishEvent } from "./publishEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -12,7 +12,7 @@ import type { CreateEventRequest } from "../interfaces/CreateEventRequest.ts";
 export async function createEventHandler(
   context: RequestContext,
   input: CreateEventRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const intake = await publishEvent(context, {
     document: input.body,
     idempotencyKey: input.headers["idempotency-key"],

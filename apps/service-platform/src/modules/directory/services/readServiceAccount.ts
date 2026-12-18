@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
@@ -22,7 +22,7 @@ import { findServiceAccountById } from "../../../repositories/findServiceAccount
 export async function readServiceAccount(
   context: RequestContext,
   input: ServiceAccountIdInput,
-): Promise<IResult<ServiceAccount, RequestError>> {
+): Promise<IResult<ServiceAccount, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const serviceAccount = await runTenantTransaction(context, {

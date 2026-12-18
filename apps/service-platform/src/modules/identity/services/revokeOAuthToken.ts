@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -35,7 +35,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
 export async function revokeOAuthToken(
   context: RequestContext,
   input: RevokeTokenInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const application = await authenticateClient(context, { body: input.body, endpoint: "revoke" });
   if (!application.isOk) return application;
   if (JWT_PATTERN.test(input.body.token)) {

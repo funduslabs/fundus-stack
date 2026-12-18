@@ -1,6 +1,6 @@
 import { lookupResources } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import type { PermittedResourcesInput } from "../interfaces/PermittedResourcesInput.ts";
@@ -17,7 +17,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
 export async function lookupPermittedIds(
   context: RequestContext,
   input: PermittedResourcesInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const subject = subjectOf(context);
   if (subject === undefined) return ok([]);
   const ids = await lookupResources(useSpiceDb(), {

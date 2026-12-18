@@ -1,10 +1,10 @@
 import { BlockList, isIP } from "node:net";
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "../../../interfaces/RequestError.ts";
+import type { IRequestError } from "../../../interfaces/IRequestError.ts";
 import { createAddressGuard } from "./createAddressGuard.ts";
-import type { AddressGuard } from "../interfaces/AddressGuard.ts";
-import type { ProtectedAddressGuard } from "../interfaces/ProtectedAddressGuard.ts";
-import type { ProtectedAddressGuardInput } from "../interfaces/ProtectedAddressGuardInput.ts";
+import type { IAddressGuard } from "../interfaces/IAddressGuard.ts";
+import type { IProtectedAddressGuard } from "../interfaces/IProtectedAddressGuard.ts";
+import type { ICreateProtectedAddressGuardArgs } from "../interfaces/ICreateProtectedAddressGuardArgs.ts";
 import { resolveHostAddresses } from "./resolveHostAddresses.ts";
 
 /**
@@ -20,14 +20,14 @@ import { resolveHostAddresses } from "./resolveHostAddresses.ts";
  * @returns The guard, or `invalid_config` for an input `createAddressGuard` refuses.
  */
 export function createProtectedAddressGuard(
-  input: ProtectedAddressGuardInput,
-): IResult<ProtectedAddressGuard, IError<"invalid_config">> {
+  input: ICreateProtectedAddressGuardArgs,
+): IResult<IProtectedAddressGuard, IError<"invalid_config">> {
   const { protectedHosts, refreshIntervalMs, onResolveFailed, onChanged, ...guardInput } = input;
   const checked = createAddressGuard(guardInput);
   if (!checked.isOk) return checked;
   const hosts = [...new Set(protectedHosts)];
   const known = new Map<string, readonly string[]>();
-  let guard: AddressGuard | undefined;
+  let guard: IAddressGuard | undefined;
   let addresses: readonly string[] = [];
 
   const refresh = async (): Promise<void> => {
@@ -45,7 +45,7 @@ export function createProtectedAddressGuard(
     );
     if (known.size < hosts.length) return;
     const next = [...new Set([...known.values()].flat())]
-      .filter((address) => !(guardInput.allowLoopback === true && isLoopback(address)))
+      .filter((address) => !(guardInput.isLoopbackAllowed === true && isLoopback(address)))
       .toSorted();
     if (guard !== undefined && next.join() === addresses.join()) return;
     // The input passed the check above and resolved addresses are addresses, so this does not fail.
@@ -54,10 +54,10 @@ export function createProtectedAddressGuard(
       forbidden: [...(guardInput.forbidden ?? []), ...next],
     });
     if (!created.isOk) return;
-    const changed = guard !== undefined;
+    const hasChanged = guard !== undefined;
     addresses = next;
     guard = created.value;
-    if (changed) onChanged?.(next);
+    if (hasChanged) onChanged?.(next);
   };
 
   const first = refresh();
@@ -74,7 +74,7 @@ export function createProtectedAddressGuard(
   timer.unref();
 
   return ok({
-    async current(signal): Promise<IResult<AddressGuard, RequestError>> {
+    async current(signal): Promise<IResult<IAddressGuard, IRequestError>> {
       if (guard === undefined) await untilSettledOrAborted(first, signal);
       if (guard !== undefined) return ok(guard);
       return err({
@@ -105,7 +105,7 @@ async function untilSettledOrAborted(promise: Promise<void>, signal: AbortSignal
 
 /** Whether an address is loopback, IPv4 written as IPv6 included. */
 function isLoopback(address: string): boolean {
-  // Loopback, removed from the protected addresses with `allowLoopback`.
+  // Loopback, removed from the protected addresses with `isLoopbackAllowed`.
   const loopback = new BlockList();
   loopback.addSubnet("127.0.0.0", 8, "ipv4");
   loopback.addAddress("::1", "ipv6");

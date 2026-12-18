@@ -4,8 +4,8 @@ import {
   createResourceDocument,
   parseFieldsets,
   readCookie,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResource } from "./toSignInResource.ts";
@@ -23,7 +23,7 @@ import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
 export async function getSignInHandler(
   context: RequestContext,
   input: GetSignInRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await readSignIn(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),

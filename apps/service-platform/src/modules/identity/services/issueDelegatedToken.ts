@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
@@ -34,7 +34,7 @@ import { verifyGrantAssertion } from "./verifyGrantAssertion.ts";
 export async function issueDelegatedToken(
   context: RequestContext,
   input: IssueDelegatedTokenInput,
-): Promise<IResult<ServiceToken, RequestError>> {
+): Promise<IResult<ServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;

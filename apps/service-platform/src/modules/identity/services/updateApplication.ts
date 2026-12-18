@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -30,7 +30,7 @@ import { endAuthorizations } from "./endAuthorizations.ts";
 export async function updateApplication(
   context: RequestContext,
   input: UpdateApplicationInput,
-): Promise<IResult<Application, RequestError>> {
+): Promise<IResult<Application, IRequestError>> {
   const documentId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
   if (!documentId.isOk) return documentId;
   const tenant = await applicationsTenantOf(context);
@@ -65,7 +65,7 @@ async function changeStatus(
   context: RequestContext,
   transaction: TenantTransaction,
   input: ApplicationChangesInput,
-): Promise<IResult<Application, RequestError>> {
+): Promise<IResult<Application, IRequestError>> {
   const { applicationId } = input;
   const application = await setApplicationStatus(transaction, input);
   if (!application.isOk) return application;

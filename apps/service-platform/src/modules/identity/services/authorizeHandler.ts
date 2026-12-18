@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { authorize } from "./authorize.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizeRequest } from "../interfaces/AuthorizeRequest.ts";
@@ -15,7 +15,7 @@ import type { AuthorizeRequest } from "../interfaces/AuthorizeRequest.ts";
 export async function authorizeHandler(
   context: RequestContext,
   input: AuthorizeRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const location = await authorize(context, input.query);
   if (!location.isOk) return location;
   return ok({ status: 302, headers: { location: location.value, "cache-control": "no-store" } });

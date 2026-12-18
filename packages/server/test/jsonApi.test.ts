@@ -4,7 +4,7 @@ import {
   computeEtag,
   createResourceDocument,
   createResourceResult,
-  type ListRowsRequest,
+  type IListRowsRequest,
   pageRowsInMemory,
   parseFieldsets,
   parseFilters,
@@ -37,7 +37,7 @@ function readPage(query: Record<string, string | undefined>) {
     sortable: ["name"],
     defaultSort: [{ field: "name", direction: "ascending" }],
     timestampFields: [],
-    readRows: async (request: ListRowsRequest) => pageRowsInMemory({ rows: ROWS, request, valueOf }),
+    readRows: async (request: IListRowsRequest) => pageRowsInMemory({ rows: ROWS, request, valueOf }),
     valueOf,
   });
 }

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { toTenantProductResult } from "./toTenantProductResult.ts";
 import { updateTenantProduct } from "./updateTenantProduct.ts";
@@ -15,7 +15,7 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 export async function updateTenantProductHandler(
   context: RequestContext,
   input: UpdateTenantProductRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const { tenantId, id } = input.path;
   const view = await updateTenantProduct(context, {
     tenantId,

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { createWebhookSubscription } from "./createWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { CreateWebhookSubscriptionRequest } from "../interfaces/CreateWebho
 export async function createWebhookSubscriptionHandler(
   context: RequestContext,
   input: CreateWebhookSubscriptionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const created = await createWebhookSubscription(context, input.body.data.attributes);
   if (!created.isOk) return created;
   return ok(

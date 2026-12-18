@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
 import type { RoleChangesInput } from "../interfaces/RoleChangesInput.ts";
@@ -17,7 +17,7 @@ import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
 export async function roleChangesOf(
   context: RequestContext,
   input: RoleChangesInput,
-): Promise<IResult<RoleChanges, RequestError>> {
+): Promise<IResult<RoleChanges, IRequestError>> {
   const { role, document, transaction } = input;
   const { attributes, relationships } = document.data;
   const linkage = relationships?.permissions;

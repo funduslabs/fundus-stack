@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Role } from "../../../interfaces/Role.ts";
@@ -18,7 +18,7 @@ import { loadRoles } from "../../../services/loadRoles.ts";
 export async function lockManageableRole(
   context: RequestContext,
   input: RoleInTransactionInput,
-): Promise<IResult<Role | undefined, RequestError>> {
+): Promise<IResult<Role | undefined, IRequestError>> {
   const row = await lockRoleRow(input.transaction, input);
   if (row === undefined) return ok(undefined);
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });

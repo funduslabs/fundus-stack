@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
@@ -15,7 +15,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param input - The URL and the event types, as far as they are given.
  * @returns Nothing, or the `422`.
  */
-export function assertWebhookTarget(input: WebhookTargetInput): IResult<void, RequestError> {
+export function assertWebhookTarget(input: WebhookTargetInput): IResult<void, IRequestError> {
   if (input.url !== undefined) {
     const url = checkUrl(input.url);
     if (!url.isOk) return url;
@@ -28,7 +28,7 @@ export function assertWebhookTarget(input: WebhookTargetInput): IResult<void, Re
 }
 
 /** Checks the scheme and an IP literal host of an endpoint URL. */
-function checkUrl(value: string): IResult<void, RequestError> {
+function checkUrl(value: string): IResult<void, IRequestError> {
   const url = new URL(value);
   const { allowHttp } = usePlatformConfig().webhooks;
   if (url.protocol !== "https:" && !(allowHttp && url.protocol === "http:")) {
@@ -42,6 +42,6 @@ function checkUrl(value: string): IResult<void, RequestError> {
 }
 
 /** The `422` of one member. */
-function invalid(pointer: string, detail: string): IResult<never, RequestError> {
+function invalid(pointer: string, detail: string): IResult<never, IRequestError> {
   return err({ code: "validation_failed", detail, source: { pointer } });
 }

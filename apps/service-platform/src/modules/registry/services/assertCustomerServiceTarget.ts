@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { CustomerServiceTargetInput } from "../interfaces/CustomerServiceTargetInput.ts";
 import { certificateAuthorityProblemOf } from "./certificateAuthorityProblemOf.ts";
@@ -15,7 +15,7 @@ import { certificateAuthorityProblemOf } from "./certificateAuthorityProblemOf.t
  * @param input - The URL and the certificate authority, if the request sets them.
  * @returns Nothing, or why a member cannot be used.
  */
-export function assertCustomerServiceTarget(input: CustomerServiceTargetInput): IResult<void, RequestError> {
+export function assertCustomerServiceTarget(input: CustomerServiceTargetInput): IResult<void, IRequestError> {
   const urlProblem = input.url === undefined ? undefined : urlProblemOf(input.url);
   if (urlProblem !== undefined) return err(invalid("/data/attributes/url", urlProblem));
   const authorityProblem =
@@ -39,6 +39,6 @@ function urlProblemOf(value: string): string | undefined {
 }
 
 /** The `422` of one member. */
-function invalid(pointer: string, detail: string): RequestError {
+function invalid(pointer: string, detail: string): IRequestError {
   return { code: "validation_failed", detail, source: { pointer } };
 }

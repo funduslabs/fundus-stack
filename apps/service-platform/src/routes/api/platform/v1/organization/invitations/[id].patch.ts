@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -62,7 +62,7 @@ export default defineHandler({
       security: [["productJwt"]],
     }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: invitationsDocumentSchema, headers: ["ETag"] },
+      "200": { contentType: JSON_API_MEDIA_TYPE, schema: invitationsDocumentSchema, headers: ["ETag"] },
     }),
   ],
   handler: async (event) => {
@@ -75,7 +75,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, updateInvitationHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: invitationsUpdateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

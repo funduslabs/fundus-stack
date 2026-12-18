@@ -1,10 +1,10 @@
-import type { RequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server";
 import type { IModuleLookup } from "../../../interfaces/IModuleLookup.ts";
 
 /** The arguments of `fetchModuleFile`. */
 export interface IFetchModuleFileArgs {
   /** The request of the browser. */
-  readonly fields: RequestFields;
+  readonly fields: IRequestFields;
   /** The module whose server has the file. */
   readonly module: IModuleLookup["modules"][number];
   /** The tenant whose client certificate a customer module's server gets. */

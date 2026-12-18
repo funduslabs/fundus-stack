@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "./readUserRecoveryCodes.ts";
@@ -22,7 +22,7 @@ import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRec
 export async function getUserMfaRecoveryCodesHandler(
   context: RequestContext,
   input: GetUserMfaRecoveryCodesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const target = { userId: userId.value, factorId: input.path.id };

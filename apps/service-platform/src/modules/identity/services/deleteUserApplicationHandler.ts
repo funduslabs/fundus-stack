@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteUserApplication } from "./deleteUserApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteUserApplicationRequest } from "../interfaces/DeleteUserApplicationRequest.ts";
@@ -15,7 +15,7 @@ import type { DeleteUserApplicationRequest } from "../interfaces/DeleteUserAppli
 export async function deleteUserApplicationHandler(
   context: RequestContext,
   input: DeleteUserApplicationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteUserApplication(context, {
     userId: input.path.userId,
     applicationId: input.path.id,

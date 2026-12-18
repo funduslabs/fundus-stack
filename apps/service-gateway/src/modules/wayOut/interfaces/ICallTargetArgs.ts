@@ -1,9 +1,9 @@
-import type { ProtectedAddressGuard } from "@fundusstack/server";
+import type { IProtectedAddressGuard } from "@fundusstack/server";
 
 /** The arguments of `callTarget`. */
 export interface ICallTargetArgs {
   /** The address guard of the call. */
-  readonly guard: ProtectedAddressGuard;
+  readonly guard: IProtectedAddressGuard;
   /** Whether the call presents the tenant's client certificate to a server that asks for one. */
   readonly presentsCertificate: boolean;
   /** The request of the service. */

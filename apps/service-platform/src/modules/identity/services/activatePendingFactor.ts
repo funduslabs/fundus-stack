@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ActivateFactorInput } from "../interfaces/ActivateFactorInput.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
@@ -13,7 +13,7 @@ import { activateMfaFactor } from "./activateMfaFactor.ts";
 export async function activatePendingFactor(
   context: RequestContext,
   input: ActivateFactorInput,
-): Promise<IResult<readonly string[] | undefined, RequestError>> {
+): Promise<IResult<readonly string[] | undefined, IRequestError>> {
   const { transaction, realm, signIn } = input;
   const factor =
     signIn.pendingFactorId === null

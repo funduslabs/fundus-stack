@@ -1,4 +1,4 @@
-import type { TraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server";
 
 /**
  * What database code needs of the work it runs for; the pool, the outbox and
@@ -10,5 +10,5 @@ export interface DatabaseContext {
    * round or the handling of an event (`tracedContextOf`). The events of
    * its transactions carry its `traceparent`.
    */
-  readonly trace?: TraceContext;
+  readonly trace?: ITraceContext;
 }

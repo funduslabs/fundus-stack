@@ -1,5 +1,6 @@
 import { endRequestSpan } from "./endRequestSpan.ts";
-import type { MeasuredRequestInput } from "../interfaces/MeasuredRequestInput.ts";
+import type { IRunMeasuredArgs } from "../interfaces/IRunMeasuredArgs.ts";
+import { findRequestState } from "./findRequestState.ts";
 import { readResultStatus } from "./readResultStatus.ts";
 
 /**
@@ -9,13 +10,13 @@ import { readResultStatus } from "./readResultStatus.ts";
  * `createErrorMiddleware` comes after it, so an error reaches it as the
  * error response.
  */
-export async function runMeasured(input: MeasuredRequestInput): Promise<unknown> {
+export async function runMeasured(input: IRunMeasuredArgs): Promise<unknown> {
   const end = (status: number): void =>
     endRequestSpan({
       telemetry: input.telemetry,
       requestSpan: input.requestSpan,
       status,
-      operationId: input.state.operationId,
+      operationId: findRequestState(input.event)?.operationId,
     });
   const result = await input.next();
   end(readResultStatus(result, input.event));

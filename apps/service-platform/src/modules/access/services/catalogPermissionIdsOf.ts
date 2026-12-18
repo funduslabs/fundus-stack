@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { CatalogueEntriesInput } from "../interfaces/CatalogueEntriesInput.ts";
@@ -17,7 +17,7 @@ import { validationError } from "./validationError.ts";
 export async function catalogPermissionIdsOf(
   context: RequestContext,
   input: CatalogueEntriesInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const catalogue = await tenantCatalogPermissions(context, input);
   if (!catalogue.isOk) return catalogue;
   const known = new Set(catalogue.value.map((permission) => permission.id));

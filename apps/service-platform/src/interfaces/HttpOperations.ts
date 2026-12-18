@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "./WorkContext.ts";
 import type { RequestContext } from "./RequestContext.ts";
 import type { AuthenticateAccessTokenInput } from "./AuthenticateAccessTokenInput.ts";
@@ -27,7 +27,7 @@ export interface HttpOperations {
   readonly authenticateSession: (
     context: RequestContext,
     input: AuthenticateSessionInput,
-  ) => Promise<IResult<Principal | undefined, RequestError>>;
+  ) => Promise<IResult<Principal | undefined, IRequestError>>;
   /** The user of an OAuth access token; identity's. */
   readonly authenticateOAuthAccessToken: (
     context: RequestContext,
@@ -61,10 +61,10 @@ export interface HttpOperations {
     token: string,
   ) => Promise<{ readonly tenantId: string } | undefined>;
   /** The modules of the request's tenant and user; registry's. */
-  readonly lookupModules: (context: RequestContext) => Promise<IResult<ModuleLookupAnswer, RequestError>>;
+  readonly lookupModules: (context: RequestContext) => Promise<IResult<ModuleLookupAnswer, IRequestError>>;
   /** Signs a client certificate of a tenant; trust's. */
   readonly signTenantClientCertificate: (
     context: WorkContext,
     input: SignTenantClientCertificateInput,
-  ) => Promise<IResult<string, RequestError>>;
+  ) => Promise<IResult<string, IRequestError>>;
 }

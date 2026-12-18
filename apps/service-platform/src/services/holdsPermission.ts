@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
@@ -15,7 +15,7 @@ import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 export async function holdsPermission(
   context: RequestContext,
   input: PermissionIdInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const tenant = context.tenant;
   if (tenant === undefined) return ok(false);
   return hasResourcePermission(

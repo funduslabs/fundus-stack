@@ -1,6 +1,6 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -38,7 +38,7 @@ import { writeTenantRelationships } from "./writeTenantRelationships.ts";
 export async function writeProductRelationships(
   context: RequestContext,
   input: ProductRelationshipsInput,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
   if (!permitted.isOk) return permitted;
   const namespaces = await writableNamespacesOf(context);

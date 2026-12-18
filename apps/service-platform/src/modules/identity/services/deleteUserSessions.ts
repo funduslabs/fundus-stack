@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -22,7 +22,7 @@ import { sessionIdOf } from "./sessionIdOf.ts";
 export async function deleteUserSessions(
   context: RequestContext,
   input: UserIdInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });

@@ -2,9 +2,9 @@ import { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { createMeterProvider } from "./createMeterProvider.ts";
 import { createTracerProvider } from "./createTracerProvider.ts";
-import type { Telemetry } from "../interfaces/Telemetry.ts";
-import type { TelemetryInput } from "../interfaces/TelemetryInput.ts";
-import { requestDurationBuckets } from "../constants/requestDurationBuckets.ts";
+import type { ITelemetry } from "../interfaces/ITelemetry.ts";
+import type { ICreateTelemetryArgs } from "../interfaces/ICreateTelemetryArgs.ts";
+import { REQUEST_DURATION_BUCKETS } from "../constants/REQUEST_DURATION_BUCKETS.ts";
 import { startMetricsServer } from "./startMetricsServer.ts";
 
 /**
@@ -14,7 +14,7 @@ import { startMetricsServer } from "./startMetricsServer.ts";
  * port when `prometheus` is. Nothing is registered globally, so several
  * services or tests in one process do not share state.
  */
-export function createTelemetry(input: TelemetryInput): Telemetry {
+export function createTelemetry(input: ICreateTelemetryArgs): ITelemetry {
   const resource = resourceFromAttributes({
     "service.name": input.build.name,
     "service.version": input.build.version,
@@ -37,7 +37,7 @@ export function createTelemetry(input: TelemetryInput): Telemetry {
     requestDuration: meter.createHistogram("http.server.request.duration", {
       description: "Duration of HTTP server requests.",
       unit: "s",
-      advice: { explicitBucketBoundaries: requestDurationBuckets },
+      advice: { explicitBucketBoundaries: REQUEST_DURATION_BUCKETS },
     }),
     prometheusUrl: metricsServer?.url ?? Promise.resolve(undefined),
     shutdown: async () => {

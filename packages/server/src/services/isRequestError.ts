@@ -1,5 +1,5 @@
 import { isErrorCode } from "@fundusstack/core";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**
  * Whether a value is a `RequestError`: an object, not an `Error`, with a
@@ -8,7 +8,7 @@ import type { RequestError } from "../interfaces/RequestError.ts";
  * @param value - Any value, e.g. the `data` of an `HTTPError`.
  * @returns `true` for a `RequestError`.
  */
-export function isRequestError(value: unknown): value is RequestError {
+export function isRequestError(value: unknown): value is IRequestError {
   return (
     typeof value === "object" &&
     value !== null &&

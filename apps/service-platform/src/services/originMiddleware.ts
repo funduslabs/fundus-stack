@@ -1,4 +1,4 @@
-import { isOriginOfHost, readCookie, sessionCookieNames, toHttpError } from "@fundusstack/server";
+import { isOriginOfHost, readCookie, SESSION_COOKIE_NAMES, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 
 /** Methods that change nothing and need no `Origin`. */
@@ -16,7 +16,7 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
 export const originMiddleware: Middleware = async (event, next) => {
   const request = event.req;
   if (SAFE_METHODS.includes(request.method)) return next();
-  const hasSession = Object.values(sessionCookieNames).some(
+  const hasSession = Object.values(SESSION_COOKIE_NAMES).some(
     (name) => readCookie(request, name) !== undefined,
   );
   if (!hasSession || isOriginOfHost(request.headers.get("origin"), event.url.host)) return next();

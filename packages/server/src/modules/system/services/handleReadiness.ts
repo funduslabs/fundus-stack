@@ -1,5 +1,5 @@
 import { STATUS_CODES } from "node:http";
-import type { ServerApplication } from "../../../interfaces/ServerApplication.ts";
+import type { IServerApplication } from "../../../interfaces/IServerApplication.ts";
 import { createSystemResponse } from "./createSystemResponse.ts";
 import { runReadinessCheck } from "./runReadinessCheck.ts";
 
@@ -11,7 +11,7 @@ import { runReadinessCheck } from "./runReadinessCheck.ts";
  * in `meta.check`) and every check under the document's `meta.checks`.
  */
 export async function handleReadiness(
-  context: Pick<ServerApplication, "readinessChecks">,
+  context: Pick<IServerApplication, "readinessChecks">,
 ): Promise<Response> {
   const outcomes = await Promise.all(context.readinessChecks.map(runReadinessCheck));
   const checks = Object.fromEntries(

@@ -1,5 +1,5 @@
 import { err, type IResult } from "@fundusstack/core";
-import { readListPage, type ListPage, type RequestError } from "@fundusstack/server";
+import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
@@ -23,7 +23,7 @@ import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.t
 export async function listServiceAccountCredentials(
   context: RequestContext,
   input: ListCredentialsInput,
-): Promise<IResult<ListPage<ServiceAccountCredential>, RequestError>> {
+): Promise<IResult<IListPage<ServiceAccountCredential>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);

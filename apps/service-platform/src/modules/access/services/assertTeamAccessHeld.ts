@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { TeamAccessInput } from "../../../interfaces/TeamAccessInput.ts";
@@ -22,7 +22,7 @@ import { loadRoles } from "../../../services/loadRoles.ts";
 export async function assertTeamAccessHeld(
   context: RequestContext,
   input: TeamAccessInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const reaching = (row: Assignment) => row.subjectId === input.teamId || row.includeSubteams;
   const assignments: Assignment[] = [];
   for (const teamId of new Set([input.teamId, ...input.ancestorIds])) {

@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "./WorkContext.ts";
 
 /**
@@ -9,4 +9,4 @@ import type { WorkContext } from "./WorkContext.ts";
 export type ServerCommand = (
   context: WorkContext,
   args: readonly string[],
-) => Promise<IResult<string, RequestError>>;
+) => Promise<IResult<string, IRequestError>>;

@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -14,7 +14,7 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
 export async function upsertConsent(
   transaction: TenantTransaction,
   input: ConsentUpsert,
-): Promise<IResult<Consent, RequestError>> {
+): Promise<IResult<Consent, IRequestError>> {
   const [consent] = await transaction.database
     .insert(oauthConsent)
     .values({

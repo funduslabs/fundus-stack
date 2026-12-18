@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteServiceAccountCredentialRequest } from "../interfaces/DeleteServiceAccountCredentialRequest.ts";
 import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential.ts";
@@ -15,7 +15,7 @@ import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential
 export async function deleteServiceAccountCredentialHandler(
   context: RequestContext,
   input: DeleteServiceAccountCredentialRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteServiceAccountCredential(context, {
     serviceAccountId: input.path.serviceAccountId,
     credentialId: input.path.id,

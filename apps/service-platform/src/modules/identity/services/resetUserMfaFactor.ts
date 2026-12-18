@@ -1,6 +1,6 @@
 import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -36,7 +36,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 export async function resetUserMfaFactor(
   context: RequestContext,
   input: UserFactorInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
   if (context.principal?.id === input.userId) {
@@ -57,7 +57,7 @@ async function resetInTransaction(
   context: RequestContext,
   transaction: TenantTransaction,
   input: UserFactorInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
   if (factor === undefined) return err(notFoundError("The authenticator app"));
   await deleteMfaFactor(transaction, { factorId: factor.id });
@@ -82,7 +82,7 @@ async function resetInTransaction(
 async function assertMayResetOwner(
   context: RequestContext,
   input: { readonly tenantId: string; readonly userId: string },
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const target = await checkPermission(useSpiceDb(), {
     resource: { type: "tenant", id: input.tenantId },
     permission: "is_owner",

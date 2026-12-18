@@ -1,6 +1,6 @@
 import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
@@ -18,7 +18,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  */
 export async function relationshipsOfProducts(
   products: readonly RegisteredProduct[],
-): Promise<IResult<Map<string, Set<string>>, RequestError>> {
+): Promise<IResult<Map<string, Set<string>>, IRequestError>> {
   const found = new Map<string, Set<string>>();
   const filters = products.flatMap((product) => [
     { slug: product.slug, filter: { resourceType: "tenant", relation: `enabled_${product.namespace}` } },

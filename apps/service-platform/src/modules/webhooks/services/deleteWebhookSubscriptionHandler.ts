@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteWebhookSubscription } from "./deleteWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebhookSubscriptionRequest.ts";
@@ -15,7 +15,7 @@ import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebho
 export async function deleteWebhookSubscriptionHandler(
   context: RequestContext,
   input: DeleteWebhookSubscriptionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const deleted = await deleteWebhookSubscription(context, {
     subscriptionId: input.path.id,
     ifMatch: input.headers["if-match"],

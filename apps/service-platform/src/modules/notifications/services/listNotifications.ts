@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -17,7 +17,7 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function listNotifications(
   context: RequestContext,
   query: ListNotificationsRequest["query"],
-): Promise<IResult<{ page: ListPage<Notification>; reader: NotificationReader }, RequestError>> {
+): Promise<IResult<{ page: IListPage<Notification>; reader: NotificationReader }, IRequestError>> {
   const read = parseFilters(query)["read"]?.[0];
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

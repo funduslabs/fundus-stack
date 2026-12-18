@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { listUserSessions } from "./listUserSessions.ts";
@@ -22,7 +22,7 @@ import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequ
 export async function listUserSessionsHandler(
   context: RequestContext,
   input: ListUserSessionsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listUserSessions(context, { userId: input.path.userId, query: input.query });
   if (!listed.isOk) return listed;
   const page = listed.value;

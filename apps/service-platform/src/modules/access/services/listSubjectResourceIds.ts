@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { ListPage, RequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListedSubjectResourcesInput } from "../interfaces/ListedSubjectResourcesInput.ts";
@@ -18,7 +18,7 @@ import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
 export async function listSubjectResourceIds(
   context: RequestContext,
   input: ListedSubjectResourcesInput,
-): Promise<IResult<ListPage<string>, RequestError>> {
+): Promise<IResult<IListPage<string>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.check_access" });
   if (!permitted.isOk) return permitted;
   return pageAuthorizedResourceIds(context, {

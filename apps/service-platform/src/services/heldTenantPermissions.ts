@@ -1,6 +1,6 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import type { TenantPermission } from "../interfaces/TenantPermission.ts";
@@ -18,7 +18,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
 export async function heldTenantPermissions(
   context: RequestContext,
   input: TenantPermissionsInput,
-): Promise<IResult<Set<TenantPermission>, RequestError>> {
+): Promise<IResult<Set<TenantPermission>, IRequestError>> {
   const subject = subjectOf(context);
   const tenant = context.tenant;
   if (subject === undefined || tenant === undefined || input.permissions.length === 0) return ok(new Set());

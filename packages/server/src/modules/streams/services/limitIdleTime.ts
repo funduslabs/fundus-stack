@@ -1,5 +1,5 @@
 import { attempt } from "@fundusstack/core";
-import type { IdleLimitInput } from "../interfaces/IdleLimitInput.ts";
+import type { ILimitIdleTimeArgs } from "../interfaces/ILimitIdleTimeArgs.ts";
 
 /** The longest delay `setTimeout` keeps; longer ones fire at once. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
@@ -22,7 +22,7 @@ const MAX_TIMEOUT_MS = 2_147_483_647;
  */
 export function limitIdleTime(
   source: ReadableStream<Uint8Array>,
-  input: IdleLimitInput,
+  input: ILimitIdleTimeArgs,
 ): ReadableStream<Uint8Array> {
   const idleTimeoutMs = Math.min(Math.max(input.idleTimeoutMs || 1, 1), MAX_TIMEOUT_MS);
   const reader = source.getReader();

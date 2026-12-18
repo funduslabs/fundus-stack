@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
@@ -14,7 +14,7 @@ import type { WorkContext } from "../interfaces/WorkContext.ts";
  */
 export default async function sendOwnerInvitation(
   context: WorkContext,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const tenant = await findSetupTenant();
   if (tenant === undefined) {
     return err({

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -32,7 +32,7 @@ import { routingServiceOf } from "./routingServiceOf.ts";
 export async function updateGatewayRoute(
   context: RequestContext,
   input: UpdateGatewayRouteInput,
-): Promise<IResult<GatewayRoute, RequestError>> {
+): Promise<IResult<GatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { data } = input.document;
@@ -57,7 +57,7 @@ async function changeGatewayRoute(
   context: RequestContext,
   transaction: TenantTransaction,
   input: UpdateGatewayRouteInput & { readonly service: string },
-): Promise<IResult<GatewayRoute, RequestError>> {
+): Promise<IResult<GatewayRoute, IRequestError>> {
   const { service, gatewayRouteId } = input;
   const current = await findGatewayRoute(transaction, { service, gatewayRouteId, isLocked: true });
   if (current === undefined) return err(notFoundError("The gateway route"));

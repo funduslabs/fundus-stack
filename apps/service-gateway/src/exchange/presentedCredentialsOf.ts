@@ -1,4 +1,4 @@
-import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
+import { readBearerToken, readCookie, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import type { PresentedCredential } from "./interfaces/PresentedCredential.ts";
 
 /** Prefix of the access tokens of service accounts. */
@@ -18,9 +18,9 @@ export function presentedCredentialsOf(
   receiver: "platform" | "product",
 ): PresentedCredential[] {
   const credentials: PresentedCredential[] = [];
-  const session = cookieOf(request, sessionCookieNames.user);
+  const session = cookieOf(request, SESSION_COOKIE_NAMES.user);
   if (session !== undefined) credentials.push({ kind: "session", value: session });
-  const operator = receiver === "platform" ? cookieOf(request, sessionCookieNames.operator) : undefined;
+  const operator = receiver === "platform" ? cookieOf(request, SESSION_COOKIE_NAMES.operator) : undefined;
   if (operator !== undefined) credentials.push({ kind: "operator", value: operator });
   const token = readBearerToken(request);
   if (token?.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX) === true)

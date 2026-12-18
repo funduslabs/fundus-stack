@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { ResetCredentialsInput } from "../interfaces/ResetCredentialsInput.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
@@ -20,7 +20,7 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 export async function resetUserCredentials(
   context: WorkContext,
   input: ResetCredentialsInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const factorIds = await deleteMfaFactorsOfSubject(input.transaction, { subjectId: input.userId });
   await syncUserMfaEnabled(context, input);
   const revoked = await revokeOpenSessions(context, input);

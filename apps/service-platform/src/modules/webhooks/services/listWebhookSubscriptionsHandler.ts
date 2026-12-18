@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { listWebhookSubscriptions } from "./listWebhookSubscriptions.ts";
@@ -21,7 +21,7 @@ import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookS
 export async function listWebhookSubscriptionsHandler(
   context: RequestContext,
   input: ListWebhookSubscriptionsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listWebhookSubscriptions(context, input.query);
   if (!listed.isOk) return listed;
   const page = listed.value;

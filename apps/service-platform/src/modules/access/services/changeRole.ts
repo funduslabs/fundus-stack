@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
@@ -24,7 +24,7 @@ import { writeRoleChanges } from "./writeRoleChanges.ts";
 export async function changeRole(
   context: RequestContext,
   input: RoleUpdateInput,
-): Promise<IResult<RoleUpdate, RequestError>> {
+): Promise<IResult<RoleUpdate, IRequestError>> {
   const { transaction, update } = input;
   const role = await lockManageableRole(context, { transaction, roleId: update.roleId });
   if (!role.isOk) return role;

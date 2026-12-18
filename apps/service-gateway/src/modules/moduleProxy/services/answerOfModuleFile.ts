@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { limitIdleTime, type RequestError } from "@fundusstack/server";
+import { limitIdleTime, type IRequestError } from "@fundusstack/server";
 import type { IAnswerOfModuleFileArgs } from "../interfaces/IAnswerOfModuleFileArgs.ts";
 import { CACHE_CONTROL } from "../constants/CACHE_CONTROL.ts";
 import { MODULE_FILE_CACHE } from "../constants/MODULE_FILE_CACHE.ts";
@@ -20,7 +20,7 @@ const PASSED_HEADERS = ["etag", "last-modified"] as const;
  * @param args - The answer of the server, the file and the cache.
  * @returns The answer, or `not_found` or `bad_gateway`.
  */
-export function answerOfModuleFile(args: IAnswerOfModuleFileArgs): IResult<Response, RequestError> {
+export function answerOfModuleFile(args: IAnswerOfModuleFileArgs): IResult<Response, IRequestError> {
   const { upstream } = args;
   const status = upstream.statusCode ?? 502;
   if (status !== 200 && status !== 304) {

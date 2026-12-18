@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -57,11 +57,11 @@ const TENANT_CONCURRENCY = 6;
 export async function syncEnabledProducts(
   context: WorkContext,
   input: SyncEnabledProductsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const found = await relationshipsOfProducts(useProductRegistry().products);
   if (!found.isOk) return found;
   const queue = [...input.tenantIds];
-  const worker = async (): Promise<IResult<void, RequestError>> => {
+  const worker = async (): Promise<IResult<void, IRequestError>> => {
     for (let tenantId = queue.shift(); tenantId !== undefined; tenantId = queue.shift()) {
       await withTenantTransaction(context, {
         tenantId,

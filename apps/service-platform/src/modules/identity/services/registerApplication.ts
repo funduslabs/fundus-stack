@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ClientRegistrationRequest } from "../interfaces/ClientRegistrationRequest.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
@@ -34,7 +34,7 @@ const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_t
 export async function registerApplication(
   context: RequestContext,
   request: ClientRegistrationRequest,
-): Promise<IResult<RegisteredApplication, RequestError>> {
+): Promise<IResult<RegisteredApplication, IRequestError>> {
   const refusal = metadataProblemOf(request);
   if (refusal !== undefined) return err(refusal);
   const tenant = requestTenantOf(context);
@@ -75,7 +75,7 @@ export async function registerApplication(
 }
 
 /** What is wrong with the client metadata, as its OAuth error; `undefined` when nothing is. */
-function metadataProblemOf(request: ClientRegistrationRequest): RequestError | undefined {
+function metadataProblemOf(request: ClientRegistrationRequest): IRequestError | undefined {
   for (const uri of request.redirect_uris) {
     const problem = redirectUriProblemOf(uri);
     if (problem !== undefined) return oauthError("invalid_redirect_uri", problem);

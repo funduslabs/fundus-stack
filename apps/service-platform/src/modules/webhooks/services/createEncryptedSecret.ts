@@ -1,7 +1,7 @@
 import { createWebhookSecret } from "@fundusstack/events-server";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import type { SubscriptionSecretInput } from "../interfaces/SubscriptionSecretInput.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
@@ -15,7 +15,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
  */
 export async function createEncryptedSecret(
   input: SubscriptionSecretInput,
-): Promise<IResult<{ secret: string; encrypted: string }, RequestError>> {
+): Promise<IResult<{ secret: string; encrypted: string }, IRequestError>> {
   const secret = createWebhookSecret();
   const ring = await keyRingOf(input.tenantId);
   if (!ring.isOk) return ring;

@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { readApplication } from "./readApplication.ts";
@@ -20,7 +20,7 @@ import type { GetApplicationRequest } from "../interfaces/GetApplicationRequest.
 export async function getApplicationHandler(
   context: RequestContext,
   input: GetApplicationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const application = await readApplication(context, { applicationId: input.path.id });
   if (!application.isOk) return application;
   return ok(

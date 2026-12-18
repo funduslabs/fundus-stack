@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListGatewayRoutesRequest } from "../interfaces/ListGatewayRoutesRequest.ts";
@@ -17,7 +17,7 @@ import { listGatewayRoutes } from "./listGatewayRoutes.ts";
 export async function listGatewayRoutesHandler(
   context: RequestContext,
   input: ListGatewayRoutesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listGatewayRoutes(context, input.query);
   if (!listed.isOk) return listed;
   const page = listed.value;

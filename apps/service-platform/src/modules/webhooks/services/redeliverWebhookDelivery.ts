@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 export async function redeliverWebhookDelivery(
   context: RequestContext,
   input: DeliveryIdInput,
-): Promise<IResult<WebhookDelivery, RequestError>> {
+): Promise<IResult<WebhookDelivery, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
@@ -43,7 +43,7 @@ export async function redeliverWebhookDelivery(
 async function scheduleRedelivery(
   transaction: TenantTransaction,
   input: DeliveryIdInput,
-): Promise<IResult<WebhookDelivery, RequestError>> {
+): Promise<IResult<WebhookDelivery, IRequestError>> {
   const original = await findWebhookDelivery(transaction, {
     deliveryId: input.deliveryId,
     createdAfter: deliveryRetentionStartOf(),

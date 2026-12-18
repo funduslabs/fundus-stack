@@ -1,5 +1,5 @@
 import { attempt, type IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { readTenant } from "../services/readTenant.ts";
@@ -21,7 +21,7 @@ import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
 export async function resetOwnerAccessTenant(
   context: RequestContext,
   input: OwnerAccessResetInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
   const { id, name, host } = tenant.value;

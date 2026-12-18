@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import { findWebhookSubscription } from "../repositories/findWebhookSubscription
 export async function readWebhookSubscription(
   context: RequestContext,
   input: SubscriptionIdInput,
-): Promise<IResult<WebhookSubscription, RequestError>> {
+): Promise<IResult<WebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });

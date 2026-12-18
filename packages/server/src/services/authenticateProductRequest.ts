@@ -1,15 +1,15 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { H3Event } from "h3";
-import type { PlatformCaller } from "../interfaces/PlatformCaller.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
-import type { PlatformJwtClaims } from "../interfaces/PlatformJwtClaims.ts";
+import type { IPlatformCaller } from "../interfaces/IPlatformCaller.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
+import type { IPlatformJwtClaims } from "../interfaces/IPlatformJwtClaims.ts";
 import { readBearerToken } from "./readBearerToken.ts";
-import type { ProductAuthenticationInput } from "../interfaces/ProductAuthenticationInput.ts";
+import type { IAuthenticateProductRequestArgs } from "../interfaces/IAuthenticateProductRequestArgs.ts";
 import { findRequestState } from "./findRequestState.ts";
-import { platformCallerKey } from "../constants/platformCallerKey.ts";
+import { PLATFORM_CALLER_KEY } from "../constants/PLATFORM_CALLER_KEY.ts";
 
 /** The `401` of a request without a valid platform JWT, with a Bearer challenge (RFC 6750 §3). */
-const UNAUTHENTICATED: RequestError = {
+const UNAUTHENTICATED: IRequestError = {
   code: "unauthenticated",
   detail: "A valid platform JWT is required.",
   headers: { "www-authenticate": "Bearer" },
@@ -32,8 +32,8 @@ const UNAUTHENTICATED: RequestError = {
  */
 export async function authenticateProductRequest(
   event: H3Event,
-  input: ProductAuthenticationInput,
-): Promise<IResult<PlatformCaller, RequestError>> {
+  input: IAuthenticateProductRequestArgs,
+): Promise<IResult<IPlatformCaller, IRequestError>> {
   const token = readBearerToken(event.req);
   if (token === undefined) return err(UNAUTHENTICATED);
   const verification = await input.verifierOf(event)(token);
@@ -48,12 +48,12 @@ export async function authenticateProductRequest(
     return err(UNAUTHENTICATED);
   const caller = callerOf(verification.claims, verification.claims.tenantId);
   findRequestState(event)?.fields.identifyCaller(caller);
-  event.context[platformCallerKey] = caller;
+  event.context[PLATFORM_CALLER_KEY] = caller;
   return ok(caller);
 }
 
 /** The caller named by the claims of a verified platform JWT; a product serves only tenants. */
-function callerOf(claims: PlatformJwtClaims, tenantId: string): PlatformCaller {
+function callerOf(claims: IPlatformJwtClaims, tenantId: string): IPlatformCaller {
   return {
     sub: claims.sub,
     tenantId,

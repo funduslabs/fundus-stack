@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -14,7 +14,7 @@ import type { NotificationReader } from "../interfaces/NotificationReader.ts";
 export async function notificationReaderOf(
   context: RequestContext,
   transaction: TenantTransaction,
-): Promise<IResult<NotificationReader, RequestError>> {
+): Promise<IResult<NotificationReader, IRequestError>> {
   const userId = context.principal?.type === "user" ? context.principal.id : undefined;
   if (userId === undefined) return err({ code: "forbidden", detail: "Only a user has notifications." });
   const user = await findUserById(transaction, { userId });

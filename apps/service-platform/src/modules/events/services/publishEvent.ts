@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import { formatTraceparent, type RequestError } from "@fundusstack/server";
+import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -33,7 +33,7 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 export async function publishEvent(
   context: RequestContext,
   input: PublishEventInput,
-): Promise<IResult<Exclude<EventIntake, { kind: "conflict" }>, RequestError>> {
+): Promise<IResult<Exclude<EventIntake, { kind: "conflict" }>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.publish_events" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);
@@ -63,7 +63,7 @@ export async function publishEvent(
   const key = { producer, idempotencyKey: input.idempotencyKey };
   const intake = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<EventIntake, RequestError>> => {
+    work: async (transaction): Promise<IResult<EventIntake, IRequestError>> => {
       const inserted = await insertReceivedEvent(transaction, {
         ...key,
         id: createUuidV7(),

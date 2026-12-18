@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantIdInput } from "../../../interfaces/TenantIdInput.ts";
@@ -16,7 +16,7 @@ import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
 export async function readTenant(
   context: RequestContext,
   input: TenantIdInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const tenant = await findTenantById(input);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   return ok(await withUnconfirmedServices(context, tenant));

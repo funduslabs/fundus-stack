@@ -1,7 +1,7 @@
 import { createRequestLogger } from "./createRequestLogger.ts";
-import type { RequestFields } from "../interfaces/RequestFields.ts";
-import type { HttpApplication } from "../interfaces/HttpApplication.ts";
-import type { TraceContext } from "../interfaces/TraceContext.ts";
+import type { IRequestFields } from "../interfaces/IRequestFields.ts";
+import type { IHttpApplication } from "../interfaces/IHttpApplication.ts";
+import type { ITraceContext } from "../interfaces/ITraceContext.ts";
 import { readRequestId } from "./readRequestId.ts";
 import { readTraceContext } from "./readTraceContext.ts";
 import { readClientAddress } from "./readClientAddress.ts";
@@ -16,10 +16,10 @@ import { readRequestUrl } from "./readRequestUrl.ts";
  * otherwise it is read from `traceparent`.
  */
 export function createRequestFields(
-  application: Pick<HttpApplication, "logger" | "server">,
+  application: Pick<IHttpApplication, "logger" | "server">,
   request: Request,
-  trace: TraceContext = readTraceContext(request.headers.get("traceparent")),
-): RequestFields {
+  trace: ITraceContext = readTraceContext(request.headers.get("traceparent")),
+): IRequestFields {
   const requestId = readRequestId(request.headers.get("x-request-id"));
   const accessLogger = application.logger.child({ requestId, traceId: trace.traceId, spanId: trace.spanId });
   return {

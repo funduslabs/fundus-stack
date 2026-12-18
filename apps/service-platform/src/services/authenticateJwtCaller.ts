@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type RequestError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { OperationsContext } from "../interfaces/OperationsContext.ts";
@@ -25,7 +25,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 export async function authenticateJwtCaller(
   context: OperationsContext,
   options: { readonly beingDeleted: boolean },
-): Promise<IResult<{ readonly tenant?: Tenant; readonly principal: Principal }, RequestError>> {
+): Promise<IResult<{ readonly tenant?: Tenant; readonly principal: Principal }, IRequestError>> {
   const token = readBearerToken(context.request);
   const tenant =
     token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: options.beingDeleted });
@@ -46,6 +46,6 @@ export async function authenticateJwtCaller(
 }
 
 /** The one answer to every request without a JWT that checks out. */
-function refused(): RequestError {
+function refused(): IRequestError {
   return { code: "unauthenticated", detail: "A valid credential is required." };
 }

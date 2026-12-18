@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetCustomerServiceRequest } from "../interfaces/GetCustomerServiceRequest.ts";
@@ -16,7 +16,7 @@ import { readCustomerService } from "./readCustomerService.ts";
 export async function getCustomerServiceHandler(
   context: RequestContext,
   input: GetCustomerServiceRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const customerService = await readCustomerService(context, { customerServiceId: input.path.id });
   if (!customerService.isOk) return customerService;
   return ok(

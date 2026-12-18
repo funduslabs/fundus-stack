@@ -1,4 +1,4 @@
-import type { InMemoryPageInput } from "../interfaces/InMemoryPageInput.ts";
+import type { IPageRowsInMemoryArgs } from "../interfaces/IPageRowsInMemoryArgs.ts";
 
 /**
  * Answers a `readListPage` request from rows already in memory (short
@@ -6,7 +6,7 @@ import type { InMemoryPageInput } from "../interfaces/InMemoryPageInput.ts";
  * requested fields, keeps those after the cursor and returns at most
  * `limit`. Values are compared as text, so timestamps must be ISO 8601.
  */
-export function pageRowsInMemory<TRow>(input: InMemoryPageInput<TRow>): TRow[] {
+export function pageRowsInMemory<TRow>(input: IPageRowsInMemoryArgs<TRow>): TRow[] {
   const { request, valueOf } = input;
   const compare = (left: TRow, right: TRow): number => {
     for (const field of request.sort) {

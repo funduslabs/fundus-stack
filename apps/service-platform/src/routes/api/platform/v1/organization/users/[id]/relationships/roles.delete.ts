@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -61,7 +61,7 @@ export default defineHandler({
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: roleLinkageDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

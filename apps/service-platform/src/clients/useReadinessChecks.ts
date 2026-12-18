@@ -1,11 +1,11 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
-import type { ReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server";
 import { createDatabaseReadinessCheck } from "../services/createDatabaseReadinessCheck.ts";
 import { createSpiceDbReadinessCheck } from "../services/createSpiceDbReadinessCheck.ts";
 import { createValkeyReadinessCheck } from "../services/createValkeyReadinessCheck.ts";
 
 /** The readiness checks of PostgreSQL, SpiceDB and Valkey that `/health/ready` runs. */
-export const useReadinessChecks: IMemoized<readonly ReadinessCheck[]> = memoize(() => [
+export const useReadinessChecks: IMemoized<readonly IReadinessCheck[]> = memoize(() => [
   createDatabaseReadinessCheck(),
   createSpiceDbReadinessCheck(),
   createValkeyReadinessCheck(),

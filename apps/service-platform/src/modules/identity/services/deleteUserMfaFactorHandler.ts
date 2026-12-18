@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteUserMfaFactor } from "./deleteUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { DeleteUserMfaFactorRequest } from "../interfaces/DeleteUserMfaFact
 export async function deleteUserMfaFactorHandler(
   context: RequestContext,
   input: DeleteUserMfaFactorRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const deleted = await deleteUserMfaFactor(context, {

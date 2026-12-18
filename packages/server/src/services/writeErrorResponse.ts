@@ -1,5 +1,5 @@
 import { createJsonResponse } from "./createJsonResponse.ts";
-import type { ErrorResponseInput } from "../interfaces/ErrorResponseInput.ts";
+import type { IWriteErrorResponseArgs } from "../interfaces/IWriteErrorResponseArgs.ts";
 import { toErrorDocument } from "./toErrorDocument.ts";
 import { toErrorPage } from "./toErrorPage.ts";
 import { toOAuthError } from "./toOAuthError.ts";
@@ -12,7 +12,7 @@ import { toOAuthError } from "./toOAuthError.ts";
  * @param input - The error, the format and what the response and log need.
  * @returns The response.
  */
-export function writeErrorResponse(input: ErrorResponseInput): Response {
+export function writeErrorResponse(input: IWriteErrorResponseArgs): Response {
   const { error } = input;
   if (error.status >= 500 && error.status !== 501) {
     input.logger.error("request failed", {

@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import { answerChecks } from "./answerChecks.ts";
 export async function evaluateSubjectPermissions(
   context: RequestContext,
   input: EvaluateSubjectsInput,
-): Promise<IResult<boolean[], RequestError>> {
+): Promise<IResult<boolean[], IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.check_access" });
   if (!permitted.isOk) return permitted;
   const caller = subjectOf(context);

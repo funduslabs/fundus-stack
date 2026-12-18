@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import { invalidTokenError } from "../errors/invalidTokenError.ts";
 import type { OperationsContext } from "../interfaces/OperationsContext.ts";
@@ -19,7 +19,7 @@ import { authenticateCredential } from "./authenticateCredential.ts";
 export async function authenticateRequest(
   context: OperationsContext,
   security: readonly (readonly string[])[],
-): Promise<IResult<Principal | undefined, RequestError>> {
+): Promise<IResult<Principal | undefined, IRequestError>> {
   if (security.length === 0) return ok(undefined);
   const schemes = new Set(security.flat());
   const authenticated = await authenticateCredential(context, schemes);

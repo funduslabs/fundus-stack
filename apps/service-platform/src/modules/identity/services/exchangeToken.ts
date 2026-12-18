@@ -1,5 +1,5 @@
 import { attemptSync, err, type IResult, isUuid, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
@@ -33,7 +33,7 @@ import { invalidSubjectTokenError } from "./invalidSubjectTokenError.ts";
 export async function exchangeToken(
   context: RequestContext,
   input: ExchangeTokenInput,
-): Promise<IResult<ServiceToken, RequestError>> {
+): Promise<IResult<ServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;

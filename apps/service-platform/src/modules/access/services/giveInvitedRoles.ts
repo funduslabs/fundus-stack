@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { InvitedRolesInput } from "../../../interfaces/InvitedRolesInput.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
@@ -18,7 +18,7 @@ import { storeAssignment } from "./storeAssignment.ts";
 export async function giveInvitedRoles(
   context: RequestContext,
   input: InvitedRolesInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const roles = await findRoleRows(input.transaction, { roleIds: input.roleIds });
   if (roles.length === 0) return ok(undefined);
   const ownerRoleId = await ownerRoleIdOf(context, input);

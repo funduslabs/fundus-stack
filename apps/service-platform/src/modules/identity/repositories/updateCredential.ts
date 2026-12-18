@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -13,7 +13,7 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 export async function updateCredential(
   transaction: TenantTransaction,
   input: UpdateCredentialInput,
-): Promise<IResult<ServiceAccountCredential, RequestError>> {
+): Promise<IResult<ServiceAccountCredential, IRequestError>> {
   const [credential] = await transaction.database
     .update(identityServiceAccountCredential)
     .set(input.changes)

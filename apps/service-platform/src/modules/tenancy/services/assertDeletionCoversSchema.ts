@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
@@ -18,7 +18,7 @@ import { internalError } from "../../../services/internalError.ts";
 export async function assertDeletionCoversSchema(
   transaction: TenantTransaction,
   tables: readonly TenantDataTable[],
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   // From the catalogue: `information_schema` hides a table the role has no rights on.
   const rows = await transaction.database.execute<{ name: string }>(
     sql`select c.relname as name from pg_catalog.pg_attribute a

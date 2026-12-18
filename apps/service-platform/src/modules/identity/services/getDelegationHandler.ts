@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { readDelegation } from "./readDelegation.ts";
@@ -21,7 +21,7 @@ import type { GetDelegationRequest } from "../interfaces/GetDelegationRequest.ts
 export async function getDelegationHandler(
   context: RequestContext,
   input: GetDelegationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const found = await readDelegation(context, { userId: userId.value, delegationId: input.path.id });

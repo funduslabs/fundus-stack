@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 
@@ -9,7 +9,7 @@ import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCrede
 export function toCredentialResource(
   _context: RequestContext,
   credential: ServiceAccountCredential,
-): JsonApiResource {
+): IJsonApiResource {
   return {
     type: "service-account-credentials",
     id: credential.id,

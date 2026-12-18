@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -34,7 +34,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 export async function createRole(
   context: RequestContext,
   input: CreateRoleInput,
-): Promise<IResult<Role, RequestError>> {
+): Promise<IResult<Role, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -49,7 +49,7 @@ export async function createRole(
   if (!held.isOk) return held;
   const role = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<Role, RequestError>> => {
+    work: async (transaction): Promise<IResult<Role, IRequestError>> => {
       const row = await insertRole(transaction, {
         id: createUuidV7(),
         name: attributes.name,

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -31,7 +31,7 @@ import { removeMemberships } from "./removeMemberships.ts";
 export async function deleteServiceAccount(
   context: RequestContext,
   input: DeleteServiceAccountInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -56,7 +56,7 @@ async function removeServiceAccount(
   context: RequestContext,
   transaction: TenantTransaction,
   input: DeleteServiceAccountInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const subject = { type: "service_account" as const, id: input.serviceAccountId };
   const removed = await input.access.removeSubjectAssignments(context, { transaction, subject });
   if (!removed.isOk) return removed;

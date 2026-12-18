@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
@@ -22,7 +22,7 @@ const MAX_DELEGATION_MS = 7_776_000_000;
 export async function assertDelegable(
   context: RequestContext,
   input: CreateDelegationInput & { readonly tenantId: string },
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   if (!(await isEnabledService(context, input.tenantId, input.service))) {
     return invalid("service is not a service of the installation enabled for the organization.", "service");
   }
@@ -46,7 +46,7 @@ async function isEnabledService(context: RequestContext, tenantId: string, slug:
 }
 
 /** The `422` of one attribute. */
-function invalid(message: string, attribute: string): IResult<void, RequestError> {
+function invalid(message: string, attribute: string): IResult<void, IRequestError> {
   return err({
     code: "validation_failed",
     detail: message,

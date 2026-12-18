@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { keyRingOf } from "./keyRingOf.ts";
 import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTransaction } from "../repositories/runTransaction.ts";
 import { sql } from "drizzle-orm";
 import { createSigningKey } from "./createSigningKey.ts";
@@ -20,7 +20,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * this at the same time create one key. Returns the keys afterwards; a key
  * that cannot be encrypted rolls back.
  */
-export async function rotateSigningKeys(now: number): Promise<IResult<SigningKeyRow[], RequestError>> {
+export async function rotateSigningKeys(now: number): Promise<IResult<SigningKeyRow[], IRequestError>> {
   const ring = await keyRingOf(INSTALLATION_KEY_OWNER);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { JsonApiResource, RequestError } from "@fundusstack/server";
+import type { IJsonApiResource, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
@@ -21,7 +21,7 @@ import { toTeamResource } from "./toTeamResource.ts";
 export async function includedResourcesOf(
   context: RequestContext,
   input: IncludedResourcesInput,
-): Promise<IResult<JsonApiResource[], RequestError>> {
+): Promise<IResult<IJsonApiResource[], IRequestError>> {
   const { transaction } = input;
   const users = await findUsersByIds(transaction, { userIds: [...new Set(input.userIds)] });
   const teams = await findTeamsByIds(transaction, { teamIds: [...new Set(input.teamIds)] });

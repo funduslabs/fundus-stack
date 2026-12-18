@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "../interfaces/RequestError.ts";
-import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
-import type { IdempotentRunInput } from "../interfaces/IdempotentRunInput.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
+import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
+import type { IRunIdempotentlyArgs } from "../interfaces/IRunIdempotentlyArgs.ts";
 import { replayResponse } from "./replayResponse.ts";
 
 /**
@@ -19,8 +19,8 @@ import { replayResponse } from "./replayResponse.ts";
  * @returns The response, or the refusal of a retry.
  */
 export async function runIdempotently(
-  input: IdempotentRunInput,
-): Promise<IResult<Response | Error, RequestError>> {
+  input: IRunIdempotentlyArgs,
+): Promise<IResult<Response | Error, IRequestError>> {
   const { store, storeKey, fingerprint } = input;
   const expiresAt = Date.now() + input.retentionMs;
   const stored = await store.claim(storeKey, { fingerprint, state: "processing", expiresAt });
@@ -32,7 +32,7 @@ export async function runIdempotently(
     return ok(response);
   }
   if (input.replay === "conflict") {
-    await store.save(storeKey, { fingerprint, state: "completed", withheld: true, expiresAt });
+    await store.save(storeKey, { fingerprint, state: "completed", isWithheld: true, expiresAt });
     return ok(response);
   }
   await store.save(storeKey, {
@@ -47,7 +47,7 @@ export async function runIdempotently(
 }
 
 /** Replays a completed response, or rejects a reused or still running key. */
-function answerFromStore(stored: IdempotencyRecord, fingerprint: string): IResult<Response, RequestError> {
+function answerFromStore(stored: IIdempotencyRecord, fingerprint: string): IResult<Response, IRequestError> {
   const source = { header: "Idempotency-Key" };
   if (stored.fingerprint !== fingerprint) {
     return err({
@@ -63,7 +63,7 @@ function answerFromStore(stored: IdempotencyRecord, fingerprint: string): IResul
       source,
     });
   }
-  if (stored.withheld === true) {
+  if (stored.isWithheld === true) {
     return err({
       code: "conflict",
       detail: "This request was already answered, and its answer is not kept. Read the current state.",

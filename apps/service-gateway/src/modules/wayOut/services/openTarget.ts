@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
 import { Readable } from "node:stream";
@@ -18,7 +18,7 @@ import type { IOpenTargetArgs } from "../interfaces/IOpenTargetArgs.ts";
  *   when the call stands still too long, `client_closed_request` or
  *   `bad_gateway`.
  */
-export async function openTarget(args: IOpenTargetArgs): Promise<IResult<IncomingMessage, RequestError>> {
+export async function openTarget(args: IOpenTargetArgs): Promise<IResult<IncomingMessage, IRequestError>> {
   const stalled = new AbortController();
   const timer = setTimeout(() => stalled.abort(), args.timeoutMs);
   // An upload that still moves is not stalled.

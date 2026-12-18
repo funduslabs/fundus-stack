@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -34,7 +34,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function createCustomerService(
   context: RequestContext,
   input: CreateCustomerServiceInput,
-): Promise<IResult<CustomerService, RequestError>> {
+): Promise<IResult<CustomerService, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const target = assertCustomerServiceTarget(input);
@@ -58,7 +58,7 @@ async function insertWithAccount(
   context: RequestContext,
   transaction: TenantTransaction,
   input: Omit<CreateCustomerServiceInput, "serviceAccountId"> & { readonly serviceAccountId: string | null },
-): Promise<IResult<CustomerService, RequestError>> {
+): Promise<IResult<CustomerService, IRequestError>> {
   const { serviceAccountId } = input;
   if (serviceAccountId !== null) await lockCustomerServiceAccounts(transaction);
   const claimed = await claimCustomerServiceAccount(transaction, serviceAccountId);

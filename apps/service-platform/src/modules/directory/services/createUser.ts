@@ -1,5 +1,5 @@
 import { attempt, createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -41,7 +41,7 @@ import { unknownTeamError } from "./unknownTeamError.ts";
 export async function createUser(
   context: RequestContext,
   input: CreateUserInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await checkCreationPermissions(context, input);
@@ -60,7 +60,7 @@ export async function createUser(
 async function checkCreationPermissions(
   context: RequestContext,
   input: CreateUserInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
   const { relationships } = input.document.data;
@@ -79,7 +79,7 @@ async function storeUser(
   context: RequestContext,
   transaction: TenantTransaction,
   input: CreateUserInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const roles = relationships?.roles?.data ?? [];
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);

@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashCode } from "../../../services/hashCode.ts";
@@ -29,7 +29,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function startSignIn(
   context: RequestContext,
   input: StartSignInInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const config = usePlatformConfig();
   const realm = signInRealmFor(context, input.principalType);
   if (!realm.isOk) return realm;

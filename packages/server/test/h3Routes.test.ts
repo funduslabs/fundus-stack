@@ -10,8 +10,8 @@ import {
   createRequestFieldsMiddleware,
   respondToOperation,
   describeOperation,
-  type HttpApplication,
-  jsonApiMediaType,
+  type IHttpApplication,
+  JSON_API_MEDIA_TYPE,
   readRequestFields,
   readValidatedHeaders,
   readValidatedPath,
@@ -26,20 +26,20 @@ const thingsDocumentSchema = z.object({
 });
 
 /** The successful response of the routes below. */
-const THING_RESPONSE = { contentType: jsonApiMediaType, schema: thingsDocumentSchema, headers: ["ETag"] };
+const THING_RESPONSE = { contentType: JSON_API_MEDIA_TYPE, schema: thingsDocumentSchema, headers: ["ETag"] };
 
 /** An h3 app wired like a Nitro service, with routes that use the input readers and the response middleware. */
 function createApp(): H3 {
-  const application: HttpApplication = {
+  const application: IHttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
       level: "error",
       sink: () => undefined,
     }),
     idempotencyStore: createMemoryIdempotencyStore(),
-    server: { validateResponses: true, trustedProxies: [] },
+    server: { shouldValidateResponses: true, trustedProxies: [] },
   };
-  const applicationOf = (): HttpApplication => application;
+  const applicationOf = (): IHttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(createErrorMiddleware({ applicationOf }));
@@ -76,7 +76,7 @@ function createApp(): H3 {
         async (event, next) =>
           orThrow(
             await respondToOperation(event, next, {
-              responses: { "200": { contentType: jsonApiMediaType } },
+              responses: { "200": { contentType: JSON_API_MEDIA_TYPE } },
               applicationOf,
             }),
           ),
@@ -120,7 +120,7 @@ function createApp(): H3 {
         const body = orThrow(
           await readValidatedRequestBody(event, {
             schema: z.object({ data: z.object({ attributes: z.object({ name: z.string().min(1) }) }) }),
-            contentType: jsonApiMediaType,
+            contentType: JSON_API_MEDIA_TYPE,
           }),
         );
         return {
@@ -268,7 +268,7 @@ describe("input readers of file routes", () => {
   it("requires If-Match and checks the media type and the body", async () => {
     const app = createApp();
     const document = JSON.stringify({ data: { attributes: { name: "A" } } });
-    const missing = await app.fetch(patch({ "content-type": jsonApiMediaType }, document));
+    const missing = await app.fetch(patch({ "content-type": JSON_API_MEDIA_TYPE }, document));
     expect(missing.status).toBe(428);
     expect(await errorsOf(missing)).toMatchObject([
       { code: "precondition_required", source: { header: "If-Match" } },
@@ -277,17 +277,19 @@ describe("input readers of file routes", () => {
       patch({ "if-match": '"x"', "content-type": "application/json" }, document),
     );
     expect(wrongType.status).toBe(415);
-    const malformed = await app.fetch(patch({ "if-match": '"x"', "content-type": jsonApiMediaType }, "{"));
+    const malformed = await app.fetch(patch({ "if-match": '"x"', "content-type": JSON_API_MEDIA_TYPE }, "{"));
     expect(malformed.status).toBe(400);
     expect(await errorsOf(malformed)).toMatchObject([{ detail: "The request body is not valid JSON." }]);
     const invalid = await app.fetch(
       patch(
-        { "if-match": '"x"', "content-type": jsonApiMediaType },
+        { "if-match": '"x"', "content-type": JSON_API_MEDIA_TYPE },
         JSON.stringify({ data: { attributes: { name: "" } } }),
       ),
     );
     expect(await errorsOf(invalid)).toMatchObject([{ source: { pointer: "/data/attributes/name" } }]);
-    const valid = await app.fetch(patch({ "if-match": '"x"', "content-type": jsonApiMediaType }, document));
+    const valid = await app.fetch(
+      patch({ "if-match": '"x"', "content-type": JSON_API_MEDIA_TYPE }, document),
+    );
     expect(valid.status).toBe(200);
     expect(valid.headers.get("x-if-match")).toBe('"x"');
   });
@@ -311,7 +313,7 @@ describe("input readers of file routes", () => {
 describe("response middleware", () => {
   it("writes the result with the documented media type and a computed ETag", async () => {
     const response = await createApp().fetch(new Request("http://localhost/things/thg_1"));
-    expect(response.headers.get("content-type")).toBe(jsonApiMediaType);
+    expect(response.headers.get("content-type")).toBe(JSON_API_MEDIA_TYPE);
     expect(response.headers.get("etag")).toMatch(/^"[\w-]+"$/u);
     expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/u);
   });

@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 
@@ -10,7 +10,7 @@ import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 export function toWebhookDeliveryResource(
   _context: RequestContext,
   delivery: WebhookDelivery,
-): JsonApiResource {
+): IJsonApiResource {
   return {
     type: "webhook-deliveries",
     id: delivery.id,

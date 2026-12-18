@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { listInvitations } from "./listInvitations.ts";
@@ -17,7 +17,7 @@ import type { ListInvitationsRequest } from "../interfaces/ListInvitationsReques
 export async function listInvitationsHandler(
   context: RequestContext,
   input: ListInvitationsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listInvitations(context, input.query);
   if (!page.isOk) return page;
   const fieldsets = parseFieldsets(input.query);

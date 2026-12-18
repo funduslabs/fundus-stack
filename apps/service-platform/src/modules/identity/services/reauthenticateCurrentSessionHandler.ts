@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toSessionResource } from "./toSessionResource.ts";
 import { reauthenticateCurrentSession } from "./reauthenticateCurrentSession.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { ReauthenticateCurrentSessionRequest } from "../interfaces/Reauthen
 export async function reauthenticateCurrentSessionHandler(
   context: RequestContext,
   input: ReauthenticateCurrentSessionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const { code, recoveryCode } = input.body.data.attributes;
   const session = await reauthenticateCurrentSession(context, { code, recoveryCode });
   if (!session.isOk) return session;

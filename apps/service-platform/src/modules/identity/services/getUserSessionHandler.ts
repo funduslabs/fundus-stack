@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { readUserSession } from "./readUserSession.ts";
@@ -20,7 +20,7 @@ import type { GetUserSessionRequest } from "../interfaces/GetUserSessionRequest.
 export async function getUserSessionHandler(
   context: RequestContext,
   input: GetUserSessionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const found = await readUserSession(context, { userId: input.path.userId, sessionId: input.path.id });
   if (!found.isOk) return found;
   return ok(

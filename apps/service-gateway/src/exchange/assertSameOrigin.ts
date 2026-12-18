@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { isOriginOfHost, type RequestFields } from "@fundusstack/server";
+import { isOriginOfHost, type IRequestFields } from "@fundusstack/server";
 import { hasSessionCookie } from "./sessionCookies.ts";
 
 /** Methods that change nothing and need no `Origin`. */
@@ -12,7 +12,7 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * the origin of the requested host. It comes before the gateway replaces the
  * cookie, after which the service behind it could not tell.
  */
-export function assertSameOrigin(fields: RequestFields): void {
+export function assertSameOrigin(fields: IRequestFields): void {
   const { headers, method } = fields.request;
   if (SAFE_METHODS.includes(method) || !hasSessionCookie(headers.get("cookie"))) return;
   if (isOriginOfHost(headers.get("origin"), fields.url.host)) return;

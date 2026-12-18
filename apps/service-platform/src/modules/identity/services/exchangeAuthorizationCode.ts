@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -37,14 +37,14 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function exchangeAuthorizationCode(
   context: RequestContext,
   input: CodeExchangeInput,
-): Promise<IResult<UserTokenResponse, RequestError>> {
+): Promise<IResult<UserTokenResponse, IRequestError>> {
   const { application, body } = input;
   const at = new Date();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const exchange = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<TokenExchange, RequestError>> => {
+    work: async (transaction): Promise<IResult<TokenExchange, IRequestError>> => {
       const code = await lockAuthorizationCode(transaction, { hash: hashToken(body.code) });
       if (code === undefined) return ok(refusedExchange("The code is unknown."));
       const grant = (await lockGrant(transaction, { grantId: code.grantId })) as Grant;

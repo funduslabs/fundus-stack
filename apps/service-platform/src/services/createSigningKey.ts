@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { exportJWK, generateKeyPair } from "jose";
 import { type IKeyRing } from "@fundusstack/secrets";
 import { encryptSecret } from "./encryptSecret.ts";
@@ -14,7 +14,7 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 export async function createSigningKey(
   keyRing: IKeyRing,
   createdAt: Date,
-): Promise<IResult<NewSigningKey, RequestError>> {
+): Promise<IResult<NewSigningKey, IRequestError>> {
   const id = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);

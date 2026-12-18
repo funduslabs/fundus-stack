@@ -1,9 +1,9 @@
-import type { RequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server";
 
 /** What `forwardThroughRoute` needs. */
 export interface ForwardThroughRouteInput {
   /** The request of the client. */
-  readonly fields: RequestFields;
+  readonly fields: IRequestFields;
   /** Slug of the service that registered the route. */
   readonly service: string;
   /** What the admission of the platform named: the target's address, the path below it, the JWT and the tenant. */

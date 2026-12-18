@@ -1,6 +1,6 @@
 import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import { installationObject } from "../constants/installationObject.ts";
@@ -17,7 +17,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  */
 export async function hasOperatorPermission(
   context: RequestContext,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const principal = context.principal;
   if (principal === undefined) return ok(false);
   const result = await checkPermission(useSpiceDb(), {

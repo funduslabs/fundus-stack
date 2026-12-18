@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
   parseInclude,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { readInvitation } from "./readInvitation.ts";
@@ -18,7 +18,7 @@ import type { GetInvitationRequest } from "../interfaces/GetInvitationRequest.ts
 export async function getInvitationHandler(
   context: RequestContext,
   input: GetInvitationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["invitedBy", "user"] });
   if (!include.isOk) return include;
   const invitation = await readInvitation(context, { invitationId: input.path.id });

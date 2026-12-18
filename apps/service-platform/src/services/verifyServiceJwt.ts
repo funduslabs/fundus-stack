@@ -1,4 +1,4 @@
-import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
+import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server";
 import type { IVerifyServiceJwtArgs } from "../interfaces/IVerifyServiceJwtArgs.ts";
 import type { SigningContext } from "../interfaces/SigningContext.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
@@ -15,7 +15,7 @@ import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 export async function verifyServiceJwt(
   context: SigningContext,
   args: IVerifyServiceJwtArgs,
-): Promise<PlatformJwtClaims | undefined> {
+): Promise<IPlatformJwtClaims | undefined> {
   let reload: "cached" | "reload" = "cached";
   const verify = createPlatformJwtVerifier({
     audience: args.audience,

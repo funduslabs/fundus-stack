@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateDelegationRequest } from "../interfaces/CreateDelegationRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
@@ -16,7 +16,7 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
 export async function createDelegationHandler(
   context: RequestContext,
   input: CreateDelegationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const { attributes } = input.body.data;

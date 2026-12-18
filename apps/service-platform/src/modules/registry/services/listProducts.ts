@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { type ListPage, pageRowsInMemory, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -24,7 +24,7 @@ import { usableProductsOf } from "./usableProductsOf.ts";
 export async function listProducts(
   context: RequestContext,
   query: ListProductsQuery,
-): Promise<IResult<ListPage<ProductView>, RequestError>> {
+): Promise<IResult<IListPage<ProductView>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const views = await productViewsOf(context);
@@ -47,7 +47,7 @@ export async function listProducts(
 async function filteredProductsOf(
   context: RequestContext,
   input: { readonly views: readonly ProductView[]; readonly query: ListProductsQuery },
-): Promise<IResult<ProductView[], RequestError>> {
+): Promise<IResult<ProductView[], IRequestError>> {
   const enabled = input.query["filter[enabled]"];
   const usable = input.query["filter[usable]"];
   const views = input.views.filter((view) => enabled === undefined || view.enabled === enabled);

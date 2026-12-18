@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
@@ -44,7 +44,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function authorize(
   context: RequestContext,
   request: AuthorizationRequest,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -63,7 +63,7 @@ export async function authorize(
   }
   const back = (parameters: Readonly<Record<string, string>>): string =>
     authorizationRedirectOf(issuer, { redirectUri: request.redirect_uri, state: request.state, parameters });
-  const fail = (error: string, description: string): IResult<string, RequestError> =>
+  const fail = (error: string, description: string): IResult<string, IRequestError> =>
     ok(back({ error, error_description: description }));
   const scopes = claimsOfScope(request.scope);
   if (scopes === undefined)
@@ -138,11 +138,11 @@ function draftOf(input: {
 async function consentOutcomeOf(
   context: RequestContext,
   input: { readonly tenantId: string; readonly draft: GrantDraft; readonly request: AuthorizationRequest },
-): Promise<IResult<AuthorizeOutcome, RequestError>> {
+): Promise<IResult<AuthorizeOutcome, IRequestError>> {
   const { draft, request } = input;
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
-    work: async (transaction): Promise<IResult<AuthorizeOutcome, RequestError>> => {
+    work: async (transaction): Promise<IResult<AuthorizeOutcome, IRequestError>> => {
       const consents = await listConsentRows(transaction, {
         userId: draft.userId,
         applicationId: draft.applicationId,

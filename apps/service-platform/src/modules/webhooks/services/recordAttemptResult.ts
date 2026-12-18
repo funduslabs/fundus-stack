@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -32,7 +32,7 @@ const WORKER_ACTOR = { type: "system" } as const;
 export async function recordAttemptResult(
   context: WorkContext,
   input: AttemptResultInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.target.delivery.tenantId,
     work: (transaction) => recordAttempt(transaction, input),
@@ -43,7 +43,7 @@ export async function recordAttemptResult(
 async function recordAttempt(
   transaction: TenantTransaction,
   input: AttemptResultInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { delivery } = input.target;
   const { claimToken, outcome } = input;
   const subscriptionId = input.target.subscription.id;
@@ -71,7 +71,7 @@ async function recordAttempt(
 async function countFailure(
   transaction: TenantTransaction,
   subscription: WebhookSubscription,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const subscriptionId = subscription.id;
   const failures = await countSubscriptionFailure(transaction, { subscriptionId });
   if (subscription.status !== "active" || failures < usePlatformConfig().webhooks.disableAfterFailures) {

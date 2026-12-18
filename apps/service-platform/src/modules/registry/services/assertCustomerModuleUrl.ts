@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 
 /**
@@ -12,7 +12,7 @@ import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf
  * @param value - The URL, if the request sets one.
  * @returns Nothing, or why the URL cannot be used.
  */
-export function assertCustomerModuleUrl(value: string | undefined): IResult<void, RequestError> {
+export function assertCustomerModuleUrl(value: string | undefined): IResult<void, IRequestError> {
   if (value === undefined) return ok(undefined);
   const url = new URL(value);
   if (url.protocol !== "https:") return err(invalid("The URL must be https."));
@@ -24,6 +24,6 @@ export function assertCustomerModuleUrl(value: string | undefined): IResult<void
 }
 
 /** The `422` of the URL. */
-function invalid(detail: string): RequestError {
+function invalid(detail: string): IRequestError {
   return { code: "validation_failed", detail, source: { pointer: "/data/attributes/url" } };
 }

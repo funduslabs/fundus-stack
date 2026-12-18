@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -31,7 +31,7 @@ import { joinInvitedTeams } from "./joinInvitedTeams.ts";
 export async function acceptInvitationToken(
   context: RequestContext,
   input: AcceptInvitationTokenInput,
-): Promise<IResult<User | undefined, RequestError>> {
+): Promise<IResult<User | undefined, IRequestError>> {
   const { transaction } = input;
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
   if (invitation === undefined || !isAcceptable(invitation)) return ok(undefined);

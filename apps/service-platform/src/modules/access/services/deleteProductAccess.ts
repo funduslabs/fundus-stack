@@ -1,6 +1,6 @@
 import { readSchema, spiceDbPermissionNameOf, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { ProductAccessInput } from "../../../interfaces/ProductAccessInput.ts";
@@ -29,7 +29,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param input - The transaction of the tenant and the product.
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`); the rows then stay.
  */
-export async function deleteProductAccess(input: ProductAccessInput): Promise<IResult<void, RequestError>> {
+export async function deleteProductAccess(input: ProductAccessInput): Promise<IResult<void, IRequestError>> {
   const { transaction, product } = input;
   const { tenantId } = transaction;
   const schema = await readSchema(useSpiceDb());

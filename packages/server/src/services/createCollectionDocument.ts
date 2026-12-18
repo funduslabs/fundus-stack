@@ -1,12 +1,12 @@
-import type { CollectionDocument } from "../interfaces/CollectionDocument.ts";
-import type { CollectionDocumentInput } from "../interfaces/CollectionDocumentInput.ts";
+import type { ICollectionDocument } from "../interfaces/ICollectionDocument.ts";
+import type { ICreateCollectionDocumentArgs } from "../interfaces/ICreateCollectionDocumentArgs.ts";
 
 /**
  * Creates a JSON:API document for a page of a list with the links of the
  * cursor pagination profile: `next` carries `page[after]`, `prev` carries
  * `page[before]`, both `null` at the ends. Links are relative to the host.
  */
-export function createCollectionDocument(input: CollectionDocumentInput): CollectionDocument {
+export function createCollectionDocument(input: ICreateCollectionDocumentArgs): ICollectionDocument {
   return {
     data: input.resources,
     ...(input.included && input.included.length > 0 ? { included: input.included } : {}),

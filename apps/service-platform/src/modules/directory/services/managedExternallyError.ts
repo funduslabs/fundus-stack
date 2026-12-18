@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `managed_externally` of a change of a field that the connector
@@ -8,7 +8,7 @@ import type { RequestError } from "@fundusstack/server";
  * @param field - The attribute.
  * @returns The error.
  */
-export function managedExternallyError(holder: "user" | "team", field: string): RequestError {
+export function managedExternallyError(holder: "user" | "team", field: string): IRequestError {
   return {
     code: "managed_externally",
     detail: `${field} is maintained by the ${holder}'s connector.`,

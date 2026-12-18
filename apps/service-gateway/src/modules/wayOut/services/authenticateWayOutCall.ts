@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type RequestError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { wayOutError } from "../errors/wayOutError.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
@@ -20,7 +20,7 @@ const callerSchema = z.object({ tenantId: z.uuid() });
  */
 export async function authenticateWayOutCall(input: {
   readonly request: Request;
-}): Promise<IResult<{ readonly tenantId: string }, RequestError>> {
+}): Promise<IResult<{ readonly tenantId: string }, IRequestError>> {
   const refused = wayOutError({ code: "unauthenticated", detail: "A JWT of a service is required." });
   const token = readBearerToken(input.request, "proxy-authorization");
   if (token === undefined) return err(refused);

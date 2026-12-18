@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -31,7 +31,7 @@ import { toUserSessionResource } from "./toUserSessionResource.ts";
 export async function deleteUserSession(
   context: RequestContext,
   input: UserSessionInput & IfMatchCondition,
-): Promise<IResult<RevokedSession, RequestError>> {
+): Promise<IResult<RevokedSession, IRequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });

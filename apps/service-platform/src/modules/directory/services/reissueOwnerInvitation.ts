@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
@@ -20,7 +20,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  */
 export async function reissueOwnerInvitation(
   input: ReissueOwnerInvitationInput,
-): Promise<IResult<InvitedUser | undefined, RequestError>> {
+): Promise<IResult<InvitedUser | undefined, IRequestError>> {
   const invitation = await findOwnerInvitation(input.transaction, { ownerRoleId: input.ownerRoleId });
   if (invitation === undefined) return ok(undefined);
   const token = createOpaqueToken();

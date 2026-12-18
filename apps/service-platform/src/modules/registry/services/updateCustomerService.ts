@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -38,7 +38,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function updateCustomerService(
   context: RequestContext,
   input: UpdateCustomerServiceInput,
-): Promise<IResult<CustomerService, RequestError>> {
+): Promise<IResult<CustomerService, IRequestError>> {
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   const document = checkDocumentId({ documentId: data.id, resourceId: input.customerServiceId });
@@ -65,7 +65,7 @@ async function changeCustomerService(
   context: RequestContext,
   transaction: TenantTransaction,
   input: UpdateCustomerServiceInput,
-): Promise<IResult<CustomerService, RequestError>> {
+): Promise<IResult<CustomerService, IRequestError>> {
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);

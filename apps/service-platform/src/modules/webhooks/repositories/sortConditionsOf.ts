@@ -1,4 +1,4 @@
-import type { ListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server";
 import { asc, desc, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
 import type { SortConditions } from "../interfaces/SortConditions.ts";
@@ -9,7 +9,7 @@ import type { SortConditions } from "../interfaces/SortConditions.ts";
  * are timestamps.
  */
 export function sortConditionsOf(
-  request: ListRowsRequest,
+  request: IListRowsRequest,
   columns: Readonly<Record<string, SQL>>,
 ): SortConditions {
   const expressions = request.sort.map((field) => columns[field.field] as SQL);

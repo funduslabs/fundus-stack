@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -13,7 +13,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @param context - The request context.
  * @returns The products, or why the tenant of the request is unknown.
  */
-export async function productViewsOf(context: RequestContext): Promise<IResult<ProductView[], RequestError>> {
+export async function productViewsOf(
+  context: RequestContext,
+): Promise<IResult<ProductView[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const enabled = await withTenantTransaction(context, {

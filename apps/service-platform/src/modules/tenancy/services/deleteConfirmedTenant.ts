@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -36,11 +36,11 @@ const SYSTEM_ACTOR = { type: "system" } as const;
 export function deleteConfirmedTenant(
   context: WorkContext,
   input: DeleteConfirmedTenantInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, tables } = input;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<boolean, RequestError>> => {
+    work: async (transaction): Promise<IResult<boolean, IRequestError>> => {
       const tenant = await claimTenantBeingDeleted(transaction);
       if (tenant === undefined || !isPeriodOver(tenant)) return ok(false);
       if ((await unconfirmedServicesOf(transaction)).length > 0) {

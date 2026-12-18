@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { LoadRolesInput } from "../interfaces/LoadRolesInput.ts";
 import type { Role } from "../interfaces/Role.ts";
@@ -14,7 +14,7 @@ import { findRolePermissionIds } from "../repositories/findRolePermissionIds.ts"
 export async function loadRoles(
   context: RequestContext,
   input: LoadRolesInput,
-): Promise<IResult<Role[], RequestError>> {
+): Promise<IResult<Role[], IRequestError>> {
   const permissions = await findRolePermissionIds(input.transaction, {
     roleIds: input.rows.map((row) => row.id),
   });

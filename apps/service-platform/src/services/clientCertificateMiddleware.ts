@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { type RequestError, toHttpError } from "@fundusstack/server";
+import { type IRequestError, toHttpError } from "@fundusstack/server";
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { H3Event, Middleware } from "nitro/h3";
 import { z } from "zod";
@@ -34,7 +34,7 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
 };
 
 /** The answer to the gateway's request for a client certificate. */
-async function signForGateway(event: H3Event): Promise<IResult<Response, RequestError>> {
+async function signForGateway(event: H3Event): Promise<IResult<Response, IRequestError>> {
   const context = readOperationsContext(event);
   if (!context.isOk) return context;
   if (usePlatformConfig().http.tls === undefined) {

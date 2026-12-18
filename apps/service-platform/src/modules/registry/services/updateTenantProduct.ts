@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
@@ -45,7 +45,7 @@ type TenantProductAttributes = TenantProductsUpdateDocument["data"]["attributes"
 export async function updateTenantProduct(
   context: RequestContext,
   input: ChangeTenantProductInput,
-): Promise<IResult<TenantProductView, RequestError>> {
+): Promise<IResult<TenantProductView, IRequestError>> {
   const { tenantId, product, countActiveUsers } = input;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: product });
   if (!document.isOk) return document;
@@ -65,7 +65,7 @@ async function changeTenantProduct(
   context: RequestContext,
   transaction: TenantTransaction,
   input: { readonly change: ChangeTenantProductInput; readonly installed: RegisteredProduct },
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, product, ifMatch, document } = input.change;
   const changeable = await input.change.assertChangeable(transaction);
   if (!changeable.isOk) return changeable;
@@ -111,7 +111,7 @@ function isBeingDeleted(deletion: ProductDeletion | undefined): boolean {
 function checkDataStatus(
   attributes: TenantProductAttributes,
   deletion: ProductDeletion | undefined,
-): IResult<void, RequestError> {
+): IResult<void, IRequestError> {
   const beingDeleted = isBeingDeleted(deletion);
   if (attributes.enabled === true && beingDeleted) {
     return err(

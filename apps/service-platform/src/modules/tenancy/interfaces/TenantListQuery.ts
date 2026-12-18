@@ -1,4 +1,4 @@
-import type { SortField } from "@fundusstack/server";
+import type { ISortField } from "@fundusstack/server";
 
 /**
  * One page of tenants to read.
@@ -11,7 +11,7 @@ export interface TenantListQuery {
   /** Text to find in name or slug. */
   readonly search?: string;
   /** Sort fields in reading order, the id last. */
-  readonly sort: readonly SortField[];
+  readonly sort: readonly ISortField[];
   /** Values of the cursor's tenant for the sort fields, when reading after one. */
   readonly cursor?: readonly string[];
   /** How many tenants to read at most. */

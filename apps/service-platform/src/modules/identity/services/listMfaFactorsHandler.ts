@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
@@ -22,7 +22,7 @@ import type { ListMfaFactorsRequest } from "../interfaces/ListMfaFactorsRequest.
 export async function listMfaFactorsHandler(
   context: RequestContext,
   input: ListMfaFactorsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const page = await listUserMfaFactors(context, { userId: userId.value, query: input.query });

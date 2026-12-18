@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { runInSpan, type RequestError } from "@fundusstack/server";
+import { runInSpan, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -28,7 +28,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
 export async function deliverClaimedDelivery(
   context: WorkContext,
   claimed: ClaimedDelivery,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const target = await withTenantTransaction(context, {
     tenantId: claimed.tenantId,
     work: (transaction) => findDeliveryTarget(transaction, { deliveryId: claimed.id }),
@@ -50,7 +50,7 @@ export async function deliverClaimedDelivery(
 async function attemptClaimedDelivery(
   context: WorkContext,
   input: ClaimedDeliveryAttempt,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { claimed, target } = input;
   if (target.delivery.subscriber !== null) {
     await deliverToInternalSubscriber(context, { delivery: target.delivery, claimToken: claimed.claimToken });

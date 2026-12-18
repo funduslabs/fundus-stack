@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
@@ -21,7 +21,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  */
 export async function reissueOpenInvitation(
   input: ReissueOpenInvitationInput,
-): Promise<IResult<InvitedUser | undefined, RequestError>> {
+): Promise<IResult<InvitedUser | undefined, IRequestError>> {
   const invitation = await findOpenInvitationByEmail(input.transaction, { email: input.email });
   if (invitation === undefined || !invitation.roles.includes(input.roleId)) return ok(undefined);
   const token = createOpaqueToken();

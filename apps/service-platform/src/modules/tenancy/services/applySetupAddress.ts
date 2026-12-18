@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -26,7 +26,7 @@ const START_ACTOR = { type: "system" } as const;
 export async function applySetupAddress(
   context: WorkContext,
   input: ApplySetupAddressInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { tenantId, host } = input;
   const other = await findTenantByHost({ host });
   if (other !== undefined && other.id !== tenantId) {
@@ -37,7 +37,7 @@ export async function applySetupAddress(
   }
   const changed = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<boolean, RequestError>> => {
+    work: async (transaction): Promise<IResult<boolean, IRequestError>> => {
       const current = await lockTenant(transaction);
       if (current === undefined || current.host === host || current.status === "being_deleted")
         return ok(false);

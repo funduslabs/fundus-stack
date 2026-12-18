@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { TraceContext } from "../interfaces/TraceContext.ts";
+import type { ITraceContext } from "../interfaces/ITraceContext.ts";
 import { parseTraceparent } from "./parseTraceparent.ts";
 
 /**
@@ -7,7 +7,7 @@ import { parseTraceparent } from "./parseTraceparent.ts";
  * starts a new one. The request always gets its own span id. Used when the
  * service has no telemetry; with telemetry the request span sets the ids.
  */
-export function readTraceContext(traceparent: string | null): TraceContext {
+export function readTraceContext(traceparent: string | null): ITraceContext {
   const spanId = randomBytes(8).toString("hex");
   const parent = parseTraceparent(traceparent);
   if (parent !== undefined) {

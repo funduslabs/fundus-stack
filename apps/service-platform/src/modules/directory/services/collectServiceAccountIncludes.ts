@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -23,7 +23,7 @@ import { includedResourcesOf } from "./includedResourcesOf.ts";
 export async function collectServiceAccountIncludes(
   context: RequestContext,
   input: CollectIncludesInput<ServiceAccount>,
-): Promise<IResult<CollectedIncludes, RequestError>> {
+): Promise<IResult<CollectedIncludes, IRequestError>> {
   const { transaction, resources, visibility } = input;
   const { wanted } = visibility;
   const caller = subjectOf(context);

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -47,7 +47,7 @@ interface DecisionStep {
 export async function decideAuthorization(
   context: RequestContext,
   input: DecideAuthorizationInput,
-): Promise<IResult<DecidedAuthorization, RequestError>> {
+): Promise<IResult<DecidedAuthorization, IRequestError>> {
   const session = sessionOfPrincipal(context);
   if (!session.isOk) return session;
   const view = await readAuthorization(context, { authorizationId: input.authorizationId });
@@ -63,7 +63,7 @@ export async function decideAuthorization(
   const issuer = tenantIssuerOf(tenant.value);
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<DecidedAuthorization, RequestError>> => {
+    work: async (transaction): Promise<IResult<DecidedAuthorization, IRequestError>> => {
       const authorization = await lockSessionAuthorization(transaction, {
         authorizationId: input.authorizationId,
         sessionId: session.value.credential.sessionId,
@@ -108,7 +108,7 @@ function refusalOf(input: {
 async function deny(
   step: DecisionStep,
   refusal: Readonly<Record<string, string>>,
-): Promise<IResult<DecidedAuthorization, RequestError>> {
+): Promise<IResult<DecidedAuthorization, IRequestError>> {
   const denied = await setAuthorizationStatus(step.transaction, {
     id: step.authorization.id,
     status: "denied",
@@ -121,7 +121,7 @@ async function deny(
 async function approve(
   context: RequestContext,
   step: DecisionStep,
-): Promise<IResult<DecidedAuthorization, RequestError>> {
+): Promise<IResult<DecidedAuthorization, IRequestError>> {
   const { transaction, authorization } = step;
   const remembered = await rememberConsents(context, step);
   if (!remembered.isOk) return remembered;
@@ -140,7 +140,7 @@ async function approve(
 async function rememberConsents(
   context: RequestContext,
   step: DecisionStep,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { transaction, authorization } = step;
   const subject = { userId: authorization.userId, applicationId: authorization.applicationId };
   const before = (await listConsentRows(transaction, subject)).map((row) => row.consent);

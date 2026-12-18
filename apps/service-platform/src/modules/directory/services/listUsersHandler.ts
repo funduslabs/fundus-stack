@@ -4,8 +4,8 @@ import {
   parseInclude,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { listUsers } from "./listUsers.ts";
@@ -21,7 +21,7 @@ import type { ListUsersRequest } from "../interfaces/ListUsersRequest.ts";
 export async function listUsersHandler(
   context: RequestContext,
   input: ListUsersRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: userIncludes });
   if (!include.isOk) return include;
   const page = await listUsers(context, input.query);

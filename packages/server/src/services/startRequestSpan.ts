@@ -1,7 +1,7 @@
 import { ROOT_CONTEXT, SpanKind, trace } from "@opentelemetry/api";
 import { parseTraceparent } from "./parseTraceparent.ts";
-import type { RequestSpan } from "../interfaces/RequestSpan.ts";
-import type { Telemetry } from "../interfaces/Telemetry.ts";
+import type { IRequestSpan } from "../interfaces/IRequestSpan.ts";
+import type { ITelemetry } from "../interfaces/ITelemetry.ts";
 import { normalizeMethod } from "./normalizeMethod.ts";
 import { remoteSpanContextOf } from "./remoteSpanContextOf.ts";
 import { traceContextOf } from "./traceContextOf.ts";
@@ -12,7 +12,7 @@ import { traceContextOf } from "./traceContextOf.ts";
  * trace. Its ids become the request's trace context, so logs, the
  * `traceresponse` header and exported spans name the same trace.
  */
-export function startRequestSpan(telemetry: Telemetry, request: Request): RequestSpan {
+export function startRequestSpan(telemetry: ITelemetry, request: Request): IRequestSpan {
   const startedAt = performance.now();
   const parent = parseTraceparent(request.headers.get("traceparent"));
   const parentContext =

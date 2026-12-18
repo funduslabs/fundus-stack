@@ -12,21 +12,21 @@ import { callThroughWayOut } from "../../support/wayOut/callThroughWayOut.ts";
 When(
   "the service calls {word} {string} through the way out",
   async function (this: PlatformWorld, method: string, url: string) {
-    await callAndRecord(this, { method, url, refusePrivateNetworks: false });
+    await callAndRecord(this, { method, url, shouldRefusePrivateNetworks: false });
   },
 );
 
 When(
   "the service calls {word} {string} through the way out, refusing private networks",
   async function (this: PlatformWorld, method: string, url: string) {
-    await callAndRecord(this, { method, url, refusePrivateNetworks: true });
+    await callAndRecord(this, { method, url, shouldRefusePrivateNetworks: true });
   },
 );
 
 /** Calls a URL through the way out with the pending request and records the exchange. */
 async function callAndRecord(
   world: PlatformWorld,
-  input: { readonly method: string; readonly url: string; readonly refusePrivateNetworks: boolean },
+  input: { readonly method: string; readonly url: string; readonly shouldRefusePrivateNetworks: boolean },
 ): Promise<void> {
   const { method } = input;
   const headers = Object.fromEntries(
@@ -40,7 +40,7 @@ async function callAndRecord(
   const { raw } = await callThroughWayOut(world, path, {
     method,
     headers,
-    refusePrivateNetworks: input.refusePrivateNetworks,
+    shouldRefusePrivateNetworks: input.shouldRefusePrivateNetworks,
     ...(body === undefined ? {} : { body: interpolate(body, world.values) }),
   });
   ok(raw, "The way out gave no answer.");

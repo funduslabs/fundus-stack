@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** The `422` of an invitation token that cannot be accepted. */
-const invalidToken: RequestError = {
+const invalidToken: IRequestError = {
   code: "validation_failed",
   detail: "The invitation is not valid.",
   source: { pointer: "/data/attributes/token" },
@@ -36,14 +36,14 @@ const invalidToken: RequestError = {
 export async function acceptInvitation(
   context: RequestContext,
   input: AcceptInvitationInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const tenant = context.tenant;
   if (tenant === undefined) return err(invalidToken);
   const realm: SignInRealm = { kind: "user", tenant };
   const interactionSecret = createOpaqueToken();
   const outcome = await runRealmTransaction(context, {
     realm,
-    work: async (transaction): Promise<IResult<SignInOutcome | undefined, RequestError>> => {
+    work: async (transaction): Promise<IResult<SignInOutcome | undefined, IRequestError>> => {
       const user = await input.acceptInvitationToken(context, {
         transaction,
         token: input.token,
@@ -64,7 +64,7 @@ export async function acceptInvitation(
 async function signInInvitedUser(
   context: RequestContext,
   input: InvitedSignInInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const { transaction, realm, user } = input;
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: user.id });
   const signIn = await insertSignIn(transaction, {

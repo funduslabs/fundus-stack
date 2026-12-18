@@ -1,10 +1,10 @@
-import type { OperationResult } from "../interfaces/OperationResult.ts";
+import type { IOperationResult } from "../interfaces/IOperationResult.ts";
 
 /**
- * Whether a route returned an {@link OperationResult} rather than a
+ * Whether a route returned an {@link IOperationResult} rather than a
  * `Response`, an error or another value h3 writes itself.
  */
-export function isOperationResult(value: unknown): value is OperationResult {
+export function isOperationResult(value: unknown): value is IOperationResult {
   if (typeof value !== "object" || value === null) return false;
   if (value instanceof Response || value instanceof Error) return false;
   return "status" in value && typeof value.status === "number";

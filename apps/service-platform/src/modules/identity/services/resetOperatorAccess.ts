@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -37,7 +37,7 @@ const SESSION_REASON = "operator_access_reset";
 export async function resetOperatorAccess(
   context: WorkContext,
   input: OperatorAccessResetInput,
-): Promise<IResult<OperatorAccessReset, RequestError>> {
+): Promise<IResult<OperatorAccessReset, IRequestError>> {
   const email = input.email.toLowerCase();
   if (!usePlatformConfig().operators.some((operator) => operator.toLowerCase() === email)) {
     return err({ code: "not_found", detail: `${input.email} is no operator of platform.operators.` });
@@ -64,7 +64,7 @@ export async function resetOperatorAccess(
 async function revokeSessionsOf(
   transaction: TenantTransaction,
   operatorId: string,
-): Promise<IResult<number, RequestError>> {
+): Promise<IResult<number, IRequestError>> {
   const now = new Date();
   const sessions = await lockOpenSessionsOfSubject(transaction, {
     subjectId: operatorId,

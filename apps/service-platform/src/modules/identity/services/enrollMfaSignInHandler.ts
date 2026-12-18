@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { readCookie, type OperationResult, type RequestError } from "@fundusstack/server";
+import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { enrollMfaSignIn } from "./enrollMfaSignIn.ts";
@@ -17,7 +17,7 @@ import type { EnrollMfaSignInRequest } from "../interfaces/EnrollMfaSignInReques
 export async function enrollMfaSignInHandler(
   context: RequestContext,
   input: EnrollMfaSignInRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await enrollMfaSignIn(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),

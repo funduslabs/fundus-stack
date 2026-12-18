@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -24,7 +24,7 @@ import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermiss
 export async function listRoles(
   context: RequestContext,
   query: ListRolesInput,
-): Promise<IResult<ListPage<Role>, RequestError>> {
+): Promise<IResult<IListPage<Role>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);
@@ -32,7 +32,7 @@ export async function listRoles(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<ListPage<Role>, RequestError>> => {
+    work: async (transaction): Promise<IResult<IListPage<Role>, IRequestError>> => {
       const catalogue = await tenantCatalogPermissions(context, { transaction });
       if (!catalogue.isOk) return catalogue;
       const known = new Set(catalogue.value.map((permission) => permission.id));

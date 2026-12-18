@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 
@@ -9,7 +9,7 @@ import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.
 export function toAuthorizedApplicationResource(
   _context: RequestContext,
   authorized: AuthorizedApplication,
-): JsonApiResource {
+): IJsonApiResource {
   const { application, signIn } = authorized;
   return {
     type: "authorized-applications",

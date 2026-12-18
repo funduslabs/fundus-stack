@@ -2,12 +2,12 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { H3Event } from "h3";
 import type { z } from "zod";
 import { createValidationError } from "../errors/createValidationError.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { hasOnlyJsonApiParameters } from "./hasOnlyJsonApiParameters.ts";
-import { jsonApiMediaType } from "../constants/jsonApiMediaType.ts";
+import { JSON_API_MEDIA_TYPE } from "../constants/JSON_API_MEDIA_TYPE.ts";
 import { parseMediaType } from "./parseMediaType.ts";
 import { findRequestState } from "./findRequestState.ts";
-import type { RequestBodyValidationInput } from "../interfaces/RequestBodyValidationInput.ts";
+import type { IReadValidatedRequestBodyArgs } from "../interfaces/IReadValidatedRequestBodyArgs.ts";
 
 /** The media type of HTML and OAuth forms. */
 const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
@@ -30,8 +30,8 @@ const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
  */
 export async function readValidatedRequestBody<TOutput>(
   event: H3Event,
-  input: RequestBodyValidationInput<z.ZodType<TOutput>>,
-): Promise<IResult<TOutput, RequestError>> {
+  input: IReadValidatedRequestBodyArgs<z.ZodType<TOutput>>,
+): Promise<IResult<TOutput, IRequestError>> {
   const text = await event.req.text();
   if (text === "") return readEmptyBody(input.schema);
   const contentType = checkContentType(event.req.headers.get("content-type"), input.contentType);
@@ -51,7 +51,7 @@ export async function readValidatedRequestBody<TOutput>(
 }
 
 /** An empty body is fine for a schema that accepts `undefined` and a `400` otherwise. */
-function readEmptyBody<TOutput>(schema: z.ZodType<TOutput>): IResult<TOutput, RequestError> {
+function readEmptyBody<TOutput>(schema: z.ZodType<TOutput>): IResult<TOutput, IRequestError> {
   const result = schema.safeParse(undefined);
   if (result.success) return ok(result.data);
   return err({
@@ -62,11 +62,11 @@ function readEmptyBody<TOutput>(schema: z.ZodType<TOutput>): IResult<TOutput, Re
 }
 
 /** Fails with `415` unless the `Content-Type` is the documented media type. */
-function checkContentType(contentType: string | null, expected: string): IResult<void, RequestError> {
+function checkContentType(contentType: string | null, expected: string): IResult<void, IRequestError> {
   const sent = parseMediaType(contentType ?? "").essence;
-  const matches =
-    sent === expected && (expected !== jsonApiMediaType || hasOnlyJsonApiParameters(contentType ?? ""));
-  if (matches) return ok(undefined);
+  const isMatching =
+    sent === expected && (expected !== JSON_API_MEDIA_TYPE || hasOnlyJsonApiParameters(contentType ?? ""));
+  if (isMatching) return ok(undefined);
   return err({
     code: "unsupported_media_type",
     detail: `The request body must be ${expected}.`,
@@ -75,7 +75,7 @@ function checkContentType(contentType: string | null, expected: string): IResult
 }
 
 /** Parses a form or JSON body; malformed JSON is a `400`. */
-function parseBody(text: string, contentType: string): IResult<unknown, RequestError> {
+function parseBody(text: string, contentType: string): IResult<unknown, IRequestError> {
   if (contentType === FORM_MEDIA_TYPE) return ok(Object.fromEntries(new URLSearchParams(text)));
   try {
     return ok(JSON.parse(text));

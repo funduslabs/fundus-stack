@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ToOne } from "../../../interfaces/ToOne.ts";
 
 /**
@@ -10,7 +10,7 @@ import type { ToOne } from "../../../interfaces/ToOne.ts";
  * @param parent - The `parent` relationship of the document.
  * @returns The parent's id, `null` or `undefined`, or the `422`.
  */
-export function parentIdOf(parent: ToOne | undefined): IResult<string | null | undefined, RequestError> {
+export function parentIdOf(parent: ToOne | undefined): IResult<string | null | undefined, IRequestError> {
   if (parent === undefined || parent.data === undefined) return ok(undefined);
   if (parent.data === null) return ok(null);
   if (parent.data.type !== "teams") {

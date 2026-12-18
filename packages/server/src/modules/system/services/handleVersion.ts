@@ -1,4 +1,4 @@
-import type { ServerApplication } from "../../../interfaces/ServerApplication.ts";
+import type { IServerApplication } from "../../../interfaces/IServerApplication.ts";
 import { createSystemResponse } from "./createSystemResponse.ts";
 
 /**
@@ -6,7 +6,7 @@ import { createSystemResponse } from "./createSystemResponse.ts";
  * and the API versions it serves, as the JSON:API resource `versions`
  * whose `id` is the name of the build.
  */
-export async function handleVersion(context: Pick<ServerApplication, "build">): Promise<Response> {
+export async function handleVersion(context: Pick<IServerApplication, "build">): Promise<Response> {
   const { name, version, apiVersions } = context.build;
   return createSystemResponse({
     status: 200,

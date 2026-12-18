@@ -457,6 +457,7 @@
         "packages/mtls/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
+        "packages/server/src/**",
         "packages/static-server/src/**"
       ],
       "rules": {

@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { listTeams } from "./listTeams.ts";
@@ -17,7 +17,7 @@ import type { ListTeamsRequest } from "../interfaces/ListTeamsRequest.ts";
 export async function listTeamsHandler(
   context: RequestContext,
   input: ListTeamsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listTeams(context, input.query);
   if (!page.isOk) return page;
   const fieldsets = parseFieldsets(input.query);

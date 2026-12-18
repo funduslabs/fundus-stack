@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 
@@ -9,7 +9,7 @@ import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 export function toDeletionConfirmationResource(
   eventType: DeletionEventType,
   confirmation: DeletionConfirmation,
-): JsonApiResource {
+): IJsonApiResource {
   return {
     type: "deletion-confirmations",
     id: confirmation.id,

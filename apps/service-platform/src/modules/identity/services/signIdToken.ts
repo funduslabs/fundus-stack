@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { signPlatformJwt } from "../../../services/signPlatformJwt.ts";
@@ -23,7 +23,7 @@ const ID_TOKEN_SECONDS = 300;
 export async function signIdToken(
   context: RequestContext,
   input: IdTokenInput,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const { grant, user } = input;
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

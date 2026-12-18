@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
@@ -23,7 +23,7 @@ import { receiversOf } from "./receiversOf.ts";
 export async function createNotifications(
   context: WorkContext,
   input: CreateNotificationsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { event } = input;
   const product = serviceOfEventType(event.type);
   if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) {

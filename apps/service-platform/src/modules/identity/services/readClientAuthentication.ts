@@ -1,5 +1,5 @@
 import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
@@ -26,7 +26,7 @@ const JWT_BEARER = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 export function readClientAuthentication(
   context: RequestContext,
   body: ClientAuthenticationFields,
-): IResult<PresentedClient | undefined, RequestError> {
+): IResult<PresentedClient | undefined, IRequestError> {
   const header = context.request.headers.get("authorization")?.trim() ?? "";
   const basic = BASIC.exec(header)?.[1];
   const usesAssertion = body.client_assertion !== undefined || body.client_assertion_type !== undefined;
@@ -49,7 +49,7 @@ function readBasic(encoded: string): PresentedClient | undefined {
 }
 
 /** The assertion and the client it names in `sub`, which `client_id` must repeat when sent. */
-function readAssertion(body: ClientAuthenticationFields): IResult<PresentedClient, RequestError> {
+function readAssertion(body: ClientAuthenticationFields): IResult<PresentedClient, IRequestError> {
   const assertion = body.client_assertion;
   if (body.client_assertion_type !== JWT_BEARER || assertion === undefined) return err(invalidClientError());
   const clientId = subjectOf(assertion);

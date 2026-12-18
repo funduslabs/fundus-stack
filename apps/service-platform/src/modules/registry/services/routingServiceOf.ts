@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 
@@ -13,7 +13,7 @@ import { findRegisteredProduct } from "../../../services/findRegisteredProduct.t
  * @param context - The request context with its principal.
  * @returns The slug of the service, or the `403`.
  */
-export function routingServiceOf(context: RequestContext): IResult<string, RequestError> {
+export function routingServiceOf(context: RequestContext): IResult<string, IRequestError> {
   const principal = context.principal;
   const service =
     principal?.type === "service_account" && principal.credential.type === "serviceCredential"

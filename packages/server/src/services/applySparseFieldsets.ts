@@ -1,11 +1,11 @@
-import type { JsonApiResource } from "../interfaces/JsonApiResource.ts";
-import type { SparseFieldsetInput } from "../interfaces/SparseFieldsetInput.ts";
+import type { IJsonApiResource } from "../interfaces/IJsonApiResource.ts";
+import type { IApplySparseFieldsetsArgs } from "../interfaces/IApplySparseFieldsetsArgs.ts";
 
 /**
  * Keeps only the attributes and relationships listed in `fields[<type>]`
  * for the resource's type; a resource whose type has no fieldset is kept whole.
  */
-export function applySparseFieldsets(input: SparseFieldsetInput): JsonApiResource {
+export function applySparseFieldsets(input: IApplySparseFieldsetsArgs): IJsonApiResource {
   const fields = input.fieldsets[input.resource.type];
   if (fields === undefined) return input.resource;
   const { attributes, relationships, ...rest } = input.resource;

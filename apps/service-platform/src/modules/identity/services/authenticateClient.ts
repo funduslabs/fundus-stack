@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -29,7 +29,7 @@ import { findApplication } from "../repositories/findApplication.ts";
 export async function authenticateClient(
   context: RequestContext,
   input: ClientRequest,
-): Promise<IResult<Application, RequestError>> {
+): Promise<IResult<Application, IRequestError>> {
   const tenant = context.tenant;
   const presented = readClientAuthentication(context, input.body);
   if (!presented.isOk) return presented;
@@ -63,7 +63,7 @@ export async function authenticateClient(
 async function verifyAssertion(
   context: RequestContext,
   input: AssertionAuthenticationInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const issuer = tenantIssuerOf(tenant.value);

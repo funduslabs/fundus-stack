@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { servesOperators } from "./servesOperators.ts";
@@ -12,7 +12,7 @@ import { servesOperators } from "./servesOperators.ts";
  * @param context - The context of the request.
  * @returns The realm, or the `404`.
  */
-export function signInRealmOfHost(context: RequestContext): IResult<SignInRealm, RequestError> {
+export function signInRealmOfHost(context: RequestContext): IResult<SignInRealm, IRequestError> {
   if (servesOperators(context)) return ok({ kind: "operator" });
   if (context.tenant !== undefined) return ok({ kind: "user", tenant: context.tenant });
   return err({ code: "not_found", detail: "The sign-in does not exist." });

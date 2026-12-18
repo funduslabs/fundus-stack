@@ -1,4 +1,4 @@
-import { serializeCookie, sessionCookieNames } from "@fundusstack/server";
+import { serializeCookie, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SessionCookieInput } from "../interfaces/SessionCookieInput.ts";
 
@@ -9,7 +9,7 @@ import type { SessionCookieInput } from "../interfaces/SessionCookieInput.ts";
  */
 export function toSessionCookie(_context: RequestContext, input: SessionCookieInput): string {
   return serializeCookie({
-    name: sessionCookieNames[input.realm.kind],
+    name: SESSION_COOKIE_NAMES[input.realm.kind],
     value: input.token,
     path: "/",
     maxAgeMs: input.maxAgeMs,

@@ -1,7 +1,7 @@
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
 import { manifestSchema, namespaceOf } from "@fundusstack/manifest";
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTransaction } from "../../../repositories/runTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -36,7 +36,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @param context - The logger and span of the work.
  * @returns Nothing, or why the products could not be registered.
  */
-export function refreshProducts(context: WorkContext): Promise<IResult<void, RequestError>> {
+export function refreshProducts(context: WorkContext): Promise<IResult<void, IRequestError>> {
   return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
     return refreshLockedProducts(context, { database: transaction });
@@ -50,7 +50,7 @@ export function refreshProducts(context: WorkContext): Promise<IResult<void, Req
 async function refreshLockedProducts(
   context: WorkContext,
   transaction: RegistryTransaction,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const slugs = usePlatformConfig().products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);

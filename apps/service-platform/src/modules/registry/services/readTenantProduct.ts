@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReadTenantProductInput } from "../interfaces/ReadTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -18,7 +18,7 @@ import { withActiveUsers } from "./withActiveUsers.ts";
 export async function readTenantProduct(
   context: RequestContext,
   input: ReadTenantProductInput,
-): Promise<IResult<TenantProductView, RequestError>> {
+): Promise<IResult<TenantProductView, IRequestError>> {
   const view = (await tenantProductViewsOf(context, { tenantId: input.tenantId })).find(
     (candidate) => candidate.product.slug === input.product,
   );

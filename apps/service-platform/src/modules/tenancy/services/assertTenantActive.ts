@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
@@ -14,7 +14,7 @@ import { lockTenant } from "../repositories/lockTenant.ts";
  */
 export async function assertTenantActive(
   transaction: TenantTransaction,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant?.status === "active") return ok(undefined);
   return err({

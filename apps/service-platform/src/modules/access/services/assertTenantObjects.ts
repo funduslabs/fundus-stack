@@ -1,6 +1,6 @@
 import type { ISubjectReference } from "@fundusstack/authz";
 import { type IResult, err, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
@@ -18,7 +18,7 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
 export async function assertTenantObjects(
   context: RequestContext,
   objects: readonly ISubjectReference[],
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const named = objects.filter((object) => object.id !== "*");
   const inTenant = await subjectsInTenant(context, {
     subjects: named.map((object) => ({ type: object.type, id: object.id })),

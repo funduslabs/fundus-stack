@@ -1,12 +1,12 @@
 import type { ILogger } from "@fundusstack/core";
-import type { RequestLogger } from "../interfaces/RequestLogger.ts";
+import type { IRequestLogger } from "../interfaces/IRequestLogger.ts";
 
 /**
  * Creates the logger of one request: it logs as `base` until the caller is
  * known, and with `sub`, `tenantId` and `act` from then on, also for
  * whoever already holds it.
  */
-export function createRequestLogger(base: ILogger): RequestLogger {
+export function createRequestLogger(base: ILogger): IRequestLogger {
   let current = base;
   return {
     logger: {

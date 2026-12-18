@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `422` `people_only_permission` of a people-only permission given to a
@@ -8,7 +8,7 @@ import type { RequestError } from "@fundusstack/server";
  * @param pointer - The JSON pointer of the entry that gives it.
  * @returns The error.
  */
-export function peopleOnlyPermissionError(permissionId: string, pointer: string): RequestError {
+export function peopleOnlyPermissionError(permissionId: string, pointer: string): IRequestError {
   return {
     code: "people_only_permission",
     detail: `Only people may hold ${permissionId}: give it to a user, or to a team through a role.`,

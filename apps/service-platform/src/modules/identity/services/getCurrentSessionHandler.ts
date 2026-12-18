@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createResourceDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toSessionResource } from "./toSessionResource.ts";
 import { readCurrentSession } from "./readCurrentSession.ts";
@@ -21,7 +21,7 @@ import type { GetCurrentSessionRequest } from "../interfaces/GetCurrentSessionRe
 export async function getCurrentSessionHandler(
   context: RequestContext,
   input: GetCurrentSessionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const session = await readCurrentSession(context);
   if (!session.isOk) return session;
   const resource = toSessionResource(context, session.value);

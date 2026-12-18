@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import type { CompleteTenantSetupInput } from "../interfaces/CompleteTenantSetupInput.ts";
@@ -21,7 +21,7 @@ import { markTenantReady } from "./markTenantReady.ts";
 export async function completeTenantSetup(
   context: WorkContext,
   input: CompleteTenantSetupInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const { tenantId } = input;
   const outcome = await applyQueuedRelationships(context, { tenantId });
   if (!outcome.isApplied) return ok(false);

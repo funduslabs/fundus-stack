@@ -44,7 +44,7 @@ describe("createWayOutFetch", () => {
 
   it("asks the gateway to refuse private networks only when the call says so", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
-    await send("https://keys.example/jwks", { refusePrivateNetworks: true });
+    await send("https://keys.example/jwks", { shouldRefusePrivateNetworks: true });
     await send("https://keys.example/jwks");
     expect(sent[0]?.init.headers["x-fundus-private-networks"]).toBe("refuse");
     expect(sent[1]?.init.headers).not.toHaveProperty("x-fundus-private-networks");

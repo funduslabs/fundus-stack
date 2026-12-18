@@ -1,6 +1,6 @@
 import { err, type IResult } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { useDataKeys } from "../clients/useDataKeys.ts";
 
 /**
@@ -11,7 +11,7 @@ import { useDataKeys } from "../clients/useDataKeys.ts";
  * @param owner - The owner of the keys.
  * @returns The key ring, or why it cannot be read.
  */
-export async function keyRingOf(owner: string): Promise<IResult<IKeyRing, RequestError>> {
+export async function keyRingOf(owner: string): Promise<IResult<IKeyRing, IRequestError>> {
   const keyRing = await useDataKeys().keyRingOf(owner);
   if (keyRing.isOk) return keyRing;
   const { code, detail, cause } = keyRing.error;

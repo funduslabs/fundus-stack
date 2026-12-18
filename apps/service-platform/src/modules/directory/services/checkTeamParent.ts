@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ParentCheckInput } from "../interfaces/ParentCheckInput.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";
@@ -18,7 +18,7 @@ const PARENT_POINTER = "/data/relationships/parent/data";
 export async function checkTeamParent(
   _context: RequestContext,
   input: ParentCheckInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   if (input.parentId === null) return ok(undefined);
   const parent = await findTeamById(input.transaction, { teamId: input.parentId });
   if (parent === undefined) {

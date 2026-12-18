@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { holdsPermission } from "../../../services/holdsPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
@@ -17,7 +17,7 @@ import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
 export async function mayUseProduct(
   context: RequestContext,
   input: ProductUseInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const product = findRegisteredProduct(input.product);
   if (product === undefined) return ok(false);
   const enabled = await isProductEnabled(context, {

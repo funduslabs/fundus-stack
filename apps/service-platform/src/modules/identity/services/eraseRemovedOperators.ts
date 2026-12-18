@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EraseRemovedOperatorsInput } from "../interfaces/EraseRemovedOperatorsInput.ts";
@@ -25,7 +25,7 @@ import { sql } from "drizzle-orm";
  */
 export async function eraseRemovedOperators(
   input: EraseRemovedOperatorsInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const { transaction } = input;
   const known = await listOperatorSubjectIds(transaction);
   const removed = [...known].filter((id) => !input.retainedIds.has(id));
@@ -43,7 +43,7 @@ export async function eraseRemovedOperators(
 async function revokeOperatorSessions(
   transaction: TenantTransaction,
   subjectId: string,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const now = new Date();
   const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId, createdUntil: sql`now()` });
   for (const session of sessions) {

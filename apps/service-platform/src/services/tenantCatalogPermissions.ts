@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { catalogPermissions } from "./catalogPermissions.ts";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
@@ -17,7 +17,7 @@ import { useProductRegistry } from "../clients/useProductRegistry.ts";
 export async function tenantCatalogPermissions(
   context: RequestContext,
   input: CatalogueInput,
-): Promise<IResult<PermissionDefinition[], RequestError>> {
+): Promise<IResult<PermissionDefinition[], IRequestError>> {
   if (input.transaction !== undefined) {
     return ok([
       ...catalogPermissions(useProductRegistry()),

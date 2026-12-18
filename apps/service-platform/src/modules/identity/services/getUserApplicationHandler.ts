@@ -3,8 +3,8 @@ import {
   createResourceResult,
   parseFieldsets,
   parseInclude,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
@@ -23,7 +23,7 @@ import type { GetUserApplicationRequest } from "../interfaces/GetUserApplication
 export async function getUserApplicationHandler(
   context: RequestContext,
   input: GetUserApplicationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   if (!include.isOk) return include;
   const authorized = await readUserApplication(context, {

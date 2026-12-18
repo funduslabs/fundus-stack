@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { formatTraceparent, type RequestError } from "@fundusstack/server";
+import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import type { IServeHostPageArgs } from "../interfaces/IServeHostPageArgs.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
@@ -17,7 +17,7 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
  * @returns The answer of `app-platform`, or `bad_gateway`, `gateway_timeout`
  *   or `client_closed_request`.
  */
-export async function fetchHostFile(args: IServeHostPageArgs): Promise<IResult<Response, RequestError>> {
+export async function fetchHostFile(args: IServeHostPageArgs): Promise<IResult<Response, IRequestError>> {
   const { fields } = args;
   const headers = new Headers({
     "x-request-id": fields.requestId,

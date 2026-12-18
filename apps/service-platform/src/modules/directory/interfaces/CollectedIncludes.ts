@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 
 /**
  * The relationships and included resources of users or service accounts,
@@ -9,7 +9,7 @@ export interface CollectedIncludes {
   /** The linkage of each resource's requested relationships, by id. */
   readonly relationships: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
   /** The related users, teams and roles. */
-  readonly included: readonly JsonApiResource[];
+  readonly included: readonly IJsonApiResource[];
   /** Ids of the permissions named. */
   readonly permissionIds: readonly string[];
 }

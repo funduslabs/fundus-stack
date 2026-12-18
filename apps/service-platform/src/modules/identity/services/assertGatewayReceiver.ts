@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { lookupCustomerServices } from "../../../services/lookupCustomerServices.ts";
@@ -22,7 +22,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
 export async function assertGatewayReceiver(
   context: RequestContext,
   input: { readonly tenantId: string; readonly audience: string },
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   if (input.audience === "platform") return ok(undefined);
   const route = gatewayRouteAudienceOf(input.audience);
   if (route !== undefined) {
@@ -46,6 +46,6 @@ export async function assertGatewayReceiver(
 }
 
 /** The refusal of a receiver the caller may not reach. */
-function unreachable(): RequestError {
+function unreachable(): IRequestError {
   return oauthError("invalid_target", "audience is not a service the caller may reach.");
 }

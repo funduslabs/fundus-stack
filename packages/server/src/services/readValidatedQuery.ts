@@ -2,10 +2,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { getQuery, type H3Event } from "h3";
 import type { z } from "zod";
 import { createValidationError } from "../errors/createValidationError.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { checkDeclaredParameters } from "./checkDeclaredParameters.ts";
 import { lastValueOfRepeated } from "./lastValueOfRepeated.ts";
-import type { QueryValidationInput } from "../interfaces/QueryValidationInput.ts";
+import type { IReadValidatedQueryArgs } from "../interfaces/IReadValidatedQueryArgs.ts";
 
 /**
  * Reads the query parameters of a file route. A repeated parameter counts
@@ -20,8 +20,8 @@ import type { QueryValidationInput } from "../interfaces/QueryValidationInput.ts
  */
 export async function readValidatedQuery<TOutput>(
   event: H3Event,
-  input: QueryValidationInput<z.ZodType<TOutput>>,
-): Promise<IResult<TOutput, RequestError>> {
+  input: IReadValidatedQueryArgs<z.ZodType<TOutput>>,
+): Promise<IResult<TOutput, IRequestError>> {
   const query = getQuery(event);
   if (input.unknownParameters !== "ignore") {
     const declared = checkDeclaredParameters({ query, schema: input.schema });

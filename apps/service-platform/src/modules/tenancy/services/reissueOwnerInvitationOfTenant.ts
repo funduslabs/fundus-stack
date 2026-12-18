@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -22,11 +22,11 @@ import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvi
 export function reissueOwnerInvitationOfTenant(
   context: WorkContext,
   input: ReissueOwnerInvitationInput,
-): Promise<IResult<InvitedUser | undefined, RequestError>> {
+): Promise<IResult<InvitedUser | undefined, IRequestError>> {
   const { tenantId, actor } = input;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<InvitedUser | undefined, RequestError>> => {
+    work: async (transaction): Promise<IResult<InvitedUser | undefined, IRequestError>> => {
       const changeable = await assertTenantChangeable(transaction);
       if (!changeable.isOk) return changeable;
       const ownerRoleId = await ownerRoleIdOf(context, { transaction });

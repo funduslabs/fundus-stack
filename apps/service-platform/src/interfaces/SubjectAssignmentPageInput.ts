@@ -1,4 +1,4 @@
-import type { PageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server";
 import type { SubjectAssignmentsInput } from "./SubjectAssignmentsInput.ts";
 
 /**
@@ -7,5 +7,5 @@ import type { SubjectAssignmentsInput } from "./SubjectAssignmentsInput.ts";
  */
 export interface SubjectAssignmentPageInput extends SubjectAssignmentsInput {
   /** The validated query (`page[…]`). */
-  readonly query: PageQuery;
+  readonly query: IPageQuery;
 }

@@ -1,4 +1,4 @@
-import type { TraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server";
 import type { WorkContext } from "../interfaces/WorkContext.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { WorkContext } from "../interfaces/WorkContext.ts";
  * entries name the span, and the events its tenant transactions emit carry
  * its `traceparent` (policy § 10.7 (3)).
  */
-export function tracedContextOf(context: WorkContext, trace: TraceContext): WorkContext {
+export function tracedContextOf(context: WorkContext, trace: ITraceContext): WorkContext {
   return {
     ...context,
     trace,

@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
@@ -21,7 +21,7 @@ export async function assertSubscriptionAttributes(
   context: RequestContext,
   tenantId: string,
   attributes: WebhookTargetInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
   const target = assertWebhookTarget(attributes);

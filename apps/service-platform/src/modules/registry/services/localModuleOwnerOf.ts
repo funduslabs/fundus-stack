@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -17,7 +17,7 @@ import { localModuleUserOf } from "./localModuleUserOf.ts";
  */
 export async function localModuleOwnerOf(
   context: RequestContext,
-): Promise<IResult<LocalModuleOwner, RequestError>> {
+): Promise<IResult<LocalModuleOwner, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.develop_modules" });

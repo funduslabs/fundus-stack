@@ -1,4 +1,4 @@
-import type { RequestFields } from "../interfaces/RequestFields.ts";
+import type { IRequestFields } from "../interfaces/IRequestFields.ts";
 import { formatTraceparent } from "./formatTraceparent.ts";
 
 /**
@@ -7,7 +7,7 @@ import { formatTraceparent } from "./formatTraceparent.ts";
  */
 export function setRequestHeaders(
   headers: Headers,
-  fields: Pick<RequestFields, "requestId" | "trace">,
+  fields: Pick<IRequestFields, "requestId" | "trace">,
 ): void {
   headers.set("x-request-id", fields.requestId);
   headers.set("traceresponse", formatTraceparent(fields.trace));

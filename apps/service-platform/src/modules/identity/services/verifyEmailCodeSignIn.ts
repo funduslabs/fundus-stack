@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { verifyCode } from "../../../services/verifyCode.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
@@ -32,7 +32,7 @@ const CODE_POINTER = "/data/attributes/code";
 export async function verifyEmailCodeSignIn(
   context: RequestContext,
   input: VerifyEmailCodeInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const result = await runRealmTransaction(context, {
@@ -47,7 +47,7 @@ async function verifyInTransaction(
   context: RequestContext,
   realmStep: RealmTransactionStep,
   input: VerifyEmailCodeInput,
-): Promise<IResult<VerificationResult, RequestError>> {
+): Promise<IResult<VerificationResult, IRequestError>> {
   const { transaction, realm } = realmStep;
   const signIn = await loadSignIn(transaction, input);
   if (!signIn.isOk) return signIn;

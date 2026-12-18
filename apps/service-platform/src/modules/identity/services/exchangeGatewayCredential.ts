@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
@@ -54,7 +54,7 @@ const SESSION_CLIENT_ID = "platform";
 export async function exchangeGatewayCredential(
   context: RequestContext,
   input: ExchangeGatewayCredentialInput,
-): Promise<IResult<ServiceToken, RequestError>> {
+): Promise<IResult<ServiceToken, IRequestError>> {
   const { body } = input;
   const presented = readClientAuthentication(context, body);
   if (!presented.isOk) return presented;
@@ -92,7 +92,7 @@ export async function exchangeGatewayCredential(
 async function exchangeOperatorSession(
   context: RequestContext,
   body: TokenExchangeRequest,
-): Promise<IResult<ServiceToken, RequestError>> {
+): Promise<IResult<ServiceToken, IRequestError>> {
   const issuer = operatorIssuerOf();
   if (
     !servesOperators(context) ||
@@ -142,7 +142,7 @@ async function principalOf(
     readonly body: TokenExchangeRequest;
     readonly authenticateOAuthAccessToken: ExchangeGatewayCredentialInput["authenticateOAuthAccessToken"];
   },
-): Promise<IResult<Principal | undefined, RequestError>> {
+): Promise<IResult<Principal | undefined, IRequestError>> {
   const { tenant, body } = input;
   const token = body.subject_token;
   // The routes of a service are reached with a credential for that service.

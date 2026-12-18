@@ -2,9 +2,9 @@ import type { IResult } from "@fundusstack/core";
 import {
   pageRowsInMemory,
   readListPage,
-  type ListPage,
-  type PageQuery,
-  type RequestError,
+  type IListPage,
+  type IPageQuery,
+  type IRequestError,
 } from "@fundusstack/server";
 
 /**
@@ -18,8 +18,8 @@ import {
 export function pageByIdentifier<TItem>(input: {
   readonly items: readonly TItem[];
   readonly idOf: (item: TItem) => string;
-  readonly query: PageQuery;
-}): Promise<IResult<ListPage<TItem>, RequestError>> {
+  readonly query: IPageQuery;
+}): Promise<IResult<IListPage<TItem>, IRequestError>> {
   const valueOf = (item: TItem): string => input.idOf(item);
   return readListPage<TItem>({
     query: input.query,

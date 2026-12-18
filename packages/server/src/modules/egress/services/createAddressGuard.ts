@@ -3,14 +3,14 @@ import { Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
 import { BlockList, isIP, isIPv4, type LookupFunction } from "node:net";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import { alwaysForbiddenNetworks } from "../constants/alwaysForbiddenNetworks.ts";
+import { ALWAYS_FORBIDDEN_NETWORKS } from "../constants/ALWAYS_FORBIDDEN_NETWORKS.ts";
 import { embeddedIpv4Of } from "./embeddedIpv4Of.ts";
 import { hextetsOf } from "./hextetsOf.ts";
 import { forbiddenAddressError } from "../errors/forbiddenAddressError.ts";
-import type { AddressGuard } from "../interfaces/AddressGuard.ts";
-import type { AddressGuardInput } from "../interfaces/AddressGuardInput.ts";
-import type { RequestError } from "../../../interfaces/RequestError.ts";
-import type { CheckedAgentInput } from "../interfaces/CheckedAgentInput.ts";
+import type { IAddressGuard } from "../interfaces/IAddressGuard.ts";
+import type { ICreateAddressGuardArgs } from "../interfaces/ICreateAddressGuardArgs.ts";
+import type { IRequestError } from "../../../interfaces/IRequestError.ts";
+import type { ICreateAgentArgs } from "../interfaces/ICreateAgentArgs.ts";
 import { toConnectionError } from "../errors/toConnectionError.ts";
 
 /** The loopback entries of `alwaysForbiddenNetworks`. */
@@ -28,11 +28,11 @@ const LOOPBACK: readonly string[] = ["127.0.0.0/8", "::1/128"] as const;
  *   network, or a NAT64 prefix that is no IPv6 `/96` prefix.
  */
 export function createAddressGuard(
-  input: AddressGuardInput = {},
-): IResult<AddressGuard, IError<"invalid_config">> {
+  input: ICreateAddressGuardArgs = {},
+): IResult<IAddressGuard, IError<"invalid_config">> {
   const blockList = new BlockList();
-  const fixed = alwaysForbiddenNetworks.filter(
-    (entry) => !(input.allowLoopback === true && LOOPBACK.includes(entry)),
+  const fixed = ALWAYS_FORBIDDEN_NETWORKS.filter(
+    (entry) => !(input.isLoopbackAllowed === true && LOOPBACK.includes(entry)),
   );
   const nat64Prefixes: number[][] = [];
   for (const prefix of input.nat64Prefixes ?? []) {
@@ -56,13 +56,13 @@ export function createAddressGuard(
     return blockList.check(plain, "ipv6") || (embedded !== undefined && blockList.check(embedded, "ipv4"));
   };
 
-  const checkHostAllowed = (hostname: string): IResult<void, RequestError> => {
+  const checkHostAllowed = (hostname: string): IResult<void, IRequestError> => {
     const host = hostname.replace(/^\[(.*)\]$/u, "$1");
     return isIP(host) !== 0 && isForbidden(host) ? err(forbiddenAddressError(host)) : ok(undefined);
   };
 
   const lookup: LookupFunction = (hostname, options, callback) => {
-    dnsLookup(hostname, { ...options, all: true }, (error, addresses: LookupAddress[]) => {
+    dnsLookup(hostname, { ...options, all: true }, (error, addresses: readonly LookupAddress[]) => {
       if (error !== null) return callback(error, "", 0);
       const allowed = addresses.filter((entry) => !isForbidden(entry.address));
       const [first] = allowed;
@@ -72,7 +72,7 @@ export function createAddressGuard(
     });
   };
 
-  const guardAgent = <T extends HttpAgent>(agent: T): T => {
+  const guardAgent = <TAgent extends HttpAgent>(agent: TAgent): TAgent => {
     const connect = agent.createConnection.bind(agent);
     agent.createConnection = (connectOptions, callback) => {
       const allowed = checkHostAllowed(connectOptions.host ?? "localhost");
@@ -84,7 +84,7 @@ export function createAddressGuard(
     return agent;
   };
 
-  const createAgent = ({ protocol, ...options }: CheckedAgentInput): HttpAgent =>
+  const createAgent = ({ protocol, ...options }: ICreateAgentArgs): HttpAgent =>
     guardAgent(
       protocol === "https:" ? new HttpsAgent({ ...options, lookup }) : new HttpAgent({ ...options, lookup }),
     );

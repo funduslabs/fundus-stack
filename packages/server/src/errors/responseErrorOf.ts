@@ -1,6 +1,6 @@
 import { type H3Event, HTTPError } from "h3";
 import { fromThrownError } from "./fromThrownError.ts";
-import type { ResponseError } from "../interfaces/ResponseError.ts";
+import type { IResponseError } from "../interfaces/IResponseError.ts";
 import { internalError } from "./internalError.ts";
 import { isRequestError } from "../services/isRequestError.ts";
 import { toResponseError } from "./toResponseError.ts";
@@ -17,7 +17,7 @@ import { toResponseError } from "./toResponseError.ts";
  * @param event - The event of the request.
  * @returns The error of the response.
  */
-export function responseErrorOf(thrown: unknown, event: H3Event): ResponseError {
+export function responseErrorOf(thrown: unknown, event: H3Event): IResponseError {
   const coded = fromThrownError(thrown);
   if (coded !== undefined) return coded;
   if (!HTTPError.isError(thrown)) return internalError(thrown);
@@ -44,7 +44,7 @@ function wrappedErrorOf(error: HTTPError): Error | undefined {
 }
 
 /** The error of an `HTTPError` that h3 raised on purpose. */
-function fromHttpError(error: HTTPError, event: H3Event): ResponseError {
+function fromHttpError(error: HTTPError, event: H3Event): IResponseError {
   if (error.status === 404) {
     return { code: "not_found", status: 404, detail: `No operation has the path ${event.url.pathname}.` };
   }

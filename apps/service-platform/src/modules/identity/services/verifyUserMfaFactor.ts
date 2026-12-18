@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
@@ -23,7 +23,7 @@ import { wrongCodeError } from "./wrongCodeError.ts";
 export async function verifyUserMfaFactor(
   context: RequestContext,
   input: VerifyUserMfaFactorInput,
-): Promise<IResult<ActivatedMfaFactor, RequestError>> {
+): Promise<IResult<ActivatedMfaFactor, IRequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);

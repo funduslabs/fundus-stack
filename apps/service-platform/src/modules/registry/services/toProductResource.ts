@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 
 /**
@@ -12,7 +12,7 @@ export function toProductResource(
   product: RegisteredProduct,
   enabled: boolean,
   administrator: boolean,
-): JsonApiResource {
+): IJsonApiResource {
   const manifest = product.manifest;
   return {
     type: "products",

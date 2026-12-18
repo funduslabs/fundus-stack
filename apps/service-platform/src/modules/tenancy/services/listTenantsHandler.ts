@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { listTenants } from "./listTenants.ts";
@@ -21,7 +21,7 @@ import type { ListTenantsRequest } from "../interfaces/ListTenantsRequest.ts";
 export async function listTenantsHandler(
   context: RequestContext,
   input: ListTenantsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listTenants(context, input.query);
   if (!listed.isOk) return listed;
   const page = listed.value;

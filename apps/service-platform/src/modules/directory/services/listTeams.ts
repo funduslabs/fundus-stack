@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import {
-  type ListPage,
+  type IListPage,
   parseFilters,
   parseInclude,
   readListPage,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { ListTeamsQuery } from "../interfaces/ListTeamsQuery.ts";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
@@ -30,7 +30,7 @@ import { teamIncludes } from "./teamIncludes.ts";
 export async function listTeams(
   context: RequestContext,
   query: ListTeamsQuery,
-): Promise<IResult<ListPage<Team>, RequestError>> {
+): Promise<IResult<IListPage<Team>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: teamIncludes });

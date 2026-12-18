@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -23,7 +23,7 @@ import { includedResourcesOf } from "./includedResourcesOf.ts";
 export async function collectUserIncludes(
   context: RequestContext,
   input: CollectIncludesInput<User>,
-): Promise<IResult<CollectedIncludes, RequestError>> {
+): Promise<IResult<CollectedIncludes, IRequestError>> {
   const { transaction, resources: users, visibility } = input;
   const caller = subjectOf(context);
   const teamsOf = visibility.wanted.has("teams")

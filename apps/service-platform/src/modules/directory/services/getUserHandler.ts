@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
@@ -20,7 +20,7 @@ import type { GetUserRequest } from "../interfaces/GetUserRequest.ts";
 export async function getUserHandler(
   context: RequestContext,
   input: GetUserRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await readPermittedUser(context, { userId: input.path.id, permission: "view" });
   if (!user.isOk) return user;
   const includes = await userIncludesOf(context, {

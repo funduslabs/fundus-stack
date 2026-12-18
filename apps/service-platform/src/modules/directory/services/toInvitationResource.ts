@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import { invitationStatusOf } from "./invitationStatusOf.ts";
@@ -7,7 +7,7 @@ import { invitationStatusOf } from "./invitationStatusOf.ts";
  * Turns an invitation into its `invitations` resource. The token is never
  * part of it.
  */
-export function toInvitationResource(_context: RequestContext, invitation: Invitation): JsonApiResource {
+export function toInvitationResource(_context: RequestContext, invitation: Invitation): IJsonApiResource {
   return {
     type: "invitations",
     id: invitation.id,

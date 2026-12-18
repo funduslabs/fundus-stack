@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -46,7 +46,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param context - The context of the application.
  * @returns Nothing, or why the operators are not in line yet.
  */
-export async function syncOperators(context: WorkContext): Promise<IResult<void, RequestError>> {
+export async function syncOperators(context: WorkContext): Promise<IResult<void, IRequestError>> {
   const configured = new Set(usePlatformConfig().operators.map((email) => operatorIdOf(email)));
   for (;;) {
     const outcome = await runTenantTransaction(context, {
@@ -73,7 +73,7 @@ export async function syncOperators(context: WorkContext): Promise<IResult<void,
 async function queueOperatorChanges(
   transaction: TenantTransaction,
   configured: ReadonlySet<string>,
-): Promise<IResult<"waiting" | "queued" | "done", RequestError>> {
+): Promise<IResult<"waiting" | "queued" | "done", IRequestError>> {
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
   // SpiceDB does not show them yet, so they would be queued again.
   if (await hasOpenRelationships(transaction)) return ok("waiting");

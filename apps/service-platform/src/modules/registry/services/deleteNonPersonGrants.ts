@@ -1,6 +1,6 @@
 import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
@@ -32,7 +32,7 @@ type NonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
  */
 export async function deleteNonPersonGrants(
   products: readonly RegisteredProduct[],
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const known = products.filter((product) => product.manifest !== undefined);
   const peopleOnly = peopleOnlyPermissionIds({ products: known });
   if (peopleOnly.length === 0) return ok(undefined);

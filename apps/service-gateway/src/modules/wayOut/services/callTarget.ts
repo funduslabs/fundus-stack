@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { ICallTargetArgs } from "../interfaces/ICallTargetArgs.ts";
 import { agentOfTenant } from "./agentOfTenant.ts";
@@ -16,7 +16,7 @@ import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
  * @param args - The call of a service for a tenant.
  * @returns The answer, or why there is none.
  */
-export async function callTarget(args: ICallTargetArgs): Promise<IResult<Response, RequestError>> {
+export async function callTarget(args: ICallTargetArgs): Promise<IResult<Response, IRequestError>> {
   const { request, url } = args;
   const { durations } = useGatewayConfig();
   const guard = await args.guard.current(request.signal);

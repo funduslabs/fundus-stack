@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { IncludedSubscriptionsInput } from "../interfaces/IncludedSubscriptionsInput.ts";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
@@ -10,7 +10,7 @@ import { findWebhookSubscriptionsByIds } from "../repositories/findWebhookSubscr
 export async function includedSubscriptionsOf(
   context: RequestContext,
   input: IncludedSubscriptionsInput,
-): Promise<JsonApiResource[]> {
+): Promise<IJsonApiResource[]> {
   const subscriptionIds = [
     ...new Set(
       input.deliveries.flatMap((delivery) =>

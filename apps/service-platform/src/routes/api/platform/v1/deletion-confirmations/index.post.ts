@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -77,8 +77,8 @@ export default defineHandler({
     }),
     idempotency(),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: deletionConfirmationsDocumentSchema },
-      "201": { contentType: jsonApiMediaType, schema: deletionConfirmationsDocumentSchema },
+      "200": { contentType: JSON_API_MEDIA_TYPE, schema: deletionConfirmationsDocumentSchema },
+      "201": { contentType: JSON_API_MEDIA_TYPE, schema: deletionConfirmationsDocumentSchema },
     }),
   ],
   handler: async (event) => {
@@ -89,7 +89,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, createDeletionConfirmationHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: deletionConfirmationsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

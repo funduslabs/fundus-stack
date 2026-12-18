@@ -20,11 +20,11 @@ export function embeddedIpv4Of(
   nat64Prefixes: readonly (readonly number[])[] = [],
 ): string | undefined {
   const hextets = hextetsOf(ipv6);
-  const translated = [...TRANSLATING_PREFIXES, ...nat64Prefixes].some((prefix) =>
+  const isTranslated = [...TRANSLATING_PREFIXES, ...nat64Prefixes].some((prefix) =>
     prefix.every((hextet, index) => hextets[index] === hextet),
   );
   // `::` and `::1` keep their IPv6 meaning (unspecified, loopback); IPv4-compatible addresses start at `::1:0`.
-  if (!translated || hextets.slice(0, 7).every((hextet) => hextet === 0)) return undefined;
+  if (!isTranslated || hextets.slice(0, 7).every((hextet) => hextet === 0)) return undefined;
   const high = hextets[6] ?? 0;
   const low = hextets[7] ?? 0;
   return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");

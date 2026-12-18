@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ActiveUsersCounter } from "../interfaces/ActiveUsersCounter.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 
@@ -15,9 +15,9 @@ export async function withActiveUsers(input: {
   readonly tenantId: string;
   readonly views: readonly TenantProductView[];
   readonly countActiveUsers: ActiveUsersCounter;
-}): Promise<IResult<TenantProductView[], RequestError>> {
+}): Promise<IResult<TenantProductView[], IRequestError>> {
   const counted = await Promise.all(
-    input.views.map(async (view): Promise<IResult<TenantProductView, RequestError>> => {
+    input.views.map(async (view): Promise<IResult<TenantProductView, IRequestError>> => {
       if (view.enabledAt === undefined) return ok(view);
       const activeUsers = await input.countActiveUsers({
         tenantId: input.tenantId,

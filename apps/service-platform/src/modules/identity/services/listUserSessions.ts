@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { readListPage, type ListPage, type RequestError } from "@fundusstack/server";
+import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -21,7 +21,7 @@ import { listActiveSessionRows } from "../repositories/listActiveSessionRows.ts"
 export async function listUserSessions(
   context: RequestContext,
   input: ListUserSessionsInput,
-): Promise<IResult<ListPage<Session>, RequestError>> {
+): Promise<IResult<IListPage<Session>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });

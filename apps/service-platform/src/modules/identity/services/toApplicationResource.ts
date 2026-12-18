@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Application } from "../interfaces/Application.ts";
 
@@ -6,7 +6,7 @@ import type { Application } from "../interfaces/Application.ts";
  * Turns an application into its `applications` resource; the secret hash
  * is never part of it.
  */
-export function toApplicationResource(_context: RequestContext, application: Application): JsonApiResource {
+export function toApplicationResource(_context: RequestContext, application: Application): IJsonApiResource {
   return {
     type: "applications",
     id: application.id,

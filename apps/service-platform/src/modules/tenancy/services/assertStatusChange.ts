@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantChanges } from "../interfaces/TenantChanges.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
@@ -14,7 +14,7 @@ import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
  * @param changes - What the operator changes.
  * @returns Nothing, or the `409` of a change that is not possible now.
  */
-export function assertStatusChange(tenant: Tenant, changes: TenantChanges): IResult<void, RequestError> {
+export function assertStatusChange(tenant: Tenant, changes: TenantChanges): IResult<void, IRequestError> {
   if (tenant.status === "being_deleted") {
     return conflict(
       "The tenant is being deleted; it can no longer be changed.",
@@ -38,6 +38,6 @@ export function assertStatusChange(tenant: Tenant, changes: TenantChanges): IRes
 }
 
 /** The `409` of a change that is not possible now, about one attribute. */
-function conflict(detail: string, attribute: "name" | "status" = "status"): IResult<never, RequestError> {
+function conflict(detail: string, attribute: "name" | "status" = "status"): IResult<never, IRequestError> {
   return err({ code: "conflict", detail, source: { pointer: `/data/attributes/${attribute}` } });
 }

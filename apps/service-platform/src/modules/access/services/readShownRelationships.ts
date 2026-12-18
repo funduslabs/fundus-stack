@@ -1,6 +1,6 @@
 import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
 import type { ShownRelationshipsInput } from "../interfaces/ShownRelationshipsInput.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
@@ -19,7 +19,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  */
 export async function readShownRelationships(
   input: ShownRelationshipsInput,
-): Promise<IResult<IRelationship[], RequestError>> {
+): Promise<IResult<IRelationship[], IRequestError>> {
   const { tenantId, ...matching } = input;
   const read = await readMatchingRelationships(matching);
   if (!read.isOk) return read;

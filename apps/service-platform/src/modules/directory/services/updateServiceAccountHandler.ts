@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { updateServiceAccount } from "./updateServiceAccount.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,7 +11,7 @@ import type { UpdateServiceAccountRequest } from "../interfaces/UpdateServiceAcc
 export async function updateServiceAccountHandler(
   context: RequestContext,
   input: UpdateServiceAccountRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const serviceAccount = await updateServiceAccount(context, {
     serviceAccountId: input.path.id,
     document: input.body,

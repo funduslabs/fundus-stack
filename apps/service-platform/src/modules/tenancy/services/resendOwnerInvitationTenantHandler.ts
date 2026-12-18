@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { toTenantResource } from "./toTenantResource.ts";
 import type { ResendOwnerInvitationTenantRequest } from "../interfaces/ResendOwnerInvitationTenantRequest.ts";
@@ -16,7 +16,7 @@ import { resendOwnerInvitationTenant } from "./resendOwnerInvitationTenant.ts";
 export async function resendOwnerInvitationTenantHandler(
   context: RequestContext,
   input: ResendOwnerInvitationTenantRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await resendOwnerInvitationTenant(context, {
     tenantId: input.path.id,
     directory: input.directory,

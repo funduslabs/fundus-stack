@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toAuthorizationResource } from "./toAuthorizationResource.ts";
 import { readAuthorization } from "./readAuthorization.ts";
@@ -21,7 +21,7 @@ import type { GetAuthorizationRequest } from "../interfaces/GetAuthorizationRequ
 export async function getAuthorizationHandler(
   context: RequestContext,
   input: GetAuthorizationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const view = await readAuthorization(context, { authorizationId: input.path.id });
   if (!view.isOk) return view;
   return ok(

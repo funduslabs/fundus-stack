@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { totpStepMs } from "../../../constants/totpStepMs.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
@@ -7,7 +7,7 @@ import type { MfaFactor } from "../interfaces/MfaFactor.ts";
  * Turns an authenticator app into its `mfa-factors` resource. `lastUsedAt`
  * is the start of the time step of the last accepted code.
  */
-export function toMfaFactorResource(_context: RequestContext, factor: MfaFactor): JsonApiResource {
+export function toMfaFactorResource(_context: RequestContext, factor: MfaFactor): IJsonApiResource {
   return {
     type: "mfa-factors",
     id: factor.id,

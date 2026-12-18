@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -33,7 +33,7 @@ import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 export async function createDelegation(
   context: RequestContext,
   input: CreateDelegationInput,
-): Promise<IResult<Delegation, RequestError>> {
+): Promise<IResult<Delegation, IRequestError>> {
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;
   const tenant = requestTenantOf(context);
@@ -60,7 +60,7 @@ export async function createDelegation(
 async function storeDelegation(
   transaction: TenantTransaction,
   input: CreateDelegationInput,
-): Promise<IResult<Delegation, RequestError>> {
+): Promise<IResult<Delegation, IRequestError>> {
   const existing = await findDelegation(transaction, input);
   if (existing !== undefined && existing.expiresAt.getTime() <= Date.now()) {
     await deleteDelegationRow(transaction, { userId: input.userId, delegationId: existing.id });

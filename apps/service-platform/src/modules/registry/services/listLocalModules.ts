@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListLocalModulesQuery } from "../interfaces/ListLocalModulesQuery.ts";
@@ -20,7 +20,7 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
 export async function listLocalModules(
   context: RequestContext,
   query: ListLocalModulesQuery,
-): Promise<IResult<ListPage<LocalModule>, RequestError>> {
+): Promise<IResult<IListPage<LocalModule>, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;
   const { tenantId, userId } = owner.value;

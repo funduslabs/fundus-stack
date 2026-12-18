@@ -1,13 +1,13 @@
 import { ok } from "@fundusstack/core";
-import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
-import type { IdempotencyStore } from "../interfaces/IdempotencyStore.ts";
+import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
+import type { IIdempotencyStore } from "../interfaces/IIdempotencyStore.ts";
 
 /**
  * Creates an `IdempotencyStore` that keeps records in the memory of this
  * process. Good for one instance; replicas share a store such as Valkey.
  */
-export function createMemoryIdempotencyStore(): IdempotencyStore {
-  const records = new Map<string, IdempotencyRecord>();
+export function createMemoryIdempotencyStore(): IIdempotencyStore {
+  const records = new Map<string, IIdempotencyRecord>();
   return {
     claim: async (key, record) => {
       const current = records.get(key);

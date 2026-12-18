@@ -1,5 +1,5 @@
 import { attempt, type IResult, ok } from "@fundusstack/core";
-import { type RequestError, splitList } from "@fundusstack/server";
+import { type IRequestError, splitList } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -25,7 +25,7 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 export async function openEventStream(
   context: RequestContext,
   input: OpenEventStreamInput,
-): Promise<IResult<ReadableStream<Uint8Array>, RequestError>> {
+): Promise<IResult<ReadableStream<Uint8Array>, IRequestError>> {
   const encoder = new TextEncoder();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

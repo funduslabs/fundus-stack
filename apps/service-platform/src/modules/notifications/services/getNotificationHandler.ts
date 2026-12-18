@@ -3,8 +3,8 @@ import {
   computeEtag,
   createResourceDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import { readNotification } from "./readNotification.ts";
 export async function getNotificationHandler(
   context: RequestContext,
   input: GetNotificationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const read = await readNotification(context, { notificationId: input.path.id });
   if (!read.isOk) return read;
   const { notification, reader } = read.value;

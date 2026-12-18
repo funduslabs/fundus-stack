@@ -1,4 +1,4 @@
-import { sessionCookieNames } from "@fundusstack/server";
+import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
 
 /** The name of one `name=value` part of a `Cookie` header, as `readCookie` reads it. */
 function nameOf(part: string): string {
@@ -20,5 +20,5 @@ export function withoutSessionCookies(header: string | null): string | undefined
 
 /** Whether a cookie name is one of the session cookies of the platform. */
 function isSessionCookie(name: string): boolean {
-  return (Object.values(sessionCookieNames) as readonly string[]).includes(name);
+  return (Object.values(SESSION_COOKIE_NAMES) as readonly string[]).includes(name);
 }

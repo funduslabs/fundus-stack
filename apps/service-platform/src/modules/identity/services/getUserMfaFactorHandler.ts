@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { readUserMfaFactor } from "./readUserMfaFactor.ts";
@@ -21,7 +21,7 @@ import type { GetUserMfaFactorRequest } from "../interfaces/GetUserMfaFactorRequ
 export async function getUserMfaFactorHandler(
   context: RequestContext,
   input: GetUserMfaFactorRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const found = await readUserMfaFactor(context, { userId: userId.value, factorId: input.path.id });

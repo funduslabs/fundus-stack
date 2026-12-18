@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { createUser } from "./createUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,7 +11,7 @@ import type { CreateUserRequest } from "../interfaces/CreateUserRequest.ts";
 export async function createUserHandler(
   context: RequestContext,
   input: CreateUserRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await createUser(context, {
     access: input.access,
     document: input.body,

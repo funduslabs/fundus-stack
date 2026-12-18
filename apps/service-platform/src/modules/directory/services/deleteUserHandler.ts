@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteUser } from "./deleteUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EraseUserData } from "../interfaces/EraseUserData.ts";
@@ -12,7 +12,7 @@ export async function deleteUserHandler(
   context: RequestContext,
   input: DeleteUserRequest,
   eraseSignInData: EraseUserData,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await deleteUser(context, {
     access: input.access,
     userId: input.path.id,

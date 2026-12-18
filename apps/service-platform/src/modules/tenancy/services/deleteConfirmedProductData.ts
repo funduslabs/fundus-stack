@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -38,7 +38,7 @@ const SYSTEM_ACTOR = { type: "system" } as const;
 export function deleteConfirmedProductData(
   context: WorkContext,
   input: DeleteConfirmedProductDataInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
     work: (transaction) => deleteIfConfirmed(transaction, input),
@@ -49,7 +49,7 @@ export function deleteConfirmedProductData(
 async function deleteIfConfirmed(
   transaction: TenantTransaction,
   input: DeleteConfirmedProductDataInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const { product } = input;
   // The lock order of an operator's change of the product: the tenant, then its products.
   const status = await lockTenantStatus(transaction);

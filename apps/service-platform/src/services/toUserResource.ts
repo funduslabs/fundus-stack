@@ -1,11 +1,11 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { User } from "../interfaces/User.ts";
 
 /**
  * Turns a user into its `users` resource.
  */
-export function toUserResource(_context: RequestContext, user: User): JsonApiResource {
+export function toUserResource(_context: RequestContext, user: User): IJsonApiResource {
   return {
     type: "users",
     id: user.id,

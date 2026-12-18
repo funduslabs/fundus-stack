@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
@@ -7,6 +7,6 @@ import { oauthError } from "../../../errors/oauthError.ts";
  *
  * @returns The error.
  */
-export function invalidSubjectTokenError(): RequestError {
+export function invalidSubjectTokenError(): IRequestError {
   return oauthError("invalid_grant", "The subject_token is not valid for this service.");
 }

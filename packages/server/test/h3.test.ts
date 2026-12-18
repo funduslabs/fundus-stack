@@ -8,7 +8,7 @@ import {
   createMemoryIdempotencyStore,
   createRequestFieldsMiddleware,
   describeOperation,
-  type HttpApplication,
+  type IHttpApplication,
   readRequestFields,
 } from "@fundusstack/server";
 import { orThrow } from "./support/orThrow.ts";
@@ -16,16 +16,16 @@ import { orThrow } from "./support/orThrow.ts";
 /** An h3 app wired like a Nitro service: global middlewares, route middleware and the error handler. */
 function createApp(): { readonly app: H3; readonly entries: ILogEntry[] } {
   const entries: ILogEntry[] = [];
-  const application: HttpApplication = {
+  const application: IHttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
       level: "debug",
       sink: (entry) => entries.push(entry),
     }),
     idempotencyStore: createMemoryIdempotencyStore(),
-    server: { validateResponses: true, trustedProxies: [] },
+    server: { shouldValidateResponses: true, trustedProxies: [] },
   };
-  const applicationOf = (): HttpApplication => application;
+  const applicationOf = (): IHttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(createErrorMiddleware({ applicationOf }));
@@ -192,10 +192,10 @@ describe("Nitro middlewares and error handler", () => {
 describe("the scheme of a request", () => {
   /** An app whose only route answers the scheme of its request fields, behind the trusted proxy 10.0.0.1. */
   function schemeApp(trustedProxies: readonly string[] = ["10.0.0.1"]): H3 {
-    const application: HttpApplication = {
+    const application: IHttpApplication = {
       logger: createLogger({ service: { name: "service-test", version: "0.0.0" }, sink: () => {} }),
       idempotencyStore: createMemoryIdempotencyStore(),
-      server: { validateResponses: true, trustedProxies },
+      server: { shouldValidateResponses: true, trustedProxies },
     };
     const app = new H3();
     app.use(createRequestFieldsMiddleware({ applicationOf: () => application }));

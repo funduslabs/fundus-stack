@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -94,7 +94,7 @@ export default defineHandler({
     idempotency(),
     operationResponses({
       "200": {
-        contentType: jsonApiMediaType,
+        contentType: JSON_API_MEDIA_TYPE,
         schema: verifyUserMfaFactorResponse200Schema,
         headers: ["ETag"],
       },
@@ -110,7 +110,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, verifyUserMfaFactorHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: verifyUserMfaFactorRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

@@ -1,5 +1,5 @@
 import { err, type IResult, isUuid, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
@@ -42,7 +42,9 @@ export async function issueTokens(
   context: RequestContext,
   body: TokenRequestBody,
   peerName: string | undefined,
-): Promise<IResult<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken, RequestError>> {
+): Promise<
+  IResult<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken, IRequestError>
+> {
   if (body.grant_type === "client_credentials") return issueClientCredentials(context, body);
   const host = activeHost(context);
   if (!host.isOk) return host;
@@ -70,7 +72,7 @@ export async function issueTokens(
 async function issueClientCredentials(
   context: RequestContext,
   body: Extract<TokenRequestBody, { grant_type: "client_credentials" }>,
-): Promise<IResult<ProductCredentialResponse | ServiceAccountAccessToken, RequestError>> {
+): Promise<IResult<ProductCredentialResponse | ServiceAccountAccessToken, IRequestError>> {
   const account = await findServiceAccountClient(context, body);
   if (!account.isOk) return account;
   if (account.value !== undefined) {
@@ -92,7 +94,7 @@ async function issueExchangedToken(
     >;
     readonly peerName: string | undefined;
   },
-): Promise<IResult<ProductCredentialResponse, RequestError>> {
+): Promise<IResult<ProductCredentialResponse, IRequestError>> {
   const { body } = input;
   if (body.client_id === GATEWAY_NAME) {
     return exchangeGatewayCredential(context, {
@@ -106,7 +108,7 @@ async function issueExchangedToken(
 }
 
 /** `404` on the host of a tenant that is not active (on the operator address the grant checks the tenant). */
-function activeHost(context: RequestContext): IResult<void, RequestError> {
+function activeHost(context: RequestContext): IResult<void, IRequestError> {
   if (context.tenant === undefined || context.tenant.status === "active") return ok(undefined);
   return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
 }
@@ -128,7 +130,7 @@ async function refuseApplication(
         | "urn:ietf:params:oauth:grant-type:jwt-bearer";
     }
   >,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const presented = readClientAuthentication(context, body);
   if (!presented.isOk) return presented;
   if (!isUuid(presented.value?.clientId ?? "")) return ok(undefined);

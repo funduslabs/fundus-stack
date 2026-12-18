@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { listUserApplications } from "./listUserApplications.ts";
@@ -22,7 +22,7 @@ import type { ListUserApplicationsRequest } from "../interfaces/ListUserApplicat
 export async function listUserApplicationsHandler(
   context: RequestContext,
   input: ListUserApplicationsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listUserApplications(context, { userId: input.path.userId, query: input.query });
   if (!listed.isOk) return listed;
   const page = listed.value;

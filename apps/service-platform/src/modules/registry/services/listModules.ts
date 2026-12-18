@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, pageRowsInMemory, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -22,7 +22,7 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
 export async function listModules(
   context: RequestContext,
   query: ListModulesQuery,
-): Promise<IResult<ListPage<PositionedModule>, RequestError>> {
+): Promise<IResult<IListPage<PositionedModule>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);

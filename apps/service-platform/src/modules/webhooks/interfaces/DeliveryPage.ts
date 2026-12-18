@@ -1,4 +1,4 @@
-import type { JsonApiResource, ListPage } from "@fundusstack/server";
+import type { IJsonApiResource, IListPage } from "@fundusstack/server";
 import type { WebhookDelivery } from "./WebhookDelivery.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { WebhookDelivery } from "./WebhookDelivery.ts";
  */
 export interface DeliveryPage {
   /** The page. */
-  readonly page: ListPage<WebhookDelivery>;
+  readonly page: IListPage<WebhookDelivery>;
   /** The included subscriptions. */
-  readonly included: readonly JsonApiResource[];
+  readonly included: readonly IJsonApiResource[];
 }

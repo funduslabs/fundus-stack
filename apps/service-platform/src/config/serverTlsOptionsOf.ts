@@ -1,5 +1,5 @@
 import { createLogger, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
 import packageJson from "../../package.json" with { type: "json" };
 import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
@@ -15,7 +15,7 @@ import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
  */
 export function serverTlsOptionsOf(
   config: PlatformConfig,
-): IResult<IMtlsServerSettings | undefined, RequestError> {
+): IResult<IMtlsServerSettings | undefined, IRequestError> {
   if (config.http.tls === undefined) return ok(undefined);
   const logger = createLogger({
     level: config.logLevel,

@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListDelegationsRequest } from "../interfaces/ListDelegationsRequest.ts";
@@ -22,7 +22,7 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
 export async function listDelegationsHandler(
   context: RequestContext,
   input: ListDelegationsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const listed = await listDelegations(context, { userId: userId.value, query: input.query });

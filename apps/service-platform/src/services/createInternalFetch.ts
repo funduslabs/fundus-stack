@@ -1,5 +1,5 @@
 import { err, type IResult, type ILogger, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } from "@fundusstack/mtls";
 
 /**
@@ -13,7 +13,7 @@ import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } fro
 export function createInternalFetch(input: {
   readonly tls: ITlsFiles | undefined;
   readonly logger: ILogger;
-}): IResult<IMtlsFetch, RequestError> {
+}): IResult<IMtlsFetch, IRequestError> {
   if (input.tls === undefined) return ok({ fetch: (url, init) => fetch(url, init), close: async () => {} });
   const identity = loadTlsIdentity({
     files: input.tls,

@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type JsonApiResource,
-  type OperationResult,
+  type IJsonApiResource,
+  type IOperationResult,
   parseFieldsets,
   parseInclude,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
@@ -25,12 +25,14 @@ import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
 export async function getRoleHandler(
   context: RequestContext,
   input: GetRoleRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   if (!include.isOk) return include;
   const role = await readRole(context, { roleId: input.path.id });
   if (!role.isOk) return role;
-  const included: IResult<JsonApiResource[] | undefined, RequestError> = include.value.includes("permissions")
+  const included: IResult<IJsonApiResource[] | undefined, IRequestError> = include.value.includes(
+    "permissions",
+  )
     ? await toIncludedPermissions(context, { permissionIds: role.value.permissionIds })
     : ok(undefined);
   if (!included.isOk) return included;
