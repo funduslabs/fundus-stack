@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.36.4
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/secrets`.
+- Updated dependencies [e6ae279]
+  - @fundusstack/secrets@0.8.5
+
 ## 0.36.3
 
 ### Patch Changes

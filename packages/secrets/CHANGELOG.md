@@ -1,5 +1,11 @@
 # @fundusstack/secrets
 
+## 0.8.5
+
+### Patch Changes
+
+- e6ae279: The source files lie in the folders of 07 Code style § 7.2 (`modules/keyManagement/`, `modules/oauth/`, `modules/secretProvider/`, and `constants/`, `schemas/`, `services/` for the shared encryption code). The public API is unchanged.
+
 ## 0.8.4
 
 ### Patch Changes
