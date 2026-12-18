@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.15.11
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/api-client`.
+- @fundusstack/module-sdk@0.36.3
+
 ## 0.15.10
 
 ### Patch Changes

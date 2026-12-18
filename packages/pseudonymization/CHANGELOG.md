@@ -1,5 +1,11 @@
 # @fundusstack/pseudonymization
 
+## 0.5.6
+
+### Patch Changes
+
+- 00998ae: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `interfaces/`, `repositories/`, `services/`). The public API is unchanged.
+
 ## 0.5.5
 
 ### Patch Changes

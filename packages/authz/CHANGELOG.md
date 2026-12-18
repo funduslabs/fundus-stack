@@ -1,5 +1,11 @@
 # @fundusstack/authz
 
+## 0.9.1
+
+### Patch Changes
+
+- 31442a8: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `repositories/`, `services/`). The public API is unchanged.
+
 ## 0.9.0
 
 ### Minor Changes
