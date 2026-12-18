@@ -13,4 +13,11 @@ export interface IWayOutRequestInit {
    * default) returns the answer as it is, `error` fails the call.
    */
   readonly redirect?: "manual" | "error";
+  /**
+   * Whether the gateway refuses all private networks for this call, besides
+   * what it always refuses, and presents no client certificate of the
+   * tenant: for a URL that someone without an account entered, such as the
+   * `jwks_uri` of an open client registration. Default `false`.
+   */
+  readonly refusePrivateNetworks?: boolean;
 }

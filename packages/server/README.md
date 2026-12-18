@@ -316,7 +316,9 @@ A service connects to no URL a tenant entered: it calls it through
 loopback, cloud metadata addresses and the installation's own networks,
 presents the tenant's client certificate when the server asks for one, and
 writes an access log with the host of the call. Other private addresses are
-reached unless the installation blocks them.
+reached unless the installation blocks them, or the call sets
+`refusePrivateNetworks` (for a URL someone without an account entered; the
+gateway then also presents no client certificate).
 
 ```ts
 const send = createWayOutFetch({
@@ -332,11 +334,11 @@ const answer = await send("https://mcp.customer.example/mcp", {
 });
 ```
 
-| Export              | Purpose                                                                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect })` to the target's `Response`, or why there is none (`IError`) |
-| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                           |
-| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway                  |
+| Export              | Purpose                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, refusePrivateNetworks })` to the target's `Response`, or why there is none (`IError`) |
+| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                  |
+| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway |
 
 Headers, credentials included, reach the target unchanged, and request and
 answer are streamed. No redirect is followed: it is returned as the answer

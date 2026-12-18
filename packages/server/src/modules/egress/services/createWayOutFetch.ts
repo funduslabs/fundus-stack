@@ -53,6 +53,7 @@ function transportInitOf(
 ): IWayOutTransportInit {
   const headers = new Headers(init.headers);
   headers.set(WAY_OUT_HEADERS.url, input.target.href);
+  if (init.refusePrivateNetworks === true) headers.set(WAY_OUT_HEADERS.privateNetworks, "refuse");
   headers.set("proxy-authorization", `Bearer ${input.token}`);
   return {
     method: init.method ?? "GET",
