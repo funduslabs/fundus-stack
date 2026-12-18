@@ -1,5 +1,4 @@
 import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
-import { checkResolvedHost } from "./checkResolvedHost.ts";
 import { fetchFromTarget } from "./fetchFromTarget.ts";
 import type { OAuthContext } from "../interfaces/OAuthContext.ts";
 import type { OAuthRequestInput } from "../interfaces/OAuthRequestInput.ts";
@@ -11,8 +10,8 @@ const MAX_BODY_BYTES = 1_048_576;
 
 /**
  * Sends one request to a target with the configured timeout, through the
- * way out of the gateway, or directly after checking the host's resolved
- * addresses. Redirects are refused, so credentials never follow to another host, and bodies over
+ * way out of the gateway, which resolves the name and checks the address it
+ * connects to. Redirects are refused, so credentials never follow to another host, and bodies over
  * 1 MiB are refused. A network failure, timeout, oversized or broken body is
  * `oauth_target_unavailable` without the transport error; a caller's
  * abort is passed on as it is.
@@ -21,11 +20,6 @@ export async function sendOAuthRequest(
   context: OAuthContext,
   input: OAuthRequestInput,
 ): Promise<IResult<OAuthResponse, IError>> {
-  // The gateway resolves the name itself and checks the address it connects to.
-  if (context.wayOut === undefined) {
-    const checked = await checkResolvedHost(context, input.url);
-    if (!checked.isOk) return checked;
-  }
   const headers: Record<string, string> = { Accept: "application/json", ...input.headers };
   let body: string | undefined;
   if (input.form !== undefined) {
