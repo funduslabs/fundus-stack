@@ -14,7 +14,7 @@ Feature: Deliver an event of a service
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
-  @operation:publishEvent:201
+  @operation:createEvent:201
   Scenario: A service and a customer service deliver an event, and a subscription receives both
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -50,6 +50,7 @@ Feature: Deliver an event of a service
     And the webhook receiver receives a delivery of "x-invoices.invoice.paid" whose "/id" is "{invoicesEvent}"
     And the delivery value "/actor/id" is "{invoices.id}"
 
+  @operation:createEvent:201
   Scenario: A customer service delivers to the platform with its access token
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -70,6 +71,7 @@ Feature: Deliver an event of a service
     And SpiceDB has the relationship "tenant:{acme.id}#service@service_account:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
 
+  @operation:createEvent:201
   Scenario: A pseudonymised event keeps its pseudonym on the way to the webhooks
     Given "alice" subscribed the webhook receiver of tenant "acme" to "notes.*"
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -85,7 +87,7 @@ Feature: Deliver an event of a service
     And the webhook receiver receives a delivery of "notes.notebook.created" whose "/id" is "{event}"
     And the delivery value "/actor/id" is "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p"
 
-  @operation:publishEvent:400
+  @operation:createEvent:400
   Scenario Outline: A pseudonymous actor must be a user with a pseudonym as id and no act
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -104,6 +106,7 @@ Feature: Deliver an event of a service
       | { "type": "user", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2" }                                                            |
       | { "type": "user", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "act": { "sub": "01900000-0011-7310-8000-000000000000" } } |
 
+  @operation:createEvent:400
   Scenario Outline: The actor holds type, id and act only
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -123,6 +126,7 @@ Feature: Deliver an event of a service
       | { "type": "system", "id": "notes" }                            |
       | { "type": "product", "id": "notes" }                           |
 
+  @operation:createEvent:400
   Scenario: An event has no source
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -135,6 +139,7 @@ Feature: Deliver an event of a service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createEvent:400
   Scenario: An id in the request is refused, since the platform assigns it
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -147,6 +152,7 @@ Feature: Deliver an event of a service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createEvent:400
   Scenario: A delivery without an Idempotency-Key is refused
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
@@ -158,6 +164,7 @@ Feature: Deliver an event of a service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createEvent:400
   Scenario: A time with an offset is refused, since every timestamp is UTC
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -171,6 +178,7 @@ Feature: Deliver an event of a service
     And the response value "/errors/0/source/pointer" is "/data/attributes/occurredAt"
     And the response matches the documented schema
 
+  @operation:createEvent:400
   Scenario: A malformed event is a bad request
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -183,6 +191,7 @@ Feature: Deliver an event of a service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createEvent:201
   Scenario: Events of a product that is not enabled any more reach no webhook, and again once it is enabled
     Given "alice" subscribed the webhook receiver of tenant "acme" to "*"
     And the product "notes" is not enabled any more for the organization "acme"
@@ -207,7 +216,8 @@ Feature: Deliver an event of a service
     And I remember the response value "/data/id" as "event"
     And the webhook receiver receives a delivery of "notes.notebook.created" whose "/id" is "{event}"
 
-  @operation:publishEvent:200
+  @operation:createEvent:200
+  @operation:createEvent:201
   Scenario: A retried delivery is recognised and creates no second event
     Given "alice" subscribed the webhook receiver of tenant "acme" to "notes.notebook.archived"
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -231,7 +241,8 @@ Feature: Deliver an event of a service
     And the response matches the documented schema
     And the webhook receiver receives 1 deliveries of "notes.notebook.archived" with the same webhook-id
 
-  @operation:publishEvent:409
+  @operation:createEvent:409
+  @operation:createEvent:201
   Scenario: Another event under an Idempotency-Key already used conflicts
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -252,6 +263,7 @@ Feature: Deliver an event of a service
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:createEvent:201
   Scenario: The key of one producer does not block the same key of another
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -274,6 +286,7 @@ Feature: Deliver an event of a service
     Then the response status is 201
     And the response value "/data/attributes/type" is "x-invoices.invoice.paid"
 
+  @operation:createEvent:201
   Scenario: The same key in another organization is another event
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "globex"
@@ -297,7 +310,7 @@ Feature: Deliver an event of a service
     Then the response status is 201
     And the response value "/data/attributes/tenantId" is "{globex.id}"
 
-  @operation:publishEvent:422
+  @operation:createEvent:422
   Scenario Outline: A service publishes only types that start with its slug
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -318,6 +331,7 @@ Feature: Deliver an event of a service
       | platform.user.deactivated   |
       | platform.user.deleted       |
 
+  @operation:createEvent:422
   Scenario Outline: A customer service publishes only types of its own
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -342,7 +356,7 @@ Feature: Deliver an event of a service
       | x-expenses.claim.paid        |
       | x-invoices-eu.invoice.paid   |
 
-  @operation:publishEvent:403
+  @operation:createEvent:403
   Scenario: A service account that belongs to no customer service delivers nothing
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_webhooks, platform.manage_services"
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -356,6 +370,7 @@ Feature: Deliver an event of a service
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createEvent:403
   Scenario: A personal session delivers nothing, not even the owner's
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -368,6 +383,7 @@ Feature: Deliver an event of a service
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createEvent:403
   Scenario: The account of a deleted customer service delivers nothing any more
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -387,7 +403,7 @@ Feature: Deliver an event of a service
     Then the response status is 403
     And the response is the error "permission_missing"
 
-  @operation:publishEvent:403
+  @operation:createEvent:403
   Scenario: A service acting for its caller does not deliver events
     Given "alice" sends GET "/api/notes/items" to tenant "acme"
     And the stub product received GET "/notes/items" with a valid platform JWT
@@ -412,7 +428,7 @@ Feature: Deliver an event of a service
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
-  @operation:publishEvent:403
+  @operation:createEvent:403
   Scenario: SpiceDB alone says that a service delivers events
     Given SpiceDB loses the relationship "tenant:{acme.id}#service@service_account:notes" until the scenario ends
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -425,7 +441,7 @@ Feature: Deliver an event of a service
     Then the response status is 403
     And the response is the error "permission_missing"
 
-  @operation:publishEvent:401
+  @operation:createEvent:401
   Scenario: Without a credential nothing is delivered
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
@@ -438,6 +454,7 @@ Feature: Deliver an event of a service
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createEvent:401
   Scenario: A credential of another tenant is not accepted
     Given an organization "globex" with the owner "gina"
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -449,7 +466,7 @@ Feature: Deliver an event of a service
     When "notes" sends POST "/api/platform/v1/events" to tenant "globex"
     Then the response status is 401
 
-  @operation:publishEvent:429
+  @operation:createEvent:429
   Scenario: Too many requests are limited
     Given "notes" has used up the rate limit
     And the request header "Content-Type" is "application/vnd.api+json"

@@ -13,6 +13,7 @@ Feature: Take roles from a team
     And I remember the admin role of "acme" as "adminRole"
     And I remember the owner role of "acme" as "ownerRole"
 
+  @operation:deleteTeamRoles:204
   Scenario: The members of a team lose its role
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
     And the request body is:
@@ -25,6 +26,7 @@ Feature: Take roles from a team
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 403
 
+  @operation:deleteTeamRoles:409
   Scenario: A team of owners keeps the organization owned
     Given "alice" added "alice" to the team "platform" in "acme"
     And "alice" gave the role "owner" to the team "platform" in "acme"
@@ -43,6 +45,7 @@ Feature: Take roles from a team
     And the response is the error "last_owner"
     And the response matches the documented schema
 
+  @operation:deleteTeamRoles:403
   Scenario: Only owners take the owner role
     Given "alice" gave the role "owner" to the team "platform" in "acme"
     And the request body is:
@@ -54,6 +57,7 @@ Feature: Take roles from a team
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:deleteTeamRoles:404
   Scenario: A member without platform.manage_access gets not found
     Given the request body is:
       """
@@ -63,6 +67,7 @@ Feature: Take roles from a team
     Then the response status is 404
     And the response matches the documented schema
 
+  @operation:deleteTeamRoles:401
   Scenario: Without a session nothing is taken
     Given the request body is:
       """
@@ -71,6 +76,7 @@ Feature: Take roles from a team
     When I send DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteTeamRoles:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

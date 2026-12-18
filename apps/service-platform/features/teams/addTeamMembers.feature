@@ -13,6 +13,7 @@ Feature: Add users or service accounts to a team
       { "data": [ { "type": "users", "id": "{bob.id}" } ] }
       """
 
+  @operation:addTeamMembers:204
   Scenario: An owner adds a user to a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.member_added"
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
@@ -21,6 +22,7 @@ Feature: Add users or service accounts to a team
     And the delivery value "/data/memberId" is "{bob.id}"
     And SpiceDB has the relationship "team:{platform.id}#member@user:{bob.id}"
 
+  @operation:addTeamMembers:204
   Scenario: Adding a member twice changes nothing
     Given "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     And the request body is:
@@ -32,6 +34,7 @@ Feature: Add users or service accounts to a team
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response lists 1 resource
 
+  @operation:addTeamMembers:422
   Scenario: Only users of the organization can be added
     Given the request body is:
       """
@@ -43,6 +46,7 @@ Feature: Add users or service accounts to a team
     And the error source pointer is "/data/1"
     And the response matches the documented schema
 
+  @operation:addTeamMembers:422
   Scenario: A deleted user gets the same answer as an unknown one
     Given the organization "acme" has the member "carl"
     And "alice" deleted the user "carl" in "acme"
@@ -67,6 +71,7 @@ Feature: Add users or service accounts to a team
     And the response matches the documented schema
     And SpiceDB has no relationship "team:{platform.id}#member@user:{carl.id}"
 
+  @operation:addTeamMembers:403
   Scenario: Nobody adds members to a team that confers more than they hold
     Given the organization "acme" has the admin "carol"
     And the product "notes" is enabled for the organization "acme"
@@ -81,6 +86,7 @@ Feature: Add users or service accounts to a team
     And the response matches the documented schema
     And SpiceDB has no relationship "team:{platform.id}#member@user:{bob.id}"
 
+  @operation:addTeamMembers:204 @operation:addTeamMembers:403
   Scenario: What a parent team gives with its subteams counts too
     Given the organization "acme" has the admin "carol"
     And "alice" created the team "web" inside "platform" in "acme"
@@ -106,10 +112,12 @@ Feature: Add users or service accounts to a team
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:addTeamMembers:401
   Scenario: Without a session nothing is added
     When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 401
 
+  @operation:addTeamMembers:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"

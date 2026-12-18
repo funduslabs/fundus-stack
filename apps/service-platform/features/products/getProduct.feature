@@ -8,6 +8,7 @@ Feature: Get a product
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:getProduct:200
   Scenario: A member reads a product they may use
     Given the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -20,27 +21,32 @@ Feature: Get a product
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getProduct:200
   Scenario: The owner reads a product that is not enabled
     When "alice" sends GET "/api/platform/v1/organization/products/wiki?fields[products]=name,enabled" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/enabled" is "false"
     And the response has no value "/data/attributes/status"
 
+  @operation:getProduct:404
   Scenario: A member does not see a product that is not enabled, as for an unknown one
     When "bob" sends GET "/api/platform/v1/organization/products/wiki" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:getProduct:404
   Scenario: An unknown product is not found
     When "bob" sends GET "/api/platform/v1/organization/products/mcp-gateway" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:getProduct:401
   Scenario: Without a session nothing is read
     When I send GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 401
 
+  @operation:getProduct:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     When "bob" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"

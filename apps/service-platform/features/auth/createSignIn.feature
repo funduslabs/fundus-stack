@@ -8,6 +8,7 @@ Feature: Start a sign-in
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:createSignIn:201
   Scenario: A user of the organization gets a code
     Given the request body is:
       """
@@ -24,6 +25,7 @@ Feature: Start a sign-in
     And "alice" receives a mail with the subject "Your sign-in code"
     And the mail contains "Your sign-in code is"
 
+  @operation:createSignIn:201
   Scenario: An address without an account gets the same answer
     Given the request body is:
       """
@@ -34,6 +36,7 @@ Feature: Start a sign-in
     And the response value "/data/attributes/status" is "code_sent"
     And the response value "/data/attributes/attemptsRemaining" is "5"
 
+  @operation:createSignIn:201
   Scenario: An operator signs in on the operator address
     Given "olga" is an operator
     And the request body is:
@@ -46,6 +49,7 @@ Feature: Start a sign-in
     And the response value "/data/attributes/principalType" is "operator"
     And "olga" receives a mail with the subject "Your sign-in code"
 
+  @operation:createSignIn:422
   Scenario: An operator cannot sign in on a tenant host
     Given "olga" is an operator
     And the request body is:
@@ -58,6 +62,7 @@ Feature: Start a sign-in
     And the error source pointer is "/data/attributes/principalType"
     And the response matches the documented schema
 
+  @operation:createSignIn:422
   Scenario: A user cannot sign in on the operator address
     Given the request body is:
       """
@@ -67,6 +72,7 @@ Feature: Start a sign-in
     Then the response status is 422
     And the error source pointer is "/data/attributes/principalType"
 
+  @operation:createSignIn:400
   Scenario: A sign-in without an address is rejected
     Given the request body is:
       """
@@ -77,6 +83,7 @@ Feature: Start a sign-in
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createSignIn:201 @operation:createSignIn:429
   Scenario: Sign-ins per address are limited
     Given I started a sign-in of "alice" to tenant "acme"
     And I started a sign-in of "alice" to tenant "acme"
@@ -92,6 +99,7 @@ Feature: Start a sign-in
     And the response header "RateLimit-Policy" is '"sign-in-address";q=3;w=60'
     And the response matches the documented schema
 
+  @operation:createSignIn:429
   Scenario: Requests per client are limited
     Given I have used up my rate limit
     And the request body is:
@@ -103,6 +111,7 @@ Feature: Start a sign-in
     And the response is the error "rate_limited"
     And the response has the header "RateLimit"
 
+  @operation:createSignIn:201
   Scenario: A retry with the same Idempotency-Key gets the same sign-in
     Given the request header "Idempotency-Key" is "retry-{scenario}"
     And the request body is:
@@ -121,6 +130,7 @@ Feature: Start a sign-in
     Then the response status is 201
     And the response value "/data/id" is "{first}"
 
+  @operation:createSignIn:201
   Scenario: A retry is replayed only to the browser that sent the request
     Given the request header "cookie" is "fundus_browser=first-{scenario}"
     And the request header "Idempotency-Key" is "browser-{scenario}"
@@ -142,6 +152,7 @@ Feature: Start a sign-in
     And I remember the response value "/data/id" as "second"
     And the value "first" differs from the value "second"
 
+  @operation:createSignIn:201 @operation:createSignIn:422
   Scenario: An Idempotency-Key used for another request is refused
     Given the request header "Idempotency-Key" is "reuse-{scenario}"
     And the request body is:
@@ -160,6 +171,7 @@ Feature: Start a sign-in
     And the response is the error "idempotency_key_reused"
     And the error source header is "Idempotency-Key"
 
+  @operation:createSignIn:201 @operation:createSignIn:409
   Scenario: A retry while the first request still runs is a conflict
     Given "olga" is an operator
     And PostgreSQL stops answering

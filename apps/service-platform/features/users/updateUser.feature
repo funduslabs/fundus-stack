@@ -11,6 +11,7 @@ Feature: Update a user, deactivate or reactivate
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateUser:200
   Scenario: An owner deactivates a member
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.*, platform.session.revoked"
     And the request header "If-Match" is "{etag}"
@@ -31,6 +32,8 @@ Feature: Update a user, deactivate or reactivate
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateUser:200
+  @event:platform.user.reactivated
   Scenario: An owner reactivates a user, whose old sessions stay revoked
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.reactivated, platform.session.revoked"
     And the request header "If-Match" is "{etag}"
@@ -57,6 +60,8 @@ Feature: Update a user, deactivate or reactivate
     When "bob" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
 
+  @operation:updateUser:200
+  @event:platform.user.updated
   Scenario: An owner renames a user
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.updated"
     And the request header "If-Match" is "{etag}"
@@ -71,6 +76,7 @@ Feature: Update a user, deactivate or reactivate
     And the webhook receiver receives a delivery of "platform.user.updated"
     And the delivery value "/data/changed" is "[\"displayName\",\"locale\"]"
 
+  @operation:updateUser:200
   Scenario: An owner who is not the last one can be deactivated
     Given the organization "acme" has the owner "carol"
     And "alice" sends GET "/api/platform/v1/organization/users/{carol.id}" to tenant "acme"
@@ -84,6 +90,7 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 200
     And the response value "/data/attributes/status" is "deactivated"
 
+  @operation:updateUser:409
   Scenario: The last active owner cannot be deactivated
     Given "alice" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
     And I remember the response header "ETag" as "aliceEtag"
@@ -97,6 +104,7 @@ Feature: Update a user, deactivate or reactivate
     And the response is the error "last_owner"
     And the response matches the documented schema
 
+  @operation:updateUser:200 @operation:updateUser:409
   Scenario: An externalId another user has is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -116,6 +124,7 @@ Feature: Update a user, deactivate or reactivate
     And the response is the error "external_id_taken"
     And the error source pointer is "/data/attributes/externalId"
 
+  @operation:updateUser:412
   Scenario: A change with an outdated ETag is refused
     Given the request header "If-Match" is "outdated"
     And the request body is:
@@ -127,6 +136,7 @@ Feature: Update a user, deactivate or reactivate
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:updateUser:428
   Scenario: A change without If-Match needs a precondition
     Given the request body is:
       """
@@ -136,6 +146,7 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 428
     And the response is the error "precondition_required"
 
+  @operation:updateUser:422
   Scenario: A document for another user is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -162,6 +173,7 @@ Feature: Update a user, deactivate or reactivate
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:updateUser:404
   Scenario: An unknown user is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -172,6 +184,7 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:updateUser:401
   Scenario: Without a session nothing changes
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -183,6 +196,7 @@ Feature: Update a user, deactivate or reactivate
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:updateUser:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

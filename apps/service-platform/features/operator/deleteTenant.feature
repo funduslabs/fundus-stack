@@ -308,6 +308,7 @@ Feature: Delete a tenant in two steps
     And the response matches the documented schema
 
   @operation:createDeletionConfirmation:429
+  @event:platform.tenant.purge_due
   Scenario: Confirmations are rate limited
     Given the product "notes" holds a credential for "acme"
     And "notes" has used up the rate limit

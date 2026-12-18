@@ -10,6 +10,8 @@ Feature: Register a customer service
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:createCustomerService:201
+  @event:platform.customer_service.created
   Scenario: An owner registers a customer service and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_service.*"
     And the request body is:
@@ -31,6 +33,7 @@ Feature: Register a customer service
     And the delivery value "/data/customerServiceId" is "{service}"
     And the delivery value "/data/slug" is "x-invoices"
 
+  @operation:createCustomerService:201
   Scenario: A service is registered with the service account that delivers its events
     Given the organization "acme" has the service account "invoices"
     And the request body is:
@@ -44,6 +47,7 @@ Feature: Register a customer service
     And the response matches the documented schema
     And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
 
+  @operation:createCustomerService:201 @operation:createCustomerService:409
   Scenario: A service account that is another customer service's is a conflict
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
@@ -57,6 +61,7 @@ Feature: Register a customer service
     And the error source pointer is "/data/relationships/serviceAccount"
     And the response matches the documented schema
 
+  @operation:createCustomerService:422
   Scenario: An account the organization does not have is refused
     Given the request body is:
       """
@@ -68,6 +73,7 @@ Feature: Register a customer service
     And the error source pointer is "/data/relationships/serviceAccount"
     And the response matches the documented schema
 
+  @operation:createCustomerService:422
   Scenario: The service account of another organization is refused
     Given an organization "globex" with the owner "gary"
     And the organization "globex" has the service account "theirs"
@@ -80,6 +86,7 @@ Feature: Register a customer service
     And the response is the error "validation_failed"
     And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{theirs.id}"
 
+  @operation:createCustomerService:403
   Scenario: Naming a service account needs the permission to manage service accounts
     Given the organization "acme" has the service account "invoices"
     And the organization "acme" has the member "bob"
@@ -92,6 +99,7 @@ Feature: Register a customer service
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:createCustomerService:201
   Scenario: A service can be registered switched off, with a path and a bundle of authorities
     Given the request body is:
       """
@@ -101,6 +109,7 @@ Feature: Register a customer service
     Then the response status is 201
     And the response value "/data/attributes/status" is "disabled"
 
+  @operation:createCustomerService:201
   Scenario: The same slug in two organizations is allowed
     Given an organization "globex" with the owner "gary"
     And the request body is:
@@ -122,6 +131,7 @@ Feature: Register a customer service
     When "gary" sends GET "/api/platform/v1/organization/customer-services" to tenant "globex"
     Then the response lists the resources "{globexService}" in this order
 
+  @operation:createCustomerService:201 @operation:createCustomerService:409
   Scenario: A slug the organization has is a conflict
     Given the request body is:
       """
@@ -138,6 +148,7 @@ Feature: Register a customer service
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
 
+  @operation:createCustomerService:400
   Scenario Outline: A slug that does not start with x- or is no name is refused
     Given the request body is:
       """
@@ -157,6 +168,7 @@ Feature: Register a customer service
       | X-Invoices |
       | x-in voice |
 
+  @operation:createCustomerService:422
   Scenario Outline: A URL that cannot be used is refused
     Given the request body is:
       """
@@ -183,6 +195,7 @@ Feature: Register a customer service
       | https://169.254.169.254/                  |
       | https://100.100.100.200/                  |
 
+  @operation:createCustomerService:201
   Scenario: A private address passes, for the gateway decides what it reaches
     The platform refuses only what no installation reaches, as for webhook
     endpoints. The networks of the installation and the blocked networks are
@@ -198,6 +211,7 @@ Feature: Register a customer service
     And the response value "/data/attributes/name" is "Invoices"
     And the response matches the documented schema
 
+  @operation:createCustomerService:400
   Scenario: A text that is no URL is a bad request
     Given the request body is:
       """
@@ -207,6 +221,7 @@ Feature: Register a customer service
     Then the response status is 400
     And the error source pointer is "/data/attributes/url"
 
+  @operation:createCustomerService:422
   Scenario Outline: A certificate authority that cannot be used is refused
     Given the request body is:
       """
@@ -224,6 +239,7 @@ Feature: Register a customer service
       | {customerAuthority} and some more                                                   |
       | {customerServerCertificate}                                                         |
 
+  @operation:createCustomerService:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -235,6 +251,7 @@ Feature: Register a customer service
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createCustomerService:201 @operation:createCustomerService:409
   Scenario: A retry while the first request still runs is a conflict
     Given SpiceDB stops answering
     And the request header "Idempotency-Key" is "running-{scenario}"
@@ -255,6 +272,7 @@ Feature: Register a customer service
     When SpiceDB answers again
     Then the request I started answers 201
 
+  @operation:createCustomerService:401
   Scenario: Without a session nobody registers a service
     Given the request body is:
       """
@@ -265,6 +283,7 @@ Feature: Register a customer service
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createCustomerService:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

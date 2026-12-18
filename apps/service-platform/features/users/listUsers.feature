@@ -7,6 +7,7 @@ Feature: List users
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:listUsers:200
   Scenario: A member lists the users of the organization
     When "bob" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200
@@ -15,11 +16,13 @@ Feature: List users
     And the response lists the resource "{bob.id}"
     And the response matches the documented schema
 
+  @operation:listUsers:200
   Scenario: Users are filtered by email
     When "alice" sends GET "/api/platform/v1/organization/users?filter[email]={bob.email}" to tenant "acme"
     Then the response status is 200
     And the response lists the resources "{bob.id}" in this order
 
+  @operation:listUsers:200
   Scenario: Users are filtered by status and search text
     When "alice" sends GET "/api/platform/v1/organization/users?filter[status]=active&filter[search]=bo" to tenant "acme"
     Then the response status is 200
@@ -27,6 +30,7 @@ Feature: List users
     When "alice" sends GET "/api/platform/v1/organization/users?filter[status]=deactivated" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:listUsers:200
   Scenario: Users are sorted
     When "alice" sends GET "/api/platform/v1/organization/users?sort=-email" to tenant "acme"
     Then the response lists the resources "{bob.id}, {alice.id}" in this order
@@ -34,6 +38,7 @@ Feature: List users
     Then the response status is 200
     And the response lists 2 resources
 
+  @operation:listUsers:200
   Scenario: Users are paged with cursors
     When "alice" sends GET "/api/platform/v1/organization/users?sort=email&page[size]=1" to tenant "acme"
     Then the response lists the resources "{alice.id}" in this order
@@ -45,6 +50,7 @@ Feature: List users
     When "alice" sends GET "{prev}" to tenant "acme"
     Then the response lists the resources "{alice.id}" in this order
 
+  @operation:listUsers:400
   Scenario: A sort field the operation does not declare is rejected
     When "alice" sends GET "/api/platform/v1/organization/users?sort=status" to tenant "acme"
     Then the response status is 400
@@ -52,11 +58,13 @@ Feature: List users
     And the error source parameter is "sort"
     And the response matches the documented schema
 
+  @operation:listUsers:400
   Scenario: A cursor the service did not make is rejected
     When "alice" sends GET "/api/platform/v1/organization/users?page[after]=not-a-cursor" to tenant "acme"
     Then the response status is 400
     And the error source parameter is "page[after]"
 
+  @operation:listUsers:200
   Scenario: Users are filtered by the roles given to them directly
     Given the organization "acme" has the admin "carol"
     And I remember the admin role of "acme" as "adminRole"
@@ -65,6 +73,7 @@ Feature: List users
     And the response lists 1 resource
     And the response lists the resource "{carol.id}"
 
+  @operation:listUsers:200
   Scenario: Users come with their roles, permissions and teams when included
     Given the organization "acme" has the admin "carol"
     And "alice" created the team "platform" in "acme"
@@ -79,17 +88,20 @@ Feature: List users
     And the response value "/data/0/relationships/teams/data/0/id" is "{platform.id}"
     And the response matches the documented schema
 
+  @operation:listUsers:400
   Scenario: Only declared relationships can be included
     When "alice" sends GET "/api/platform/v1/organization/users?include=effectivePermissions" to tenant "acme"
     Then the response status is 400
     And the error source parameter is "include"
 
+  @operation:listUsers:401
   Scenario: Without a session no users are listed
     When I send GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:listUsers:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/users" to tenant "acme"

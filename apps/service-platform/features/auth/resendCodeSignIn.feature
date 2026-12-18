@@ -7,6 +7,7 @@ Feature: Send a new sign-in code
     Given an organization "acme" with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
 
+  @operation:resendCodeSignIn:200
   Scenario: A new code replaces the previous one
     Given "alice" receives a mail with the subject "Your sign-in code"
     And I remember the text matching "code is (\d{6})" in the mail as "oldCode"
@@ -31,6 +32,7 @@ Feature: Send a new sign-in code
     Then the response status is 200
     And the response value "/data/attributes/status" is "completed"
 
+  @operation:resendCodeSignIn:429
   Scenario: A resend before resendAvailableAt is limited
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/resend-code" to tenant "acme"
     Then the response status is 429
@@ -38,6 +40,7 @@ Feature: Send a new sign-in code
     And the response has the header "Retry-After"
     And the response matches the documented schema
 
+  @operation:resendCodeSignIn:409
   Scenario: A verified sign-in sends no new code
     Given I verified the emailed code of "alice" at tenant "acme"
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/resend-code" to tenant "acme"
@@ -45,6 +48,7 @@ Feature: Send a new sign-in code
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:resendCodeSignIn:404
   Scenario: Another browser does not find the sign-in
     When "alice" sends POST "/api/platform/v1/auth/sign-ins/{signIn}/resend-code" to tenant "acme"
     Then the response status is 404

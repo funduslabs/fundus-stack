@@ -12,6 +12,8 @@ Feature: Update a role
     And "alice" sends GET "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateRole:200
+  @event:platform.role.updated
   Scenario: An owner renames a role and replaces its permissions
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.updated"
     And the request header "If-Match" is "{etag}"
@@ -29,6 +31,7 @@ Feature: Update a role
     And the delivery value "/data/changed" is "[\"name\",\"permissions\"]"
     And SpiceDB has the relationship "role:{Leads.id}#platform_manage_teams@user:*"
 
+  @operation:updateRole:200
   Scenario: Nothing changes when the document repeats the role
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -39,6 +42,7 @@ Feature: Update a role
     Then the response status is 200
     And the response header "ETag" is "{etag}"
 
+  @operation:updateRole:403
   Scenario: A permission the caller does not hold cannot be added
     Given the product "notes" is enabled for the organization "acme"
     And the request header "If-Match" is "{etag}"
@@ -51,6 +55,7 @@ Feature: Update a role
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:updateRole:409
   Scenario: Built-in roles keep their names
     Given I remember the admin role of "acme" as "adminRole"
     And "alice" sends GET "/api/platform/v1/organization/roles/{adminRole}" to tenant "acme"
@@ -65,6 +70,7 @@ Feature: Update a role
     And the response is the error "built_in_role"
     And the response matches the documented schema
 
+  @operation:updateRole:409
   Scenario: The owner role cannot be changed
     Given I remember the owner role of "acme" as "ownerRole"
     And the request header "If-Match" is "*"
@@ -76,6 +82,7 @@ Feature: Update a role
     Then the response status is 409
     And the response is the error "built_in_role"
 
+  @operation:updateRole:200
   Scenario: The member role can change its permissions
     Given I remember the member role of "acme" as "memberRole"
     And the request header "If-Match" is "*"
@@ -88,6 +95,7 @@ Feature: Update a role
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 4 resources
 
+  @operation:updateRole:409
   Scenario: A name another role has is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -98,6 +106,7 @@ Feature: Update a role
     Then the response status is 409
     And the response is the error "role_name_taken"
 
+  @operation:updateRole:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -109,6 +118,7 @@ Feature: Update a role
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:updateRole:422
   Scenario: The document must name the role of the path
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -120,6 +130,7 @@ Feature: Update a role
     And the error source pointer is "/data/id"
     And the response matches the documented schema
 
+  @operation:updateRole:422
   Scenario: Only permissions of the catalogue can be put into a role
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -130,6 +141,7 @@ Feature: Update a role
     Then the response status is 422
     And the error source pointer is "/data/relationships/permissions/data/0"
 
+  @operation:updateRole:428
   Scenario: An update needs If-Match
     Given the request body is:
       """
@@ -140,6 +152,7 @@ Feature: Update a role
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
+  @operation:updateRole:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -150,6 +163,7 @@ Feature: Update a role
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:updateRole:401
   Scenario: Without a session no role is changed
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -159,6 +173,7 @@ Feature: Update a role
     When I send PATCH "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateRole:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

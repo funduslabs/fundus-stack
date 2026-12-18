@@ -9,6 +9,7 @@ Feature: List the roles of a service account
     And "alice" gave the role "admin" to the service account "robot" in "acme"
     And I remember the admin role of "acme" as "adminRole"
 
+  @operation:listServiceAccountRoles:200
   Scenario: An owner lists the roles of a service account
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 200
@@ -17,6 +18,7 @@ Feature: List the roles of a service account
     And the response has the value "/data/0/meta/assignedAt"
     And the response matches the documented schema
 
+  @operation:listServiceAccountRoles:200
   Scenario: Roles are paged
     Given "alice" created the role "Auditors" with the permissions "platform.view_access" in "acme"
     And "alice" gave the role "Auditors" to the service account "robot" in "acme"
@@ -33,19 +35,23 @@ Feature: List the roles of a service account
     Then the response lists the resource "{first}"
     And the response matches the documented schema
 
+  @operation:listServiceAccountRoles:403
   Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:listServiceAccountRoles:404
   Scenario: An unknown service account is not found
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/01900000-0004-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
+  @operation:listServiceAccountRoles:401
   Scenario: Without a credential nothing is listed
     When I send GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:listServiceAccountRoles:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"

@@ -14,6 +14,8 @@ Feature: Change, switch on or switch off a gateway route
     And I remember the response value "/data/id" as "route"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateGatewayRoute:200
+  @event:platform.gateway_route.updated
   Scenario: A service switches its route on and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.gateway_route.updated"
     And the request header "If-Match" is "{etag}"
@@ -33,6 +35,7 @@ Feature: Change, switch on or switch off a gateway route
     And the delivery value "/data/isEnabled" is "true"
     And the delivery value "/data/changed/0" is "url"
 
+  @operation:updateGatewayRoute:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -43,6 +46,7 @@ Feature: Change, switch on or switch off a gateway route
     Then the response status is 412
     And the response matches the documented schema
 
+  @operation:updateGatewayRoute:428
   Scenario: A change without an ETag is refused
     Given the request body is:
       """
@@ -52,6 +56,7 @@ Feature: Change, switch on or switch off a gateway route
     Then the response status is 428
     And the response matches the documented schema
 
+  @operation:updateGatewayRoute:422
   Scenario: A URL the gateway must not reach is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -63,6 +68,7 @@ Feature: Change, switch on or switch off a gateway route
     And the error source pointer is "/data/attributes/url"
     And the response matches the documented schema
 
+  @operation:updateGatewayRoute:400
   Scenario: A document that is no route is a bad request
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -73,6 +79,7 @@ Feature: Change, switch on or switch off a gateway route
     Then the response status is 400
     And the response matches the documented schema
 
+  @operation:updateGatewayRoute:404
   Scenario: The route of another service is not found and stays as it is
     Given the product "wiki" holds a credential for "acme"
     And the request header "If-Match" is "{etag}"
@@ -87,6 +94,7 @@ Feature: Change, switch on or switch off a gateway route
     When "notes" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response value "/data/attributes/isEnabled" is "false"
 
+  @operation:updateGatewayRoute:403
   Scenario: A user switches no route on
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -97,6 +105,7 @@ Feature: Change, switch on or switch off a gateway route
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:updateGatewayRoute:401
   Scenario: Without a credential nobody changes it
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -106,6 +115,7 @@ Feature: Change, switch on or switch off a gateway route
     When I send PATCH "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateGatewayRoute:429
   Scenario: Too many requests are limited
     Given "notes" has used up the rate limit
     And the request header "If-Match" is "{etag}"

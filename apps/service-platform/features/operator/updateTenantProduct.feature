@@ -13,6 +13,7 @@ Feature: Enable or disable a product of a tenant
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/wiki"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateTenantProduct:200
   Scenario: An operator enables a product
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -32,6 +33,7 @@ Feature: Enable or disable a product of a tenant
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
     And the outbox of tenant "acme" holds 1 "platform.product.enabled" event by the operator "{olga.email}" with a time
 
+  @operation:updateTenantProduct:200
   Scenario: An operator disables a product and access ends at once
     Given the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -53,6 +55,7 @@ Feature: Enable or disable a product of a tenant
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
     Then the response status is 404
 
+  @operation:updateTenantProduct:200
   Scenario: A product that was disabled is told so
     Given the product "wiki" is enabled for the organization "acme"
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/wiki"
@@ -66,6 +69,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 200
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.disabled" whose "/data/productId" is "wiki"
 
+  @operation:updateTenantProduct:200
   Scenario: Enabling a product again restores its permissions
     Given the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -89,6 +93,8 @@ Feature: Enable or disable a product of a tenant
     And the response value "/data/attributes/activeUsers" is "2"
     And SpiceDB has the relationship "tenant:{acme.id}#enabled_notes@product:notes"
 
+  @operation:updateTenantProduct:200
+  @event:platform.product.disabled
   Scenario: Sending the current value changes nothing and emits no event
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -101,6 +107,7 @@ Feature: Enable or disable a product of a tenant
     And the outbox of tenant "acme" holds no "platform.product.disabled" event
     And the outbox of tenant "acme" holds no "platform.product.enabled" event
 
+  @operation:updateTenantProduct:422
   Scenario: Another product id in the document is rejected
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -112,6 +119,7 @@ Feature: Enable or disable a product of a tenant
     And the error source pointer is "/data/id"
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:404
   Scenario: An unknown product is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -123,6 +131,7 @@ Feature: Enable or disable a product of a tenant
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:404
   Scenario: An unknown tenant is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -133,6 +142,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:updateTenantProduct:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -143,6 +153,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 412
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:428
   Scenario: Without If-Match the change is refused
     Given the request body is:
       """
@@ -152,6 +163,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 428
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:404
   Scenario: Tenant origins do not serve operator operations
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -161,6 +173,7 @@ Feature: Enable or disable a product of a tenant
     When "alice" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki" to tenant "acme"
     Then the response status is 404
 
+  @operation:updateTenantProduct:401
   Scenario: Changing the products of a tenant needs an operator session
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -171,6 +184,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:403
   Scenario: Changing the products of a tenant needs the permission operator
     Given "otto" is signed in as an operator who does not hold the permission operator
     And the request header "If-Match" is "{etag}"
@@ -183,6 +197,7 @@ Feature: Enable or disable a product of a tenant
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:updateTenantProduct:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     And the request header "If-Match" is "{etag}"

@@ -7,6 +7,7 @@ Feature: List who was given a permission
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "platform.manage_teams" to "bob" in "acme"
 
+  @operation:listPermissionAssignees:200
   Scenario: An owner lists the assignees of a permission
     When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
     Then the response status is 200
@@ -15,6 +16,7 @@ Feature: List who was given a permission
     And the response has the value "/data/0/meta/assignedAt"
     And the response matches the documented schema
 
+  @operation:listPermissionAssignees:200
   Scenario: Assignees are paged
     Given the organization "acme" has the member "carol"
     And "alice" gave the permission "platform.manage_teams" to "carol" in "acme"
@@ -29,23 +31,28 @@ Feature: List who was given a permission
     When "alice" sends GET "{prev}" to tenant "acme"
     Then the response lists the resource "{first}"
 
+  @operation:listPermissionAssignees:200
   Scenario: Permissions held through roles are not listed
     When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_users/relationships/assignees" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:listPermissionAssignees:403
   Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:listPermissionAssignees:404
   Scenario: An unknown permission is not found
     When "alice" sends GET "/api/platform/v1/organization/permissions/platform.fly/relationships/assignees" to tenant "acme"
     Then the response status is 404
 
+  @operation:listPermissionAssignees:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
     Then the response status is 401
 
+  @operation:listPermissionAssignees:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"

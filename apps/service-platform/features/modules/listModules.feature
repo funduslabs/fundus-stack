@@ -10,6 +10,7 @@ Feature: List the modules of the user interface
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:listModules:200
   Scenario: Modules of the installation come first in the order of the configuration, then the customer modules in the order of registration
     Given the product "wiki" is enabled for the organization "acme"
     And the product "notes" is enabled for the organization "acme"
@@ -37,6 +38,7 @@ Feature: List the modules of the user interface
     And the response has no value "/data/2/attributes/url"
     And the response matches the documented schema
 
+  @operation:listModules:200
   Scenario: A product that is not enabled is missing, and so is one without a module address
     Given the product "notes" is enabled for the organization "acme"
     And the product "wonky" is enabled for the organization "acme"
@@ -44,6 +46,7 @@ Feature: List the modules of the user interface
     Then the response status is 200
     And the response lists the resources "notes" in this order
 
+  @operation:listModules:200
   Scenario: A product that is not enabled any more is missing again
     Given the product "notes" is enabled for the organization "acme"
     And the product "wiki" is enabled for the organization "acme"
@@ -51,6 +54,7 @@ Feature: List the modules of the user interface
     When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response lists the resources "wiki" in this order
 
+  @operation:listModules:200
   Scenario: A customer module that is switched off is missing until it is switched on
     Given the request body is:
       """
@@ -70,6 +74,7 @@ Feature: List the modules of the user interface
     When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response lists the resources "x-orders" in this order
 
+  @operation:listModules:200
   Scenario: The customer modules of another organization are not listed
     Given an organization "globex" with the owner "gary"
     And the request body is:
@@ -80,6 +85,7 @@ Feature: List the modules of the user interface
     When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:listModules:200
   Scenario: The list is paged and can be read from the end
     Given the product "notes" is enabled for the organization "acme"
     And the product "wiki" is enabled for the organization "acme"
@@ -93,12 +99,14 @@ Feature: List the modules of the user interface
     And the response value "/data/0/attributes/source" is "installation"
     And the response has no value "/data/0/attributes/name"
 
+  @operation:listModules:400
   Scenario: Only declared query parameters are accepted
     When "bob" sends GET "/api/platform/v1/organization/modules?sort=name" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:listModules:403
   Scenario: A service account without the permission gets forbidden
     Given the organization "acme" has the service account "robot"
     When "robot" sends GET "/api/platform/v1/organization/modules" to tenant "acme"
@@ -106,12 +114,14 @@ Feature: List the modules of the user interface
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:listModules:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/modules" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:listModules:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     When "bob" sends GET "/api/platform/v1/organization/modules" to tenant "acme"

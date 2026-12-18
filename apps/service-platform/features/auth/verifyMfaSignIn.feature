@@ -4,6 +4,7 @@ Feature: Verify the second factor of a sign-in
   first code of an app enrolled during sign-in activates it and returns its
   recovery codes once.
 
+  @operation:verifyMfaSignIn:200
   Scenario: An operator activates the enrolled app and is signed in
     Given "olga" is an operator
     And I started an operator sign-in of "olga"
@@ -29,6 +30,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 200
     And the response value "/data/attributes/principalType" is "operator"
 
+  @operation:verifyMfaSignIn:200
   Scenario: A user signs in with a code of the authenticator app
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
@@ -43,6 +45,7 @@ Feature: Verify the second factor of a sign-in
     And the response value "/data/attributes/status" is "completed"
     And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
 
+  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:422
   Scenario: A user signs in with a recovery code, which is then spent
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
@@ -71,6 +74,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 422
     And the error source pointer is "/data/attributes/recoveryCode"
 
+  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:422
   Scenario: A wrong code uses an attempt
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
@@ -86,6 +90,7 @@ Feature: Verify the second factor of a sign-in
     And the error source pointer is "/data/attributes/code"
     And the response matches the documented schema
 
+  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:409
   Scenario: A code before the email code is verified is a conflict
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
@@ -98,6 +103,7 @@ Feature: Verify the second factor of a sign-in
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:verifyMfaSignIn:409
   Scenario: A code before an app is enrolled is a conflict
     Given "olga" is an operator
     And I started an operator sign-in of "olga"
@@ -109,6 +115,7 @@ Feature: Verify the second factor of a sign-in
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-mfa"
     Then the response status is 409
 
+  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:404
   Scenario: Another browser does not find the sign-in
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
@@ -120,6 +127,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 404
     And the response matches the documented schema
 
+  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:429
   Scenario: Requests per client are limited
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"

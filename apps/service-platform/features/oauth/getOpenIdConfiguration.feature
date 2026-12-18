@@ -2,6 +2,7 @@ Feature: OpenID Connect Discovery
   The Authorization Server Metadata plus the OpenID Connect fields; both
   documents agree on every shared field.
 
+  @operation:getOpenIdConfiguration:200
   Scenario: The tenant's OpenID configuration
     Given an organization "acme" with the owner "alice"
     When I send GET "/.well-known/openid-configuration" to tenant "acme"

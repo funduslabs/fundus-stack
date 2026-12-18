@@ -6,6 +6,7 @@ Feature: Create a team
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:createTeam:201
   Scenario: An owner creates a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.created"
     And the request body is:
@@ -24,6 +25,7 @@ Feature: Create a team
     When "bob" sends GET "/api/platform/v1/organization/teams/{team}" to tenant "acme"
     Then the response status is 200
 
+  @operation:createTeam:201
   Scenario: An owner creates a subteam
     Given "alice" created the team "platform" in "acme"
     And the request body is:
@@ -36,6 +38,7 @@ Feature: Create a team
     And I remember the response value "/data/id" as "backend"
     And SpiceDB has the relationship "team:{backend}#parent@team:{platform.id}"
 
+  @operation:createTeam:422
   Scenario: An unknown parent is refused
     Given the request body is:
       """
@@ -47,6 +50,7 @@ Feature: Create a team
     And the error source pointer is "/data/relationships/parent/data"
     And the response matches the documented schema
 
+  @operation:createTeam:201 @operation:createTeam:409
   Scenario: An externalId another team has is refused
     Given the request body is:
       """
@@ -62,6 +66,7 @@ Feature: Create a team
     And the response is the error "external_id_taken"
     And the response matches the documented schema
 
+  @operation:createTeam:400
   Scenario: A team without a name is refused
     Given the request body is:
       """
@@ -71,6 +76,7 @@ Feature: Create a team
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createTeam:403
   Scenario: A member without the permission gets forbidden
     Given the request body is:
       """
@@ -81,6 +87,7 @@ Feature: Create a team
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createTeam:401
   Scenario: Without a session nothing is created
     Given the request body is:
       """
@@ -89,6 +96,7 @@ Feature: Create a team
     When I send POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 401
 
+  @operation:createTeam:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

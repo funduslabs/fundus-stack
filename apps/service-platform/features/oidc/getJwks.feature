@@ -10,6 +10,7 @@ Feature: Signing keys of platform JWTs
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
 
+  @operation:getJwks:200
   Scenario: The JWKS is public and cacheable on every host
     When I send GET "/api/platform/v1/auth/oauth/jwks" to tenant "acme"
     Then the response status is 200
@@ -21,6 +22,7 @@ Feature: Signing keys of platform JWTs
     When I send GET "/api/platform/v1/auth/oauth/jwks"
     Then the response status is 200
 
+  @operation:getJwks:200
   Scenario: Keys rotate with an overlap
     # The gateway keeps a JWT for its caller while it is valid, so each call that must be signed comes from another user.
     Given the organization "acme" has the member "bob"

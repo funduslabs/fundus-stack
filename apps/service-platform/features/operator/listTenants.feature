@@ -8,6 +8,7 @@ Feature: List tenants
     And a tenant "globex"
     And a tenant "initech"
 
+  @operation:listTenants:200
   Scenario: An operator filters tenants by slug
     When "olga" sends GET "/api/platform/v1/tenants?filter[slug]={globex.slug}"
     Then the response status is 200
@@ -16,6 +17,7 @@ Feature: List tenants
     And the response value "/data/0/attributes/name" is "globex"
     And the response value "/links/next" is "null"
 
+  @operation:listTenants:200
   Scenario: Pages follow each other with cursors
     When "olga" sends GET "/api/platform/v1/tenants?filter[search]={scenario}&page[size]=2"
     Then the response status is 200
@@ -32,6 +34,7 @@ Feature: List tenants
     Then the response value "/data/0/id" is "{acme.id}"
     And the response value "/data/1/id" is "{globex.id}"
 
+  @operation:listTenants:200
   Scenario: Tenants sort by name, descending
     When "olga" sends GET "/api/platform/v1/tenants?filter[search]={scenario}&sort=-name&fields[tenants]=name"
     Then the response status is 200
@@ -40,6 +43,7 @@ Feature: List tenants
       { "data": [{ "id": "{initech.id}", "attributes": { "name": "initech" } }, { "id": "{globex.id}" }, { "id": "{acme.id}" }] }
       """
 
+  @operation:listTenants:200
   Scenario: A status filter without matches is an empty page
     When "olga" sends GET "/api/platform/v1/tenants?filter[search]={scenario}&filter[status]=suspended"
     Then the response status is 200
@@ -48,6 +52,7 @@ Feature: List tenants
       { "data": [] }
       """
 
+  @operation:listTenants:400
   Scenario: An undeclared sort field is rejected
     When "olga" sends GET "/api/platform/v1/tenants?sort=slug"
     Then the response status is 400
@@ -55,11 +60,13 @@ Feature: List tenants
     And the error source parameter is "sort"
     And the response matches the documented schema
 
+  @operation:listTenants:401
   Scenario: Listing tenants needs an operator session
     When I send GET "/api/platform/v1/tenants"
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:listTenants:403
   Scenario: Listing tenants needs the permission operator
     Given "otto" is signed in as an operator who does not hold the permission operator
     When "otto" sends GET "/api/platform/v1/tenants"
@@ -67,6 +74,7 @@ Feature: List tenants
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:listTenants:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     When "olga" sends GET "/api/platform/v1/tenants"

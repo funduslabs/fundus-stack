@@ -44,6 +44,7 @@ Feature: Organizations stay apart
     And "gary" sends POST "/api/platform/v1/auth/local-modules" to tenant "globex"
     And I remember the response value "/data/id" as "garyLocalModule"
 
+  @operation:listServiceAccountPermissions:404
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
     Then the resource of the other organization is not found
@@ -78,6 +79,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/customer-services/{garyService}            |
       | /api/platform/v1/organization/customer-modules/{garyModule}              |
 
+  @operation:updateInvitation:404 @operation:updateRole:404 @operation:updateServiceAccount:404 @operation:updateTeam:404
   Scenario Outline: Changing a resource of another organization is not found
     Given the request header "If-Match" is "*"
     And the request body is:
@@ -100,6 +102,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/customer-modules/{garyModule} | { "data": { "type": "customer-modules", "id": "{garyModule}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/auth/local-modules/{garyLocalModule} | { "data": { "type": "local-modules", "id": "{garyLocalModule}", "attributes": { "enabled": false } } } |
 
+  @operation:deleteRole:404 @operation:deleteServiceAccount:404 @operation:deleteTeam:404 @operation:deleteUser:404 @operation:deleteUserSessions:404 @operation:resendInvitation:404
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
     When "alice" sends <method> "<path>" to tenant "acme"
@@ -144,6 +147,7 @@ Feature: Organizations stay apart
       | path                                                                 | body                                                                                     |
       | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/verify | { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }                   |
 
+  @operation:addTeamMembers:404 @operation:deleteTeamMembers:404
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:
       """
@@ -158,6 +162,7 @@ Feature: Organizations stay apart
       | POST   |
       | DELETE |
 
+  @operation:addServiceAccountPermissions:404 @operation:addTeamPermissions:404 @operation:deleteServiceAccountPermissions:404 @operation:deleteServiceAccountRoles:404 @operation:deleteTeamPermissions:404 @operation:deleteUserPermissions:404 @operation:deleteUserRoles:404
   Scenario Outline: Giving or taking access in another organization is not found
     Given the request body is:
       """
@@ -182,6 +187,7 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
 
+  @operation:createServiceAccountCredential:404
   Scenario: Creating a credential for a service account of another organization is not found
     Given the request body is:
       """
@@ -272,6 +278,7 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
     Then the response lists 0 resources
 
+  @event:platform.organization.updated
   Scenario: Webhooks get only their own organization's events
     Given "gary" subscribed the webhook receiver of tenant "globex" to "platform.organization.updated"
     And the request header "If-Match" is "*"

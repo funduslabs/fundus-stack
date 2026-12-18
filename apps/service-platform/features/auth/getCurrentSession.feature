@@ -2,6 +2,7 @@ Feature: Read the current session
   `GET /auth/sessions/current` shows the session of the request: a user's
   session on the tenant host, an operator's on the operator address.
 
+  @operation:getCurrentSession:200
   Scenario: A user reads the session
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
@@ -18,6 +19,7 @@ Feature: Read the current session
       }
       """
 
+  @operation:getCurrentSession:200
   Scenario: Sparse fieldsets keep only the requested attributes
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/sessions/current?fields[sessions]=mfa" to tenant "acme"
@@ -27,6 +29,7 @@ Feature: Read the current session
       { "data": { "attributes": { "mfa": false } } }
       """
 
+  @operation:getCurrentSession:200
   Scenario: An operator reads the session on the operator address
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/auth/sessions/current"
@@ -37,6 +40,7 @@ Feature: Read the current session
       { "data": { "attributes": { "principalType": "operator", "email": "{olga.email}", "mfa": true }, "relationships": { "user": { "data": null } } } }
       """
 
+  @operation:getCurrentSession:401
   Scenario: A request without a session is unauthenticated
     Given an organization "acme" with the owner "alice"
     When I send GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
@@ -44,6 +48,7 @@ Feature: Read the current session
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:getCurrentSession:404
   Scenario: A host without a tenant is not found
     Given an organization "acme" with the owner "alice"
     And the request header "Host" is "nobody-{scenario}.platform.test"
@@ -52,6 +57,7 @@ Feature: Read the current session
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:getCurrentSession:429
   Scenario: Requests per client are limited
     Given an organization "acme" with the owner "alice"
     And "alice" has used up the rate limit

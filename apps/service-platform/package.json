@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate && oxfmt migrations",
     "typecheck": "tsc --noEmit",
     "test:features": "node scripts/resetCoverage.ts && node scripts/runFeatures.ts && node scripts/checkApiCoverage.ts && node scripts/checkContractCoverage.ts",
-    "config:check": "node scripts/checkConfig.ts"
+    "config:check": "node scripts/checkConfig.ts",
+    "features:check": "node scripts/checkScenarioTags.ts"
   },
   "dependencies": {
     "@fundusstack/authz": "workspace:^",

@@ -280,6 +280,7 @@ Feature: Service accounts sign in with client credentials
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
+  @event:platform.service_account_credential.revoked
   Scenario: Deleting a service account ends its credentials
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account_credential.revoked"
     And the request header "If-Match" is "*"

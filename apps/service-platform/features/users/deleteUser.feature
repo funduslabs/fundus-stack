@@ -11,6 +11,7 @@ Feature: Delete a user (GDPR erasure)
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  @operation:deleteUser:204
   Scenario: An owner deletes a member
     Given "alice" created the team "eng" in "acme"
     And "alice" added "bob" to the team "eng" in "acme"
@@ -33,6 +34,7 @@ Feature: Delete a user (GDPR erasure)
     When "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 201
 
+  @operation:deleteUser:409
   Scenario: The last active owner cannot be deleted
     Given "alice" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
     And I remember the response header "ETag" as "aliceEtag"
@@ -51,23 +53,27 @@ Feature: Delete a user (GDPR erasure)
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:deleteUser:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 412
     And the response matches the documented schema
 
+  @operation:deleteUser:428
   Scenario: Without If-Match nothing is deleted
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 428
     And the response matches the documented schema
 
+  @operation:deleteUser:401
   Scenario: Without a session nothing is deleted
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:deleteUser:429
   Scenario: Requests per client are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

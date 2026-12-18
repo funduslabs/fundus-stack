@@ -7,6 +7,7 @@ Feature: Revoke all of a user's sessions
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:deleteUserSessions:204
   Scenario: A user signs out its other devices
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.session.revoked"
     And "bobPhone" has a copy of the cookies of "bob"
@@ -20,6 +21,7 @@ Feature: Revoke all of a user's sessions
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
 
+  @operation:deleteUserSessions:204
   Scenario: An owner signs a user out everywhere
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 204
@@ -35,10 +37,12 @@ Feature: Revoke all of a user's sessions
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
 
+  @operation:deleteUserSessions:401
   Scenario: Without a session nothing is revoked
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteUserSessions:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"

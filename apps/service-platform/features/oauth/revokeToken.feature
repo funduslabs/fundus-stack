@@ -10,6 +10,8 @@ Feature: Revoke an access or refresh token
     And "alice" signed in to the application "mcp" with the scope "openid email" in "acme"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
+  @operation:revokeToken:200
+  @event:platform.token.revoked
   Scenario: Revoking the refresh token ends the grant
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
     And the request body is:
@@ -23,6 +25,7 @@ Feature: Revoke an access or refresh token
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
 
+  @operation:revokeToken:200
   Scenario: Revoking the access token ends only it
     Given the request body is:
       """
@@ -40,6 +43,7 @@ Feature: Revoke an access or refresh token
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
 
+  @operation:revokeToken:200
   Scenario: Unknown and foreign tokens answer the same
     Given the application "other" is registered in "acme"
     And the request body is:
@@ -58,6 +62,7 @@ Feature: Revoke an access or refresh token
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 200
 
+  @operation:revokeToken:400
   Scenario: Product credentials cannot be revoked
     Given the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
@@ -70,6 +75,7 @@ Feature: Revoke an access or refresh token
     And the response is the OAuth error "unsupported_token_type"
     And the response matches the documented schema
 
+  @operation:revokeToken:400
   Scenario: A missing token is a bad request
     Given the request body is:
       """
@@ -79,6 +85,7 @@ Feature: Revoke an access or refresh token
     Then the response status is 400
     And the response is the OAuth error "invalid_request"
 
+  @operation:revokeToken:200 @operation:revokeToken:401
   Scenario: A confidential client must authenticate
     Given the application "portal" is registered in "acme" with "client_secret_basic"
     And the request body is:
@@ -106,6 +113,7 @@ Feature: Revoke an access or refresh token
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
+  @operation:revokeToken:200
   Scenario: A client with a key revokes with a signed assertion
     Given the application "signer" is registered in "acme" with its public key
     And I remember a client assertion of "signer" for tenant "acme" with the audience "http://{acme.host}/api/platform/v1/auth/oauth/revoke" as "assertion"
@@ -116,6 +124,7 @@ Feature: Revoke an access or refresh token
     When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
     Then the response status is 200
 
+  @operation:revokeToken:429
   Scenario: Too many requests are limited
     Given I have used up my rate limit
     And the request body is:

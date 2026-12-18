@@ -3,6 +3,8 @@ Feature: Remove an authenticator app
   active app needs a recently confirmed session, and the last active app
   stays while MFA is required.
 
+  @operation:deleteUserMfaFactor:204
+  @event:platform.mfa_factor.deleted
   Scenario: A pending app is removed
     Given an organization "acme" with the owner "alice"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.deleted"
@@ -19,6 +21,7 @@ Feature: Remove an authenticator app
     When "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:deleteUserMfaFactor:204
   Scenario: An active app is removed and the user is no longer mfaEnabled
     Given an organization "acme" with the owner "alice"
     And the request body is:
@@ -39,6 +42,7 @@ Feature: Remove an authenticator app
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response value "/data/attributes/mfaEnabled" is "false"
 
+  @operation:deleteUserMfaFactor:409
   Scenario: The last active app stays while the organization requires MFA
     Given an organization "acme" that requires MFA with the owner "alice"
     And "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
@@ -48,6 +52,7 @@ Feature: Remove an authenticator app
     And the response is the error "mfa_required"
     And the response matches the documented schema
 
+  @operation:deleteUserMfaFactor:403
   Scenario: Removing an active app needs a recently confirmed session
     Given an organization "acme" that requires MFA with the owner "alice"
     And "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
@@ -58,6 +63,7 @@ Feature: Remove an authenticator app
     And the response is the error "reauthentication_required"
     And the response matches the documented schema
 
+  @operation:deleteUserMfaFactor:404
   Scenario: Another user's app is not found
     Given an organization "acme" that requires MFA with the owner "alice"
     And the organization "acme" has the member "bob"
@@ -68,17 +74,20 @@ Feature: Remove an authenticator app
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:deleteUserMfaFactor:401
   Scenario: Without a session nothing is removed
     Given an organization "acme" with the owner "alice"
     When I send DELETE "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteUserMfaFactor:429
   Scenario: Too many requests are limited
     Given an organization "acme" with the owner "alice"
     And "alice" has used up the rate limit
     When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 429
 
+  @operation:deleteUserMfaFactor:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given an organization "acme" with the owner "alice"
     And the request body is:
@@ -93,6 +102,7 @@ Feature: Remove an authenticator app
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:deleteUserMfaFactor:204
   Scenario: The current ETag is accepted
     Given an organization "acme" with the owner "alice"
     And the request body is:

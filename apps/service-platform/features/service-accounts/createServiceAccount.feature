@@ -8,6 +8,8 @@ Feature: Create a service account
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:createServiceAccount:201
+  @event:platform.service_account.created
   Scenario: An owner creates a service account owned by a member
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.created"
     And I remember the time in 3600 seconds as "inAnHour"
@@ -29,12 +31,14 @@ Feature: Create a service account
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:{ci}"
     And SpiceDB has the relationship "service_account:{ci}#tenant@tenant:{acme.id}"
 
+  @operation:createServiceAccount:201
   Scenario: A new service account holds no permission
     Given the organization "acme" has the service account "robot"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200
     And the response lists 0 resources
 
+  @operation:createServiceAccount:201 @operation:createServiceAccount:409
   Scenario: A name is used once in an organization
     Given the organization "acme" has the service account "robot"
     And the request body is:
@@ -48,6 +52,7 @@ Feature: Create a service account
     And the error source pointer is "/data/attributes/name"
     And the response matches the documented schema
 
+  @operation:createServiceAccount:422
   Scenario: The owner must be an active user of the organization
     Given the request body is:
       """
@@ -60,6 +65,7 @@ Feature: Create a service account
     And the error source pointer is "/data/relationships/owner/data"
     And the response matches the documented schema
 
+  @operation:createServiceAccount:422
   Scenario: The expiry must be in the future
     Given I remember the time in -60 seconds as "aMinuteAgo"
     And the request body is:
@@ -71,6 +77,7 @@ Feature: Create a service account
     Then the response status is 422
     And the error source pointer is "/data/attributes/expiresAt"
 
+  @operation:createServiceAccount:400
   Scenario: A document without an owner is invalid
     Given the request body is:
       """
@@ -80,6 +87,7 @@ Feature: Create a service account
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createServiceAccount:403
   Scenario: A member without the permission gets forbidden
     Given the request body is:
       """
@@ -91,6 +99,7 @@ Feature: Create a service account
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createServiceAccount:401
   Scenario: Without a credential nothing is created
     Given the request body is:
       """
@@ -100,6 +109,7 @@ Feature: Create a service account
     When I send POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     Then the response status is 401
 
+  @operation:createServiceAccount:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

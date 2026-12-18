@@ -8,6 +8,8 @@ Feature: Create a role
     And the organization "acme" has the member "bob"
     And the organization "acme" has the admin "carol"
 
+  @operation:createRole:201
+  @event:platform.role.created
   Scenario: An owner creates a role
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.created"
     And the request body is:
@@ -26,6 +28,7 @@ Feature: Create a role
     And SpiceDB has the relationship "role:{role}#platform_manage_teams@user:*"
     And SpiceDB has the relationship "tenant:{acme.id}#role@role:{role}"
 
+  @operation:createRole:403
   Scenario: A role cannot contain a permission the creator does not hold
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -37,6 +40,7 @@ Feature: Create a role
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:createRole:409
   Scenario: Role names are unique in the organization
     Given the request body is:
       """
@@ -48,6 +52,7 @@ Feature: Create a role
     And the error source pointer is "/data/attributes/name"
     And the response matches the documented schema
 
+  @operation:createRole:422
   Scenario: Only permissions of the catalogue can be put into a role
     Given the request body is:
       """
@@ -59,6 +64,7 @@ Feature: Create a role
     And the error source pointer is "/data/relationships/permissions/data/0"
     And the response matches the documented schema
 
+  @operation:createRole:400
   Scenario: A role needs a name
     Given the request body is:
       """
@@ -68,6 +74,7 @@ Feature: Create a role
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createRole:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
@@ -78,6 +85,7 @@ Feature: Create a role
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createRole:401
   Scenario: Without a session no role is created
     Given the request body is:
       """
@@ -86,6 +94,7 @@ Feature: Create a role
     When I send POST "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:createRole:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

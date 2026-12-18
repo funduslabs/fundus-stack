@@ -8,6 +8,8 @@ Feature: Register an application (Dynamic Client Registration)
     Given an organization "acme" with the owner "alice"
     And the request header "Content-Type" is "application/json"
 
+  @operation:registerClient:201
+  @event:platform.application.registered
   Scenario: A public client registers with defaults
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.registered"
     And the request body is:
@@ -26,6 +28,7 @@ Feature: Register an application (Dynamic Client Registration)
     And I remember the response value "/client_id" as "claude"
     And the webhook receiver receives a delivery of "platform.application.registered" whose "/data/applicationId" is "{claude}"
 
+  @operation:registerClient:201
   Scenario: A confidential client gets its secret once
     Given the request body is:
       """
@@ -38,6 +41,7 @@ Feature: Register an application (Dynamic Client Registration)
     And the response value "/scope" is "openid email"
     And the response matches the documented schema
 
+  @operation:registerClient:201
   Scenario: A client with a public key gets no secret
     Given the request body is:
       """
@@ -50,6 +54,7 @@ Feature: Register an application (Dynamic Client Registration)
     And the response has no value "/client_secret"
     And the response matches the documented schema
 
+  @operation:registerClient:400
   Scenario Outline: Client keys that cannot be registered (<case>)
     Given the request body is:
       """
@@ -70,6 +75,7 @@ Feature: Register an application (Dynamic Client Registration)
       | no http URL          | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "ftp://app.example.com/jwks"                                                  |
       | another method       | "token_endpoint_auth_method": "client_secret_jwt" |
 
+  @operation:registerClient:400
   Scenario Outline: A redirect URI that cannot be registered (<case>)
     Given the request body is:
       """
@@ -87,6 +93,7 @@ Feature: Register an application (Dynamic Client Registration)
       | a wildcard             | https://*.example.com/callback       |
       | no URI at all          | callback                             |
 
+  @operation:registerClient:400
   Scenario Outline: Other metadata that cannot be registered (<case>)
     Given the request body is:
       """
@@ -103,6 +110,7 @@ Feature: Register an application (Dynamic Client Registration)
       | an http logo                | "logo_uri": "http://app.example.com/logo.png"   |
       | a non-identity scope        | "scope": "openid admin"                         |
 
+  @operation:registerClient:429
   Scenario: Registration is rate-limited per client address
     Given I have used up my rate limit
     And the request body is:

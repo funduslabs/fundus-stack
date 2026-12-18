@@ -9,6 +9,7 @@ Feature: Enter a local module
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
 
+  @operation:createLocalModule:201
   Scenario: A user enters a local module
     Given the request body is:
       """
@@ -23,6 +24,7 @@ Feature: Enter a local module
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:createLocalModule:201
   Scenario: A local module may replace a product and may be switched off from the start
     Given the request body is:
       """
@@ -32,6 +34,7 @@ Feature: Enter a local module
     Then the response status is 201
     And the response value "/data/attributes/enabled" is "false"
 
+  @operation:createLocalModule:201
   Scenario: Two users may enter the same slug
     Given the request body is:
       """
@@ -45,6 +48,7 @@ Feature: Enter a local module
     When "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
     Then the response status is 201
 
+  @operation:createLocalModule:201 @operation:createLocalModule:409
   Scenario: A slug the user already has is a conflict
     Given the request body is:
       """
@@ -61,6 +65,7 @@ Feature: Enter a local module
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
 
+  @operation:createLocalModule:400
   Scenario Outline: A slug that is no name is refused
     Given the request body is:
       """
@@ -80,6 +85,7 @@ Feature: Enter a local module
       | -x         |
       | x-in voice |
 
+  @operation:createLocalModule:422
   Scenario Outline: An address that is not on the developer's machine is refused
     Given the request body is:
       """
@@ -104,6 +110,7 @@ Feature: Enter a local module
       | http://localhost:5173/?key=1         |
       | http://localhost:5173/#top           |
 
+  @operation:createLocalModule:400
   Scenario: A text that is no URL is a bad request
     Given the request body is:
       """
@@ -113,6 +120,7 @@ Feature: Enter a local module
     Then the response status is 400
     And the error source pointer is "/data/attributes/url"
 
+  @operation:createLocalModule:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "carl"
     And the request body is:
@@ -124,6 +132,7 @@ Feature: Enter a local module
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createLocalModule:401
   Scenario: Without a session nobody enters a local module
     Given the request body is:
       """
@@ -134,6 +143,7 @@ Feature: Enter a local module
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createLocalModule:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     And the request body is:

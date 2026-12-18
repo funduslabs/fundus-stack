@@ -3,6 +3,7 @@ Feature: Accept an invitation
   an `invitation-acceptances` document, never in path or query, and signs the new user in without an email code, since the link proves the
   address. The owner invitation of a new tenant makes the user its owner.
 
+  @operation:createInvitationAcceptance:201
   Scenario: The invited owner joins and is signed in
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -24,6 +25,7 @@ Feature: Accept an invitation
     And SpiceDB has the relationship "tenant:{acme.id}#owner@user:{bobId}"
     And SpiceDB has the relationship "tenant:{acme.id}#member@user:{bobId}"
 
+  @operation:createInvitationAcceptance:201
   Scenario: A tenant that requires MFA asks the new user to enrol
     Given a tenant "acme" that requires MFA with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -39,6 +41,7 @@ Feature: Accept an invitation
     And the response sets the cookie "fundus_sign_in" with "HttpOnly; Secure"
     And the response sets no cookie "__Host-fundus_session"
 
+  @operation:createInvitationAcceptance:201 @operation:createInvitationAcceptance:422
   Scenario: An invitation is accepted only once
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -60,6 +63,7 @@ Feature: Accept an invitation
     And the error source pointer is "/data/attributes/token"
     And the response matches the documented schema
 
+  @operation:createInvitationAcceptance:201 @operation:createInvitationAcceptance:409
   Scenario: A repeated acceptance with the same Idempotency-Key keeps no answer
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -82,6 +86,7 @@ Feature: Accept an invitation
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:createInvitationAcceptance:422
   Scenario: An expired invitation cannot be accepted
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -95,6 +100,7 @@ Feature: Accept an invitation
     And I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "acme"
     Then the response status is 422
 
+  @operation:createInvitationAcceptance:422
   Scenario: The token of another tenant is not valid here
     Given a tenant "acme" with the invited owner "bob"
     And a tenant "globex"
@@ -108,6 +114,7 @@ Feature: Accept an invitation
     When I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "globex"
     Then the response status is 422
 
+  @operation:createInvitationAcceptance:429
   Scenario: Requests per client are limited
     Given a tenant "acme"
     And I have used up my rate limit

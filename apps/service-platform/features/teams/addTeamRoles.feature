@@ -15,6 +15,7 @@ Feature: Give roles to a team
     And I remember the admin role of "acme" as "adminRole"
     And I remember the owner role of "acme" as "ownerRole"
 
+  @operation:addTeamRoles:204
   Scenario: The members of a team hold its role
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.assigned"
     And the request body is:
@@ -31,6 +32,7 @@ Feature: Give roles to a team
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 403
 
+  @operation:addTeamRoles:204
   Scenario: With its subteams a role reaches their members too
     Given the request body is:
       """
@@ -42,6 +44,7 @@ Feature: Give roles to a team
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 
+  @operation:addTeamRoles:204
   Scenario: Giving a role again changes its meta
     Given "alice" gave the role "admin" to the team "platform" in "acme"
     And the request body is:
@@ -55,6 +58,7 @@ Feature: Give roles to a team
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 
+  @operation:addTeamRoles:403
   Scenario: Only owners give the owner role
     Given the request body is:
       """
@@ -65,6 +69,7 @@ Feature: Give roles to a team
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:addTeamRoles:409
   Scenario: The member role is held by every active user
     Given I remember the member role of "acme" as "memberRole"
     And the request body is:
@@ -76,6 +81,7 @@ Feature: Give roles to a team
     And the response is the error "built_in_role"
     And the response matches the documented schema
 
+  @operation:addTeamRoles:422
   Scenario: An unknown role is refused
     Given the request body is:
       """
@@ -86,6 +92,7 @@ Feature: Give roles to a team
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
+  @operation:addTeamRoles:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
@@ -95,6 +102,7 @@ Feature: Give roles to a team
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:addTeamRoles:404
   Scenario: An unknown team is not found
     Given the request body is:
       """
@@ -103,6 +111,7 @@ Feature: Give roles to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
+  @operation:addTeamRoles:401
   Scenario: Without a session nothing is given
     Given the request body is:
       """
@@ -111,6 +120,7 @@ Feature: Give roles to a team
     When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:addTeamRoles:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

@@ -9,6 +9,7 @@ Feature: List the roles of a team
     And "alice" gave the role "admin" to the team "platform" with its subteams in "acme"
     And I remember the admin role of "acme" as "adminRole"
 
+  @operation:listTeamRoles:200
   Scenario: An owner lists the roles of a team
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 200
@@ -17,6 +18,7 @@ Feature: List the roles of a team
     And the response value "/data/0/meta/includeSubteams" is "true"
     And the response matches the documented schema
 
+  @operation:listTeamRoles:200
   Scenario: Roles are paged
     Given "alice" created the role "Auditors" with the permissions "platform.view_access" in "acme"
     And "alice" gave the role "Auditors" to the team "platform" in "acme"
@@ -33,19 +35,23 @@ Feature: List the roles of a team
     Then the response lists the resource "{first}"
     And the response matches the documented schema
 
+  @operation:listTeamRoles:403
   Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:listTeamRoles:404
   Scenario: An unknown team is not found
     When "alice" sends GET "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
+  @operation:listTeamRoles:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:listTeamRoles:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"

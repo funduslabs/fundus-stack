@@ -6,6 +6,7 @@ Feature: Count the unused recovery codes of an authenticator app
     And "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/0/id" as "factor"
 
+  @operation:getUserMfaRecoveryCodes:200
   Scenario: A user counts its recovery codes
     When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 200
@@ -14,6 +15,7 @@ Feature: Count the unused recovery codes of an authenticator app
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getUserMfaRecoveryCodes:404
   Scenario: A pending app has no recovery codes
     Given the request body is:
       """
@@ -25,15 +27,18 @@ Feature: Count the unused recovery codes of an authenticator app
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:getUserMfaRecoveryCodes:404
   Scenario: Another user's recovery codes are not found
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 404
 
+  @operation:getUserMfaRecoveryCodes:401
   Scenario: Without a session nothing is counted
     When I send GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 401
 
+  @operation:getUserMfaRecoveryCodes:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"

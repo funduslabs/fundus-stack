@@ -27,6 +27,7 @@ Feature: List the resources any subject may use
     And the response value "/links/next" is "null"
 
   @operation:listSubjectResources:200
+  @operation:listSubjectResources:401
   Scenario: A service lists what a user of its organization may see, and nothing of others
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "acme"

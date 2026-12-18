@@ -7,6 +7,7 @@ Feature: List roles
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:listRoles:200
   Scenario: An owner lists the built-in roles of a new organization
     When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 200
@@ -17,6 +18,7 @@ Feature: List roles
     And the response value "/data/2/relationships/permissions/data/0/id" is "platform.view_directory"
     And the response matches the documented schema
 
+  @operation:listRoles:200
   Scenario: Roles are filtered, searched and sorted
     Given "alice" created the role "Auditors" with the permissions "platform.view_access" in "acme"
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=none" to tenant "acme"
@@ -40,6 +42,7 @@ Feature: List roles
     Then the response lists 2 resources
     And the response value "/data/0/attributes/name" is "Auditors"
 
+  @operation:listRoles:200
   Scenario: The permissions of the roles are included on request
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=member&include=permissions&fields[roles]=name" to tenant "acme"
     Then the response status is 200
@@ -48,11 +51,13 @@ Feature: List roles
     And the response has no value "/data/0/attributes/builtIn"
     And the response matches the documented schema
 
+  @operation:listRoles:403
   Scenario: A member without platform.view_access is refused
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:listRoles:400
   Scenario: An undeclared sort field is rejected
     When "alice" sends GET "/api/platform/v1/organization/roles?sort=description" to tenant "acme"
     Then the response status is 400
@@ -60,10 +65,12 @@ Feature: List roles
     And the error source parameter is "sort"
     And the response matches the documented schema
 
+  @operation:listRoles:401
   Scenario: Without a session no roles are listed
     When I send GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 401
 
+  @operation:listRoles:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"

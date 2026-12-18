@@ -11,6 +11,8 @@ Feature: Update a team
     And "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateTeam:200
+  @event:platform.team.updated
   Scenario: An owner renames a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.updated"
     And the request header "If-Match" is "{etag}"
@@ -26,6 +28,7 @@ Feature: Update a team
     And the webhook receiver receives a delivery of "platform.team.updated"
     And the delivery value "/data/changed" is "[\"name\"]"
 
+  @operation:updateTeam:200
   Scenario: An owner moves a subteam to the top level
     Given "alice" sends GET "/api/platform/v1/organization/teams/{backend.id}" to tenant "acme"
     And I remember the response header "ETag" as "backendEtag"
@@ -40,6 +43,7 @@ Feature: Update a team
     When "alice" sends GET "/api/platform/v1/organization/teams?filter[parent]=null" to tenant "acme"
     Then the response lists 2 resources
 
+  @operation:updateTeam:409
   Scenario: A team cannot move into its own subteam
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -51,6 +55,7 @@ Feature: Update a team
     And the response is the error "team_cycle"
     And the response matches the documented schema
 
+  @operation:updateTeam:422
   Scenario: An unknown parent is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -62,6 +67,7 @@ Feature: Update a team
     And the response is the error "validation_failed"
     And the response matches the documented schema
 
+  @operation:updateTeam:412
   Scenario: A change with an outdated ETag is refused
     Given the request header "If-Match" is "outdated"
     And the request body is:
@@ -73,6 +79,7 @@ Feature: Update a team
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:updateTeam:428
   Scenario: A change without If-Match needs a precondition
     Given the request body is:
       """
@@ -94,6 +101,7 @@ Feature: Update a team
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:updateTeam:401
   Scenario: Without a session nothing changes
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -103,6 +111,7 @@ Feature: Update a team
     When I send PATCH "/api/platform/v1/organization/teams/{platform.id}" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateTeam:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

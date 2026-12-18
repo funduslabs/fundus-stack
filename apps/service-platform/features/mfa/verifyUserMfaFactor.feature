@@ -13,6 +13,8 @@ Feature: Activate an authenticator app with its first code
     And I remember the response value "/data/id" as "factor"
     And I remember the response value "/meta/secret" as "secret"
 
+  @operation:verifyUserMfaFactor:200
+  @event:platform.mfa_factor.activated
   Scenario: The first code activates the app
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.activated, platform.recovery_codes.generated"
     And I remember the authenticator code for "{secret}" as "code"
@@ -31,6 +33,7 @@ Feature: Activate an authenticator app with its first code
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response value "/data/attributes/mfaEnabled" is "true"
 
+  @operation:verifyUserMfaFactor:200 @operation:verifyUserMfaFactor:409
   Scenario: An active app cannot be activated again
     Given I remember the authenticator code for "{secret}" as "code"
     And the request body is:
@@ -46,6 +49,7 @@ Feature: Activate an authenticator app with its first code
     Then the response status is 409
     And the response is the error "conflict"
 
+  @operation:verifyUserMfaFactor:422
   Scenario: A wrong code is refused
     Given I remember a wrong authenticator code for "{secret}" as "code"
     And the request body is:
@@ -58,6 +62,7 @@ Feature: Activate an authenticator app with its first code
     And the error source pointer is "/data/attributes/code"
     And the response matches the documented schema
 
+  @operation:verifyUserMfaFactor:404
   Scenario: Another user's app is not found
     Given the request body is:
       """
@@ -67,6 +72,7 @@ Feature: Activate an authenticator app with its first code
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:verifyUserMfaFactor:401
   Scenario: Without a session nothing is activated
     Given the request body is:
       """
@@ -75,6 +81,7 @@ Feature: Activate an authenticator app with its first code
     When I send POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 401
 
+  @operation:verifyUserMfaFactor:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     And the request body is:

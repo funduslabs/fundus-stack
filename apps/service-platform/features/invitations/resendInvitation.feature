@@ -13,6 +13,8 @@ Feature: Resend an invitation with a new expiry
     And I remember the response value "/data/id" as "invitation"
     And I remember the response header "ETag" as "etag"
 
+  @operation:resendInvitation:200
+  @event:platform.invitation.resent
   Scenario: An owner resends an expired invitation
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.invitation.resent"
     And 16 seconds pass
@@ -27,6 +29,7 @@ Feature: Resend an invitation with a new expiry
     When "carol" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
 
+  @operation:resendInvitation:409
   Scenario: A revoked invitation is not resent
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -39,16 +42,19 @@ Feature: Resend an invitation with a new expiry
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:resendInvitation:403
   Scenario: A member without the permission gets forbidden
     When "bob" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:resendInvitation:401
   Scenario: Without a session nothing is resent
     When I send POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
     Then the response status is 401
 
+  @operation:resendInvitation:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"

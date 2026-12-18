@@ -8,6 +8,7 @@ Feature: List the permissions that can be given
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:listPermissions:200
   Scenario: A member lists the catalogue
     When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
     Then the response status is 200
@@ -28,6 +29,7 @@ Feature: List the permissions that can be given
     And the response value "/data/17/attributes/isPeopleOnly" is "true"
     And the response matches the documented schema
 
+  @operation:listPermissions:200
   Scenario: The catalogue is filtered by namespace and product
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=platform" to tenant "acme"
     Then the response lists 12 resources
@@ -38,6 +40,7 @@ Feature: List the permissions that can be given
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=mcp-gateway" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:listPermissions:200
   Scenario: The catalogue is paged with cursors
     When "bob" sends GET "/api/platform/v1/organization/permissions?page[size]=10&fields[permissions]=name" to tenant "acme"
     Then the response lists 10 resources
@@ -50,16 +53,19 @@ Feature: List the permissions that can be given
     Then the response lists 10 resources
     And the response value "/data/9/id" is "platform.manage_services"
 
+  @operation:listPermissions:400
   Scenario: Only declared relationships can be included
     When "bob" sends GET "/api/platform/v1/organization/permissions?include=assignees" to tenant "acme"
     Then the response status is 400
     And the error source parameter is "include"
     And the response matches the documented schema
 
+  @operation:listPermissions:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/permissions" to tenant "acme"
     Then the response status is 401
 
+  @operation:listPermissions:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
