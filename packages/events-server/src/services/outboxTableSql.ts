@@ -1,5 +1,5 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { OutboxTableInput } from "../interfaces/OutboxTableInput.ts";
+import type { IOutboxTableSqlArgs } from "../interfaces/IOutboxTableSqlArgs.ts";
 import { checkedTableName } from "./checkedTableName.ts";
 
 /**
@@ -11,7 +11,7 @@ import { checkedTableName } from "./checkedTableName.ts";
  * @param input - The table name.
  * @returns The SQL, or `invalid_config` for a table name that is no plain `<schema>.<table>`.
  */
-export function outboxTableSql(input: OutboxTableInput): IResult<string, IError<"invalid_config">> {
+export function outboxTableSql(input: IOutboxTableSqlArgs): IResult<string, IError<"invalid_config">> {
   const checked = checkedTableName(input.table);
   if (!checked.isOk) return checked;
   const table = checked.value;

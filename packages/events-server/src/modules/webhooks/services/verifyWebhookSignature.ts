@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { WebhookVerificationInput } from "../interfaces/WebhookVerificationInput.ts";
+import type { IVerifyWebhookSignatureArgs } from "../interfaces/IVerifyWebhookSignatureArgs.ts";
 
 /** Default allowed clock difference of `webhook-timestamp`, in seconds. */
 const DEFAULT_TOLERANCE_SECONDS = 300;
@@ -11,7 +11,7 @@ const DEFAULT_TOLERANCE_SECONDS = 300;
  * signature in `webhook-signature` that is the HMAC-SHA256 of
  * `<id>.<timestamp>.<body>` with the secret.
  */
-export function verifyWebhookSignature(input: WebhookVerificationInput): boolean {
+export function verifyWebhookSignature(input: IVerifyWebhookSignatureArgs): boolean {
   const { headers, body } = input;
   const id = headers["webhook-id"];
   const timestamp = headers["webhook-timestamp"];

@@ -1,9 +1,9 @@
 import { createUuidV7, err, type IEventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
-import type { Outbox } from "../interfaces/Outbox.ts";
-import type { OutboxInput } from "../interfaces/OutboxInput.ts";
-import type { OutboxPayload } from "../interfaces/OutboxPayload.ts";
-import type { OutboxTransaction } from "../interfaces/OutboxTransaction.ts";
+import type { IOutbox } from "../interfaces/IOutbox.ts";
+import type { IDefineOutboxArgs } from "../interfaces/IDefineOutboxArgs.ts";
+import type { IOutboxPayload } from "../interfaces/IOutboxPayload.ts";
+import type { IOutboxTransaction } from "../interfaces/IOutboxTransaction.ts";
 import { checkedTableName } from "./checkedTableName.ts";
 import { insertMessageStatement } from "./insertMessageStatement.ts";
 import { lockTenantRelationshipsStatement } from "./lockTenantRelationshipsStatement.ts";
@@ -27,8 +27,8 @@ const DEFAULT_RESERVATION_MS = 60_000;
  *   `<schema>.<table>`, no event target or two targets with the same name.
  */
 export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
-  input: OutboxInput,
-): IResult<Outbox<TUpdate, TFilter>, IError<"invalid_config">> {
+  input: IDefineOutboxArgs,
+): IResult<IOutbox<TUpdate, TFilter>, IError<"invalid_config">> {
   const checked = checkedTableName(input.table);
   if (!checked.isOk) return checked;
   const table = checked.value;
@@ -44,8 +44,8 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
 
   /** Writes one message in the caller's transaction; returns its id. */
   const insert = async (
-    transaction: OutboxTransaction,
-    payload: OutboxPayload<TUpdate, TFilter>,
+    transaction: IOutboxTransaction,
+    payload: IOutboxPayload<TUpdate, TFilter>,
   ): Promise<string> => {
     const id = createUuidV7();
     await transaction.execute(insertMessageStatement(table, { tenantId: transaction.tenantId, id, payload }));
@@ -54,8 +54,8 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
 
   /** Writes a relationship message after taking the tenant's relationship lock (`lockTenantRelationshipsStatement`). */
   const insertRelationship = async (
-    transaction: OutboxTransaction,
-    payload: OutboxPayload<TUpdate, TFilter>,
+    transaction: IOutboxTransaction,
+    payload: IOutboxPayload<TUpdate, TFilter>,
   ): Promise<string> => {
     await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
     return insert(transaction, payload);
@@ -63,7 +63,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
 
   /** Queues an event once per event target. */
   const queueEvent = async (
-    transaction: OutboxTransaction,
+    transaction: IOutboxTransaction,
     event: IEventEnvelope,
   ): Promise<IResult<void, IError<"invalid_request">>> => {
     if (event.tenantId !== transaction.tenantId) {

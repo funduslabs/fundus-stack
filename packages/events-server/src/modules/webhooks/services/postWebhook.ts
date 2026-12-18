@@ -1,7 +1,7 @@
 import { request as httpRequest, type IncomingMessage, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { WebhookRequest } from "../interfaces/WebhookRequest.ts";
+import type { IWebhookRequest } from "../interfaces/IWebhookRequest.ts";
 
 /**
  * Posts one delivery to a subscriber the operator configured (a service of
@@ -16,7 +16,7 @@ import type { WebhookRequest } from "../interfaces/WebhookRequest.ts";
  * @returns The HTTP status of the answer, or the error when there is none
  *   (a timeout, a failed connection).
  */
-export async function postWebhook(input: WebhookRequest): Promise<IResult<number, Error>> {
+export async function postWebhook(input: IWebhookRequest): Promise<IResult<number, Error>> {
   const url = new URL(input.url);
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
   const options: RequestOptions = {

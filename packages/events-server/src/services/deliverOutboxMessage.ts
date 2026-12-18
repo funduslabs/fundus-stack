@@ -1,15 +1,15 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { TraceContext } from "@fundusstack/server";
-import type { EventTarget } from "../interfaces/EventTarget.ts";
-import type { OutboxDispatcherInput } from "../interfaces/OutboxDispatcherInput.ts";
-import type { OutboxEventPayload } from "../interfaces/OutboxEventPayload.ts";
-import type { OutboxMessage } from "../interfaces/OutboxMessage.ts";
+import type { IEventTarget } from "../interfaces/IEventTarget.ts";
+import type { ICreateOutboxDispatcherArgs } from "../interfaces/ICreateOutboxDispatcherArgs.ts";
+import type { IOutboxEventPayload } from "../interfaces/IOutboxEventPayload.ts";
+import type { IOutboxMessage } from "../interfaces/IOutboxMessage.ts";
 
 /** The event target of an event message; a message without a name goes to the only target. */
 function eventTargetOf<TUpdate, TFilter>(
-  input: Pick<OutboxDispatcherInput<TUpdate, TFilter>, "outbox" | "targets">,
-  payload: OutboxEventPayload,
-): IResult<EventTarget, Error> {
+  input: Pick<ICreateOutboxDispatcherArgs<TUpdate, TFilter>, "outbox" | "targets">,
+  payload: IOutboxEventPayload,
+): IResult<IEventTarget, Error> {
   const { outbox, targets } = input;
   const name = payload.target ?? (outbox.eventTargets.length === 1 ? outbox.eventTargets[0] : undefined);
   const target = name !== undefined && Object.hasOwn(targets.events, name) ? targets.events[name] : undefined;
@@ -25,8 +25,8 @@ function eventTargetOf<TUpdate, TFilter>(
  * @returns The outcome of the target.
  */
 export async function deliverOutboxMessage<TUpdate, TFilter>(
-  input: Pick<OutboxDispatcherInput<TUpdate, TFilter>, "outbox" | "targets">,
-  message: OutboxMessage<TUpdate, TFilter>,
+  input: Pick<ICreateOutboxDispatcherArgs<TUpdate, TFilter>, "outbox" | "targets">,
+  message: IOutboxMessage<TUpdate, TFilter>,
   trace: TraceContext,
 ): Promise<IResult<void, unknown>> {
   const { targets } = input;

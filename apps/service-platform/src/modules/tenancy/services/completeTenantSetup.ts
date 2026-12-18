@@ -24,6 +24,6 @@ export async function completeTenantSetup(
 ): Promise<IResult<boolean, RequestError>> {
   const { tenantId } = input;
   const outcome = await applyQueuedRelationships(context, { tenantId });
-  if (!outcome.applied) return ok(false);
+  if (!outcome.isApplied) return ok(false);
   return markTenantReady(context, { tenantId, waitForRelationships: false });
 }

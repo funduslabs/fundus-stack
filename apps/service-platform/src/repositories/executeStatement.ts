@@ -1,4 +1,4 @@
-import type { OutboxStatement } from "@fundusstack/events-server";
+import type { IOutboxStatement } from "@fundusstack/events-server";
 import { type SQL, sql } from "drizzle-orm";
 import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
 
@@ -8,7 +8,7 @@ import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
  */
 export async function executeStatement<TRow>(
   database: PlatformTransaction,
-  statement: OutboxStatement,
+  statement: IOutboxStatement,
 ): Promise<readonly TRow[]> {
   const chunks: SQL[] = statement.text
     .split(/\$(\d+)/u)

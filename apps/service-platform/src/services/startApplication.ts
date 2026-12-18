@@ -3,7 +3,7 @@ import { attempt } from "@fundusstack/core";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
 import type { WorkContext } from "../interfaces/WorkContext.ts";
-import type { PollingWorker } from "@fundusstack/events-server";
+import type { IPollingWorker } from "@fundusstack/events-server";
 import { startOutboxDispatcher } from "./startOutboxDispatcher.ts";
 import type { BackgroundWorker } from "../interfaces/BackgroundWorker.ts";
 import type { RunningApplication } from "../interfaces/RunningApplication.ts";
@@ -28,7 +28,7 @@ import { useStartState } from "../clients/useStartState.ts";
 export function startApplication(context: WorkContext, input: StartInput): RunningApplication {
   const controller = new AbortController();
   const { signal } = controller;
-  let dispatcher: PollingWorker | undefined;
+  let dispatcher: IPollingWorker | undefined;
   let workers: BackgroundWorker[] = [];
   const database = retryStartStep(context, {
     name: "database migrations",

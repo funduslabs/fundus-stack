@@ -1,6 +1,6 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
 import { claimableCondition } from "./claimableCondition.ts";
-import type { ClaimInput } from "../interfaces/ClaimInput.ts";
+import type { IClaim } from "../interfaces/IClaim.ts";
 
 /**
  * Claims the next claimable messages (`claimableCondition`) that no other
@@ -9,7 +9,7 @@ import type { ClaimInput } from "../interfaces/ClaimInput.ts";
  * no order). A replica that dies leaves its messages to the others once
  * the lease ends.
  */
-export function claimMessagesStatement(table: string, input: ClaimInput): OutboxStatement {
+export function claimMessagesStatement(table: string, input: IClaim): IOutboxStatement {
   return {
     text: `with claimed as (
   update ${table}

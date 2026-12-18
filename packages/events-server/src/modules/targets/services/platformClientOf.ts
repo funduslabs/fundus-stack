@@ -1,6 +1,6 @@
 import { err } from "@fundusstack/core";
 import { createPlatformClient, type PlatformClient } from "@fundusstack/platform-sdk";
-import type { PlatformTargetInput } from "../interfaces/PlatformTargetInput.ts";
+import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
 
 /**
  * A platform client with the product credential of one tenant. Every
@@ -9,7 +9,7 @@ import type { PlatformTargetInput } from "../interfaces/PlatformTargetInput.ts";
  * tenant. With `traceparent` every request sends it.
  */
 export function platformClientOf(
-  input: PlatformTargetInput,
+  input: IPlatformTarget,
   tenantId: string,
   traceparent?: string,
 ): PlatformClient {

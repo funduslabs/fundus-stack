@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
 import { runInSpan } from "@fundusstack/server";
-import type { PollingWorker } from "../interfaces/PollingWorker.ts";
-import type { PollingWorkerInput } from "../interfaces/PollingWorkerInput.ts";
+import type { IPollingWorker } from "../interfaces/IPollingWorker.ts";
+import type { IStartPollingWorkerArgs } from "../interfaces/IStartPollingWorkerArgs.ts";
 
 /**
  * Starts a background loop: runs rounds until one is idle, then runs
@@ -11,7 +11,7 @@ import type { PollingWorkerInput } from "../interfaces/PollingWorkerInput.ts";
  * idle. Every replica runs its own loop; the rounds claim their work, so
  * replicas do not work on the same item.
  */
-export function startPollingWorker(input: PollingWorkerInput): PollingWorker {
+export function startPollingWorker(input: IStartPollingWorkerArgs): IPollingWorker {
   const controller = new AbortController();
   const loop = runLoop(input, controller.signal);
   return {
@@ -23,7 +23,7 @@ export function startPollingWorker(input: PollingWorkerInput): PollingWorker {
 }
 
 /** The loop; ends when the signal aborts. */
-async function runLoop(input: PollingWorkerInput, signal: AbortSignal): Promise<void> {
+async function runLoop(input: IStartPollingWorkerArgs, signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     const outcome = await attempt(() =>
       runInSpan(input.telemetry, { name: `${input.name} round` }, input.runRound),

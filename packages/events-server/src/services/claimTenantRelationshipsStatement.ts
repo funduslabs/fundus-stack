@@ -1,6 +1,6 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
 import { claimableCondition } from "./claimableCondition.ts";
-import type { ClaimInput } from "../interfaces/ClaimInput.ts";
+import type { IClaim } from "../interfaces/IClaim.ts";
 
 /**
  * Claims the claimable relationship writes and deletes of one tenant,
@@ -11,8 +11,8 @@ import type { ClaimInput } from "../interfaces/ClaimInput.ts";
 export function claimTenantRelationshipsStatement(
   table: string,
   tenantId: string,
-  input: ClaimInput,
-): OutboxStatement {
+  input: IClaim,
+): IOutboxStatement {
   return {
     text: `with claimed as (
   update ${table}
@@ -21,7 +21,7 @@ export function claimTenantRelationshipsStatement(
     select candidate.tenant_id, candidate.id from ${table} candidate
     where candidate.tenant_id = $3
       and candidate.payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
-      and ${claimableCondition(table, { reserved: true })}
+      and ${claimableCondition(table, { isReserved: true })}
     order by candidate.position
     limit $2::integer
     for update of candidate skip locked

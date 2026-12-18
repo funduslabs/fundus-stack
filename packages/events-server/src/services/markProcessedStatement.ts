@@ -1,12 +1,12 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
-import type { ClaimReference } from "../interfaces/ClaimReference.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
+import type { IClaimReference } from "../interfaces/IClaimReference.ts";
 
 /**
  * Records that a claimed message was delivered, only while the claim is
  * the latest (`attempts` unchanged, still `pending`): a replica whose
  * lease ran out never overwrites the outcome of a newer claim.
  */
-export function markProcessedStatement(table: string, claim: ClaimReference): OutboxStatement {
+export function markProcessedStatement(table: string, claim: IClaimReference): IOutboxStatement {
   return {
     text: `update ${table}
 set status = 'processed', processed_at = now(), locked_until = null, last_error = null

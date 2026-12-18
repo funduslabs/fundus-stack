@@ -1,14 +1,14 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { ClaimedMessage } from "../interfaces/ClaimedMessage.ts";
-import type { OutboxHandling } from "../interfaces/OutboxHandling.ts";
+import type { IClaimedMessage } from "../interfaces/IClaimedMessage.ts";
+import type { IOutboxHandling } from "../interfaces/IOutboxHandling.ts";
 
 /**
  * Works off one claimed outbox message and records the outcome:
  * processed, or failed (and due again after the backoff the service
  * chooses). Never throws, so one message cannot stop a batch.
  */
-export async function dispatchOutboxMessage<TMessage extends ClaimedMessage>(
-  handling: OutboxHandling<TMessage>,
+export async function dispatchOutboxMessage<TMessage extends IClaimedMessage>(
+  handling: IOutboxHandling<TMessage>,
   message: TMessage,
 ): Promise<void> {
   const processed = await processAndMark(handling, message);
@@ -29,8 +29,8 @@ export async function dispatchOutboxMessage<TMessage extends ClaimedMessage>(
 }
 
 /** Processes a message and marks it processed; a failed result or a rejection of either is the failure. */
-async function processAndMark<TMessage extends ClaimedMessage>(
-  handling: OutboxHandling<TMessage>,
+async function processAndMark<TMessage extends IClaimedMessage>(
+  handling: IOutboxHandling<TMessage>,
   message: TMessage,
 ): Promise<IResult<void, unknown>> {
   const processed = await attempt(() => handling.process(message));
