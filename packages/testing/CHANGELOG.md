@@ -1,5 +1,11 @@
 # @fundusstack/testing
 
+## 0.17.4
+
+### Patch Changes
+
+- 7079c35: A service that `startServiceProcess` started ends by itself once the process that started it is gone. A test run that was killed left its services running, and they kept dialling the ports of the run, which `findFreePort` hands to the next run.
+
 ## 0.17.3
 
 ### Patch Changes
