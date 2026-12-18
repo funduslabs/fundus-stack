@@ -1,4 +1,4 @@
-import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
+import { type IApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
 import type { IActor, IIdentifiedActor } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
@@ -67,7 +67,7 @@ const pseudonymizer = createPseudonymizer({
 });
 
 /** An approved four-eyes re-identification request about a pseudonym. */
-function approvedRequest(pseudonym: string, overrides: Partial<ApprovalRequest> = {}): ApprovalRequest {
+function approvedRequest(pseudonym: string, overrides: Partial<IApprovalRequest> = {}): IApprovalRequest {
   const created = createApprovalRequest({
     tenantId: TENANT,
     subject: { type: reidentificationSubjectType, id: pseudonym },
@@ -214,7 +214,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
   const pseudonym = createPseudonym();
 
   async function refusal(
-    approval: ApprovalRequest,
+    approval: IApprovalRequest,
     requester: IIdentifiedActor = REQUESTER,
     tenantId = TENANT,
   ) {
@@ -246,7 +246,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
             approver: REQUESTER,
             outcome: "approved",
             decidedAt: new Date().toISOString(),
-            byRequester: true,
+            isByRequester: true,
           },
         ],
       }),
@@ -270,7 +270,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     ] as IActor[]) {
       const approval = approvedRequest(pseudonym, {
         decisions: [
-          { approver: approver as IIdentifiedActor, outcome: "approved", decidedAt, byRequester: false },
+          { approver: approver as IIdentifiedActor, outcome: "approved", decidedAt, isByRequester: false },
         ],
       });
       expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved" });

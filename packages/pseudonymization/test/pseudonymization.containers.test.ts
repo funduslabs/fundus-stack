@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
+import { type IApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
 import { type IIdentifiedActor, ok } from "@fundusstack/core";
 import {
   createDataKeys,
@@ -143,7 +143,7 @@ function mappingRows(tenantId: string) {
     where tenant_id = ${tenantId} order by pseudonym`;
 }
 
-function approvalFor(tenantId: string, pseudonym: string): ApprovalRequest {
+function approvalFor(tenantId: string, pseudonym: string): IApprovalRequest {
   const created = createApprovalRequest({
     tenantId,
     subject: { type: reidentificationSubjectType, id: pseudonym },

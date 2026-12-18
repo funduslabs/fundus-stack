@@ -1,10 +1,10 @@
 import type { IActor, IIdentifiedActor, IResult } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
-  type ApprovalChange,
-  type ApprovalFailure,
-  type ApprovalPolicy,
-  type ApprovalRequest,
+  type IApprovalChange,
+  type IApprovalFailure,
+  type IApprovalPolicy,
+  type IApprovalRequest,
   approvalStatusAt,
   approveApprovalRequest,
   createApprovalRequest,
@@ -19,20 +19,20 @@ const alice: IIdentifiedActor = { type: "user", id: "usr_alice" };
 const bob: IIdentifiedActor = { type: "user", id: "usr_bob" };
 const created = new Date("2026-12-01T10:00:00.000Z");
 const later = new Date("2026-12-01T11:00:00.000Z");
-const fourEyes: ApprovalPolicy = {
+const fourEyes: IApprovalPolicy = {
   requiredApprovals: 1,
   separation: "four_eyes",
   decisionReason: "optional",
 };
 
 /** Unwraps a successful result, failing the test otherwise. */
-function expectOk(result: IResult<ApprovalChange, ApprovalFailure>): ApprovalChange {
+function expectOk(result: IResult<IApprovalChange, IApprovalFailure>): IApprovalChange {
   if (!result.isOk) throw new Error(`expected success, got ${result.error.code}: ${result.error.message}`);
   return result.value;
 }
 
 /** Creates a pending request with the given policy and optional expiry. */
-function pending(policy: ApprovalPolicy = fourEyes, expiresAt?: Date): ApprovalRequest {
+function pending(policy: IApprovalPolicy = fourEyes, expiresAt?: Date): IApprovalRequest {
   return expectOk(
     createApprovalRequest({
       tenantId: TENANT,
@@ -139,7 +139,7 @@ describe("approveApprovalRequest", () => {
       outcome: "approved",
       reason: "ok",
       decidedAt: later.toISOString(),
-      byRequester: false,
+      isByRequester: false,
     });
     expect(change.request).toMatchObject({
       status: "approved",
@@ -191,7 +191,7 @@ describe("approveApprovalRequest", () => {
       }),
     );
     expect(change.kind).toBe("approved");
-    expect(change.decision?.byRequester).toBe(true);
+    expect(change.decision?.isByRequester).toBe(true);
     expect(change.decision).not.toHaveProperty("reason");
   });
 

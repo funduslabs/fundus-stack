@@ -5,4 +5,4 @@
  * - `rejection`: rejections only.
  * - `optional`: never required, kept when given.
  */
-export type ApprovalReasonRule = "always" | "rejection" | "optional";
+export type IApprovalReasonRule = "always" | "rejection" | "optional";

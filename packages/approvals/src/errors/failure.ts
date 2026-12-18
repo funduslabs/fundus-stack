@@ -1,8 +1,8 @@
 import { err, type IResult } from "@fundusstack/core";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { ApprovalFailureCode } from "../interfaces/ApprovalFailureCode.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { IApprovalFailureCode } from "../interfaces/IApprovalFailureCode.ts";
 
 /** Builds the failed `Result` of an approval function. */
-export function failure(code: ApprovalFailureCode, message: string): IResult<never, ApprovalFailure> {
+export function failure(code: IApprovalFailureCode, message: string): IResult<never, IApprovalFailure> {
   return err({ code, message });
 }
