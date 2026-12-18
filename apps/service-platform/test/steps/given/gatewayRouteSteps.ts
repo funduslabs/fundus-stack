@@ -5,13 +5,12 @@
  */
 import { After, type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { interpolate, requireLastExchange } from "@fundusstack/testing";
-import { type AddressInfo, createServer } from "node:net";
 import { decodeJwt } from "jose";
 import { equal, ok } from "node:assert/strict";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
+import { startTestServer } from "../../support/containers/startTestServer.ts";
 import { traceIdOf } from "../../support/telemetry/traceIdOf.ts";
 
 /** The path of the gateway routes of a service at the platform. */
@@ -114,12 +113,14 @@ When(
 );
 
 Given("a port at a private address that closes every connection", async function (this: PlatformWorld) {
-  // Held for the scenario, so no server of another scenario takes the port meanwhile.
-  const server = createServer((socket) => socket.destroy());
-  const address = privateAddressOfHost();
-  await new Promise<void>((resolve) => server.listen(0, address, resolve));
-  this.closingServer = server;
-  this.values.set("closedTargetUrl", `https://${address}:${(server.address() as AddressInfo).port}`);
+  // A container of the scenario's own on the run's network, a private address, as in a customer's network.
+  const server = await startTestServer({
+    role: "closing",
+    name: `closing-${this.scenarioId}`,
+    network: this.environment.network,
+  });
+  this.closingServer = server.container;
+  this.values.set("closedTargetUrl", `https://${server.host}:${server.port}`);
 });
 
 Then("the response text contains {string}", function (this: PlatformWorld, text: string) {
@@ -131,8 +132,7 @@ Then("the response text contains {string}", function (this: PlatformWorld, text:
 });
 
 After(async function (this: PlatformWorld) {
-  const server = this.closingServer;
-  if (server !== undefined) await new Promise((resolve) => server.close(resolve));
+  await this.closingServer?.stop();
 });
 
 When(

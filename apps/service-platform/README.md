@@ -368,19 +368,19 @@ contract coverage. Images named in `SERVICE_PLATFORM_IMAGE` and
 few features. It is part of `pnpm check`; the first run pulls the container
 images.
 
-| Path                            | Contents                                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                                                                    |
-| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)                                                      |
-| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                                                                    |
-| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response) |
-| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                     |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and the servers still in the test process                                            |
-| `test/containers/`              | Servers of the test's own that run in a container: the webhook receiver                                                                     |
-| `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                          |
-| `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                       |
-| `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                       |
-| `scripts/`                      | `resetCoverage.ts` and `runFeatures.ts` (images, Cucumber); the API coverage gate and contract coverage after it                            |
+| Path                            | Contents                                                                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                                                                       |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)                                                         |
+| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                                                                       |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response)    |
+| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                        |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and the servers still in the test process                                               |
+| `test/containers/`              | Servers of the test's own that run in a container: the webhook receiver, and the customer, target, JWKS and closing servers (`testServer.mjs`) |
+| `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                             |
+| `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                          |
+| `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                          |
+| `scripts/`                      | `resetCoverage.ts` and `runFeatures.ts` (images, Cucumber); the API coverage gate and contract coverage after it                               |
 
 Containers (SpiceDB, Valkey, Mailpit, pinned images), the service's container,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps

@@ -1,6 +1,6 @@
 /** A server of a customer that services call through the way out. */
 export interface TargetServer {
-  /** Its base URL, at a private address of this machine. */
+  /** Its base URL, its name on the run's network. */
   readonly url: string;
   /** The requests it received, oldest first. */
   readonly requests: () => readonly TargetRequest[];

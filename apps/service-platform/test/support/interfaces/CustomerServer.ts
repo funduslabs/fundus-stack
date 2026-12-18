@@ -1,6 +1,6 @@
 /** A customer's server of a scenario that answers only clients of one tenant's authority. */
 export interface CustomerServer {
-  /** Its base URL, `https://<address>:<port>`, or `https://localhost:<port>` when it listens on every address. */
+  /** Its base URL, `https://<name>.test.internal:<port>`, or `https://localhost:<port>` in the gateway's network. */
   readonly url: string;
   /** The port it listens on. */
   readonly port: number;
