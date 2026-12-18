@@ -472,9 +472,6 @@
         "packages/manifest/src/**",
         "packages/server/src/**",
         "packages/testing/src/**",
-        "packages/module-sdk/src/constants/SDK_VERSION.ts",
-        "packages/module-sdk/src/modules/moduleTests/services/test.ts",
-        "tooling/storybook/src/services/test.ts",
         "packages/api-client/src/constants/jsonApiAccept.ts"
       ],
       "rules": {

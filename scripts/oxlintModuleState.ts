@@ -4,7 +4,8 @@
 // § 7.12 (2): a literal, an `as const` array or object of literals, imported bindings and functions, a function,
 // a call of `memoize`, a zod schema, `createRoute`, `createRootRoute`, `createContext`, `defineExtensionPoint`,
 // `defineEvent`, a Drizzle definition of a schema, table, enum, column type or relations, a call of `cva` with literal
-// arguments, or, in a `*.stories.tsx` file, the `meta` object or a story object.
+// arguments, the result of calling `extend` on Playwright's `test`, a member of an imported JSON module, or, in a
+// `*.stories.tsx` file, the `meta` object or a story object.
 
 type Node = { type: string; parent?: Node; [key: string]: unknown };
 type Context = {
@@ -134,12 +135,58 @@ function isAllowedChain(node: Node): boolean {
   return name === "z" || SCHEMA_NAME.test(name);
 }
 
+/** A string property of a node, or `""`. */
+function textOf(node: Node | undefined, key: string): string {
+  const value = node?.[key];
+  return typeof value === "string" ? value : "";
+}
+
+/** Modules whose `test` is Playwright's. */
+const PLAYWRIGHT_MODULES = new Set(["playwright/test", "@playwright/test"]);
+
+/** What the imports of a file bind: Playwright's `test` and the default exports of JSON modules. */
+interface ImportedNames {
+  readonly playwrightTests: ReadonlySet<string>;
+  readonly jsonModules: ReadonlySet<string>;
+}
+
+/** The local names of Playwright's `test` and of the default imports of JSON modules in a file. */
+function importedNamesOf(program: Node): ImportedNames {
+  const playwrightTests = new Set<string>();
+  const jsonModules = new Set<string>();
+  for (const statement of childrenOf(program, "body")) {
+    if (statement.type !== "ImportDeclaration") continue;
+    const source = textOf(childOf(statement, "source"), "value");
+    for (const specifier of childrenOf(statement, "specifiers")) {
+      const local = textOf(childOf(specifier, "local"), "name");
+      const imported = childOf(specifier, "imported");
+      if (PLAYWRIGHT_MODULES.has(source) && imported?.["name"] === "test") playwrightTests.add(local);
+      if (source.endsWith(".json") && specifier.type === "ImportDefaultSpecifier") jsonModules.add(local);
+    }
+  }
+  return { playwrightTests, jsonModules };
+}
+
+/** Whether a value is `test.extend(…)` of Playwright's `test`, or a member of an imported JSON module. */
+function isImportedDefinition(value: Node, names: ImportedNames): boolean {
+  const callee = value.type === "CallExpression" ? childOf(value, "callee") : undefined;
+  if (callee?.type === "MemberExpression" && childOf(callee, "property")?.["name"] === "extend") {
+    const object = childOf(callee, "object");
+    return object?.type === "Identifier" && names.playwrightTests.has(String(object["name"]));
+  }
+  if (value.type !== "MemberExpression") return false;
+  const { calls, root } = chainOf(value);
+  return calls.length === 0 && root?.type === "Identifier" && names.jsonModules.has(String(root["name"]));
+}
+
 /** Whether a value is one that § 7.12 (2) allows for a module-level `const`. */
-function isAllowedValue(init: Node, filename: string): boolean {
+function isAllowedValue(init: Node, filename: string, names: ImportedNames): boolean {
   const value = unwrapped(init);
+  if (isImportedDefinition(value, names)) return true;
   if (isLiteral(value) || FUNCTIONS.has(value.type)) return true;
   if (isAsConst(value)) return isConstMember(childOf(value, "expression") ?? value);
-  if (value.type === "TSAsExpression") return isAllowedValue(childOf(value, "expression") ?? value, filename);
+  if (value.type === "TSAsExpression")
+    return isAllowedValue(childOf(value, "expression") ?? value, filename, names);
   if (STORIES_FILE.test(filename) && (value.type === "ObjectExpression" || value.type === "CallExpression")) {
     return true;
   }
@@ -159,6 +206,7 @@ export const moduleState = {
   create(context: Context) {
     return {
       Program(program: Node) {
+        const names = importedNamesOf(program);
         for (const statement of childrenOf(program, "body")) {
           const declaration = declarationOf(statement);
           if (declaration === undefined || declaration["declare"] === true) continue;
@@ -171,7 +219,7 @@ export const moduleState = {
           }
           for (const declarator of childrenOf(declaration, "declarations")) {
             const init = childOf(declarator, "init");
-            if (init !== undefined && isAllowedValue(init, context.filename)) continue;
+            if (init !== undefined && isAllowedValue(init, context.filename, names)) continue;
             const literal = init === undefined ? undefined : unwrapped(init);
             const lacksAsConst =
               (literal?.type === "ArrayExpression" || literal?.type === "ObjectExpression") &&
