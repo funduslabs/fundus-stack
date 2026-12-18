@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.41.1
+
+### Patch Changes
+
+- 065db6b: Breaking for `@fundusstack/mtls`: `IMtlsServerOptions` is `IMtlsServerSettings` (07 Code style § 7.6 (1): no `…Options` name). Its properties keep the names of the Node.js TLS options.
+- Updated dependencies [065db6b]
+  - @fundusstack/mtls@0.4.0
+
 ## 0.41.0
 
 ### Minor Changes
