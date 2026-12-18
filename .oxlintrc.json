@@ -26,6 +26,7 @@
         ],
         "typescript/no-extraneous-class": "error",
         "no-var": "error",
+        "fundus/module-state": "error",
         "typescript/no-floating-promises": "error",
         "import/no-default-export": "error",
         "typescript/consistent-type-definitions": ["error", "interface"],
@@ -379,17 +380,10 @@
       }
     },
     {
-      "files": ["apps/service-gateway/src/**/*.ts"],
-      "rules": {
-        "fundus/module-state": "error"
-      }
-    },
-    {
       "files": ["apps/service-platform/src/**/*.ts"],
       "rules": {
         "fundus/file-layout": "error",
         "fundus/one-export": "error",
-        "fundus/module-state": "error",
         "max-lines": [
           "error",
           {
@@ -460,11 +454,30 @@
               {
                 "name": "@fundusstack/core",
                 "importNames": ["FundusError", "FundusErrorCode", "FundusErrorOptions", "isFundusError"],
-                "message": "Return an IResult with a RequestError instead (07 Code style \u00a7 7.10)."
+                "message": "Return an IResult with a RequestError instead (07 Code style § 7.10)."
               }
             ]
           }
         ]
+      }
+    },
+    {
+      "files": [
+        "**/src/testing/**",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/test/**",
+        "packages/core/src/**",
+        "packages/events-server/src/**",
+        "packages/manifest/src/**",
+        "packages/server/src/**",
+        "packages/testing/src/**",
+        "packages/module-sdk/src/constants/SDK_VERSION.ts",
+        "packages/module-sdk/src/modules/moduleTests/services/test.ts",
+        "tooling/storybook/src/services/test.ts"
+      ],
+      "rules": {
+        "fundus/module-state": "off"
       }
     }
   ],
