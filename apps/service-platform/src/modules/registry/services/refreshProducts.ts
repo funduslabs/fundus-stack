@@ -16,6 +16,10 @@ import { registryRefreshLockKey } from "../constants/registryRefreshLockKey.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
+import { SERVICE_BUILD } from "../../../constants/SERVICE_BUILD.ts";
+import { useDatabase } from "../../../clients/useDatabase.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3),
@@ -33,7 +37,7 @@ import { writeProductSchema } from "./writeProductSchema.ts";
  * @returns Nothing, or why the products could not be registered.
  */
 export function refreshProducts(context: ApplicationContext): Promise<IResult<void, RequestError>> {
-  return runTransaction(context.database, async (transaction) => {
+  return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
     return refreshLockedProducts(context, { database: transaction });
   });
@@ -47,14 +51,14 @@ async function refreshLockedProducts(
   context: ApplicationContext,
   transaction: RegistryTransaction,
 ): Promise<IResult<void, RequestError>> {
-  const slugs = context.config.products.map((product) => product.slug);
+  const slugs = usePlatformConfig().products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);
   const stored = new Map(rows.flatMap((row) => storedManifestOf(context, row)));
   const readings = await Promise.all(
-    context.config.products.map((product) => readManifest(context, product)),
+    usePlatformConfig().products.map((product) => readManifest(context, product)),
   );
-  const read = context.config.products.map((config, index): RegisteredProduct => {
+  const read = usePlatformConfig().products.map((config, index): RegisteredProduct => {
     const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
       // The reason of a failed fetch quotes the error's message, so the error is logged instead.
@@ -68,7 +72,7 @@ async function refreshLockedProducts(
       reading,
       stored: stored.get(config.slug),
       previous: rows.find((row) => row.slug === config.slug),
-      platformVersion: context.build.version,
+      platformVersion: SERVICE_BUILD.version,
     });
     return { slug: config.slug, namespace: namespaceOf(config.slug), config, ...outcome };
   });
@@ -85,7 +89,7 @@ async function refreshLockedProducts(
       checkedAt,
     });
   }
-  context.registry.products = products;
+  useProductRegistry().products = products;
   return ok(undefined);
 }
 

@@ -2,6 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Checks that a customer module can be reached through the gateway: it must
@@ -24,7 +25,7 @@ export function assertCustomerModuleUrl(
   if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
     return err(invalid("The URL must have no user name, password, query or fragment."));
   }
-  const problem = tenantUrlHostProblemOf(context.config, { url, throughGateway: true });
+  const problem = tenantUrlHostProblemOf(usePlatformConfig(), { url, throughGateway: true });
   return problem === undefined ? ok(undefined) : err(invalid(problem));
 }
 

@@ -4,6 +4,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { CustomerServiceTargetInput } from "../interfaces/CustomerServiceTargetInput.ts";
 import { certificateAuthorityProblemOf } from "./certificateAuthorityProblemOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Checks the members a customer service is reached with, else `422`
@@ -40,7 +41,7 @@ function urlProblemOf(context: ApplicationContext, value: string): string | unde
   if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
     return "The URL must have no user name, password, query or fragment.";
   }
-  return tenantUrlHostProblemOf(context.config, { url, throughGateway: true });
+  return tenantUrlHostProblemOf(usePlatformConfig(), { url, throughGateway: true });
 }
 
 /** The `422` of one member. */

@@ -21,6 +21,7 @@ import { productDataConflict } from "./productDataConflict.ts";
 import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
 import { readTenantProduct } from "./readTenantProduct.ts";
 import { startProductPurge } from "./startProductPurge.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /** The attributes of the update document. */
 type TenantProductAttributes = TenantProductsUpdateDocument["data"]["attributes"];
@@ -48,7 +49,7 @@ export async function updateTenantProduct(
   const { tenantId, product, countActiveUsers } = input;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: product });
   if (!document.isOk) return document;
-  const installed = context.registry.products.find((candidate) => candidate.slug === product);
+  const installed = useProductRegistry().products.find((candidate) => candidate.slug === product);
   if (installed === undefined) return err({ code: "not_found", detail: "The product does not exist." });
   const changed = await runTenantTransaction(context, {
     tenantId,

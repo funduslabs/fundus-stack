@@ -2,6 +2,7 @@ import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { toServiceGrantRelationship } from "./toServiceGrantRelationship.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Queues in the outbox, in the caller's transaction, the permissions of
@@ -14,7 +15,7 @@ export async function queueServiceGrants(
   transaction: TenantTransaction,
 ): Promise<void> {
   const { tenantId } = transaction;
-  const updates = context.registry.products.map((product) => ({
+  const updates = useProductRegistry().products.map((product) => ({
     operation: "touch" as const,
     relationship: toServiceGrantRelationship({ tenantId, product: product.slug }),
   }));

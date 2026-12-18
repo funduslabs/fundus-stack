@@ -3,6 +3,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { findProductDeletions } from "../repositories/findProductDeletions.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Every installed product with whether and since when it is enabled for a
@@ -20,7 +21,7 @@ export async function tenantProductViewsOf(
     }),
   });
   const enabledAt = new Map(rows.map((row) => [row.product, row.enabledAt]));
-  return context.registry.products.map((product) => ({
+  return useProductRegistry().products.map((product) => ({
     product,
     enabledAt: enabledAt.get(product.slug),
     deletion: deletions.find((deletion) => deletion.product === product.slug),

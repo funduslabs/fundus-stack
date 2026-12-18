@@ -3,6 +3,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import type { TenantModule } from "../interfaces/TenantModule.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { listActiveCustomerModuleRows } from "../repositories/listActiveCustomerModuleRows.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Every module of a tenant's user interface in one ordered list: first the
@@ -24,7 +25,7 @@ export async function modulesOfTenant(
       customerModules: await listActiveCustomerModuleRows(transaction),
     }),
   });
-  const installed = context.registry.products.flatMap((product): TenantModule[] => {
+  const installed = useProductRegistry().products.flatMap((product): TenantModule[] => {
     const module = product.config.module;
     if (module === undefined || !enabled.has(product.slug)) return [];
     return [
