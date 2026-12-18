@@ -18,7 +18,7 @@ import type { FakePlatformInput } from "./interfaces/FakePlatformInput.ts";
 import type { FakePlatformState } from "./interfaces/FakePlatformState.ts";
 import type { FakePrincipal } from "./interfaces/FakePrincipal.ts";
 import type { IssuedToken } from "./interfaces/IssuedToken.ts";
-import { definitionsOf } from "./mappers/definitionsOf.ts";
+import { fragmentDefinitionsOf } from "./mappers/fragmentDefinitionsOf.ts";
 import { hasEnabledProduct } from "./mappers/hasEnabledProduct.ts";
 import { createFakeSigner } from "./services/createFakeSigner.ts";
 import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";
@@ -231,7 +231,10 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     mintProductJwt: async (jwt) => valueOf(await mintProductJwt(state, jwt)),
     receivedEvents: () => [...state.events],
     reset: async () => {
-      for (const resourceType of [...BASE_DEFINITIONS, ...definitionsOf(manifest.schema, namespace)]) {
+      for (const resourceType of [
+        ...BASE_DEFINITIONS,
+        ...fragmentDefinitionsOf(manifest.schema, namespace),
+      ]) {
         valueOf(await deleteRelationships(state, { filter: { resourceType } }));
       }
       await touch(productPrincipals);
