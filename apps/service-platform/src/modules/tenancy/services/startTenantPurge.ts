@@ -3,6 +3,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RegistryContext } from "../../../interfaces/RegistryContext.ts";
 import type { StartTenantPurgeInput } from "../interfaces/StartTenantPurgeInput.ts";
 import { insertDeletionConfirmations } from "../repositories/insertDeletionConfirmations.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Starts the final deletion of the transaction's tenant: records every
@@ -17,7 +18,7 @@ export async function startTenantPurge(
 ): Promise<void> {
   await insertDeletionConfirmations(
     transaction,
-    context.registry.products.map((product) => product.slug),
+    useProductRegistry().products.map((product) => product.slug),
   );
   await emitEvent(transaction, {
     type: "platform.tenant.purge_due",

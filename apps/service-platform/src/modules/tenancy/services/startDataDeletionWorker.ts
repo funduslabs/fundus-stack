@@ -6,6 +6,8 @@ import { listAllProductDeletions } from "../../../repositories/listAllProductDel
 import type { DataDeletionWorkerInput } from "../interfaces/DataDeletionWorkerInput.ts";
 import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
 import { sendDeletionReminders } from "./sendDeletionReminders.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Starts this replica's worker of what waits to be deleted: every
@@ -21,10 +23,10 @@ export function startDataDeletionWorker(
 ): BackgroundWorker {
   return startPollingWorker({
     runRound: (trace) => runDeletionRound(tracedContextOf(context, trace), input),
-    intervalMs: context.config.durations.tenantDeletionPoll,
+    intervalMs: usePlatformConfig().durations.tenantDeletionPoll,
     logger: context.logger,
     name: "data-deletion",
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
   });
 }
 

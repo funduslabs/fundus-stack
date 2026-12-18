@@ -5,6 +5,7 @@ import { findSetupTenant } from "../repositories/findSetupTenant.ts";
 import { applySetupAddress } from "./applySetupAddress.ts";
 import { createSetupTenant } from "./createSetupTenant.ts";
 import type { ApplySetupInput } from "../interfaces/ApplySetupInput.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The start step of `platform.setup`, after the migrations and the SpiceDB
@@ -20,7 +21,7 @@ export async function applySetup(
   context: ApplicationContext,
   input: ApplySetupInput,
 ): Promise<IResult<void, RequestError>> {
-  const { setup } = context.config;
+  const { setup } = usePlatformConfig();
   if (setup === undefined) return ok(undefined);
   const existing = await findSetupTenant();
   if (existing === undefined) {

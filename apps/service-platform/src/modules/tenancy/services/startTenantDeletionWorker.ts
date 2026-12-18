@@ -5,6 +5,8 @@ import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIdsBeingDeleted } from "../repositories/listTenantIdsBeingDeleted.ts";
 import { deleteConfirmedTenant } from "./deleteConfirmedTenant.ts";
 import type { TenantDeletionWorkerInput } from "../interfaces/TenantDeletionWorkerInput.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Starts this replica's worker of the final deletions: every
@@ -18,10 +20,10 @@ export function startTenantDeletionWorker(
 ): BackgroundWorker {
   return startPollingWorker({
     runRound: (trace) => deleteConfirmedTenants(tracedContextOf(context, trace), input),
-    intervalMs: context.config.durations.tenantDeletionPoll,
+    intervalMs: usePlatformConfig().durations.tenantDeletionPoll,
     logger: context.logger,
     name: "tenant-deletion",
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
   });
 }
 

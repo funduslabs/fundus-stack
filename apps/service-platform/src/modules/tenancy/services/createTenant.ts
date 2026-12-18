@@ -12,6 +12,7 @@ import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
@@ -74,7 +75,7 @@ export async function createTenant(
  * slug completed with `baseDomain`. The operator address belongs to no tenant.
  */
 function hostOf(context: RequestContext, input: CreateTenantInput): IResult<string, RequestError> {
-  const { baseDomain, operatorAddress } = context.config;
+  const { baseDomain, operatorAddress } = usePlatformConfig();
   const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
   if (host === undefined) {
     return err({
