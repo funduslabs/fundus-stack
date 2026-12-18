@@ -1,5 +1,13 @@
 # @fundusstack/static-server
 
+## 0.1.2
+
+### Patch Changes
+
+- 3ed1042: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `schemas/`, `services/`). The public API is unchanged.
+- Updated dependencies [24bcf6f]
+  - @fundusstack/mtls@0.3.5
+
 ## 0.1.1
 
 ### Patch Changes

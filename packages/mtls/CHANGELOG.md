@@ -1,5 +1,11 @@
 # @fundusstack/mtls
 
+## 0.3.5
+
+### Patch Changes
+
+- 24bcf6f: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `schemas/`, `services/`). The public API is unchanged.
+
 ## 0.3.4
 
 ### Patch Changes
