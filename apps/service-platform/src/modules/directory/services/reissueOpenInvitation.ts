@@ -7,6 +7,7 @@ import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { ReissueOpenInvitationInput } from "../../../interfaces/ReissueOpenInvitationInput.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Gives the open invitation of an address that gives a role a new link and
@@ -31,7 +32,7 @@ export async function reissueOpenInvitation(
     invitationId: invitation.id,
     changes: {
       tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + context.config.durations.invitation),
+      expiresAt: new Date(Date.now() + usePlatformConfig().durations.invitation),
     },
   });
   if (!reissued.isOk) return reissued;

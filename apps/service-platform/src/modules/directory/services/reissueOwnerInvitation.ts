@@ -7,6 +7,7 @@ import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { ReissueOwnerInvitationInput } from "../../../interfaces/ReissueOwnerInvitationInput.ts";
 import { findOwnerInvitation } from "../repositories/findOwnerInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Gives the owner invitation of an operator a new link and a new expiry
@@ -31,7 +32,7 @@ export async function reissueOwnerInvitation(
     changes: {
       status: "pending",
       tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + context.config.durations.invitation),
+      expiresAt: new Date(Date.now() + usePlatformConfig().durations.invitation),
     },
   });
   if (!reissued.isOk) return reissued;

@@ -6,6 +6,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { InviteUserInput } from "../../../interfaces/InviteUserInput.ts";
 import { insertInvitation } from "../repositories/insertInvitation.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Creates an invitation inside the caller's tenant transaction, valid for
@@ -28,7 +29,7 @@ export async function inviteUser(
     roles: input.roles,
     teams: input.teams,
     invitedBy: input.invitedBy,
-    expiresAt: new Date(Date.now() + context.config.durations.invitation),
+    expiresAt: new Date(Date.now() + usePlatformConfig().durations.invitation),
   });
   if (!invitation.isOk) return invitation;
   return ok({ invitation: invitation.value, token });
