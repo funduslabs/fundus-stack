@@ -1,0 +1,58 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
+import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
+import type { ConferringTargets } from "../interfaces/ConferringTargets.ts";
+import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
+import { assertProductsEnabled } from "./assertProductsEnabled.ts";
+import { peopleOnlyPermissionError } from "./peopleOnlyPermissionError.ts";
+import { validationError } from "./validationError.ts";
+
+/**
+ * Resolves the entries of a permission linkage document
+ * (`resolveAssignmentTargets`): each must name a permission of the
+ * catalogue (`422`, or left out when taking away), a people-only one is
+ * given only to a user (`422` `people_only_permission`) and a product's
+ * only while the product is enabled (`409` `product_not_enabled`).
+ *
+ * @param context - The request.
+ * @param input - The subject, the transaction and how to treat unknown entries.
+ * @param entries - The entries, with their pointers.
+ * @returns The known permissions with what they confer, or the refusal of the first entry.
+ */
+export async function resolvePermissionTargets(
+  context: RequestContext,
+  input: ResolveTargetsInput,
+  entries: readonly AssignmentTarget[],
+): Promise<IResult<ConferringTargets, RequestError>> {
+  const catalogue = await tenantCatalogPermissions(context, { transaction: input.transaction });
+  if (!catalogue.isOk) return catalogue;
+  const known = new Map(catalogue.value.map((permission) => [permission.id, permission]));
+  for (const entry of entries) {
+    const refusal = refusalOf(input, entry, known.get(entry.id));
+    if (refusal !== undefined) return err(refusal);
+  }
+  const targets = entries.filter((entry) => known.has(entry.id));
+  const permissionIds = targets.map((target) => target.id);
+  if (input.unknown === "refuse") {
+    const enabled = await assertProductsEnabled(context, permissionIds);
+    if (!enabled.isOk) return enabled;
+  }
+  return ok({ targets, conferred: { permissionIds, owner: false } });
+}
+
+/** Why an entry naming a permission (`undefined` when unknown) cannot be given, or `undefined`. */
+function refusalOf(
+  input: ResolveTargetsInput,
+  entry: AssignmentTarget,
+  permission: PermissionDefinition | undefined,
+): RequestError | undefined {
+  if (input.unknown !== "refuse") return undefined;
+  if (permission === undefined) return validationError("The permission does not exist.", entry.pointer);
+  if (permission.isPeopleOnly === true && input.subject.type !== "user") {
+    return peopleOnlyPermissionError(entry.id, entry.pointer);
+  }
+  return undefined;
+}

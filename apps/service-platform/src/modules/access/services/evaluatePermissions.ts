@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateInput } from "../interfaces/EvaluateInput.ts";
@@ -6,8 +8,15 @@ import { answerChecks } from "./answerChecks.ts";
 /**
  * Evaluates 1 to 500 permission checks of the caller itself (`answerChecks`):
  * the subject is the `sub` of its token and nothing names another one.
+ *
+ * @param context - The request.
+ * @param input - The checks and the `Fundus-Consistency` of the request.
+ * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
-export async function evaluatePermissions(context: RequestContext, input: EvaluateInput): Promise<boolean[]> {
+export async function evaluatePermissions(
+  context: RequestContext,
+  input: EvaluateInput,
+): Promise<IResult<boolean[], RequestError>> {
   const subject = subjectOf(context);
   return answerChecks(context, {
     checks: input.request.checks.map(({ resource, permission }) => ({ resource, permission, subject })),

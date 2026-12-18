@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { readPermission } from "./readPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,11 +17,14 @@ import type { GetPermissionRequest } from "../interfaces/GetPermissionRequest.ts
 export async function getPermissionHandler(
   context: RequestContext,
   input: GetPermissionRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const permission = await readPermission(context, { permissionId: input.path.id });
-  return createResourceResult({
-    status: 200,
-    resource: toPermissionResource(context, permission),
-    fieldsets: parseFieldsets(input.query),
-  });
+  if (!permission.isOk) return permission;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toPermissionResource(context, permission.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

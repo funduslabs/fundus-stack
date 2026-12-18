@@ -1,8 +1,12 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `422` `validation_failed` of one entry of the request document.
+ *
+ * @param detail - What is wrong with the entry.
+ * @param pointer - The JSON pointer of the entry.
+ * @returns The error.
  */
-export function validationError(detail: string, pointer: string): FundusError {
-  return new FundusError("validation_failed", detail, { status: 422, details: { source: { pointer } } });
+export function validationError(detail: string, pointer: string): RequestError {
+  return { code: "validation_failed", detail, source: { pointer } };
 }

@@ -1,18 +1,24 @@
-import { type ReadRelationshipsFilter, readRelationships, writeRelationships } from "@fundusstack/authz";
+import {
+  type ReadRelationshipsFilter,
+  readRelationships,
+  type StoredRelationship,
+  writeRelationships,
+} from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import type { DeleteRelationshipsQuery } from "../interfaces/DeleteRelationshipsQuery.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
-import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
+import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
@@ -28,16 +34,44 @@ const BATCH_SIZE = 1000;
  * (`x-invoices/invoice`) deletes among the `customer_resource` objects of
  * the tenant, and never their `tenant` links, which the platform keeps.
  * With nothing to delete, an empty write still yields a ZedToken.
+ *
+ * @param context - The request.
+ * @param input - The validated filters.
+ * @returns The ZedToken of the write, or why nothing was deleted.
  */
 export async function deleteProductRelationships(
   context: RequestContext,
   input: ProductRelationshipFilterInput,
-): Promise<string> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.write_relationships" }));
+): Promise<IResult<string, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
+  if (!permitted.isOk) return permitted;
   const namespaces = await writableNamespacesOf(context);
+  if (!namespaces.isOk) return namespaces;
   const { query } = input;
-  assertOwnNamespace({ namespaces, types: [query["filter[resourceType]"]] });
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  const own = assertOwnNamespace({ namespaces: namespaces.value, types: [query["filter[resourceType]"]] });
+  if (!own.isOk) return own;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const filter = readFilterOf(query, tenant.value.id);
+  const read = await readRelationships(context, { filter, consistency: { kind: "full" } });
+  if (!read.isOk) return err(spiceDbQuestionError(read.error));
+  const matching =
+    customerResourceTypeOf(query["filter[resourceType]"]) !== undefined
+      ? read.value.filter((relationship) => relationship.relation !== "tenant")
+      : read.value;
+  const inTenant = await subjectsInTenant(context, {
+    subjects: matching.map((relationship) => relationship.resource),
+    consistency: { kind: "full" },
+  });
+  if (!inTenant.isOk) return inTenant;
+  return deleteInBatches(
+    context,
+    matching.filter((_relationship, index) => inTenant.value[index] === true),
+  );
+}
+
+/** The SpiceDB filter of the query in the tenant. */
+function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): ReadRelationshipsFilter {
   const subject =
     query["filter[subject]"] === undefined
       ? undefined
@@ -45,41 +79,30 @@ export async function deleteProductRelationships(
   const customerType = customerResourceTypeOf(query["filter[resourceType]"]);
   const prefix =
     customerType === undefined ? undefined : customerResourcePrefixOf({ tenantId, ...customerType });
-  const resourceId = query["filter[resourceId]"];
-  const ids = idFilterOf(prefix, resourceId);
-  return askSpiceDb(async () => {
-    const read = unwrapSpiceDb(
-      await readRelationships(context, {
-        filter: {
-          resourceType: prefix === undefined ? query["filter[resourceType]"] : "customer_resource",
-          ...ids,
-          ...(query["filter[relation]"] === undefined ? {} : { relation: query["filter[relation]"] }),
-          ...(subject === undefined ? {} : { subject }),
-        },
-        consistency: { kind: "full" },
-      }),
-    );
-    const matching =
-      prefix === undefined ? read : read.filter((relationship) => relationship.relation !== "tenant");
-    const inTenant = await subjectsInTenant(context, {
-      subjects: matching.map((relationship) => relationship.resource),
-      consistency: { kind: "full" },
+  return {
+    resourceType: prefix === undefined ? query["filter[resourceType]"] : "customer_resource",
+    ...idFilterOf(prefix, query["filter[resourceId]"]),
+    ...(query["filter[relation]"] === undefined ? {} : { relation: query["filter[relation]"] }),
+    ...(subject === undefined ? {} : { subject }),
+  };
+}
+
+/** Deletes the relationships in writes of at most `BATCH_SIZE`, at least one, and returns the ZedToken of the last. */
+async function deleteInBatches(
+  context: RequestContext,
+  doomed: readonly StoredRelationship[],
+): Promise<IResult<string, RequestError>> {
+  let zedToken = "";
+  for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
+    const written = await writeRelationships(context, {
+      updates: doomed
+        .slice(start, start + BATCH_SIZE)
+        .map((relationship) => ({ operation: "delete" as const, relationship })),
     });
-    const doomed = matching.filter((_relationship, index) => inTenant[index] === true);
-    const batches = Array.from(
-      { length: Math.max(1, Math.ceil(doomed.length / BATCH_SIZE)) },
-      (_batch, index) => doomed.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE),
-    );
-    let zedToken = "";
-    for (const batch of batches) {
-      zedToken = unwrapSpiceDb(
-        await writeRelationships(context, {
-          updates: batch.map((relationship) => ({ operation: "delete" as const, relationship })),
-        }),
-      );
-    }
-    return zedToken;
-  });
+    if (!written.isOk) return err(spiceDbQuestionError(written.error));
+    zedToken = written.value;
+  }
+  return ok(zedToken);
 }
 
 /** The resource id part of the filter: the one resource, else every resource below the prefix of a customer service. */

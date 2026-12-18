@@ -1,5 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { evaluatePermissions } from "./evaluatePermissions.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";
@@ -11,20 +11,21 @@ import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";
 export async function evaluateHandler(
   context: RequestContext,
   input: EvaluateRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluatePermissions(context, {
     request: input.body.data.attributes,
     ...(consistency === undefined ? {} : { consistency }),
   });
-  return {
+  if (!allowed.isOk) return allowed;
+  return ok({
     status: 200,
     document: createResourceDocument({
       resource: {
         type: "evaluations",
         id: createUuidV7(),
-        attributes: { results: allowed.map((value) => ({ allowed: value })) },
+        attributes: { results: allowed.value.map((value) => ({ allowed: value })) },
       },
     }),
-  };
+  });
 }

@@ -1,24 +1,19 @@
-import { toHttpError } from "@fundusstack/server";
-import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import type { RelationshipUpdate } from "@fundusstack/authz";
+import { err, type IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductRelationshipsInput } from "../interfaces/ProductRelationshipsInput.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
-import { toCustomerTenantLinks } from "./toCustomerTenantLinks.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toObjectReference } from "./toObjectReference.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
-import { askSpiceDb } from "./askSpiceDb.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
-import { assertTenantObjects } from "./assertTenantObjects.ts";
-import { relationshipConflictError } from "./relationshipConflictError.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { writeTenantRelationships } from "./writeTenantRelationships.ts";
 
 /**
  * Applies a batch of relationship updates atomically and returns the
@@ -35,36 +30,34 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * is `400`. A
  * `create` of an existing relationship fails the whole batch (`409` `conflict`); unknown types or
  * relations are `400`.
+ *
+ * @param context - The request.
+ * @param input - The batch of the request document.
+ * @returns The ZedToken of the write, or why nothing was written.
  */
 export async function writeProductRelationships(
   context: RequestContext,
   input: ProductRelationshipsInput,
-): Promise<string> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.write_relationships" }));
+): Promise<IResult<string, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
+  if (!permitted.isOk) return permitted;
   const namespaces = await writableNamespacesOf(context);
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  const asked: RelationshipUpdate[] = input.batch.updates.map((update) => ({
-    operation: update.operation,
-    relationship: {
-      resource: toObjectReference(update.relationship.resource),
-      relation: update.relationship.relation,
-      subject: toSubjectReference(update.relationship.subject),
-    },
-  }));
-  assertOwnNamespace({
-    namespaces,
-    types: asked.flatMap(({ relationship }) => [
-      relationship.resource.type,
-      ...(customerResourceTypeOf(relationship.subject.type) === undefined ? [] : [relationship.subject.type]),
-    ]),
-  });
+  if (!namespaces.isOk) return namespaces;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const asked = askedUpdatesOf(input);
+  const own = assertOwnNamespace({ namespaces: namespaces.value, types: namespaceTypesOf(asked) });
+  if (!own.isOk) return own;
   const customerTenant = asked.find(
     ({ relationship }) =>
       relationship.relation === "tenant" && customerResourceTypeOf(relationship.resource.type) !== undefined,
   );
   if (customerTenant !== undefined) {
-    throw invalidRequestError(
-      `The platform links ${customerTenant.relationship.resource.type} to the organization itself.`,
+    return err(
+      invalidRequestError(
+        `The platform links ${customerTenant.relationship.resource.type} to the organization itself.`,
+      ),
     );
   }
   const updates: RelationshipUpdate[] = asked.map(({ operation, relationship }) => ({
@@ -81,46 +74,32 @@ export async function writeProductRelationships(
       ({ relationship }) => relationship.subject.type !== "tenant" || relationship.subject.id !== tenantId,
     )
   ) {
-    throw toHttpError(permissionNotHeldError("A tenant relation must name the organization of the token."));
+    return err(permissionNotHeldError("A tenant relation must name the organization of the token."));
   }
   const joining = new Set(
     tenantLinks
       .filter((update) => update.operation !== "delete")
       .map(({ relationship }) => `${relationship.resource.type}:${relationship.resource.id}`),
   );
-  return askSpiceDb(async () => {
-    for (const key of joining) {
-      const resource = toObjectReference(key);
-      const owners = unwrapSpiceDb(
-        await readRelationships(context, {
-          filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
-          consistency: { kind: "full" },
-        }),
-      );
-      if (owners.some((owner) => owner.subject.id !== tenantId)) {
-        throw toHttpError(permissionNotHeldError(`${key} belongs to another organization.`));
-      }
-    }
-    // The id of a customer_resource object names the token's tenant, so it belongs to it by construction.
-    await assertTenantObjects(
-      context,
-      updates
-        .flatMap((update) => [update.relationship.resource, update.relationship.subject])
-        .filter(
-          (object) => object.type !== "customer_resource" && !joining.has(`${object.type}:${object.id}`),
-        ),
-    );
-    try {
-      return unwrapSpiceDb(
-        await writeRelationships(context, {
-          updates: [...updates, ...toCustomerTenantLinks({ tenantId, updates })],
-        }),
-      );
-    } catch (error) {
-      if (error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 409) {
-        throw relationshipConflictError();
-      }
-      throw error;
-    }
-  });
+  return writeTenantRelationships(context, { updates, joining, tenantId });
+}
+
+/** The updates of the request document, with the objects as the authorisation API names them. */
+function askedUpdatesOf(input: ProductRelationshipsInput): RelationshipUpdate[] {
+  return input.batch.updates.map((update) => ({
+    operation: update.operation,
+    relationship: {
+      resource: toObjectReference(update.relationship.resource),
+      relation: update.relationship.relation,
+      subject: toSubjectReference(update.relationship.subject),
+    },
+  }));
+}
+
+/** The types the caller must own: every resource type, and the subject types of customer services. */
+function namespaceTypesOf(asked: readonly RelationshipUpdate[]): string[] {
+  return asked.flatMap(({ relationship }) => [
+    relationship.resource.type,
+    ...(customerResourceTypeOf(relationship.subject.type) === undefined ? [] : [relationship.subject.type]),
+  ]);
 }

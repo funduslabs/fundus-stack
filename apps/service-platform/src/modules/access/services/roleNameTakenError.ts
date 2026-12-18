@@ -1,11 +1,14 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `409` `role_name_taken` of a name another role of the organization has.
+ *
+ * @returns The error.
  */
-export function roleNameTakenError(): FundusError {
-  return new FundusError("role_name_taken", "Another role of the organization has this name.", {
-    status: 409,
-    details: { source: { pointer: "/data/attributes/name" } },
-  });
+export function roleNameTakenError(): RequestError {
+  return {
+    code: "role_name_taken",
+    detail: "Another role of the organization has this name.",
+    source: { pointer: "/data/attributes/name" },
+  };
 }

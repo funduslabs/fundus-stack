@@ -1,8 +1,11 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -13,7 +16,6 @@ import { updateRoleHandler } from "../../../../../../modules/access/services/upd
 import { updateRoleHeadersSchema } from "../../../../../../modules/access/schemas/updateRoleHeadersSchema.ts";
 import { updateRolePathSchema } from "../../../../../../modules/access/schemas/updateRolePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,13 +65,25 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, updateRolePathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, updateRoleHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: rolesUpdateDocumentSchema,
     });
-    return updateRoleHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await updateRoleHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+      body: body.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

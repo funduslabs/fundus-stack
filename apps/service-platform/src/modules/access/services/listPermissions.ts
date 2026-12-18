@@ -1,12 +1,16 @@
-import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import {
+  type ListPage,
+  pageRowsInMemory,
+  parseFilters,
+  readListPage,
+  type RequestError,
+} from "@fundusstack/server";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
@@ -16,16 +20,23 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * product's or a customer service's slug),
  * `filter[product]` the permissions of products by slug. Needs
  * `platform.view_directory` (`403`).
+ *
+ * @param context - The request.
+ * @param query - The validated query.
+ * @returns The page of permissions, or why it cannot be read.
  */
 export async function listPermissions(
   context: RequestContext,
   query: ListPermissionsInput,
-): Promise<ListPage<PermissionDefinition>> {
+): Promise<IResult<ListPage<PermissionDefinition>, RequestError>> {
   const filters = parseFilters(query);
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
+  const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
+  if (!permitted.isOk) return permitted;
   const namespaces = filters["namespace"];
   const products = filters["product"];
-  const catalogue = orThrowHttpError(await tenantCatalogPermissions(context, {})).filter(
+  const all = await tenantCatalogPermissions(context, {});
+  if (!all.isOk) return all;
+  const catalogue = all.value.filter(
     (permission) =>
       (namespaces === undefined || namespaces.includes(permission.namespace)) &&
       (products === undefined || (permission.product !== undefined && products.includes(permission.product))),

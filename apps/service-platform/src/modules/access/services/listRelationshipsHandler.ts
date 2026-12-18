@@ -3,7 +3,9 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
 import { toRelationshipResource } from "./toRelationshipResource.ts";
 import { listTenantRelationships } from "./listTenantRelationships.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,14 +17,16 @@ import type { ListRelationshipsRequest } from "../interfaces/ListRelationshipsRe
 export async function listRelationshipsHandler(
   context: RequestContext,
   input: ListRelationshipsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const consistency = input.headers["fundus-consistency"];
-  const page = await listTenantRelationships(context, {
+  const listed = await listTenantRelationships(context, {
     query: input.query,
     ...(consistency === undefined ? {} : { consistency }),
   });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((relationship) =>
@@ -32,5 +36,5 @@ export async function listRelationshipsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

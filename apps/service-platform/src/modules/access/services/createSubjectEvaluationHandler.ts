@@ -1,5 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateSubjectsRequest } from "../interfaces/EvaluateSubjectsRequest.ts";
 import { evaluateSubjectPermissions } from "./evaluateSubjectPermissions.ts";
@@ -11,20 +11,21 @@ import { evaluateSubjectPermissions } from "./evaluateSubjectPermissions.ts";
 export async function createSubjectEvaluationHandler(
   context: RequestContext,
   input: EvaluateSubjectsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluateSubjectPermissions(context, {
     request: input.body.data.attributes,
     ...(consistency === undefined ? {} : { consistency }),
   });
-  return {
+  if (!allowed.isOk) return allowed;
+  return ok({
     status: 200,
     document: createResourceDocument({
       resource: {
         type: "subject-evaluations",
         id: createUuidV7(),
-        attributes: { results: allowed.map((value) => ({ allowed: value })) },
+        attributes: { results: allowed.value.map((value) => ({ allowed: value })) },
       },
     }),
-  };
+  });
 }

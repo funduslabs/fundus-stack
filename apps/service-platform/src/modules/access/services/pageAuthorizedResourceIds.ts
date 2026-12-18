@@ -1,18 +1,11 @@
-import { lookupResources } from "@fundusstack/authz";
-import type { ListPage } from "@fundusstack/server";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import type { ListPage, RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
-import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
-import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
-import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { consistencyOf } from "./consistencyOf.ts";
+import { lookupSubjectResourceIds } from "./lookupSubjectResourceIds.ts";
 import { pageByIdentifier } from "./pageByIdentifier.ts";
-import { subjectsInTenant } from "./subjectsInTenant.ts";
-import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the ids of the resources of a type a subject has a permission on
@@ -23,36 +16,23 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * objects in the tenant, without their prefix. Unknown types or
  * permissions are `400`, and so are the relations internal to the schema
  * (`assertNoSchemaInternal`).
+ *
+ * @param context - The request.
+ * @param input - The query, the subject and the `Fundus-Consistency` of the request.
+ * @returns The page of ids, or why it could not be read.
  */
 export async function pageAuthorizedResourceIds(
   context: RequestContext,
   input: SubjectResourcesInput,
-): Promise<ListPage<string>> {
+): Promise<IResult<ListPage<string>, RequestError>> {
   const { query, subject } = input;
-  assertNoSchemaInternal([{ type: query["filter[type]"], permission: query["filter[permission]"] }]);
-  if (subject === undefined) return { rows: [] };
+  const internal = assertNoSchemaInternal([
+    { type: query["filter[type]"], permission: query["filter[permission]"] },
+  ]);
+  if (!internal.isOk) return internal;
+  if (subject === undefined) return ok({ rows: [] });
   const consistency = consistencyOf(input.consistency);
-  const ids = await askSpiceDb(async () => {
-    const [inTenant] = await subjectsInTenant(context, { subjects: [subject], consistency });
-    if (inTenant !== true) return [];
-    const customerType = customerResourceTypeOf(query["filter[type]"]);
-    const found = unwrapSpiceDb(
-      await lookupResources(context, {
-        resourceType: customerType === undefined ? query["filter[type]"] : "customer_resource",
-        permission: query["filter[permission]"],
-        subject,
-        consistency,
-      }),
-    );
-    if (customerType !== undefined) {
-      const prefix = customerResourcePrefixOf({
-        tenantId: orThrowHttpError(requestTenantOf(context)).id,
-        ...customerType,
-      });
-      return found.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
-    }
-    const [enabled] = await typesOfEnabledProducts(context, [query["filter[type]"]]);
-    return enabled === true ? found : [];
-  });
-  return pageByIdentifier({ items: [...new Set(ids)], idOf: (id) => id, query });
+  const ids = await lookupSubjectResourceIds(context, { query, subject, consistency });
+  if (!ids.isOk) return ids;
+  return pageByIdentifier({ items: [...new Set(ids.value)], idOf: (id) => id, query });
 }

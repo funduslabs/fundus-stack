@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
@@ -14,15 +16,22 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
  * hold everything they confer (`403` `permission_not_held`); each removal
  * emits `platform.role.unassigned` or `platform.permission.unassigned`. What the subject
  * holds another way stays. The caller checks that an owner remains.
+ *
+ * @param context - The request.
+ * @param input - The subject, the kind, the linkage entries and the transaction.
+ * @returns What was taken, or the refusal; the caller rolls its transaction back on it.
  */
 export async function takeAssignments(
   context: RequestContext,
   input: ChangeAssignmentsInput,
-): Promise<TakenAssignments> {
+): Promise<IResult<TakenAssignments, RequestError>> {
   const resolved = await resolveAssignmentTargets(context, { ...input, unknown: "ignore" });
-  await assertConferredHeld(context, resolved.conferred);
+  if (!resolved.isOk) return resolved;
+  const held = await assertConferredHeld(context, resolved.value.conferred);
+  if (!held.isOk) return held;
+  const { targets, ownerRoleId } = resolved.value;
   const removed: Assignment[] = [];
-  for (const target of resolved.targets) {
+  for (const target of targets) {
     const assignment = await deleteAssignment(input.transaction, {
       kind: input.kind,
       targetId: target.id,
@@ -33,14 +42,14 @@ export async function takeAssignments(
     await dropAssignment(context, {
       transaction: input.transaction,
       assignment,
-      ownerRoleId: resolved.ownerRoleId,
+      ownerRoleId,
       actor: principalActorOf(context),
     });
   }
-  return {
+  return ok({
     assignments: removed,
     ownerRemoved: removed.some(
-      (assignment) => assignment.kind === "role" && assignment.targetId === resolved.ownerRoleId,
+      (assignment) => assignment.kind === "role" && assignment.targetId === ownerRoleId,
     ),
-  };
+  });
 }

@@ -1,8 +1,7 @@
-import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
@@ -11,26 +10,32 @@ import { roleSortValueOf } from "./roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the roles of the organization with their permissions, filtered,
  * sorted and paged; by default oldest first, so the built-in roles lead.
  * Needs
  * `platform.view_access` (`403`).
+ *
+ * @param context - The request.
+ * @param query - The validated query.
+ * @returns The page of roles, or why it cannot be read.
  */
-export async function listRoles(context: RequestContext, query: ListRolesInput): Promise<ListPage<Role>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+export async function listRoles(
+  context: RequestContext,
+  query: ListRolesInput,
+): Promise<IResult<ListPage<Role>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_access" }));
-  return withTenantTransaction(context, {
-    tenantId,
-    work: async (transaction) => {
-      const known = new Set(
-        orThrowHttpError(await tenantCatalogPermissions(context, { transaction })).map(
-          (permission) => permission.id,
-        ),
-      );
+  const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });
+  if (!permitted.isOk) return permitted;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: async (transaction): Promise<IResult<ListPage<Role>, RequestError>> => {
+      const catalogue = await tenantCatalogPermissions(context, { transaction });
+      if (!catalogue.isOk) return catalogue;
+      const known = new Set(catalogue.value.map((permission) => permission.id));
       const permissions = (filters["permission"] ?? []).filter((id) => known.has(id));
       const impossible = filters["permission"] !== undefined && permissions.length === 0;
       const page = await readListPage({
@@ -49,7 +54,9 @@ export async function listRoles(context: RequestContext, query: ListRolesInput):
               }),
         valueOf: roleSortValueOf,
       });
-      return { ...page, rows: orThrowHttpError(await loadRoles(context, { transaction, rows: page.rows })) };
+      if (!page.isOk) return page;
+      const roles = await loadRoles(context, { transaction, rows: page.value.rows });
+      return roles.isOk ? ok({ ...page.value, rows: roles.value }) : roles;
     },
   });
 }

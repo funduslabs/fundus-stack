@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../services/readValidatedHeaders.ts";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedHeaders, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { resourcesListDocumentSchema } from "../../../../../modules/access/schem
 import { listAuthorizedResourcesHandler } from "../../../../../modules/access/services/listAuthorizedResourcesHandler.ts";
 import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
 import { listAuthorizedResourcesQuerySchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -64,8 +61,17 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: resourcesListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listAuthorizedResourcesQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, listAuthorizedResourcesHeadersSchema);
-    return listAuthorizedResourcesHandler(orThrowHttpError(readRequestContext(event)), { query, headers });
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const result = await listAuthorizedResourcesHandler(context.value, {
+      query: query.value,
+      headers: headers.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

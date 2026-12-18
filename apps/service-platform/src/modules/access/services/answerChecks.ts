@@ -1,17 +1,17 @@
-import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { checkBulkPermissions } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toObjectReference } from "./toObjectReference.ts";
-import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
+import { bulkChecksOf } from "./bulkChecksOf.ts";
 import { consistencyOf } from "./consistencyOf.ts";
+import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Answers permission checks in SpiceDB, one per check in order; nothing is
@@ -24,51 +24,53 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * on its `customer_resource` object (`toInternalObject`). Unknown types or
  * permissions are `400`,
  * and so are the relations internal to the schema (`assertNoSchemaInternal`).
+ *
+ * @param context - The request.
+ * @param input - The checks and the `Fundus-Consistency` of the request.
+ * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
-export async function answerChecks(context: RequestContext, input: SubjectChecksInput): Promise<boolean[]> {
-  assertNoSchemaInternal(
+export async function answerChecks(
+  context: RequestContext,
+  input: SubjectChecksInput,
+): Promise<IResult<boolean[], RequestError>> {
+  const internal = assertNoSchemaInternal(
     input.checks.map((item) => ({
       type: toObjectReference(item.resource).type,
       permission: item.permission,
     })),
   );
+  if (!internal.isOk) return internal;
   const consistency = consistencyOf(input.consistency);
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  const subjectsOfChecks = input.checks.map((item) =>
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const subjects = input.checks.map((item) =>
     item.subject === undefined ? undefined : toInternalObject({ tenantId, object: item.subject }),
   );
-  const subjects = subjectsOfChecks.flatMap((subject) => subject ?? []);
-  return askSpiceDb(async () => {
-    const found = await subjectsInTenant(context, { subjects, consistency });
-    let asked = 0;
-    const inTenant = subjectsOfChecks.map((subject) => subject !== undefined && found[asked++] === true);
-    const resources = input.checks.map((item) =>
-      toInternalObject({ tenantId, object: toObjectReference(item.resource) }),
-    );
-    const checks = input.checks.flatMap((item, index) => {
-      const resource = resources[index];
-      const subject = subjectsOfChecks[index];
-      if (inTenant[index] !== true || subject === undefined || resource === undefined) return [];
-      const customerPermission =
-        resource.type === "tenant"
-          ? customerPermissionObjectOf({ tenantId: resource.id, permission: item.permission })
-          : undefined;
-      return [
-        customerPermission === undefined
-          ? { resource, permission: spiceDbPermissionNameOf(item.permission), subject }
-          : { resource: customerPermission, permission: "held", subject },
-      ];
-    });
-    const result = unwrapSpiceDb(await checkBulkPermissions(context, { checks, consistency }));
-    // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
-    const enabled = await typesOfEnabledProducts(
-      context,
-      resources.map((resource) => resource.type),
-    );
-    let answered = 0;
-    return inTenant.map((member, index) => {
-      const allowed = member && result.allowed[answered++] === true;
-      return allowed && enabled[index] === true;
-    });
+  const found = await subjectsInTenant(context, {
+    subjects: subjects.flatMap((subject) => subject ?? []),
+    consistency,
   });
+  if (!found.isOk) return found;
+  let asked = 0;
+  const inTenant = subjects.map((subject) => subject !== undefined && found.value[asked++] === true);
+  const resources = input.checks.map((item) =>
+    toInternalObject({ tenantId, object: toObjectReference(item.resource) }),
+  );
+  const permissions = input.checks.map((item) => item.permission);
+  const checks = bulkChecksOf({ permissions, resources, subjects, inTenant });
+  const result = await checkBulkPermissions(context, { checks, consistency });
+  if (!result.isOk) return err(spiceDbQuestionError(result.error));
+  // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
+  const enabled = await typesOfEnabledProducts(
+    context,
+    resources.map((resource) => resource.type),
+  );
+  if (!enabled.isOk) return enabled;
+  let answered = 0;
+  return ok(
+    inTenant.map(
+      (member, index) => member && result.value.allowed[answered++] === true && enabled.value[index] === true,
+    ),
+  );
 }

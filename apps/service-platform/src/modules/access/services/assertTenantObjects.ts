@@ -1,28 +1,31 @@
-import { toHttpError } from "@fundusstack/server";
 import type { SubjectReference } from "@fundusstack/authz";
+import { type IResult, err, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 
 /**
- * Throws `403` `permission_not_held` unless every object belongs to the
- * request's tenant (the tenant itself, or an object whose `tenant`
+ * Refuses with `403` `permission_not_held` unless every object belongs to
+ * the request's tenant (the tenant itself, or an object whose `tenant`
  * relation names it); wildcards (`user:*`) are left alone, since every
  * permission ends with `& tenant->member`.
+ *
+ * @param context - The request.
+ * @param objects - The objects to check.
+ * @returns Nothing, or the refusal, or why SpiceDB failed.
  */
 export async function assertTenantObjects(
   context: RequestContext,
   objects: readonly SubjectReference[],
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const named = objects.filter((object) => object.id !== "*");
   const inTenant = await subjectsInTenant(context, {
     subjects: named.map((object) => ({ type: object.type, id: object.id })),
     consistency: { kind: "full" },
   });
-  const outside = named.find((_object, index) => inTenant[index] !== true);
-  if (outside !== undefined) {
-    throw toHttpError(
-      permissionNotHeldError(`${outside.type}:${outside.id} does not belong to the organization.`),
-    );
-  }
+  if (!inTenant.isOk) return inTenant;
+  const outside = named.find((_object, index) => inTenant.value[index] !== true);
+  if (outside === undefined) return ok(undefined);
+  return err(permissionNotHeldError(`${outside.type}:${outside.id} does not belong to the organization.`));
 }

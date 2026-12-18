@@ -1,14 +1,10 @@
-import type { AssignmentTarget } from "./AssignmentTarget.ts";
-import type { ConferredPermissions } from "./ConferredPermissions.ts";
+import type { ConferringTargets } from "./ConferringTargets.ts";
 
 /**
- * The known roles or permissions of a linkage document and what they confer.
+ * The known roles or permissions of a linkage document, what they confer
+ * and the tenant's `owner` role.
  */
-export interface ResolvedTargets {
-  /** The entries naming existing roles or catalogue permissions. */
-  readonly targets: readonly AssignmentTarget[];
-  /** Everything they confer, which the caller must hold. */
-  readonly conferred: ConferredPermissions;
+export interface ResolvedTargets extends ConferringTargets {
   /** Id of the tenant's built-in `owner` role. */
   readonly ownerRoleId: string;
 }
