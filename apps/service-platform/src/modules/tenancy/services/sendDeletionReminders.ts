@@ -8,6 +8,8 @@ import { deletionReminderPeriodMs } from "../constants/deletionReminderPeriodMs.
 import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
 import { tryLockDeletionReminders } from "../repositories/tryLockDeletionReminders.ts";
 import { listWaitingDeletions } from "./listWaitingDeletions.ts";
+import { useDatabase } from "../../../clients/useDatabase.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Reminds the operators by email of what waits to be deleted: once one
@@ -18,8 +20,8 @@ import { listWaitingDeletions } from "./listWaitingDeletions.ts";
  * the mail; else the next round tries again. One replica at a time.
  */
 export async function sendDeletionReminders(context: ApplicationContext): Promise<void> {
-  if (context.config.operators.length === 0) return;
-  await context.database.transaction(async (database) => {
+  if (usePlatformConfig().operators.length === 0) return;
+  await useDatabase().transaction(async (database) => {
     if (!(await tryLockDeletionReminders(database))) return;
     const waiting = await listWaitingDeletions(context);
     const due = Date.now() - deletionReminderPeriodMs;
@@ -34,12 +36,12 @@ async function mailOperators(context: ApplicationContext, waiting: WaitingDeleti
     "These wait to be deleted for good. Nothing is deleted by itself: an operator starts or cancels each deletion.",
     "",
     ...waiting.items.map((item) => item.line),
-    ...(context.config.operatorAddress === undefined
+    ...(usePlatformConfig().operatorAddress === undefined
       ? []
-      : ["", `https://${context.config.operatorAddress}`]),
+      : ["", `https://${usePlatformConfig().operatorAddress}`]),
   ].join("\n");
   let sent = false;
-  for (const to of context.config.operators) {
+  for (const to of usePlatformConfig().operators) {
     const mailed = await attempt(() => sendMail({ to, subject: "Waiting to be deleted", text }));
     if (mailed.isOk) sent = true;
     else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
