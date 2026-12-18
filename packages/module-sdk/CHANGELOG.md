@@ -1,5 +1,13 @@
 # @fundusstack/module-sdk
 
+## 0.40.1
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+
 ## 0.40.0
 
 No changes in this release.

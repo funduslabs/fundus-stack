@@ -1,5 +1,15 @@
 # @fundusstack/testing
 
+## 0.18.3
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+  - @fundusstack/authz@0.9.3
+  - @fundusstack/manifest@0.9.3
+
 ## 0.18.2
 
 ### Patch Changes

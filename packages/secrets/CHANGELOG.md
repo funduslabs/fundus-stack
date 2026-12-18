@@ -1,5 +1,12 @@
 # @fundusstack/secrets
 
+## 0.8.7
+
+### Patch Changes
+
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+
 ## 0.8.6
 
 ### Patch Changes

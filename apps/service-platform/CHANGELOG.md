@@ -1,5 +1,22 @@
 # @fundusstack/service-platform
 
+## 0.40.1
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- ba391ad: The shared OpenAPI components and the root `x-fundus-events` are kept in `openapi/components.json` and added to `/_openapi.json` by a middleware; the routes in `src/routes/_openapi/` that only carried them and answered `404` are gone (FUN-250). The document is unchanged.
+- Updated dependencies [af86488]
+- Updated dependencies [af86488]
+  - @fundusstack/events-server@0.8.14
+  - @fundusstack/server@0.18.3
+  - @fundusstack/core@0.10.0
+  - @fundusstack/secrets@0.8.7
+  - @fundusstack/authz@0.9.3
+  - @fundusstack/config@0.4.1
+  - @fundusstack/manifest@0.9.3
+  - @fundusstack/mtls@0.3.8
+
 ## 0.40.0
 
 ### Minor Changes

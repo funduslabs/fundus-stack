@@ -1,5 +1,12 @@
 # @fundusstack/ui
 
+## 3.1.7
+
+### Patch Changes
+
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+
 ## 3.1.6
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # @fundusstack/service-gateway
 
+## 0.40.1
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- Updated dependencies [af86488]
+- Updated dependencies [af86488]
+  - @fundusstack/server@0.18.3
+  - @fundusstack/core@0.10.0
+  - @fundusstack/config@0.4.1
+  - @fundusstack/manifest@0.9.3
+  - @fundusstack/mtls@0.3.8
+
 ## 0.40.0
 
 No changes in this release.

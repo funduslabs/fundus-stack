@@ -1,5 +1,16 @@
 # @fundusstack/events-server
 
+## 0.8.14
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- Updated dependencies [af86488]
+- Updated dependencies [af86488]
+  - @fundusstack/platform-sdk@0.25.1
+  - @fundusstack/server@0.18.3
+  - @fundusstack/core@0.10.0
+
 ## 0.8.13
 
 ### Patch Changes
