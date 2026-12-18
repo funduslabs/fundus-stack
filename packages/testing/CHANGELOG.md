@@ -1,5 +1,15 @@
 # @fundusstack/testing
 
+## 0.22.0
+
+### Minor Changes
+
+- 540eefb: `startMailpit` takes a `name` on the run's network and `refusesRecipients`, which makes Mailpit answer every recipient with `550` (its chaos triggers), as a mail server that does not know the address.
+
+### Patch Changes
+
+- 981731b: Breaking for `@fundusstack/api-client`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface is named `I<Name>` (`IApiError`, `IJsonApiClient`, `IListOperations`, `IResourcePage`, …); `JsonApiClientInput` is `ICreateJsonApiClientArgs`; what every request or list takes has a name of its own: `RequestOptions` → `IRequestSettings`, `ListInput` → `IListSelection`, `SortedListInput` → `ISortedListSelection`; `FetchFunction` is an interface with a call signature. The other packages and the host follow the renames.
+
 ## 0.21.1
 
 ### Patch Changes
