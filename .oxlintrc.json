@@ -471,8 +471,7 @@
         "packages/events-server/src/**",
         "packages/manifest/src/**",
         "packages/server/src/**",
-        "packages/testing/src/**",
-        "packages/api-client/src/constants/jsonApiAccept.ts"
+        "packages/testing/src/**"
       ],
       "rules": {
         "fundus/module-state": "off"
