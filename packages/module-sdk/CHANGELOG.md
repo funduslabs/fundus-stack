@@ -1,5 +1,9 @@
 # @fundusstack/module-sdk
 
+## 0.39.0
+
+No changes in this release.
+
 ## 0.38.1
 
 ### Patch Changes
