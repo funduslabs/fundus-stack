@@ -1,5 +1,5 @@
 /**
- * What `/version` reports about the running build.
+ * What `GET /api/<slug>/v<N>/version` reports about the running build.
  */
 export interface BuildInfo {
   /** Name of the deployable. */

@@ -21,14 +21,24 @@ import {
 const base = "https://acme.demo.test/api/demo/v1";
 
 describe("health and version", () => {
-  it("answers liveness, readiness with every check and the build", async () => {
+  it("answers liveness, readiness with every check and the build as JSON:API", async () => {
     const live = await handleLiveness();
-    expect(live.headers.get("content-type")).toBe("application/health+json");
+    expect(live.headers.get("content-type")).toBe("application/vnd.api+json");
     expect(live.headers.get("cache-control")).toBe("no-store");
-    expect(await live.json()).toEqual({ status: "pass" });
+    const liveDocument = await live.json();
+    expect(liveDocument).toEqual({
+      data: { type: "health-checks", id: "live", attributes: { status: "pass" } },
+    });
+    expect(live.headers.get("etag")).toBe(computeEtag(liveDocument.data));
     const ready = await handleReadiness({ readinessChecks: [{ name: "database", check: async () => {} }] });
     expect(ready.status).toBe(200);
-    expect(await ready.json()).toEqual({ status: "pass", checks: { database: [{ status: "pass" }] } });
+    expect(await ready.json()).toEqual({
+      data: {
+        type: "health-checks",
+        id: "ready",
+        attributes: { status: "pass", checks: { database: [{ status: "pass" }] } },
+      },
+    });
     const notReady = await handleReadiness({
       readinessChecks: [
         { name: "database", check: async () => {} },
@@ -38,18 +48,31 @@ describe("health and version", () => {
       ],
     });
     expect(notReady.status).toBe(503);
+    expect(notReady.headers.get("etag")).toBeNull();
+    const unavailable = { status: "503", code: "unavailable", title: "Service Unavailable" };
     expect(await notReady.json()).toEqual({
-      status: "fail",
-      checks: {
-        database: [{ status: "pass" }],
-        cache: [{ status: "fail", output: "connection refused" }],
-        queue: [{ status: "fail", output: "queue not reachable" }],
-        search: [{ status: "pass" }],
+      errors: [
+        { ...unavailable, detail: "connection refused", meta: { check: "cache" } },
+        { ...unavailable, detail: "queue not reachable", meta: { check: "queue" } },
+      ],
+      meta: {
+        checks: {
+          database: [{ status: "pass" }],
+          cache: [{ status: "fail", output: "connection refused" }],
+          queue: [{ status: "fail", output: "queue not reachable" }],
+          search: [{ status: "pass" }],
+        },
       },
     });
     const version = await handleVersion({ build: { name: "demo", version: "1.0.0", apiVersions: ["v1"] } });
-    expect(version.headers.get("content-type")).toBe("application/json");
-    expect(await version.json()).toEqual({ name: "demo", version: "1.0.0", apiVersions: ["v1"] });
+    expect(version.headers.get("content-type")).toBe("application/vnd.api+json");
+    expect(await version.json()).toEqual({
+      data: {
+        type: "versions",
+        id: "demo",
+        attributes: { name: "demo", version: "1.0.0", apiVersions: ["v1"] },
+      },
+    });
   });
 });
 

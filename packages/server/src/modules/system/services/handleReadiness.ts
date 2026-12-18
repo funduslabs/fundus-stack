@@ -1,25 +1,43 @@
+import { STATUS_CODES } from "node:http";
 import type { ServerApplication } from "../../../interfaces/ServerApplication.ts";
-import { createJsonResponse } from "../../../services/createJsonResponse.ts";
-import { healthMediaType } from "../constants/healthMediaType.ts";
+import { createSystemResponse } from "./createSystemResponse.ts";
 import { runReadinessCheck } from "./runReadinessCheck.ts";
 
 /**
- * `GET /health/ready`: runs every readiness check of the application
- * context. `200` with `pass` when all pass, `503` with `fail` and the
- * failing checks otherwise.
+ * `GET /api/<slug>/v<N>/health/ready`: runs every readiness check of the
+ * application context. When all pass, `200` with the JSON:API resource
+ * `health-checks` `ready`, status `pass` and every check under `checks`.
+ * Otherwise `503` with one error `unavailable` per failing check (its name
+ * in `meta.check`) and every check under the document's `meta.checks`.
  */
 export async function handleReadiness(
   context: Pick<ServerApplication, "readinessChecks">,
 ): Promise<Response> {
   const outcomes = await Promise.all(context.readinessChecks.map(runReadinessCheck));
-  const passed = outcomes.every((outcome) => outcome.status === "pass");
   const checks = Object.fromEntries(
     context.readinessChecks.map((readinessCheck, index) => [readinessCheck.name, [outcomes[index]]]),
   );
-  return createJsonResponse({
-    status: passed ? 200 : 503,
-    body: { status: passed ? "pass" : "fail", checks },
-    contentType: healthMediaType,
-    headers: { "cache-control": "no-store" },
+  const failed = context.readinessChecks.flatMap((readinessCheck, index) => {
+    const outcome = outcomes[index];
+    return outcome?.status === "fail" ? [{ name: readinessCheck.name, output: outcome.output }] : [];
+  });
+  if (failed.length === 0) {
+    return createSystemResponse({
+      status: 200,
+      body: { data: { type: "health-checks", id: "ready", attributes: { status: "pass", checks } } },
+    });
+  }
+  return createSystemResponse({
+    status: 503,
+    body: {
+      errors: failed.map(({ name, output }) => ({
+        status: "503",
+        code: "unavailable",
+        title: STATUS_CODES[503] ?? "Service Unavailable",
+        detail: output ?? `The readiness check ${name} failed.`,
+        meta: { check: name },
+      })),
+      meta: { checks },
+    },
   });
 }

@@ -1,15 +1,14 @@
-import { createJsonResponse } from "../../../services/createJsonResponse.ts";
-import { healthMediaType } from "../constants/healthMediaType.ts";
+import { createSystemResponse } from "./createSystemResponse.ts";
 
 /**
- * `GET /health/live`: the process runs and answers requests. Checks no
- * dependency, so a slow database never restarts the container.
+ * `GET /api/<slug>/v<N>/health/live`: the process runs and answers
+ * requests, as the JSON:API resource `health-checks` `live` with the
+ * status `pass`. Checks no dependency, so a slow database never restarts
+ * the container.
  */
 export async function handleLiveness(): Promise<Response> {
-  return createJsonResponse({
+  return createSystemResponse({
     status: 200,
-    body: { status: "pass" },
-    contentType: healthMediaType,
-    headers: { "cache-control": "no-store" },
+    body: { data: { type: "health-checks", id: "live", attributes: { status: "pass" } } },
   });
 }
