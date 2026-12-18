@@ -12,6 +12,7 @@ import { createUserMfaFactorHeadersSchema } from "../../../../../../modules/iden
 import { createUserMfaFactorResponse201Schema } from "../../../../../../modules/identity/schemas/createUserMfaFactorResponse201Schema.ts";
 import { mfaFactorsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/mfaFactorsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -84,6 +85,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: mfaFactorsCreateDocumentSchema,
     });
-    return createUserMfaFactorHandler(readRequestContext(event), { headers, body });
+    return createUserMfaFactorHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

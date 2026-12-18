@@ -13,6 +13,7 @@ import { updateTenantHeadersSchema } from "../../../../../modules/tenancy/schema
 import { updateTenantPathSchema } from "../../../../../modules/tenancy/schemas/updateTenantPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../schemas/tenantsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -77,6 +78,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: tenantsUpdateDocumentSchema,
     });
-    return updateTenantHandler(readRequestContext(event), { path, headers, body });
+    return updateTenantHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

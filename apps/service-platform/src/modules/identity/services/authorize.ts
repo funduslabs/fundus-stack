@@ -21,6 +21,7 @@ import { productOfResource } from "./productOfResource.ts";
 import { readBrowserSession } from "./readBrowserSession.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { signInScreenOf } from "./signInScreenOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The authorization endpoint (code flow with S256 PKCE): checks the
@@ -32,7 +33,7 @@ import { signInScreenOf } from "./signInScreenOf.ts";
  * the consent screen with a new pending authorization, or an error.
  */
 export async function authorize(context: RequestContext, request: AuthorizationRequest): Promise<string> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const application = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findApplication(transaction, { applicationId: request.client_id }),

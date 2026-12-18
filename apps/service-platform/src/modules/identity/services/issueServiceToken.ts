@@ -9,6 +9,7 @@ import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** `urn:fundus:tenant:<tenantId>`. */
 const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
@@ -42,12 +43,14 @@ export async function issueServiceToken(
   const audience = body.audience ?? "platform";
   const tenant = await activeTenantOf(context, tenantId, { beingDeleted: audience === "platform" });
   await assertReceiver(context, { service, tenantId, audience, mayBeDisabled: true });
-  const jwt = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant),
-    audience,
-    subject: service.slug,
-    tenantId,
-    clientId: service.slug,
-  });
+  const jwt = orThrowHttpError(
+    await signServiceJwt(context, {
+      issuer: tenantIssuerOf(context, tenant),
+      audience,
+      subject: service.slug,
+      tenantId,
+      clientId: service.slug,
+    }),
+  );
   return { access_token: jwt.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS };
 }

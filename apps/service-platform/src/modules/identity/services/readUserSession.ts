@@ -7,6 +7,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
 import { findSession } from "../repositories/findSession.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one session of a user that has not ended. Needs
@@ -15,9 +16,11 @@ import { findSession } from "../repositories/findSession.ts";
  * are `404`.
  */
 export async function readUserSession(context: RequestContext, input: UserSessionInput): Promise<Session> {
-  await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" }),
+  );
   const session = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) => findSession(transaction, { sessionId: input.sessionId }),
   });
   const open =

@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listModulesHandler } from "../../../../../../modules/registry/services/listModulesHandler.ts";
 import { listModulesQuerySchema } from "../../../../../../modules/registry/schemas/listModulesQuerySchema.ts";
 import { modulesListDocumentSchema } from "../../../../../../modules/registry/schemas/modulesListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listModulesQuerySchema });
-    return listModulesHandler(readRequestContext(event), { query });
+    return listModulesHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

@@ -18,6 +18,7 @@ import { insertRolePermissions } from "../repositories/insertRolePermissions.ts"
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
 import { roleNameTakenError } from "./roleNameTakenError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a custom role with its permissions, writes its SpiceDB
@@ -26,8 +27,8 @@ import { roleNameTakenError } from "./roleNameTakenError.ts";
  * `409` `role_name_taken`.
  */
 export async function createRole(context: RequestContext, input: CreateRoleInput): Promise<Role> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_access" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_access" }));
   const { attributes, relationships } = input.document.data;
   const permissionIds = await catalogPermissionIdsOf(context, {
     entries: relationships?.permissions?.data ?? [],

@@ -9,6 +9,7 @@ import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { ListCustomerServicesQuery } from "../interfaces/ListCustomerServicesQuery.ts";
 import { customerServiceSortValueOf } from "./customerServiceSortValueOf.ts";
 import { listCustomerServiceRows } from "../repositories/listCustomerServiceRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the organization's customer services, filtered by status, sorted
@@ -18,8 +19,8 @@ export async function listCustomerServices(
   context: RequestContext,
   query: ListCustomerServicesQuery,
 ): Promise<ListPage<CustomerService>> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
     tenantId,

@@ -5,6 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { InvitationRolesInput } from "../../../interfaces/InvitationRolesInput.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Checks the roles of a new invitation like a role assignment: the caller
@@ -17,7 +18,7 @@ export async function checkInvitationRoles(
   input: InvitationRolesInput,
 ): Promise<string[]> {
   if (input.entries.length === 0) return [];
-  if (!(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
+  if (!orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
     throw toHttpError(permissionNotHeldError("Inviting with roles needs platform.manage_access."));
   }
   const resolved = await resolveAssignmentTargets(context, {

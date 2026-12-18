@@ -14,6 +14,7 @@ import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Removes a customer service and emits `platform.customer_service.deleted`;
@@ -27,8 +28,8 @@ export async function deleteCustomerService(
   context: RequestContext,
   input: DeleteCustomerServiceInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
   const deleted = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

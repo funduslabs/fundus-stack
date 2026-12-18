@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../../services/readRequestCon
 import { deleteCurrentSessionHandler } from "../../../../../../../modules/identity/services/deleteCurrentSessionHandler.ts";
 import { deleteCurrentSessionHeadersSchema } from "../../../../../../../modules/identity/schemas/deleteCurrentSessionHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -49,6 +50,6 @@ export default defineHandler({
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteCurrentSessionHeadersSchema);
-    return deleteCurrentSessionHandler(readRequestContext(event), { headers });
+    return deleteCurrentSessionHandler(orThrowHttpError(readRequestContext(event)), { headers });
   },
 });

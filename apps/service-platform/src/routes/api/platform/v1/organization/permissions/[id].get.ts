@@ -9,6 +9,7 @@ import { getPermissionHandler } from "../../../../../../modules/access/services/
 import { getPermissionPathSchema } from "../../../../../../modules/access/schemas/getPermissionPathSchema.ts";
 import { getPermissionQuerySchema } from "../../../../../../modules/access/schemas/getPermissionQuerySchema.ts";
 import { permissionsDocumentSchema } from "../../../../../../modules/access/schemas/permissionsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getPermissionPathSchema);
     const query = await readValidatedQuery(event, { schema: getPermissionQuerySchema });
-    return getPermissionHandler(readRequestContext(event), { path, query });
+    return getPermissionHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

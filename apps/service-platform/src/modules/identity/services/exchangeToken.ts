@@ -12,6 +12,7 @@ import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The token endpoint's token exchange grant (RFC 8693, policy § 9.7 (1)): a
@@ -47,14 +48,16 @@ export async function exchangeToken(
   });
   if (claims === undefined) throw refusedSubject();
   await assertReceiver(context, { service, tenantId, audience: body.audience, mayBeDisabled: false });
-  const jwt = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant),
-    audience: body.audience,
-    subject: claims.sub,
-    tenantId,
-    clientId: service.slug,
-    actor: service.slug,
-  });
+  const jwt = orThrowHttpError(
+    await signServiceJwt(context, {
+      issuer: tenantIssuerOf(context, tenant),
+      audience: body.audience,
+      subject: claims.sub,
+      tenantId,
+      clientId: service.slug,
+      actor: service.slug,
+    }),
+  );
   return {
     access_token: jwt.token,
     issued_token_type: "urn:ietf:params:oauth:token-type:access_token",

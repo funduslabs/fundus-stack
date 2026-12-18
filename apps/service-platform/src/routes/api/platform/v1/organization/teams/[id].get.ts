@@ -9,6 +9,7 @@ import { getTeamHandler } from "../../../../../../modules/directory/services/get
 import { getTeamPathSchema } from "../../../../../../modules/directory/schemas/getTeamPathSchema.ts";
 import { getTeamQuerySchema } from "../../../../../../modules/directory/schemas/getTeamQuerySchema.ts";
 import { teamsDocumentSchema } from "../../../../../../modules/directory/schemas/teamsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getTeamPathSchema);
     const query = await readValidatedQuery(event, { schema: getTeamQuerySchema });
-    return getTeamHandler(readRequestContext(event), { path, query });
+    return getTeamHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

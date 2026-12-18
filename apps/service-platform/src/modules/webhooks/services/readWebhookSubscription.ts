@@ -8,6 +8,7 @@ import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { findWebhookSubscription } from "../repositories/findWebhookSubscription.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one subscription of the organization; needs
@@ -17,7 +18,7 @@ export async function readWebhookSubscription(
   context: RequestContext,
   input: SubscriptionIdInput,
 ): Promise<WebhookSubscription> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const subscription = await withTenantTransaction(context, {
     tenantId,

@@ -10,6 +10,7 @@ import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { deleteLocalModuleRow } from "../repositories/deleteLocalModuleRow.ts";
 import { lockLocalModule } from "../repositories/lockLocalModule.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Removes a local module of the signed-in user. Needs
@@ -20,8 +21,8 @@ export async function deleteLocalModule(
   context: RequestContext,
   input: DeleteLocalModuleInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
   const userId = localModuleUserOf(context);
   const deleted = await withTenantTransaction(context, {
     tenantId,

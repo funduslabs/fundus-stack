@@ -11,6 +11,7 @@ import { usersDocumentSchema } from "../../../../../schemas/usersDocumentSchema.
 import { meUpdateDocumentSchema } from "../../../../../modules/directory/schemas/meUpdateDocumentSchema.ts";
 import { updateMeHandler } from "../../../../../modules/directory/services/updateMeHandler.ts";
 import { updateMeHeadersSchema } from "../../../../../modules/directory/schemas/updateMeHeadersSchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -66,6 +67,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: meUpdateDocumentSchema,
     });
-    return updateMeHandler(readRequestContext(event), { headers, body });
+    return updateMeHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

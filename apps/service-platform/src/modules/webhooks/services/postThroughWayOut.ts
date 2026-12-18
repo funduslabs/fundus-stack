@@ -4,6 +4,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Posts a delivery to a tenant's endpoint through the way out of the gateway
@@ -22,7 +23,7 @@ export async function postThroughWayOut(
   if (tenant === undefined) return err(new Error("The tenant does not exist."));
   const send = createWayOutFetch({
     wayOutUrl: input.wayOutUrl,
-    token: async () => (await signWayOutJwt(context, tenant)).token,
+    token: async () => orThrowHttpError(await signWayOutJwt(context, tenant)).token,
     fetch: context.internalFetch,
   });
   const answer = await send(input.url, {

@@ -15,6 +15,7 @@ import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { removeMemberships } from "./removeMemberships.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a service account with its roles and permissions
@@ -27,12 +28,14 @@ export async function deleteServiceAccount(
   context: RequestContext,
   input: DeleteServiceAccountInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const subject = { type: "service_account" as const, id: input.serviceAccountId };
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      const serviceAccount = await loadManageableServiceAccount(context, { ...input, transaction });
+      const serviceAccount = orThrowHttpError(
+        await loadManageableServiceAccount(context, { ...input, transaction }),
+      );
       if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
       assertIfMatch({
         ifMatch: input.ifMatch,

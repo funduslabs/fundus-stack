@@ -9,6 +9,7 @@ import { getServiceAccountHandler } from "../../../../../../modules/directory/se
 import { getServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/getServiceAccountPathSchema.ts";
 import { getServiceAccountQuerySchema } from "../../../../../../modules/directory/schemas/getServiceAccountQuerySchema.ts";
 import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -60,6 +61,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getServiceAccountPathSchema);
     const query = await readValidatedQuery(event, { schema: getServiceAccountQuerySchema });
-    return getServiceAccountHandler(readRequestContext(event), { path, query });
+    return getServiceAccountHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

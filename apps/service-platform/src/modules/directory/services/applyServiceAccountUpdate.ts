@@ -13,6 +13,7 @@ import { emitServiceAccountChangeEvents } from "./emitServiceAccountChangeEvents
 import { expiryOf } from "./expiryOf.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { serviceAccountChangesOf } from "./serviceAccountChangesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The steps of a service account change inside its transaction: load,
@@ -26,7 +27,7 @@ export async function applyServiceAccountUpdate(
   input: ApplyServiceAccountUpdateInput,
 ): Promise<ServiceAccountChange> {
   const { transaction } = input;
-  const serviceAccount = await loadManageableServiceAccount(context, input);
+  const serviceAccount = orThrowHttpError(await loadManageableServiceAccount(context, input));
   if (serviceAccount === undefined) return { kind: "not_found" };
   assertIfMatch({
     ifMatch: input.ifMatch,

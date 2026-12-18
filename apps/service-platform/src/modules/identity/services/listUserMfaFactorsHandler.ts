@@ -10,6 +10,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { readExistingUser } from "../../../services/readExistingUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/users/{id}/mfa`: a page of the user's authenticator
@@ -19,8 +20,8 @@ export async function listUserMfaFactorsHandler(
   context: RequestContext,
   input: ListUserMfaFactorsRequest,
 ): Promise<OperationResult> {
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
-  await readExistingUser(context, { userId: input.path.id });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
+  orThrowHttpError(await readExistingUser(context, { userId: input.path.id }));
   const page = await listUserMfaFactors(context, { userId: input.path.id, query: input.query });
   const fieldsets = parseFieldsets(input.query);
   return {

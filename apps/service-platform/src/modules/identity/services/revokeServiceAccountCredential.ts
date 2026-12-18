@@ -12,6 +12,7 @@ import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Revokes one credential of a service account at once, with the access
  * tokens it got, and emits `platform.service_account_credential.revoked`
@@ -25,12 +26,14 @@ export async function revokeServiceAccountCredential(
   input: RevokeCredentialInput & IfMatchCondition,
 ): Promise<void> {
   await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
-      const serviceAccount = await loadManageableServiceAccount(context, {
-        transaction,
-        serviceAccountId: input.serviceAccountId,
-      });
+      const serviceAccount = orThrowHttpError(
+        await loadManageableServiceAccount(context, {
+          transaction,
+          serviceAccountId: input.serviceAccountId,
+        }),
+      );
       if (serviceAccount === undefined) throw toHttpError(notFoundError("The credential"));
       const credential = await lockOpenCredential(transaction, input);
       if (credential === undefined) throw toHttpError(notFoundError("The credential"));

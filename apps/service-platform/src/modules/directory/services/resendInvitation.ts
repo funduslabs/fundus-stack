@@ -13,6 +13,7 @@ import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationRefusalError } from "./invitationRefusalError.ts";
 import { mailInvitation } from "./mailInvitation.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Sends a pending or expired invitation again with a new link and a new
@@ -24,8 +25,8 @@ export async function resendInvitation(
   context: RequestContext,
   input: InvitationIdInput,
 ): Promise<Invitation> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const token = createOpaqueToken();
   const change = await withTenantTransaction(context, {
     tenantId,

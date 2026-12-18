@@ -7,6 +7,7 @@ import type { ListUserMfaFactorsInput } from "../interfaces/ListUserMfaFactorsIn
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
 import { mfaFactorSortValueOf } from "./mfaFactorSortValueOf.ts";
 import { listMfaFactorRows } from "../repositories/listMfaFactorRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the authenticator apps of a user, oldest first. The caller checks
@@ -17,7 +18,7 @@ export async function listUserMfaFactors(
   context: RequestContext,
   input: ListUserMfaFactorsInput,
 ): Promise<ListPage<MfaFactor>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

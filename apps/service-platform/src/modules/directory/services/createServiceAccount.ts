@@ -16,6 +16,7 @@ import { insertServiceAccount } from "../repositories/insertServiceAccount.ts";
 import { expiryOf } from "./expiryOf.ts";
 import { isActiveOwner } from "./isActiveOwner.ts";
 import { serviceAccountRefusalError } from "./serviceAccountRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a service account, writes its SpiceDB relationships (tenant,
@@ -29,8 +30,8 @@ export async function createServiceAccount(
   context: RequestContext,
   input: CreateServiceAccountInput,
 ): Promise<ServiceAccount> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_service_accounts" }));
   const { attributes, relationships } = input.document.data;
   const change = await withTenantTransaction(context, {
     tenantId,

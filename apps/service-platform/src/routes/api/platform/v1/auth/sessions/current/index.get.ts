@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../../services/readRequestCon
 import { getCurrentSessionHandler } from "../../../../../../../modules/identity/services/getCurrentSessionHandler.ts";
 import { getCurrentSessionQuerySchema } from "../../../../../../../modules/identity/schemas/getCurrentSessionQuerySchema.ts";
 import { sessionsDocumentSchema } from "../../../../../../../modules/identity/schemas/sessionsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -54,6 +55,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: getCurrentSessionQuerySchema });
-    return getCurrentSessionHandler(readRequestContext(event), { query });
+    return getCurrentSessionHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

@@ -12,6 +12,7 @@ import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Revokes a user's authorisation of an application: every consent of the
  * user to it, its grants and their tokens, at once, with
@@ -25,7 +26,9 @@ export async function revokeUserApplication(
   context: RequestContext,
   input: UserApplicationInput & IfMatchCondition,
 ): Promise<void> {
-  await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" }),
+  );
   if (input.ifMatch !== undefined) {
     // Read as `getUserApplication` shows it; the consents end in a transaction of their own.
     const authorized = await readUserApplication(context, input);
@@ -35,7 +38,7 @@ export async function revokeUserApplication(
     });
   }
   const ended = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) =>
       endAuthorizations({ transaction, ...input, reason: "revoked", actor: principalActorOf(context) }),
   });

@@ -8,6 +8,7 @@ import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.
 import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";
 import { authorizedApplicationSortValueOf } from "./authorizedApplicationSortValueOf.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the applications a user has authorised, filtered by application
@@ -21,7 +22,9 @@ export async function listUserApplications(
   input: ListUserApplicationsInput,
 ): Promise<ListPage<AuthorizedApplication>> {
   parseInclude({ value: input.query.include, allowed: ["application", "products"] });
-  await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" }),
+  );
   const filters = parseFilters(input.query);
   const applications = filters["application"] ?? [];
   const products = filters["product"] ?? [];

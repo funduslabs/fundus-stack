@@ -9,6 +9,7 @@ import { listUserMfaFactorsHandler } from "../../../../../../../../modules/ident
 import { listUserMfaFactorsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsPathSchema.ts";
 import { listUserMfaFactorsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserMfaFactorsQuerySchema.ts";
 import { mfaFactorsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/mfaFactorsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listUserMfaFactorsPathSchema);
     const query = await readValidatedQuery(event, { schema: listUserMfaFactorsQuerySchema });
-    return listUserMfaFactorsHandler(readRequestContext(event), { path, query });
+    return listUserMfaFactorsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

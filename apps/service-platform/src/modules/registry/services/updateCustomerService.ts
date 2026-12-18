@@ -23,6 +23,7 @@ import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { customerServiceAccountTakenError } from "./customerServiceAccountTakenError.ts";
 import { customerServiceChangesOf } from "./customerServiceChangesOf.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the name, the URL, the certificate authority, the status or the service
@@ -38,11 +39,11 @@ export async function updateCustomerService(
   context: RequestContext,
   input: UpdateCustomerServiceInput,
 ): Promise<CustomerService> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.customerServiceId });
-  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
   assertCustomerServiceTarget(context, data.attributes ?? {});
   if (serviceAccountId !== undefined) await assertCustomerServiceAccount(context, { serviceAccountId });
   const change = await withTenantTransaction(context, {

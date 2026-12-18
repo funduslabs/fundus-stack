@@ -12,6 +12,7 @@ import { createRoleHeadersSchema } from "../../../../../../modules/access/schema
 import { rolesCreateDocumentSchema } from "../../../../../../modules/access/schemas/rolesCreateDocumentSchema.ts";
 import { rolesDocumentSchema } from "../../../../../../modules/access/schemas/rolesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -66,6 +67,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: rolesCreateDocumentSchema,
     });
-    return createRoleHandler(readRequestContext(event), { headers, body });
+    return createRoleHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

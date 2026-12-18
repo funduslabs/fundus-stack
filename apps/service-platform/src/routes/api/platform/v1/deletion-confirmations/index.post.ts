@@ -12,6 +12,7 @@ import { createDeletionConfirmationHeadersSchema } from "../../../../../modules/
 import { deletionConfirmationsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsCreateDocumentSchema.ts";
 import { deletionConfirmationsDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -85,6 +86,9 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: deletionConfirmationsCreateDocumentSchema,
     });
-    return createDeletionConfirmationHandler(readRequestContext(event), body.data.attributes.eventType);
+    return createDeletionConfirmationHandler(
+      orThrowHttpError(readRequestContext(event)),
+      body.data.attributes.eventType,
+    );
   },
 });

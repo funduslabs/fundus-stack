@@ -12,6 +12,7 @@ import { rotateWebhookSecretHeadersSchema } from "../../../../../../../modules/w
 import { rotateWebhookSecretPathSchema } from "../../../../../../../modules/webhooks/schemas/rotateWebhookSecretPathSchema.ts";
 import { rotateWebhookSecretResponse200Schema } from "../../../../../../../modules/webhooks/schemas/rotateWebhookSecretResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, rotateWebhookSecretPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, rotateWebhookSecretHeadersSchema);
-    return rotateWebhookSecretHandler(readRequestContext(event), { path, headers });
+    return rotateWebhookSecretHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

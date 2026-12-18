@@ -8,6 +8,7 @@ import { findServiceAccountById } from "../../../repositories/findServiceAccount
 import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import { findOpenCredential } from "../repositories/findOpenCredential.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one credential of a service account that is not revoked. Needs
@@ -18,9 +19,9 @@ export async function readServiceAccountCredential(
   context: RequestContext,
   input: RevokeCredentialInput,
 ): Promise<ServiceAccountCredential> {
-  await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_service_accounts" }));
   return withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const account = await findServiceAccountById(transaction, { serviceAccountId: input.serviceAccountId });
       if (account === undefined) throw toHttpError(notFoundError("The service account"));

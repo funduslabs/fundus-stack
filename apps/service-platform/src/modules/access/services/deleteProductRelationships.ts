@@ -12,6 +12,7 @@ import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
@@ -32,11 +33,11 @@ export async function deleteProductRelationships(
   context: RequestContext,
   input: ProductRelationshipFilterInput,
 ): Promise<string> {
-  await assertTenantPermission(context, { permission: "platform.write_relationships" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.write_relationships" }));
   const namespaces = await writableNamespacesOf(context);
   const { query } = input;
   assertOwnNamespace({ namespaces, types: [query["filter[resourceType]"]] });
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const subject =
     query["filter[subject]"] === undefined
       ? undefined

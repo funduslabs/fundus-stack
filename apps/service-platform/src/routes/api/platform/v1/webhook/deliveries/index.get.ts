@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listWebhookDeliveriesHandler } from "../../../../../../modules/webhooks/services/listWebhookDeliveriesHandler.ts";
 import { listWebhookDeliveriesQuerySchema } from "../../../../../../modules/webhooks/schemas/listWebhookDeliveriesQuerySchema.ts";
 import { webhookDeliveriesListDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookDeliveriesListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -84,6 +85,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listWebhookDeliveriesQuerySchema });
-    return listWebhookDeliveriesHandler(readRequestContext(event), { query });
+    return listWebhookDeliveriesHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

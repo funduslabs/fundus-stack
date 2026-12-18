@@ -19,6 +19,7 @@ import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
 import { removeMemberships } from "./removeMemberships.ts";
 import { userDeletionError } from "./userDeletionError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row and
@@ -32,9 +33,9 @@ import { userDeletionError } from "./userDeletionError.ts";
  * active owner, are `409`.
  */
 export async function deleteUser(context: RequestContext, input: DeleteUserInput): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const subject = { type: "user" as const, id: input.userId };
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const deletion = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<UserDeletion> => {

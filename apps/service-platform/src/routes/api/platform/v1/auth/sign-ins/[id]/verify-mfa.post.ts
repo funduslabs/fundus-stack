@@ -14,6 +14,7 @@ import { verifySignInMfaPathSchema } from "../../../../../../../modules/identity
 import { verifySignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaRequestBodySchema.ts";
 import { verifySignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/verifySignInMfaResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -117,6 +118,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: verifySignInMfaRequestBodySchema,
     });
-    return verifySignInMfaHandler(readRequestContext(event), { path, headers, body });
+    return verifySignInMfaHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

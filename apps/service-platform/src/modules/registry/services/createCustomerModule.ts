@@ -10,6 +10,7 @@ import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import { insertCustomerModule } from "../repositories/insertCustomerModule.ts";
 import { assertCustomerModuleUrl } from "./assertCustomerModuleUrl.ts";
 import { customerModuleSlugTakenError } from "./customerModuleSlugTakenError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Registers a customer module of the organization and emits
@@ -22,8 +23,8 @@ export async function createCustomerModule(
   context: RequestContext,
   input: CreateCustomerModuleInput,
 ): Promise<CustomerModule> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_modules" }));
   assertCustomerModuleUrl(context, input.url);
   return withTenantTransaction(context, {
     tenantId,

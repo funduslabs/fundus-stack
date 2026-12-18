@@ -9,6 +9,7 @@ import type { LocalModule } from "../interfaces/LocalModule.ts";
 import { localModuleSortValueOf } from "./localModuleSortValueOf.ts";
 import { listLocalModuleRows } from "../repositories/listLocalModuleRows.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the local modules of the signed-in user, never those of another
@@ -19,8 +20,8 @@ export async function listLocalModules(
   context: RequestContext,
   query: ListLocalModulesQuery,
 ): Promise<ListPage<LocalModule>> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
   const userId = localModuleUserOf(context);
   return withTenantTransaction(context, {
     tenantId,

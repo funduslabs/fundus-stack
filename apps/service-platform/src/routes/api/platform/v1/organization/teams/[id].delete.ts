@@ -10,6 +10,7 @@ import { deleteTeamHeadersSchema } from "../../../../../../modules/directory/sch
 import { deleteTeamPathSchema } from "../../../../../../modules/directory/schemas/deleteTeamPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -49,6 +50,10 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteTeamPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteTeamHeadersSchema);
-    return deleteTeamHandler(readRequestContext(event), { path, headers, access: accessOperations });
+    return deleteTeamHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      headers,
+      access: accessOperations,
+    });
   },
 });

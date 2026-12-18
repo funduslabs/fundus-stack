@@ -11,6 +11,7 @@ import type { DeleteCustomerModuleInput } from "../interfaces/DeleteCustomerModu
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { deleteCustomerModuleRow } from "../repositories/deleteCustomerModuleRow.ts";
 import { lockCustomerModule } from "../repositories/lockCustomerModule.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Removes a customer module and emits `platform.customer_module.deleted`.
@@ -21,8 +22,8 @@ export async function deleteCustomerModule(
   context: RequestContext,
   input: DeleteCustomerModuleInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_modules" }));
   const deleted = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

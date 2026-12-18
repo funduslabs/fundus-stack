@@ -14,6 +14,7 @@ import { claimsOfScope } from "./claimsOfScope.ts";
 import { clientKeysProblemOf } from "./clientKeysProblemOf.ts";
 import { redirectUriProblemOf } from "./redirectUriProblemOf.ts";
 import { insertApplication } from "../repositories/insertApplication.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** Grants of a registration without `grant_types`. */
 const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_token"];
@@ -57,7 +58,7 @@ export async function registerApplication(
   if (problem !== undefined) throw toHttpError(oauthError("invalid_client_metadata", problem));
   const secret = method !== "client_secret_basic" ? undefined : `fcs_${createOpaqueToken()}`;
   const application = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const created = await insertApplication(transaction, {
         id: createUuidV7(),

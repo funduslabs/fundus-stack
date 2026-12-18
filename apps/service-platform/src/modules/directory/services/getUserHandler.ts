@@ -6,6 +6,7 @@ import { singleUserIncludes } from "./singleUserIncludes.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserRequest } from "../interfaces/GetUserRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/users/{id}`: one user, with its teams, roles,
@@ -15,7 +16,9 @@ export async function getUserHandler(
   context: RequestContext,
   input: GetUserRequest,
 ): Promise<OperationResult> {
-  const user = await readPermittedUser(context, { userId: input.path.id, permission: "view" });
+  const user = orThrowHttpError(
+    await readPermittedUser(context, { userId: input.path.id, permission: "view" }),
+  );
   const includes = await userIncludesOf(context, {
     users: [user],
     include: requestedIncludes(input.query.include, singleUserIncludes),

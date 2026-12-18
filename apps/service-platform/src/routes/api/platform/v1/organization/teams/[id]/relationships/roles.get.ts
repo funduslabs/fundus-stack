@@ -9,6 +9,7 @@ import { listTeamRolesHandler } from "../../../../../../../../modules/directory/
 import { listTeamRolesPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamRolesPathSchema.ts";
 import { listTeamRolesQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamRolesQuerySchema.ts";
 import { roleLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,6 +53,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listTeamRolesPathSchema);
     const query = await readValidatedQuery(event, { schema: listTeamRolesQuerySchema });
-    return listTeamRolesHandler(readRequestContext(event), { path, query });
+    return listTeamRolesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

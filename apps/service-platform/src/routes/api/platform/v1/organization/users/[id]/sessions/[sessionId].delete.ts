@@ -9,6 +9,7 @@ import { revokeUserSessionHandler } from "../../../../../../../../modules/identi
 import { revokeUserSessionHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionHeadersSchema.ts";
 import { revokeUserSessionPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,6 +53,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, revokeUserSessionPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, revokeUserSessionHeadersSchema);
-    return revokeUserSessionHandler(readRequestContext(event), { path, headers });
+    return revokeUserSessionHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

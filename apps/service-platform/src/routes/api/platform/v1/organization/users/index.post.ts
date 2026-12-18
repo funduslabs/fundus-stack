@@ -13,6 +13,7 @@ import { usersCreateDocumentSchema } from "../../../../../../modules/directory/s
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -67,6 +68,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: usersCreateDocumentSchema,
     });
-    return createUserHandler(readRequestContext(event), { headers, body, access: accessOperations });
+    return createUserHandler(orThrowHttpError(readRequestContext(event)), {
+      headers,
+      body,
+      access: accessOperations,
+    });
   },
 });

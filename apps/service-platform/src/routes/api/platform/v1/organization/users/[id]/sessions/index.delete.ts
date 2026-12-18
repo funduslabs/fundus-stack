@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../../../services/readRequest
 import { revokeUserSessionsHandler } from "../../../../../../../../modules/identity/services/revokeUserSessionsHandler.ts";
 import { revokeUserSessionsPathSchema } from "../../../../../../../../modules/identity/schemas/revokeUserSessionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -43,6 +44,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, revokeUserSessionsPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return revokeUserSessionsHandler(readRequestContext(event), { path });
+    return revokeUserSessionsHandler(orThrowHttpError(readRequestContext(event)), { path });
   },
 });

@@ -12,6 +12,7 @@ import { consistencyOf } from "./consistencyOf.ts";
 import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the ids of the resources of a type a subject has a permission on
@@ -44,7 +45,10 @@ export async function pageAuthorizedResourceIds(
       }),
     );
     if (customerType !== undefined) {
-      const prefix = customerResourcePrefixOf({ tenantId: requestTenantOf(context).id, ...customerType });
+      const prefix = customerResourcePrefixOf({
+        tenantId: orThrowHttpError(requestTenantOf(context)).id,
+        ...customerType,
+      });
       return found.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
     }
     const [enabled] = await typesOfEnabledProducts(context, [query["filter[type]"]]);

@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listMfaFactorsHandler } from "../../../../../../modules/identity/services/listMfaFactorsHandler.ts";
 import { listMfaFactorsQuerySchema } from "../../../../../../modules/identity/schemas/listMfaFactorsQuerySchema.ts";
 import { mfaFactorsListDocumentSchema } from "../../../../../../modules/identity/schemas/mfaFactorsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -49,6 +50,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listMfaFactorsQuerySchema });
-    return listMfaFactorsHandler(readRequestContext(event), { query });
+    return listMfaFactorsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

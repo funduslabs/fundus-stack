@@ -4,6 +4,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { getJwksHandler } from "../../../../../../modules/identity/services/getJwksHandler.ts";
 import { jwksSchema } from "../../../../../../modules/identity/schemas/jwksSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -44,6 +45,6 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    return getJwksHandler(readRequestContext(event));
+    return getJwksHandler(orThrowHttpError(readRequestContext(event)));
   },
 });

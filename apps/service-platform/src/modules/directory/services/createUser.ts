@@ -21,6 +21,7 @@ import { insertUser } from "../repositories/insertUser.ts";
 import { joinTeams } from "./joinTeams.ts";
 import { sendWelcomeMail } from "./sendWelcomeMail.ts";
 import { userCreationError } from "./userCreationError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a user of the organization in one atomic step with its direct
@@ -33,15 +34,21 @@ import { userCreationError } from "./userCreationError.ts";
  * `422`.
  */
 export async function createUser(context: RequestContext, input: CreateUserInput): Promise<User> {
-  const tenant = requestTenantOf(context);
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  const tenant = orThrowHttpError(requestTenantOf(context));
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const { attributes, relationships } = input.document.data;
   const roles = relationships?.roles?.data ?? [];
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
-  if (roles.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
+  if (
+    roles.length > 0 &&
+    !orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_access" }))
+  ) {
     throw toHttpError(permissionNotHeldError("Creating a user with roles needs platform.manage_access."));
   }
-  if (teams.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_teams" }))) {
+  if (
+    teams.length > 0 &&
+    !orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_teams" }))
+  ) {
     throw toHttpError(permissionNotHeldError("Creating a user in teams needs platform.manage_teams."));
   }
   const creation = await withTenantTransaction(context, {

@@ -9,6 +9,7 @@ import { getRoleHandler } from "../../../../../../modules/access/services/getRol
 import { getRolePathSchema } from "../../../../../../modules/access/schemas/getRolePathSchema.ts";
 import { getRoleQuerySchema } from "../../../../../../modules/access/schemas/getRoleQuerySchema.ts";
 import { rolesDocumentSchema } from "../../../../../../modules/access/schemas/rolesDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getRolePathSchema);
     const query = await readValidatedQuery(event, { schema: getRoleQuerySchema });
-    return getRoleHandler(readRequestContext(event), { path, query });
+    return getRoleHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

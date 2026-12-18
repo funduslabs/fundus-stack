@@ -16,6 +16,7 @@ import { lockCustomerModule } from "../repositories/lockCustomerModule.ts";
 import { updateCustomerModuleRow } from "../repositories/updateCustomerModuleRow.ts";
 import { assertCustomerModuleUrl } from "./assertCustomerModuleUrl.ts";
 import { customerModuleChangesOf } from "./customerModuleChangesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the name, the description, the URL or the status of a customer
@@ -29,10 +30,10 @@ export async function updateCustomerModule(
   context: RequestContext,
   input: UpdateCustomerModuleInput,
 ): Promise<CustomerModule> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.customerModuleId });
-  await assertTenantPermission(context, { permission: "platform.manage_modules" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_modules" }));
   assertCustomerModuleUrl(context, attributes.url);
   const change = await withTenantTransaction(context, {
     tenantId,

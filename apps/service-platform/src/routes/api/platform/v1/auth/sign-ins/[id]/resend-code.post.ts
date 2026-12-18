@@ -12,6 +12,7 @@ import { resendSignInCodeHeadersSchema } from "../../../../../../../modules/iden
 import { resendSignInCodePathSchema } from "../../../../../../../modules/identity/schemas/resendSignInCodePathSchema.ts";
 import { signInsDocumentSchema } from "../../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,6 +64,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, resendSignInCodePathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, resendSignInCodeHeadersSchema);
-    return resendSignInCodeHandler(readRequestContext(event), { path, headers });
+    return resendSignInCodeHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

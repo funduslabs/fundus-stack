@@ -13,6 +13,7 @@ import { updateInvitationHandler } from "../../../../../../modules/directory/ser
 import { updateInvitationHeadersSchema } from "../../../../../../modules/directory/schemas/updateInvitationHeadersSchema.ts";
 import { updateInvitationPathSchema } from "../../../../../../modules/directory/schemas/updateInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: invitationsUpdateDocumentSchema,
     });
-    return updateInvitationHandler(readRequestContext(event), { path, headers, body });
+    return updateInvitationHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

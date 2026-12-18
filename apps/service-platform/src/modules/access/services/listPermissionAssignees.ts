@@ -8,6 +8,7 @@ import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { ListAssigneesInput } from "../interfaces/ListAssigneesInput.ts";
 import { findTenantPermission } from "../../../services/findTenantPermission.ts";
 import { readAssigneePage } from "./readAssigneePage.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists who was given a permission directly, not through roles. Needs
@@ -18,13 +19,15 @@ export async function listPermissionAssignees(
   context: RequestContext,
   input: ListAssigneesInput,
 ): Promise<ListPage<Assignment>> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.view_access" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_access" }));
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
       if (
-        (await findTenantPermission(context, { transaction, permissionId: input.targetId })) === undefined
+        orThrowHttpError(
+          await findTenantPermission(context, { transaction, permissionId: input.targetId }),
+        ) === undefined
       ) {
         throw toHttpError(notFoundError("The permission"));
       }

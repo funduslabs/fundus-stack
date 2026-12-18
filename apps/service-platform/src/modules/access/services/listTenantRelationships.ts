@@ -19,6 +19,7 @@ import { readMatchingRelationships } from "./readMatchingRelationships.ts";
 import { relationshipFilterOf } from "./relationshipFilterOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the relationships of the organization that match the filters,
@@ -35,15 +36,17 @@ export async function listTenantRelationships(
   context: RequestContext,
   input: RelationshipsQueryInput,
 ): Promise<ListPage<StoredRelationship>> {
-  await assertTenantPermission(context, { permission: "platform.read_relationships" });
-  const namespaces = (await hasTenantPermission(context, { permission: "platform.view_access" }))
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.read_relationships" }));
+  const namespaces = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.view_access" }),
+  )
     ? undefined
     : await writableNamespacesOf(context);
   const asked = relationshipFilterOf(input.query);
   if (namespaces !== undefined && asked.resourceType !== undefined) {
     assertOwnNamespace({ namespaces, types: [asked.resourceType] });
   }
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const filter = toInternalFilter({ tenantId, filter: asked });
   const consistency = consistencyOf(input.consistency);
   const relationships = await askSpiceDb(async () => {

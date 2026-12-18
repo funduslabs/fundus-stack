@@ -9,6 +9,7 @@ import { revokeServiceAccountCredentialHandler } from "../../../../../../../../m
 import { revokeServiceAccountCredentialHeadersSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialHeadersSchema.ts";
 import { revokeServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/revokeServiceAccountCredentialPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -51,6 +52,9 @@ export default defineHandler({
     const path = await readValidatedPath(event, revokeServiceAccountCredentialPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, revokeServiceAccountCredentialHeadersSchema);
-    return revokeServiceAccountCredentialHandler(readRequestContext(event), { path, headers });
+    return revokeServiceAccountCredentialHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      headers,
+    });
   },
 });

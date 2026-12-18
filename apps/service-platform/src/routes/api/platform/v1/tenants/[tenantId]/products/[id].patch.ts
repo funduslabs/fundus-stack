@@ -16,6 +16,7 @@ import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.
 import { assertTenantActive } from "../../../../../../../modules/tenancy/services/assertTenantActive.ts";
 import { assertTenantChangeable } from "../../../../../../../modules/tenancy/services/assertTenantChangeable.ts";
 import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -90,7 +91,7 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: tenantProductsUpdateDocumentSchema,
     });
-    const context = readRequestContext(event);
+    const context = orThrowHttpError(readRequestContext(event));
     await readTenant(context, { tenantId: path.tenantId });
     return updateTenantProductHandler(context, {
       path,

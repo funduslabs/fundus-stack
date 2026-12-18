@@ -9,6 +9,7 @@ import { assigneeLinkageDocumentSchema } from "../../../../../../../../modules/a
 import { listPermissionAssigneesHandler } from "../../../../../../../../modules/access/services/listPermissionAssigneesHandler.ts";
 import { listPermissionAssigneesPathSchema } from "../../../../../../../../modules/access/schemas/listPermissionAssigneesPathSchema.ts";
 import { listPermissionAssigneesQuerySchema } from "../../../../../../../../modules/access/schemas/listPermissionAssigneesQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listPermissionAssigneesPathSchema);
     const query = await readValidatedQuery(event, { schema: listPermissionAssigneesQuerySchema });
-    return listPermissionAssigneesHandler(readRequestContext(event), { path, query });
+    return listPermissionAssigneesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

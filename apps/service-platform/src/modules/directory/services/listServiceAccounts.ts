@@ -10,6 +10,7 @@ import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import { serviceAccountSortValueOf } from "./serviceAccountSortValueOf.ts";
 import { listServiceAccountRows } from "../repositories/listServiceAccountRows.ts";
 import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the service accounts of the organization the principal may see
@@ -20,10 +21,12 @@ export async function listServiceAccounts(
   context: RequestContext,
   query: ListServiceAccountsInput,
 ): Promise<ListPage<ServiceAccount>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const filters = serviceAccountFiltersOf(
     parseFilters(query),
-    await lookupPermittedIds(context, { resourceType: "service_account", permission: "view" }),
+    orThrowHttpError(
+      await lookupPermittedIds(context, { resourceType: "service_account", permission: "view" }),
+    ),
   );
   return withTenantTransaction(context, {
     tenantId,

@@ -10,6 +10,7 @@ import type { ListCredentialsInput } from "../interfaces/ListCredentialsInput.ts
 import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
 import { credentialSortValueOf } from "./credentialSortValueOf.ts";
 import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the credentials of a service account that are not revoked, oldest
@@ -20,9 +21,9 @@ export async function listServiceAccountCredentials(
   context: RequestContext,
   input: ListCredentialsInput,
 ): Promise<ListPage<ServiceAccountCredential>> {
-  await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_service_accounts" }));
   return withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const { serviceAccountId } = input;
       const account = await findServiceAccountById(transaction, { serviceAccountId });

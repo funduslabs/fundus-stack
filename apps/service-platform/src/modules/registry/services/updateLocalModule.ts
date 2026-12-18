@@ -13,6 +13,7 @@ import { lockLocalModule } from "../repositories/lockLocalModule.ts";
 import { updateLocalModuleRow } from "../repositories/updateLocalModuleRow.ts";
 import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the address or switches a local module of the signed-in user on or
@@ -24,10 +25,10 @@ export async function updateLocalModule(
   context: RequestContext,
   input: UpdateLocalModuleInput,
 ): Promise<LocalModule> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.localModuleId });
-  await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
   const userId = localModuleUserOf(context);
   assertLocalModuleUrl(attributes.url);
   const updated = await withTenantTransaction(context, {

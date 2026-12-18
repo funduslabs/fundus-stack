@@ -6,6 +6,7 @@ import type { UserIdInput } from "../interfaces/UserIdInput.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Signs a user out everywhere except in the caller's own session ("sign
@@ -14,8 +15,10 @@ import { sessionIdOf } from "./sessionIdOf.ts";
  * (`403`); an unknown user is `404`.
  */
 export async function revokeUserSessions(context: RequestContext, input: UserIdInput): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
-  await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" }),
+  );
   const keepSessionId = sessionIdOf(context);
   await withTenantTransaction(context, {
     tenantId,

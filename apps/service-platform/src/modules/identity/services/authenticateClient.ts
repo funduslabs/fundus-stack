@@ -13,6 +13,7 @@ import type { Application } from "../interfaces/Application.ts";
 import type { AssertionAuthenticationInput } from "../interfaces/AssertionAuthenticationInput.ts";
 import type { ClientRequest } from "../interfaces/ClientRequest.ts";
 import { findApplication } from "../repositories/findApplication.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Authenticates an application of the host's tenant at the token or
@@ -52,7 +53,7 @@ export async function authenticateClient(
 
 /** Verifies the assertion against the application's registered keys. */
 async function verifyAssertion(context: RequestContext, input: AssertionAuthenticationInput): Promise<void> {
-  const tenant = requestTenantOf(context);
+  const tenant = orThrowHttpError(requestTenantOf(context));
   const issuer = tenantIssuerOf(context, tenant);
   const endpoints = input.endpoint === "revoke" ? ["token", "revoke"] : ["token"];
   await verifyClientAssertion(context, {

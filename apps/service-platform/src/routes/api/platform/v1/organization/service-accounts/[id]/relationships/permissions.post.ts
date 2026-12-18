@@ -11,6 +11,7 @@ import { addServiceAccountPermissionsPathSchema } from "../../../../../../../../
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,7 +59,7 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: permissionLinkageDocumentSchema,
     });
-    return addServiceAccountPermissionsHandler(readRequestContext(event), {
+    return addServiceAccountPermissionsHandler(orThrowHttpError(readRequestContext(event)), {
       path,
       body,
       access: accessOperations,

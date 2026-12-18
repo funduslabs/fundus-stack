@@ -13,6 +13,7 @@ import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts"
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Schedules the event of a kept delivery again as a new delivery
@@ -25,7 +26,7 @@ export async function redeliverWebhook(
   context: RequestContext,
   input: DeliveryIdInput,
 ): Promise<WebhookDelivery> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const redelivery = await withTenantTransaction(context, {
     tenantId,

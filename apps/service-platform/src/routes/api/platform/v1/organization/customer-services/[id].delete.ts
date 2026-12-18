@@ -10,6 +10,7 @@ import { deleteCustomerServiceHeadersSchema } from "../../../../../../modules/re
 import { deleteCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServicePathSchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -48,7 +49,7 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteCustomerServicePathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteCustomerServiceHeadersSchema);
-    return deleteCustomerServiceHandler(readRequestContext(event), {
+    return deleteCustomerServiceHandler(orThrowHttpError(readRequestContext(event)), {
       path,
       headers,
       access: accessOperations,

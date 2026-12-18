@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { invitationsListDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsListDocumentSchema.ts";
 import { listInvitationsHandler } from "../../../../../../modules/directory/services/listInvitationsHandler.ts";
 import { listInvitationsQuerySchema } from "../../../../../../modules/directory/schemas/listInvitationsQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -72,6 +73,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listInvitationsQuerySchema });
-    return listInvitationsHandler(readRequestContext(event), { query });
+    return listInvitationsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

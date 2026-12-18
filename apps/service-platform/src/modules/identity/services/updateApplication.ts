@@ -16,6 +16,7 @@ import { lockApplication } from "../repositories/lockApplication.ts";
 import { setApplicationStatus } from "../repositories/setApplicationStatus.ts";
 import { canManageApplications } from "./canManageApplications.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Blocks or unblocks an application for the organization. Blocking ends
@@ -32,7 +33,7 @@ export async function updateApplication(
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
   if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
   const update = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction): Promise<ApplicationUpdate> => {
       const current = await lockApplication(transaction, input);
       if (current === undefined) return { kind: "not_found" };

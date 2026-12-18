@@ -21,15 +21,13 @@ import { authenticateSession } from "./authenticateSession.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { servesOperators } from "./servesOperators.ts";
-
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /** The `subject_token_type` of a session ID, which only the gateway presents. */
 const SESSION_ID_TOKEN_TYPE = "urn:fundus:params:oauth:token-type:session_id";
 /** Prefix of the access tokens of service accounts. */
 const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
-
 /** Prefix of the OAuth access tokens of users. */
 const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
-
 /** The `client_id` of a JWT for a browser session. */
 const SESSION_CLIENT_ID = "platform";
 
@@ -70,13 +68,14 @@ export async function exchangeGatewayCredential(
   if (principal === undefined || principal.type === "operator") throw refusedSubject();
   await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
   context.identifyCaller({ sub: principal.id, tenantId: tenant.id });
-  const jwt = await signServiceJwt(context, {
+  const signed = await signServiceJwt(context, {
     issuer: tenantIssuerOf(context, tenant),
     audience: body.audience,
     subject: principal.id,
     tenantId: tenant.id,
     clientId: clientIdOf(principal),
   });
+  const jwt = orThrowHttpError(signed);
   return serviceTokenOf(jwt.token);
 }
 
@@ -107,12 +106,13 @@ async function exchangeOperatorSession(
     throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   context.identifyCaller({ sub: principal.id });
-  const jwt = await signServiceJwt(context, {
+  const signed = await signServiceJwt(context, {
     issuer,
     audience: "platform",
     subject: principal.id,
     clientId: SESSION_CLIENT_ID,
   });
+  const jwt = orThrowHttpError(signed);
   return serviceTokenOf(jwt.token);
 }
 
@@ -176,11 +176,11 @@ async function assertGatewayReceiver(
   if (input.audience === "platform") return;
   const route = gatewayRouteAudienceOf(input.audience);
   if (route !== undefined) {
-    if ((await lookupGatewayRoute(context, route)) !== undefined) return;
+    if (orThrowHttpError(await lookupGatewayRoute(context, route)) !== undefined) return;
     throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   if (isCustomerServiceSlug(input.audience)) {
-    const services = await lookupCustomerServices(context);
+    const services = orThrowHttpError(await lookupCustomerServices(context));
     if (services.some((service) => service.slug === input.audience && service.status === "active")) return;
     throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }

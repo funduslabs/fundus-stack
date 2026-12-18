@@ -7,6 +7,7 @@ import type { Delegation } from "../interfaces/Delegation.ts";
 import type { ListDelegationsInput } from "../interfaces/ListDelegationsInput.ts";
 import { delegationSortValueOf } from "./delegationSortValueOf.ts";
 import { listDelegationRows } from "../repositories/listDelegationRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the delegations of a user that have not expired, oldest first.
@@ -15,7 +16,7 @@ export async function listDelegations(
   context: RequestContext,
   input: ListDelegationsInput,
 ): Promise<ListPage<Delegation>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

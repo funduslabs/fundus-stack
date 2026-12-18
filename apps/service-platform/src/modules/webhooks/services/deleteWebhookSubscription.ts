@@ -12,6 +12,7 @@ import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.t
 import { deleteWebhookSubscriptionRow } from "../repositories/deleteWebhookSubscriptionRow.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a subscription with its delivery log and emits
@@ -22,7 +23,7 @@ export async function deleteWebhookSubscription(
   context: RequestContext,
   input: DeleteWebhookSubscriptionInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const deleted = await withTenantTransaction(context, {
     tenantId,

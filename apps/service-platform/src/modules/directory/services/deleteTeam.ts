@@ -17,6 +17,7 @@ import { deleteTeamRow } from "../repositories/deleteTeamRow.ts";
 import { listSubteamIds } from "../repositories/listSubteamIds.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
 import { teamRefusalError } from "./teamRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a team with its memberships, its roles and permissions
@@ -24,7 +25,7 @@ import { teamRefusalError } from "./teamRefusalError.ts";
  * maintained by a connector `409` `managed_externally`.
  */
 export async function deleteTeam(context: RequestContext, input: DeleteTeamInput): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const refusal = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<TeamRefusal | undefined> => {

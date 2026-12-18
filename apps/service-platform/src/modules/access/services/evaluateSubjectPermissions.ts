@@ -4,6 +4,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateSubjectsInput } from "../interfaces/EvaluateSubjectsInput.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 import { answerChecks } from "./answerChecks.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Evaluates 1 to 500 permission checks about any subject of the tenant
@@ -15,7 +16,7 @@ export async function evaluateSubjectPermissions(
   context: RequestContext,
   input: EvaluateSubjectsInput,
 ): Promise<boolean[]> {
-  await assertTenantPermission(context, { permission: "platform.check_access" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.check_access" }));
   const caller = subjectOf(context);
   return answerChecks(context, {
     checks: input.request.checks.map((item) => ({

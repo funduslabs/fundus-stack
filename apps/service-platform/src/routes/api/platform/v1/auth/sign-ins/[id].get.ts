@@ -9,6 +9,7 @@ import { getSignInHandler } from "../../../../../../modules/identity/services/ge
 import { getSignInPathSchema } from "../../../../../../modules/identity/schemas/getSignInPathSchema.ts";
 import { getSignInQuerySchema } from "../../../../../../modules/identity/schemas/getSignInQuerySchema.ts";
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -59,6 +60,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getSignInPathSchema);
     const query = await readValidatedQuery(event, { schema: getSignInQuerySchema });
-    return getSignInHandler(readRequestContext(event), { path, query });
+    return getSignInHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

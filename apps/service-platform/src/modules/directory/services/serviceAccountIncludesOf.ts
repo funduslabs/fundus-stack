@@ -16,6 +16,7 @@ import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
 import { findUsersByIds } from "../repositories/findUsersByIds.ts";
 import { accessLinkageOf } from "./accessLinkageOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The relationships and included resources `include` asks for on service
@@ -32,15 +33,19 @@ export async function serviceAccountIncludesOf(
   if (wanted.size === 0 || input.serviceAccounts.length === 0)
     return { relationships: new Map(), included: [] };
   const caller = subjectOf(context);
-  const viewsAccess = await hasTenantPermission(context, { permission: "platform.view_access" });
-  const viewsDirectory = await hasTenantPermission(context, { permission: "platform.view_directory" });
+  const viewsAccess = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.view_access" }),
+  );
+  const viewsDirectory = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.view_directory" }),
+  );
   const relationships = new Map<string, Record<string, unknown>>();
   const included: JsonApiResource[] = [];
   const roleIds: string[] = [];
   const permissionIds: string[] = [];
   const ownerIds = new Set<string>();
   await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const memberIds = input.serviceAccounts.map((serviceAccount) => serviceAccount.id);
       const teamsOf = wanted.has("teams")
@@ -71,13 +76,15 @@ export async function serviceAccountIncludesOf(
         included.push(toUserResource(context, user));
       for (const team of await findTeamsByIds(transaction, { teamIds: [...teamIds] }))
         included.push(toTeamResource(context, team));
-      const roles = await loadRoles(context, {
-        transaction,
-        rows: await findRoleRows(transaction, { roleIds: [...new Set(roleIds)] }),
-      });
+      const roles = orThrowHttpError(
+        await loadRoles(context, {
+          transaction,
+          rows: await findRoleRows(transaction, { roleIds: [...new Set(roleIds)] }),
+        }),
+      );
       for (const role of roles) included.push(toRoleResource(context, role));
     },
   });
-  included.push(...(await toIncludedPermissions(context, { permissionIds })));
+  included.push(...orThrowHttpError(await toIncludedPermissions(context, { permissionIds })));
   return { relationships, included };
 }

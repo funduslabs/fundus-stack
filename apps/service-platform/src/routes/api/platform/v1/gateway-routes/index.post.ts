@@ -12,6 +12,7 @@ import { createGatewayRouteHeadersSchema } from "../../../../../modules/registry
 import { gatewayRoutesCreateDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesCreateDocumentSchema.ts";
 import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: gatewayRoutesCreateDocumentSchema,
     });
-    return createGatewayRouteHandler(readRequestContext(event), { headers, body });
+    return createGatewayRouteHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

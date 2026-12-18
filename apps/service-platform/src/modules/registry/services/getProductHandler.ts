@@ -4,6 +4,7 @@ import { readProduct } from "./readProduct.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/products/{id}`: one product the caller may see, with
@@ -14,7 +15,9 @@ export async function getProductHandler(
   input: GetProductRequest,
 ): Promise<OperationResult> {
   const view = await readProduct(context, { product: input.path.id });
-  const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
+  const administrator = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.manage_organization" }),
+  );
   return createResourceResult({
     status: 200,
     resource: toProductResource(view.product, view.enabled, administrator),

@@ -5,6 +5,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ModuleLookupAnswer } from "../../../interfaces/ModuleLookupAnswer.ts";
 import { listEnabledLocalModuleRows } from "../repositories/listEnabledLocalModuleRows.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The modules of the request's tenant and the active local modules of its
@@ -15,12 +16,12 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
  * answer; the caller (the lookup middleware) has authenticated the request.
  */
 export async function lookupModules(context: RequestContext): Promise<ModuleLookupAnswer> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const modules = await modulesOfTenant(context, { tenantId });
   const principal = context.principal;
   const localRows =
     principal?.type === "user" &&
-    (await hasTenantPermission(context, { permission: "platform.develop_modules" }))
+    orThrowHttpError(await hasTenantPermission(context, { permission: "platform.develop_modules" }))
       ? await withTenantTransaction(context, {
           tenantId,
           work: (transaction) => listEnabledLocalModuleRows(transaction, { userId: principal.id }),

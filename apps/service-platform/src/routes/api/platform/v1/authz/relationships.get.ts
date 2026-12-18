@@ -9,6 +9,7 @@ import { listRelationshipsHandler } from "../../../../../modules/access/services
 import { listRelationshipsHeadersSchema } from "../../../../../modules/access/schemas/listRelationshipsHeadersSchema.ts";
 import { listRelationshipsQuerySchema } from "../../../../../modules/access/schemas/listRelationshipsQuerySchema.ts";
 import { relationshipsListDocumentSchema } from "../../../../../modules/access/schemas/relationshipsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listRelationshipsQuerySchema });
     const headers = readValidatedHeaders(event, listRelationshipsHeadersSchema);
-    return listRelationshipsHandler(readRequestContext(event), { query, headers });
+    return listRelationshipsHandler(orThrowHttpError(readRequestContext(event)), { query, headers });
   },
 });

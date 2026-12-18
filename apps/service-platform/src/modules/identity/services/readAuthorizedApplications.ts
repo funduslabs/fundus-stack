@@ -5,6 +5,7 @@ import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
 import { toAuthorizedApplications } from "./toAuthorizedApplications.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Every application a user has authorised, from their consents; without
@@ -15,7 +16,7 @@ export async function readAuthorizedApplications(
   input: UserIdInput,
 ): Promise<AuthorizedApplication[]> {
   const rows = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) => listConsentRows(transaction, { userId: input.userId }),
   });
   return toAuthorizedApplications(input.userId, rows);

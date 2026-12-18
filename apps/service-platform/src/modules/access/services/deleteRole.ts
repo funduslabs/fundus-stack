@@ -19,6 +19,7 @@ import { builtInRoleError } from "./builtInRoleError.ts";
 import { dropAssignment } from "./dropAssignment.ts";
 import { lockManageableRole } from "./lockManageableRole.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a custom role with all its assignments (`platform.role.unassigned` for
@@ -28,7 +29,7 @@ import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
  * roles are `409` `built_in_role`.
  */
 export async function deleteRole(context: RequestContext, input: DeleteRoleInput): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
@@ -37,7 +38,7 @@ export async function deleteRole(context: RequestContext, input: DeleteRoleInput
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toRoleResource(context, role)) });
       if (role.builtIn !== null) throw builtInRoleError("Built-in roles cannot be deleted.", "/data");
       await assertConferredHeld(context, { permissionIds: role.permissionIds, owner: false });
-      const ownerRoleId = await ownerRoleIdOf(context, { transaction });
+      const ownerRoleId = orThrowHttpError(await ownerRoleIdOf(context, { transaction }));
       const actor = principalActorOf(context);
       for (const assignment of await deleteTargetAssignmentRows(transaction, {
         kind: "role",

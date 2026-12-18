@@ -9,6 +9,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { tokenHandler } from "../../../../../../modules/identity/services/tokenHandler.ts";
 import { tokenRequestBodySchema } from "../../../../../../modules/identity/schemas/tokenRequestBodySchema.ts";
 import { tokenResponse200Schema } from "../../../../../../modules/identity/schemas/tokenResponse200Schema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -166,6 +167,6 @@ export default defineHandler({
       validationError: oauthValidationError,
     });
     const peerName = peerCommonNameOf(event.req.runtime?.node?.req.socket);
-    return tokenHandler(readRequestContext(event), { body, peerName });
+    return tokenHandler(orThrowHttpError(readRequestContext(event)), { body, peerName });
   },
 });

@@ -1,6 +1,7 @@
 import { holdsPermission } from "../../../services/holdsPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Whether the caller may use a product: it is enabled for the organization,
@@ -10,6 +11,6 @@ export async function isProductUsable(context: RequestContext, view: ProductView
   return (
     view.enabled &&
     view.product.manifest !== undefined &&
-    (await holdsPermission(context, { permissionId: `${view.product.slug}.use` }))
+    orThrowHttpError(await holdsPermission(context, { permissionId: `${view.product.slug}.use` }))
   );
 }

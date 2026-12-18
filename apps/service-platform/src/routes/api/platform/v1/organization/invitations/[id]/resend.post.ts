@@ -12,6 +12,7 @@ import { resendInvitationHandler } from "../../../../../../../modules/directory/
 import { resendInvitationHeadersSchema } from "../../../../../../../modules/directory/schemas/resendInvitationHeadersSchema.ts";
 import { resendInvitationPathSchema } from "../../../../../../../modules/directory/schemas/resendInvitationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, resendInvitationPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, resendInvitationHeadersSchema);
-    return resendInvitationHandler(readRequestContext(event), { path, headers });
+    return resendInvitationHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

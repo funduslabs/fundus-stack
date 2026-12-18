@@ -9,6 +9,7 @@ import { getProductHandler } from "../../../../../../modules/registry/services/g
 import { getProductPathSchema } from "../../../../../../modules/registry/schemas/getProductPathSchema.ts";
 import { getProductQuerySchema } from "../../../../../../modules/registry/schemas/getProductQuerySchema.ts";
 import { productsDocumentSchema } from "../../../../../../modules/registry/schemas/productsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,6 +53,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getProductPathSchema);
     const query = await readValidatedQuery(event, { schema: getProductQuerySchema });
-    return getProductHandler(readRequestContext(event), { path, query });
+    return getProductHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

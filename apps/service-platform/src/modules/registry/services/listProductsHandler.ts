@@ -9,6 +9,7 @@ import { listProducts } from "./listProducts.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/products`: a page of the products the caller may see,
@@ -20,7 +21,9 @@ export async function listProductsHandler(
 ): Promise<OperationResult> {
   const page = await listProducts(context, input.query);
   const fieldsets = parseFieldsets(input.query);
-  const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
+  const administrator = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.manage_organization" }),
+  );
   return {
     status: 200,
     document: createCollectionDocument({

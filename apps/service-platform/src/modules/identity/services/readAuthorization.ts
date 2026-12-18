@@ -8,6 +8,7 @@ import type { AuthorizationView } from "../interfaces/AuthorizationView.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { lockSessionAuthorization } from "../repositories/lockSessionAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads a pending authorization the caller's browser session made, with
@@ -20,7 +21,7 @@ export async function readAuthorization(
 ): Promise<AuthorizationView> {
   const { credential } = sessionOfPrincipal(context);
   const view = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction): Promise<AuthorizationView | undefined> => {
       const authorization = await lockSessionAuthorization(transaction, {
         authorizationId: input.authorizationId,

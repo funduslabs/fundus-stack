@@ -18,6 +18,7 @@ import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes, disables or enables a subscription. Emits
@@ -31,7 +32,7 @@ export async function updateWebhookSubscription(
   context: RequestContext,
   input: UpdateWebhookSubscriptionInput,
 ): Promise<WebhookSubscription> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.subscriptionId });
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());

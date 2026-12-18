@@ -10,6 +10,7 @@ import { removeTeamMembersHandler } from "../../../../../../../../modules/direct
 import { removeTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/removeTeamMembersPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../schemas/toManySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: toManySchema,
     });
-    return removeTeamMembersHandler(readRequestContext(event), { path, body });
+    return removeTeamMembersHandler(orThrowHttpError(readRequestContext(event)), { path, body });
   },
 });

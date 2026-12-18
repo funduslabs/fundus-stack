@@ -13,6 +13,7 @@ import { updateCustomerModuleHandler } from "../../../../../../modules/registry/
 import { updateCustomerModuleHeadersSchema } from "../../../../../../modules/registry/schemas/updateCustomerModuleHeadersSchema.ts";
 import { updateCustomerModulePathSchema } from "../../../../../../modules/registry/schemas/updateCustomerModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: customerModulesUpdateDocumentSchema,
     });
-    return updateCustomerModuleHandler(readRequestContext(event), { path, headers, body });
+    return updateCustomerModuleHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

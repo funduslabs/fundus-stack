@@ -13,6 +13,7 @@ import { resendTenantOwnerInvitationPathSchema } from "../../../../../../modules
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,7 +66,7 @@ export default defineHandler({
     const path = await readValidatedPath(event, resendTenantOwnerInvitationPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, resendTenantOwnerInvitationHeadersSchema);
-    return resendTenantOwnerInvitationHandler(readRequestContext(event), {
+    return resendTenantOwnerInvitationHandler(orThrowHttpError(readRequestContext(event)), {
       path,
       headers,
       directory: directoryOperations,

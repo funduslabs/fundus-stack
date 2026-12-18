@@ -19,6 +19,7 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Resets an authenticator app of a user who lost the device: deletes it
@@ -29,7 +30,7 @@ import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
  * `DELETE`, which asks for a recent session. Returns the user as stored.
  */
 export async function resetUserMfaFactor(context: RequestContext, input: UserFactorInput): Promise<User> {
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   if (context.principal?.id === input.userId) {
     throw new FundusError("conflict", "Remove your own authenticator app with DELETE instead.", {
       status: 409,
@@ -65,12 +66,13 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
 async function assertMayResetOwner(context: RequestContext, userId: string): Promise<void> {
   const target = unwrapSpiceDb(
     await checkPermission(context, {
-      resource: { type: "tenant", id: requestTenantOf(context).id },
+      resource: { type: "tenant", id: orThrowHttpError(requestTenantOf(context)).id },
       permission: "is_owner",
       subject: { type: "user", id: userId },
       consistency: { kind: "full" },
     }),
   );
-  if (!target.allowed || (await hasTenantPermission(context, { permission: "owner" }))) return;
+  if (!target.allowed || orThrowHttpError(await hasTenantPermission(context, { permission: "owner" })))
+    return;
   throw toHttpError(permissionNotHeldError("Only owners reset the authenticator apps of an owner."));
 }

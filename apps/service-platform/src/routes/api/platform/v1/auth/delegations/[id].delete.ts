@@ -9,6 +9,7 @@ import { revokeDelegationHandler } from "../../../../../../modules/identity/serv
 import { revokeDelegationHeadersSchema } from "../../../../../../modules/identity/schemas/revokeDelegationHeadersSchema.ts";
 import { revokeDelegationPathSchema } from "../../../../../../modules/identity/schemas/revokeDelegationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -47,6 +48,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, revokeDelegationPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, revokeDelegationHeadersSchema);
-    return revokeDelegationHandler(readRequestContext(event), { path, headers });
+    return revokeDelegationHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

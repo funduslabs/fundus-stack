@@ -9,6 +9,7 @@ import { getUserHandler } from "../../../../../../modules/directory/services/get
 import { getUserPathSchema } from "../../../../../../modules/directory/schemas/getUserPathSchema.ts";
 import { getUserQuerySchema } from "../../../../../../modules/directory/schemas/getUserQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getUserPathSchema);
     const query = await readValidatedQuery(event, { schema: getUserQuerySchema });
-    return getUserHandler(readRequestContext(event), { path, query });
+    return getUserHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

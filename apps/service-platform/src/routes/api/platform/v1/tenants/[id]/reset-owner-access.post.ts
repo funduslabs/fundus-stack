@@ -16,6 +16,7 @@ import { resetTenantOwnerAccessRequestBodySchema } from "../../../../../../modul
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -100,7 +101,7 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: resetTenantOwnerAccessRequestBodySchema,
     });
-    return resetTenantOwnerAccessHandler(readRequestContext(event), {
+    return resetTenantOwnerAccessHandler(orThrowHttpError(readRequestContext(event)), {
       directory: directoryOperations,
       path,
       headers,

@@ -9,6 +9,7 @@ import { listServiceAccountPermissionsHandler } from "../../../../../../../../mo
 import { listServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountPermissionsPathSchema.ts";
 import { listServiceAccountPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../schemas/permissionLinkageListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,6 +58,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listServiceAccountPermissionsPathSchema);
     const query = await readValidatedQuery(event, { schema: listServiceAccountPermissionsQuerySchema });
-    return listServiceAccountPermissionsHandler(readRequestContext(event), { path, query });
+    return listServiceAccountPermissionsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

@@ -2,6 +2,7 @@ import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { isProductUsable } from "./isProductUsable.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The products the caller may see in the overview: every product for the
@@ -14,7 +15,8 @@ export async function usableProductsOf(
   views: readonly ProductView[],
 ): Promise<ProductView[]> {
   if (views.length === 0) return [];
-  if (await hasTenantPermission(context, { permission: "platform.manage_organization" })) return [...views];
+  if (orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_organization" })))
+    return [...views];
   const usable = await Promise.all(views.map((view) => isProductUsable(context, view)));
   return views.filter((_view, index) => usable[index] === true);
 }

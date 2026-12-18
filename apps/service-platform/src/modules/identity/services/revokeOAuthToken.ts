@@ -13,6 +13,7 @@ import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 import { updateTokenRow } from "../repositories/updateTokenRow.ts";
 import { authenticateClient } from "./authenticateClient.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** A compact JWT: three base64url parts. */
 const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
@@ -33,7 +34,7 @@ export async function revokeOAuthToken(context: RequestContext, input: RevokeTok
     );
   }
   await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const at = new Date();
       const token = await lockTokenByHash(transaction, { hash: hashToken(input.body.token) });

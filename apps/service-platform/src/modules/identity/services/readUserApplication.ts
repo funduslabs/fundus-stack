@@ -5,6 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { UserApplicationInput } from "../interfaces/UserApplicationInput.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * One application a user has authorised. Needs `user#view_credentials`
@@ -15,7 +16,9 @@ export async function readUserApplication(
   context: RequestContext,
   input: UserApplicationInput,
 ): Promise<AuthorizedApplication> {
-  await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" }),
+  );
   const rows = await readAuthorizedApplications(context, { userId: input.userId });
   const found = rows.find((row) => row.application.id === input.applicationId);
   if (found === undefined) throw toHttpError(notFoundError("The authorized application"));

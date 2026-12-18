@@ -12,6 +12,7 @@ import { createRelationshipUpdateHeadersSchema } from "../../../../../modules/ac
 import { relationshipUpdatesCreateDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesCreateDocumentSchema.ts";
 import { relationshipUpdatesDocumentSchema } from "../../../../../modules/access/schemas/relationshipUpdatesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -75,6 +76,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: relationshipUpdatesCreateDocumentSchema,
     });
-    return createRelationshipUpdateHandler(readRequestContext(event), { headers, body });
+    return createRelationshipUpdateHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

@@ -9,6 +9,7 @@ import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
 import type { OwnerInvitationInput } from "../interfaces/OwnerInvitationInput.ts";
 import type { TenantOwnerAccessResetInput } from "../interfaces/TenantOwnerAccessResetInput.ts";
 import { isActiveTenantOwner } from "./isActiveTenantOwner.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** `reason` of the sessions the reset revokes. */
 const SESSION_REASON = "owner_access_reset";
@@ -79,7 +80,7 @@ async function inviteOwner(
   context: ApplicationContext,
   input: OwnerInvitationInput,
 ): Promise<OwnerAccessReset> {
-  const ownerRoleId = await ownerRoleIdOf(context, input);
+  const ownerRoleId = orThrowHttpError(await ownerRoleIdOf(context, input));
   const invited =
     (await input.directory.reissueOpenInvitation(context, { ...input, roleId: ownerRoleId })) ??
     (await input.directory.inviteUser(context, {

@@ -12,6 +12,7 @@ import { teamSortValueOf } from "./teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";
 import { teamFiltersOf } from "./teamFiltersOf.ts";
 import { teamIncludes } from "./teamIncludes.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the teams of the organization the principal may see (SpiceDB
@@ -20,11 +21,11 @@ import { teamIncludes } from "./teamIncludes.ts";
  * follow with the relationships' owners.
  */
 export async function listTeams(context: RequestContext, query: ListTeamsQuery): Promise<ListPage<Team>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   parseInclude({ value: query.include, allowed: teamIncludes });
   const filters = teamFiltersOf(
     parseFilters(query),
-    await lookupPermittedIds(context, { resourceType: "team", permission: "view" }),
+    orThrowHttpError(await lookupPermittedIds(context, { resourceType: "team", permission: "view" })),
   );
   return withTenantTransaction(context, {
     tenantId,

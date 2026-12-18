@@ -7,6 +7,7 @@ import { refuseSecretInBody } from "../../../../../../services/refuseSecretInBod
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { revokeTokenHandler } from "../../../../../../modules/identity/services/revokeTokenHandler.ts";
 import { revokeTokenRequestBodySchema } from "../../../../../../modules/identity/schemas/revokeTokenRequestBodySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -74,6 +75,6 @@ export default defineHandler({
       schema: revokeTokenRequestBodySchema,
       validationError: oauthValidationError,
     });
-    return revokeTokenHandler(readRequestContext(event), { body });
+    return revokeTokenHandler(orThrowHttpError(readRequestContext(event)), { body });
   },
 });

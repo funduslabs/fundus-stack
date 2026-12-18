@@ -3,6 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** How many objects one SpiceDB bulk check asks about. */
 const BATCH_SIZE = 100;
@@ -14,7 +15,7 @@ const BATCH_SIZE = 100;
  * from it, so nothing of other tenants is revealed.
  */
 export async function subjectsInTenant(context: RequestContext, input: SubjectsInput): Promise<boolean[]> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const keys = [
     ...new Set(
       input.subjects

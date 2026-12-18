@@ -8,6 +8,7 @@ import type { ListModulesQuery } from "../interfaces/ListModulesQuery.ts";
 import type { PositionedModule } from "../interfaces/PositionedModule.ts";
 import { moduleSortValueOf } from "./moduleSortValueOf.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the modules of the tenant's user interface in one ordered list
@@ -20,8 +21,8 @@ export async function listModules(
   context: RequestContext,
   query: ListModulesQuery,
 ): Promise<ListPage<PositionedModule>> {
-  await assertTenantPermission(context, { permission: "platform.view_directory" });
-  const modules = await modulesOfTenant(context, { tenantId: requestTenantOf(context).id });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
+  const modules = await modulesOfTenant(context, { tenantId: orThrowHttpError(requestTenantOf(context)).id });
   const rows = modules.map((module, position): PositionedModule => ({ module, position }));
   return readListPage({
     query,

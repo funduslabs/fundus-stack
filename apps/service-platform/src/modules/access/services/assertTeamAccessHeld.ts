@@ -5,6 +5,7 @@ import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { listSubjectAssignmentRows } from "../../../repositories/listSubjectAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Throws `403` `permission_not_held` unless the caller holds everything a
@@ -29,10 +30,12 @@ export async function assertTeamAccessHeld(context: RequestContext, input: TeamA
   const roles =
     roleIds.length === 0
       ? []
-      : await loadRoles(context, {
-          transaction: input.transaction,
-          rows: await findRoleRows(input.transaction, { roleIds }),
-        });
+      : orThrowHttpError(
+          await loadRoles(context, {
+            transaction: input.transaction,
+            rows: await findRoleRows(input.transaction, { roleIds }),
+          }),
+        );
   await assertConferredHeld(context, {
     permissionIds: [
       ...assignments.filter((row) => row.kind === "permission").map((row) => row.targetId),

@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../services/readRequestContext.t
 import { listTenantsHandler } from "../../../../../modules/tenancy/services/listTenantsHandler.ts";
 import { listTenantsQuerySchema } from "../../../../../modules/tenancy/schemas/listTenantsQuerySchema.ts";
 import { tenantsListDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -75,6 +76,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listTenantsQuerySchema });
-    return listTenantsHandler(readRequestContext(event), { query });
+    return listTenantsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

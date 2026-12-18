@@ -15,6 +15,7 @@ import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { recordReauthenticationFailure } from "./recordReauthenticationFailure.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 import { wrongCodeError } from "./wrongCodeError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Confirms the session of the request with a code of one of the caller's
@@ -26,7 +27,7 @@ export async function reauthenticateCurrentSession(
   context: RequestContext,
   input: MfaCodeInput,
 ): Promise<Session> {
-  const realm = realmOfPrincipal(context);
+  const realm = orThrowHttpError(realmOfPrincipal(context));
   const keyRing = await mfaKeyRingOf(context, realm);
   const outcome = await withRealmTransaction(context, {
     realm,

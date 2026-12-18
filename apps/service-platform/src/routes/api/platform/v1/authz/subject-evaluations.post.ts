@@ -11,6 +11,7 @@ import { evaluateHeadersSchema } from "../../../../../modules/access/schemas/eva
 import { subjectEvaluationsCreateDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsCreateDocumentSchema.ts";
 import { subjectEvaluationsDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,6 +66,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: subjectEvaluationsCreateDocumentSchema,
     });
-    return createSubjectEvaluationHandler(readRequestContext(event), { headers, body });
+    return createSubjectEvaluationHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

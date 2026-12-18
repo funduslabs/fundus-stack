@@ -9,6 +9,7 @@ import { listUserPermissionsHandler } from "../../../../../../../../modules/dire
 import { listUserPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listUserPermissionsPathSchema.ts";
 import { listUserPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listUserPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../schemas/permissionLinkageListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,6 +58,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listUserPermissionsPathSchema);
     const query = await readValidatedQuery(event, { schema: listUserPermissionsQuerySchema });
-    return listUserPermissionsHandler(readRequestContext(event), { path, query });
+    return listUserPermissionsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

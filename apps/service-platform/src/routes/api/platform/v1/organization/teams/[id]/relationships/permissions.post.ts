@@ -11,6 +11,7 @@ import { addTeamPermissionsPathSchema } from "../../../../../../../../modules/di
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: permissionLinkageDocumentSchema,
     });
-    return addTeamPermissionsHandler(readRequestContext(event), { path, body, access: accessOperations });
+    return addTeamPermissionsHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      body,
+      access: accessOperations,
+    });
   },
 });

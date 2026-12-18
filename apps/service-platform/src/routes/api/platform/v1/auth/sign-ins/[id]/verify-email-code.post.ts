@@ -14,6 +14,7 @@ import { verifySignInEmailCodeHeadersSchema } from "../../../../../../../modules
 import { verifySignInEmailCodePathSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodePathSchema.ts";
 import { verifySignInEmailCodeRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -100,6 +101,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: verifySignInEmailCodeRequestBodySchema,
     });
-    return verifySignInEmailCodeHandler(readRequestContext(event), { path, headers, body });
+    return verifySignInEmailCodeHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

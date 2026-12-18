@@ -9,6 +9,7 @@ import type { Assignment } from "../../../interfaces/Assignment.ts";
 import type { HolderAssignmentsInput } from "../interfaces/HolderAssignmentsInput.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderFound } from "./holderFound.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * A page of the roles or permissions given directly to a user, team or
@@ -19,10 +20,10 @@ export async function readHolderAssignments(
   context: RequestContext,
   input: HolderAssignmentsInput,
 ): Promise<ListPage<Assignment>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { holder } = input;
   const description = holderDescription(holder);
-  await assertTenantPermission(context, { permission: "platform.view_access" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_access" }));
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

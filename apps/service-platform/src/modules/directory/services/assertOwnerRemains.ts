@@ -5,6 +5,7 @@ import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts"
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Throws `409` `last_owner` unless the organization still has an active
@@ -14,7 +15,7 @@ import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
  * consistency, statuses from the database.
  */
 export async function assertOwnerRemains(context: RequestContext, input: TransactionInput): Promise<void> {
-  const assignments = await listOwnerAssignments(context, input);
+  const assignments = orThrowHttpError(await listOwnerAssignments(context, input));
   const userIds = new Set<string>();
   for (const assignment of assignments) {
     if (assignment.subjectType === "user") userIds.add(assignment.subjectId);

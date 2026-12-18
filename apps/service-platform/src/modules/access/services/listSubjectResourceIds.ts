@@ -4,6 +4,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListedSubjectResourcesInput } from "../interfaces/ListedSubjectResourcesInput.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the resources any subject of the tenant has a permission on
@@ -14,7 +15,7 @@ export async function listSubjectResourceIds(
   context: RequestContext,
   input: ListedSubjectResourcesInput,
 ): Promise<ListPage<string>> {
-  await assertTenantPermission(context, { permission: "platform.check_access" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.check_access" }));
   return pageAuthorizedResourceIds(context, {
     ...input,
     subject: toSubjectReference(input.query["filter[subject]"]),

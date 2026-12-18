@@ -9,6 +9,7 @@ import { deleteCustomerModuleHandler } from "../../../../../../modules/registry/
 import { deleteCustomerModuleHeadersSchema } from "../../../../../../modules/registry/schemas/deleteCustomerModuleHeadersSchema.ts";
 import { deleteCustomerModulePathSchema } from "../../../../../../modules/registry/schemas/deleteCustomerModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -47,6 +48,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteCustomerModulePathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteCustomerModuleHeadersSchema);
-    return deleteCustomerModuleHandler(readRequestContext(event), { path, headers });
+    return deleteCustomerModuleHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

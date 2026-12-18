@@ -15,6 +15,7 @@ import { toInvitationResource } from "./toInvitationResource.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationRefusalError } from "./invitationRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Revokes an invitation, the only change `PATCH` accepts (`status:
@@ -26,9 +27,9 @@ export async function revokeInvitation(
   context: RequestContext,
   input: UpdateInvitationInput,
 ): Promise<Invitation> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.invitationId });
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const revocation = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<InvitationRevocation> => {

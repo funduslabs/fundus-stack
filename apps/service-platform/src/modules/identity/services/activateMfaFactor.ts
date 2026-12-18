@@ -9,6 +9,7 @@ import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Activates a pending authenticator app when the code is its current one:
@@ -21,11 +22,13 @@ export async function activateMfaFactor(
   input: ActivateMfaFactorInput,
 ): Promise<ActivatedMfaFactor | undefined> {
   const { transaction, realm, factor } = input;
-  const secret = decryptSecret({
-    keyRing: input.keyRing,
-    ciphertext: factor.secret,
-    associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
-  });
+  const secret = orThrowHttpError(
+    decryptSecret({
+      keyRing: input.keyRing,
+      ciphertext: factor.secret,
+      associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
+    }),
+  );
   const counter = findTotpCounter({ secret, code: input.code, at: Date.now(), lastUsedCounter: null });
   if (counter === undefined) return undefined;
   const activated = await updateMfaFactor(transaction, {

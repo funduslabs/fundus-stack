@@ -3,6 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Whether a user may use a product now: it is enabled for the user's tenant
@@ -16,5 +17,10 @@ export async function mayUseProduct(context: RequestContext, input: ProductUseIn
     product: product.slug,
   });
   if (!enabled) return false;
-  return holdsPermission({ ...context, principal: input.principal }, { permissionId: `${product.slug}.use` });
+  return orThrowHttpError(
+    await holdsPermission(
+      { ...context, principal: input.principal },
+      { permissionId: `${product.slug}.use` },
+    ),
+  );
 }

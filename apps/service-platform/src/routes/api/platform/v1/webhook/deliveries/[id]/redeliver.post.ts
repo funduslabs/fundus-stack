@@ -12,6 +12,7 @@ import { redeliverWebhookHeadersSchema } from "../../../../../../../modules/webh
 import { redeliverWebhookPathSchema } from "../../../../../../../modules/webhooks/schemas/redeliverWebhookPathSchema.ts";
 import { webhookDeliveriesDocumentSchema } from "../../../../../../../modules/webhooks/schemas/webhookDeliveriesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, redeliverWebhookPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, redeliverWebhookHeadersSchema);
-    return redeliverWebhookHandler(readRequestContext(event), { path, headers });
+    return redeliverWebhookHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

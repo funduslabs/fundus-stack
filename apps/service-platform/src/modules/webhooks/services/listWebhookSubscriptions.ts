@@ -10,6 +10,7 @@ import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { subscriptionSortValueOf } from "./subscriptionSortValueOf.ts";
 import { listWebhookSubscriptionRows } from "../repositories/listWebhookSubscriptionRows.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the organization's subscriptions, filtered by status, sorted and
@@ -20,7 +21,7 @@ export async function listWebhookSubscriptions(
   context: RequestContext,
   query: ListWebhookSubscriptionsQuery,
 ): Promise<ListPage<WebhookSubscription>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
