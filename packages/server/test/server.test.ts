@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { err, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   checkIfMatch,
@@ -32,12 +33,19 @@ describe("health and version", () => {
       readinessChecks: [
         { name: "database", check: async () => {} },
         { name: "cache", check: () => Promise.reject(new Error("connection refused")) },
+        { name: "queue", check: async () => err({ detail: "queue not reachable" }) },
+        { name: "search", check: async () => ok(undefined) },
       ],
     });
     expect(notReady.status).toBe(503);
     expect(await notReady.json()).toEqual({
       status: "fail",
-      checks: { database: [{ status: "pass" }], cache: [{ status: "fail", output: "connection refused" }] },
+      checks: {
+        database: [{ status: "pass" }],
+        cache: [{ status: "fail", output: "connection refused" }],
+        queue: [{ status: "fail", output: "queue not reachable" }],
+        search: [{ status: "pass" }],
+      },
     });
     const version = await handleVersion({ build: { name: "demo", version: "1.0.0", apiVersions: ["v1"] } });
     expect(version.headers.get("content-type")).toBe("application/json");
