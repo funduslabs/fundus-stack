@@ -308,6 +308,17 @@ void describe("fundus/module-state", () => {
     deepStrictEqual(lines("package-x/src/services/forbidden.ts", forbidden), [3, 4]);
   });
 
+  void it("allows Object.freeze of an array or object of literals, and nothing else frozen", () => {
+    const source = [
+      'const ACCEPT = Object.freeze({ accept: "application/json" } as const);',
+      'const METHODS = Object.freeze(["GET", "HEAD"]);',
+      "const STATE = Object.freeze(createState());",
+      "const CLIENT = Object.freeze({ client: create() });",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/constants/frozen.ts", source), [3, 4]);
+  });
+
   void it("allows the meta object and story objects in a stories file", () => {
     const source =
       "const meta = { title: 'Card' };\nexport default meta;\nexport const Plain = story({ args: {} });\n";

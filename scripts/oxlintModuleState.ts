@@ -1,7 +1,8 @@
 // The rule of 07 Code style on module state (§ 7.12 (1) and (2)) for the oxlint plugin of oxlintPlugin.ts.
 //
 // fundus/module-state: no module-level `let` or `var`, and every module-level `const` holds one of the values of
-// § 7.12 (2): a literal, an `as const` array or object of literals, imported bindings and functions, a function,
+// § 7.12 (2): a literal, an `as const` array or object of literals, imported bindings and functions, a call of
+// `Object.freeze` on such an array or object, a function,
 // a call of `memoize`, a zod schema, `createRoute`, `createRootRoute`, `createContext`, `defineExtensionPoint`,
 // `defineEvent`, a Drizzle definition of a schema, table, enum, column type or relations, a call of `cva` with literal
 // arguments, the result of calling `extend` on Playwright's `test`, a member of an imported JSON module, or, in a
@@ -179,10 +180,27 @@ function isImportedDefinition(value: Node, names: ImportedNames): boolean {
   return calls.length === 0 && root?.type === "Identifier" && names.jsonModules.has(String(root["name"]));
 }
 
+/** Whether a value is `Object.freeze(…)` of an array or object of literals, `as const` or not. */
+function isFrozenLiteral(value: Node): boolean {
+  if (value.type !== "CallExpression") return false;
+  const callee = childOf(value, "callee");
+  if (callee?.type !== "MemberExpression") return false;
+  if (
+    childOf(callee, "object")?.["name"] !== "Object" ||
+    childOf(callee, "property")?.["name"] !== "freeze"
+  ) {
+    return false;
+  }
+  const [argument, ...rest] = childrenOf(value, "arguments");
+  if (argument === undefined || rest.length > 0) return false;
+  const frozen = unwrapped(isAsConst(argument) ? (childOf(argument, "expression") ?? argument) : argument);
+  return (frozen.type === "ArrayExpression" || frozen.type === "ObjectExpression") && isConstMember(frozen);
+}
+
 /** Whether a value is one that § 7.12 (2) allows for a module-level `const`. */
 function isAllowedValue(init: Node, filename: string, names: ImportedNames): boolean {
   const value = unwrapped(init);
-  if (isImportedDefinition(value, names)) return true;
+  if (isImportedDefinition(value, names) || isFrozenLiteral(value)) return true;
   if (isLiteral(value) || FUNCTIONS.has(value.type)) return true;
   if (isAsConst(value)) return isConstMember(childOf(value, "expression") ?? value);
   if (value.type === "TSAsExpression")
