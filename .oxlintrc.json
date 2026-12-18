@@ -450,6 +450,7 @@
     },
     {
       "files": [
+        "apps/service-gateway/src/**",
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",

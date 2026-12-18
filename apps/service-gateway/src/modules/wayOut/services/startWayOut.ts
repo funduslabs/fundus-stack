@@ -3,7 +3,7 @@ import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } fr
 import http from "node:http";
 import https from "node:https";
 import { toNodeHandler } from "nitro/h3";
-import type { GatewayConfig } from "../../../config/interfaces/GatewayConfig.ts";
+import type { IGatewayConfig } from "../../../config/interfaces/IGatewayConfig.ts";
 import type { IWayOutGuards } from "../../../transport/interfaces/IWayOutGuards.ts";
 import { createWayOutApp } from "./createWayOutApp.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
@@ -45,7 +45,7 @@ export function startWayOut(
 
 /** The options of mutual TLS with the gateway's certificate, `undefined` without `gateway.tls`. */
 function serverTlsOf(input: {
-  readonly config: GatewayConfig;
+  readonly config: IGatewayConfig;
   readonly logger: ILogger;
 }): IResult<IMtlsServerSettings | undefined, IError<"invalid_config">> {
   if (input.config.tls === undefined) return ok(undefined);

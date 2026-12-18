@@ -8,7 +8,7 @@ import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import { forwardThroughRoute } from "./forwardThroughRoute.ts";
 import { INTERNAL_HEADERS } from "./INTERNAL_HEADERS.ts";
-import type { ProductCallInput } from "./interfaces/ProductCallInput.ts";
+import type { IForwardProductCallArgs } from "./interfaces/IForwardProductCallArgs.ts";
 import { versionOf } from "./versionOf.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
@@ -41,13 +41,13 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
  * tenant of the caller; none for a customer service or a route, whose server
  * a tenant entered.
  */
-export async function forwardProductCall(input: ProductCallInput): Promise<Response> {
+export async function forwardProductCall(input: IForwardProductCallArgs): Promise<Response> {
   const { event, fields, rawPath, service } = input;
   const target = service.startsWith("x-") ? undefined : ROUTE_PATH.exec(rawPath)?.[1];
   if (target !== undefined && !ROUTE_TARGET.test(target)) throw notFound(event.url.pathname);
   const receiver = target === undefined ? service : `${service}/${target}`;
   const admission = await admitProductCall({ fields, rawPath, receiver });
-  if (!admission.granted) return admission.answer;
+  if (!admission.isGranted) return admission.answer;
   const caller = callerOfToken(admission.token);
   fields.identifyCaller(caller);
   const tenant = admission.tenant;

@@ -1,5 +1,5 @@
 /** What the platform, or the cache, says to the exchange of one credential. */
-export type Exchange =
+export type IExchange =
   /** The JWT to send instead of the credential. */
   | { readonly kind: "token"; readonly token: string }
   /** The credential authenticates nobody: the request goes on without it. */

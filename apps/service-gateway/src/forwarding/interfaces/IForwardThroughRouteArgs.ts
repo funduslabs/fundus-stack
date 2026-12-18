@@ -1,7 +1,7 @@
 import type { IRequestFields } from "@fundusstack/server";
 
 /** What `forwardThroughRoute` needs. */
-export interface ForwardThroughRouteInput {
+export interface IForwardThroughRouteArgs {
   /** The request of the client. */
   readonly fields: IRequestFields;
   /** Slug of the service that registered the route. */

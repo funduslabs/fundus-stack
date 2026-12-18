@@ -2,7 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import type { IncomingMessage } from "node:http";
 import { Readable } from "node:stream";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
-import type { ForwardInput } from "./interfaces/ForwardInput.ts";
+import type { IForwardRequestArgs } from "./interfaces/IForwardRequestArgs.ts";
 import { isEventStream } from "./isEventStream.ts";
 import { sendHeadersAtOnce } from "./sendHeadersAtOnce.ts";
 import { sendRequest } from "./sendRequest.ts";
@@ -51,7 +51,7 @@ const DROPPED_RESPONSE_HEADERS: readonly string[] = [
  * encoding of the answer on as it is. With `gateway.tls` every request goes
  * over mutual TLS (`input.transport`) and an `http:` base is `502`.
  */
-export async function forwardRequest(input: ForwardInput): Promise<Response> {
+export async function forwardRequest(input: IForwardRequestArgs): Promise<Response> {
   const { fields } = input;
   const headers: Record<string, string> = {};
   fields.request.headers.forEach((value, name) => {
@@ -65,7 +65,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   const method = input.method ?? fields.request.method;
   const body =
     input.body === undefined
-      ? method !== "GET" && method !== "HEAD" && input.bodyless !== true
+      ? method !== "GET" && method !== "HEAD" && input.isBodyless !== true
         ? fields.request.body
         : null
       : new Response(input.body).body;
@@ -94,11 +94,11 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
         cause: error,
       });
     }
-    const timedOut = waitForHeaders.signal.aborted;
+    const hasTimedOut = waitForHeaders.signal.aborted;
     throw new FundusError(
-      timedOut ? "gateway_timeout" : "bad_gateway",
-      `${input.service} ${timedOut ? "did not answer in time" : "cannot be reached"}.`,
-      { status: timedOut ? 504 : 502, cause: error },
+      hasTimedOut ? "gateway_timeout" : "bad_gateway",
+      `${input.service} ${hasTimedOut ? "did not answer in time" : "cannot be reached"}.`,
+      { status: hasTimedOut ? 504 : 502, cause: error },
     );
   } finally {
     clearTimeout(timer);

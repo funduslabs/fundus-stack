@@ -1,6 +1,6 @@
 import type { ILogger } from "@fundusstack/core";
 import { createMtlsAgent, createMtlsFetch, loadTlsIdentity, type ITlsFiles } from "@fundusstack/mtls";
-import type { InternalTransport } from "./interfaces/InternalTransport.ts";
+import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
 
 /**
  * The transport of the gateway to the services of the installation. With
@@ -13,7 +13,7 @@ import type { InternalTransport } from "./interfaces/InternalTransport.ts";
 export function createInternalTransport(input: {
   readonly tls: ITlsFiles | undefined;
   readonly logger: ILogger;
-}): InternalTransport {
+}): IInternalTransport {
   if (input.tls === undefined) {
     return { isMutual: false, agent: () => undefined, fetch: (url, init) => fetch(url, init) };
   }

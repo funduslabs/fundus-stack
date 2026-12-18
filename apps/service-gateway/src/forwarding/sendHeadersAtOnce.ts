@@ -10,20 +10,20 @@
  */
 export function sendHeadersAtOnce(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
   const reader = body.getReader();
-  let started = false;
-  let flushed = false;
+  let hasStarted = false;
+  let isFlushed = false;
   return new ReadableStream<Uint8Array>(
     {
       async pull(controller) {
-        if (!started) {
-          started = true;
+        if (!hasStarted) {
+          hasStarted = true;
           controller.enqueue(new Uint8Array(0));
           return;
         }
-        if (!flushed) {
+        if (!isFlushed) {
           // The server sends the headers it queued on the next tick; a body
           // that fails at once must not reset the connection before that.
-          flushed = true;
+          isFlushed = true;
           await new Promise((resolve) => setImmediate(resolve));
         }
         const chunk = await reader.read();

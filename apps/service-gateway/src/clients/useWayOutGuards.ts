@@ -16,7 +16,7 @@ export const useWayOutGuards: IMemoized<IResult<IWayOutGuards, IError<"invalid_c
   if (!standard.isOk) return standard;
   const refusingPrivate = createWayOutGuard({
     config,
-    wayOut: { ...config.wayOut, blockPrivateNetworks: true },
+    wayOut: { ...config.wayOut, shouldBlockPrivateNetworks: true },
     logger,
   });
   if (!refusingPrivate.isOk) {

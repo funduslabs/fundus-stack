@@ -303,7 +303,7 @@ chart sets:
 platform delivers the webhooks of tenants and fetches the `jwks_uri` of clients through it, and the gateway reaches
 customer services only with its address guard (FUN-293). A `jwks_uri` reaches no private address unless
 `service-platform.config.platform.oauth.jwksUri.allowPrivateNetworks` is `true`, because anyone may register a client. It never reaches
-`global.fundus.clusterNetworks` or `service-gateway.wayOut.blockedNetworks`; `blockPrivateNetworks: true` refuses every
+`global.fundus.clusterNetworks` or `service-gateway.wayOut.blockedNetworks`; `shouldBlockPrivateNetworks: true` refuses every
 private address, as in Fundus Cloud. Its port has a Service of its own that no Ingress names, and its NetworkPolicy lets
 in only the pods of the installation (`app.kubernetes.io/part-of: fundus`) and `service-gateway.networkPolicy.wayOutFrom`.
 
@@ -599,14 +599,14 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **`service-gateway:`**
 
-| Key                           | Default            | Description                                                                        |
-| ----------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| `config.gateway`              | `{}`               | The `gateway` section, merged over the chart's ([Configuration](#service-gateway)) |
-| `wayOut.blockedNetworks`      | `[]`               | Further networks the way out never reaches                                         |
-| `wayOut.blockPrivateNetworks` | `false`            | Refuse every private address                                                       |
-| `wayOut.nat64Prefixes`        | `[]`               | NAT64 prefixes of the cluster                                                      |
-| `durations.*`                 | `30s`, `1m`, `75s` | `forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout`                   |
-| `networkPolicy.wayOutFrom`    | `[]`               | Further peers that may reach the way out, besides the installation's pods          |
+| Key                                 | Default            | Description                                                                        |
+| ----------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
+| `config.gateway`                    | `{}`               | The `gateway` section, merged over the chart's ([Configuration](#service-gateway)) |
+| `wayOut.blockedNetworks`            | `[]`               | Further networks the way out never reaches                                         |
+| `wayOut.shouldBlockPrivateNetworks` | `false`            | Refuse every private address                                                       |
+| `wayOut.nat64Prefixes`              | `[]`               | NAT64 prefixes of the cluster                                                      |
+| `durations.*`                       | `30s`, `1m`, `75s` | `forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout`                   |
+| `networkPolicy.wayOutFrom`          | `[]`               | Further peers that may reach the way out, besides the installation's pods          |
 
 `values.schema.json` of each chart checks its values; the services check their `fundus.config.yaml` when they start.
 

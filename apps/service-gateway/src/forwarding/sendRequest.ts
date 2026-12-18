@@ -3,7 +3,7 @@ import https, { type Agent } from "node:https";
 import { isIP } from "node:net";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
 import { usePlainAgents } from "../clients/usePlainAgents.ts";
 
 /**
@@ -16,7 +16,7 @@ import { usePlainAgents } from "../clients/usePlainAgents.ts";
  * @returns The answer, as soon as its status and headers are there.
  */
 export function sendRequest(input: {
-  readonly transport: InternalTransport;
+  readonly transport: IInternalTransport;
   readonly agent?: Agent;
   readonly base: URL;
   readonly path: string;

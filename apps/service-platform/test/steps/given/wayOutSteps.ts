@@ -102,7 +102,7 @@ Given("a gateway whose way out blocks private networks", async function (this: P
     platformUrl: `https://${environment.platform.host}:${environment.platform.port}`,
     tls: internalTlsOf(environment.runDirectory).gateway,
     // All addresses: its certificate is for `localhost`, whichever address that is.
-    wayOut: testWayOut({ port: wayOutPort, blockPrivateNetworks: true }),
+    wayOut: testWayOut({ port: wayOutPort, shouldBlockPrivateNetworks: true }),
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
     trustedNetworks: environment.trustedNetworks,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpEndpoint },

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { Address } from "./interfaces/Address.ts";
+import type { IAddress } from "./interfaces/IAddress.ts";
 
 /** `Authorization: Bearer` with a compact JWT. */
 const BEARER_JWT = /^Bearer +([\w-]+\.([\w-]+)\.[\w-]+)$/iu;
@@ -17,7 +17,7 @@ const BEARER_JWT = /^Bearer +([\w-]+\.([\w-]+)\.[\w-]+)$/iu;
  */
 export function assertJwtOfAddress(input: {
   readonly authorization: string | null;
-  readonly address: Address;
+  readonly address: IAddress;
 }): void {
   const match = input.authorization === null ? null : BEARER_JWT.exec(input.authorization);
   if (match === null) return;

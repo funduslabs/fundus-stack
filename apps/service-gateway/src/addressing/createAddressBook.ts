@@ -1,11 +1,12 @@
 import { FundusError } from "@fundusstack/core";
 import type { IRequestFields } from "@fundusstack/server";
 import { z } from "zod";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
-import type { Address } from "./interfaces/Address.ts";
-import type { AddressBook } from "./interfaces/AddressBook.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
+import type { IAddress } from "./interfaces/IAddress.ts";
+import type { IAddressBook } from "./interfaces/IAddressBook.ts";
+import type { IAddressBookEntry } from "./interfaces/IAddressBookEntry.ts";
 
 /** How many hosts the cache holds at most; it starts over when it is full, so made-up hosts cannot fill memory. */
 const MAX_ENTRIES = 10_000;
@@ -15,12 +16,6 @@ const addressSchema = z.discriminatedUnion("address", [
   z.object({ address: z.literal("operator") }),
   z.object({ address: z.literal("tenant"), tenantId: z.string().min(1), isSuspended: z.boolean() }),
 ]);
-
-/** One looked-up host. */
-interface Entry {
-  readonly address: Address | undefined;
-  readonly endsAt: number;
-}
 
 /**
  * The addresses of the installation (note "Tenancy", Addressing): the
@@ -33,13 +28,13 @@ interface Entry {
  * kept and is `502`.
  */
 export function createAddressBook(input: {
-  readonly config: GatewayConfig;
-  readonly transport: InternalTransport;
-}): AddressBook {
-  const entries = new Map<string, Entry>();
+  readonly config: IGatewayConfig;
+  readonly transport: IInternalTransport;
+}): IAddressBook {
+  const entries = new Map<string, IAddressBookEntry>();
   const lifetimeMs = input.config.durations.tenantCache;
 
-  const lookUp = async (fields: IRequestFields): Promise<Address | undefined> => {
+  const lookUp = async (fields: IRequestFields): Promise<IAddress | undefined> => {
     const answer = await forwardRequest({
       fields,
       durations: input.config.durations,

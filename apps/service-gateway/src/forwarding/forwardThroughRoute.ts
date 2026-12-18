@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { forwardRequest } from "./forwardRequest.ts";
-import type { ForwardThroughRouteInput } from "./interfaces/ForwardThroughRouteInput.ts";
+import type { IForwardThroughRouteArgs } from "./interfaces/IForwardThroughRouteArgs.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
 import { useTenantTransport } from "../clients/useTenantTransport.ts";
@@ -34,7 +34,7 @@ const WITHHELD_HEADERS: readonly string[] = [
  * included, goes back unchanged, but for `Set-Cookie`: a target never sets a
  * cookie on the tenant's origin.
  */
-export async function forwardThroughRoute(input: ForwardThroughRouteInput): Promise<Response> {
+export async function forwardThroughRoute(input: IForwardThroughRouteArgs): Promise<Response> {
   const { fields, admission } = input;
   let answer: Response;
   try {

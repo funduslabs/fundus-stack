@@ -1,9 +1,9 @@
 import type { ILogger } from "@fundusstack/core";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
 import { findPathTemplate } from "./findPathTemplate.ts";
-import type { PathTemplate } from "./interfaces/PathTemplate.ts";
-import type { PathTemplates } from "./interfaces/PathTemplates.ts";
+import type { IPathTemplate } from "./interfaces/IPathTemplate.ts";
+import type { IPathTemplates } from "./interfaces/IPathTemplates.ts";
 import { pathTemplatesOf } from "./pathTemplatesOf.ts";
 
 /** How long a read document is used before it is read again, as a new version of the service may run. */
@@ -18,17 +18,17 @@ const FRESH_MS = 60_000;
  * fallback path.
  */
 export function createPathTemplates(input: {
-  readonly config: GatewayConfig;
+  readonly config: IGatewayConfig;
   readonly logger: ILogger;
-  readonly transport: InternalTransport;
-}): PathTemplates {
+  readonly transport: IInternalTransport;
+}): IPathTemplates {
   const documents = new Map<
     string,
-    { readonly templates: readonly PathTemplate[]; readonly readAt: number }
+    { readonly templates: readonly IPathTemplate[]; readonly readAt: number }
   >();
-  const readings = new Map<string, Promise<readonly PathTemplate[]>>();
+  const readings = new Map<string, Promise<readonly IPathTemplate[]>>();
 
-  const read = async (documentUrl: string): Promise<readonly PathTemplate[]> => {
+  const read = async (documentUrl: string): Promise<readonly IPathTemplate[]> => {
     try {
       const answer = await input.transport.fetch(new URL(documentUrl), {
         signal: AbortSignal.timeout(input.config.durations.forwardTimeout),
@@ -41,7 +41,7 @@ export function createPathTemplates(input: {
     }
   };
 
-  const templatesOf = (documentUrl: string): Promise<readonly PathTemplate[]> => {
+  const templatesOf = (documentUrl: string): Promise<readonly IPathTemplate[]> => {
     const document = documents.get(documentUrl);
     if (document !== undefined && Date.now() - document.readAt < FRESH_MS) {
       return Promise.resolve(document.templates);

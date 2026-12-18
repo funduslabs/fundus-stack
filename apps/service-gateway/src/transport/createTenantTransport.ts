@@ -3,9 +3,9 @@ import type { Agent } from "node:https";
 import { FundusError, type ILogger } from "@fundusstack/core";
 import { createClientAgent, createRenewingCertificate, type IRenewingCertificate } from "@fundusstack/mtls";
 import type { IAddressGuard, IProtectedAddressGuard } from "@fundusstack/server";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "./interfaces/InternalTransport.ts";
-import type { TenantTransport } from "./interfaces/TenantTransport.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
+import type { ITenantTransport } from "./interfaces/ITenantTransport.ts";
 import { requestTenantCertificate } from "./requestTenantCertificate.ts";
 
 /**
@@ -28,12 +28,12 @@ import { requestTenantCertificate } from "./requestTenantCertificate.ts";
  * retires the agents of the old one.
  */
 export function createTenantTransport(input: {
-  readonly config: GatewayConfig;
-  readonly transport: InternalTransport;
+  readonly config: IGatewayConfig;
+  readonly transport: IInternalTransport;
   readonly logger: ILogger;
   /** The address guard of the way out; absent without `gateway.wayOut`. */
   readonly guard?: IProtectedAddressGuard;
-}): TenantTransport {
+}): ITenantTransport {
   const certificates = new Map<string, IRenewingCertificate>();
   const pools = new Map<
     string,

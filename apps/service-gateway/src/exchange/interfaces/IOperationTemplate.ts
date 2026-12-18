@@ -1,9 +1,9 @@
-import type { PlatformOperation } from "./PlatformOperation.ts";
+import type { IPlatformOperation } from "./IPlatformOperation.ts";
 
 /** One path of the platform's OpenAPI document. */
-export interface OperationTemplate {
+export interface IOperationTemplate {
   /** The segments of the path template; `undefined` where it has a parameter. */
   readonly segments: readonly (string | undefined)[];
   /** Its operations, by method (lower case). */
-  readonly methods: ReadonlyMap<string, PlatformOperation>;
+  readonly methods: ReadonlyMap<string, IPlatformOperation>;
 }

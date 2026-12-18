@@ -87,7 +87,7 @@ merged over it. `{{ … }}` in values is rendered.
     "port" 3001
     "clusterNetworks" $networks
     "blockedNetworks" .Values.wayOut.blockedNetworks
-    "blockPrivateNetworks" .Values.wayOut.blockPrivateNetworks
+    "shouldBlockPrivateNetworks" .Values.wayOut.shouldBlockPrivateNetworks
     "nat64Prefixes" .Values.wayOut.nat64Prefixes)
   "durations" (deepCopy .Values.durations)
 }}

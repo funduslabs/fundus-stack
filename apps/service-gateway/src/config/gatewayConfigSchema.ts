@@ -107,7 +107,7 @@ export const gatewayConfigSchema = z
       /** Further addresses and networks that are never reached. */
       blockedNetworks: z.array(z.string().min(1)).default([]),
       /** Whether all private networks are blocked too, as in Fundus Cloud. */
-      blockPrivateNetworks: z.boolean().default(false),
+      shouldBlockPrivateNetworks: z.boolean().default(false),
       /** NAT64 prefixes of the installation (`/96`), whose addresses are checked as IPv4. */
       nat64Prefixes: z.array(z.string().min(1)).default([]),
     }),

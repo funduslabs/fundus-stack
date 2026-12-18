@@ -1,5 +1,5 @@
 /** The JWTs the gateway got for credentials, in Valkey and so shared by its replicas. */
-export interface ExchangeCache {
+export interface IExchangeCache {
   /** The JWT cached for a credential, unless it ended or the credential was revoked. */
   readonly read: (input: {
     readonly credentialHash: string;

@@ -1,8 +1,8 @@
 import { hashOfCredential } from "@fundusstack/server";
 import { callerOfToken } from "../forwarding/callerOfToken.ts";
 import { exchangeCredential } from "./exchangeCredential.ts";
-import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
-import type { PlatformForwarding } from "./interfaces/PlatformForwarding.ts";
+import type { IReplaceCredentialsArgs } from "./interfaces/IReplaceCredentialsArgs.ts";
+import type { IPlatformForwarding } from "./interfaces/IPlatformForwarding.ts";
 import { presentedCredentialsOf } from "./presentedCredentialsOf.ts";
 import { hasSessionCookie, withoutSessionCookies } from "./sessionCookies.ts";
 import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
@@ -23,7 +23,7 @@ const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
  * along, so that an event stream can be closed when it is revoked. Every
  * other request goes on unchanged.
  */
-export async function replaceCredentials(input: ExchangeInput): Promise<PlatformForwarding> {
+export async function replaceCredentials(input: IReplaceCredentialsArgs): Promise<IPlatformForwarding> {
   const { request } = input.fields;
   const cookie = request.headers.get("cookie");
   const authorization = request.headers.get("authorization");
@@ -36,12 +36,13 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   const otherCookies = withoutSessionCookies(cookie);
   const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
   const withhold = new Set(["cookie"]);
-  if (credential === "public") return { forward: true, headers, withhold: withhold.add("authorization") };
+  if (credential === "public")
+    return { shouldForward: true, headers, withhold: withhold.add("authorization") };
   let jwt: string | undefined;
   let credentialHash: string | undefined;
   for (const presented of presentedCredentialsOf(request, "platform")) {
     const exchange = await exchangeCredential({ ...input, credential: presented, receiver: "platform" });
-    if (exchange.kind === "failed") return { forward: false, answer: exchange.answer };
+    if (exchange.kind === "failed") return { shouldForward: false, answer: exchange.answer };
     if (exchange.kind === "token") {
       jwt = exchange.token;
       credentialHash = hashOfCredential(presented.value);
@@ -50,13 +51,13 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   }
   if (jwt === undefined || credentialHash === undefined) {
     if (authorization !== null && !BEARER_JWT.test(authorization)) withhold.add("authorization");
-    return { forward: true, headers, withhold };
+    return { shouldForward: true, headers, withhold };
   }
   const caller = callerOfToken(jwt);
   input.fields.identifyCaller(caller);
   headers["authorization"] = `Bearer ${jwt}`;
   return {
-    forward: true,
+    shouldForward: true,
     headers,
     withhold,
     credentialHash,
@@ -65,6 +66,6 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
 }
 
 /** The request goes to the platform as it came. */
-function unchanged(): PlatformForwarding {
-  return { forward: true, headers: {}, withhold: new Set() };
+function unchanged(): IPlatformForwarding {
+  return { shouldForward: true, headers: {}, withhold: new Set() };
 }

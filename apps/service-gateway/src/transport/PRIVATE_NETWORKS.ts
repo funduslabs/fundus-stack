@@ -1,5 +1,5 @@
 /**
- * The private networks that `wayOut.blockPrivateNetworks` blocks: RFC 1918,
+ * The private networks that `wayOut.shouldBlockPrivateNetworks` blocks: RFC 1918,
  * shared address space (carrier-grade NAT), IETF protocol assignments,
  * benchmarking, and unique and site local IPv6.
  */

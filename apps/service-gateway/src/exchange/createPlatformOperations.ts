@@ -1,8 +1,8 @@
 import { FundusError, type ILogger } from "@fundusstack/core";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
-import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
-import type { PlatformOperations } from "./interfaces/PlatformOperations.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
+import type { IOperationTemplate } from "./interfaces/IOperationTemplate.ts";
+import type { IPlatformOperations } from "./interfaces/IPlatformOperations.ts";
 import { operationTemplatesOf } from "./operationTemplatesOf.ts";
 
 /** Where the platform publishes its OpenAPI document (policy § 9.5 (7)). */
@@ -17,11 +17,11 @@ const FRESH_MS = 60_000;
  * be read, the last one holds; before the first read such a request is `502`.
  */
 export function createPlatformOperations(input: {
-  readonly config: GatewayConfig;
+  readonly config: IGatewayConfig;
   readonly logger: ILogger;
-  readonly transport: InternalTransport;
-}): PlatformOperations {
-  let templates: readonly OperationTemplate[] | undefined;
+  readonly transport: IInternalTransport;
+}): IPlatformOperations {
+  let templates: readonly IOperationTemplate[] | undefined;
   let readAt = 0;
   let reading: Promise<void> | undefined;
 
@@ -45,7 +45,7 @@ export function createPlatformOperations(input: {
     }
   };
 
-  const operationOf: PlatformOperations["operationOf"] = async ({ method, path }) => {
+  const operationOf: IPlatformOperations["operationOf"] = async ({ method, path }) => {
     if (Date.now() - readAt >= FRESH_MS || templates === undefined) {
       reading ??= read().finally(() => {
         reading = undefined;

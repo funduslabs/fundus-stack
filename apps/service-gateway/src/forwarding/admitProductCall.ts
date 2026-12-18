@@ -2,8 +2,8 @@ import { FundusError } from "@fundusstack/core";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";
 import { presentedCredentialsOf } from "../exchange/presentedCredentialsOf.ts";
 import { forwardRequest } from "./forwardRequest.ts";
-import type { Admission } from "./interfaces/Admission.ts";
-import type { AdmissionInput } from "./interfaces/AdmissionInput.ts";
+import type { IAdmission } from "./interfaces/IAdmission.ts";
+import type { IAdmitProductCallArgs } from "./interfaces/IAdmitProductCallArgs.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
 
@@ -23,12 +23,12 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * address. Anything but its `200` is the answer to the client; without a
  * JWT that is its `401`.
  */
-export async function admitProductCall(input: AdmissionInput): Promise<Admission> {
+export async function admitProductCall(input: IAdmitProductCallArgs): Promise<IAdmission> {
   const { fields } = input;
   let token: string | undefined;
   for (const credential of presentedCredentialsOf(fields.request, "product")) {
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
-    if (exchange.kind === "failed") return { granted: false, answer: exchange.answer };
+    if (exchange.kind === "failed") return { isGranted: false, answer: exchange.answer };
     if (exchange.kind === "unknownReceiver") {
       throw new FundusError("not_found", `No operation has the path ${fields.url.pathname}.`, {
         status: 404,
@@ -52,9 +52,9 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
     },
     // A lookup of the client's would ride on the gateway's header; no credential of the client goes on.
     withhold: new Set(["x-fundus-lookup", "cookie", "authorization"]),
-    bodyless: true,
+    isBodyless: true,
   });
-  if (answer.status !== 200) return { granted: false, answer };
+  if (answer.status !== 200) return { isGranted: false, answer };
   const body = (await answer.json()) as {
     readonly base?: unknown;
     readonly path?: unknown;
@@ -78,5 +78,5 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
           },
         }
       : {};
-  return { granted: true, base: body.base, path: body.path, token, isRoute, ...tenant };
+  return { isGranted: true, base: body.base, path: body.path, token, isRoute, ...tenant };
 }

@@ -112,7 +112,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     ...(address.address === "tenant" ? { tenantId: address.tenantId } : {}),
   });
   const platform = isNormalizedPath(rawPath) ? await replaceCredentials({ fields, rawPath }) : undefined;
-  if (platform?.forward === false) return platform.answer;
+  if (platform?.shouldForward === false) return platform.answer;
   if (platform?.tenantId !== undefined)
     recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
   const answer = await forwardRequest({

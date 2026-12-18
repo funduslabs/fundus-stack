@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { OperationCredential } from "./interfaces/OperationCredential.ts";
-import type { OperationHost } from "./interfaces/OperationHost.ts";
-import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
+import type { IOperationCredential } from "./interfaces/IOperationCredential.ts";
+import type { IOperationHost } from "./interfaces/IOperationHost.ts";
+import type { IOperationTemplate } from "./interfaces/IOperationTemplate.ts";
 
 /** The `servers` of an OpenAPI document or operation. */
 const serversSchema = z.array(z.looseObject({ url: z.string() })).optional();
@@ -32,7 +32,7 @@ const HOST_VARIABLE = /\{(tenantHost|operatorHost)\}/gu;
  * (`credentialOf`) and the kinds of address it is served on (its `servers`,
  * else those of the document).
  */
-export function operationTemplatesOf(document: unknown): readonly OperationTemplate[] {
+export function operationTemplatesOf(document: unknown): readonly IOperationTemplate[] {
   const { servers, paths } = documentSchema.parse(document);
   const documentHosts = hostsOf(servers);
   return Object.entries(paths)
@@ -52,10 +52,10 @@ export function operationTemplatesOf(document: unknown): readonly OperationTempl
 }
 
 /** The kinds of address that `servers` name. */
-function hostsOf(servers: readonly { readonly url: string }[] | undefined): ReadonlySet<OperationHost> {
+function hostsOf(servers: readonly { readonly url: string }[] | undefined): ReadonlySet<IOperationHost> {
   return new Set(
     (servers ?? []).flatMap((server) =>
-      [...server.url.matchAll(HOST_VARIABLE)].map((match): OperationHost =>
+      [...server.url.matchAll(HOST_VARIABLE)].map((match): IOperationHost =>
         match[1] === "operatorHost" ? "operatorHost" : "tenantHost",
       ),
     ),
@@ -79,7 +79,7 @@ function credentialOf(
     readonly "x-fundus-permission"?: string | undefined;
   },
   schemes: ReadonlySet<string>,
-): OperationCredential {
+): IOperationCredential {
   if (operation["x-fundus-credential"] === "forwarded") return "forwarded";
   if (operation["x-fundus-permission"] === "public") return "public";
   return schemes.has("productJwt") ? "exchanged" : "unchanged";

@@ -1,6 +1,6 @@
 import type { IReadinessCheck } from "@fundusstack/server";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
 
 /**
  * Readiness of `app-platform`: it answers its readiness check within the
@@ -12,8 +12,8 @@ import type { InternalTransport } from "../transport/interfaces/InternalTranspor
  * @returns The check.
  */
 export function createAppPlatformReadinessCheck(
-  config: GatewayConfig,
-  transport: InternalTransport,
+  config: IGatewayConfig,
+  transport: IInternalTransport,
 ): IReadinessCheck {
   return {
     name: "app-platform:connection",

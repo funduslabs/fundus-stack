@@ -36,7 +36,7 @@ wayOut:
   # Further addresses and networks tenants must not reach.
   blockedNetworks: []
   # Whether all private networks are refused too, as in Fundus Cloud.
-  blockPrivateNetworks: false
+  shouldBlockPrivateNetworks: false
   # NAT64 prefixes of the cluster (`/96`), whose addresses are checked as IPv4.
   nat64Prefixes: []
 

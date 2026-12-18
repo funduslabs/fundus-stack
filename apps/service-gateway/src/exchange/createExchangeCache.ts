@@ -1,7 +1,7 @@
 import type { ILogger } from "@fundusstack/core";
 import { EXCHANGE_CACHE_MS, exchangeKeysOf } from "@fundusstack/server";
 import { Valkey } from "iovalkey";
-import type { ExchangeCache } from "./interfaces/ExchangeCache.ts";
+import type { IExchangeCache } from "./interfaces/IExchangeCache.ts";
 
 /**
  * Creates the cache of the credential exchange. An entry lives in the hash of
@@ -15,7 +15,7 @@ import type { ExchangeCache } from "./interfaces/ExchangeCache.ts";
 export function createExchangeCache(input: {
   readonly url: string | undefined;
   readonly logger: ILogger;
-}): ExchangeCache {
+}): IExchangeCache {
   if (input.url === undefined) {
     return {
       read: async () => undefined,

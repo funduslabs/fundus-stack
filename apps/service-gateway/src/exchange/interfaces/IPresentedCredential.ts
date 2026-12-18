@@ -1,5 +1,5 @@
 /** A session or opaque token of a request that the gateway exchanges for a JWT. */
-export interface PresentedCredential {
+export interface IPresentedCredential {
   /**
    * `session`: the user session cookie; `operator`: the operator session
    * cookie; `bearer`: the access token of a service account; `oauth`: an

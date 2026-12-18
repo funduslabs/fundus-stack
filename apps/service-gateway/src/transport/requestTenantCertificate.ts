@@ -1,6 +1,6 @@
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "./interfaces/InternalTransport.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
 
 /** Where `service-platform` signs the certificate requests of the gateway. */
 const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
@@ -12,8 +12,8 @@ const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
  * certificate its authority signed.
  */
 export async function requestTenantCertificate(input: {
-  readonly config: GatewayConfig;
-  readonly transport: InternalTransport;
+  readonly config: IGatewayConfig;
+  readonly transport: IInternalTransport;
   readonly tenantId: string;
   readonly request: string;
 }): Promise<IResult<string, IError>> {

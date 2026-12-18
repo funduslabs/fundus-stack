@@ -1,8 +1,8 @@
 /** The answer of `service-platform` to the question whether a call to a product may go on. */
-export type Admission =
+export type IAdmission =
   | {
       /** The call may go on. */
-      readonly granted: true;
+      readonly isGranted: true;
       /** The product's address. */
       readonly base: string;
       /** The path below the product and the query. */
@@ -20,7 +20,7 @@ export type Admission =
     }
   | {
       /** The call may not go on. */
-      readonly granted: false;
+      readonly isGranted: false;
       /** The answer of `service-platform`, which is the answer to the client. */
       readonly answer: Response;
     };
