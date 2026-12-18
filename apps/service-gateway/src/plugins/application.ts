@@ -10,14 +10,14 @@ import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { useTenantTransport } from "../clients/useTenantTransport.ts";
-import { useWayOutGuard } from "../clients/useWayOutGuard.ts";
+import { useWayOutGuards } from "../clients/useWayOutGuards.ts";
 import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
 
 /**
  * The one Nitro plugin of the gateway: creates the shared objects of
  * `clients/` at start (configuration, logger, telemetry, the transport to
  * the services of the installation, the readiness checks of
- * `service-platform` and `app-platform`, the address guard of every
+ * `service-platform` and `app-platform`, the address guards of every
  * connection to a server of a tenant), so that a configuration the gateway
  * cannot run with stops the start, starts the way out, and on shutdown
  * closes the way out, the guard and the caches and flushes traces and
@@ -28,8 +28,8 @@ export default definePlugin((nitroApp) => {
   if (!useInternalTransport().isMutual) {
     logger.warn("connections to the services of the installation are not encrypted");
   }
-  const guard = useWayOutGuard();
-  if (!guard.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${guard.error.detail}` });
+  const guards = useWayOutGuards();
+  if (!guards.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${guards.error.detail}` });
   // Created at start, as before: the caches connect to Valkey and the path templates are read in the background.
   useServerApplication();
   useAddressBook();
@@ -38,13 +38,14 @@ export default definePlugin((nitroApp) => {
   useTenantTransport();
   useExchangeCache();
   useModuleFileCache();
-  const wayOut = startWayOut(guard.value);
+  const wayOut = startWayOut(guards.value);
   if (!wayOut.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${wayOut.error.detail}` });
   logger.info("service started");
   nitroApp.hooks.hook("close", async () => {
     logger.info("service stopping");
     wayOut.value.close();
-    guard.value?.close();
+    guards.value.standard.close();
+    guards.value.refusingPrivate.close();
     useExchangeCache().close();
     useModuleFileCache().close();
     await useTelemetry().shutdown();

@@ -16,7 +16,7 @@ const forwardingDurationSchema = z
 
 /**
  * zod schema of the `gateway` section of `fundus.config.yaml`. Only
- * `platformUrl` and `appPlatformUrl` are required; with `tls` it must be `https:`.
+ * `platformUrl`, `appPlatformUrl` and `wayOut` are required; with `tls` both URLs must be `https:`.
  */
 export const gatewayConfigSchema = z
   .object({
@@ -88,31 +88,29 @@ export const gatewayConfigSchema = z
     /**
      * The way out for calls of the services to URLs that tenants entered
      * (policy § 9.5 (6)), on a port of its own that no Ingress or published
-     * port points to; without it the gateway has none. With `tls` it serves
-     * mutual TLS only. Its networks also guard every other connection to a
-     * server of a tenant, such as a customer service, which without it is
-     * not reached.
+     * port points to. The services of the installation connect to no such
+     * URL themselves, so the gateway does not start without it. With `tls`
+     * it serves mutual TLS only. Its networks also guard every other
+     * connection to a server of a tenant, such as a customer service.
      */
-    wayOut: z
-      .object({
-        /** The port it listens on, other than the public one. */
-        port: z.number().int().min(1).max(65_535),
-        /** The address it listens on; all addresses when absent. */
-        host: z.string().min(1).optional(),
-        /**
-         * The networks of the installation's own cluster, which are never
-         * reached: in Kubernetes the pod and service networks and those of
-         * the nodes, in Compose the networks of the project.
-         */
-        clusterNetworks: z.array(z.string().min(1)).min(1, "Name the networks of the installation."),
-        /** Further addresses and networks that are never reached. */
-        blockedNetworks: z.array(z.string().min(1)).default([]),
-        /** Whether all private networks are blocked too, as in Fundus Cloud. */
-        blockPrivateNetworks: z.boolean().default(false),
-        /** NAT64 prefixes of the installation (`/96`), whose addresses are checked as IPv4. */
-        nat64Prefixes: z.array(z.string().min(1)).default([]),
-      })
-      .optional(),
+    wayOut: z.object({
+      /** The port it listens on, other than the public one. */
+      port: z.number().int().min(1).max(65_535),
+      /** The address it listens on; all addresses when absent. */
+      host: z.string().min(1).optional(),
+      /**
+       * The networks of the installation's own cluster, which are never
+       * reached: in Kubernetes the pod and service networks and those of
+       * the nodes, in Compose the networks of the project.
+       */
+      clusterNetworks: z.array(z.string().min(1)).min(1, "Name the networks of the installation."),
+      /** Further addresses and networks that are never reached. */
+      blockedNetworks: z.array(z.string().min(1)).default([]),
+      /** Whether all private networks are blocked too, as in Fundus Cloud. */
+      blockPrivateNetworks: z.boolean().default(false),
+      /** NAT64 prefixes of the installation (`/96`), whose addresses are checked as IPv4. */
+      nat64Prefixes: z.array(z.string().min(1)).default([]),
+    }),
   })
   .refine((config) => config.tls === undefined || new URL(config.platformUrl).protocol === "https:", {
     path: ["platformUrl"],

@@ -1,32 +1,30 @@
 import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/core";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerOptions } from "@fundusstack/mtls";
-import type { ProtectedAddressGuard } from "@fundusstack/server";
 import http from "node:http";
 import https from "node:https";
 import { toNodeHandler } from "nitro/h3";
 import type { GatewayConfig } from "../../../config/interfaces/GatewayConfig.ts";
+import type { IWayOutGuards } from "../../../transport/interfaces/IWayOutGuards.ts";
 import { createWayOutApp } from "./createWayOutApp.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useLogger } from "../../../clients/useLogger.ts";
 
 /**
- * Starts the way out on a port of its own, when `gateway.wayOut` is set.
- * With `gateway.tls` it serves mutual TLS only, so a caller needs a
+ * Starts the way out on a port of its own (`gateway.wayOut`). With `gateway.tls` it serves mutual TLS only, so a caller needs a
  * certificate of the internal authority besides its JWT. A port it cannot
  * listen on ends the process, as a taken public port does.
  *
- * @param guard - The address guard of `createWayOutGuard`, which the gateway shares with its tenant transport.
+ * @param guards - The address guards; the standard one the gateway shares with its tenant transport.
  * @returns How to stop it, or `invalid_config`.
  */
 export function startWayOut(
-  guard: ProtectedAddressGuard | undefined,
+  guards: IWayOutGuards,
 ): IResult<{ readonly close: () => void }, IError<"invalid_config">> {
   const config = useGatewayConfig();
   const logger = useLogger();
-  if (config.wayOut === undefined || guard === undefined) return ok({ close: () => undefined });
   const tls = serverTlsOf({ config, logger });
   if (!tls.isOk) return tls;
-  const handler = toNodeHandler(createWayOutApp({ guard }));
+  const handler = toNodeHandler(createWayOutApp({ guards }));
   const server =
     tls.value === undefined
       ? http.createServer(handler)

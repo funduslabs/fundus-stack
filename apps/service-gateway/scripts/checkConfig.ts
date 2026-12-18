@@ -24,6 +24,4 @@ if (unprovided.length > 0) {
 for (const name of references) process.env[name] ??= "placeholder";
 process.env.FUNDUS_CONFIG = file;
 const config = loadGatewayConfig();
-console.log(
-  `${file}: valid, platform ${config.platformUrl}, way out ${config.wayOut === undefined ? "off" : "on"}.`,
-);
+console.log(`${file}: valid, platform ${config.platformUrl}, way out on port ${config.wayOut.port}.`);
