@@ -7,13 +7,13 @@ import type { TenantLinksInput } from "../interfaces/TenantLinksInput.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** Definitions of the base schema without a relation `tenant`: their objects belong to no tenant. */
-const SHARED_DEFINITIONS: ReadonlySet<string> = new Set([
+const SHARED_DEFINITIONS: readonly string[] = [
   "tenant",
   "product",
   "product_namespace",
   "operator",
   "installation",
-]);
+] as const;
 
 /**
  * Reads which objects of the definitions belong to a tenant, for a deletion
@@ -28,7 +28,7 @@ export async function readTenantLinks(input: TenantLinksInput): Promise<IResult<
   const links: StoredRelationship[] = [];
   const owned = new Set([`tenant:${tenantId}`]);
   const foreign = new Set<string>();
-  for (const type of types.filter((name) => !SHARED_DEFINITIONS.has(name))) {
+  for (const type of types.filter((name) => !SHARED_DEFINITIONS.includes(name))) {
     const tenants = await readRelationships(useSpiceDb(), {
       filter: { resourceType: type, relation: "tenant" },
       consistency: { kind: "full" },

@@ -14,7 +14,7 @@ export async function listWebhookSubscriptionRows(
   transaction: TenantTransaction,
   input: SubscriptionListQuery,
 ): Promise<WebhookSubscription[]> {
-  const { after, orderBy } = sortConditionsOf(input, subscriptionSortColumns);
+  const { after, orderBy } = sortConditionsOf(input, subscriptionSortColumns());
   return transaction.database
     .select()
     .from(webhooksSubscription)

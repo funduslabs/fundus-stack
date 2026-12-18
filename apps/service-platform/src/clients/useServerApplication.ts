@@ -1,6 +1,6 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
 import type { ServerApplication } from "@fundusstack/server";
-import { SERVICE_BUILD } from "../constants/SERVICE_BUILD.ts";
+import { serviceBuild } from "../services/serviceBuild.ts";
 import { oAuthErrorSchema } from "../schemas/oAuthErrorSchema.ts";
 import { useIdempotencyStore } from "./useIdempotencyStore.ts";
 import { useLogger } from "./useLogger.ts";
@@ -17,7 +17,7 @@ export const useServerApplication: IMemoized<ServerApplication> = memoize(() => 
   const { http } = usePlatformConfig();
   return {
     logger: useLogger(),
-    build: SERVICE_BUILD,
+    build: serviceBuild(),
     readinessChecks: useReadinessChecks(),
     idempotencyStore: useIdempotencyStore(),
     server: {

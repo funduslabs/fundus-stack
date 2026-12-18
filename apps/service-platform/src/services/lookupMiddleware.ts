@@ -29,7 +29,7 @@ const LOOKUPS: Readonly<
     return services.isOk ? ok({ services: services.value }) : services;
   },
   modules: (context) => context.httpOperations.lookupModules(context),
-};
+} as const;
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
 const WAY_OUT_LOOKUP = "way-out";
@@ -50,7 +50,7 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
   suspended: "suspended",
   deletion_due: "suspended",
   being_deleted: "served",
-};
+} as const;
 
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
 async function lookupAddress(context: OperationsContext): Promise<IResult<Response, RequestError>> {

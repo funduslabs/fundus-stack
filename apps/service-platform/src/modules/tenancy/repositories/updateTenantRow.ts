@@ -24,7 +24,7 @@ export async function updateTenantRow(
     .update(tenancyTenant)
     .set({ ...input.changes, updatedAt: new Date() })
     .where(eq(tenancyTenant.id, input.tenantId))
-    .returning(tenantColumns);
+    .returning(tenantColumns());
   if (tenant === undefined)
     return err(internalError(`Tenant ${input.tenantId} was not found for the update.`));
   return ok(tenant);

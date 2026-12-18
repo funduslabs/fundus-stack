@@ -16,6 +16,6 @@ export async function insertTenant(
     .insert(tenancyTenant)
     .values(input)
     .onConflictDoNothing()
-    .returning(tenantColumns);
+    .returning(tenantColumns());
   return tenant;
 }

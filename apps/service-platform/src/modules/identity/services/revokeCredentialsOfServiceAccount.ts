@@ -8,7 +8,7 @@ import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts"
 const REASONS: Readonly<Record<string, string>> = {
   "platform.service_account.suspended": "service_account_suspended",
   "platform.service_account.deleted": "service_account_deleted",
-};
+} as const;
 
 /**
  * Outbox consumer of `platform.service_account.suspended` and

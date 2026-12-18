@@ -1,10 +1,10 @@
+import { resolve } from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
 import { grantApplicationRole } from "./grantApplicationRole.ts";
 import { migrationLockKey } from "../constants/migrationLockKey.ts";
-import { migrationsDirectory } from "../constants/migrationsDirectory.ts";
 import { migrationsTable } from "../constants/migrationsTable.ts";
 import { platformSchema } from "../tables/platformSchema.ts";
 import { readRoleName } from "./readRoleName.ts";
@@ -20,7 +20,8 @@ export async function migrateDatabase(config: PlatformConfig): Promise<void> {
   try {
     await owner`select pg_advisory_lock(${migrationLockKey})`;
     await migrate(drizzle({ client: owner }), {
-      migrationsFolder: migrationsDirectory,
+      // `migrations/` in the working directory, where the image puts it next to `.output/`.
+      migrationsFolder: resolve("migrations"),
       migrationsSchema: platformSchema.schemaName,
       migrationsTable,
     });

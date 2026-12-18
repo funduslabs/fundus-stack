@@ -3,7 +3,6 @@ import { promisify } from "node:util";
 import { codeHashLength } from "../constants/codeHashLength.ts";
 
 /** `scrypt` as a promise. */
-const scryptAsync = promisify(scrypt);
 
 /**
  * Hashes a short one-time code (the 6 digits of a sign-in mail) with
@@ -12,6 +11,6 @@ const scryptAsync = promisify(scrypt);
  */
 export async function hashCode(code: string): Promise<string> {
   const salt = randomBytes(16);
-  const hash = (await scryptAsync(code, salt, codeHashLength)) as Buffer;
+  const hash = (await promisify(scrypt)(code, salt, codeHashLength)) as Buffer;
   return `${salt.toString("base64url")}.${hash.toString("base64url")}`;
 }

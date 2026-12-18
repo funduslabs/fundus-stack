@@ -15,7 +15,7 @@ export async function listActiveSessionRows(
   transaction: TenantTransaction,
   input: SubjectListQuery,
 ): Promise<Session[]> {
-  const columns = input.sort.map((field) => sessionSortColumns[field.field as SessionSortField]);
+  const columns = input.sort.map((field) => sessionSortColumns()[field.field as SessionSortField]);
   const after =
     input.cursor === undefined
       ? undefined

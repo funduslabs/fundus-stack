@@ -6,10 +6,12 @@ import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /** The sort expressions of authenticator apps: creation time in milliseconds, then the id. */
-const COLUMNS: Readonly<Record<string, SQL>> = {
-  createdAt: sql`date_trunc('milliseconds', ${identityMfaFactor.createdAt})`,
-  id: sql`${identityMfaFactor.id}::text`,
-};
+function mfaFactorColumns(): Readonly<Record<string, SQL>> {
+  return {
+    createdAt: sql`date_trunc('milliseconds', ${identityMfaFactor.createdAt})`,
+    id: sql`${identityMfaFactor.id}::text`,
+  };
+}
 
 /**
  * Reads the authenticator apps of a user, pending and active, in the sort
@@ -19,7 +21,7 @@ export async function listMfaFactorRows(
   transaction: TenantTransaction,
   input: SubjectListQuery,
 ): Promise<MfaFactor[]> {
-  const columns = input.sort.map((field) => COLUMNS[field.field] as SQL);
+  const columns = input.sort.map((field) => mfaFactorColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

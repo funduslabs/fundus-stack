@@ -13,7 +13,7 @@ import { roleSortColumns } from "./roleSortColumns.ts";
  * the sort order, starting after the cursor (keyset pagination).
  */
 export async function listRoleRows(transaction: TenantTransaction, input: RoleListQuery): Promise<RoleRow[]> {
-  const columns = input.sort.map((field) => roleSortColumns[field.field as RoleSortField]);
+  const columns = input.sort.map((field) => roleSortColumns()[field.field as RoleSortField]);
   const after =
     input.cursor === undefined
       ? undefined

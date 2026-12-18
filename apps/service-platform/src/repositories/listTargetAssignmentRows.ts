@@ -6,7 +6,9 @@ import type { TargetAssignmentListQuery } from "../interfaces/TargetAssignmentLi
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /** The order of assignees: by kind and id, written `user:<id>`, the cursor value. */
-const SUBJECT_KEY: SQL = sql`${accessAssignment.subjectType} || ':' || ${accessAssignment.subjectId}`;
+function subjectKey(): SQL {
+  return sql`${accessAssignment.subjectType} || ':' || ${accessAssignment.subjectId}`;
+}
 
 /**
  * Reads the direct assignees of one role or permission in the order of
@@ -22,7 +24,7 @@ export async function listTargetAssignmentRows(
       ? undefined
       : keysetCondition(
           input.sort.map((field, index) => ({
-            column: SUBJECT_KEY,
+            column: subjectKey(),
             direction: field.direction,
             value: input.cursor?.[index],
           })),
@@ -38,6 +40,6 @@ export async function listTargetAssignmentRows(
         after,
       ),
     )
-    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(SUBJECT_KEY)));
+    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(subjectKey())));
   return input.limit === undefined ? query : query.limit(input.limit);
 }

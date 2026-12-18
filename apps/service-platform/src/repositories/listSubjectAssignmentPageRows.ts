@@ -6,7 +6,9 @@ import type { SubjectAssignmentListQuery } from "../interfaces/SubjectAssignment
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /** The order of the roles or permissions of a subject: by id, the cursor value. */
-const TARGET_KEY: SQL = sql`${accessAssignment.targetId}`;
+function targetKey(): SQL {
+  return sql`${accessAssignment.targetId}`;
+}
 
 /**
  * Reads the direct assignments of one kind of a subject in the order of
@@ -22,7 +24,7 @@ export async function listSubjectAssignmentPageRows(
       ? undefined
       : keysetCondition(
           input.sort.map((field, index) => ({
-            column: TARGET_KEY,
+            column: targetKey(),
             direction: field.direction,
             value: input.cursor?.[index],
           })),
@@ -39,6 +41,6 @@ export async function listSubjectAssignmentPageRows(
         after,
       ),
     )
-    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(TARGET_KEY)));
+    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(targetKey())));
   return input.limit === undefined ? query : query.limit(input.limit);
 }

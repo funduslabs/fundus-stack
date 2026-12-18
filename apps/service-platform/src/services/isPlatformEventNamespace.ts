@@ -10,7 +10,7 @@ const OPERATOR_NAMESPACE_PREFIX = "operator_";
  */
 export function isPlatformEventNamespace(namespace: string): boolean {
   return (
-    platformEventNamespaces.has(namespace) ||
+    platformEventNamespaces.includes(namespace) ||
     namespace === "operator" ||
     namespace.startsWith(OPERATOR_NAMESPACE_PREFIX)
   );

@@ -9,7 +9,7 @@ import { readRequestContext } from "./readRequestContext.ts";
 const SETTINGS = {
   retentionOf: () => usePlatformConfig().durations.idempotencyKey,
   storeOf: () => useIdempotencyStore(),
-};
+} as const;
 
 /**
  * The middleware of `runIdempotentRequest` with the given settings, scoped
@@ -26,9 +26,6 @@ function idempotencyMiddleware(settings: Omit<IdempotentRequestInput, "scopeOf">
   };
 }
 
-const REPLAYING = idempotencyMiddleware(SETTINGS);
-const WITHHOLDING = idempotencyMiddleware({ ...SETTINGS, replay: "conflict" });
-
 /**
  * Route middleware for every `POST` that creates something and documents
  * `Idempotency-Key`: a retry gets the stored response, `422` for another
@@ -40,5 +37,7 @@ const WITHHOLDING = idempotencyMiddleware({ ...SETTINGS, replay: "conflict" });
  * once (ADR 0014 §6.3), no response is stored and a retry is `409`.
  */
 export function idempotency(options: { readonly replay?: "response" | "conflict" } = {}): Middleware {
-  return options.replay === "conflict" ? WITHHOLDING : REPLAYING;
+  return idempotencyMiddleware(
+    options.replay === "conflict" ? { ...SETTINGS, replay: "conflict" } : SETTINGS,
+  );
 }

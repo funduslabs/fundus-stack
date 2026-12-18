@@ -5,9 +5,13 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 /**
  * The sort expressions of credentials; timestamps in milliseconds, the
  * precision of cursors; credentials never used sort first (`-infinity`).
+ *
+ * @returns The expressions by field.
  */
-export const credentialSortColumns: Readonly<Record<CredentialSortField, SQL>> = {
-  createdAt: sql`date_trunc('milliseconds', ${identityServiceAccountCredential.createdAt})`,
-  lastUsedAt: sql`coalesce(date_trunc('milliseconds', ${identityServiceAccountCredential.lastUsedAt}), '-infinity'::timestamptz)`,
-  id: sql`${identityServiceAccountCredential.id}::text`,
-};
+export function credentialSortColumns(): Readonly<Record<CredentialSortField, SQL>> {
+  return {
+    createdAt: sql`date_trunc('milliseconds', ${identityServiceAccountCredential.createdAt})`,
+    lastUsedAt: sql`coalesce(date_trunc('milliseconds', ${identityServiceAccountCredential.lastUsedAt}), '-infinity'::timestamptz)`,
+    id: sql`${identityServiceAccountCredential.id}::text`,
+  };
+}

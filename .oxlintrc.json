@@ -383,6 +383,7 @@
       "rules": {
         "fundus/file-layout": "error",
         "fundus/one-export": "error",
+        "fundus/module-state": "error",
         "max-lines": [
           "error",
           {

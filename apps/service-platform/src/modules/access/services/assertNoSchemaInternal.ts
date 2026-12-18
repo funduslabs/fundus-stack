@@ -5,7 +5,7 @@ import type { PermissionQuestion } from "../interfaces/PermissionQuestion.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 
 /** The relations of `role` a caller may ask about; the others hold the role's permissions. */
-const ROLE_RELATIONS = new Set(["tenant", "assignee"]);
+const ROLE_RELATIONS: readonly string[] = ["tenant", "assignee"] as const;
 
 /**
  * Refuses, for every caller, a question about a relation that only builds
@@ -30,7 +30,7 @@ export function assertNoSchemaInternal(
       type === "customer_permission" ||
       type === "customer_resource" ||
       (type === "tenant" && name.startsWith("assigned_")) ||
-      (type === "role" && !ROLE_RELATIONS.has(name))
+      (type === "role" && !ROLE_RELATIONS.includes(name))
     );
   });
   if (internal === undefined) return ok(undefined);

@@ -28,16 +28,16 @@ const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> =
   product: "platform.manage_organization",
   organization: "platform.manage_organization",
   tenant: "platform.manage_organization",
-};
+} as const;
 
 /** Resources of events about the acting user's own sign-in, sessions and authenticator apps. */
-const OWN_RESOURCES = new Set([
+const OWN_RESOURCES: readonly string[] = [
   "session",
   "sign_in",
   "mfa_factor",
   "recovery_codes",
   "authorized_application",
-]);
+] as const;
 
 /**
  * The audience of a platform event of a tenant: whoever
@@ -73,7 +73,7 @@ export function platformAudienceOf(event: EventEnvelope): readonly EventAudience
     if (data[typeKey] === "team") audience.push({ kind: "team", id });
     else principals.add(id);
   }
-  if (OWN_RESOURCES.has(resource) && event.actor.type === "user") principals.add(event.actor.id);
+  if (OWN_RESOURCES.includes(resource) && event.actor.type === "user") principals.add(event.actor.id);
   if (typeof data["teamId"] === "string") audience.push({ kind: "team", id: data["teamId"] });
   for (const id of principals) audience.push({ kind: "user", id });
   return audience;

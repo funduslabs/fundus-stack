@@ -4,8 +4,12 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
 /**
  * The sort expressions of notifications; timestamps in milliseconds, the
  * precision of cursors. `id` breaks ties.
+ *
+ * @returns The expressions by field.
  */
-export const notificationSortColumns: Readonly<Record<string, SQL>> = {
-  createdAt: sql`date_trunc('milliseconds', ${notificationsNotification.createdAt})`,
-  id: sql`${notificationsNotification.id}::text`,
-};
+export function notificationSortColumns(): Readonly<Record<string, SQL>> {
+  return {
+    createdAt: sql`date_trunc('milliseconds', ${notificationsNotification.createdAt})`,
+    id: sql`${notificationsNotification.id}::text`,
+  };
+}

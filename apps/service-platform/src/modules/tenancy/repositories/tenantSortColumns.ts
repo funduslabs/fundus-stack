@@ -5,9 +5,13 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 /**
  * The sort expressions of tenants. Timestamps are compared in
  * milliseconds, the precision of cursors.
+ *
+ * @returns The expressions by field.
  */
-export const tenantSortColumns: Readonly<Record<TenantSortField, SQL>> = {
-  name: sql`${tenancyTenant.name}`,
-  createdAt: sql`date_trunc('milliseconds', ${tenancyTenant.createdAt})`,
-  id: sql`${tenancyTenant.id}::text`,
-};
+export function tenantSortColumns(): Readonly<Record<TenantSortField, SQL>> {
+  return {
+    name: sql`${tenancyTenant.name}`,
+    createdAt: sql`date_trunc('milliseconds', ${tenancyTenant.createdAt})`,
+    id: sql`${tenancyTenant.id}::text`,
+  };
+}

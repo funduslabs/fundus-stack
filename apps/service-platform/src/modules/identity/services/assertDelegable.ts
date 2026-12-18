@@ -6,8 +6,8 @@ import { platformSlug } from "../../../constants/platformSlug.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
 
-/** Longest time a delegation may last: a user renews it rather than granting one without end. */
-const MAX_DELEGATION_MS = 90 * 24 * 60 * 60 * 1000;
+/** Longest time a delegation may last, 90 days: a user renews it rather than granting one without end. */
+const MAX_DELEGATION_MS = 7_776_000_000;
 
 /**
  * Refuses (`422`) a delegation that is not bounded: the service must be one

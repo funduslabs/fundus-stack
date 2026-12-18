@@ -14,4 +14,4 @@ export const directoryOperations: DirectoryOperations = {
   reissueOwnerInvitation,
   sendInvitationMail,
   suspendServiceAccountsOfOwner,
-};
+} as const;

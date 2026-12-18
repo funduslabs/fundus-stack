@@ -15,7 +15,7 @@ export async function listWebhookDeliveryRows(
   transaction: TenantTransaction,
   input: DeliveryListQuery,
 ): Promise<WebhookDelivery[]> {
-  const { after, orderBy } = sortConditionsOf(input, deliverySortColumns);
+  const { after, orderBy } = sortConditionsOf(input, deliverySortColumns());
   return transaction.database
     .select()
     .from(webhooksDelivery)

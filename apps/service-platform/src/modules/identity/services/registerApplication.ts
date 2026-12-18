@@ -17,7 +17,7 @@ import { insertApplication } from "../repositories/insertApplication.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** Grants of a registration without `grant_types`. */
-const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_token"];
+const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_token"] as const;
 
 /**
  * Open Dynamic Client Registration (RFC 7591): checks the redirect URIs

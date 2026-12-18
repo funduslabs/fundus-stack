@@ -26,4 +26,4 @@ export const accessOperations: AccessOperations = {
   deleteProductAccess,
   deleteCustomerServiceAccess,
   dropNonPersonAssignments,
-};
+} as const;

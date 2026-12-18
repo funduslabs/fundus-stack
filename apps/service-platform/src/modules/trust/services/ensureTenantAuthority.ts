@@ -15,8 +15,8 @@ import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";
 import { tenantAuthorityBindingOf } from "./tenantAuthorityBindingOf.ts";
 
-/** How long the authority of a tenant is valid: it outlives every certificate it signs. */
-const AUTHORITY_VALID_FOR_MS = 20 * 365 * 86_400_000;
+/** How long the authority of a tenant is valid, 20 years: it outlives every certificate it signs. */
+const AUTHORITY_VALID_FOR_MS = 630_720_000_000;
 
 /**
  * The certificate authority of a tenant, created at the first use (or when

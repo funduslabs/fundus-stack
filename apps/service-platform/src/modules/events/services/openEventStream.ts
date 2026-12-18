@@ -10,7 +10,6 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 
 /** Encodes the text of the stream. */
-const encoder = new TextEncoder();
 
 /**
  * Opens the realtime event stream of the request's principal: listens to
@@ -27,6 +26,7 @@ export async function openEventStream(
   context: RequestContext,
   input: OpenEventStreamInput,
 ): Promise<IResult<ReadableStream<Uint8Array>, RequestError>> {
+  const encoder = new TextEncoder();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

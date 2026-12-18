@@ -13,7 +13,7 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
  * cursor (keyset pagination).
  */
 export async function listTenantRows(input: TenantListQuery): Promise<Tenant[]> {
-  const columns = input.sort.map((field) => tenantSortColumns[field.field as TenantSortField]);
+  const columns = input.sort.map((field) => tenantSortColumns()[field.field as TenantSortField]);
   const after =
     input.cursor === undefined
       ? undefined
@@ -28,7 +28,7 @@ export async function listTenantRows(input: TenantListQuery): Promise<Tenant[]> 
           })),
         );
   return useDatabase()
-    .select(tenantColumns)
+    .select(tenantColumns())
     .from(tenancyTenant)
     .where(and(...filterConditions(input), after))
     .orderBy(

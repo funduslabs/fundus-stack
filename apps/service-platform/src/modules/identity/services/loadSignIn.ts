@@ -7,7 +7,7 @@ import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { findSignIn } from "../repositories/findSignIn.ts";
 
 /** The `404` of a sign-in this browser cannot see. */
-const signInNotFound: RequestError = { code: "not_found", detail: "The sign-in does not exist." };
+const signInNotFound: RequestError = { code: "not_found", detail: "The sign-in does not exist." } as const;
 
 /**
  * Loads a sign-in for the browser that started it: a missing sign-in and
