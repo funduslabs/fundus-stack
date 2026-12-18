@@ -38,15 +38,23 @@ const BUILD_TOOLING_FILE = /\/tooling\/build\/src\/[^/]+\.ts$/;
 const BUILD_HOOK = /^(?:on|modify)[A-Z]/;
 /** Files of § 7.4, whose default export may throw. */
 const SERVICE_FILE =
-  /\/src\/(?:routes\/.+\.(?:get|post|patch|delete)\.ts|middleware\/\d\d\.[a-zA-Z0-9]+\.ts|plugins\/[a-zA-Z0-9]+\.ts|errorHandler\.ts)$/;
+  /\/src\/(?:routes\/.+\.(?:get|post|patch|delete)\.ts|middleware\/\d\d\.[a-zA-Z0-9]+\.ts|plugins\/[a-zA-Z0-9]+\.ts|commands\/[a-z0-9-]+\.ts|errorHandler\.ts)$/;
+/** Nodes between the default export of a file of § 7.4 and a function written directly in it (`defineHandler({ handler })`). */
+const DEFAULT_EXPORT_PARTS = new Set([
+  "CallExpression",
+  "ObjectExpression",
+  "Property",
+  "ArrayExpression",
+  "SpreadElement",
+]);
 
 const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
 
 /** The nearest function that contains a node. */
 function enclosingFunction(node: Node): Node | undefined {
   let current = node.parent;
-  while (current !== undefined && !FUNCTIONS.has(current.type)) current = current.parent;
-  return current;
+  while (current !== undefined && current !== null && !FUNCTIONS.has(current.type)) current = current.parent;
+  return current ?? undefined;
 }
 
 /** Whether a value is a node of the syntax tree. */
@@ -90,12 +98,20 @@ function isThrowingPlace(fn: Node, filename: string): boolean {
   if (parent.type === "Property" && QUERY_FUNCTIONS.has(nameOf(childOf(parent, "key")) ?? "")) return true;
   const path = filename.replaceAll("\\", "/");
   if (parent.type === "CallExpression" && childrenOf(parent, "arguments").includes(fn)) {
-    return CUCUMBER_FUNCTIONS.has(nameOf(childOf(parent, "callee")) ?? "") || isBuildHook(parent, path);
+    if (CUCUMBER_FUNCTIONS.has(nameOf(childOf(parent, "callee")) ?? "") || isBuildHook(parent, path))
+      return true;
   }
-  if (!SERVICE_FILE.test(path)) return false;
-  if (parent.type === "ExportDefaultDeclaration") return true;
-  // export default defineEventHandler(async (event) => { … })
-  return parent.type === "CallExpression" && parent.parent?.type === "ExportDefaultDeclaration";
+  return SERVICE_FILE.test(path) && isInDefaultExport(fn);
+}
+
+/**
+ * Whether a function is written directly in the default export, not inside another function:
+ * `export default defineEventHandler(async (event) => { … })` or `defineHandler({ handler: … })`.
+ */
+function isInDefaultExport(fn: Node): boolean {
+  let current = fn.parent;
+  while (current !== undefined && DEFAULT_EXPORT_PARTS.has(current.type)) current = current.parent;
+  return current?.type === "ExportDefaultDeclaration";
 }
 
 /** Whether a node is the call `err(…)`. */

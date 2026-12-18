@@ -52,6 +52,25 @@ const HOOKS = `export function check(api) {
 }
 `;
 
+const ROUTE = `export default defineHandler({
+  middleware: [
+    guard(() => {
+      throw createError({ status: 403 });
+    }),
+  ],
+  handler: async (event) => {
+    const read = () => {
+      throw createError({ status: 400 });
+    };
+    if (!event) throw createError({ status: 404 });
+    return read();
+  },
+});
+function helper() {
+  throw new Error("forbidden: not the default export");
+}
+`;
+
 void describe("fundus/no-throw", () => {
   void it("allows a throw directly in a hook of the plugin api in tooling/build only", () => {
     deepStrictEqual(reported("no-throw", "tooling/build/src/hooks.ts", HOOKS), [7, 12, 15]);
@@ -59,6 +78,15 @@ void describe("fundus/no-throw", () => {
 
   void it("forbids the same throws outside tooling/build", () => {
     deepStrictEqual(reported("no-throw", "packages/x/src/hooks.ts", HOOKS), [3, 7, 12, 15]);
+  });
+
+  void it("allows a throw in a function written directly in the default export of a file of § 7.4", () => {
+    deepStrictEqual(reported("no-throw", "service/src/routes/teams/[id].patch.ts", ROUTE), [9, 16]);
+    deepStrictEqual(reported("no-throw", "service/src/commands/reset-access.ts", ROUTE), [9, 16]);
+    deepStrictEqual(
+      reported("no-throw", "service/src/modules/teams/services/route.ts", ROUTE),
+      [4, 9, 11, 16],
+    );
   });
 });
 
