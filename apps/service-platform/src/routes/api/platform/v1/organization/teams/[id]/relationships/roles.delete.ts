@@ -9,15 +9,15 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { removeTeamRolesHandler } from "../../../../../../../../modules/directory/services/removeTeamRolesHandler.ts";
-import { removeTeamRolesPathSchema } from "../../../../../../../../modules/directory/schemas/removeTeamRolesPathSchema.ts";
+import { deleteTeamRolesHandler } from "../../../../../../../../modules/directory/services/deleteTeamRolesHandler.ts";
+import { deleteTeamRolesPathSchema } from "../../../../../../../../modules/directory/schemas/deleteTeamRolesPathSchema.ts";
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "removeTeamRoles",
+    operationId: "deleteTeamRoles",
     tags: ["teams"],
     summary: "Take roles from a team",
     description:
@@ -48,7 +48,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "removeTeamRoles",
+      operationId: "deleteTeamRoles",
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
@@ -56,7 +56,7 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, removeTeamRolesPathSchema);
+    const path = await readValidatedPath(event, deleteTeamRolesPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
@@ -65,7 +65,7 @@ export default defineHandler({
       schema: roleLinkageDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await removeTeamRolesHandler(context.value, {
+    const result = await deleteTeamRolesHandler(context.value, {
       path: path.value,
       body: body.value,
       access: accessOperations,

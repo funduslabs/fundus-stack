@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Request body of `verifyUserMfaFactor` (POST /organization/users/{id}/mfa/{mfaId}/verify).
+ * Request body of `verifyUserMfaFactor` (POST /organization/users/{userId}/mfa-factors/{id}/verify).
  */
 export const verifyUserMfaFactorRequestBodySchema = z.object({
   data: z.object({

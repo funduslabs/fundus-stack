@@ -14,32 +14,10 @@ const RESOURCE_PATTERN = /^[A-Z][A-Za-z0-9]*$/u;
 
 /**
  * Operations not renamed yet, by `METHOD path`: FUN-250 renames them in its
- * parts D (`organization/*`) and E (the rest), and each part removes its
- * entries. An entry whose operation no longer exists fails the
+ * part E, which removes these entries. An entry whose operation no longer exists fails the
  * export (`findStaleExceptions`).
  */
 const NOT_YET_RENAMED: ReadonlySet<string> = new Set([
-  // Part D: organization/*.
-  "DELETE /api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}",
-  "DELETE /api/platform/v1/organization/service-accounts/{id}/relationships/permissions",
-  "DELETE /api/platform/v1/organization/service-accounts/{id}/relationships/roles",
-  "DELETE /api/platform/v1/organization/teams/{id}/relationships/members",
-  "DELETE /api/platform/v1/organization/teams/{id}/relationships/permissions",
-  "DELETE /api/platform/v1/organization/teams/{id}/relationships/roles",
-  "DELETE /api/platform/v1/organization/users/{id}/applications/{applicationId}",
-  "DELETE /api/platform/v1/organization/users/{id}/relationships/permissions",
-  "DELETE /api/platform/v1/organization/users/{id}/relationships/roles",
-  "DELETE /api/platform/v1/organization/users/{id}/sessions",
-  "DELETE /api/platform/v1/organization/users/{id}/sessions/{sessionId}",
-  "GET /api/platform/v1/organization/service-accounts/{id}/credentials",
-  "GET /api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}",
-  "GET /api/platform/v1/organization/users/{id}/applications",
-  "GET /api/platform/v1/organization/users/{id}/applications/{applicationId}",
-  "GET /api/platform/v1/organization/users/{id}/mfa",
-  "GET /api/platform/v1/organization/users/{id}/sessions",
-  "GET /api/platform/v1/organization/users/{id}/sessions/{sessionId}",
-  "POST /api/platform/v1/organization/service-accounts/{id}/credentials",
-  "POST /api/platform/v1/organization/users/{id}/mfa/{mfaId}/reset",
   // Part E: the rest.
   "GET /api/platform/v1/deletion-confirmations/{eventType}",
   "GET /api/platform/v1/webhook/deliveries",

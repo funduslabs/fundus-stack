@@ -57,7 +57,7 @@ Feature: The gateway exchanges a session or token for a JWT and drops it when re
     Given the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200
-    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/credentials/{robot.credentialId}" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials/{robot.credentialId}" to tenant "acme"
     Then the response status is 204
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401

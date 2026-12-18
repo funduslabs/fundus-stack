@@ -6,7 +6,7 @@ import { credentialListResult } from "./credentialListResult.ts";
 import { listServiceAccountCredentials } from "./listServiceAccountCredentials.ts";
 
 /**
- * `GET /organization/service-accounts/{id}/credentials`: a page of the
+ * `GET /organization/service-accounts/{serviceAccountId}/service-account-credentials`: a page of the
  * service account's client secrets and public keys.
  *
  * @param context - The context of the request.
@@ -18,7 +18,7 @@ export async function listServiceAccountCredentialsHandler(
   input: ListServiceAccountCredentialsRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
   const page = await listServiceAccountCredentials(context, {
-    serviceAccountId: input.path.id,
+    serviceAccountId: input.path.serviceAccountId,
     query: input.query,
   });
   if (!page.isOk) return page;

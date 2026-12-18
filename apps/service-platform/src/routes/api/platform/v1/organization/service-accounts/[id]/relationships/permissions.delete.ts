@@ -9,15 +9,15 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { removeServiceAccountPermissionsHandler } from "../../../../../../../../modules/directory/services/removeServiceAccountPermissionsHandler.ts";
-import { removeServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/removeServiceAccountPermissionsPathSchema.ts";
+import { deleteServiceAccountPermissionsHandler } from "../../../../../../../../modules/directory/services/deleteServiceAccountPermissionsHandler.ts";
+import { deleteServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/deleteServiceAccountPermissionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "removeServiceAccountPermissions",
+    operationId: "deleteServiceAccountPermissions",
     tags: ["service-accounts"],
     summary: "Take permissions from a service account",
     description: "Removes the permissions; permissions the subject holds another way stay.",
@@ -46,7 +46,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "removeServiceAccountPermissions",
+      operationId: "deleteServiceAccountPermissions",
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
@@ -54,7 +54,7 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, removeServiceAccountPermissionsPathSchema);
+    const path = await readValidatedPath(event, deleteServiceAccountPermissionsPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
@@ -63,7 +63,7 @@ export default defineHandler({
       schema: permissionLinkageDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await removeServiceAccountPermissionsHandler(context.value, {
+    const result = await deleteServiceAccountPermissionsHandler(context.value, {
       path: path.value,
       body: body.value,
       access: accessOperations,

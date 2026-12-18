@@ -24,7 +24,7 @@ export function toCredentialResource(
       serviceAccount: { data: { type: "service-accounts", id: credential.serviceAccountId } },
     },
     links: {
-      self: `/api/platform/v1/organization/service-accounts/${credential.serviceAccountId}/credentials/${credential.id}`,
+      self: `/api/platform/v1/organization/service-accounts/${credential.serviceAccountId}/service-account-credentials/${credential.id}`,
     },
   };
 }

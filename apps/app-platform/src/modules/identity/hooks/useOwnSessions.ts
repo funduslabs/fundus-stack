@@ -4,7 +4,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import type { IOwnSession } from "../interfaces/IOwnSession.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 
-/** `GET /organization/users/{id}/sessions`. */
+/** `GET /organization/users/{userId}/sessions`. */
 interface ISessionsDocument {
   /** The user's browser sessions. */
   readonly data: readonly {
@@ -15,7 +15,7 @@ interface ISessionsDocument {
 
 /**
  * The browsers the signed-in user is signed in with, the most recently
- * active first (`GET /organization/users/{id}/sessions` with their own id).
+ * active first (`GET /organization/users/{userId}/sessions` with their own id).
  *
  * @returns The query of the sessions.
  */

@@ -9,7 +9,7 @@ import type { RequestOptions } from "@fundusstack/api-client";
 import type { ServiceAccountCredential } from "./ServiceAccountCredential.ts";
 import type { ServiceAccountCredentialReference } from "./ServiceAccountCredentialReference.ts";
 
-/** The client secrets and public keys of service accounts, `/organization/service-accounts/{id}/credentials`. */
+/** The client secrets and public keys of service accounts, `/organization/service-accounts/{serviceAccountId}/service-account-credentials`. */
 export interface ServiceAccountCredentialsResource {
   /** `GET …/credentials`: the credentials that are not revoked, over every page; never their secrets. */
   readonly list: (

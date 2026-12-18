@@ -6,7 +6,7 @@ import { toCredentialResource } from "./toCredentialResource.ts";
 import { createServiceAccountCredential } from "./createServiceAccountCredential.ts";
 
 /**
- * `POST /organization/service-accounts/{id}/credentials`: creates a client
+ * `POST /organization/service-accounts/{serviceAccountId}/service-account-credentials`: creates a client
  * secret or registers a public key for a service account; the secret is in
  * `meta.secret` this once.
  *
@@ -20,7 +20,7 @@ export async function createServiceAccountCredentialHandler(
 ): Promise<IResult<OperationResult, RequestError>> {
   const { attributes } = input.body.data;
   const created = await createServiceAccountCredential(context, {
-    serviceAccountId: input.path.id,
+    serviceAccountId: input.path.serviceAccountId,
     kind: attributes.kind,
     name: attributes.name,
     publicKey: attributes.publicKey,

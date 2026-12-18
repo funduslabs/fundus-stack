@@ -9,7 +9,7 @@ import { useRefreshClientCredentials } from "./useRefreshClientCredentials.ts";
 
 /**
  * Revokes a client credential of a service account
- * (`DELETE /organization/service-accounts/{id}/credentials/{credentialId}`).
+ * (`DELETE /organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}`).
  *
  * @param serviceAccount The account.
  * @param onSettled Runs once the platform answered either way.

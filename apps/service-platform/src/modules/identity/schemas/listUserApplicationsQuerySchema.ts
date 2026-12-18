@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `listUserApplications` (GET /organization/users/{id}/applications).
+ * Query parameters of `listUserApplications` (GET /organization/users/{userId}/authorized-applications).
  */
 export const listUserApplicationsQuerySchema = z.object({
   /**

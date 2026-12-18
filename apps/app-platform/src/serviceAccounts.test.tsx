@@ -143,8 +143,9 @@ function inMemoryPlatform() {
       accounts.delete(id ?? "");
       return new Response(null, { status: 204 });
     }
-    if (rest === "/credentials" && method === "GET") return json({ data: [...credentials.values()] });
-    if (rest === "/credentials" && method === "POST") {
+    if (rest === "/service-account-credentials" && method === "GET")
+      return json({ data: [...credentials.values()] });
+    if (rest === "/service-account-credentials" && method === "POST") {
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
       const credential = {
         type: "service-account-credentials",
@@ -157,7 +158,7 @@ function inMemoryPlatform() {
         201,
       );
     }
-    const credential = /^\/credentials\/([0-9a-f-]{36})$/u.exec(rest ?? "");
+    const credential = /^\/service-account-credentials\/([0-9a-f-]{36})$/u.exec(rest ?? "");
     if (credential !== null && method === "DELETE") {
       credentials.delete(credential[1] ?? "");
       return new Response(null, { status: 204 });
@@ -330,7 +331,7 @@ describe("service account screens", () => {
       received.some(
         (request) =>
           request.method === "DELETE" &&
-          request.path.endsWith("/credentials/01900000-001d-7000-9000-000000000001"),
+          request.path.endsWith("/service-account-credentials/01900000-001d-7000-9000-000000000001"),
       ),
     ).toBe(true);
     expect(await screen.findByText("No client credentials")).toBeTruthy();

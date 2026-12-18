@@ -9,15 +9,15 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { removeServiceAccountRolesHandler } from "../../../../../../../../modules/directory/services/removeServiceAccountRolesHandler.ts";
-import { removeServiceAccountRolesPathSchema } from "../../../../../../../../modules/directory/schemas/removeServiceAccountRolesPathSchema.ts";
+import { deleteServiceAccountRolesHandler } from "../../../../../../../../modules/directory/services/deleteServiceAccountRolesHandler.ts";
+import { deleteServiceAccountRolesPathSchema } from "../../../../../../../../modules/directory/schemas/deleteServiceAccountRolesPathSchema.ts";
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "removeServiceAccountRoles",
+    operationId: "deleteServiceAccountRoles",
     tags: ["service-accounts"],
     summary: "Take roles from a service account",
     description:
@@ -47,7 +47,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "removeServiceAccountRoles",
+      operationId: "deleteServiceAccountRoles",
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
@@ -55,7 +55,7 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, removeServiceAccountRolesPathSchema);
+    const path = await readValidatedPath(event, deleteServiceAccountRolesPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
@@ -64,7 +64,7 @@ export default defineHandler({
       schema: roleLinkageDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await removeServiceAccountRolesHandler(context.value, {
+    const result = await deleteServiceAccountRolesHandler(context.value, {
       path: path.value,
       body: body.value,
       access: accessOperations,

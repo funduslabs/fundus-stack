@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["oauth"],
     summary: "Revoke an access or refresh token (RFC 7009)",
     description:
-      "Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{id}/applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.",
+      "Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{userId}/authorized-applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     requestBody: {
       required: true,

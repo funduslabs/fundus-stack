@@ -53,11 +53,11 @@ Feature: Organizations stay apart
       | path                                                                     |
       | /api/platform/v1/organization/users/{gary.id}                            |
       | /api/platform/v1/organization/users/{gary.id}/sessions                   |
-      | /api/platform/v1/organization/users/{gary.id}/mfa                        |
-      | /api/platform/v1/organization/users/{gary.id}/applications               |
-      | /api/platform/v1/organization/users/{gary.id}/applications/{garyBot.id}  |
-      | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials  |
-      | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials/{garyBot.credentialId} |
+      | /api/platform/v1/organization/users/{gary.id}/mfa-factors                        |
+      | /api/platform/v1/organization/users/{gary.id}/authorized-applications               |
+      | /api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyBot.id}  |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/service-account-credentials  |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/service-account-credentials/{garyBot.credentialId} |
       | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession}     |
       | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000   |
       | /api/platform/v1/organization/teams/{garyTeam.id}                        |
@@ -112,13 +112,13 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/users/{gary.id}                        |
       | POST   | /api/platform/v1/organization/invitations/{garyInvitation}/resend    |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions               |
-      | DELETE | /api/platform/v1/organization/users/{gary.id}/applications/{garyBot.id} |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyBot.id} |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession} |
-      | POST   | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset  |
+      | POST   | /api/platform/v1/organization/users/{gary.id}/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/reset  |
       | DELETE | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000                         |
       | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}          |
-      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials/{garyBot.credentialId} |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/service-account-credentials/{garyBot.credentialId} |
       | DELETE | /api/platform/v1/webhook/subscriptions/{garyHook}                     |
       | DELETE | /api/platform/v1/organization/customer-services/{garyService}         |
       | DELETE | /api/platform/v1/organization/customer-modules/{garyModule}           |
@@ -187,7 +187,7 @@ Feature: Organizations stay apart
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "stolen" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{garyBot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{garyBot.id}/service-account-credentials" to tenant "acme"
     Then the resource of the other organization is not found
     And the response is the error "not_found"
 

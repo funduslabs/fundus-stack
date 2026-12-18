@@ -1,7 +1,7 @@
 import type { ListUserApplicationsQuery } from "./ListUserApplicationsQuery.ts";
 
 /**
- * A `GET /organization/users/{id}/applications` request.
+ * A `GET /organization/users/{userId}/authorized-applications` request.
  */
 export interface ListUserApplicationsInput {
   /** The user in the path. */

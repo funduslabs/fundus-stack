@@ -14,7 +14,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
 
 /**
- * `GET /organization/users/{id}/mfa`: a page of the user's authenticator
+ * `GET /organization/users/{userId}/mfa-factors`: a page of the user's authenticator
  * apps. Needs `platform.manage_users` (`403`); an unknown user is `404`.
  *
  * @param context - The context of the request.
@@ -27,9 +27,9 @@ export async function listUserMfaFactorsHandler(
 ): Promise<IResult<OperationResult, RequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
-  const user = await readExistingUser(context, { userId: input.path.id });
+  const user = await readExistingUser(context, { userId: input.path.userId });
   if (!user.isOk) return user;
-  const page = await listUserMfaFactors(context, { userId: input.path.id, query: input.query });
+  const page = await listUserMfaFactors(context, { userId: input.path.userId, query: input.query });
   if (!page.isOk) return page;
   const { rows, nextCursor, previousCursor } = page.value;
   const fieldsets = parseFieldsets(input.query);

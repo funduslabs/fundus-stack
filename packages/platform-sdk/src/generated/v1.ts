@@ -566,7 +566,7 @@ export interface paths {
     put?: never;
     /**
      * Revoke an access or refresh token (RFC 7009)
-     * @description Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{id}/applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.
+     * @description Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{userId}/authorized-applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.
      */
     post: operations["revokeToken"];
     delete?: never;
@@ -1585,54 +1585,6 @@ export interface paths {
     patch: operations["updateServiceAccount"];
     trace?: never;
   };
-  "/api/platform/v1/organization/service-accounts/{id}/credentials": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List a service account's client secrets and public keys
-     * @description Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.
-     */
-    get: operations["listServiceAccountCredentials"];
-    put?: never;
-    /**
-     * Create a client secret or register a public key for a service account
-     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.
-     */
-    post: operations["createServiceAccountCredential"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a service account's client secret or public key
-     * @description Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.
-     */
-    get: operations["getServiceAccountCredential"];
-    put?: never;
-    post?: never;
-    /**
-     * Revoke a client secret or public key of a service account
-     * @description Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.
-     */
-    delete: operations["revokeServiceAccountCredential"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/platform/v1/organization/service-accounts/{id}/relationships/permissions": {
     parameters: {
       query?: never;
@@ -1655,7 +1607,7 @@ export interface paths {
      * Take permissions from a service account
      * @description Removes the permissions; permissions the subject holds another way stay.
      */
-    delete: operations["removeServiceAccountPermissions"];
+    delete: operations["deleteServiceAccountPermissions"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1683,7 +1635,55 @@ export interface paths {
      * Take roles from a service account
      * @description Removes the roles; permissions the subject holds another way stay. Taking `owner` from a service account never leaves the organization without an owner, since only users count as its owners.
      */
-    delete: operations["removeServiceAccountRoles"];
+    delete: operations["deleteServiceAccountRoles"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List a service account's client secrets and public keys
+     * @description Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.
+     */
+    get: operations["listServiceAccountCredentials"];
+    put?: never;
+    /**
+     * Create a client secret or register a public key for a service account
+     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.
+     */
+    post: operations["createServiceAccountCredential"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a service account's client secret or public key
+     * @description Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.
+     */
+    get: operations["getServiceAccountCredential"];
+    put?: never;
+    post?: never;
+    /**
+     * Revoke a client secret or public key of a service account
+     * @description Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.
+     */
+    delete: operations["deleteServiceAccountCredential"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1754,7 +1754,7 @@ export interface paths {
      * Remove members from a team
      * @description Members not in the team are ignored. Emits one `platform.team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
      */
-    delete: operations["removeTeamMembers"];
+    delete: operations["deleteTeamMembers"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1782,7 +1782,7 @@ export interface paths {
      * Take permissions from a team
      * @description Removes the permissions; permissions the subject holds another way stay.
      */
-    delete: operations["removeTeamPermissions"];
+    delete: operations["deleteTeamPermissions"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1810,7 +1810,7 @@ export interface paths {
      * Take roles from a team
      * @description Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`).
      */
-    delete: operations["removeTeamRoles"];
+    delete: operations["deleteTeamRoles"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1860,90 +1860,9 @@ export interface paths {
     head?: never;
     /**
      * Update a user, deactivate or reactivate
-     * @description `status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `breakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{id}/sessions`) and tokens.
+     * @description `status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `breakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.
      */
     patch: operations["updateUser"];
-    trace?: never;
-  };
-  "/api/platform/v1/organization/users/{id}/applications": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the applications a user has authorised
-     * @description One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.
-     */
-    get: operations["listUserApplications"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/users/{id}/applications/{applicationId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get an application a user has authorised */
-    get: operations["getUserApplication"];
-    put?: never;
-    post?: never;
-    /**
-     * Revoke an application's access and its tokens
-     * @description Revokes the user's consents for this application in every product, and its access and refresh tokens, at once. The application must ask for consent again. Blocking an application for the whole organization is `PATCH /organization/applications/{id}`.
-     */
-    delete: operations["revokeUserApplication"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/users/{id}/mfa": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List a user's authenticator apps
-     * @description Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.
-     */
-    get: operations["listUserMfaFactors"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/reset": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Reset one of a user's authenticator apps
-     * @description Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.
-     */
-    post: operations["resetUserMfaFactor"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/organization/users/{id}/relationships/permissions": {
@@ -1968,7 +1887,7 @@ export interface paths {
      * Take permissions from a user
      * @description Removes the permissions; permissions the subject holds another way stay.
      */
-    delete: operations["removeUserPermissions"];
+    delete: operations["deleteUserPermissions"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1996,13 +1915,94 @@ export interface paths {
      * Take roles from a user
      * @description Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`).
      */
-    delete: operations["removeUserRoles"];
+    delete: operations["deleteUserRoles"];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/organization/users/{id}/sessions": {
+  "/api/platform/v1/organization/users/{userId}/authorized-applications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the applications a user has authorised
+     * @description One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.
+     */
+    get: operations["listUserApplications"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/users/{userId}/authorized-applications/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get an application a user has authorised */
+    get: operations["getUserApplication"];
+    put?: never;
+    post?: never;
+    /**
+     * Revoke an application's access and its tokens
+     * @description Revokes the user's consents for this application in every product, and its access and refresh tokens, at once. The application must ask for consent again. Blocking an application for the whole organization is `PATCH /organization/applications/{id}`.
+     */
+    delete: operations["deleteUserApplication"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/users/{userId}/mfa-factors": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List a user's authenticator apps
+     * @description Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.
+     */
+    get: operations["listUserMfaFactors"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/users/{userId}/mfa-factors/{id}/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset one of a user's authenticator apps
+     * @description Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.
+     */
+    post: operations["resetUserMfaFactor"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/users/{userId}/sessions": {
     parameters: {
       query?: never;
       header?: never;
@@ -2020,13 +2020,13 @@ export interface paths {
      * Revoke all of a user's sessions
      * @description Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also "sign out other devices". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `platform.session.revoked` per session.
      */
-    delete: operations["revokeUserSessions"];
+    delete: operations["deleteUserSessions"];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/organization/users/{id}/sessions/{sessionId}": {
+  "/api/platform/v1/organization/users/{userId}/sessions/{id}": {
     parameters: {
       query?: never;
       header?: never;
@@ -2044,7 +2044,7 @@ export interface paths {
      * Revoke one session
      * @description Revokes the session at once; the browser is signed out at its next request. Revoking your own current session is the same as `DELETE /auth/sessions/current`.
      */
-    delete: operations["revokeUserSession"];
+    delete: operations["deleteUserSession"];
     options?: never;
     head?: never;
     patch?: never;
@@ -8238,135 +8238,6 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  listServiceAccountCredentials: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`. */
-        sort?: string;
-        "fields[service-account-credentials]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  createServiceAccountCredential: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"] & {
-            meta: {
-              /** @description Shown exactly once; only for a `secret`. */
-              secret?: string;
-            };
-          };
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getServiceAccountCredential: {
-    parameters: {
-      query?: {
-        "fields[service-account-credentials]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-        credentialId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  revokeServiceAccountCredential: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
-        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-        credentialId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: components["responses"]["NoContent"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      412: components["responses"]["PreconditionFailed"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
   listServiceAccountPermissions: {
     parameters: {
       query?: {
@@ -8423,7 +8294,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeServiceAccountPermissions: {
+  deleteServiceAccountPermissions: {
     parameters: {
       query?: never;
       header?: never;
@@ -8501,7 +8372,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeServiceAccountRoles: {
+  deleteServiceAccountRoles: {
     parameters: {
       query?: never;
       header?: never;
@@ -8520,6 +8391,135 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listServiceAccountCredentials: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`. */
+        sort?: string;
+        "fields[service-account-credentials]"?: string;
+      };
+      header?: never;
+      path: {
+        serviceAccountId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createServiceAccountCredential: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        serviceAccountId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"] & {
+            meta: {
+              /** @description Shown exactly once; only for a `secret`. */
+              secret?: string;
+            };
+          };
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getServiceAccountCredential: {
+    parameters: {
+      query?: {
+        "fields[service-account-credentials]"?: string;
+      };
+      header?: never;
+      path: {
+        serviceAccountId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteServiceAccountCredential: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
+      path: {
+        serviceAccountId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8748,7 +8748,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeTeamMembers: {
+  deleteTeamMembers: {
     parameters: {
       query?: never;
       header?: never;
@@ -8826,7 +8826,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeTeamPermissions: {
+  deleteTeamPermissions: {
     parameters: {
       query?: never;
       header?: never;
@@ -8904,7 +8904,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeTeamRoles: {
+  deleteTeamRoles: {
     parameters: {
       query?: never;
       header?: never;
@@ -9100,168 +9100,6 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  listUserApplications: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated values match any. */
-        "filter[application]"?: string;
-        /** @description Product slug; comma-separated values match any. */
-        "filter[product]"?: string;
-        /** @description Comma-separated, `-` for descending. Fields: `name`, `authorizedAt`, `lastUsedAt`. */
-        sort?: string;
-        /** @description Relationships: `application`, `products`. */
-        include?: string;
-        "fields[authorized-applications]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["AuthorizedApplicationsListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getUserApplication: {
-    parameters: {
-      query?: {
-        /** @description Relationships: `application`, `products`. */
-        include?: string;
-        "fields[authorized-applications]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-        applicationId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["AuthorizedApplicationsDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  revokeUserApplication: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
-        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-        applicationId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: components["responses"]["NoContent"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      412: components["responses"]["PreconditionFailed"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  listUserMfaFactors: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        "fields[mfa-factors]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["MfaFactorsListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  resetUserMfaFactor: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-        mfaId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["UsersDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
   listUserPermissions: {
     parameters: {
       query?: {
@@ -9318,7 +9156,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeUserPermissions: {
+  deleteUserPermissions: {
     parameters: {
       query?: never;
       header?: never;
@@ -9396,7 +9234,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  removeUserRoles: {
+  deleteUserRoles: {
     parameters: {
       query?: never;
       header?: never;
@@ -9419,6 +9257,168 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listUserApplications: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated values match any. */
+        "filter[application]"?: string;
+        /** @description Product slug; comma-separated values match any. */
+        "filter[product]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `name`, `authorizedAt`, `lastUsedAt`. */
+        sort?: string;
+        /** @description Relationships: `application`, `products`. */
+        include?: string;
+        "fields[authorized-applications]"?: string;
+      };
+      header?: never;
+      path: {
+        userId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AuthorizedApplicationsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getUserApplication: {
+    parameters: {
+      query?: {
+        /** @description Relationships: `application`, `products`. */
+        include?: string;
+        "fields[authorized-applications]"?: string;
+      };
+      header?: never;
+      path: {
+        userId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AuthorizedApplicationsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteUserApplication: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
+      path: {
+        userId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listUserMfaFactors: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[mfa-factors]"?: string;
+      };
+      header?: never;
+      path: {
+        userId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["MfaFactorsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  resetUserMfaFactor: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        userId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["UsersDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listUserSessions: {
     parameters: {
       query?: {
@@ -9433,7 +9433,7 @@ export interface operations {
       };
       header?: never;
       path: {
-        id: components["parameters"]["Id"];
+        userId: components["schemas"]["Id"];
       };
       cookie?: never;
     };
@@ -9455,12 +9455,12 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  revokeUserSessions: {
+  deleteUserSessions: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        id: components["parameters"]["Id"];
+        userId: components["schemas"]["Id"];
       };
       cookie?: never;
     };
@@ -9480,8 +9480,8 @@ export interface operations {
       };
       header?: never;
       path: {
+        userId: components["schemas"]["Id"];
         id: components["parameters"]["Id"];
-        sessionId: components["schemas"]["Id"];
       };
       cookie?: never;
     };
@@ -9503,7 +9503,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  revokeUserSession: {
+  deleteUserSession: {
     parameters: {
       query?: never;
       header?: {
@@ -9511,8 +9511,8 @@ export interface operations {
         "If-Match"?: components["parameters"]["IfMatchWhenSent"];
       };
       path: {
+        userId: components["schemas"]["Id"];
         id: components["parameters"]["Id"];
-        sessionId: components["schemas"]["Id"];
       };
       cookie?: never;
     };

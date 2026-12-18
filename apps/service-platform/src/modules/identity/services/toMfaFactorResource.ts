@@ -19,6 +19,6 @@ export function toMfaFactorResource(_context: RequestContext, factor: MfaFactor)
         factor.lastUsedCounter === null ? null : new Date(factor.lastUsedCounter * totpStepMs).toISOString(),
       createdAt: factor.createdAt.toISOString(),
     },
-    links: { self: `/api/platform/v1/organization/users/${factor.subjectId}/mfa/${factor.id}` },
+    links: { self: `/api/platform/v1/organization/users/${factor.subjectId}/mfa-factors/${factor.id}` },
   };
 }

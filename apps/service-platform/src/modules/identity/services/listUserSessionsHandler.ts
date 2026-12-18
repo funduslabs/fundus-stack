@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequest.ts";
 
 /**
- * `GET /organization/users/{id}/sessions`: a page of the user's sessions
+ * `GET /organization/users/{userId}/sessions`: a page of the user's sessions
  * that have not ended; `current` marks the caller's.
  *
  * @param context - The context of the request.
@@ -23,7 +23,7 @@ export async function listUserSessionsHandler(
   context: RequestContext,
   input: ListUserSessionsRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
-  const listed = await listUserSessions(context, { userId: input.path.id, query: input.query });
+  const listed = await listUserSessions(context, { userId: input.path.userId, query: input.query });
   if (!listed.isOk) return listed;
   const page = listed.value;
   const fieldsets = parseFieldsets(input.query);

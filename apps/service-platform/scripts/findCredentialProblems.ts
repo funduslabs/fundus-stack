@@ -22,7 +22,7 @@ const SESSION_FACTOR_CONSENT_PATHS: readonly RegExp[] = [
   /^\/api\/platform\/v1\/auth\/mfa-factors(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/authorizations(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/delegations(?:\/|$)/u,
-  /^\/api\/platform\/v1\/organization\/users\/\{id\}\/(?:sessions|mfa|applications)(?:\/|$)/u,
+  /^\/api\/platform\/v1\/organization\/users\/\{userId\}\/(?:sessions|mfa-factors|authorized-applications)(?:\/|$)/u,
 ];
 
 /** The security schemes of a session cookie or an opaque token, which only the authorisation server reads. */

@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ResetUserMfaFactorRequest } from "../interfaces/ResetUserMfaFactorRequest.ts";
 
 /**
- * `POST /organization/users/{id}/mfa/{mfaId}/reset`: an admin resets a
+ * `POST /organization/users/{userId}/mfa-factors/{id}/reset`: an admin resets a
  * user's authenticator app; answers the user.
  *
  * @param context - The context of the request.
@@ -17,7 +17,7 @@ export async function resetUserMfaFactorHandler(
   context: RequestContext,
   input: ResetUserMfaFactorRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
-  const user = await resetUserMfaFactor(context, { userId: input.path.id, factorId: input.path.mfaId });
+  const user = await resetUserMfaFactor(context, { userId: input.path.userId, factorId: input.path.id });
   if (!user.isOk) return user;
   return ok(createResourceResult({ status: 200, resource: toUserResource(context, user.value) }));
 }

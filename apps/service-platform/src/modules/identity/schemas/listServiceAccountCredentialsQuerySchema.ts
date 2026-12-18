@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `listServiceAccountCredentials` (GET /organization/service-accounts/{id}/credentials).
+ * Query parameters of `listServiceAccountCredentials` (GET /organization/service-accounts/{serviceAccountId}/service-account-credentials).
  */
 export const listServiceAccountCredentialsQuerySchema = z.object({
   /**

@@ -1,4 +1,4 @@
-/** An application the user authorised, as `GET /organization/users/{id}/applications` lists it. */
+/** An application the user authorised, as `GET /organization/users/{userId}/authorized-applications` lists it. */
 export interface IAuthorizedApplication {
   /** The client id of the application. */
   readonly id: string;

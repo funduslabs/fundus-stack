@@ -1752,7 +1752,7 @@ describe("service account management", () => {
   });
 
   it("lists, creates and revokes credentials and returns the secret once", async () => {
-    platform.answer(`${ACCOUNT}/credentials`, (request) =>
+    platform.answer(`${ACCOUNT}/service-account-credentials`, (request) =>
       request.method === "POST"
         ? {
             status: 201,
@@ -1775,7 +1775,9 @@ describe("service account management", () => {
             },
           },
     );
-    platform.answer(`${ACCOUNT}/credentials/01900000-001d-7310-8000-000000000000`, () => ({ status: 204 }));
+    platform.answer(`${ACCOUNT}/service-account-credentials/01900000-001d-7310-8000-000000000000`, () => ({
+      status: 204,
+    }));
     const credentials = bearerClient().serviceAccounts.credentials;
 
     const created = await credentials.create({
@@ -1795,16 +1797,16 @@ describe("service account management", () => {
     expect(listed).toEqual([
       { id: "01900000-001d-7310-8000-000000000000", name: "deploy", lastUsedAt: null },
     ]);
-    expect(JSON.parse(requestsTo(`${ACCOUNT}/credentials`)[0]?.body ?? "")).toEqual({
+    expect(JSON.parse(requestsTo(`${ACCOUNT}/service-account-credentials`)[0]?.body ?? "")).toEqual({
       data: { type: "service-account-credentials", attributes: { kind: "secret", name: "deploy" } },
     });
-    expect(requestsTo(`${ACCOUNT}/credentials/01900000-001d-7310-8000-000000000000`)[0]?.method).toBe(
-      "DELETE",
-    );
+    expect(
+      requestsTo(`${ACCOUNT}/service-account-credentials/01900000-001d-7310-8000-000000000000`)[0]?.method,
+    ).toBe("DELETE");
   });
 
   it("refuses a created client secret without its secret", async () => {
-    platform.answer(`${ACCOUNT}/credentials`, () => ({
+    platform.answer(`${ACCOUNT}/service-account-credentials`, () => ({
       status: 201,
       body: {
         data: resource("service-account-credentials", "01900000-001d-7310-8000-000000000000", {

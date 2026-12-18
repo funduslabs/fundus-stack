@@ -66,7 +66,7 @@ Feature: What the platform receives of a request's credential
       | /api/platform/v1/auth/oauth/userinfo                                            |
       | /api/platform/v1/auth/mfa-factors                                               |
       | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/sessions |
-      | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/mfa     |
+      | /api/platform/v1/organization/users/01900000-0012-7756-8e6b-6e6f776e0000/mfa-factors     |
       | /api/platform/v1/auth/authorizations/01900000-0012-7756-8e6b-6e6f776e0000        |
       | /api/platform/v1/auth/oauth/jwks                                                |
 

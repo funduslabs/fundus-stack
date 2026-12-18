@@ -519,9 +519,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...collection(`${ORGANIZATION}/applications`, applications),
 
     // The directory.
-    ...subList(`${ORGANIZATION}/users/:id/applications`, (id) => (authorized[id] ??= [])),
-    ...subList(`${ORGANIZATION}/users/:id/mfa`, (id) => credentials[id]?.mfa ?? []),
-    http.post(`${ORGANIZATION}/users/:id/mfa/:factorId/reset`, ({ params }) => {
+    ...subList(`${ORGANIZATION}/users/:id/authorized-applications`, (id) => (authorized[id] ??= [])),
+    ...subList(`${ORGANIZATION}/users/:id/mfa-factors`, (id) => credentials[id]?.mfa ?? []),
+    http.post(`${ORGANIZATION}/users/:id/mfa-factors/:factorId/reset`, ({ params }) => {
       const factors = credentials[String(params["id"])]?.mfa ?? [];
       const index = factors.findIndex((factor) => factor.id === params["factorId"]);
       if (index === -1) return notFound();
@@ -617,44 +617,47 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...collection(`${ORGANIZATION}/permissions`, permissions),
 
     // Service accounts and their client credentials: at most two open, a key without private members.
-    http.post(`${ORGANIZATION}/service-accounts/:id/credentials`, async ({ request, params }) => {
-      const account = serviceAccounts.find(String(params["id"]));
-      if (account === undefined) return notFound();
-      const { attributes } = (await bodyOf(request)).data ?? {};
-      const kind = attributes?.kind === "key" ? "key" : "secret";
-      const publicKey = attributes?.publicKey;
-      if ((kind === "key") !== (publicKey !== undefined) || (publicKey !== undefined && "d" in publicKey)) {
-        return refuse(400, "invalid_request", "A key needs a public key, and a secret has none.");
-      }
-      const accountCredentials = (serviceAccountCredentials[account.id] ??= []);
-      if (accountCredentials.length >= 2) {
-        return refuse(409, "credential_limit_reached", "Two credentials are open.");
-      }
-      if (accountCredentials.some((credential) => credential.attributes?.["name"] === attributes?.name)) {
-        return refuse(409, "name_taken", "The name is taken.");
-      }
-      createdCredentials += 1;
-      const credential: Resource = {
-        type: "service-account-credentials",
-        id: `01900000-001d-76e6-8577-${String(createdCredentials).padStart(12, "0")}`,
-        attributes: {
-          kind,
-          name: attributes?.name,
-          publicKey: publicKey ?? null,
-          lastUsedAt: null,
-          createdAt: new Date().toISOString(),
-        },
-      };
-      accountCredentials.push(credential);
-      return document(
-        {
-          data: credential,
-          ...(kind === "secret" ? { meta: { secret: "fcs_story_secret_shown_once" } } : {}),
-        },
-        { status: 201 },
-      );
-    }),
-    ...subList(`${ORGANIZATION}/service-accounts/:id/credentials`, (id) =>
+    http.post(
+      `${ORGANIZATION}/service-accounts/:id/service-account-credentials`,
+      async ({ request, params }) => {
+        const account = serviceAccounts.find(String(params["id"]));
+        if (account === undefined) return notFound();
+        const { attributes } = (await bodyOf(request)).data ?? {};
+        const kind = attributes?.kind === "key" ? "key" : "secret";
+        const publicKey = attributes?.publicKey;
+        if ((kind === "key") !== (publicKey !== undefined) || (publicKey !== undefined && "d" in publicKey)) {
+          return refuse(400, "invalid_request", "A key needs a public key, and a secret has none.");
+        }
+        const accountCredentials = (serviceAccountCredentials[account.id] ??= []);
+        if (accountCredentials.length >= 2) {
+          return refuse(409, "credential_limit_reached", "Two credentials are open.");
+        }
+        if (accountCredentials.some((credential) => credential.attributes?.["name"] === attributes?.name)) {
+          return refuse(409, "name_taken", "The name is taken.");
+        }
+        createdCredentials += 1;
+        const credential: Resource = {
+          type: "service-account-credentials",
+          id: `01900000-001d-76e6-8577-${String(createdCredentials).padStart(12, "0")}`,
+          attributes: {
+            kind,
+            name: attributes?.name,
+            publicKey: publicKey ?? null,
+            lastUsedAt: null,
+            createdAt: new Date().toISOString(),
+          },
+        };
+        accountCredentials.push(credential);
+        return document(
+          {
+            data: credential,
+            ...(kind === "secret" ? { meta: { secret: "fcs_story_secret_shown_once" } } : {}),
+          },
+          { status: 201 },
+        );
+      },
+    ),
+    ...subList(`${ORGANIZATION}/service-accounts/:id/service-account-credentials`, (id) =>
       serviceAccounts.find(id) === undefined ? undefined : (serviceAccountCredentials[id] ??= []),
     ),
     ...collection(`${ORGANIZATION}/service-accounts`, serviceAccounts, ({ data }) => ({

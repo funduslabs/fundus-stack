@@ -333,7 +333,7 @@ describe("a user", () => {
       permissions: ADMIN,
       answers: {
         [`GET ${API}/users/01900000-0000-7626-8f62-000000000000`]: bob,
-        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/mfa`]: {
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/mfa-factors`]: {
           status: 200,
           body: { data: [], links: {} },
         },
@@ -371,7 +371,7 @@ describe("a user", () => {
       permissions: ["platform.view_directory"],
       answers: {
         [`GET ${API}/users/${self}`]: { status: 200, body: { data: user(self) }, etag: '"1"' },
-        [`GET ${API}/users/${self}/mfa`]: {
+        [`GET ${API}/users/${self}/mfa-factors`]: {
           status: 403,
           body: { errors: [{ status: "403", code: "permission_missing" }] },
         },

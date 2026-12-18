@@ -17,7 +17,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "deploy" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
     And the response has the header "ETag"
     And the response has the value "/meta/secret"
@@ -38,7 +38,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "key", "name": "ci", "publicKey": { "kty": "EC", "crv": "P-256", "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU", "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0", "kid": "ci-key" } } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/kind" is "key"
     And the response value "/data/attributes/publicKey/kid" is "ci-key"
@@ -50,7 +50,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "key", "name": "ci" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
@@ -59,7 +59,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "key", "name": "ci", "publicKey": { "kty": "EC", "crv": "P-256", "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU", "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0", "d": "jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE9-E9LI" } } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
@@ -68,19 +68,19 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "deploy", "publicKey": { "kty": "EC", "crv": "P-256", "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU", "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0" } } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
   Scenario: A name is used once among the account's credentials
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 200
     And I remember the response value "/data/0/attributes/name" as "taken"
     Given the request body is:
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "{taken}" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 409
     And the response is the error "name_taken"
     And the response matches the documented schema
@@ -90,23 +90,23 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "second" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
     Given the request body is:
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "third" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 409
     And the response is the error "credential_limit_reached"
     And the response matches the documented schema
-    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/credentials/{robot.credentialId}" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials/{robot.credentialId}" to tenant "acme"
     Then the response status is 204
     Given the request body is:
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "third" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
 
   Scenario: A name is required
@@ -114,7 +114,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
@@ -124,7 +124,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "stolen" } } }
       """
-    When "bob" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
@@ -135,7 +135,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "more" } } }
       """
-    When "robot" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "robot" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
@@ -145,7 +145,7 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "anonymous" } } }
       """
-    When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 401
 
   Scenario: Too many requests are limited
@@ -154,5 +154,5 @@ Feature: Create a client secret or register a public key for a service account
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "again" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 429

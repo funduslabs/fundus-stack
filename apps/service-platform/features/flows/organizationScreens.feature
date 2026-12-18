@@ -77,7 +77,7 @@ Feature: Admins manage users, invitations and the organization in the console
     And I press "Reset" in the dialog on the page
     Then the page shows "Authenticator app of erin reset"
     And the page shows "No authenticator app set up."
-    When "dave" sends GET "/api/platform/v1/organization/users/{erin.id}/mfa" to tenant "globex"
+    When "dave" sends GET "/api/platform/v1/organization/users/{erin.id}/mfa-factors" to tenant "globex"
     Then the response lists 0 resources
 
   Scenario: A member sees the users read-only

@@ -5,7 +5,7 @@ import { sendJsonApi } from "../services/sendJsonApi.ts";
 import { useInvalidateIdentity } from "./useInvalidateIdentity.ts";
 
 /**
- * Signs out another browser of the user (`DELETE /organization/users/{id}/sessions/{sessionId}`).
+ * Signs out another browser of the user (`DELETE /organization/users/{userId}/sessions/{id}`).
  *
  * @returns The mutation.
  */
