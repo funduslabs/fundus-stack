@@ -9,17 +9,20 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 When(
   "the manifest of the product {string} cannot be fetched",
-  function (this: PlatformWorld, product: string) {
-    this.environment.stubProduct.failManifest(product, "unavailable");
+  async function (this: PlatformWorld, product: string) {
+    await this.environment.stubProduct.failManifest(product, "unavailable");
   },
 );
 
-When("the product {string} serves an invalid manifest", function (this: PlatformWorld, product: string) {
-  this.environment.stubProduct.failManifest(product, "invalid");
-});
+When(
+  "the product {string} serves an invalid manifest",
+  async function (this: PlatformWorld, product: string) {
+    await this.environment.stubProduct.failManifest(product, "invalid");
+  },
+);
 
-When("the product {string} serves its manifest again", function (this: PlatformWorld, product: string) {
-  this.environment.stubProduct.failManifest(product);
+When("the product {string} serves its manifest again", async function (this: PlatformWorld, product: string) {
+  await this.environment.stubProduct.failManifest(product);
 });
 
 When(

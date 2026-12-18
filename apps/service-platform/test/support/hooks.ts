@@ -64,7 +64,7 @@ BeforeAll({ timeout: START_TIMEOUT_MS }, async () => {
 
 Before(async function (this: PlatformWorld, { pickle }) {
   if (environment === undefined) throw new Error("The test environment did not start.");
-  environment.stubProduct.clear();
+  await environment.stubProduct.clear();
   environment.otlpCollector.clear();
   initializeWorld(
     this,

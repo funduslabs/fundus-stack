@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
-import { EVENT_STREAM_IDLE_TIMEOUT_MS, FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
+import { EVENT_STREAM_IDLE_TIMEOUT_MS, FORWARD_TIMEOUT_MS } from "./gatewayDurations.ts";
 
 /** Pause between two events of `…/stream/long` and `…/stream/endless`, shorter than the gateway's `durations.forwardIdleTimeout` in the tests. */
 const EVENT_INTERVAL_MS = 400;

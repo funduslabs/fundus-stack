@@ -85,14 +85,14 @@ Given(
 
 Given(
   "the internal subscriber {string} fails the next platform event delivery",
-  function (this: PlatformWorld, subscriber: string) {
-    this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), 1);
+  async function (this: PlatformWorld, subscriber: string) {
+    await this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), 1);
   },
 );
 
 Given(
   "the internal subscriber {string} fails the next {int} platform event deliveries",
-  function (this: PlatformWorld, subscriber: string, count: number) {
-    this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), count);
+  async function (this: PlatformWorld, subscriber: string, count: number) {
+    await this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), count);
   },
 );
