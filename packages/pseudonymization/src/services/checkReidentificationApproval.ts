@@ -1,4 +1,4 @@
-import { type ApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
+import { type IApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
 import { type IActor, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 import { reidentificationSubjectType } from "../constants/reidentificationSubjectType.ts";
@@ -25,13 +25,13 @@ interface ApprovalCheck {
  * product checked the permissions before.
  */
 export function checkReidentificationApproval(
-  approval: ApprovalRequest,
+  approval: IApprovalRequest,
   input: ApprovalCheck,
 ): IResult<void, IError<"reidentification_not_approved">> {
   const { requester } = approval;
   const approvers = new Set(
     approval.decisions
-      .filter((decision) => decision.outcome === "approved" && !decision.byRequester)
+      .filter((decision) => decision.outcome === "approved" && !decision.isByRequester)
       .filter((decision) => isPerson(decision.approver) && !isSame(decision.approver, requester))
       .map((decision) => JSON.stringify([decision.approver.type, decision.approver.id])),
   );
@@ -81,7 +81,7 @@ function isFresh(closedAt: string | undefined, input: ApprovalCheck): boolean {
 }
 
 /** Whether the approval shows as approved at `now`; an invalid `now` does not. */
-function isApprovedAt(approval: ApprovalRequest, now: Date): boolean {
+function isApprovedAt(approval: IApprovalRequest, now: Date): boolean {
   const status = approvalStatusAt(approval, now);
   return status.isOk && status.value === "approved";
 }

@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import { recordDecision } from "./recordDecision.ts";
-import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { DecideApprovalRequestInput } from "../interfaces/DecideApprovalRequestInput.ts";
+import type { IApprovalChange } from "../interfaces/IApprovalChange.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { IApprovalRequestDecision } from "../interfaces/IApprovalRequestDecision.ts";
 
 /**
  * Records an approval. The change is `approved` once the policy's number of
@@ -11,7 +11,7 @@ import type { DecideApprovalRequestInput } from "../interfaces/DecideApprovalReq
  * `approver_is_requester` (four eyes), `already_decided` or `reason_required`.
  */
 export function approveApprovalRequest(
-  input: DecideApprovalRequestInput,
-): IResult<ApprovalChange, ApprovalFailure> {
+  input: IApprovalRequestDecision,
+): IResult<IApprovalChange, IApprovalFailure> {
   return recordDecision({ ...input, outcome: "approved" });
 }

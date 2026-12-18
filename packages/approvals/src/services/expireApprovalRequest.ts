@@ -3,9 +3,9 @@ import { failure } from "../errors/failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { ExpireApprovalRequestInput } from "../interfaces/ExpireApprovalRequestInput.ts";
+import type { IApprovalChange } from "../interfaces/IApprovalChange.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { IExpireApprovalRequestArgs } from "../interfaces/IExpireApprovalRequestArgs.ts";
 
 /**
  * Marks a pending request past its `expiresAt` as expired, e.g. from the
@@ -13,8 +13,8 @@ import type { ExpireApprovalRequestInput } from "../interfaces/ExpireApprovalReq
  * `tenant_mismatch`, `request_closed` or `not_expired`.
  */
 export function expireApprovalRequest(
-  input: ExpireApprovalRequestInput,
-): IResult<ApprovalChange, ApprovalFailure> {
+  input: IExpireApprovalRequestArgs,
+): IResult<IApprovalChange, IApprovalFailure> {
   const { request, tenantId } = input;
   const now = input.now ?? new Date();
   if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");

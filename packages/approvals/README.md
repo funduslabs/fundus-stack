@@ -14,24 +14,24 @@ made before it calls this package.
 | `withdrawApprovalRequest` | Closes a pending request as `withdrawn`, with an optional reason                                                        |
 | `expireApprovalRequest`   | Closes a pending request past `expiresAt` as `expired` (for the product's worker)                                       |
 | `approvalStatusAt`        | Status to show at a time: a pending request past its expiry shows as `expired`                                          |
-| Types                     | `ApprovalRequest`, `ApprovalPolicy`, `ApprovalDecision`, `ApprovalChange`, `ApprovalFailure`, inputs and unions         |
+| Types                     | `IApprovalRequest`, `IApprovalPolicy`, `IApprovalDecision`, `IApprovalChange`, `IApprovalFailure`, inputs and unions    |
 
 Every state-changing function takes one input object, never changes the
-request it is given and returns an `IResult` from `@fundusstack/core`: an `ApprovalChange`
+request it is given and returns an `IResult` from `@fundusstack/core`: an `IApprovalChange`
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
-`decision`), or an `ApprovalFailure` with a stable `code`. Actors are copied
+`decision`), or an `IApprovalFailure` with a stable `code`. Actors are copied
 into the record, so later changes to the caller's objects do not change it.
 `approvalStatusAt(request, now?)` is a query and returns the status as an `IResult` too.
 
 ## Policy
 
-Each request stores the `ApprovalPolicy` it was created with:
+Each request stores the `IApprovalPolicy` it was created with:
 
-| Field               | Values                            | Meaning                                                                         |
-| ------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| `requiredApprovals` | integer 1–100                     | Different principals that must approve                                          |
-| `separation`        | `four_eyes`, `none`               | `four_eyes`: the requester may not decide; `none`: allowed, `byRequester: true` |
-| `decisionReason`    | `always`, `rejection`, `optional` | When a decision needs a reason                                                  |
+| Field               | Values                            | Meaning                                                                           |
+| ------------------- | --------------------------------- | --------------------------------------------------------------------------------- |
+| `requiredApprovals` | integer 1–100                     | Different principals that must approve                                            |
+| `separation`        | `four_eyes`, `none`               | `four_eyes`: the requester may not decide; `none`: allowed, `isByRequester: true` |
+| `decisionReason`    | `always`, `rejection`, `optional` | When a decision needs a reason                                                    |
 
 ## Rules and failures
 

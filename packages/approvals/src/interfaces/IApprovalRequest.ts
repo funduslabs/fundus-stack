@@ -1,31 +1,31 @@
 import type { IActor, IIdentifiedActor } from "@fundusstack/core";
-import type { ApprovalDecision } from "./ApprovalDecision.ts";
-import type { ApprovalPolicy } from "./ApprovalPolicy.ts";
-import type { ApprovalStatus } from "./ApprovalStatus.ts";
-import type { ApprovalSubject } from "./ApprovalSubject.ts";
+import type { IApprovalDecision } from "./IApprovalDecision.ts";
+import type { IApprovalPolicy } from "./IApprovalPolicy.ts";
+import type { IApprovalStatus } from "./IApprovalStatus.ts";
+import type { IApprovalSubject } from "./IApprovalSubject.ts";
 
 /**
  * A request for approval of a product resource. The product stores it in
  * its own tables; every function of this package returns a new record and
  * never changes the one it was given.
  */
-export interface ApprovalRequest {
+export interface IApprovalRequest {
   /** Globally unique id, prefix `apr`. */
   readonly id: string;
   /** Tenant the request belongs to; only principals of this tenant can act on it. */
   readonly tenantId: string;
   /** The resource that needs approval. */
-  readonly subject: ApprovalSubject;
+  readonly subject: IApprovalSubject;
   /** Who asked for approval. */
   readonly requester: IIdentifiedActor;
   /** Why the requester asks. */
   readonly reason: string;
   /** The rules this request follows, fixed when it was created. */
-  readonly policy: ApprovalPolicy;
+  readonly policy: IApprovalPolicy;
   /** Where the request stands. */
-  readonly status: ApprovalStatus;
+  readonly status: IApprovalStatus;
   /** The decisions so far, oldest first. */
-  readonly decisions: readonly ApprovalDecision[];
+  readonly decisions: readonly IApprovalDecision[];
   /** When the request was created, ISO 8601 UTC. */
   readonly createdAt: string;
   /** From when on the request can no longer be decided, ISO 8601 UTC; absent: never. */

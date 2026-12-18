@@ -11,7 +11,7 @@
  * - `already_decided`: this principal has already decided the request.
  * - `reason_required`: the policy requires a reason for this decision.
  */
-export type ApprovalFailureCode =
+export type IApprovalFailureCode =
   | "invalid_request"
   | "tenant_mismatch"
   | "request_closed"

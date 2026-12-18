@@ -6,7 +6,7 @@
  * - `approval_recorded`: one approval was recorded, more are needed.
  * - `approved`, `rejected`, `withdrawn`, `expired`: the request reached that final status.
  */
-export type ApprovalChangeKind =
+export type IApprovalChangeKind =
   | "requested"
   | "approval_recorded"
   | "approved"

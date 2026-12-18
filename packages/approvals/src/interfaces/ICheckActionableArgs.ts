@@ -1,9 +1,9 @@
-import type { ApprovalRequest } from "./ApprovalRequest.ts";
+import type { IApprovalRequest } from "./IApprovalRequest.ts";
 
 /** What `checkActionable` needs. */
-export interface CheckActionableInput {
+export interface ICheckActionableArgs {
   /** The request as stored. */
-  readonly request: ApprovalRequest;
+  readonly request: IApprovalRequest;
   /** Tenant of the acting principal. */
   readonly tenantId: string;
   /** The current time. */

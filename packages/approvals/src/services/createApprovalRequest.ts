@@ -4,9 +4,9 @@ import { failure } from "../errors/failure.ts";
 import { isValidDate } from "./isValidDate.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { CreateApprovalRequestInput } from "../interfaces/CreateApprovalRequestInput.ts";
+import type { IApprovalChange } from "../interfaces/IApprovalChange.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { ICreateApprovalRequestArgs } from "../interfaces/ICreateApprovalRequestArgs.ts";
 
 /**
  * Creates a pending approval request and returns the `requested` change.
@@ -16,8 +16,8 @@ import type { CreateApprovalRequestInput } from "../interfaces/CreateApprovalReq
  * in the future.
  */
 export function createApprovalRequest(
-  input: CreateApprovalRequestInput,
-): IResult<ApprovalChange, ApprovalFailure> {
+  input: ICreateApprovalRequestArgs,
+): IResult<IApprovalChange, IApprovalFailure> {
   const { tenantId, subject, requester, policy, expiresAt } = input;
   const now = input.now ?? new Date();
   const reason = normalizeReason(input.reason);

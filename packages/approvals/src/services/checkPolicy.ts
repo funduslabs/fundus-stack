@@ -1,32 +1,32 @@
 import type { IResult } from "@fundusstack/core";
 import { failure } from "../errors/failure.ts";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { ApprovalPolicy } from "../interfaces/ApprovalPolicy.ts";
-import type { ApprovalReasonRule } from "../interfaces/ApprovalReasonRule.ts";
-import type { ApprovalSeparation } from "../interfaces/ApprovalSeparation.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { IApprovalPolicy } from "../interfaces/IApprovalPolicy.ts";
+import type { IApprovalReasonRule } from "../interfaces/IApprovalReasonRule.ts";
+import type { IApprovalSeparation } from "../interfaces/IApprovalSeparation.ts";
 
 /** Upper bound of `requiredApprovals`, to catch mistakes such as a missing unit. */
 const MAX_REQUIRED_APPROVALS = 100;
 
-/** Valid values of `ApprovalPolicy.separation`. */
+/** Valid values of `IApprovalPolicy.separation`. */
 const SEPARATIONS: readonly unknown[] = [
   "four_eyes",
   "none",
-] as const satisfies readonly ApprovalSeparation[];
+] as const satisfies readonly IApprovalSeparation[];
 
-/** Valid values of `ApprovalPolicy.decisionReason`. */
+/** Valid values of `IApprovalPolicy.decisionReason`. */
 const REASON_RULES: readonly unknown[] = [
   "always",
   "rejection",
   "optional",
-] as const satisfies readonly ApprovalReasonRule[];
+] as const satisfies readonly IApprovalReasonRule[];
 
 /**
  * Checks a policy from configuration or from a stored request, since either
  * may hold values this package does not know. Returns the `invalid_request`
  * failure, or `undefined` when the policy is valid.
  */
-export function checkPolicy(policy: ApprovalPolicy): IResult<never, ApprovalFailure> | undefined {
+export function checkPolicy(policy: IApprovalPolicy): IResult<never, IApprovalFailure> | undefined {
   if (!SEPARATIONS.includes(policy.separation)) {
     return failure("invalid_request", "separation must be four_eyes or none.");
   }

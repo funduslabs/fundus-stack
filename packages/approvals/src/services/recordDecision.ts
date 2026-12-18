@@ -7,19 +7,19 @@ import { isSameActor } from "./isSameActor.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { requiresReason } from "./requiresReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
-import type { ApprovalChangeKind } from "../interfaces/ApprovalChangeKind.ts";
-import type { ApprovalDecision } from "../interfaces/ApprovalDecision.ts";
-import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
-import type { ApprovalRequest } from "../interfaces/ApprovalRequest.ts";
-import type { RecordDecisionInput } from "../interfaces/RecordDecisionInput.ts";
+import type { IApprovalChange } from "../interfaces/IApprovalChange.ts";
+import type { IApprovalChangeKind } from "../interfaces/IApprovalChangeKind.ts";
+import type { IApprovalDecision } from "../interfaces/IApprovalDecision.ts";
+import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
+import type { IApprovalRequest } from "../interfaces/IApprovalRequest.ts";
+import type { IRecordDecisionArgs } from "../interfaces/IRecordDecisionArgs.ts";
 
 /**
  * Applies the decision rules shared by approving and rejecting, and returns
  * the change. A rejection closes the request at once; an approval closes it
  * when the policy's number of approvals is reached.
  */
-export function recordDecision(input: RecordDecisionInput): IResult<ApprovalChange, ApprovalFailure> {
+export function recordDecision(input: IRecordDecisionArgs): IResult<IApprovalChange, IApprovalFailure> {
   const { request, approver, tenantId, outcome } = input;
   const now = input.now ?? new Date();
   const notActionable = checkActionable({ request, tenantId, now });
@@ -27,8 +27,8 @@ export function recordDecision(input: RecordDecisionInput): IResult<ApprovalChan
   const invalidPolicy = checkPolicy(request.policy);
   if (invalidPolicy) return invalidPolicy;
 
-  const byRequester = isSameActor(approver, request.requester);
-  if (byRequester && request.policy.separation === "four_eyes") {
+  const isByRequester = isSameActor(approver, request.requester);
+  if (isByRequester && request.policy.separation === "four_eyes") {
     return failure(
       "approver_is_requester",
       "Four eyes: the requester cannot decide their own approval request.",
@@ -47,22 +47,22 @@ export function recordDecision(input: RecordDecisionInput): IResult<ApprovalChan
 
   const occurredAt = now.toISOString();
   const actor = snapshotActor(approver);
-  const decision: ApprovalDecision = {
+  const decision: IApprovalDecision = {
     approver: actor,
     outcome,
     ...(reason === undefined ? {} : { reason }),
     decidedAt: occurredAt,
-    byRequester,
+    isByRequester,
   };
   const decisions = [...request.decisions, decision];
   const approvals = countApprovers(decisions);
-  const kind: ApprovalChangeKind =
+  const kind: IApprovalChangeKind =
     outcome === "rejected"
       ? "rejected"
       : approvals >= request.policy.requiredApprovals
         ? "approved"
         : "approval_recorded";
-  const updated: ApprovalRequest =
+  const updated: IApprovalRequest =
     kind === "approval_recorded"
       ? { ...request, decisions }
       : { ...request, decisions, status: outcome, closedAt: occurredAt, closedBy: actor };
