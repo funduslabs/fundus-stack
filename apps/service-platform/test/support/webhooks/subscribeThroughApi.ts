@@ -3,7 +3,7 @@ import type { CreatedSubscription } from "../interfaces/CreatedSubscription.ts";
 import type { WebhookSubscriptionInput } from "../interfaces/WebhookSubscriptionInput.ts";
 
 /**
- * Creates a webhook subscription through `POST /webhook/subscriptions`.
+ * Creates a webhook subscription through `POST /webhook-subscriptions`.
  */
 export async function subscribeThroughApi(input: WebhookSubscriptionInput): Promise<CreatedSubscription> {
   const created = (await callAsClient({
@@ -11,7 +11,7 @@ export async function subscribeThroughApi(input: WebhookSubscriptionInput): Prom
     client: input.client,
     method: "POST",
     host: input.tenant.host,
-    path: "/api/platform/v1/webhook/subscriptions",
+    path: "/api/platform/v1/webhook-subscriptions",
     body: {
       data: { type: "webhook-subscriptions", attributes: { url: input.url, eventTypes: input.eventTypes } },
     },

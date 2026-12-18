@@ -11,7 +11,7 @@ import type { WebhookSubscription } from "./WebhookSubscription.ts";
 import type { WebhookSubscriptionFilter } from "./WebhookSubscriptionFilter.ts";
 
 /**
- * The webhook subscriptions of the organisation, `/webhook/subscriptions`.
+ * The webhook subscriptions of the organisation, `/webhook-subscriptions`.
  * Every operation needs `platform.manage_webhooks`; without it lists are
  * empty and single subscriptions not found.
  */
@@ -19,13 +19,13 @@ export interface WebhookSubscriptionsResource extends ListOperations<
   SortedListInput<WebhookSubscriptionFilter>,
   WebhookSubscription
 > {
-  /** `GET /webhook/subscriptions/{id}`, with its `etag`. */
+  /** `GET /webhook-subscriptions/{id}`, with its `etag`. */
   readonly get: (
     id: string,
     options?: RequestOptions,
   ) => Promise<IResult<VersionedWebhookSubscription, ApiError>>;
   /**
-   * `POST /webhook/subscriptions`: the subscription and its signing secret,
+   * `POST /webhook-subscriptions`: the subscription and its signing secret,
    * shown only now. Sent without `Idempotency-Key`, so the platform keeps no
    * copy of the secret for replays.
    */
@@ -33,19 +33,19 @@ export interface WebhookSubscriptionsResource extends ListOperations<
     input: CreateWebhookSubscriptionInput,
     options?: RequestOptions,
   ) => Promise<IResult<WebhookSecret, ApiError>>;
-  /** `PATCH /webhook/subscriptions/{id}` with `If-Match`: changes, disables or enables it. */
+  /** `PATCH /webhook-subscriptions/{id}` with `If-Match`: changes, disables or enables it. */
   readonly update: (
     id: string,
     input: UpdateWebhookSubscriptionInput,
     options?: RequestOptions,
   ) => Promise<IResult<VersionedWebhookSubscription, ApiError>>;
   /**
-   * `POST /webhook/subscriptions/{id}/rotate-secret`: a new signing secret,
+   * `POST /webhook-subscriptions/{id}/rotate-secret`: a new signing secret,
    * shown only now; the old one keeps signing alongside for a while. Sent
    * without `Idempotency-Key`, like `create`.
    */
   readonly rotateSecret: (id: string, options?: RequestOptions) => Promise<IResult<WebhookSecret, ApiError>>;
-  /** `DELETE /webhook/subscriptions/{id}` with `If-Match`: the subscription and its delivery log. */
+  /** `DELETE /webhook-subscriptions/{id}` with `If-Match`: the subscription and its delivery log. */
   readonly delete: (
     id: string,
     input: { readonly etag: string },

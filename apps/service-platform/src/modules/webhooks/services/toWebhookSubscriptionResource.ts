@@ -22,6 +22,6 @@ export function toWebhookSubscriptionResource(
       createdAt: subscription.createdAt.toISOString(),
       updatedAt: subscription.updatedAt.toISOString(),
     },
-    links: { self: `/api/platform/v1/webhook/subscriptions/${subscription.id}` },
+    links: { self: `/api/platform/v1/webhook-subscriptions/${subscription.id}` },
   };
 }

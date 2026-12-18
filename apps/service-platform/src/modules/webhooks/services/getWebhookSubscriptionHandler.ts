@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetWebhookSubscriptionRequest } from "../interfaces/GetWebhookSubscriptionRequest.ts";
 
 /**
- * `GET /webhook/subscriptions/{id}`: one subscription, without its secret.
+ * `GET /webhook-subscriptions/{id}`: one subscription, without its secret.
  *
  * @param context - The request.
  * @param input - The validated request.

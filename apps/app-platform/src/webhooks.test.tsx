@@ -90,11 +90,11 @@ function webhooksApi(
       body,
     });
     const path = url.pathname.slice(API.length);
-    const one = /^\/subscriptions\/([0-9a-f-]{36})(\/rotate-secret)?$/u.exec(path);
-    if (path === "/subscriptions" && request.method === "GET") {
+    const one = /^-subscriptions\/([0-9a-f-]{36})(\/rotate-secret)?$/u.exec(path);
+    if (path === "-subscriptions" && request.method === "GET") {
       return json(200, { data: [...subscriptions.values()].map(resource), links: { next: null } });
     }
-    if (path === "/subscriptions" && request.method === "POST") {
+    if (path === "-subscriptions" && request.method === "POST") {
       if (input.createError !== undefined) return json(422, input.createError);
       const attributes = (body as { data: { attributes: Record<string, unknown> } }).data.attributes;
       const stored = {
@@ -141,14 +141,14 @@ function webhooksApi(
       subscriptions.delete(stored.id);
       return new Response(null, { status: 204 });
     }
-    if (path === "/deliveries") return json(200, { data: deliveries, links: { next: null } });
+    if (path === "-deliveries") return json(200, { data: deliveries, links: { next: null } });
     if (
-      path === "/deliveries/01900000-000e-7310-8000-000000000000/redeliver" &&
+      path === "-deliveries/01900000-000e-7310-8000-000000000000/redeliver" &&
       input.redeliverError !== undefined
     ) {
       return json(409, input.redeliverError);
     }
-    if (path === "/deliveries/01900000-000e-7310-8000-000000000000/redeliver") {
+    if (path === "-deliveries/01900000-000e-7310-8000-000000000000/redeliver") {
       const redelivery = {
         ...deliveries[0],
         id: `01900000-000e-73${deliveries.length + 1}0-8000-000000000000`,
@@ -354,7 +354,7 @@ describe("webhook screens", () => {
     expect(within(log).getByText("204")).toBeTruthy();
     expect(
       api.requests
-        .find((request) => request.path === `${API}/deliveries`)
+        .find((request) => request.path === `${API}-deliveries`)
         ?.search.get("filter[subscription]"),
     ).toBe("01900000-000f-7310-8000-000000000000");
     expect(await violations()).toEqual([]);
@@ -367,7 +367,7 @@ describe("webhook screens", () => {
       api.requests.some(
         (request) =>
           request.method === "POST" &&
-          request.path === `${API}/deliveries/01900000-000e-7310-8000-000000000000/redeliver`,
+          request.path === `${API}-deliveries/01900000-000e-7310-8000-000000000000/redeliver`,
       ),
     ).toBe(true);
   });
@@ -385,7 +385,7 @@ describe("webhook screens", () => {
     const log = await screen.findByRole("table", { name: "Zustellungen dieses Webhooks" });
     await within(log).findByText("Zugestellt");
     const before = api.requests.filter(
-      (request) => request.path === `${API}/subscriptions/01900000-000f-7310-8000-000000000000`,
+      (request) => request.path === `${API}-subscriptions/01900000-000f-7310-8000-000000000000`,
     ).length;
 
     fireEvent.click(await within(log).findByRole("button", { name: /^Erneut zustellen/u }));
@@ -393,7 +393,7 @@ describe("webhook screens", () => {
     await vi.waitFor(() =>
       expect(
         api.requests.filter(
-          (request) => request.path === `${API}/subscriptions/01900000-000f-7310-8000-000000000000`,
+          (request) => request.path === `${API}-subscriptions/01900000-000f-7310-8000-000000000000`,
         ).length,
       ).toBeGreaterThan(before),
     );

@@ -3,7 +3,7 @@ import type { VersionedWebhookSubscription } from "../interfaces/VersionedWebhoo
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
- * One webhook subscription with its `etag` (`GET /webhook/subscriptions/{id}`).
+ * One webhook subscription with its `etag` (`GET /webhook-subscriptions/{id}`).
  * Waits while the id is `undefined`.
  *
  * @param id The id of the resource; the query waits while it is `undefined`.

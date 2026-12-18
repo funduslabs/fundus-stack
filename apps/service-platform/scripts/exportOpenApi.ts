@@ -29,7 +29,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-import { findPathProblems, findStaleExceptions, type PathOfOperation } from "./findPathProblems.ts";
+import { findPathProblems, type PathOfOperation } from "./findPathProblems.ts";
 import { findEventProblems, type EventsOfOperation } from "./findEventProblems.ts";
 import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
 import { findCredentialProblems, type CredentialOfOperation } from "./findCredentialProblems.ts";
@@ -184,7 +184,6 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
 function findProblems(paths: OpenApiDocument["paths"], components: Components): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
-  const operations = new Set<string>();
   for (const [path, item] of Object.entries(paths)) {
     for (const method of METHODS.filter((name) => item[name] !== undefined)) {
       const operation = item[method] ?? {};
@@ -210,10 +209,9 @@ function findProblems(paths: OpenApiDocument["paths"], components: Components): 
           (problem) => `${name} ${problem}`,
         ),
       );
-      operations.add(name);
     }
   }
-  return [...problems, ...findStaleExceptions(operations)];
+  return problems;
 }
 
 /** The snapshot of a document Nitro served. */

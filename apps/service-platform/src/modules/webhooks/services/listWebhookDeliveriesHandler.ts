@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeliveriesRequest.ts";
 
 /**
- * `GET /webhook/deliveries`: a page of the delivery log.
+ * `GET /webhook-deliveries`: a page of the delivery log.
  *
  * @param context - The request.
  * @param input - The validated request.

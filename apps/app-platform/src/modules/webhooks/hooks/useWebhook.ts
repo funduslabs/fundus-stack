@@ -3,7 +3,7 @@ import { useWebhookSubscription } from "@fundusstack/platform-sdk/react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 /**
- * One webhook subscription with its ETag (`GET /webhook/subscriptions/{id}`).
+ * One webhook subscription with its ETag (`GET /webhook-subscriptions/{id}`).
  *
  * @param subscriptionId The id of the subscription.
  * @returns The query of the subscription.

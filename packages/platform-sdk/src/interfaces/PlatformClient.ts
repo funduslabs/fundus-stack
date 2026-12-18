@@ -51,8 +51,8 @@ export interface PlatformClient {
   readonly notifications: NotificationsResource;
   /** The modules of the user interface in their fixed order, `/organization/modules`. */
   readonly modules: ModulesResource;
-  /** Webhook subscriptions of the organisation, `/webhook/subscriptions`. */
+  /** Webhook subscriptions of the organisation, `/webhook-subscriptions`. */
   readonly webhookSubscriptions: WebhookSubscriptionsResource;
-  /** The delivery log of the organisation's webhooks, `/webhook/deliveries`. */
+  /** The delivery log of the organisation's webhooks, `/webhook-deliveries`. */
   readonly webhookDeliveries: WebhookDeliveriesResource;
 }

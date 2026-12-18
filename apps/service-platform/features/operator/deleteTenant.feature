@@ -133,7 +133,7 @@ Feature: Delete a tenant in two steps
     When "carol" sends GET "/api/platform/v1/organization" to tenant "globex"
     Then the response status is 200
 
-  @operation:updateTenant:409 @operation:resendTenantOwnerInvitation:409 @operation:resetTenantOwnerAccess:409
+  @operation:updateTenant:409 @operation:resendOwnerInvitationTenant:409 @operation:resetOwnerAccessTenant:409
   Scenario: A tenant that is being deleted can no longer be changed
     Given a tenant "initech"
     And "olga" sets the status of tenant "initech" to "deletion_due"

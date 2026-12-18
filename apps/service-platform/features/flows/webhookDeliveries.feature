@@ -13,7 +13,7 @@ Feature: Webhook deliveries are retried, logged and guarded
   Scenario: A failing endpoint is retried until the delivery is dead
     Given "alice" subscribed "{webhookReceiver}/failing" of tenant "acme" to "platform.webhook_subscription.created" as "failing"
     When the webhook receiver receives 3 deliveries of "platform.webhook_subscription.created" with the same webhook-id
-    And "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={failing}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    And "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={failing}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
     Then the response value "/data/0/attributes/attempts" is "3"
     And the response value "/data/0/attributes/responseStatus" is "500"
     And the response value "/data/0/attributes/nextAttemptAt" is "null"
@@ -28,16 +28,16 @@ Feature: Webhook deliveries are retried, logged and guarded
     And the delivery value "/data/webhookSubscriptionId" is "{failing}"
     And the delivery value "/data/reason" is "consecutive_failures"
     And the delivery value "/actor/type" is "system"
-    When "alice" sends GET "/api/platform/v1/webhook/subscriptions/{failing}" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-subscriptions/{failing}" to tenant "acme"
     Then the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/disabledReason" is "consecutive_failures"
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[eventType]=platform.team.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[eventType]=platform.team.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
     Then the response value "/data/0/attributes/attempts" is "2"
     And the response value "/data/0/attributes/responseStatus" is "500"
     And the response value "/data/1/attributes/attempts" is "3"
 
   Scenario: A host name that resolves to a forbidden address is not contacted
     Given "alice" subscribed "{webhookReceiverByName}/named" of tenant "acme" to "platform.webhook_subscription.created" as "named"
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={named}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={named}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
     Then the response value "/data/0/attributes/responseStatus" is "null"
     And the webhook receiver receives no delivery of "platform.webhook_subscription.created"

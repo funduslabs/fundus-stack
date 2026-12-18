@@ -17,7 +17,7 @@ const OAUTH_PROTOCOLS: ReadonlySet<string> = new Set([
  */
 const SESSION_FACTOR_CONSENT_PATHS: readonly RegExp[] = [
   /^\/api\/platform\/v1\/auth\/sign-ins(?:\/|$)/u,
-  /^\/api\/platform\/v1\/auth\/invitations\/accept$/u,
+  /^\/api\/platform\/v1\/auth\/invitation-acceptances$/u,
   /^\/api\/platform\/v1\/auth\/sessions(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/mfa-factors(?:\/|$)/u,
   /^\/api\/platform\/v1\/auth\/authorizations(?:\/|$)/u,

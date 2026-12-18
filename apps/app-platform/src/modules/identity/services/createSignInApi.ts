@@ -27,7 +27,7 @@ export function createSignInApi(fetch: PlatformFetch): ISignInApi {
     enrollMfa: (id, name) => post(signInPathOf(id, "enroll-mfa"), "mfa-factors", { name }),
     verifyMfa: (id, submission) => post(signInPathOf(id, "verify-mfa"), "mfa-codes", submission),
     acceptInvitation: (token, displayName) =>
-      post("/api/platform/v1/auth/invitations/accept", "invitation-acceptances", { token, displayName }),
+      post("/api/platform/v1/auth/invitation-acceptances", "invitation-acceptances", { token, displayName }),
     sessionEmail: () => sessionEmailAt(fetch),
     hasSession: () => hasSessionAt(fetch),
   };

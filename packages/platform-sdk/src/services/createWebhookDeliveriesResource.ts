@@ -43,16 +43,16 @@ function relatedId(relationships: unknown, name: string): string | null | undefi
   return typeof data === "object" && "id" in data && typeof data.id === "string" ? data.id : undefined;
 }
 
-/** The delivery log of the organisation's webhooks (`/webhook/deliveries`) and redelivery. */
+/** The delivery log of the organisation's webhooks (`/webhook-deliveries`) and redelivery. */
 export function createWebhookDeliveriesResource(api: PlatformApi): WebhookDeliveriesResource {
-  const operation = "GET /webhook/deliveries";
+  const operation = "GET /webhook-deliveries";
   return {
     ...listOperations(async (input, after, signal) => {
       const query = listQuery(input, after);
       if (!query.isOk) return query;
       return readResourcePage(
         () =>
-          api.GET("/api/platform/v1/webhook/deliveries", {
+          api.GET("/api/platform/v1/webhook-deliveries", {
             params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
@@ -64,10 +64,10 @@ export function createWebhookDeliveriesResource(api: PlatformApi): WebhookDelive
     get: async (id, options) => {
       const checkedId = requireId(id, "webhook delivery");
       if (!checkedId.isOk) return checkedId;
-      const of = "GET /webhook/deliveries/{id}";
+      const of = "GET /webhook-deliveries/{id}";
       const answer = await readDocument(
         () =>
-          api.GET("/api/platform/v1/webhook/deliveries/{id}", {
+          api.GET("/api/platform/v1/webhook-deliveries/{id}", {
             params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
@@ -79,10 +79,10 @@ export function createWebhookDeliveriesResource(api: PlatformApi): WebhookDelive
     redeliver: async (id, options) => {
       const checkedId = requireId(id, "webhook delivery");
       if (!checkedId.isOk) return checkedId;
-      const of = "POST /webhook/deliveries/{id}/redeliver";
+      const of = "POST /webhook-deliveries/{id}/redeliver";
       const answer = await readDocument(
         () =>
-          api.POST("/api/platform/v1/webhook/deliveries/{id}/redeliver", {
+          api.POST("/api/platform/v1/webhook-deliveries/{id}/redeliver", {
             params: {
               path: { id: checkedId.value },
               header: idempotencyHeader(options),

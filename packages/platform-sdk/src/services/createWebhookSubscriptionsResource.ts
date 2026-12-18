@@ -21,12 +21,12 @@ const TYPE = "webhook-subscriptions";
 const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
- * The webhook subscriptions of the organisation (`/webhook/subscriptions`):
+ * The webhook subscriptions of the organisation (`/webhook-subscriptions`):
  * read, create, change, rotate the secret and delete. Reads and changes
  * return the `etag` the next change needs.
  */
 export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSubscriptionsResource {
-  const operation = "GET /webhook/subscriptions";
+  const operation = "GET /webhook-subscriptions";
   /** The subscription of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
@@ -54,7 +54,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
       if (!query.isOk) return query;
       return readResourcePage(
         () =>
-          api.GET("/api/platform/v1/webhook/subscriptions", {
+          api.GET("/api/platform/v1/webhook-subscriptions", {
             params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
@@ -66,10 +66,10 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
     get: async (id, options) => {
       const checkedId = requireId(id, "webhook subscription");
       if (!checkedId.isOk) return checkedId;
-      const of = "GET /webhook/subscriptions/{id}";
+      const of = "GET /webhook-subscriptions/{id}";
       const answer = await readDocument(
         () =>
-          api.GET("/api/platform/v1/webhook/subscriptions/{id}", {
+          api.GET("/api/platform/v1/webhook-subscriptions/{id}", {
             params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
@@ -79,10 +79,10 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
       return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     create: async (input, options) => {
-      const of = "POST /webhook/subscriptions";
+      const of = "POST /webhook-subscriptions";
       const answer = await readDocument(
         () =>
-          api.POST("/api/platform/v1/webhook/subscriptions", {
+          api.POST("/api/platform/v1/webhook-subscriptions", {
             body: {
               data: {
                 type: TYPE,
@@ -104,10 +104,10 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
     update: async (id, { etag, eventTypes, ...attributes }, options) => {
       const checkedId = requireId(id, "webhook subscription");
       if (!checkedId.isOk) return checkedId;
-      const of = "PATCH /webhook/subscriptions/{id}";
+      const of = "PATCH /webhook-subscriptions/{id}";
       const answer = await readDocument(
         () =>
-          api.PATCH("/api/platform/v1/webhook/subscriptions/{id}", {
+          api.PATCH("/api/platform/v1/webhook-subscriptions/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: {
               data: {
@@ -129,10 +129,10 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
     rotateSecret: async (id, options) => {
       const checkedId = requireId(id, "webhook subscription");
       if (!checkedId.isOk) return checkedId;
-      const of = "POST /webhook/subscriptions/{id}/rotate-secret";
+      const of = "POST /webhook-subscriptions/{id}/rotate-secret";
       const answer = await readDocument(
         () =>
-          api.POST("/api/platform/v1/webhook/subscriptions/{id}/rotate-secret", {
+          api.POST("/api/platform/v1/webhook-subscriptions/{id}/rotate-secret", {
             params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
@@ -145,7 +145,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
       const checkedId = requireId(id, "webhook subscription");
       if (!checkedId.isOk) return checkedId;
       const answered = await answerOf(
-        api.DELETE("/api/platform/v1/webhook/subscriptions/{id}", {
+        api.DELETE("/api/platform/v1/webhook-subscriptions/{id}", {
           params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
           headers: jsonApiAccept,
           ...signalOption(options?.signal),

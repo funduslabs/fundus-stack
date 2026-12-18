@@ -7,7 +7,7 @@ import { useRedeliveryFailed } from "./useRedeliveryFailed.ts";
 import { useWebhooksText } from "./useWebhooksText.ts";
 
 /**
- * Delivers deliveries again (`POST /webhook/deliveries/{id}/redeliver`),
+ * Delivers deliveries again (`POST /webhook-deliveries/{id}/redeliver`),
  * each at most once at a time, says how it went in a toast and reads the
  * log again.
  *

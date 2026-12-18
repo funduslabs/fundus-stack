@@ -1,5 +1,5 @@
 /**
- * The filters of `GET /webhook/deliveries`; an empty list matches all.
+ * The filters of `GET /webhook-deliveries`; an empty list matches all.
  */
 export interface DeliveryFilters {
   /** `filter[subscription]`. */

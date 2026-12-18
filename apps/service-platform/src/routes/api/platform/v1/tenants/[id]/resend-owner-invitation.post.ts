@@ -10,16 +10,16 @@ import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { resendTenantOwnerInvitationHandler } from "../../../../../../modules/tenancy/services/resendTenantOwnerInvitationHandler.ts";
-import { resendTenantOwnerInvitationHeadersSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationHeadersSchema.ts";
-import { resendTenantOwnerInvitationPathSchema } from "../../../../../../modules/tenancy/schemas/resendTenantOwnerInvitationPathSchema.ts";
+import { resendOwnerInvitationTenantHandler } from "../../../../../../modules/tenancy/services/resendOwnerInvitationTenantHandler.ts";
+import { resendOwnerInvitationTenantHeadersSchema } from "../../../../../../modules/tenancy/schemas/resendOwnerInvitationTenantHeadersSchema.ts";
+import { resendOwnerInvitationTenantPathSchema } from "../../../../../../modules/tenancy/schemas/resendOwnerInvitationTenantPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "resendTenantOwnerInvitation",
+    operationId: "resendOwnerInvitationTenant",
     tags: ["operator"],
     summary: "Send the owner's invitation again",
     description:
@@ -55,7 +55,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "resendTenantOwnerInvitation",
+      operationId: "resendOwnerInvitationTenant",
       security: [["productJwt"]],
       permission: "operator",
     }),
@@ -67,13 +67,13 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, resendTenantOwnerInvitationPathSchema);
+    const path = await readValidatedPath(event, resendOwnerInvitationTenantPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, resendTenantOwnerInvitationHeadersSchema);
+    const headers = readValidatedHeaders(event, resendOwnerInvitationTenantHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
-    const result = await resendTenantOwnerInvitationHandler(context.value, {
+    const result = await resendOwnerInvitationTenantHandler(context.value, {
       path: path.value,
       headers: headers.value,
       directory: directoryOperations,

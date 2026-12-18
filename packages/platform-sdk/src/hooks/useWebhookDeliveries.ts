@@ -6,7 +6,7 @@ import type { WebhookDeliveryFilter } from "../interfaces/WebhookDeliveryFilter.
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
- * The delivery log of the organisation's webhooks, newest first, page by page (`GET /webhook/deliveries`).
+ * The delivery log of the organisation's webhooks, newest first, page by page (`GET /webhook-deliveries`).
  *
  * @param input The filter, sort and page size of the list.
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.

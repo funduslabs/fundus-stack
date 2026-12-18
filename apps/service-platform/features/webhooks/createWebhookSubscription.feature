@@ -15,7 +15,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "description": "SIEM", "eventTypes": ["platform.webhook_subscription.*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 201
     And the response value "/data/type" is "webhook-subscriptions"
     And the response value "/data/attributes/status" is "active"
@@ -44,7 +44,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"], "status": "disabled" } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/disabledReason" is "manual"
@@ -55,7 +55,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "ftp://example.com/hook", "eventTypes": ["*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/url"
@@ -66,7 +66,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "http://10.0.0.5/hook", "eventTypes": ["*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/url"
@@ -76,7 +76,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.user.*", "User Deactivated"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
@@ -85,7 +85,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.user.*", "notes.*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/eventTypes/1"
@@ -95,7 +95,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": [] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the error source pointer is "/data/attributes/eventTypes"
@@ -107,7 +107,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
-    When "bob" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
@@ -119,14 +119,14 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
-    When "alice" starts sending POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" starts sending POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     And 300 milliseconds pass
     Given the request header "Idempotency-Key" is "running-{scenario}"
     And the request body is:
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 409
     And the response is the error "idempotency_key_in_use"
     And the response matches the documented schema
@@ -138,7 +138,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
-    When I send POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When I send POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
@@ -149,7 +149,7 @@ Feature: Subscribe an endpoint to events
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 429
     And the response is the error "rate_limited"
     And the response matches the documented schema

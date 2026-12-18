@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookSubscriptionsRequest.ts";
 
 /**
- * `GET /webhook/subscriptions`: a page of the organization's subscriptions.
+ * `GET /webhook-subscriptions`: a page of the organization's subscriptions.
  *
  * @param context - The request.
  * @param input - The validated request.

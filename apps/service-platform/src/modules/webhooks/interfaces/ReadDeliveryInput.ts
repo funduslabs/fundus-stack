@@ -1,5 +1,5 @@
 /**
- * What `GET /webhook/deliveries/{id}` asks for.
+ * What `GET /webhook-deliveries/{id}` asks for.
  */
 export interface ReadDeliveryInput {
   /** Id of the delivery. */

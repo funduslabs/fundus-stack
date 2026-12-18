@@ -5,7 +5,7 @@ import type { IUseCreateWebhookArgs } from "../interfaces/IUseCreateWebhookArgs.
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Creates a webhook subscription (`POST /webhook/subscriptions`), without
+ * Creates a webhook subscription (`POST /webhook-subscriptions`), without
  * an `Idempotency-Key`, so the platform keeps no copy of the answer, which
  * holds the secret, for replays. The secret leaves the mutation through
  * `onCreated`, never as its result, so it does not stay in the mutation

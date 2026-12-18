@@ -9,7 +9,7 @@ import type { DeletionEventType } from "./DeletionEventType.ts";
  */
 export interface DeletionConfirmationsResource {
   /**
-   * `GET /deletion-confirmations/{eventType}`: the deletion that runs for the
+   * `GET /deletion-confirmations/{id}`: the deletion that runs for the
    * tenant and the calling service; `404` when none does.
    */
   readonly get: (

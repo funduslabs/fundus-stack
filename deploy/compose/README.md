@@ -144,7 +144,7 @@ to a temporary folder outside the checkout.
 API=http://localhost:3000/api/platform/v1
 JARS=$(mktemp -d)   # rm -r "$JARS" when done
 
-curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/vnd.api+json' $API/auth/invitations/accept \
+curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/vnd.api+json' $API/auth/invitation-acceptances \
   -d '{"data":{"type":"invitation-acceptances","attributes":{"token":"<token>","displayName":"Olivia Owner"}}}'
 curl -s -b "$JARS/owner" $API/auth/me
 ```

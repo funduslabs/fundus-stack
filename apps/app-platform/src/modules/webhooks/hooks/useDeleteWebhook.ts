@@ -8,7 +8,7 @@ import type { IUseDeleteWebhookArgs } from "../interfaces/IUseDeleteWebhookArgs.
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Deletes a subscription with `If-Match` (`DELETE /webhook/subscriptions/{id}`),
+ * Deletes a subscription with `If-Match` (`DELETE /webhook-subscriptions/{id}`),
  * says so in a toast and goes back to the list.
  *
  * @param args The subscription, what closes the confirmation and what reports a failure.

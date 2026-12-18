@@ -11,13 +11,13 @@ import { operationResponses } from "../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { eventsCreateDocumentSchema } from "../../../../modules/events/schemas/eventsCreateDocumentSchema.ts";
 import { eventsDocumentSchema } from "../../../../modules/events/schemas/eventsDocumentSchema.ts";
-import { publishEventHandler } from "../../../../modules/events/services/publishEventHandler.ts";
-import { publishEventHeadersSchema } from "../../../../modules/events/schemas/publishEventHeadersSchema.ts";
+import { createEventHandler } from "../../../../modules/events/services/createEventHandler.ts";
+import { createEventHeadersSchema } from "../../../../modules/events/schemas/createEventHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "publishEvent",
+    operationId: "createEvent",
     tags: ["events"],
     summary: "Deliver an event of the calling service",
     description:
@@ -68,7 +68,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "publishEvent",
+      operationId: "createEvent",
       security: [["productJwt"]],
     }),
     operationResponses({
@@ -81,14 +81,14 @@ export default defineHandler({
     if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, publishEventHeadersSchema);
+    const headers = readValidatedHeaders(event, createEventHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: eventsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await publishEventHandler(context.value, { headers: headers.value, body: body.value });
+    const result = await createEventHandler(context.value, { headers: headers.value, body: body.value });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

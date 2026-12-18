@@ -10,7 +10,7 @@ import { operationMiddleware } from "../../../../../services/operationMiddleware
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { createSubjectEvaluationHandler } from "../../../../../modules/access/services/createSubjectEvaluationHandler.ts";
-import { evaluateHeadersSchema } from "../../../../../modules/access/schemas/evaluateHeadersSchema.ts";
+import { createEvaluationHeadersSchema } from "../../../../../modules/access/schemas/createEvaluationHeadersSchema.ts";
 import { subjectEvaluationsCreateDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsCreateDocumentSchema.ts";
 import { subjectEvaluationsDocumentSchema } from "../../../../../modules/access/schemas/subjectEvaluationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
@@ -66,7 +66,7 @@ export default defineHandler({
     if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, evaluateHeadersSchema);
+    const headers = readValidatedHeaders(event, createEvaluationHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,

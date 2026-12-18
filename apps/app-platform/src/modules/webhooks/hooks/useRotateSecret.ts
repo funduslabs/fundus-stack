@@ -4,7 +4,7 @@ import type { IUseRotateSecretArgs } from "../interfaces/IUseRotateSecretArgs.ts
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Rotates the secret of a subscription (`POST /webhook/subscriptions/{id}/rotate-secret`),
+ * Rotates the secret of a subscription (`POST /webhook-subscriptions/{id}/rotate-secret`),
  * without an `Idempotency-Key`, so the platform keeps no copy of the answer
  * for replays. The new secret leaves the mutation through `onRotated`,
  * never as its result, so it does not stay in the mutation cache.

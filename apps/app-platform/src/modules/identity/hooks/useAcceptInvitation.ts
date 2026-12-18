@@ -8,7 +8,7 @@ import { hasStatus } from "../services/hasStatus.ts";
 import { useBlockedFor } from "./useBlockedFor.ts";
 
 /**
- * Accepts an invitation (`POST /auth/invitations/accept`): a completed
+ * Accepts an invitation (`POST /auth/invitation-acceptances`): a completed
  * sign-in leaves for the console, any other continues with the enrolment
  * the organization requires. After a `429`, accepting stays off until
  * `Retry-After`.
