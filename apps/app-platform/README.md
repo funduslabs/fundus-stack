@@ -399,7 +399,8 @@ The oxlint rules of policy 07 § 7.16 (3) are errors for every file in `src/`,
 and `fundus/no-module-import` keeps domains from importing each other and
 shared folders from importing a domain (§ 7.8 (4), (5)). Only the tests, the
 route stories and `src/testing/` are exempt, until `FUN-209` moves them out of
-`src/`.
+`src/`. The page template `index.html` lies next to `rsbuild.config.ts`,
+outside `src/`, since § 7.3 (1) allows no HTML file there.
 
 ## Development
 
