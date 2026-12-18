@@ -118,10 +118,18 @@ Then(
   },
 );
 
-Then("the customer server on every address received no connection", function (this: PlatformWorld) {
-  ok(this.internalCustomerServer, "The scenario has no customer server on every address.");
-  equal(this.internalCustomerServer.connections(), 0);
-});
+Then(
+  "no client of {string} reached the customer server on every address",
+  function (this: PlatformWorld, tenant: string) {
+    ok(this.internalCustomerServer, "The scenario has no customer server on every address.");
+    // It trusts only the tenant's authority, so every client that completed a handshake is one of the tenant.
+    deepEqual(
+      this.internalCustomerServer.clients(),
+      [],
+      `A client of ${tenant} reached the customer server.`,
+    );
+  },
+);
 
 After(async function (this: PlatformWorld) {
   await this.customerServer?.close();

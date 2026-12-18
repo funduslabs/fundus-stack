@@ -37,8 +37,17 @@ Then(
   "{string} has {int} mails with the subject {string} that list {string}",
   async function (this: PlatformWorld, alias: string, count: number, subject: string, template: string) {
     const to = requirePrincipal(this, alias).email;
+    const text = interpolate(template, this.values);
+    // The mails that are due first, however slow the round; then a while in which no further one may come.
+    await waitUntil(
+      async () => (await mailsContaining(this, { to, subject, text })).length >= count || undefined,
+      {
+        timeoutMs: 10_000,
+        description: `${count} mails to ${to} that list "${text}"`,
+      },
+    );
     await sleep(ABSENCE_WAIT_MS);
-    const mails = await mailsContaining(this, { to, subject, text: interpolate(template, this.values) });
+    const mails = await mailsContaining(this, { to, subject, text });
     equal(mails.length, count);
   },
 );

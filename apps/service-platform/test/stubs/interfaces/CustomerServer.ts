@@ -22,8 +22,12 @@ export interface CustomerServer {
     | undefined;
   /** How many requests it received. */
   readonly requests: () => number;
-  /** How many connections it accepted, whether or not they became a request. */
-  readonly connections: () => number;
+  /**
+   * The common name of the client certificate of each handshake it
+   * completed, whether or not a request followed. Clients without a
+   * certificate of the trusted authority complete none.
+   */
+  readonly clients: () => readonly string[];
   /** Stops it. */
   readonly close: () => Promise<void>;
 }
