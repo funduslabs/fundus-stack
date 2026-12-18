@@ -18,12 +18,17 @@ export default defineConfig({
   serverEntry: false,
   // Only the options of Nitro's server, which it reads from the module of
   // its server entry: HTTPS with a client certificate of the internal
-  // authority with `platform.http.tls` (`src/config/serverOptionsOf.ts`).
+  // authority with `platform.http.tls` (`src/config/serverOptionsOf.ts`),
+  // and `silent`: srvx prints no start and stop lines, which are no JSON
+  // (policy § 10.2 (2)); the plugin logs both.
   virtual: {
+    // Nitro's handlers of unhandled rejections and uncaught exceptions print the
+    // whole error; `logProcessErrors` of the plugin logs them instead.
+    "#nitro/runtime/error/hooks": "export function trapUnhandledErrors() {}",
     "#nitro/virtual/server-entry": `import { serverOptionsOf } from ${JSON.stringify(serverOptionsModule)};
 const options = serverOptionsOf();
 if (!options.isOk) throw new Error(options.error.detail, { cause: options.error.cause });
-export const serverEntryOptions = options.value;
+export const serverEntryOptions = { ...options.value, silent: true };
 export const serverEntryExports = {};
 export const builtinWorkerExports = {};`,
   },

@@ -6,10 +6,10 @@ const MAX_INTERVAL_MS = 2_147_483_647;
 
 /**
  * zod schema of the `telemetry` key a service puts in its section of
- * `fundus.config.yaml` (ADR G-0011 §10). Both parts are off until
- * configured: without `otlp` nothing leaves the process, without
- * `prometheus` no port is opened. The Prometheus endpoint has no
- * authentication, so it listens on loopback unless `host` says otherwise.
+ * `fundus.config.yaml` (ADR G-0011 §10). The Prometheus endpoint is on by
+ * default, on port 9464 of every address, so Prometheus can scrape every
+ * replica (policy § 10.2 (1)); it has no authentication, so the port is
+ * never published with the API. Without `otlp` nothing leaves the process.
  * Use an `https` endpoint when `headers` carry credentials. Header values that are secrets are
  * references such as `${env:NAME}`.
  */
@@ -23,7 +23,7 @@ export const telemetryConfigSchema: z.ZodPrefault<
         sampleRatio: z.ZodDefault<z.ZodNumber>;
       }>
     >;
-    prometheus: z.ZodOptional<
+    prometheus: z.ZodPrefault<
       z.ZodObject<{
         port: z.ZodDefault<z.ZodNumber>;
         host: z.ZodDefault<z.ZodString>;
@@ -57,14 +57,14 @@ export const telemetryConfigSchema: z.ZodPrefault<
         sampleRatio: z.number().min(0).max(1).default(1),
       })
       .optional(),
-    /** The Prometheus endpoint `GET /metrics` on a port of its own, never the service port. */
+    /** The Prometheus endpoint `GET /metrics` on a port of its own, never the service port; always on. */
     prometheus: z
       .object({
         /** Port of the endpoint; `0` picks a free one. */
         port: z.number().int().min(0).max(65_535).default(9464),
-        /** Address the endpoint listens on; loopback unless set, e.g. `0.0.0.0` on a private scrape network. */
-        host: z.string().min(1).default("127.0.0.1"),
+        /** Address the endpoint listens on; every address unless set, e.g. `127.0.0.1` on a developer's machine. */
+        host: z.string().min(1).default("0.0.0.0"),
       })
-      .optional(),
+      .prefault({}),
   })
   .prefault({});

@@ -16,3 +16,9 @@ gateway:
     # Never reached. Name the networks of your own machine's containers here.
     clusterNetworks:
       - 172.17.0.0/16
+  telemetry:
+    # Prometheus scrapes GET http://127.0.0.1:9465/metrics; 9464, the default,
+    # is service-platform's on this machine.
+    prometheus:
+      port: 9465
+      host: 127.0.0.1

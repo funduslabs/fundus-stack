@@ -1,4 +1,5 @@
 import { err, ok } from "@fundusstack/core";
+import { logProcessErrors } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
 import { startApplication } from "../services/startApplication.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
@@ -123,6 +124,7 @@ const httpOperations: HttpOperations = {
  * clients (`closeClients`) and flushes traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
+  logProcessErrors({ nitroApp, logger: useLogger() });
   useServerApplication();
   useDataKeys();
   useInternalFetch();

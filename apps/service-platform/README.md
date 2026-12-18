@@ -186,7 +186,7 @@ exits with `1` and says why on stderr.
 | `/api/platform/v1/…`, `/.well-known/…`        | the operations of the route files in `src/routes/`                                                                       |
 | `GET /_openapi.json`                          | the OpenAPI document Nitro builds from the route metadata                                                                |
 | `/api/<slug>/…`                               | admission of a call to the product `<slug>`, for `service-gateway` only                                                  |
-| `GET /metrics` on `telemetry.prometheus.port` | Prometheus metrics, on a port of its own (off until configured)                                                          |
+| `GET /metrics` on `telemetry.prometheus.port` | Prometheus metrics, on a port of its own (`9464` of every address by default)                                            |
 
 Every request runs in an OpenTelemetry span named after its operation
 (`@fundusstack/server`, `createTelemetry`): it continues the caller's
@@ -202,9 +202,9 @@ linking to it. A delivery to an internal subscriber carries the event's
 `traceparent` in the body and the attempt's span as `traceparent` header;
 deliveries to tenant subscriptions and the realtime channel carry neither
 `traceparent` nor `tracestate` (`withoutTraceContext`).
-`platform.telemetry.otlp` exports traces and metrics to a collector,
-`platform.telemetry.prometheus` opens the Prometheus endpoint; both are off
-until configured. The endpoint has its own port, so neither the routes nor
+`platform.telemetry.otlp` exports traces and metrics to a collector (off
+until configured); the Prometheus endpoint is always open, on
+`platform.telemetry.prometheus` (port `9464` of every address by default). The endpoint has its own port, so neither the routes nor
 the admission serve it.
 
 Health and version are routes like the API operations (tag `system`), but

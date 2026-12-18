@@ -314,7 +314,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.revocationCheck`         | `5s`    | How often an event stream checks whether its credential is revoked                    |
 | `durations.tenantCache`             | `5s`    | How long what a host is stays cached; `0ms` asks every time                           |
 | `durations.readinessTimeout`        | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check         |
-| `telemetry`                         | off     | OTLP export and the Prometheus endpoint, as in `service-platform`                     |
+| `telemetry`                         | —       | OTLP export (off) and the Prometheus endpoint (`9464`), as in `service-platform`      |
 | `tls`                               | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                    |
 | `wayOut.port`                       | —       | Port of the [way out](#way-out); required                                             |
 | `wayOut.host`                       | all     | Address it listens on                                                                 |
