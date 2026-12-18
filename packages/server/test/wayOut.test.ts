@@ -42,6 +42,14 @@ describe("createWayOutFetch", () => {
     ]);
   });
 
+  it("asks the gateway to refuse private networks only when the call says so", async () => {
+    const { send, sent } = wayOutAnswering(() => new Response("ok"));
+    await send("https://keys.example/jwks", { refusePrivateNetworks: true });
+    await send("https://keys.example/jwks");
+    expect(sent[0]?.init.headers["x-fundus-private-networks"]).toBe("refuse");
+    expect(sent[1]?.init.headers).not.toHaveProperty("x-fundus-private-networks");
+  });
+
   it("streams a body", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     await send("http://10.0.0.5/upload", { method: "PUT", body: new Blob(["data"]).stream() });
