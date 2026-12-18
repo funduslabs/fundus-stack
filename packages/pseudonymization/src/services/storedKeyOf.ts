@@ -1,11 +1,11 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { PseudonymKeyInput } from "../interfaces/PseudonymKeyInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
 /** The key of a version that has data under it; `pseudonym_key_missing` when it is not stored. */
 export async function storedKeyOf(
-  context: PseudonymizerContext,
-  input: PseudonymKeyInput,
+  context: IPseudonymizerContext,
+  input: IPseudonymKey,
 ): Promise<IResult<Uint8Array, IError>> {
   const key = await context.keys.keyOf(input);
   if (!key.isOk) return key;

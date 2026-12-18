@@ -1,7 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { TenantWorkInput } from "../interfaces/TenantWorkInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { ITenantWork } from "../interfaces/ITenantWork.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
 /**
  * Tenant purge when the product deletes the data of a tenant for good (ADR 0013 §5.5), first step, in
@@ -12,8 +12,8 @@ import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts
  * stays until `finishTenantPurge`, so a rollback loses no fence.
  */
 export async function purgeTenant(
-  context: PseudonymizerContext,
-  input: TenantWorkInput,
+  context: IPseudonymizerContext,
+  input: ITenantWork,
 ): Promise<IResult<void, IError>> {
   const { sql, tenantId } = input;
   const checked = await checkTenantTransaction(sql, tenantId);

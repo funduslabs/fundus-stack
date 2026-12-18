@@ -2,11 +2,11 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { keyVersionsOf } from "../services/keyVersionsOf.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { KeyRotationProgress } from "../interfaces/KeyRotationProgress.ts";
-import type { RotateKeysInput } from "../interfaces/RotateKeysInput.ts";
+import type { IKeyRotationProgress } from "../interfaces/IKeyRotationProgress.ts";
+import type { IRotateKeysArgs } from "../interfaces/IRotateKeysArgs.ts";
 import { lockSubject } from "./lockSubject.ts";
 import { lookupOf } from "../services/lookupOf.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 import { decryptSubject } from "../services/decryptSubject.ts";
 import { encryptSubject } from "../services/encryptSubject.ts";
@@ -22,9 +22,9 @@ const DEFAULT_BATCH_SIZE = 100;
  * cannot deadlock with a writer waiting for one.
  */
 export async function rotateKeys(
-  context: PseudonymizerContext,
-  input: RotateKeysInput,
-): Promise<IResult<KeyRotationProgress, IError>> {
+  context: IPseudonymizerContext,
+  input: IRotateKeysArgs,
+): Promise<IResult<IKeyRotationProgress, IError>> {
   const { sql, tenantId } = input;
   const transaction = await checkTenantTransaction(sql, tenantId);
   if (!transaction.isOk) return transaction;
@@ -38,7 +38,7 @@ export async function rotateKeys(
     [tenantId],
   );
   const seen = keyVersionsOf(row);
-  if (row === undefined || seen.previous === undefined) return ok({ rotated: 0, done: true });
+  if (row === undefined || seen.previous === undefined) return ok({ rotated: 0, isDone: true });
   const [left] = await sql.query(
     `select 1 from ${names.mapping} where tenant_id = $1 and key_version = $2 limit 1`,
     [tenantId, seen.previous],
@@ -50,11 +50,11 @@ export async function rotateKeys(
        and not exists (select 1 from ${names.mapping} where tenant_id = $1 and key_version = $2)`,
       [tenantId, seen.previous],
     );
-    return ok({ rotated: 0, done: true });
+    return ok({ rotated: 0, isDone: true });
   }
   const versions = await activeKeyVersions(context, sql, tenantId);
   if (!versions.isOk) return versions;
-  if (versions.value.previous === undefined) return ok({ rotated: 0, done: true });
+  if (versions.value.previous === undefined) return ok({ rotated: 0, isDone: true });
   return rotateBatch(context, input, {
     previous: versions.value.previous,
     current: versions.value.current,
@@ -64,10 +64,10 @@ export async function rotateKeys(
 
 /** Moves one batch of mapping rows from the previous key version to the current one. */
 async function rotateBatch(
-  context: PseudonymizerContext,
-  { sql, tenantId }: RotateKeysInput,
+  context: IPseudonymizerContext,
+  { sql, tenantId }: IRotateKeysArgs,
   versions: { readonly previous: number; readonly current: number; readonly batchSize: number },
-): Promise<IResult<KeyRotationProgress, IError>> {
+): Promise<IResult<IKeyRotationProgress, IError>> {
   const { names } = context;
   const { previous, current } = versions;
   const previousKey = await storedKeyOf(context, { sql, tenantId, version: previous });
@@ -103,5 +103,5 @@ async function rotateBatch(
     );
     rotated += updated.length;
   }
-  return ok({ rotated, done: false });
+  return ok({ rotated, isDone: false });
 }

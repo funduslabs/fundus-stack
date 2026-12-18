@@ -1,7 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkNotPurged } from "./checkNotPurged.ts";
 import { keyVersionsOf } from "./keyVersionsOf.ts";
-import type { KeyVersions } from "../interfaces/KeyVersions.ts";
+import type { IKeyVersions } from "../interfaces/IKeyVersions.ts";
 
 /**
  * The versions of a key versions row that may rotate to `version`: the
@@ -11,7 +11,7 @@ import type { KeyVersions } from "../interfaces/KeyVersions.ts";
 export function rotatableVersionsOf(
   row: Readonly<Record<string, unknown>> | undefined,
   version: number,
-): IResult<KeyVersions, IError<"tenant_purged" | "rotation_running" | "bad_request">> {
+): IResult<IKeyVersions, IError<"tenant_purged" | "rotation_running" | "bad_request">> {
   const notPurged = checkNotPurged(row);
   if (!notPurged.isOk) return notPurged;
   const versions = keyVersionsOf(row);

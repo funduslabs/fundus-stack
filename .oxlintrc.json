@@ -449,7 +449,12 @@
       }
     },
     {
-      "files": ["packages/approvals/src/**", "packages/config/src/**", "packages/core/src/**"],
+      "files": [
+        "packages/approvals/src/**",
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/pseudonymization/src/**"
+      ],
       "rules": {
         "fundus/names": "error",
         "fundus/types": "error"

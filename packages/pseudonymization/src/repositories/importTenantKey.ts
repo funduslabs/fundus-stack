@@ -5,8 +5,8 @@ import { checkKeyVersion } from "../services/checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { findTenantKey } from "./findTenantKey.ts";
 import { insertTenantKey } from "./insertTenantKey.ts";
-import type { ImportPseudonymKeyInput } from "../interfaces/ImportPseudonymKeyInput.ts";
-import type { SqlPseudonymKeysInput } from "../interfaces/SqlPseudonymKeysInput.ts";
+import type { IImportTenantKeyArgs } from "../interfaces/IImportTenantKeyArgs.ts";
+import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
 import { namesOf } from "../services/namesOf.ts";
 
 /** Bytes of a tenant key. */
@@ -14,8 +14,8 @@ const KEY_BYTES = 32;
 
 /** `SqlPseudonymKeys.importKey`: stores a key that exists already, never over another one. */
 export async function importTenantKey(
-  store: SqlPseudonymKeysInput,
-  input: ImportPseudonymKeyInput,
+  store: IPseudonymKeyStore,
+  input: IImportTenantKeyArgs,
 ): Promise<IResult<void, IError>> {
   const { sql, tenantId, version, key } = input;
   const checkedVersion = checkKeyVersion(version);

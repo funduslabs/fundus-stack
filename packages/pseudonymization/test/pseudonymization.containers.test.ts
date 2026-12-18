@@ -27,14 +27,14 @@ import {
   createPseudonymizer as createPseudonymizerResult,
   createSqlErasureJournal as createSqlErasureJournalResult,
   createSqlPseudonymKeys as createSqlPseudonymKeysResult,
-  type ErasureJournal,
+  type IErasureJournal,
   erasureJournalMigrationSql as erasureJournalMigrationSqlResult,
   isPseudonym,
-  type PseudonymSql,
+  type IPseudonymSql,
   pseudonymMigrationSql as pseudonymMigrationSqlResult,
   pseudonymTenantKeyMigrationSql as pseudonymTenantKeyMigrationSqlResult,
-  reidentificationSubjectType,
-  type SqlPseudonymKeys,
+  REIDENTIFICATION_SUBJECT_TYPE,
+  type ISqlPseudonymKeys,
 } from "@fundusstack/pseudonymization";
 import { unwrapped, valueOf } from "./support/unwrapped.ts";
 
@@ -89,7 +89,7 @@ const dataKeyStore = createMemoryDataKeyStore();
 let dataKeysInput: DataKeysInput;
 let dataKeys: DataKeys;
 /** The tenant keys as the pseudonymizer gets them, and as the tests call them. */
-let sqlKeys: SqlPseudonymKeys;
+let sqlKeys: ISqlPseudonymKeys;
 let keys: ReturnType<typeof createSqlPseudonymKeys>;
 let keyDirectory: string;
 
@@ -99,14 +99,14 @@ let journalDatabase: Sql;
 let superuser: Sql;
 let pseudonymizer: ReturnType<typeof createPseudonymizer>;
 /** The erasure journal as the pseudonymizer gets it, and as the tests call it. */
-let sqlJournal: ErasureJournal;
+let sqlJournal: IErasureJournal;
 let journal: ReturnType<typeof createSqlErasureJournal>;
 
 /** Runs work in a READ COMMITTED transaction of one tenant, the way a service's tenant transaction does. */
 function inTenantTransaction<T>(
   sql: Sql,
   tenantId: string,
-  work: (tx: PseudonymSql) => Promise<T>,
+  work: (tx: IPseudonymSql) => Promise<T>,
 ): Promise<T> {
   return sql.begin(async (transaction) => {
     await transaction`select set_config('app.tenant_id', ${tenantId}, true)`;
@@ -114,7 +114,7 @@ function inTenantTransaction<T>(
   }) as Promise<T>;
 }
 
-function inProduct<T>(tenantId: string, work: (sql: PseudonymSql) => Promise<T>): Promise<T> {
+function inProduct<T>(tenantId: string, work: (sql: IPseudonymSql) => Promise<T>): Promise<T> {
   return inTenantTransaction(product, tenantId, work);
 }
 
@@ -132,7 +132,7 @@ async function rotateToEnd(tenantId: string, batchSize = 2): Promise<number> {
   for (;;) {
     const step = await inProduct(tenantId, (sql) => pseudonymizer.rotateKeys({ sql, tenantId, batchSize }));
     rotated += step.rotated;
-    if (step.done) return rotated;
+    if (step.isDone) return rotated;
   }
 }
 
@@ -146,7 +146,7 @@ function mappingRows(tenantId: string) {
 function approvalFor(tenantId: string, pseudonym: string): IApprovalRequest {
   const created = createApprovalRequest({
     tenantId,
-    subject: { type: reidentificationSubjectType, id: pseudonym },
+    subject: { type: REIDENTIFICATION_SUBJECT_TYPE, id: pseudonym },
     requester: REQUESTER,
     reason: "Suspected data exfiltration",
     policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
@@ -427,7 +427,7 @@ describe("forget", () => {
     expect((await mappingRows("ten_a")).map((row) => row.pseudonym)).toContain(pseudonym);
     await expect(reidentify("ten_a", pseudonym)).rejects.toMatchObject({ code: "pseudonym_not_found" });
     await expect(assign("ten_a", "usr_judy")).rejects.toMatchObject({ code: "pseudonym_subject_erased" });
-    expect(await forget("ten_a", "usr_judy")).toEqual({ deleted: true });
+    expect(await forget("ten_a", "usr_judy")).toEqual({ isDeleted: true });
   });
 
   it("never discloses a subject erased concurrently", async () => {
@@ -446,8 +446,8 @@ describe("forget", () => {
 
   it("deletes the mapping row and fences the subject, idempotently", async () => {
     const pseudonym = await assign("ten_a", "usr_heidi");
-    expect(await forget("ten_a", "usr_heidi")).toEqual({ deleted: true });
-    expect(await forget("ten_a", "usr_heidi")).toEqual({ deleted: false });
+    expect(await forget("ten_a", "usr_heidi")).toEqual({ isDeleted: true });
+    expect(await forget("ten_a", "usr_heidi")).toEqual({ isDeleted: false });
     expect((await mappingRows("ten_a")).map((row) => row.pseudonym)).not.toContain(pseudonym);
     await expect(assign("ten_a", "usr_heidi")).rejects.toMatchObject({ code: "pseudonym_subject_erased" });
     await expect(reidentify("ten_a", pseudonym)).rejects.toMatchObject({ code: "pseudonym_not_found" });
@@ -508,7 +508,7 @@ describe("key rotation", () => {
       inProduct("ten_s", (sql) => pseudonymizer.forget({ sql, tenantId: "ten_s", userId: "usr_s5" })),
       rotateToEnd("ten_s", 1),
     ]);
-    expect(erased.slice(0, 2)).toEqual([{ deleted: true }, { deleted: true }]);
+    expect(erased.slice(0, 2)).toEqual([{ isDeleted: true }, { isDeleted: true }]);
     const rows = await mappingRows("ten_s");
     expect(rows.map((row) => row.pseudonym).toSorted()).toEqual(pseudonyms.slice(1, 5).toSorted());
     expect(new Set(rows.map((row) => row.key_version))).toEqual(new Set([2]));
@@ -597,7 +597,7 @@ describe("purgeTenant", () => {
     await expect(assign("ten_p", "usr_p3")).rejects.toMatchObject({ code: "tenant_purged" });
     await expect(startRotation("ten_p", 4)).rejects.toMatchObject({ code: "tenant_purged" });
     await expect(importKey("ten_p", randomBytes(32))).rejects.toMatchObject({ code: "tenant_purged" });
-    expect(await forget("ten_p", "usr_p3")).toEqual({ deleted: false });
+    expect(await forget("ten_p", "usr_p3")).toEqual({ isDeleted: false });
     await inProduct("ten_p", (sql) => pseudonymizer.replayErasureJournal({ sql, tenantId: "ten_p" }));
     expect(await keyRows("ten_p")).toHaveLength(0);
     expect(await journal.entries({ tenantId: "ten_p" })).not.toHaveLength(0);

@@ -1,9 +1,9 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { ErasureJournal } from "../interfaces/ErasureJournal.ts";
-import type { ErasureJournalEntry } from "../interfaces/ErasureJournalEntry.ts";
-import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
-import type { SqlErasureJournalInput } from "../interfaces/SqlErasureJournalInput.ts";
+import type { IErasureJournal } from "../interfaces/IErasureJournal.ts";
+import type { IErasureJournalEntry } from "../interfaces/IErasureJournalEntry.ts";
+import type { IPseudonymSql } from "../interfaces/IPseudonymSql.ts";
+import type { ICreateSqlErasureJournalArgs } from "../interfaces/ICreateSqlErasureJournalArgs.ts";
 import { tableNamesOf } from "../services/tableNamesOf.ts";
 
 /**
@@ -12,16 +12,16 @@ import { tableNamesOf } from "../services/tableNamesOf.ts";
  * operation runs in its own tenant transaction of that database.
  */
 export function createSqlErasureJournal(
-  input: SqlErasureJournalInput,
-): IResult<ErasureJournal, IError<"invalid_config">> {
+  input: ICreateSqlErasureJournalArgs,
+): IResult<IErasureJournal, IError<"invalid_config">> {
   const names = tableNamesOf(input.tables);
   if (!names.isOk) return names;
   const { erasure } = names.value;
   // Row-level security would silently hide entries of a transaction of another tenant.
-  const inTenantTransaction = <T>(
+  const inTenantTransaction = <TValue>(
     tenantId: string,
-    work: (sql: PseudonymSql) => Promise<IResult<T, IError>>,
-  ): Promise<IResult<T, IError>> =>
+    work: (sql: IPseudonymSql) => Promise<IResult<TValue, IError>>,
+  ): Promise<IResult<TValue, IError>> =>
     input.inTenantTransaction(tenantId, async (sql) => {
       const checked = await checkTenantTransaction(sql, tenantId);
       return checked.isOk ? work(sql) : checked;
@@ -61,7 +61,7 @@ export function createSqlErasureJournal(
           [tenantId],
         );
         return ok(
-          rows.map((row): ErasureJournalEntry => ({
+          rows.map((row): IErasureJournalEntry => ({
             tenantId,
             keyVersion: Number(row["key_version"]),
             lookup: String(row["lookup"]),

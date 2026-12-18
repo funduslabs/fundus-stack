@@ -5,15 +5,15 @@ import {
   createPseudonym,
   createPseudonymizer as createPseudonymizerResult,
   createSqlPseudonymKeys as createSqlPseudonymKeysResult,
-  type ErasureJournal,
+  type IErasureJournal,
   erasureJournalMigrationSql as erasureJournalMigrationSqlResult,
   isPseudonym,
-  type PseudonymKeys,
-  type PseudonymSql,
+  type IPseudonymKeys,
+  type IPseudonymSql,
   pseudonymMigrationSql as pseudonymMigrationSqlResult,
   pseudonymTenantKeyMigrationSql as pseudonymTenantKeyMigrationSqlResult,
   pseudonymousActor as pseudonymousActorResult,
-  reidentificationSubjectType,
+  REIDENTIFICATION_SUBJECT_TYPE,
 } from "@fundusstack/pseudonymization";
 import { unwrapped } from "./support/unwrapped.ts";
 
@@ -40,11 +40,11 @@ const REQUESTER: IIdentifiedActor = { type: "user", id: "usr_requester" };
 const APPROVER: IIdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** A transaction that must not be reached: the call fails before any SQL. */
-const unreachableSql: PseudonymSql = {
+const unreachableSql: IPseudonymSql = {
   query: () => Promise.reject(new Error("no SQL expected")),
 };
 
-const unusedJournal: ErasureJournal = {
+const unusedJournal: IErasureJournal = {
   append: () => Promise.reject(new Error("unused")),
   contains: () => Promise.reject(new Error("unused")),
   entries: () => Promise.reject(new Error("unused")),
@@ -52,7 +52,7 @@ const unusedJournal: ErasureJournal = {
   purge: () => Promise.reject(new Error("unused")),
 };
 
-const unusedKeys: PseudonymKeys = {
+const unusedKeys: IPseudonymKeys = {
   keyOf: () => Promise.reject(new Error("unused")),
   createKey: () => Promise.reject(new Error("unused")),
   versionsOf: () => Promise.reject(new Error("unused")),
@@ -70,7 +70,7 @@ const pseudonymizer = createPseudonymizer({
 function approvedRequest(pseudonym: string, overrides: Partial<IApprovalRequest> = {}): IApprovalRequest {
   const created = createApprovalRequest({
     tenantId: TENANT,
-    subject: { type: reidentificationSubjectType, id: pseudonym },
+    subject: { type: REIDENTIFICATION_SUBJECT_TYPE, id: pseudonym },
     requester: REQUESTER,
     reason: "Suspected data exfiltration",
     policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
@@ -284,7 +284,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
   it("refuses an approver whose snapshot is a pseudonym", async () => {
     const created = createApprovalRequest({
       tenantId: TENANT,
-      subject: { type: reidentificationSubjectType, id: pseudonym },
+      subject: { type: REIDENTIFICATION_SUBJECT_TYPE, id: pseudonym },
       requester: REQUESTER,
       reason: "Suspected data exfiltration",
       policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },

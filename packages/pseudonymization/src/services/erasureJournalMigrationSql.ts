@@ -1,5 +1,5 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { PseudonymMigrationInput } from "../interfaces/PseudonymMigrationInput.ts";
+import type { IPseudonymMigration } from "../interfaces/IPseudonymMigration.ts";
 import { checkName } from "./checkName.ts";
 import { tableNamesOf } from "./tableNamesOf.ts";
 import { tenantIsolationSql } from "./tenantIsolationSql.ts";
@@ -11,7 +11,7 @@ import { tenantIsolationSql } from "./tenantIsolationSql.ts";
  * delete them.
  */
 export function erasureJournalMigrationSql(
-  input: PseudonymMigrationInput,
+  input: IPseudonymMigration,
 ): IResult<string, IError<"invalid_config">> {
   const checked = tableNamesOf(input);
   if (!checked.isOk) return checked;

@@ -3,10 +3,10 @@ import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "../services/checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { createPseudonym } from "../services/createPseudonym.ts";
-import type { SubjectInput } from "../interfaces/SubjectInput.ts";
+import type { ISubject } from "../interfaces/ISubject.ts";
 import { isErased } from "../services/isErased.ts";
 import { lockSubject } from "./lockSubject.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 import { encryptSubject } from "../services/encryptSubject.ts";
 import { subjectLookups } from "../services/subjectLookups.ts";
@@ -17,8 +17,8 @@ import { subjectLookups } from "../services/subjectLookups.ts";
  * else a new random pseudonym under the current version.
  */
 export async function assignPseudonym(
-  context: PseudonymizerContext,
-  input: SubjectInput,
+  context: IPseudonymizerContext,
+  input: ISubject,
 ): Promise<IResult<string, IError>> {
   const { sql, tenantId, userId } = input;
   const subject = checkSubject(tenantId, userId);

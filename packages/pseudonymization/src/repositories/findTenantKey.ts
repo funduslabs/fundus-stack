@@ -1,14 +1,14 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { decryptSecret } from "@fundusstack/secrets";
-import type { PseudonymKeyInput } from "../interfaces/PseudonymKeyInput.ts";
-import type { SqlPseudonymKeysInput } from "../interfaces/SqlPseudonymKeysInput.ts";
+import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
+import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
 import { namesOf } from "../services/namesOf.ts";
 import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts";
 
 /** The decrypted bytes of a stored tenant key, `undefined` when the version is not stored. */
 export async function findTenantKey(
-  store: SqlPseudonymKeysInput,
-  input: PseudonymKeyInput,
+  store: IPseudonymKeyStore,
+  input: IPseudonymKey,
 ): Promise<IResult<Uint8Array | undefined, IError>> {
   const { sql, tenantId, version } = input;
   const [row] = await sql.query(

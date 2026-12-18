@@ -1,7 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { TenantWorkInput } from "../interfaces/TenantWorkInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { ITenantWork } from "../interfaces/ITenantWork.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
 /**
  * Last step of a tenant purge, once `purgeTenant` committed: purges the
@@ -10,8 +10,8 @@ import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts
  * the mark, which still fences the tenant; run it again.
  */
 export async function finishTenantPurge(
-  context: PseudonymizerContext,
-  input: TenantWorkInput,
+  context: IPseudonymizerContext,
+  input: ITenantWork,
 ): Promise<IResult<void, IError>> {
   const { sql, tenantId } = input;
   const checked = await checkTenantTransaction(sql, tenantId);

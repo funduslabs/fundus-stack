@@ -1,10 +1,10 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { ErasureJournalEntry } from "../interfaces/ErasureJournalEntry.ts";
-import type { JournalReplay } from "../interfaces/JournalReplay.ts";
-import type { TenantWorkInput } from "../interfaces/TenantWorkInput.ts";
+import type { IErasureJournalEntry } from "../interfaces/IErasureJournalEntry.ts";
+import type { IJournalReplay } from "../interfaces/IJournalReplay.ts";
+import type { ITenantWork } from "../interfaces/ITenantWork.ts";
 import { lookupOf } from "../services/lookupOf.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 import { decryptSubject } from "../services/decryptSubject.ts";
 
@@ -18,9 +18,9 @@ const PAGE_SIZE = 500;
  * match an entry.
  */
 export async function replayErasureJournal(
-  context: PseudonymizerContext,
-  input: TenantWorkInput,
-): Promise<IResult<JournalReplay, IError>> {
+  context: IPseudonymizerContext,
+  input: ITenantWork,
+): Promise<IResult<IJournalReplay, IError>> {
   const { sql, tenantId } = input;
   const transaction = await checkTenantTransaction(sql, tenantId);
   if (!transaction.isOk) return transaction;
@@ -52,8 +52,8 @@ export async function replayErasureJournal(
 
 /** Whether the subject of a mapping row is listed in the journal under one of its keys. */
 async function isListed(
-  context: PseudonymizerContext,
-  { sql, tenantId }: TenantWorkInput,
+  context: IPseudonymizerContext,
+  { sql, tenantId }: ITenantWork,
   input: {
     readonly row: Record<string, unknown>;
     readonly erased: ReadonlySet<string>;
@@ -75,9 +75,9 @@ async function isListed(
 
 /** The stored keys of the versions the journal names; a version newer than the backup is not stored. */
 async function journalKeysOf(
-  context: PseudonymizerContext,
-  { sql, tenantId }: TenantWorkInput,
-  entries: readonly ErasureJournalEntry[],
+  context: IPseudonymizerContext,
+  { sql, tenantId }: ITenantWork,
+  entries: readonly IErasureJournalEntry[],
 ): Promise<IResult<readonly { readonly version: number; readonly key: Uint8Array }[], IError>> {
   const found: { readonly version: number; readonly key: Uint8Array }[] = [];
   for (const version of new Set(entries.map((entry) => entry.keyVersion))) {
@@ -90,7 +90,7 @@ async function journalKeysOf(
 
 /** One page of mapping rows after a pseudonym. */
 function pageOf(
-  sql: TenantWorkInput["sql"],
+  sql: ITenantWork["sql"],
   mapping: string,
   tenantId: string,
   after: string,

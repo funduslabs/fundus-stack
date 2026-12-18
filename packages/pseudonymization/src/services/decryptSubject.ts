@@ -1,23 +1,23 @@
 import { createDecipheriv } from "node:crypto";
 import { attemptSync, err, type IError, type IResult } from "@fundusstack/core";
-import { ciphertextVersion } from "../constants/ciphertextVersion.ts";
+import { CIPHERTEXT_VERSION } from "../constants/CIPHERTEXT_VERSION.ts";
 import { NONCE_BYTES } from "../constants/NONCE_BYTES.ts";
 import { TAG_BYTES } from "../constants/TAG_BYTES.ts";
-import type { SubjectRow } from "../interfaces/SubjectRow.ts";
+import type { ISubjectRow } from "../interfaces/ISubjectRow.ts";
 import { associatedDataOf } from "./associatedDataOf.ts";
 import { rowKeyOf } from "./rowKeyOf.ts";
 
 /** Decrypts a `subject`; a value that does not belong to the row or key throws `pseudonym_decryption_failed`. */
 export function decryptSubject(
   tenantKey: Uint8Array,
-  row: SubjectRow,
+  row: ISubjectRow,
   subject: string,
 ): IResult<string, IError<"pseudonym_decryption_failed">> {
   const [version, nonceText, sealedText, ...rest] = subject.split(".");
   const nonce = Buffer.from(nonceText ?? "", "base64url");
   const sealed = Buffer.from(sealedText ?? "", "base64url");
   if (
-    version !== ciphertextVersion ||
+    version !== CIPHERTEXT_VERSION ||
     rest.length > 0 ||
     nonce.length !== NONCE_BYTES ||
     sealed.length <= TAG_BYTES

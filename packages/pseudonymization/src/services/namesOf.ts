@@ -1,8 +1,8 @@
-import type { PseudonymTables } from "../interfaces/PseudonymTables.ts";
-import type { TableNames } from "../interfaces/TableNames.ts";
+import type { IPseudonymTables } from "../interfaces/IPseudonymTables.ts";
+import type { ITableNames } from "../interfaces/ITableNames.ts";
 
 /** The table names of tables whose names `tableNamesOf` has checked. */
-export function namesOf(tables: PseudonymTables): TableNames {
+export function namesOf(tables: IPseudonymTables): ITableNames {
   const prefix = tables.prefix ?? "pseudonym";
   const nameOf = (table: string): string => `"${tables.schema}"."${prefix}_${table}"`;
   return {
