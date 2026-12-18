@@ -17,6 +17,7 @@ Feature: Stream realtime events
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
+  @operation:streamEvents:200
   Scenario: An event for the whole organization reaches every stream of it
     When "alice" opens the event stream of tenant "acme"
     Then the response status is 200
@@ -35,6 +36,7 @@ Feature: Stream realtime events
     And the streamed event value "/tenantId" is "{acme.id}"
     And the streamed event value "/data/notebookId" is "01900000-001e-7310-8000-000000000000"
 
+  @operation:streamEvents:200
   Scenario: An event for one user reaches only that user
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
@@ -48,6 +50,7 @@ Feature: Stream realtime events
     Then "bob" receives the event "notes.notebook.created"
     And "alice" receives no event "notes.notebook.created"
 
+  @operation:streamEvents:200
   Scenario: An event for a team reaches its members
     Given "alice" created the team "devs" in "acme"
     And "alice" added "bob" to the team "devs" in "acme"
@@ -63,6 +66,7 @@ Feature: Stream realtime events
     Then "bob" receives the event "notes.notebook.created"
     And "alice" receives no event "notes.notebook.created"
 
+  @operation:streamEvents:200
   Scenario: An event for a permission reaches those who hold it
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
@@ -86,6 +90,7 @@ Feature: Stream realtime events
     Then "alice" receives the event "notes.notebook.archived"
     And "bob" receives no event "notes.notebook.archived"
 
+  @operation:streamEvents:200
   Scenario: A stream asks for some event types only
     When "alice" opens the event stream "/api/platform/v1/events?types=notes.notebook.archived" of tenant "acme"
     Then the response status is 200
@@ -106,6 +111,7 @@ Feature: Stream realtime events
     Then "alice" receives the event "notes.notebook.archived"
     And "alice" receives no event "notes.notebook.created"
 
+  @operation:streamEvents:200
   Scenario: Events without an audience and events of other organizations do not reach a stream
     Given an organization "globex" with the owner "gary"
     When "gary" opens the event stream of tenant "globex"
@@ -128,6 +134,7 @@ Feature: Stream realtime events
     And "gary" receives no event "notes.notebook.created"
     And "alice" receives no event "notes.notebook.archived"
 
+  @operation:streamEvents:200
   Scenario: A platform event reaches those who administer what it is about
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
@@ -136,6 +143,8 @@ Feature: Stream realtime events
     And the streamed event value "/audience/0/permission" is "platform_manage_teams"
     And "bob" receives no event "platform.team.created"
 
+  @operation:streamEvents:200
+  @event:platform.team.member_added
   Scenario: A platform event reaches the members of its team
     Given "alice" created the team "devs" in "acme"
     When "bob" opens the event stream of tenant "acme"
@@ -143,6 +152,7 @@ Feature: Stream realtime events
     Then "bob" receives the event "platform.team.member_added"
     And the streamed event value "/data/memberId" is "{bob.id}"
 
+  @operation:streamEvents:200
   Scenario: A stream that receives no event for more than 30 s stays open
     When "alice" opens the event stream of tenant "acme"
     And 31 seconds pass
@@ -156,6 +166,7 @@ Feature: Stream realtime events
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.created"
 
+  @operation:streamEvents:200
   Scenario: A stream ends when its session is signed out
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
@@ -163,6 +174,7 @@ Feature: Stream realtime events
     Then the event stream of "alice" ends
     And the event stream of "bob" is open
 
+  @operation:streamEvents:200
   Scenario: A stream ends when an admin revokes its session
     When "bob" opens the event stream of tenant "acme"
     And "alice" opens the event stream of tenant "acme"
@@ -170,6 +182,7 @@ Feature: Stream realtime events
     Then the event stream of "bob" ends
     And the event stream of "alice" is open
 
+  @operation:streamEvents:200
   Scenario: A stream ends when its user is deactivated
     When "bob" opens the event stream of tenant "acme"
     Given the request header "If-Match" is "*"
@@ -181,12 +194,14 @@ Feature: Stream realtime events
     Then the response status is 200
     And the event stream of "bob" ends
 
+  @operation:streamEvents:401
   Scenario: Without a session nobody streams
     When I send GET "/api/platform/v1/events" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:streamEvents:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/events" to tenant "acme"

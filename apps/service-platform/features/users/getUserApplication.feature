@@ -5,6 +5,7 @@ Feature: Get an application a user has authorised
     And the application "Claude" is registered in "acme"
     And "alice" signed in to the application "Claude" with the scope "openid" in "acme"
 
+  @operation:getUserApplication:200
   Scenario: A user reads one of their authorised applications
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 200
@@ -14,6 +15,7 @@ Feature: Get an application a user has authorised
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getUserApplication:404
   Scenario: An application not authorised is not found
     Given the application "Cursor" is registered in "acme"
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Cursor.clientId}" to tenant "acme"
@@ -28,10 +30,12 @@ Feature: Get an application a user has authorised
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:getUserApplication:401
   Scenario: Without a credential
     When I send GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 401
 
+  @operation:getUserApplication:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"

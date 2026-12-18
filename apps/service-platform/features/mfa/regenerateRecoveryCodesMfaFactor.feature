@@ -7,6 +7,8 @@ Feature: Generate new recovery codes for an authenticator app
     And "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/0/id" as "factor"
 
+  @operation:regenerateRecoveryCodesMfaFactor:201
+  @event:platform.recovery_codes.generated
   Scenario: A user regenerates its recovery codes
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.recovery_codes.generated"
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
@@ -16,6 +18,7 @@ Feature: Generate new recovery codes for an authenticator app
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.recovery_codes.generated"
 
+  @operation:regenerateRecoveryCodesMfaFactor:409
   Scenario: A pending app has no recovery codes to replace
     Given the request body is:
       """
@@ -28,12 +31,14 @@ Feature: Generate new recovery codes for an authenticator app
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:regenerateRecoveryCodesMfaFactor:403
   Scenario: New recovery codes need a recently confirmed session
     Given 6 seconds pass
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
     Then the response status is 403
     And the response is the error "reauthentication_required"
 
+  @operation:regenerateRecoveryCodesMfaFactor:404
   Scenario: Another user's app is not found
     Given the organization "acme" has the member "bob"
     When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
@@ -41,10 +46,12 @@ Feature: Generate new recovery codes for an authenticator app
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:regenerateRecoveryCodesMfaFactor:401
   Scenario: Without a session nothing is generated
     When I send POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
     Then the response status is 401
 
+  @operation:regenerateRecoveryCodesMfaFactor:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"

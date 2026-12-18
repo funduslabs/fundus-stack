@@ -9,6 +9,7 @@ Feature: Create a user
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:createUser:201
   Scenario: An owner creates a user with a role and a team
     Given "alice" created the team "eng" in "acme"
     And I remember the admin role of "acme" as "adminRole"
@@ -43,6 +44,7 @@ Feature: Create a user
     When "alice" sends GET "/api/platform/v1/organization/teams/{eng.id}/relationships/members" to tenant "acme"
     Then the response lists the resource "{carol.id}"
 
+  @operation:createUser:201
   Scenario: A user created for provisioning gets no welcome mail
     Given the request body is:
       """
@@ -52,6 +54,7 @@ Feature: Create a user
     Then the response status is 201
     And the response value "/data/attributes/status" is "deactivated"
 
+  @operation:createUser:409
   Scenario: An address that already has a user is a conflict
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -64,6 +67,7 @@ Feature: Create a user
     And the error source pointer is "/data/attributes/email"
     And the response matches the documented schema
 
+  @operation:createUser:201 @operation:createUser:409
   Scenario: An externalId another user has is a conflict
     Given the request body is:
       """
@@ -79,6 +83,7 @@ Feature: Create a user
     And the response is the error "external_id_taken"
     And the error source pointer is "/data/attributes/externalId"
 
+  @operation:createUser:422
   Scenario Outline: Unknown roles and teams are unprocessable
     Given the request body is:
       """
@@ -94,6 +99,7 @@ Feature: Create a user
       | roles        | 01900000-0002-7756-8e6b-6e6f776e0000 |
       | teams        | 01900000-0003-7756-8e6b-6e6f776e0000 |
 
+  @operation:createUser:403
   Scenario: Roles need platform.manage_access
     Given the organization "acme" has the member "bob"
     And "alice" created the role "user-admins" with the permissions "platform.manage_users" in "acme"
@@ -108,6 +114,7 @@ Feature: Create a user
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:createUser:403
   Scenario: A member without manage_users is refused
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -119,6 +126,7 @@ Feature: Create a user
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createUser:400
   Scenario: A user without a name is a bad request
     Given the request body is:
       """
@@ -129,6 +137,7 @@ Feature: Create a user
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createUser:401
   Scenario: Without a session nobody is created
     Given the request body is:
       """
@@ -138,6 +147,7 @@ Feature: Create a user
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:createUser:429
   Scenario: Requests per client are limited
     Given "alice" has used up the rate limit
     And the request body is:

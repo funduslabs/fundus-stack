@@ -9,6 +9,7 @@ Feature: List a service account's client secrets and public keys
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
     And "alice" registered a public key for the service account "robot" in "acme"
 
+  @operation:listServiceAccountCredentials:200
   Scenario: An owner lists the credentials, the used one with its last use
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials?sort=-lastUsedAt" to tenant "acme"
     Then the response status is 200
@@ -22,6 +23,7 @@ Feature: List a service account's client secrets and public keys
     And the response has no value "/data/0/attributes/secret"
     And the response matches the documented schema
 
+  @operation:listServiceAccountCredentials:200
   Scenario: A revoked credential is left out
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials/{robot.keyId}" to tenant "acme"
     Then the response status is 204
@@ -42,16 +44,19 @@ Feature: List a service account's client secrets and public keys
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:listServiceAccountCredentials:400
   Scenario: An unknown sort field is refused
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials?sort=name" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:listServiceAccountCredentials:401
   Scenario: Without a credential nothing is listed
     When I send GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 401
 
+  @operation:listServiceAccountCredentials:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"

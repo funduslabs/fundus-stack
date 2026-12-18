@@ -12,6 +12,7 @@ Feature: List the products and extensions of a tenant
     And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
+  @operation:listTenantProducts:200
   Scenario: An operator sees which products are enabled and how many users may use them
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=true"
     Then the response status is 200
@@ -22,6 +23,7 @@ Feature: List the products and extensions of a tenant
       { "data": [{ "type": "products", "id": "notes", "attributes": { "enabled": true, "activeUsers": 2 } }] }
       """
 
+  @operation:listTenantProducts:200
   Scenario: Products that are not enabled have no number of users
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=false&page[size]=1&sort=name"
     Then the response status is 200
@@ -30,6 +32,7 @@ Feature: List the products and extensions of a tenant
     And the response value "/data/0/attributes/enabledAt" is "null"
     And the response value "/data/0/attributes/activeUsers" is "null"
 
+  @operation:listTenantProducts:200
   Scenario: Every product of the installation is listed in pages
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?page[size]=4"
     Then the response status is 200
@@ -51,12 +54,14 @@ Feature: List the products and extensions of a tenant
     Then the response status is 200
     And the response value "/data/attributes/activeUsers" is "1"
 
+  @operation:listTenantProducts:400
   Scenario: A query that does not fit is rejected
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=maybe"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:listTenantProducts:404
   Scenario: An unknown tenant is not found
     When "olga" sends GET "/api/platform/v1/tenants/01900000-0001-7756-8e6b-6e6f776e0000/products"
     Then the response status is 404
@@ -67,11 +72,13 @@ Feature: List the products and extensions of a tenant
     When "alice" sends GET "/api/platform/v1/tenants/{acme.id}/products" to tenant "acme"
     Then the response status is 404
 
+  @operation:listTenantProducts:401
   Scenario: Listing the products of a tenant needs an operator session
     When I send GET "/api/platform/v1/tenants/{acme.id}/products"
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:listTenantProducts:403
   Scenario: Listing the products of a tenant needs the permission operator
     Given "otto" is signed in as an operator who does not hold the permission operator
     When "otto" sends GET "/api/platform/v1/tenants/{acme.id}/products"
@@ -79,6 +86,7 @@ Feature: List the products and extensions of a tenant
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:listTenantProducts:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products"

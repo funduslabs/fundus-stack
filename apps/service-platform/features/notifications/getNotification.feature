@@ -25,6 +25,7 @@ Feature: Get one of your notifications
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:getNotification:404
   Scenario: A user of another organization does not see it
     Given an organization "globex" with the owner "gina"
     When "gina" sends GET "/api/platform/v1/auth/notifications/{notification}" to tenant "globex"

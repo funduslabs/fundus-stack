@@ -9,6 +9,7 @@ Feature: Get the certificate authority of your organization
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:getCertificateAuthority:200
   Scenario: A member reads the certificate of the organization's authority
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "acme"
@@ -22,24 +23,28 @@ Feature: Get the certificate authority of your organization
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getCertificateAuthority:200
   Scenario: Every organization has an authority of its own
     Given an organization "globex" with the owner "gary"
     When "gary" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "globex"
     Then the response status is 200
     And the response value "/data/attributes/certificate" is the certificate of the authority of "globex"
 
+  @operation:getCertificateAuthority:200
   Scenario: Sparse fieldsets leave out the rest
     When "alice" sends GET "/api/platform/v1/organization/certificate-authority?fields[certificate-authorities]=fingerprintSha256" to tenant "acme"
     Then the response status is 200
     And the response has the value "/data/attributes/fingerprintSha256"
     And the response has no value "/data/attributes/certificate"
 
+  @operation:getCertificateAuthority:401
   Scenario: Without a session the authority is not shown
     When I send GET "/api/platform/v1/organization/certificate-authority" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:getCertificateAuthority:404
   Scenario: The operator address has no organization
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/organization/certificate-authority"
@@ -47,6 +52,7 @@ Feature: Get the certificate authority of your organization
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:getCertificateAuthority:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "acme"

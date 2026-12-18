@@ -13,6 +13,7 @@ Feature: Get a gateway route
     And "notes" sends POST "/api/platform/v1/gateway-routes" to tenant "acme"
     And I remember the response value "/data/id" as "route"
 
+  @operation:getGatewayRoute:200
   Scenario: A service reads its route
     When "notes" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 200
@@ -23,6 +24,7 @@ Feature: Get a gateway route
     When "notes" sends GET "/api/platform/v1/gateway-routes/{route}?fields[gateway-routes]=target" to tenant "acme"
     Then the response has no value "/data/attributes/url"
 
+  @operation:getGatewayRoute:404
   Scenario: The route of another service is not found
     Given the product "wiki" holds a credential for "acme"
     When "wiki" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
@@ -30,15 +32,18 @@ Feature: Get a gateway route
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:getGatewayRoute:403
   Scenario: A user reads no route
     When "alice" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:getGatewayRoute:401
   Scenario: Without a credential nobody reads it
     When I send GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 401
 
+  @operation:getGatewayRoute:429
   Scenario: Too many requests are limited
     Given "notes" has used up the rate limit
     When "notes" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"

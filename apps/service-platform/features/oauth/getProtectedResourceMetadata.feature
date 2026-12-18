@@ -9,6 +9,7 @@ Feature: Protected Resource Metadata
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:getProtectedResourceMetadata:200
   Scenario: A declared resource names the tenant issuer
     When I send GET "/.well-known/oauth-protected-resource/api/notes/mcp" to tenant "acme"
     Then the response status is 200
@@ -19,6 +20,7 @@ Feature: Protected Resource Metadata
     And the response header "Cache-Control" is "public, max-age=1"
     And the response matches the documented schema
 
+  @operation:getProtectedResourceMetadata:200
   Scenario Outline: A templated resource names exactly the called URL (<path>)
     When I send GET "/.well-known/oauth-protected-resource/<path>" to tenant "acme"
     Then the response status is 200
@@ -32,6 +34,7 @@ Feature: Protected Resource Metadata
       | api/notes/mcp/sales         |
       | api/notes/mcp/Support_v2.1  |
 
+  @operation:getProtectedResourceMetadata:404
   Scenario Outline: A path no manifest declares is not found
     When I send GET "/.well-known/oauth-protected-resource/<path>" to tenant "acme"
     Then the response status is 404

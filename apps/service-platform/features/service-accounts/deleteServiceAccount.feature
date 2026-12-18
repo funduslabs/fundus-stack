@@ -10,6 +10,7 @@ Feature: Delete a service account
     And "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  @operation:deleteServiceAccount:204
   Scenario: A customer service loses the deleted account that delivered its events
     Given "alice" registered the customer service "x-invoices" in "acme" for the service account "robot"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_service.updated"
@@ -22,6 +23,8 @@ Feature: Delete a service account
     Then the response value "/data/relationships/serviceAccount/data" is "null"
     And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{robot.id}"
 
+  @operation:deleteServiceAccount:204
+  @event:platform.service_account.deleted
   Scenario: An owner deletes a service account and its credentials are revoked
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.deleted,platform.service_account_credential.revoked,platform.team.member_removed"
     And "alice" created the team "bots" in "acme"
@@ -46,6 +49,7 @@ Feature: Delete a service account
     When "alice" sends GET "/api/platform/v1/organization/teams/{bots.id}/relationships/members" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:deleteServiceAccount:412
   Scenario: A deletion with an outdated ETag is refused
     Given the request header "If-Match" is "outdated"
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
@@ -53,6 +57,7 @@ Feature: Delete a service account
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:deleteServiceAccount:428
   Scenario: A deletion without If-Match needs a precondition
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 428
@@ -66,11 +71,13 @@ Feature: Delete a service account
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:deleteServiceAccount:401
   Scenario: Without a credential nothing is deleted
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteServiceAccount:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

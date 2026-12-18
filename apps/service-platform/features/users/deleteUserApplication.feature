@@ -8,6 +8,8 @@ Feature: Revoke an application's access and its tokens
     And the application "Claude" is registered in "acme"
     And "alice" signed in to the application "Claude" with the scope "openid" in "acme"
 
+  @operation:deleteUserApplication:204
+  @event:platform.authorized_application.revoked
   Scenario: A user revokes an application
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.revoked"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
@@ -20,6 +22,7 @@ Feature: Revoke an application's access and its tokens
     Then the response redirects to "http://{acme.host}/consent"
 
   @operation:deleteUserApplication:403
+  @operation:deleteUserApplication:204
   Scenario: An admin revokes a member's application; a member cannot
     Given the organization "acme" has the member "bob"
     And "bob" signed in to the application "Claude" with the scope "openid" in "acme"
@@ -30,19 +33,23 @@ Feature: Revoke an application's access and its tokens
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 204
 
+  @operation:deleteUserApplication:404
   Scenario: An application never authorised is not found
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/01900000-0011-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
 
+  @operation:deleteUserApplication:401
   Scenario: Without a credential
     When I send DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteUserApplication:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 429
 
+  @operation:deleteUserApplication:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given the request header "If-Match" is "\"stale\""
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
@@ -50,6 +57,7 @@ Feature: Revoke an application's access and its tokens
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:deleteUserApplication:204
   Scenario: The current ETag is accepted
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     And I remember the response header "ETag" as "etag"

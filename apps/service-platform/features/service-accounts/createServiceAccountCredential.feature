@@ -11,6 +11,8 @@ Feature: Create a client secret or register a public key for a service account
     And the organization "acme" has the member "bob"
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
 
+  @operation:createServiceAccountCredential:201
+  @event:platform.service_account_credential.created
   Scenario: An owner creates a secret the service account then signs in with
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account_credential.created"
     And the request body is:
@@ -33,6 +35,7 @@ Feature: Create a client secret or register a public key for a service account
     And the delivery value "/data/serviceAccountId" is "{robot.id}"
     And tenant "acme" stores the client secret of the service account "deploy" only as its hash
 
+  @operation:createServiceAccountCredential:201
   Scenario: An owner registers a public key
     Given the request body is:
       """
@@ -45,6 +48,7 @@ Feature: Create a client secret or register a public key for a service account
     And the response has no value "/meta/secret"
     And the response matches the documented schema
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:400
   Scenario: A key needs its public key
     Given the request body is:
       """
@@ -54,6 +58,7 @@ Feature: Create a client secret or register a public key for a service account
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:400
   Scenario: A private key is refused
     Given the request body is:
       """
@@ -63,6 +68,7 @@ Feature: Create a client secret or register a public key for a service account
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:400
   Scenario: A secret has no public key
     Given the request body is:
       """
@@ -72,6 +78,7 @@ Feature: Create a client secret or register a public key for a service account
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:409
   Scenario: A name is used once among the account's credentials
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 200
@@ -85,6 +92,7 @@ Feature: Create a client secret or register a public key for a service account
     And the response is the error "name_taken"
     And the response matches the documented schema
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:409
   Scenario: At most two credentials are open at a time
     Given the request body is:
       """
@@ -109,6 +117,7 @@ Feature: Create a client secret or register a public key for a service account
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:400
   Scenario: A name is required
     Given the request body is:
       """
@@ -119,6 +128,7 @@ Feature: Create a client secret or register a public key for a service account
     And the response is the error "invalid_request"
 
   @operation:createServiceAccountCredential:403
+  @operation:createServiceAccountCredential:201
   Scenario: A member without the permission is refused
     Given the request body is:
       """
@@ -130,6 +140,7 @@ Feature: Create a client secret or register a public key for a service account
     And the response matches the documented schema
 
   @operation:createServiceAccountCredential:403
+  @operation:createServiceAccountCredential:201
   Scenario: A service account cannot create credentials for itself
     Given the request body is:
       """
@@ -140,6 +151,7 @@ Feature: Create a client secret or register a public key for a service account
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:401
   Scenario: Without a credential nothing is created
     Given the request body is:
       """
@@ -148,6 +160,7 @@ Feature: Create a client secret or register a public key for a service account
     When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 401
 
+  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

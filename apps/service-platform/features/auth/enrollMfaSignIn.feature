@@ -8,6 +8,7 @@ Feature: Enrol an authenticator app during sign-in
     Given "olga" is an operator
     And I started an operator sign-in of "olga"
 
+  @operation:enrollMfaSignIn:200
   Scenario: An operator gets the secret of a new authenticator app
     Given I verified the emailed code of the operator "olga"
     And the request body is:
@@ -24,6 +25,7 @@ Feature: Enrol an authenticator app during sign-in
       { "data": { "type": "sign-ins" } }
       """
 
+  @operation:enrollMfaSignIn:200
   Scenario: Enrolling again after a reload replaces the pending app
     Given a tenant "acme" that requires MFA with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
@@ -67,6 +69,7 @@ Feature: Enrol an authenticator app during sign-in
     When I send POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 201
 
+  @operation:enrollMfaSignIn:409
   Scenario: Enrolling before the address is proven is a conflict
     Given the request body is:
       """
@@ -77,6 +80,7 @@ Feature: Enrol an authenticator app during sign-in
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:enrollMfaSignIn:404
   Scenario: Another browser does not find the sign-in
     Given I verified the emailed code of the operator "olga"
     And the request body is:
@@ -87,6 +91,7 @@ Feature: Enrol an authenticator app during sign-in
     Then the response status is 404
     And the response matches the documented schema
 
+  @operation:enrollMfaSignIn:200 @operation:enrollMfaSignIn:422
   Scenario: An Idempotency-Key used for another request is refused
     Given I verified the emailed code of the operator "olga"
     And the request header "Idempotency-Key" is "enrol-{scenario}"
@@ -106,6 +111,7 @@ Feature: Enrol an authenticator app during sign-in
     And the response is the error "idempotency_key_reused"
     And the response matches the documented schema
 
+  @operation:enrollMfaSignIn:429
   Scenario: Requests per client are limited
     Given I verified the emailed code of the operator "olga"
     And I have used up my rate limit

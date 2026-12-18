@@ -26,6 +26,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
     And the outbox of tenant "acme" holds 1 "platform.tenant.created" event by the system with a time
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
 
+  @event:platform.tenant.created
   Scenario: Replicas that start together create one tenant and send one invitation
     When 3 replicas of the self-hosted installation start with the setup section:
       | address      | acme-{scenario}.platform.test:{servicePort} |

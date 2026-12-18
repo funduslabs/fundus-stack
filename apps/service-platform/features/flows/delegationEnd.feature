@@ -24,6 +24,7 @@ Feature: Delegations end with their user or their service
     And the delivery value "/data/reason" is "user_deactivated"
     And SpiceDB has no relationship "delegation:{bob.delegation}#delegator@user:{bob.id}"
 
+  @event:platform.delegation.revoked
   Scenario: A deleted user's delegations end
     When "alice" deleted the user "bob" in "acme"
     Then the webhook receiver receives a delivery of "platform.delegation.revoked" whose "/data/delegationId" is "{bob.delegation}"

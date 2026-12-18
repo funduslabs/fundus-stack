@@ -8,6 +8,8 @@ Feature: Register a customer module
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:createCustomerModule:201
+  @event:platform.customer_module.created
   Scenario: An owner registers a customer module and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_module.*"
     And the request body is:
@@ -29,6 +31,7 @@ Feature: Register a customer module
     And the delivery value "/data/customerModuleId" is "{module}"
     And the delivery value "/data/slug" is "x-invoices"
 
+  @operation:createCustomerModule:201
   Scenario: A module can be registered switched off, with a path and a description
     Given the request body is:
       """
@@ -39,6 +42,7 @@ Feature: Register a customer module
     And the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/description" is "Pays what is due."
 
+  @operation:createCustomerModule:201
   Scenario: The same slug in two organizations is allowed
     Given an organization "globex" with the owner "gary"
     And the request body is:
@@ -60,6 +64,7 @@ Feature: Register a customer module
     When "gary" sends GET "/api/platform/v1/organization/customer-modules" to tenant "globex"
     Then the response lists the resources "{globexService}" in this order
 
+  @operation:createCustomerModule:201 @operation:createCustomerModule:409
   Scenario: A slug the organization has is a conflict
     Given the request body is:
       """
@@ -76,6 +81,7 @@ Feature: Register a customer module
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
 
+  @operation:createCustomerModule:400
   Scenario Outline: A slug that does not start with x- or is no name is refused
     Given the request body is:
       """
@@ -95,6 +101,7 @@ Feature: Register a customer module
       | X-Invoices |
       | x-in voice |
 
+  @operation:createCustomerModule:422
   Scenario Outline: A URL that cannot be used is refused
     Given the request body is:
       """
@@ -117,6 +124,7 @@ Feature: Register a customer module
       | https://[::1]/                            |
       | https://169.254.169.254/                  |
 
+  @operation:createCustomerModule:400
   Scenario: A text that is no URL is a bad request
     Given the request body is:
       """
@@ -126,6 +134,7 @@ Feature: Register a customer module
     Then the response status is 400
     And the error source pointer is "/data/attributes/url"
 
+  @operation:createCustomerModule:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -137,6 +146,7 @@ Feature: Register a customer module
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createCustomerModule:201 @operation:createCustomerModule:409
   Scenario: A retry while the first request still runs is a conflict
     Given SpiceDB stops answering
     And the request header "Idempotency-Key" is "running-{scenario}"
@@ -157,6 +167,7 @@ Feature: Register a customer module
     When SpiceDB answers again
     Then the request I started answers 201
 
+  @operation:createCustomerModule:401
   Scenario: Without a session nobody registers a module
     Given the request body is:
       """
@@ -167,6 +178,7 @@ Feature: Register a customer module
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createCustomerModule:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

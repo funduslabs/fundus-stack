@@ -31,6 +31,7 @@ Feature: Change your own language and theme
     Then the response value "/data/attributes/locale" is "de"
     And the response value "/data/attributes/theme" is "dark"
 
+  @operation:updateMe:200
   Scenario: An admin sees the user's theme but cannot set it
     Given the request header "If-Match" is "{etag}"
     And "bob" sends PATCH "/api/platform/v1/auth/me" to tenant "acme"
@@ -46,6 +47,7 @@ Feature: Change your own language and theme
     Then the response status is 200
     And the response value "/data/attributes/theme" is "dark"
 
+  @operation:updateMe:200
   Scenario: The same values again change nothing
     Given the request header "If-Match" is "{etag}"
     And "bob" sends PATCH "/api/platform/v1/auth/me" to tenant "acme"

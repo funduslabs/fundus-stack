@@ -2,7 +2,8 @@ Feature: Events about the work of operators reach only internal subscribers
   Events about the work of operators go only to the internal subscribers of
   the installation: every event an operator caused, also one a product
   publishes, the platform's events of tenants (`platform.tenant.*`) and the
-  events of the operators' own sessions, sign-ins and authenticator apps. No
+  events of the operators' own sessions, sign-ins, authenticator apps and
+  recovery codes. No
   subscription of a tenant receives them, whatever its event types, and no
   event stream. The one exception is `platform.tenant.owner_access_reset`,
   which the tenant sees as well. The test subscriber `service-operator`
@@ -64,6 +65,7 @@ Feature: Events about the work of operators reach only internal subscribers
     And the delivery value "/actor/type" is "operator"
     And the webhook receiver receives no delivery of "platform.session.revoked"
 
+  @event:platform.operator_session.created
   Scenario: An internal subscriber receives the sign-in of an operator
     Then the internal subscriber "service-operator" receives a signed delivery of "platform.operator_session.created" whose "/actor/id" is "{olga.operatorId}"
     And the internal subscriber delivery value "/tenantId" is "00000000-0000-7000-8000-000000000000"
@@ -93,3 +95,70 @@ Feature: Events about the work of operators reach only internal subscribers
     And the webhook receiver receives a delivery of "notes.notebook.created"
     And "alice" receives no event "notes.notebook.archived"
     And the webhook receiver receives no delivery of "notes.notebook.archived"
+
+  @event:platform.operator_mfa_factor.created @event:platform.operator_mfa_factor.deleted
+  @event:platform.operator_mfa_factor.activated @event:platform.operator_recovery_codes.generated
+  Scenario: An internal subscriber receives the authenticator app an operator enrols, replaces and activates
+    Given "oscar" is an operator
+    And I started an operator sign-in of "oscar"
+    And I verified the emailed code of the operator "oscar"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa"
+    And I remember the response value "/meta/secret" as "secret"
+    And I remember the authenticator code for "{secret}" as "code"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-mfa"
+    Then the response status is 200
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_mfa_factor.deleted" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_mfa_factor.created" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_mfa_factor.activated" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_recovery_codes.generated" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"
+
+  @event:platform.operator_sign_in.failed
+  Scenario: An internal subscriber receives the failed sign-in of an operator
+    Given "oscar" is an operator
+    And I started an operator sign-in of "oscar"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "000000" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "000001" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "000002" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "000003" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "000004" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code"
+    Then the response status is 422
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_sign_in.failed" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"
+
+  @event:platform.operator_session.revoked
+  Scenario: An internal subscriber receives the sign-out of an operator
+    When "olga" sends DELETE "/api/platform/v1/auth/sessions/current"
+    Then the response status is 204
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator_session.revoked" whose "/tenantId" is "00000000-0000-7000-8000-000000000000"

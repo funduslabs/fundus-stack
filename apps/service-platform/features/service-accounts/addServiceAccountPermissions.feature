@@ -8,6 +8,8 @@ Feature: Give permissions to a service account
     And the organization "acme" has the admin "carol"
     And the organization "acme" has the service account "robot"
 
+  @operation:addServiceAccountPermissions:204
+  @event:platform.permission.assigned
   Scenario: An owner gives a service account a permission it uses at once
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
@@ -21,6 +23,7 @@ Feature: Give permissions to a service account
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response lists 3 resources
 
+  @operation:addServiceAccountPermissions:403
   Scenario: A permission the caller does not hold cannot be given
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -32,6 +35,7 @@ Feature: Give permissions to a service account
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:addServiceAccountPermissions:422
   Scenario: An unknown permission is refused
     Given the request body is:
       """
@@ -42,6 +46,7 @@ Feature: Give permissions to a service account
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
+  @operation:addServiceAccountPermissions:204 @operation:addServiceAccountPermissions:409
   Scenario: A product permission needs the product to be enabled
     Given the request body is:
       """
@@ -59,6 +64,7 @@ Feature: Give permissions to a service account
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
 
+  @operation:addServiceAccountPermissions:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
@@ -68,6 +74,7 @@ Feature: Give permissions to a service account
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:addServiceAccountPermissions:401
   Scenario: Without a credential nothing is given
     Given the request body is:
       """
@@ -76,6 +83,7 @@ Feature: Give permissions to a service account
     When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
 
+  @operation:addServiceAccountPermissions:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

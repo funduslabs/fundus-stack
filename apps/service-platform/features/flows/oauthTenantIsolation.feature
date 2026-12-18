@@ -24,6 +24,7 @@ Feature: OAuth stays inside its organization
       | /api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyApp.clientId}   |
       | /api/platform/v1/auth/authorizations/{garyAuthorization}                        |
 
+  @operation:updateApplication:404
   Scenario Outline: Changing another organization's OAuth resources is not found
     Given the request header "If-Match" is "*"
     And the request body is:

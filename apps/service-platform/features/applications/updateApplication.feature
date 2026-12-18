@@ -9,6 +9,8 @@ Feature: Block or unblock an application
     And the application "mcp" is registered in "acme"
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"
 
+  @operation:updateApplication:200
+  @event:platform.application.blocked
   Scenario: Blocking revokes the application's access
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.*,platform.authorized_application.*"
     And the request header "If-Match" is "*"
@@ -34,6 +36,8 @@ Feature: Block or unblock an application
     Then the response status is 400
     And the response is the OAuth error "unauthorized_client"
 
+  @operation:updateApplication:200
+  @event:platform.application.unblocked
   Scenario: Unblocking allows new authorisations and restores nothing
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.unblocked"
     And "alice" blocked the application "mcp" in "acme"
@@ -50,6 +54,7 @@ Feature: Block or unblock an application
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateApplication:200
   Scenario: The same status changes nothing
     Given the request header "If-Match" is "*"
     And the request body is:
@@ -61,6 +66,7 @@ Feature: Block or unblock an application
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 200
 
+  @operation:updateApplication:403
   Scenario: A member is refused
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "*"
@@ -71,6 +77,7 @@ Feature: Block or unblock an application
     When "bob" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 403
 
+  @operation:updateApplication:412
   Scenario: A stale ETag
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -80,6 +87,7 @@ Feature: Block or unblock an application
     When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 412
 
+  @operation:updateApplication:422
   Scenario: The document names another application
     Given the request header "If-Match" is "*"
     And the request body is:
@@ -90,6 +98,7 @@ Feature: Block or unblock an application
     Then the response status is 422
     And the error source pointer is "/data/id"
 
+  @operation:updateApplication:428
   Scenario: If-Match is required
     Given the request body is:
       """
@@ -98,6 +107,7 @@ Feature: Block or unblock an application
     When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 428
 
+  @operation:updateApplication:401
   Scenario: Without a credential
     Given the request header "If-Match" is "*"
     And the request body is:
@@ -107,6 +117,7 @@ Feature: Block or unblock an application
     When I send PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 401
 
+  @operation:updateApplication:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "*"

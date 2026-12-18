@@ -15,6 +15,7 @@ Feature: List the products of the installation
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @operation:listProducts:200
   Scenario: The owner lists every configured product by name, none enabled yet
     When "alice" sends GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response status is 200
@@ -42,6 +43,7 @@ Feature: List the products of the installation
     And the response value "/data/9/attributes/status" is "incompatible"
     And the response matches the documented schema
 
+  @operation:listProducts:200
   Scenario: A member sees only the products they may use
     Given the product "notes" is enabled for the organization "acme"
     And the product "wiki" is enabled for the organization "acme"
@@ -60,6 +62,7 @@ Feature: List the products of the installation
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:listProducts:200
   Scenario: The owner sees which products are enabled and filters by it
     Given the product "notes" is enabled for the organization "acme"
     And the product "wiki" is enabled for the organization "acme"
@@ -81,6 +84,7 @@ Feature: List the products of the installation
     Then the response status is 200
     And the response lists 0 resources
 
+  @operation:listProducts:200
   Scenario: A product that is not enabled any more is marked, and the owner cannot use it
     Given the product "notes" is enabled for the organization "acme"
     And the product "notes" is not enabled any more for the organization "acme"
@@ -99,6 +103,7 @@ Feature: List the products of the installation
     When "gina" sends GET "/api/platform/v1/organization/products/notes" to tenant "globex"
     Then the response value "/data/attributes/enabled" is "true"
 
+  @operation:listProducts:200
   Scenario: An admin without the use permission sees the product as enabled
     Given the organization "acme" has the admin "adam"
     And the product "notes" is enabled for the organization "acme"
@@ -108,6 +113,7 @@ Feature: List the products of the installation
     When "adam" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists 0 resources
 
+  @operation:listProducts:200
   Scenario: The products are paged with cursors and sorted
     When "alice" sends GET "/api/platform/v1/organization/products?page[size]=3&sort=-name&fields[products]=name" to tenant "acme"
     Then the response lists the resources "work-log,wonky,wiki" in this order
@@ -116,16 +122,19 @@ Feature: List the products of the installation
     When "alice" sends GET "{next}" to tenant "acme"
     Then the response lists the resources "ungated,offline,notes" in this order
 
+  @operation:listProducts:400
   Scenario: Only declared query parameters are accepted
     When "bob" sends GET "/api/platform/v1/organization/products?filter[licensed]=true" to tenant "acme"
     Then the response status is 400
     And the error source parameter is "filter[licensed]"
     And the response matches the documented schema
 
+  @operation:listProducts:401
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response status is 401
 
+  @operation:listProducts:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     When "bob" sends GET "/api/platform/v1/organization/products" to tenant "acme"

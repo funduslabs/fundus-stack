@@ -12,6 +12,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
 
+  @operation:authorize:302
   Scenario: Without a session the browser signs in first and comes back
     When I send GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&login_hint=alice%40example.com" to tenant "acme"
     Then the response status is 302
@@ -20,6 +21,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&login_hint=alice%40example.com"
     And the redirect parameter "login_hint" is "alice@example.com"
 
+  @operation:authorize:302
   Scenario: A signed-in user without a consent goes to the consent screen
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20email&nonce=n&state=s-1" to tenant "acme"
     Then the response status is 302
@@ -27,6 +29,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect has the parameter "authorization"
     And the response matches the documented schema
 
+  @operation:authorize:302
   Scenario: A remembered consent goes straight back with a code, state and iss, which the application redeems
     Given "alice" signed in to the application "mcp" with the scope "openid email" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&state=s%20%2B1" to tenant "acme"
@@ -45,18 +48,21 @@ Feature: Start an authorization (code flow with PKCE)
     Then the response status is 200
     And the response has the value "/access_token"
 
+  @operation:authorize:302
   Scenario: prompt=consent asks again
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&prompt=consent" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.host}/consent"
 
+  @operation:authorize:302
   Scenario: More claims than consented ask again
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20profile&nonce=n" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.host}/consent"
 
+  @operation:authorize:302
   Scenario: prompt=login sends a signed-in user to the sign-in screen without asking again on return
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&prompt=login" to tenant "acme"
     Then the response status is 302
@@ -64,6 +70,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect parameter "prompt" is "login"
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n"
 
+  @operation:authorize:302
   Scenario: An authentication older than max_age needs a new sign-in
     When 2 seconds pass
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&max_age=1" to tenant "acme"
@@ -72,6 +79,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect parameter "prompt" is "login"
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n"
 
+  @operation:authorize:302
   Scenario: The port of a loopback redirect URI may change
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http://127.0.0.1:51234/callback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
@@ -79,11 +87,13 @@ Feature: Start an authorization (code flow with PKCE)
     And the response redirects to "http://127.0.0.1:51234/callback"
     And the redirect has the parameter "code"
 
+  @operation:authorize:302
   Scenario: Parameters the API does not list are ignored
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&ui_locales=de&display=page" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.host}/consent"
 
+  @operation:authorize:302
   Scenario Outline: Errors after the client check go back to the application (<error>)
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=s-2&<parameters>" to tenant "acme"
     Then the response status is 302
@@ -109,11 +119,13 @@ Feature: Start an authorization (code flow with PKCE)
       | resource=http://{acme.host}/api/notes/mcp/sales              | access_denied    |
       | scope=openid&nonce=n&prompt=none                                           | consent_required |
 
+  @operation:authorize:302
   Scenario: prompt=none without a session is login_required
     When I send GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&prompt=none" to tenant "acme"
     Then the response status is 302
     And the redirect parameter "error" is "login_required"
 
+  @operation:authorize:302
   Scenario Outline: A product that is not enabled is denied, also to the owner (<resource>)
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/<resource>" to tenant "acme"
     Then the response status is 302
@@ -125,6 +137,7 @@ Feature: Start an authorization (code flow with PKCE)
       | api/notes/mcp       |
       | api/notes/mcp/sales |
 
+  @operation:authorize:302
   Scenario Outline: A product resource needs the product enabled and notes.use (<resource>)
     Given the product "notes" is enabled for the organization "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/<resource>" to tenant "acme"
@@ -136,6 +149,7 @@ Feature: Start an authorization (code flow with PKCE)
       | api/notes/mcp       |
       | api/notes/mcp/sales |
 
+  @operation:authorize:400
   Scenario Outline: The client check fails with an error page, never a redirect (<case>)
     Given the application "blocked" is registered in "acme"
     And "alice" blocked the application "blocked" in "acme"
@@ -153,6 +167,7 @@ Feature: Start an authorization (code flow with PKCE)
       | a blocked application    | {blocked.clientId}   | {blocked.redirectUri}                | S256   |
       | the plain method         | {mcp.clientId}       | {mcp.redirectUri}                    | plain  |
 
+  @operation:authorize:400
   Scenario: An application of another organization is unknown here
     Given an organization "globex" with the owner "gina"
     And the application "foreign" is registered in "globex"

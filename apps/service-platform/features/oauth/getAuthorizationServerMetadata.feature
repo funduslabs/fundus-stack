@@ -6,6 +6,7 @@ Feature: Authorization Server Metadata
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:getAuthorizationServerMetadata:200
   Scenario: The tenant's metadata names its issuer and JWKS
     When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
     Then the response status is 200

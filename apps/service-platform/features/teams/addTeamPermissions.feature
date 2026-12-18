@@ -10,6 +10,7 @@ Feature: Give permissions to a team
     And "alice" created the team "platform" in "acme"
     And "alice" added "bob" to the team "platform" in "acme"
 
+  @operation:addTeamPermissions:204
   Scenario: The members of a team can do what its permission allows
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
@@ -27,6 +28,7 @@ Feature: Give permissions to a team
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 201
 
+  @operation:addTeamPermissions:204
   Scenario: A product's use given to a team without subteams lets its members use the product
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -39,6 +41,7 @@ Feature: Give permissions to a team
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resource "notes"
 
+  @operation:addTeamPermissions:403
   Scenario: A permission the caller does not hold cannot be given
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -51,6 +54,7 @@ Feature: Give permissions to a team
     And the response matches the documented schema
     And SpiceDB has no relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
 
+  @operation:addTeamPermissions:422
   Scenario: Only permissions of the catalogue can be given
     Given the request body is:
       """
@@ -61,6 +65,7 @@ Feature: Give permissions to a team
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
+  @operation:addTeamPermissions:204 @operation:addTeamPermissions:409
   Scenario: A product permission needs the product to be enabled
     Given the request body is:
       """
@@ -78,6 +83,7 @@ Feature: Give permissions to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
 
+  @operation:addTeamPermissions:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
@@ -87,6 +93,7 @@ Feature: Give permissions to a team
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:addTeamPermissions:401
   Scenario: Without a session nothing is given
     Given the request body is:
       """
@@ -95,6 +102,7 @@ Feature: Give permissions to a team
     When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
 
+  @operation:addTeamPermissions:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

@@ -6,6 +6,7 @@ Feature: Get your organization
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:getOrganization:200
   Scenario: A member reads the organization
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization" to tenant "acme"
@@ -18,6 +19,7 @@ Feature: Get your organization
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getOrganization:200
   Scenario: Sparse fieldsets keep the ETag of the whole organization
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     And I remember the response header "ETag" as "etag"
@@ -27,12 +29,14 @@ Feature: Get your organization
     And the response value "/data/attributes/name" is "acme"
     And the response has no value "/data/attributes/slug"
 
+  @operation:getOrganization:401
   Scenario: Without a session the organization is not shown
     When I send GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:getOrganization:404
   Scenario: The operator address has no organization
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/organization"
@@ -40,6 +44,7 @@ Feature: Get your organization
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:getOrganization:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"

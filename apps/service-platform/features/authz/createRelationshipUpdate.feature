@@ -145,6 +145,7 @@ Feature: Change relationships in a service's namespace
     And the response has the header "Fundus-ZedToken"
 
   @operation:createRelationshipUpdate:409
+  @operation:createRelationshipUpdate:201
   Scenario: Creating a relationship that exists fails the whole batch
     Given the request body is:
       """
@@ -191,6 +192,7 @@ Feature: Change relationships in a service's namespace
       | delegation:del_{scenario}        | delegate | service_account:notes |
 
   @operation:createRelationshipUpdate:403
+  @operation:createRelationshipUpdate:201
   Scenario: A resource or subject of another organization is refused
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "globex"

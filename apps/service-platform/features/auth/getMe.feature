@@ -2,6 +2,7 @@ Feature: The calling user
   `GET /auth/me` answers the user behind the credential; its id is the
   `{id}` of the user's own resources under `/organization/users/{id}`.
 
+  @operation:getMe:200
   Scenario: A user reads itself
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
@@ -13,6 +14,7 @@ Feature: The calling user
       { "data": { "type": "users", "attributes": { "email": "{alice.email}", "displayName": "alice", "status": "active", "mfaEnabled": false } } }
       """
 
+  @operation:getMe:200
   Scenario: A user with an authenticator app has MFA enabled
     Given an organization "acme" that requires MFA with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/me?fields[users]=mfaEnabled" to tenant "acme"
@@ -22,6 +24,7 @@ Feature: The calling user
       { "data": { "attributes": { "mfaEnabled": true } } }
       """
 
+  @operation:getMe:200 @operation:getMe:401
   Scenario: A request without a credential is unauthenticated
     Given an organization "acme" with the owner "alice"
     When I send GET "/api/platform/v1/auth/me" to tenant "acme"
@@ -29,6 +32,7 @@ Feature: The calling user
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:getMe:200 @operation:getMe:404
   Scenario: A host without a tenant is not found
     Given an organization "acme" with the owner "alice"
     And the request header "Host" is "nobody-{scenario}.platform.test"
@@ -36,6 +40,7 @@ Feature: The calling user
     Then the response status is 404
     And the response matches the documented schema
 
+  @operation:getMe:200 @operation:getMe:429
   Scenario: Requests per client are limited
     Given an organization "acme" with the owner "alice"
     And "alice" has used up the rate limit
@@ -43,6 +48,7 @@ Feature: The calling user
     Then the response status is 429
     And the response matches the documented schema
 
+  @operation:getMe:200
   Scenario: A user sees its effective permissions
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"

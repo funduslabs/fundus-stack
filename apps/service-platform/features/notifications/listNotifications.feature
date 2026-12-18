@@ -37,16 +37,19 @@ Feature: List your notifications
     Then the response value "/data/0/attributes/title" is "Ein Notizbuch wurde mit dir geteilt"
     And the response value "/data/0/attributes/body" is "Du kannst das Notizbuch one lesen."
 
+  @operation:listNotifications:200
   Scenario: The link to what it is about is filled from the event, one segment per field
     When "notes" delivers "notes.notebook.shared" about the notebook "two/b ä" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/eventType" is "notes.notebook.shared"
     And the response value "/data/0/attributes/link" is "/notes/notebooks/two%2Fb%20%C3%A4"
 
+  @operation:listNotifications:200
   Scenario: A notification whose event lacks a field of the link has no link
     When "notes" delivers "notes.notebook.shared" about the notebook "" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/eventType" is "notes.notebook.shared"
     And the response has no value "/data/0/attributes/link"
 
+  @operation:listNotifications:200
   Scenario: Somebody who chose no language reads in the organization's default
     Given "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     And I remember the response header "ETag" as "acmeEtag"
@@ -60,12 +63,14 @@ Feature: List your notifications
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/title" is "Ein Notizbuch wurde mit dir geteilt"
 
+  @operation:listNotifications:200
   Scenario: An audience of the whole organization notifies every user, each once
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"tenant"},{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And the database holds 1 notification of the user "{bob.id}"
 
+  @operation:listNotifications:200
   Scenario: An audience of a team notifies its members
     Given "alice" created the team "devs" in "acme"
     And "alice" added "bob" to the team "devs" in "acme"
@@ -73,6 +78,7 @@ Feature: List your notifications
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And the database holds 0 notifications of the user "{alice.id}"
 
+  @operation:listNotifications:200
   Scenario: An audience of a permission notifies those SpiceDB grants it
     # Both are readers of the notebook; only the owner also holds `notes.use`, which reading needs.
     Given the request header "Content-Type" is "application/vnd.api+json"
@@ -89,6 +95,7 @@ Feature: List your notifications
     Then "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And the database holds 0 notifications of the user "{bob.id}"
 
+  @operation:listNotifications:200
   Scenario: Only declared events with an audience of an enabled product notify, and only users of its organization
     Given an organization "globex" with the owner "gina"
     When "notes" delivers "notes.notebook.created" about the notebook "undeclared" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
@@ -99,6 +106,7 @@ Feature: List your notifications
     And the database holds 1 notification of the user "{bob.id}"
     And the database holds 0 notifications of the user "{gina.id}"
 
+  @operation:listNotifications:200
   Scenario: An event of a product that is not enabled for the organization notifies nobody
     Given the organization "acme" has the member "carl"
     And the product "notes" is not enabled any more for the organization "acme"
@@ -133,6 +141,7 @@ Feature: List your notifications
     Then "bob" receives the event "platform.notification.created"
     And "alice" receives no event "platform.notification.created"
 
+  @operation:listNotifications:200
   Scenario: The notifications of a deleted user are removed
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"tenant"}]'
     And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/read" is "false"
@@ -144,6 +153,7 @@ Feature: List your notifications
     And the database soon holds no notification of the user "{bob.id}"
     And the database holds 1 notification of the user "{alice.id}"
 
+  @operation:listNotifications:200
   Scenario: A notification is deleted once it is older than the retention
     Given the organization "acme" has the member "carl"
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"},{"kind":"user","id":"{carl.id}"}]'

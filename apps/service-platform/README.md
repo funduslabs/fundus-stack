@@ -350,6 +350,15 @@ pnpm exec playwright install chromium   # once: the browser of the sign-in featu
 pnpm test:features     # builds the images first; needs Docker (Testcontainers)
 ```
 
+Every scenario of a feature named after an operation is tagged with the
+statuses of that operation it shows (`@operation:<operationId>:<status>`),
+and the scenarios that show an event carry `@event:<name>`.
+`pnpm features:check` (`scripts/checkScenarioTags.ts`, in `check:push`) reads only
+the feature files and fails when a documented status of `openapi/v1.json` or
+one of its `x-fundus-events` has no tagged scenario, or when a tag names
+nothing documented; `scripts/pendingScenarioTags.json` lists tags still
+missing, with the reason, and may only shrink.
+
 `pnpm test:features` resets `coverage/`, builds the images of
 `service-platform` and `service-gateway` once from their Dockerfiles
 (`scripts/runFeatures.ts`), runs `cucumber-js` against them, removes the

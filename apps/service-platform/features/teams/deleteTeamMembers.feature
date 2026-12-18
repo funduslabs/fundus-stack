@@ -16,6 +16,8 @@ Feature: Remove members from a team
       { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "groups", "id": "grp_1" } ] }
       """
 
+  @operation:deleteTeamMembers:204
+  @event:platform.team.member_removed
   Scenario: An owner removes a member
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.member_removed"
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
@@ -32,10 +34,12 @@ Feature: Remove members from a team
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:deleteTeamMembers:401
   Scenario: Without a session nothing is removed
     When I send DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 401
 
+  @operation:deleteTeamMembers:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"

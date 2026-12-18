@@ -12,6 +12,8 @@ Feature: Let a service act for you outside a request
     And I remember the time in 86400 seconds as "tomorrow"
     And "alice" signs in to "acme" again
 
+  @operation:createDelegation:201
+  @event:platform.delegation.created
   Scenario: A user lets a service act for them
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.delegation.created"
     And "alice" signs in to "acme" again
@@ -35,6 +37,7 @@ Feature: Let a service act for you outside a request
     And the webhook receiver receives a delivery of "platform.delegation.created" whose "/data/delegationId" is "{delegation}"
     And the delivery value "/data/service" is "wiki"
 
+  @operation:createDelegation:422
   Scenario Outline: A delegation must be bounded (<case>)
     Given I remember the time in <seconds> seconds as "end"
     And the request body is:
@@ -56,6 +59,7 @@ Feature: Let a service act for you outside a request
       | an end in the past                         | wiki    | "platform"        | -60     | expiresAt |
       | an end more than 90 days away              | wiki    | "platform"        | 7862400 | expiresAt |
 
+  @operation:createDelegation:201 @operation:createDelegation:409
   Scenario: One delegation per service
     Given "alice" delegates to the service "wiki" for "platform" in "acme"
     And the request body is:
@@ -67,6 +71,7 @@ Feature: Let a service act for you outside a request
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:createDelegation:403
   Scenario: The session must be confirmed recently
     Given 6 seconds pass
     And the request body is:
@@ -78,6 +83,7 @@ Feature: Let a service act for you outside a request
     And the response is the error "reauthentication_required"
     And the response matches the documented schema
 
+  @operation:createDelegation:400
   Scenario: A document without receivers is refused
     Given the request body is:
       """
@@ -87,6 +93,7 @@ Feature: Let a service act for you outside a request
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @operation:createDelegation:401
   Scenario: A service acting for the user cannot grant itself a delegation
     Given "alice" sends GET "/api/notes/items" to tenant "acme"
     And the stub product received GET "/notes/items" with a valid platform JWT
@@ -107,6 +114,7 @@ Feature: Let a service act for you outside a request
     When "notes-for-alice" sends POST "/api/platform/v1/auth/delegations" to tenant "acme"
     Then the response status is 401
 
+  @operation:createDelegation:401
   Scenario: Without a session nothing is created
     Given the request body is:
       """
@@ -115,6 +123,7 @@ Feature: Let a service act for you outside a request
     When I send POST "/api/platform/v1/auth/delegations" to tenant "acme"
     Then the response status is 401
 
+  @operation:createDelegation:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/auth/delegations" to tenant "acme"

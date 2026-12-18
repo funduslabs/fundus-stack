@@ -23,6 +23,7 @@ Feature: Tokens from the token endpoint
     And the product "notes" is enabled for the organization "acme"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
+  @operation:token:200
   Scenario: A product gets a credential on the operator address with HTTP Basic
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -53,6 +54,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response value "/data/attributes/results/0/allowed" is "true"
 
+  @operation:token:200
   Scenario: On the tenant host the tenant is the host's
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -63,6 +65,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the access token claim "tenantId" is "{acme.id}"
 
+  @operation:token:401
   Scenario: A secret in the body is refused, also next to HTTP Basic
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -75,6 +78,7 @@ Feature: Tokens from the token endpoint
     And the response header "WWW-Authenticate" is "Basic realm=\"fundus\""
     And the response matches the documented schema
 
+  @operation:token:400
   Scenario: A tenant that has not enabled the product gets no JWT for another service
     Given an organization "globex" with the owner "gina"
     And the product "wiki" is enabled for the organization "globex"
@@ -90,6 +94,7 @@ Feature: Tokens from the token endpoint
     And the response header "Cache-Control" is "no-store"
     And the response matches the documented schema
 
+  @operation:token:200 @operation:token:400
   Scenario: A product that is disabled again gets a JWT only for the platform
     Given the product "notes" is not enabled any more for the organization "acme"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
@@ -112,6 +117,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
 
+  @operation:token:200
   Scenario: A product gets a JWT for another service that the tenant has enabled
     Given the product "wiki" is enabled for the organization "acme"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
@@ -128,6 +134,7 @@ Feature: Tokens from the token endpoint
     And the access token claim "tenantId" is "{acme.id}"
     And the response matches the documented schema
 
+  @operation:token:400
   Scenario Outline: A JWT for <case> is refused
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -145,6 +152,7 @@ Feature: Tokens from the token endpoint
       | a service the tenant has not enabled | wiki     |
       | the calling service itself           | notes    |
 
+  @operation:token:200
   Scenario: A product authenticates with a signed assertion
     Given the product "wiki" is enabled for the organization "acme"
     And I remember a client assertion of the service "wiki" for tenant "acme" as "assertion"
@@ -157,6 +165,7 @@ Feature: Tokens from the token endpoint
     And the access token claim "sub" is "wiki"
     And the access token claim "client_id" is "wiki"
 
+  @operation:token:401
   Scenario: An assertion of another client than the client_id is refused
     Given the product "notes" is enabled for the organization "acme"
     And I remember a client assertion of the service "wiki" for tenant "acme" as "assertion"
@@ -168,6 +177,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
+  @operation:token:400
   Scenario: An unknown tenant looks like one that has not enabled the product
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -178,6 +188,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
 
+  @operation:token:400
   Scenario: Another tenant than the host's is refused
     Given an organization "globex" with the owner "gina"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
@@ -189,6 +200,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
 
+  @operation:token:400
   Scenario: The operator address needs the tenant named
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -199,6 +211,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_request"
 
+  @operation:token:400
   Scenario: An unknown grant type is not supported
     Given the request body is:
       """
@@ -209,6 +222,7 @@ Feature: Tokens from the token endpoint
     And the response is the OAuth error "unsupported_grant_type"
     And the response header "Cache-Control" is "no-store"
 
+  @operation:token:401
   Scenario Outline: Client authentication must succeed
     Given the request header "Authorization" is "Basic <basic>"
     And the request body is:
@@ -226,6 +240,7 @@ Feature: Tokens from the token endpoint
       | bm90ZXM6d3Jvbmc= |
       | bGVnYWN5Ong=     |
 
+  @operation:token:401
   Scenario: Without client authentication there is no credential
     Given the request body is:
       """
@@ -235,6 +250,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
+  @operation:token:429
   Scenario: Too many requests are limited
     Given I have used up my rate limit
     And the request body is:
@@ -244,6 +260,7 @@ Feature: Tokens from the token endpoint
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 429
 
+  @operation:token:400
   Scenario: An application cannot use the client credentials grant
     Given the application "robot" is registered in "acme" with "client_secret_basic"
     And the request header "Authorization" is "Basic {robot.basic}"
@@ -255,6 +272,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "unauthorized_client"
 
+  @operation:token:200
   Scenario: A public client exchanges its code with the PKCE verifier
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
@@ -292,6 +310,7 @@ Feature: Tokens from the token endpoint
     And the response matches the documented schema
     And tenant "acme" stores the OAuth tokens only as hashes
 
+  @operation:token:200 @operation:token:400
   Scenario: A code works once; using it again revokes its grant
     Given the application "mcp" is registered in "acme"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
@@ -332,6 +351,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  @operation:token:400
   Scenario Outline: A code is refused for <case>
     Given the application "mcp" is registered in "acme"
     And the application "other" is registered in "acme"
@@ -365,6 +385,7 @@ Feature: Tokens from the token endpoint
       | a missing verifier       | grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}                                           | invalid_request |
       | a short verifier         | grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier=short                       | invalid_request |
 
+  @operation:token:200 @operation:token:400
   Scenario: A code for a templated resource is exchanged only for that resource
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
@@ -396,6 +417,7 @@ Feature: Tokens from the token endpoint
     And the response has no value "/id_token"
     And the response matches the documented schema
 
+  @operation:token:400
   Scenario: A code expires after its lifetime
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
@@ -418,6 +440,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  @operation:token:400
   Scenario: A code is refused once the session that authorized it has ended
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
@@ -440,6 +463,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  @operation:token:200 @operation:token:400
   Scenario: A refresh token rotates; the rotated one revokes the grant
     Given the application "mcp" is registered in "acme"
     And "alice" signed in to the application "mcp" with the scope "openid profile" in "acme"
@@ -471,6 +495,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  @operation:token:200 @operation:token:400
   Scenario: A refresh with another resource than the grant's is refused
     Given the application "mcp" is registered in "acme"
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"
@@ -482,6 +507,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
 
+  @operation:token:200 @operation:token:400
   Scenario: A refresh fails once the user may no longer use the product
     Given the organization "acme" has the member "bob"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -502,6 +528,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  @operation:token:200 @operation:token:400
   Scenario: A refresh fails once the product is not enabled any more, and the permission of the user stays
     Given the organization "acme" has the member "bob"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -520,6 +547,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response lists the resources "notes.use" in this order
 
+  @operation:token:200 @operation:token:401
   Scenario Outline: A confidential application without its registered method is refused (<case>)
     Given the application "app" is registered in "acme" with "client_secret_basic"
     And "alice" signed in to the application "app" with the scope "openid" in "acme"
@@ -537,6 +565,7 @@ Feature: Tokens from the token endpoint
       | secret in body    | &client_secret={app.secret}                                                                  |
       | an assertion      | &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=a.b.c |
 
+  @operation:token:200
   Scenario Outline: A client with a key obtains tokens with a signed assertion (<source>)
     Given the application "app" is registered in "acme" <registration>
     And I remember a PKCE verifier as "v"
@@ -572,6 +601,7 @@ Feature: Tokens from the token endpoint
       | registered  | with its public key            |
       | from a URL  | with a URL of its public key   |
 
+  @operation:token:401
   Scenario Outline: A client assertion that is not accepted (<case>)
     Given the application "app" is registered in "acme" with its public key
     And I remember a client assertion of "app" for tenant "acme" with the <claim> "<value>" as "assertion"
@@ -593,6 +623,7 @@ Feature: Tokens from the token endpoint
       | signed with other key | key      | other                |
 
   @replica
+  @operation:token:400 @operation:token:401
   Scenario: A replayed assertion is refused by every replica
     Given the application "app" is registered in "acme" with its public key
     And I remember a client assertion of "app" for tenant "acme" as "assertion"
@@ -622,6 +653,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
+  @operation:token:200
   Scenario: A confidential application authenticates with HTTP Basic
     Given the application "app" is registered in "acme" with "client_secret_basic"
     And "alice" signed in to the application "app" with the scope "openid" in "acme"
@@ -634,6 +666,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And tenant "acme" stores the client secret of "app" only as its hash
 
+  @operation:token:401
   Scenario: A public client that sends a secret is refused
     Given the application "mcp" is registered in "acme"
     And the request body is:
@@ -645,6 +678,7 @@ Feature: Tokens from the token endpoint
     And the response is the OAuth error "invalid_client"
     And the response matches the documented schema
 
+  @operation:token:401
   Scenario: An application of another organization is unknown here
     Given an organization "globex" with the owner "gina"
     And the application "mcp" is registered in "globex"
@@ -657,6 +691,7 @@ Feature: Tokens from the token endpoint
     And the response is the OAuth error "invalid_client"
 
   @replica
+  @operation:token:401
   Scenario: Without oauth.jwksUri.allowPrivateNetworks a key URL at a private address is neither fetched nor registered
     Anyone may register a client, so by default the way out reaches no
     private network for a `jwks_uri` (policy § 9.5 (6)). The tests allow it;

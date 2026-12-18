@@ -15,6 +15,7 @@ Feature: Change, switch on or switch off a local module
     And I remember the response value "/data/id" as "module"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateLocalModule:200
   Scenario: A user changes the address
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -28,6 +29,7 @@ Feature: Change, switch on or switch off a local module
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:200
   Scenario: A module is switched off and on again
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -47,6 +49,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 200
     And the response value "/data/attributes/enabled" is "true"
 
+  @operation:updateLocalModule:200
   Scenario: The slug is not changed
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -57,6 +60,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 200
     And the response value "/data/attributes/slug" is "x-invoices"
 
+  @operation:updateLocalModule:200
   Scenario: Nothing changed keeps the ETag
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -67,6 +71,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 200
     And the response header "ETag" is "{etag}"
 
+  @operation:updateLocalModule:422
   Scenario: An address that is not on the developer's machine is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -79,6 +84,7 @@ Feature: Change, switch on or switch off a local module
     And the error source pointer is "/data/attributes/url"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:400
   Scenario: A text that is no URL is a bad request
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -90,6 +96,7 @@ Feature: Change, switch on or switch off a local module
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -101,6 +108,7 @@ Feature: Change, switch on or switch off a local module
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:428
   Scenario: A change without If-Match is refused
     Given the request body is:
       """
@@ -111,6 +119,7 @@ Feature: Change, switch on or switch off a local module
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:404
   Scenario: An unknown local module is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -122,6 +131,7 @@ Feature: Change, switch on or switch off a local module
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:updateLocalModule:404
   Scenario: The local module of another user is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -132,6 +142,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:updateLocalModule:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "carl"
     And the request header "If-Match" is "{etag}"
@@ -143,6 +154,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:updateLocalModule:401
   Scenario: Without a session nobody changes it
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -153,6 +165,7 @@ Feature: Change, switch on or switch off a local module
     Then the response status is 401
     And the response is the error "unauthenticated"
 
+  @operation:updateLocalModule:429
   Scenario: Too many requests are limited
     Given "bob" has used up the rate limit
     And the request header "If-Match" is "{etag}"

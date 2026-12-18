@@ -11,6 +11,7 @@ Feature: Subscribe an endpoint to events
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @operation:createWebhookSubscription:201
   Scenario: An owner subscribes and receives the subscription's own event
     Given the request body is:
       """
@@ -32,6 +33,7 @@ Feature: Subscribe an endpoint to events
     And the delivery object "" has only the members "actor,audience,data,id,occurredAt,tenantId,type"
     And the delivery is signed with the secret "{secret}"
 
+  @operation:createWebhookSubscription:201
   Scenario: A failing endpoint gets the delivery again with the same webhook-id
     Given the webhook receiver answers 500
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.created"
@@ -40,6 +42,7 @@ Feature: Subscribe an endpoint to events
     Then the webhook receiver receives 2 deliveries of "platform.webhook_subscription.created" with the same webhook-id
     And the delivery is signed with the secret "{webhookSecret}"
 
+  @operation:createWebhookSubscription:201
   Scenario: A disabled subscription receives nothing
     Given the request body is:
       """
@@ -51,6 +54,7 @@ Feature: Subscribe an endpoint to events
     And the response value "/data/attributes/disabledReason" is "manual"
     And the webhook receiver receives no delivery of "platform.webhook_subscription.created"
 
+  @operation:createWebhookSubscription:422
   Scenario: An endpoint that is no http URL is refused
     Given the request body is:
       """
@@ -62,6 +66,7 @@ Feature: Subscribe an endpoint to events
     And the error source pointer is "/data/attributes/url"
     And the response matches the documented schema
 
+  @operation:createWebhookSubscription:422
   Scenario Outline: An endpoint on an address no installation reaches is refused (<url>)
     Given the request body is:
       """
@@ -78,6 +83,7 @@ Feature: Subscribe an endpoint to events
       | http://[::1]/hook                       |
       | http://169.254.169.254/latest/meta-data |
 
+  @operation:createWebhookSubscription:201
   Scenario: An endpoint on a private address passes, for the gateway decides what it reaches
     Given the request body is:
       """
@@ -87,6 +93,7 @@ Feature: Subscribe an endpoint to events
     Then the response status is 201
     And the response matches the documented schema
 
+  @operation:createWebhookSubscription:422
   Scenario: An event type that is none is refused
     Given the request body is:
       """
@@ -96,6 +103,7 @@ Feature: Subscribe an endpoint to events
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
+  @operation:createWebhookSubscription:422
   Scenario: Event types of a product that is not enabled for the organization are refused
     Given the request body is:
       """
@@ -106,6 +114,7 @@ Feature: Subscribe an endpoint to events
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/eventTypes/1"
 
+  @operation:createWebhookSubscription:400
   Scenario: A subscription without event types is rejected
     Given the request body is:
       """
@@ -117,6 +126,7 @@ Feature: Subscribe an endpoint to events
     And the error source pointer is "/data/attributes/eventTypes"
     And the response matches the documented schema
 
+  @operation:createWebhookSubscription:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -128,6 +138,7 @@ Feature: Subscribe an endpoint to events
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createWebhookSubscription:201 @operation:createWebhookSubscription:409
   Scenario: A retry while the first request still runs is a conflict
     Given SpiceDB stops answering
     And the request header "Idempotency-Key" is "running-{scenario}"
@@ -149,6 +160,7 @@ Feature: Subscribe an endpoint to events
     When SpiceDB answers again
     Then the request I started answers 201
 
+  @operation:createWebhookSubscription:401
   Scenario: Without a session nobody subscribes
     Given the request body is:
       """
@@ -159,6 +171,7 @@ Feature: Subscribe an endpoint to events
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createWebhookSubscription:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

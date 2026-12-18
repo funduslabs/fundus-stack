@@ -52,6 +52,7 @@ Feature: Deliver platform events to internal subscribers
     And the internal subscriber "service-operator" receives a signed delivery of "platform.user.deactivated" whose "/data/userId" is "{dave.id}"
     And the internal subscriber delivery value "/tenantId" is "{globex.id}"
 
+  @event:platform.user.deleted
   Scenario: An internal subscriber receives only the event types it subscribed to
     Given "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
@@ -61,6 +62,7 @@ Feature: Deliver platform events to internal subscribers
     And the internal subscriber "wiki" receives a signed delivery of "platform.user.deleted" whose "/data/userId" is "{bob.id}"
     And the internal subscriber "service-operator" receives no delivery of "platform.user.deleted" for tenant "acme"
 
+  @event:platform.user.deactivated
   Scenario: An internal subscriber receives the events of a product that is not enabled for the tenant
     Given the organization "acme" has the member "carol"
     And "alice" sends GET "/api/platform/v1/organization/users/{carol.id}" to tenant "acme"
@@ -75,6 +77,7 @@ Feature: Deliver platform events to internal subscribers
     And the internal subscriber "wiki" receives a signed delivery of "platform.user.deactivated" whose "/data/userId" is "{carol.id}"
 
   @replica
+  @event:platform.product.enabled
   Scenario: A platform without operators enables every installed product at its start and tells the subscribers
     Given the service runs without operators
     Then the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"

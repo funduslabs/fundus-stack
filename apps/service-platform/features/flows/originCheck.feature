@@ -111,6 +111,7 @@ Feature: Writes with a session cookie come from the requested host
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:createTeam:404
   Scenario Outline: The origin of the requested host is HTTPS, or HTTP on loopback
     Given the request header "Host" is "<host>"
     And the request header "Origin" is "<origin>"

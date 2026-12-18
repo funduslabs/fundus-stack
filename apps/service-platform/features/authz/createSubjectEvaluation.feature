@@ -39,6 +39,7 @@ Feature: Evaluate permissions of any subject
     And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false}]"
 
   @operation:createSubjectEvaluation:200
+  @operation:createSubjectEvaluation:401
   Scenario: A subject of another organization is never allowed
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "acme"

@@ -7,6 +7,7 @@ Feature: Create a tenant
   Background:
     Given "olga" is signed in as an operator
 
+  @operation:createTenant:201
   Scenario: An operator creates a tenant and its owner is invited
     Given the request body is:
       """
@@ -48,6 +49,7 @@ Feature: Create a tenant
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.created" event by the operator "{olga.email}" with a time
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.ready" event by the system with a time
 
+  @operation:createTenant:201
   Scenario: A new tenant is served at its address at once, however busy the outbox dispatcher is
     Given another replica claims every outbox message the moment it is committed and stays busy
     And an organization "acme" with the owner "alice"
@@ -55,6 +57,7 @@ Feature: Create a tenant
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
 
+  @operation:createTenant:201 @operation:createTenant:409
   Scenario: A slug that is taken is a conflict
     Given a tenant "acme"
     And the request body is:
@@ -67,6 +70,7 @@ Feature: Create a tenant
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
 
+  @operation:createTenant:400
   Scenario: A slug that is no subdomain label is rejected
     Given the request body is:
       """
@@ -77,6 +81,7 @@ Feature: Create a tenant
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createTenant:201 @operation:createTenant:422
   Scenario: An Idempotency-Key used for another tenant is refused
     Given the request header "Idempotency-Key" is "tenant-{scenario}"
     And the request body is:
@@ -94,6 +99,7 @@ Feature: Create a tenant
     And the response is the error "idempotency_key_reused"
     And the response matches the documented schema
 
+  @operation:createTenant:401
   Scenario: Creating a tenant needs an operator session
     Given the request body is:
       """
@@ -104,6 +110,7 @@ Feature: Create a tenant
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  @operation:createTenant:403
   Scenario: Creating a tenant needs the permission operator
     Given "otto" is signed in as an operator who does not hold the permission operator
     And the request body is:
@@ -115,6 +122,7 @@ Feature: Create a tenant
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createTenant:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     And the request body is:
@@ -125,6 +133,8 @@ Feature: Create a tenant
     Then the response status is 429
     And the response matches the documented schema
 
+  @operation:createTenant:201
+  @event:platform.tenant.ready
   Scenario: The outbox ends the setup of a tenant that the request left setting up
     Given a tenant "acme"
     And the setup of the tenant "acme" did not finish

@@ -8,6 +8,7 @@ Feature: Give permissions to a user
     And the organization "acme" has the member "bob"
     And the organization "acme" has the admin "carol"
 
+  @operation:addUserPermissions:204
   Scenario: A user given platform.manage_teams creates teams
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
@@ -26,6 +27,7 @@ Feature: Give permissions to a user
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 201
 
+  @operation:addUserPermissions:403
   Scenario: A permission the caller does not hold cannot be given
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -37,6 +39,7 @@ Feature: Give permissions to a user
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
+  @operation:addUserPermissions:422
   Scenario: Only permissions of the catalogue can be given
     Given the request body is:
       """
@@ -47,6 +50,7 @@ Feature: Give permissions to a user
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
+  @operation:addUserPermissions:404
   Scenario: A deleted user is not found
     Given "alice" deleted the user "bob" in "acme"
     And the request body is:
@@ -57,6 +61,7 @@ Feature: Give permissions to a user
     Then the response status is 404
     And the response matches the documented schema
 
+  @operation:addUserPermissions:204 @operation:addUserPermissions:409
   Scenario: A product permission needs the product to be enabled
     Given the request body is:
       """
@@ -74,6 +79,7 @@ Feature: Give permissions to a user
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
 
+  @operation:addUserPermissions:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
@@ -83,6 +89,7 @@ Feature: Give permissions to a user
     Then the response status is 403
     And the response matches the documented schema
 
+  @operation:addUserPermissions:401
   Scenario: Without a session nothing is given
     Given the request body is:
       """
@@ -91,6 +98,7 @@ Feature: Give permissions to a user
     When I send POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
 
+  @operation:addUserPermissions:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request body is:

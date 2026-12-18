@@ -4,6 +4,7 @@ Feature: Version endpoint
   Background:
     Given the requests of the scenario go to the platform behind the gateway
 
+  @operation:getVersion:200
   Scenario: The version names the build and the API versions
     When I send GET "/api/platform/v1/version"
     Then the response status is 200

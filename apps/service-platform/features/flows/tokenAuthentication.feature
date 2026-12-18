@@ -140,6 +140,7 @@ Feature: Access tokens act as their service account everywhere
     When "bobBot" sends GET "/api/platform/v1/organization/service-accounts/{bobBot.id}" to tenant "acme"
     Then the response status is 401
 
+  @event:platform.service_account.suspended
   Scenario: Service accounts keep working when the organization says so
     Given the request header "If-Match" is "*"
     And the request body is:

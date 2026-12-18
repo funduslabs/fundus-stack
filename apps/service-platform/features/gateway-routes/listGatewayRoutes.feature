@@ -25,6 +25,7 @@ Feature: List the gateway routes of a service
     And "wiki" sends POST "/api/platform/v1/gateway-routes" to tenant "acme"
     And I remember the response value "/data/id" as "pages"
 
+  @operation:listGatewayRoutes:200
   Scenario: A service lists its own routes by target
     When "notes" sends GET "/api/platform/v1/gateway-routes" to tenant "acme"
     Then the response status is 200
@@ -32,6 +33,7 @@ Feature: List the gateway routes of a service
     And the response does not list the resource "{pages}"
     And the response matches the documented schema
 
+  @operation:listGatewayRoutes:200
   Scenario: Pages and sparse fieldsets
     When "notes" sends GET "/api/platform/v1/gateway-routes?page[size]=1&sort=-target&fields[gateway-routes]=target" to tenant "acme"
     Then the response status is 200
@@ -40,20 +42,24 @@ Feature: List the gateway routes of a service
     And the response has no value "/data/0/attributes/url"
     And the response has the value "/links/next"
 
+  @operation:listGatewayRoutes:400
   Scenario: A page size out of range is a bad request
     When "notes" sends GET "/api/platform/v1/gateway-routes?page[size]=0" to tenant "acme"
     Then the response status is 400
     And the response matches the documented schema
 
+  @operation:listGatewayRoutes:403
   Scenario: A user lists no routes
     When "alice" sends GET "/api/platform/v1/gateway-routes" to tenant "acme"
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:listGatewayRoutes:401
   Scenario: Without a credential nobody lists them
     When I send GET "/api/platform/v1/gateway-routes" to tenant "acme"
     Then the response status is 401
 
+  @operation:listGatewayRoutes:429
   Scenario: Too many requests are limited
     Given "notes" has used up the rate limit
     When "notes" sends GET "/api/platform/v1/gateway-routes" to tenant "acme"

@@ -18,6 +18,7 @@ Feature: Webhook deliveries are retried, logged and guarded
     And the response value "/data/0/attributes/responseStatus" is "500"
     And the response value "/data/0/attributes/nextAttemptAt" is "null"
 
+  @event:platform.webhook_subscription.disabled
   Scenario: A subscription disables itself after failures in a row
     Given "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.disabled" as "watcher"
     And "alice" subscribed "{webhookReceiver}/failing" of tenant "acme" to "platform.team.created" as "failing"
@@ -36,6 +37,7 @@ Feature: Webhook deliveries are retried, logged and guarded
     And the response value "/data/0/attributes/responseStatus" is "500"
     And the response value "/data/1/attributes/attempts" is "3"
 
+  @event:platform.webhook_subscription.created
   Scenario: A host name that resolves to a forbidden address is not contacted
     Given "alice" subscribed "{webhookReceiverByName}/named" of tenant "acme" to "platform.webhook_subscription.created" as "named"
     When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={named}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"

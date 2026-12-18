@@ -12,6 +12,7 @@ Feature: List the applications a user has authorised
     And "alice" authorized the application "Claude" for "notes" in "acme"
     And "alice" signed in to the application "Cursor" with the scope "openid" in "acme"
 
+  @operation:listUserApplications:200
   Scenario: A user lists their authorised applications
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"
     Then the response status is 200
@@ -23,12 +24,14 @@ Feature: List the applications a user has authorised
     And the response value "/data/0/relationships/products/data/0/id" is "notes"
     And the response matches the documented schema
 
+  @operation:listUserApplications:200
   Scenario: Filters
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications?filter[product]=notes" to tenant "acme"
     Then the response lists the resources "{Claude.clientId}" in this order
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications?filter[application]={Cursor.clientId}" to tenant "acme"
     Then the response lists the resources "{Cursor.clientId}" in this order
 
+  @operation:listUserApplications:200
   Scenario: Sort and pages
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications?sort=-name&page[size]=1&include=application" to tenant "acme"
     Then the response lists the resources "{Cursor.clientId}" in this order
@@ -37,6 +40,7 @@ Feature: List the applications a user has authorised
     Then the response lists the resources "{Cursor.clientId},{Claude.clientId}" in this order
 
   @operation:listUserApplications:403
+  @operation:listUserApplications:200
   Scenario: An admin sees a member's, a member not the owner's
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"
@@ -54,14 +58,17 @@ Feature: List the applications a user has authorised
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:listUserApplications:400
   Scenario: An unknown include is a bad request
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications?include=secrets" to tenant "acme"
     Then the response status is 400
 
+  @operation:listUserApplications:401
   Scenario: Without a credential
     When I send GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"
     Then the response status is 401
 
+  @operation:listUserApplications:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"

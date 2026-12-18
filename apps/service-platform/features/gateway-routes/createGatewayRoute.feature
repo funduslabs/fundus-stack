@@ -12,6 +12,8 @@ Feature: Register a gateway route
     Given an organization "acme" with the owner "alice"
     And the product "notes" holds a credential for "acme"
 
+  @operation:createGatewayRoute:201
+  @event:platform.gateway_route.created
   Scenario: A service registers a route below its own slug and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.gateway_route.*"
     And the request body is:
@@ -34,6 +36,7 @@ Feature: Register a gateway route
     And the delivery value "/data/service" is "notes"
     And the delivery value "/data/target" is "orders"
 
+  @operation:createGatewayRoute:201
   Scenario: The slug in the body does not count
     Given the request body is:
       """
@@ -45,6 +48,7 @@ Feature: Register a gateway route
     And the response value "/data/attributes/isEnabled" is "true"
     And the response value "/data/attributes/certificateAuthority" is "null"
 
+  @operation:createGatewayRoute:201 @operation:createGatewayRoute:409
   Scenario: A target the service has a route to is a conflict, but another service may use it
     Given the request body is:
       """
@@ -69,6 +73,7 @@ Feature: Register a gateway route
     Then the response status is 201
     And the response value "/data/attributes/service" is "wiki"
 
+  @operation:createGatewayRoute:422
   Scenario Outline: A URL the gateway must not reach is refused
     Given the request body is:
       """
@@ -89,6 +94,7 @@ Feature: Register a gateway route
       | https://169.254.169.254/latest      |
       | https://[::1]/                      |
 
+  @operation:createGatewayRoute:422
   Scenario: A certificate authority that is no PEM is refused
     Given the request body is:
       """
@@ -98,6 +104,7 @@ Feature: Register a gateway route
     Then the response status is 422
     And the error source pointer is "/data/attributes/certificateAuthority"
 
+  @operation:createGatewayRoute:400
   Scenario Outline: A target name that cannot be a path segment is a bad request
     Given the request body is:
       """
@@ -114,6 +121,7 @@ Feature: Register a gateway route
       | orders/new |
       |            |
 
+  @operation:createGatewayRoute:403
   Scenario: A user of the organization registers no route
     Given the request body is:
       """
@@ -124,6 +132,7 @@ Feature: Register a gateway route
     And the response is the error "forbidden"
     And the response matches the documented schema
 
+  @operation:createGatewayRoute:403
   Scenario: A service account of the organization registers no route
     Given the organization "acme" has the service account "robot"
     And the service account "robot" of "acme" got an access token for "platform" as "robotToken"
@@ -135,6 +144,7 @@ Feature: Register a gateway route
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:createGatewayRoute:401
   Scenario: Without a credential nobody registers one
     Given the request body is:
       """
@@ -144,6 +154,7 @@ Feature: Register a gateway route
     Then the response status is 401
     And the response is the error "unauthenticated"
 
+  @operation:createGatewayRoute:429
   Scenario: Too many requests are limited
     Given "notes" has used up the rate limit
     And the request body is:

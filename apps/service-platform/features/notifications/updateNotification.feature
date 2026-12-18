@@ -45,6 +45,7 @@ Feature: Mark a notification as read
     Then the response status is 404
     And the response is the error "not_found"
 
+  @operation:updateNotification:404
   Scenario: A user of another organization cannot mark it
     Given an organization "globex" with the owner "gina"
     And the request header "If-Match" is "{etag}"

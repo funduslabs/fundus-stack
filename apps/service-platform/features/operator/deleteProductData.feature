@@ -178,6 +178,7 @@ Feature: Delete the data of a disabled product in two steps
     When 1 second passes
     Then the data of the product "notes" of tenant "acme" is not deleted
 
+  @event:platform.product.purge_due
   Scenario: The product is told again every 24 hours until it confirms
     Given "olga" disables the product "notes" of tenant "acme"
     And the product "notes" of tenant "acme" was disabled 31 days ago

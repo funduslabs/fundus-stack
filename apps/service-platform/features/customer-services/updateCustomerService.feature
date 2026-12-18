@@ -15,6 +15,7 @@ Feature: Change, disable or enable a customer service
     And I remember the response value "/data/id" as "service"
     And I remember the response header "ETag" as "etag"
 
+  @operation:updateCustomerService:200
   Scenario: An owner changes the name, the URL and the certificate authority
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -31,6 +32,7 @@ Feature: Change, disable or enable a customer service
     And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{service}"
     And the delivery value "/data/changed" is "[\"name\",\"url\",\"certificateAuthority\"]"
 
+  @operation:updateCustomerService:200
   Scenario: The service account that delivers the events is replaced and removed
     Given the organization "acme" has the service account "first"
     And the organization "acme" has the service account "second"
@@ -82,6 +84,7 @@ Feature: Change, disable or enable a customer service
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:updateCustomerService:200
   Scenario: A disabled service stays registered until it is enabled again
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -101,6 +104,7 @@ Feature: Change, disable or enable a customer service
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
 
+  @operation:updateCustomerService:200
   Scenario: The slug is not changed
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -111,6 +115,8 @@ Feature: Change, disable or enable a customer service
     Then the response status is 200
     And the response value "/data/attributes/slug" is "x-invoices"
 
+  @operation:updateCustomerService:200
+  @event:platform.customer_service.updated
   Scenario: Nothing changed emits nothing
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -122,6 +128,7 @@ Feature: Change, disable or enable a customer service
     And the response header "ETag" is "{etag}"
     And the webhook receiver receives no delivery of "platform.customer_service.updated"
 
+  @operation:updateCustomerService:422
   Scenario Outline: A URL that cannot be used is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -140,6 +147,7 @@ Feature: Change, disable or enable a customer service
       | https://127.0.0.1:8443           |
       | https://169.254.169.254/         |
 
+  @operation:updateCustomerService:422
   Scenario: A certificate authority that is none is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -150,6 +158,7 @@ Feature: Change, disable or enable a customer service
     Then the response status is 422
     And the error source pointer is "/data/attributes/certificateAuthority"
 
+  @operation:updateCustomerService:400
   Scenario: A text that is no URL is a bad request
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -161,6 +170,7 @@ Feature: Change, disable or enable a customer service
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:updateCustomerService:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
@@ -172,6 +182,7 @@ Feature: Change, disable or enable a customer service
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:updateCustomerService:428
   Scenario: A change without If-Match is refused
     Given the request body is:
       """
@@ -182,6 +193,7 @@ Feature: Change, disable or enable a customer service
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
+  @operation:updateCustomerService:404
   Scenario: An unknown service is not found
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -193,6 +205,7 @@ Feature: Change, disable or enable a customer service
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:updateCustomerService:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "{etag}"
@@ -204,6 +217,7 @@ Feature: Change, disable or enable a customer service
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:updateCustomerService:401
   Scenario: Without a session nobody changes it
     Given the request header "If-Match" is "{etag}"
     And the request body is:
@@ -214,6 +228,7 @@ Feature: Change, disable or enable a customer service
     Then the response status is 401
     And the response is the error "unauthenticated"
 
+  @operation:updateCustomerService:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

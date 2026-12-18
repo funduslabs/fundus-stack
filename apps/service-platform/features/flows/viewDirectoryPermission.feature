@@ -20,6 +20,7 @@ Feature: Seeing the organization needs platform.view_directory
     And the response status is 200
 
   @operation:getTeam:403 @operation:listTeamMembers:403
+  @operation:getCertificateAuthority:403 @operation:getPermission:403 @operation:getProduct:403 @operation:listPermissions:403 @operation:listProducts:403
   Scenario Outline: A member without the permission is refused
     When "bob" sends GET "<path>" to tenant "acme"
     Then the response status is 403

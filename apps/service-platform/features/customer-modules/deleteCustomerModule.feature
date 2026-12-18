@@ -14,6 +14,8 @@ Feature: Delete a customer module
     And I remember the response value "/data/id" as "module"
     And I remember the response header "ETag" as "etag"
 
+  @operation:deleteCustomerModule:204
+  @event:platform.customer_module.deleted
   Scenario: An owner removes a customer module and registers the slug again
     Given the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
@@ -30,6 +32,7 @@ Feature: Delete a customer module
     When "alice" sends POST "/api/platform/v1/organization/customer-modules" to tenant "acme"
     Then the response status is 201
 
+  @operation:deleteCustomerModule:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
     When "alice" sends DELETE "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
@@ -37,12 +40,14 @@ Feature: Delete a customer module
     And the response is the error "precondition_failed"
     And the response matches the documented schema
 
+  @operation:deleteCustomerModule:428
   Scenario: Deleting without If-Match is refused
     When "alice" sends DELETE "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
     Then the response status is 428
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
+  @operation:deleteCustomerModule:404
   Scenario: An unknown module is not found
     Given the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/customer-modules/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
@@ -50,6 +55,7 @@ Feature: Delete a customer module
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:deleteCustomerModule:403
   Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "{etag}"
@@ -57,12 +63,14 @@ Feature: Delete a customer module
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:deleteCustomerModule:401
   Scenario: Without a session nobody deletes it
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 
+  @operation:deleteCustomerModule:429
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
     And the request header "If-Match" is "{etag}"

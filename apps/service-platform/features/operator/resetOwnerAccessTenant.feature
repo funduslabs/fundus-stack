@@ -13,6 +13,7 @@ Feature: Break-glass reset of a tenant owner's access
     And an organization "acme" that requires MFA with the owner "alice"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.tenant.owner_access_reset,platform.session.revoked"
 
+  @operation:resetOwnerAccessTenant:200
   Scenario: An owner who lost the device signs in with an email code again
     Given the request body is:
       """
@@ -33,6 +34,8 @@ Feature: Break-glass reset of a tenant owner's access
     And I verified the emailed code of "alice" at tenant "acme"
     Then the response value "/data/attributes/status" is "mfa_enrollment_required"
 
+  @operation:resetOwnerAccessTenant:200
+  @event:platform.tenant.owner_access_reset
   Scenario: An address without a user is invited as a new owner
     Given the request body is:
       """
@@ -45,6 +48,7 @@ Feature: Break-glass reset of a tenant owner's access
     And "nora" receives a mail with the subject "You are invited to acme"
     And the mail contains "https://{acme.host}/invitations/accept#token="
 
+  @operation:resetOwnerAccessTenant:409
   Scenario: A user who is no owner is a conflict
     Given the organization "acme" has the member "bob"
     And the request body is:
@@ -57,6 +61,7 @@ Feature: Break-glass reset of a tenant owner's access
     And the error source pointer is "/data/attributes/email"
     And the response matches the documented schema
 
+  @operation:resetOwnerAccessTenant:404
   Scenario: An unknown tenant is not found
     Given the request body is:
       """
@@ -67,6 +72,7 @@ Feature: Break-glass reset of a tenant owner's access
     And the response is the error "not_found"
     And the response matches the documented schema
 
+  @operation:resetOwnerAccessTenant:404
   Scenario: Tenant origins do not serve the reset
     Given the request body is:
       """
@@ -75,6 +81,7 @@ Feature: Break-glass reset of a tenant owner's access
     When "alice" sends POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access" to tenant "acme"
     Then the response status is 404
 
+  @operation:resetOwnerAccessTenant:401
   Scenario: The reset needs an operator session
     Given the request body is:
       """
@@ -84,6 +91,7 @@ Feature: Break-glass reset of a tenant owner's access
     Then the response status is 401
     And the response matches the documented schema
 
+  @operation:resetOwnerAccessTenant:403
   Scenario: The reset needs the permission operator
     Given "otto" is signed in as an operator who does not hold the permission operator
     And the request body is:
@@ -95,6 +103,7 @@ Feature: Break-glass reset of a tenant owner's access
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:resetOwnerAccessTenant:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     And the request body is:

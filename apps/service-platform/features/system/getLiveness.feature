@@ -2,6 +2,7 @@ Feature: Liveness
   `GET /api/platform/v1/health/live` reports that the process runs, on
   every host, before tenant resolution and authentication.
 
+  @operation:getLiveness:200
   Scenario: The process is live
     When I send GET "/api/platform/v1/health/live"
     Then the response status is 200
