@@ -22,7 +22,9 @@ export async function authenticateRequest(
 ): Promise<IResult<Principal | undefined, RequestError>> {
   if (security.length === 0) return ok(undefined);
   const schemes = new Set(security.flat());
-  const principal = await authenticateCredential(context, schemes);
+  const authenticated = await authenticateCredential(context, schemes);
+  if (!authenticated.isOk) return authenticated;
+  const principal = authenticated.value;
   if (principal === undefined && schemes.size === 1 && schemes.has("oauthAccessToken")) {
     return err(invalidTokenError("A valid OAuth access token is required."));
   }

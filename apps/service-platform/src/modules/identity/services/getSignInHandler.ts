@@ -1,9 +1,11 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createResourceDocument,
   parseFieldsets,
   readCookie,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResource } from "./toSignInResource.ts";
@@ -13,21 +15,26 @@ import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
 
 /**
  * `GET /auth/sign-ins/{id}`: the state of a sign-in, for the browser that started it.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or `404`.
  */
 export async function getSignInHandler(
   context: RequestContext,
   input: GetSignInRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const outcome = await readSignIn(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),
   });
-  const resource = toSignInResource(context, { signIn: outcome.signIn, at: new Date() });
-  return {
+  if (!outcome.isOk) return outcome;
+  const resource = toSignInResource(context, { signIn: outcome.value.signIn, at: new Date() });
+  return ok({
     status: 200,
     headers: { "cache-control": "no-store" },
     document: createResourceDocument({
       resource: applySparseFieldsets({ resource, fieldsets: parseFieldsets(input.query) }),
     }),
-  };
+  });
 }

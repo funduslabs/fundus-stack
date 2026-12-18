@@ -1,9 +1,13 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { KeyRing } from "@fundusstack/secrets";
+import type { RequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EnrollMfaInput } from "../interfaces/EnrollMfaInput.ts";
+import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
+import type { SignIn } from "../interfaces/SignIn.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import { toOtpauthUri } from "./toOtpauthUri.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
@@ -16,8 +20,7 @@ import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /**
  * Adds a pending authenticator app to a sign-in in
@@ -26,52 +29,77 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * again (after a reload) replaces the sign-in's pending app, so no
  * pending app is left behind (ADR 0014 §6.4). Emits
  * `platform.mfa_factor.created`, and `platform.mfa_factor.deleted` for a replaced app.
+ *
+ * @param context - The context of the request.
+ * @param input - The sign-in, the secret of the interaction cookie and the name of the app.
+ * @returns The outcome with the `otpauth://` URI, or why it was refused.
  */
 export async function enrollSignInMfa(
   context: RequestContext,
   input: EnrollMfaInput,
-): Promise<SignInOutcome> {
+): Promise<IResult<SignInOutcome, RequestError>> {
   const realm = signInRealmOfHost(context);
-  const secret = createTotpSecret();
-  const keyRing = await mfaKeyRingOf(context, realm);
-  return withRealmTransaction(context, {
-    realm,
+  if (!realm.isOk) return realm;
+  const keyRing = await mfaKeyRingOf(context, realm.value);
+  return runRealmTransaction(context, {
+    realm: realm.value,
     work: async (transaction) => {
+      const step = { transaction, realm: realm.value, keyRing };
       const current = await loadSignIn(transaction, input);
-      assertSignInStatus(current, ["mfa_enrollment_required"]);
-      const subjectId = current.subjectId ?? "";
-      if (current.pendingFactorId !== null) {
-        await deleteMfaFactor(transaction, { factorId: current.pendingFactorId });
-        await emitEvent(transaction, {
-          type: eventTypeOf(realm, "mfa_factor.deleted"),
-          actor: { type: "user", id: subjectId },
-          data: { factorId: current.pendingFactorId },
-        });
-      }
-      const id = createUuidV7();
-      const factor = await insertMfaFactor(transaction, {
-        id,
-        subjectId,
-        name: input.name,
-        secret: orThrowHttpError(
-          encryptSecret({
-            keyRing,
-            plaintext: secret,
-            associatedData: mfaSecretBindingOf(partitionOf(realm), id),
-          }),
-        ),
-        status: "pending",
-      });
-      const signIn = await updateSignIn(transaction, {
-        signInId: current.id,
-        changes: { pendingFactorId: factor.id },
-      });
-      await emitEvent(transaction, {
-        type: eventTypeOf(realm, "mfa_factor.created"),
-        actor: { type: "user", id: subjectId },
-        data: { factorId: factor.id },
-      });
-      return { signIn, realm, otpauthUri: toOtpauthUri(context, { email: current.email, secret }) };
+      if (!current.isOk) return current;
+      const status = assertSignInStatus(current.value, ["mfa_enrollment_required"]);
+      if (!status.isOk) return status;
+      await dropPendingFactor(step, current.value);
+      const secret = createTotpSecret();
+      const signIn = await addPendingFactor(step, { signIn: current.value, name: input.name, secret });
+      if (!signIn.isOk) return signIn;
+      const otpauthUri = toOtpauthUri(context, { email: current.value.email, secret });
+      return ok({ signIn: signIn.value, realm: realm.value, otpauthUri });
     },
   });
+}
+
+/** Deletes the app an earlier enrolment of the sign-in left pending. */
+async function dropPendingFactor(step: RealmTransactionStep, signIn: SignIn): Promise<void> {
+  if (signIn.pendingFactorId === null) return;
+  await deleteMfaFactor(step.transaction, { factorId: signIn.pendingFactorId });
+  await emitEvent(step.transaction, {
+    type: eventTypeOf(step.realm, "mfa_factor.deleted"),
+    actor: { type: "user", id: signIn.subjectId ?? "" },
+    data: { factorId: signIn.pendingFactorId },
+  });
+}
+
+/** Stores a new pending app with its encrypted secret and links it to the sign-in. */
+async function addPendingFactor(
+  step: RealmTransactionStep & { readonly keyRing: KeyRing },
+  input: { readonly signIn: SignIn; readonly name: string; readonly secret: string },
+): Promise<IResult<SignIn, RequestError>> {
+  const subjectId = input.signIn.subjectId ?? "";
+  const id = createUuidV7();
+  const secret = encryptSecret({
+    keyRing: step.keyRing,
+    plaintext: input.secret,
+    associatedData: mfaSecretBindingOf(partitionOf(step.realm), id),
+  });
+  if (!secret.isOk) return secret;
+  const factor = await insertMfaFactor(step.transaction, {
+    id,
+    subjectId,
+    name: input.name,
+    secret: secret.value,
+    status: "pending",
+  });
+  if (!factor.isOk) return factor;
+  const signIn = await updateSignIn(step.transaction, {
+    signInId: input.signIn.id,
+    changes: { pendingFactorId: factor.value.id },
+  });
+  if (!signIn.isOk) return signIn;
+  await emitEvent(step.transaction, {
+    type: eventTypeOf(step.realm, "mfa_factor.created"),
+    actor: { type: "user", id: subjectId },
+    data: { factorId: factor.value.id },
+  });
+  return signIn;
 }

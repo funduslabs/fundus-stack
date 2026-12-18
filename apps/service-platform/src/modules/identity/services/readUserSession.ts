@@ -1,4 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -7,20 +8,27 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
 import { findSession } from "../repositories/findSession.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one session of a user that has not ended. Needs
  * `user#view_credentials`, which the user itself and its admins have
  * (`403`); an unknown user, a session of someone else and one that ended
  * are `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The user and the session.
+ * @returns The session, or why it cannot be read.
  */
-export async function readUserSession(context: RequestContext, input: UserSessionInput): Promise<Session> {
-  orThrowHttpError(
-    await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" }),
-  );
+export async function readUserSession(
+  context: RequestContext,
+  input: UserSessionInput,
+): Promise<IResult<Session, RequestError>> {
+  const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
+  if (!user.isOk) return user;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const session = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
+    tenantId: tenant.value.id,
     work: (transaction) => findSession(transaction, { sessionId: input.sessionId }),
   });
   const open =
@@ -28,6 +36,6 @@ export async function readUserSession(context: RequestContext, input: UserSessio
     session.subjectId === input.userId &&
     session.revokedAt === null &&
     session.expiresAt > new Date();
-  if (!open) throw toHttpError(notFoundError("The session"));
-  return session;
+  if (!open) return err(notFoundError("The session"));
+  return ok(session);
 }

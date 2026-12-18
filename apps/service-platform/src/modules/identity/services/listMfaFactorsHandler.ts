@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
@@ -12,22 +14,30 @@ import type { ListMfaFactorsRequest } from "../interfaces/ListMfaFactorsRequest.
 
 /**
  * `GET /auth/mfa-factors`: a page of the caller's own authenticator apps.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be read.
  */
 export async function listMfaFactorsHandler(
   context: RequestContext,
   input: ListMfaFactorsRequest,
-): Promise<OperationResult> {
-  const page = await listUserMfaFactors(context, { userId: ownUserIdOf(context), query: input.query });
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const page = await listUserMfaFactors(context, { userId: userId.value, query: input.query });
+  if (!page.isOk) return page;
+  const { rows, nextCursor, previousCursor } = page.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((factor) =>
+      resources: rows.map((factor) =>
         applySparseFieldsets({ resource: toMfaFactorResource(context, factor), fieldsets }),
       ),
       url: context.url,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      ...(nextCursor === undefined ? {} : { nextCursor }),
+      ...(previousCursor === undefined ? {} : { previousCursor }),
     }),
-  };
+  });
 }

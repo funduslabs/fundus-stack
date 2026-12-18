@@ -25,9 +25,5 @@ export function redirectUriMatches(registered: readonly string[], presented: str
 
 /** A parsed URL, or `undefined` for none. */
 function parseUrl(value: string): URL | undefined {
-  try {
-    return new URL(value);
-  } catch {
-    return undefined;
-  }
+  return URL.parse(value) ?? undefined;
 }

@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReauthenticationFailureInput } from "../interfaces/ReauthenticationFailureInput.ts";
@@ -14,14 +16,15 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 export async function recordReauthenticationFailure(
   context: RequestContext,
   input: ReauthenticationFailureInput,
-): Promise<ReauthenticationOutcome> {
+): Promise<IResult<ReauthenticationOutcome, RequestError>> {
   const { transaction, realm, session } = input;
   const failures = session.reauthenticationFailures + 1;
   const revoke = failures >= context.config.sessions.maxReauthenticationFailures;
-  await updateSession(transaction, {
+  const updated = await updateSession(transaction, {
     sessionId: session.id,
     changes: { reauthenticationFailures: failures, ...(revoke ? { revokedAt: new Date() } : {}) },
   });
+  if (!updated.isOk) return updated;
   const actor = { type: "user" as const, id: session.subjectId };
   await emitEvent(transaction, {
     type: eventTypeOf(realm, "session.reauthentication_failed"),
@@ -35,5 +38,5 @@ export async function recordReauthenticationFailure(
       data: { sessionId: session.id, reason: "reauthentication_failed" },
     });
   }
-  return { kind: "wrong_code", pointer: input.pointer };
+  return ok({ kind: "wrong_code", pointer: input.pointer });
 }

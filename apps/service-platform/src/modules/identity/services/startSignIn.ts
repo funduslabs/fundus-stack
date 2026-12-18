@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashCode } from "../../../services/hashCode.ts";
@@ -12,38 +13,44 @@ import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /**
  * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per
  * address, stores the sign-in bound to a new interaction cookie and mails
  * a 6-digit code when the address can sign in. The answer is the same
  * when it cannot, so accounts cannot be enumerated.
+ *
+ * @param context - The context of the request.
+ * @param input - The address and the principal type.
+ * @returns The new sign-in, or why it was refused.
  */
-export async function startSignIn(context: RequestContext, input: StartSignInInput): Promise<SignInOutcome> {
+export async function startSignIn(
+  context: RequestContext,
+  input: StartSignInInput,
+): Promise<IResult<SignInOutcome, RequestError>> {
   const { config } = context;
   const realm = signInRealmFor(context, input.principalType);
+  if (!realm.isOk) return realm;
   const email = input.email.toLowerCase();
-  orThrowHttpError(
-    await enforceRateLimit(context, {
-      policy: "sign-in-address",
-      key: `sign-in:${partitionOf(realm)}:${email}`,
-      limit: config.rateLimits.signInsPerAddress,
-      windowMs: config.durations.signInAddressWindow,
-    }),
-  );
+  const limited = await enforceRateLimit(context, {
+    policy: "sign-in-address",
+    key: `sign-in:${partitionOf(realm.value)}:${email}`,
+    limit: config.rateLimits.signInsPerAddress,
+    windowMs: config.durations.signInAddressWindow,
+  });
+  if (!limited.isOk) return limited;
   const interactionSecret = createOpaqueToken();
   const code = createEmailCode();
   const codeHash = await hashCode(code);
   const now = Date.now();
-  const signIn = await withRealmTransaction(context, {
-    realm,
+  const signIn = await runRealmTransaction(context, {
+    realm: realm.value,
     work: async (transaction) => {
-      const subjectId = await findSignInSubject(context, { transaction, realm, email });
+      const subjectId = await findSignInSubject(context, { transaction, realm: realm.value, email });
       return insertSignIn(transaction, {
         id: createUuidV7(),
-        principalType: realm.kind,
+        principalType: realm.value.kind,
         email,
         subjectId,
         status: "code_sent",
@@ -58,6 +65,7 @@ export async function startSignIn(context: RequestContext, input: StartSignInInp
       });
     },
   });
-  if (signIn.subjectId !== null) sendSignInCodeMail(context, { to: email, code });
-  return { signIn, realm, interactionSecret };
+  if (!signIn.isOk) return signIn;
+  if (signIn.value.subjectId !== null) sendSignInCodeMail(context, { to: email, code });
+  return ok({ signIn: signIn.value, realm: realm.value, interactionSecret });
 }

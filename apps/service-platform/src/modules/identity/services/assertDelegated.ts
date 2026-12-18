@@ -1,7 +1,8 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { authorizationConsistency } from "../../../constants/authorizationConsistency.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DelegatedCallInput } from "../interfaces/DelegatedCallInput.ts";
@@ -17,28 +18,34 @@ import { oauthError } from "../../../errors/oauthError.ts";
  * (`delegator_active`) and that the delegation names the receiver
  * (`reach`). The delegation is looked up by user and service; a revoked one
  * is gone with its row, so the grant refuses it at once.
+ *
+ * @param context - The request.
+ * @param input - The tenant, the user, the service and the receiver.
+ * @returns Nothing, `invalid_grant`, or `internal` when SpiceDB fails.
  */
-export async function assertDelegated(context: RequestContext, input: DelegatedCallInput): Promise<void> {
+export async function assertDelegated(
+  context: RequestContext,
+  input: DelegatedCallInput,
+): Promise<IResult<void, RequestError>> {
   const delegation = await withTenantTransaction(context, {
     tenantId: input.tenantId,
     work: (transaction) => findDelegation(transaction, input),
   });
-  if (delegation === undefined) throw refused();
+  if (delegation === undefined) return err(refused());
   const resource = { type: "delegation", id: delegation.id };
-  const result = unwrapSpiceDb(
-    await checkBulkPermissions(context, {
-      checks: [
-        { resource, permission: "act", subject: { type: "service_account", id: input.service } },
-        { resource, permission: "delegator_active", subject: { type: "user", id: input.userId } },
-        { resource, permission: "reach", subject: { type: "service_account", id: input.receiver } },
-      ],
-      consistency: authorizationConsistency,
-    }),
-  );
-  if (!result.allowed.every((allowed) => allowed)) throw refused();
+  const result = await checkBulkPermissions(context, {
+    checks: [
+      { resource, permission: "act", subject: { type: "service_account", id: input.service } },
+      { resource, permission: "delegator_active", subject: { type: "user", id: input.userId } },
+      { resource, permission: "reach", subject: { type: "service_account", id: input.receiver } },
+    ],
+    consistency: authorizationConsistency,
+  });
+  if (!result.isOk) return err(spiceDbFailure(result.error));
+  return result.value.allowed.every((allowed) => allowed) ? ok(undefined) : err(refused());
 }
 
 /** The one answer to every call that no delegation allows. */
-function refused(): Error {
-  return toHttpError(oauthError("invalid_grant", "The user does not delegate this to the service."));
+function refused(): RequestError {
+  return oauthError("invalid_grant", "The user does not delegate this to the service.");
 }

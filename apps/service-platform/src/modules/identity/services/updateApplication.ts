@@ -1,22 +1,19 @@
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Application } from "../interfaces/Application.ts";
-import type { ApplicationUpdate } from "../interfaces/ApplicationUpdate.ts";
+import type { ApplicationChangesInput } from "../interfaces/ApplicationChangesInput.ts";
 import type { UpdateApplicationInput } from "../interfaces/UpdateApplicationInput.ts";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { lockApplication } from "../repositories/lockApplication.ts";
 import { setApplicationStatus } from "../repositories/setApplicationStatus.ts";
-import { canManageApplications } from "./canManageApplications.ts";
+import { applicationsTenantOf } from "./applicationsTenantOf.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Blocks or unblocks an application for the organization. Blocking ends
@@ -25,42 +22,60 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * `platform.application.unblocked` and restores nothing. Needs
  * `platform.manage_applications` (`403`); a missing application is `404`, a
  * stale `If-Match` `412`.
+ *
+ * @param context - The context of the request.
+ * @param input - The application, the document and `If-Match`.
+ * @returns The application as stored, or why it was not changed.
  */
 export async function updateApplication(
   context: RequestContext,
   input: UpdateApplicationInput,
-): Promise<Application> {
-  assertDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
-  if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
-  const update = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
-    work: async (transaction): Promise<ApplicationUpdate> => {
+): Promise<IResult<Application, RequestError>> {
+  const documentId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
+  if (!documentId.isOk) return documentId;
+  const tenant = await applicationsTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: async (transaction) => {
       const current = await lockApplication(transaction, input);
-      if (current === undefined) return { kind: "not_found" };
-      assertIfMatch({
+      if (current === undefined) return err(notFoundError("The application"));
+      const ifMatch = checkIfMatch({
         ifMatch: input.ifMatch,
         currentEtag: computeEtag(toApplicationResource(context, current)),
       });
+      if (!ifMatch.isOk) return ifMatch;
       const status = input.document.data.attributes.status ?? current.status;
-      if (status === current.status) return { kind: "done", application: current };
-      const application = await setApplicationStatus(transaction, { applicationId: current.id, status });
-      const actor = principalActorOf(context);
-      if (status === "blocked") {
-        await endAuthorizations({
-          transaction,
-          applicationId: current.id,
-          reason: "application_blocked",
-          actor,
-        });
-      }
-      await emitEvent(transaction, {
-        type: status === "blocked" ? "platform.application.blocked" : "platform.application.unblocked",
-        actor,
-        data: { applicationId: current.id },
-      });
-      return { kind: "done", application };
+      if (status === current.status) return ok(current);
+      return changeStatus(context, transaction, { applicationId: current.id, status });
     },
   });
-  if (update.kind === "not_found") throw toHttpError(notFoundError("The application"));
-  return update.application;
+}
+
+/**
+ * Sets the new status of an application, ends its authorisations when it
+ * is blocked and emits the event of the change.
+ *
+ * @param context - The context of the request.
+ * @param transaction - The transaction of the tenant.
+ * @param input - The application and its new status.
+ * @returns The application as stored.
+ */
+async function changeStatus(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: ApplicationChangesInput,
+): Promise<IResult<Application, RequestError>> {
+  const { applicationId } = input;
+  const application = await setApplicationStatus(transaction, input);
+  if (!application.isOk) return application;
+  const actor = principalActorOf(context);
+  const blocked = input.status === "blocked";
+  if (blocked) await endAuthorizations({ transaction, applicationId, reason: "application_blocked", actor });
+  await emitEvent(transaction, {
+    type: blocked ? "platform.application.blocked" : "platform.application.unblocked",
+    actor,
+    data: { applicationId },
+  });
+  return application;
 }

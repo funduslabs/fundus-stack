@@ -1,4 +1,5 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { ok } from "@fundusstack/core";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
 import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -17,22 +18,27 @@ import { updateSession } from "../repositories/updateSession.ts";
  */
 export const revokeSessionsOfTenant: EventConsumer = async (context, event) => {
   const suspended = isTenantSuspendedEvent(event);
-  if (!suspended && !isTenantAddressChangedEvent(event)) return;
+  if (!suspended && !isTenantAddressChangedEvent(event)) return ok(undefined);
   const reason = suspended ? "tenant_suspended" : "tenant_address_changed";
-  await withTenantTransaction(context, {
+  return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const sessions = await lockOpenSessionsOfTenant(transaction, {
         createdUntil: new Date(event.occurredAt),
       });
       for (const session of sessions) {
-        await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: new Date() } });
+        const revoked = await updateSession(transaction, {
+          sessionId: session.id,
+          changes: { revokedAt: new Date() },
+        });
+        if (!revoked.isOk) return revoked;
         await emitEvent(transaction, {
           type: "platform.session.revoked",
           actor: event.actor,
           data: { sessionId: session.id, reason },
         });
       }
+      return ok(undefined);
     },
   });
 };

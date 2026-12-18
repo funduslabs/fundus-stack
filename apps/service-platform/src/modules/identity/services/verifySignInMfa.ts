@@ -1,6 +1,8 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { KeyRing } from "@fundusstack/secrets";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInStep } from "../interfaces/SignInStep.ts";
 import type { VerificationResult } from "../interfaces/VerificationResult.ts";
@@ -15,7 +17,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /**
  * Verifies the second factor of a sign-in and completes it with a session
@@ -23,28 +25,41 @@ import { withRealmTransaction } from "../../../services/withRealmTransaction.ts"
  * app being enrolled, which becomes active and returns its recovery codes
  * once (`409` before `enroll-mfa`); in `mfa_required` a code of any active app or an unused recovery
  * code counts. A wrong code uses an attempt and is `422`.
+ *
+ * @param context - The context of the request.
+ * @param input - The sign-in, the secret of the interaction cookie and the code.
+ * @returns The outcome, or why the code was refused.
  */
 export async function verifySignInMfa(
   context: RequestContext,
   input: VerifyMfaInput,
-): Promise<SignInOutcome> {
+): Promise<IResult<SignInOutcome, RequestError>> {
   const realm = signInRealmOfHost(context);
-  const keyRing = await mfaKeyRingOf(context, realm);
-  const result = await withRealmTransaction(context, {
-    realm,
-    work: async (transaction): Promise<VerificationResult> => {
-      const signIn = await loadSignIn(transaction, input);
-      assertSignInStatus(signIn, ["mfa_required", "mfa_enrollment_required"]);
-      if (signIn.status === "mfa_enrollment_required" && signIn.pendingFactorId === null) {
-        throw new FundusError("conflict", "Enrol an authenticator app first (enroll-mfa).", { status: 409 });
-      }
-      const step = { transaction, realm, signIn, keyRing };
-      return signIn.status === "mfa_enrollment_required"
-        ? verifyEnrollment(context, step, input)
-        : verifyActiveFactor(context, step, input);
-    },
+  if (!realm.isOk) return realm;
+  const keyRing = await mfaKeyRingOf(context, realm.value);
+  const result = await runRealmTransaction(context, {
+    realm: realm.value,
+    work: (transaction) => verifyInTransaction(context, { transaction, realm: realm.value, keyRing }, input),
   });
-  return unwrapVerification(result);
+  return result.isOk ? unwrapVerification(result.value) : result;
+}
+
+/** Loads the sign-in and checks the code of the step it is in. */
+async function verifyInTransaction(
+  context: RequestContext,
+  realmStep: RealmTransactionStep & { readonly keyRing: KeyRing },
+  input: VerifyMfaInput,
+): Promise<IResult<VerificationResult, RequestError>> {
+  const signIn = await loadSignIn(realmStep.transaction, input);
+  if (!signIn.isOk) return signIn;
+  const status = assertSignInStatus(signIn.value, ["mfa_required", "mfa_enrollment_required"]);
+  if (!status.isOk) return status;
+  const enrolling = signIn.value.status === "mfa_enrollment_required";
+  if (enrolling && signIn.value.pendingFactorId === null) {
+    return err({ code: "conflict", detail: "Enrol an authenticator app first (enroll-mfa)." });
+  }
+  const step = { ...realmStep, signIn: signIn.value };
+  return enrolling ? verifyEnrollment(context, step, input) : verifyActiveFactor(context, step, input);
 }
 
 /** Completes a sign-in with the first code of the app being enrolled. */
@@ -52,12 +67,14 @@ async function verifyEnrollment(
   context: RequestContext,
   step: SignInStep & { readonly keyRing: KeyRing },
   input: VerifyMfaInput,
-): Promise<VerificationResult> {
+): Promise<IResult<VerificationResult, RequestError>> {
   const recoveryCodes = await activatePendingFactor(context, { ...step, ...input });
-  if (recoveryCodes === undefined)
+  if (!recoveryCodes.isOk) return recoveryCodes;
+  if (recoveryCodes.value === undefined)
     return recordSignInFailure(context, { ...step, pointer: codePointerOf(input) });
   const outcome = await completeSignIn(context, { ...step, mfa: true });
-  return { kind: "verified", outcome: { ...outcome, recoveryCodes } };
+  if (!outcome.isOk) return outcome;
+  return ok({ kind: "verified", outcome: { ...outcome.value, recoveryCodes: recoveryCodes.value } });
 }
 
 /** Completes a sign-in with a code of an active app or a recovery code. */
@@ -65,9 +82,11 @@ async function verifyActiveFactor(
   context: RequestContext,
   step: SignInStep & { readonly keyRing: KeyRing },
   input: VerifyMfaInput,
-): Promise<VerificationResult> {
+): Promise<IResult<VerificationResult, RequestError>> {
   const subjectId = step.signIn.subjectId ?? "";
   const accepted = await checkMfaCode(context, { ...step, ...input, subjectId });
-  if (!accepted) return recordSignInFailure(context, { ...step, pointer: codePointerOf(input) });
-  return { kind: "verified", outcome: await completeSignIn(context, { ...step, mfa: true }) };
+  if (!accepted.isOk) return accepted;
+  if (!accepted.value) return recordSignInFailure(context, { ...step, pointer: codePointerOf(input) });
+  const outcome = await completeSignIn(context, { ...step, mfa: true });
+  return outcome.isOk ? ok({ kind: "verified", outcome: outcome.value }) : outcome;
 }

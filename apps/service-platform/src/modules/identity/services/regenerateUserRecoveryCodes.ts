@@ -1,7 +1,8 @@
-import { toHttpError } from "@fundusstack/server";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { RegeneratedRecoveryCodes } from "../interfaces/RegeneratedRecoveryCodes.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
@@ -9,34 +10,38 @@ import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
 import { userRealmOf } from "./userRealmOf.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /**
  * Replaces the recovery codes of one of the caller's active authenticator
  * apps and returns the new ones once (`platform.recovery_codes.generated`). A
  * pending app is `409`; the session must be recent (`403`); someone else's
  * app is `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The user and the app.
+ * @returns The new codes, or why they were not generated.
  */
 export async function regenerateUserRecoveryCodes(
   context: RequestContext,
   input: UserFactorInput,
-): Promise<RegeneratedRecoveryCodes> {
+): Promise<IResult<RegeneratedRecoveryCodes, RequestError>> {
   const realm = userRealmOf(context);
-  return withRealmTransaction(context, {
-    realm,
+  if (!realm.isOk) return realm;
+  return runRealmTransaction(context, {
+    realm: realm.value,
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
-      if (factor === undefined) throw toHttpError(notFoundError("The authenticator app"));
+      if (factor === undefined) return err(notFoundError("The authenticator app"));
       if (factor.status !== "active") {
-        throw new FundusError("conflict", "Only an active authenticator app has recovery codes.", {
-          status: 409,
-        });
+        return err({ code: "conflict", detail: "Only an active authenticator app has recovery codes." });
       }
-      assertRecentAuthentication(context);
-      const recoveryCodes = await generateRecoveryCodes(context, { transaction, realm, factor });
+      const recent = assertRecentAuthentication(context);
+      if (!recent.isOk) return recent;
+      const recoveryCodes = await generateRecoveryCodes(context, { transaction, realm: realm.value, factor });
       const set = await readRecoveryCodeSet(transaction, { factorId: factor.id });
-      if (set === undefined) throw new Error(`The new recovery codes of ${factor.id} are gone.`);
-      return { set, recoveryCodes };
+      if (set === undefined) return err(internalError(`The new recovery codes of ${factor.id} are gone.`));
+      return ok({ set, recoveryCodes });
     },
   });
 }

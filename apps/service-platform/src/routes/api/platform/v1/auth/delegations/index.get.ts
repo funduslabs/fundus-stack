@@ -1,5 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { delegationsListDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsListDocumentSchema.ts";
 import { listDelegationsHandler } from "../../../../../../modules/identity/services/listDelegationsHandler.ts";
 import { listDelegationsQuerySchema } from "../../../../../../modules/identity/schemas/listDelegationsQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -50,7 +48,12 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: delegationsListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listDelegationsQuerySchema });
-    return listDelegationsHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listDelegationsHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

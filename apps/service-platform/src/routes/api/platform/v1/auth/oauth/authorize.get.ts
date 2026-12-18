@@ -1,11 +1,10 @@
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { authorizeHandler } from "../../../../../../modules/identity/services/authorizeHandler.ts";
 import { authorizeQuerySchema } from "../../../../../../modules/identity/schemas/authorizeQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -113,6 +112,11 @@ export default defineHandler({
       schema: authorizeQuerySchema,
       unknownParameters: "ignore",
     });
-    return authorizeHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await authorizeHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

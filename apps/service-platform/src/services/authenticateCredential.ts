@@ -1,4 +1,5 @@
-import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { readBearerToken, readCookie, type RequestError, sessionCookieNames } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 
@@ -22,20 +23,30 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * A credential of another tenant is not found in this tenant, and an access
  * token of a service account only works for the `audience` it was issued
  * for (the platform's own API by default, or the slug of a product).
+ *
+ * @param context - The context of the request.
+ * @param schemes - The security schemes the operation accepts.
+ * @param audience - The audience an access token of a service account must have.
+ * @returns The principal or `undefined`, or why a session could not be recorded.
  */
 export async function authenticateCredential(
   context: RequestContext,
   schemes: ReadonlySet<string>,
   audience = "platform",
-): Promise<Principal | undefined> {
-  const principal =
-    (await authenticateUserSession(context, schemes)) ??
-    (await authenticateBearer(context, schemes, audience)) ??
-    (await authenticateOperatorSession(context, schemes));
-  if (principal !== undefined) {
-    const tenantId = principal.type === "operator" ? undefined : principal.tenantId;
-    context.identifyCaller({ sub: principal.id, ...(tenantId === undefined ? {} : { tenantId }) });
-  }
+): Promise<IResult<Principal | undefined, RequestError>> {
+  const userSession = await authenticateUserSession(context, schemes);
+  if (!userSession.isOk) return userSession;
+  const principal = userSession.value ?? (await authenticateBearer(context, schemes, audience));
+  if (principal !== undefined) return ok(identified(context, principal));
+  const operatorSession = await authenticateOperatorSession(context, schemes);
+  if (!operatorSession.isOk || operatorSession.value === undefined) return operatorSession;
+  return ok(identified(context, operatorSession.value));
+}
+
+/** Names the caller of the request in the context and returns the principal. */
+function identified(context: RequestContext, principal: Principal): Principal {
+  const tenantId = principal.type === "operator" ? undefined : principal.tenantId;
+  context.identifyCaller({ sub: principal.id, ...(tenantId === undefined ? {} : { tenantId }) });
   return principal;
 }
 
@@ -43,9 +54,11 @@ export async function authenticateCredential(
 async function authenticateUserSession(
   context: RequestContext,
   schemes: ReadonlySet<string>,
-): Promise<Principal | undefined> {
+): Promise<IResult<Principal | undefined, RequestError>> {
   const token = readCookie(context.request, sessionCookieNames.user);
-  if (!schemes.has("sessionCookie") || context.tenant === undefined || token === undefined) return undefined;
+  if (!schemes.has("sessionCookie") || context.tenant === undefined || token === undefined) {
+    return ok(undefined);
+  }
   return context.httpOperations.authenticateSession(context, {
     realm: { kind: "user", tenant: context.tenant },
     token,
@@ -88,13 +101,13 @@ async function authenticateBearer(
 async function authenticateOperatorSession(
   context: RequestContext,
   schemes: ReadonlySet<string>,
-): Promise<Principal | undefined> {
+): Promise<IResult<Principal | undefined, RequestError>> {
   const token = readCookie(context.request, sessionCookieNames.operator);
   if (
     !schemes.has("operatorSession") ||
     !context.httpOperations.servesOperators(context) ||
     token === undefined
   )
-    return undefined;
+    return ok(undefined);
   return context.httpOperations.authenticateSession(context, { realm: { kind: "operator" }, token });
 }

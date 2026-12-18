@@ -1,12 +1,17 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The realm of the users of the request's tenant, for operations under
  * `/organization/users`.
+ *
+ * @param context - The context of the request.
+ * @returns The realm, or `404` on a host without an organization.
  */
-export function userRealmOf(context: RequestContext): SignInRealm {
-  return { kind: "user", tenant: orThrowHttpError(requestTenantOf(context)) };
+export function userRealmOf(context: RequestContext): IResult<SignInRealm, RequestError> {
+  const tenant = requestTenantOf(context);
+  return tenant.isOk ? ok({ kind: "user", tenant: tenant.value }) : tenant;
 }

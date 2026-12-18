@@ -1,4 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,17 +7,25 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one authenticator app of a user; someone else's is `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The user and the app.
+ * @returns The app, or `404`.
  */
-export async function readUserMfaFactor(context: RequestContext, input: UserFactorInput): Promise<MfaFactor> {
+export async function readUserMfaFactor(
+  context: RequestContext,
+  input: UserFactorInput,
+): Promise<IResult<MfaFactor, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const factor = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
+    tenantId: tenant.value.id,
     work: (transaction) => findMfaFactor(transaction, { factorId: input.factorId }),
   });
   if (factor === undefined || factor.subjectId !== input.userId)
-    throw toHttpError(notFoundError("The authenticator app"));
-  return factor;
+    return err(notFoundError("The authenticator app"));
+  return ok(factor);
 }

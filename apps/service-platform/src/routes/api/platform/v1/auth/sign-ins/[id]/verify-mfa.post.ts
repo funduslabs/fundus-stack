@@ -1,8 +1,11 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
@@ -14,7 +17,6 @@ import { verifySignInMfaPathSchema } from "../../../../../../../modules/identity
 import { verifySignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaRequestBodySchema.ts";
 import { verifySignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/verifySignInMfaResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -111,13 +113,25 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, verifySignInMfaPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, verifySignInMfaHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: verifySignInMfaRequestBodySchema,
     });
-    return verifySignInMfaHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await verifySignInMfaHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+      body: body.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

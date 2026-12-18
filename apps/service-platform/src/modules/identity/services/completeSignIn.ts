@@ -1,3 +1,6 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { internalError } from "../../../services/internalError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CompleteSignInInput } from "../interfaces/CompleteSignInInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
@@ -7,13 +10,17 @@ import { createSession } from "./createSession.ts";
 /**
  * Ends a sign-in whose factors are proven: creates the session and marks
  * the sign-in `completed` with a link to it.
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the realm, the sign-in and whether MFA was proven.
+ * @returns The outcome with the session, or why it failed.
  */
 export async function completeSignIn(
   context: RequestContext,
   input: CompleteSignInInput,
-): Promise<SignInOutcome> {
+): Promise<IResult<SignInOutcome, RequestError>> {
   const subjectId = input.signIn.subjectId;
-  if (subjectId === null) throw new Error(`Sign-in ${input.signIn.id} has no subject to sign in.`);
+  if (subjectId === null) return err(internalError(`Sign-in ${input.signIn.id} has no subject to sign in.`));
   const issuedSession = await createSession(context, {
     transaction: input.transaction,
     realm: input.realm,
@@ -21,15 +28,17 @@ export async function completeSignIn(
     email: input.signIn.email,
     mfa: input.mfa,
   });
+  if (!issuedSession.isOk) return issuedSession;
   const signIn = await updateSignIn(input.transaction, {
     signInId: input.signIn.id,
     changes: {
       status: "completed",
-      sessionId: issuedSession.session.id,
+      sessionId: issuedSession.value.session.id,
       codeHash: null,
       resendAvailableAt: null,
       pendingFactorId: null,
     },
   });
-  return { signIn, realm: input.realm, issuedSession };
+  if (!signIn.isOk) return signIn;
+  return ok({ signIn: signIn.value, realm: input.realm, issuedSession: issuedSession.value });
 }

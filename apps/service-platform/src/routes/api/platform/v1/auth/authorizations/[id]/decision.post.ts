@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
@@ -11,7 +14,6 @@ import { decideAuthorizationHandler } from "../../../../../../../modules/identit
 import { decideAuthorizationPathSchema } from "../../../../../../../modules/identity/schemas/decideAuthorizationPathSchema.ts";
 import { decideAuthorizationResponse200Schema } from "../../../../../../../modules/identity/schemas/decideAuthorizationResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -81,11 +83,18 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, decideAuthorizationPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: authorizationDecisionsCreateDocumentSchema,
     });
-    return decideAuthorizationHandler(orThrowHttpError(readRequestContext(event)), { path, body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await decideAuthorizationHandler(context.value, { path: path.value, body: body.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

@@ -1,4 +1,5 @@
-import { readCookie, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { readCookie, type OperationResult, type RequestError } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { enrollSignInMfa } from "./enrollSignInMfa.ts";
@@ -8,15 +9,20 @@ import type { EnrollSignInMfaRequest } from "../interfaces/EnrollSignInMfaReques
 /**
  * `POST /auth/sign-ins/{id}/enroll-mfa`: adds an authenticator app; its
  * `otpauth://` URI is in `meta.secret`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the step was refused.
  */
 export async function enrollSignInMfaHandler(
   context: RequestContext,
   input: EnrollSignInMfaRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const outcome = await enrollSignInMfa(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),
     name: input.body.data.attributes.name,
   });
-  return toSignInResult(context, { outcome, status: 200 });
+  if (!outcome.isOk) return outcome;
+  return ok(toSignInResult(context, { outcome: outcome.value, status: 200 }));
 }

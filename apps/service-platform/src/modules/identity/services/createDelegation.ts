@@ -1,6 +1,8 @@
-import { createUuidV7, FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -15,7 +17,6 @@ import { findDelegation } from "../repositories/findDelegation.ts";
 import { insertDelegation } from "../repositories/insertDelegation.ts";
 import { assertDelegable } from "./assertDelegable.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lets a service act for the caller outside a request (policy § 9.7 (2)):
@@ -24,46 +25,65 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * recent (`403` `reauthentication_required`), the delegation bounded
  * (`422`, `assertDelegable`), and one to the same service that has not
  * expired is `409`; an expired one is replaced.
+ *
+ * @param context - The context of the request.
+ * @param input - The user and the delegation.
+ * @returns The delegation, or why it was not created.
  */
 export async function createDelegation(
   context: RequestContext,
   input: CreateDelegationInput,
-): Promise<Delegation> {
-  assertRecentAuthentication(context);
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  await assertDelegable(context, { ...input, tenantId });
-  const delegation = await withTenantTransaction(context, {
+): Promise<IResult<Delegation, RequestError>> {
+  const recent = assertRecentAuthentication(context);
+  if (!recent.isOk) return recent;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const delegable = await assertDelegable(context, { ...input, tenantId });
+  if (!delegable.isOk) return delegable;
+  const delegation = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction) => {
-      const existing = await findDelegation(transaction, input);
-      if (existing !== undefined && existing.expiresAt.getTime() <= Date.now()) {
-        await deleteDelegationRow(transaction, { userId: input.userId, delegationId: existing.id });
-        await enqueueRelationshipDelete(transaction, {
-          filter: { resourceType: "delegation", resourceId: existing.id },
-        });
-      }
-      const created = await insertDelegation(transaction, {
-        id: createUuidV7(),
-        userId: input.userId,
-        service: input.service,
-        receivers: [...new Set(input.receivers)].toSorted(),
-        expiresAt: input.expiresAt,
-      });
-      if (created === undefined) {
-        throw new FundusError("conflict", `You delegate to ${input.service} already: revoke that first.`, {
-          status: 409,
-        });
-      }
-      await enqueueRelationshipWrite(transaction, { updates: toDelegationRelationships(created) });
-      await reserveQueuedRelationships(transaction);
-      await emitEvent(transaction, {
-        type: "platform.delegation.created",
-        actor: { type: "user", id: input.userId },
-        data: { delegationId: created.id, service: created.service },
-      });
-      return created;
-    },
+    work: (transaction) => storeDelegation(transaction, input),
   });
-  await applyQueuedRelationships(context, { tenantId });
+  if (delegation.isOk) await applyQueuedRelationships(context, { tenantId });
   return delegation;
+}
+
+/**
+ * Replaces an expired delegation to the same service, stores the new one
+ * with its relationships and emits `platform.delegation.created`.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param input - The user and the delegation.
+ * @returns The delegation, or `409` when one to the service has not expired.
+ */
+async function storeDelegation(
+  transaction: TenantTransaction,
+  input: CreateDelegationInput,
+): Promise<IResult<Delegation, RequestError>> {
+  const existing = await findDelegation(transaction, input);
+  if (existing !== undefined && existing.expiresAt.getTime() <= Date.now()) {
+    await deleteDelegationRow(transaction, { userId: input.userId, delegationId: existing.id });
+    await enqueueRelationshipDelete(transaction, {
+      filter: { resourceType: "delegation", resourceId: existing.id },
+    });
+  }
+  const created = await insertDelegation(transaction, {
+    id: createUuidV7(),
+    userId: input.userId,
+    service: input.service,
+    receivers: [...new Set(input.receivers)].toSorted(),
+    expiresAt: input.expiresAt,
+  });
+  if (created === undefined) {
+    return err({ code: "conflict", detail: `You delegate to ${input.service} already: revoke that first.` });
+  }
+  await enqueueRelationshipWrite(transaction, { updates: toDelegationRelationships(created) });
+  await reserveQueuedRelationships(transaction);
+  await emitEvent(transaction, {
+    type: "platform.delegation.created",
+    actor: { type: "user", id: input.userId },
+    data: { delegationId: created.id, service: created.service },
+  });
+  return ok(created);
 }

@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
@@ -13,24 +14,29 @@ const MAX_DELEGATION_MS = 90 * 24 * 60 * 60 * 1000;
  * of the installation that the tenant has enabled, every receiver the
  * platform or another such service, and the end in the future and at most
  * 90 days away.
+ *
+ * @param context - The context of the request.
+ * @param input - The delegation and the tenant.
+ * @returns Nothing, or the `422` of the first attribute that is not bounded.
  */
 export async function assertDelegable(
   context: RequestContext,
   input: CreateDelegationInput & { readonly tenantId: string },
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   if (!(await isEnabledService(context, input.tenantId, input.service))) {
-    throw invalid("service is not a service of the installation enabled for the organization.", "service");
+    return invalid("service is not a service of the installation enabled for the organization.", "service");
   }
   for (const receiver of input.receivers) {
     const known = receiver === platformSlug || (await isEnabledService(context, input.tenantId, receiver));
     if (!known || receiver === input.service) {
-      throw invalid(`${receiver} is not a receiver the service may call.`, "receivers");
+      return invalid(`${receiver} is not a receiver the service may call.`, "receivers");
     }
   }
   const remaining = input.expiresAt.getTime() - Date.now();
   if (remaining <= 0 || remaining > MAX_DELEGATION_MS) {
-    throw invalid("expiresAt must be in the future and at most 90 days away.", "expiresAt");
+    return invalid("expiresAt must be in the future and at most 90 days away.", "expiresAt");
   }
+  return ok(undefined);
 }
 
 /** Whether the slug names a service of the installation that the tenant has enabled. */
@@ -40,9 +46,10 @@ async function isEnabledService(context: RequestContext, tenantId: string, slug:
 }
 
 /** The `422` of one attribute. */
-function invalid(message: string, attribute: string): FundusError {
-  return new FundusError("validation_failed", message, {
-    status: 422,
-    details: { source: { pointer: `/data/attributes/${attribute}` } },
+function invalid(message: string, attribute: string): IResult<void, RequestError> {
+  return err({
+    code: "validation_failed",
+    detail: message,
+    source: { pointer: `/data/attributes/${attribute}` },
   });
 }

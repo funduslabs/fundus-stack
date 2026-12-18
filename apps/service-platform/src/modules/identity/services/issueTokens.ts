@@ -1,5 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
-import { FundusError, isUuid } from "@fundusstack/core";
+import { err, type IResult, isUuid, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
@@ -32,60 +32,83 @@ import { refreshTokens } from "./refreshTokens.ts";
  * The host of a tenant that is being deleted serves this endpoint only for
  * the JWT of a service; every other grant is `404` there, like the rest of
  * that host.
+ *
+ * @param context - The request.
+ * @param body - The form body.
+ * @param peerName - The common name of the client certificate of the connection.
+ * @returns The tokens, or why they are refused.
  */
 export async function issueTokens(
   context: RequestContext,
   body: TokenRequestBody,
   peerName: string | undefined,
-): Promise<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken> {
+): Promise<IResult<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken, RequestError>> {
+  if (body.grant_type === "client_credentials") return issueClientCredentials(context, body);
+  const host = activeHost(context);
+  if (!host.isOk) return host;
   switch (body.grant_type) {
-    case "authorization_code":
-      assertActiveHost(context);
-      return exchangeAuthorizationCode(context, {
-        application: await authenticateApplication(context, { body, endpoint: "token" }),
-        body,
-      });
-    case "refresh_token":
-      assertActiveHost(context);
-      return refreshTokens(context, {
-        application: await authenticateApplication(context, { body, endpoint: "token" }),
-        body,
-      });
-    case "client_credentials": {
-      const account = await findServiceAccountClient(context, body);
-      if (account !== undefined) {
-        assertActiveHost(context);
-        return issueServiceAccountToken(context, { body, account });
-      }
-      await refuseApplication(context, body);
-      return issueServiceToken(context, { body });
+    case "authorization_code": {
+      const application = await authenticateApplication(context, { body, endpoint: "token" });
+      if (!application.isOk) return application;
+      return exchangeAuthorizationCode(context, { application: application.value, body });
     }
-    case "urn:ietf:params:oauth:grant-type:token-exchange": {
-      assertActiveHost(context);
-      if (body.client_id === GATEWAY_NAME) {
-        return exchangeGatewayCredential(context, {
-          body,
-          peerName,
-          authenticateOAuthAccessToken: (input) => authenticateOAuthAccessToken(context, input),
-        });
-      }
-      await refuseApplication(context, body);
-      return exchangeToken(context, { body });
+    case "refresh_token": {
+      const application = await authenticateApplication(context, { body, endpoint: "token" });
+      if (!application.isOk) return application;
+      return refreshTokens(context, { application: application.value, body });
     }
+    case "urn:ietf:params:oauth:grant-type:token-exchange":
+      return issueExchangedToken(context, { body, peerName });
     case "urn:ietf:params:oauth:grant-type:jwt-bearer": {
-      assertActiveHost(context);
-      await refuseApplication(context, body);
-      return issueDelegatedToken(context, { body });
+      const refused = await refuseApplication(context, body);
+      return refused.isOk ? issueDelegatedToken(context, { body }) : refused;
     }
   }
 }
 
+/** The client credentials grant: of a service account of the tenant, or of a service of the installation. */
+async function issueClientCredentials(
+  context: RequestContext,
+  body: Extract<TokenRequestBody, { grant_type: "client_credentials" }>,
+): Promise<IResult<ProductCredentialResponse | ServiceAccountAccessToken, RequestError>> {
+  const account = await findServiceAccountClient(context, body);
+  if (!account.isOk) return account;
+  if (account.value !== undefined) {
+    const host = activeHost(context);
+    if (!host.isOk) return host;
+    return issueServiceAccountToken(context, { body, account: account.value });
+  }
+  const refused = await refuseApplication(context, body);
+  return refused.isOk ? issueServiceToken(context, { body }) : refused;
+}
+
+/** The token exchange grant: of the gateway for a credential of a client, or of a service of the installation. */
+async function issueExchangedToken(
+  context: RequestContext,
+  input: {
+    readonly body: Extract<
+      TokenRequestBody,
+      { grant_type: "urn:ietf:params:oauth:grant-type:token-exchange" }
+    >;
+    readonly peerName: string | undefined;
+  },
+): Promise<IResult<ProductCredentialResponse, RequestError>> {
+  const { body } = input;
+  if (body.client_id === GATEWAY_NAME) {
+    return exchangeGatewayCredential(context, {
+      body,
+      peerName: input.peerName,
+      authenticateOAuthAccessToken: (token) => authenticateOAuthAccessToken(context, token),
+    });
+  }
+  const refused = await refuseApplication(context, body);
+  return refused.isOk ? exchangeToken(context, { body }) : refused;
+}
+
 /** `404` on the host of a tenant that is not active (on the operator address the grant checks the tenant). */
-function assertActiveHost(context: RequestContext): void {
-  if (context.tenant === undefined || context.tenant.status === "active") return;
-  throw new FundusError("not_found", `No operation has the path ${context.url.pathname}.`, {
-    status: 404,
-  });
+function activeHost(context: RequestContext): IResult<void, RequestError> {
+  if (context.tenant === undefined || context.tenant.status === "active") return ok(undefined);
+  return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
 }
 
 /**
@@ -105,11 +128,13 @@ async function refuseApplication(
         | "urn:ietf:params:oauth:grant-type:jwt-bearer";
     }
   >,
-): Promise<void> {
-  const clientId = readClientAuthentication(context, body)?.clientId ?? "";
-  if (!isUuid(clientId)) return;
-  await authenticateApplication(context, { body, endpoint: "token" });
-  throw toHttpError(
+): Promise<IResult<void, RequestError>> {
+  const presented = readClientAuthentication(context, body);
+  if (!presented.isOk) return presented;
+  if (!isUuid(presented.value?.clientId ?? "")) return ok(undefined);
+  const application = await authenticateApplication(context, { body, endpoint: "token" });
+  if (!application.isOk) return application;
+  return err(
     oauthError("unauthorized_client", `${body.grant_type} is reserved for the services of the installation.`),
   );
 }

@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { authorizedApplicationsListDocumentSchema } from "../../../../../../../.
 import { listUserApplicationsHandler } from "../../../../../../../../modules/identity/services/listUserApplicationsHandler.ts";
 import { listUserApplicationsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserApplicationsPathSchema.ts";
 import { listUserApplicationsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserApplicationsQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -83,8 +80,14 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listUserApplicationsPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listUserApplicationsQuerySchema });
-    return listUserApplicationsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listUserApplicationsHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

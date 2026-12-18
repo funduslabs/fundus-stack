@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UpdateSessionInput } from "../interfaces/UpdateSessionInput.ts";
 import { identitySession } from "../tables/identitySession.ts";
@@ -11,13 +14,14 @@ import { identitySession } from "../tables/identitySession.ts";
 export async function updateSession(
   transaction: TenantTransaction,
   input: UpdateSessionInput,
-): Promise<Session> {
+): Promise<IResult<Session, RequestError>> {
   const [session] = await transaction.database
     .update(identitySession)
     .set(input.changes)
     .where(and(eq(identitySession.tenantId, transaction.tenantId), eq(identitySession.id, input.sessionId)))
     .returning();
-  if (session === undefined) throw new Error(`Session ${input.sessionId} was not found for the update.`);
+  if (session === undefined)
+    return err(internalError(`Session ${input.sessionId} was not found for the update.`));
   if (input.changes.revokedAt instanceof Date) transaction.revokedCredentialHashes.push(session.tokenHash);
-  return session;
+  return ok(session);
 }

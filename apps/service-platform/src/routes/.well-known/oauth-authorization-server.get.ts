@@ -1,10 +1,10 @@
+import { toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../services/operationMiddleware.ts";
 import { operationResponses } from "../../services/operationResponses.ts";
 import { readRequestContext } from "../../services/readRequestContext.ts";
 import { getAuthorizationServerMetadataHandler } from "../../modules/identity/services/getAuthorizationServerMetadataHandler.ts";
 import { authorizationServerMetadataSchema } from "../../schemas/authorizationServerMetadataSchema.ts";
-import { orThrowHttpError } from "../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -54,6 +54,10 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    return getAuthorizationServerMetadataHandler(orThrowHttpError(readRequestContext(event)));
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await getAuthorizationServerMetadataHandler(context.value);
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

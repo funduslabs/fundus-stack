@@ -1,5 +1,5 @@
 import { peerCommonNameOf } from "@fundusstack/mtls";
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import { readValidatedRequestBody, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -9,7 +9,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { tokenHandler } from "../../../../../../modules/identity/services/tokenHandler.ts";
 import { tokenRequestBodySchema } from "../../../../../../modules/identity/schemas/tokenRequestBodySchema.ts";
 import { tokenResponse200Schema } from "../../../../../../modules/identity/schemas/tokenResponse200Schema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -166,7 +165,12 @@ export default defineHandler({
       schema: tokenRequestBodySchema,
       validationError: oauthValidationError,
     });
+    if (!body.isOk) throw toHttpError(body.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const peerName = peerCommonNameOf(event.req.runtime?.node?.req.socket);
-    return tokenHandler(orThrowHttpError(readRequestContext(event)), { body, peerName });
+    const result = await tokenHandler(context.value, { body: body.value, peerName });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

@@ -1,7 +1,8 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -21,7 +22,6 @@ import { refusedExchange } from "./refusedExchange.ts";
 import { pkceMatches } from "./pkceMatches.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The authorization code grant: the code must be known, unused, unexpired
@@ -36,34 +36,36 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 export async function exchangeAuthorizationCode(
   context: RequestContext,
   input: CodeExchangeInput,
-): Promise<UserTokenResponse> {
+): Promise<IResult<UserTokenResponse, RequestError>> {
   const { application, body } = input;
   const at = new Date();
-  const exchange = await withTenantTransaction(context, {
-    tenantId: orThrowHttpError(requestTenantOf(context)).id,
-    work: async (transaction): Promise<TokenExchange> => {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const exchange = await runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: async (transaction): Promise<IResult<TokenExchange, RequestError>> => {
       const code = await lockAuthorizationCode(transaction, { hash: hashToken(body.code) });
-      if (code === undefined) return refusedExchange("The code is unknown.");
+      if (code === undefined) return ok(refusedExchange("The code is unknown."));
       const grant = (await lockGrant(transaction, { grantId: code.grantId })) as Grant;
       if (code.consumedAt !== null) {
         await revokeReusedGrant({ transaction, grant, reusedId: code.id, actor: principalActorOf(context) });
-        return refusedExchange("The code was used before; its grant is revoked.");
+        return ok(refusedExchange("The code was used before; its grant is revoked."));
       }
       if (grant.applicationId !== application.id)
-        return refusedExchange("The code was issued to another client.");
-      if (grant.revokedAt !== null || code.expiresAt <= at) return refusedExchange("The code expired.");
+        return ok(refusedExchange("The code was issued to another client."));
+      if (grant.revokedAt !== null || code.expiresAt <= at) return ok(refusedExchange("The code expired."));
       if (code.redirectUri !== body.redirect_uri)
-        return refusedExchange("redirect_uri differs from the authorization.");
+        return ok(refusedExchange("redirect_uri differs from the authorization."));
       if (!pkceMatches({ verifier: body.code_verifier, challenge: code.codeChallenge })) {
-        return refusedExchange("code_verifier does not match the code_challenge.");
+        return ok(refusedExchange("code_verifier does not match the code_challenge."));
       }
       if (body.resource !== undefined && body.resource !== grant.resource) {
-        return refusedExchange("resource differs from the authorization.", "invalid_target");
+        return ok(refusedExchange("resource differs from the authorization.", "invalid_target"));
       }
       const user = await findUserById(transaction, { userId: grant.userId });
-      if (user?.status !== "active") return refusedExchange("The user is not active.");
+      if (user?.status !== "active") return ok(refusedExchange("The user is not active."));
       if (!(await isSessionOpen(transaction, { sessionId: grant.sessionId, at }))) {
-        return refusedExchange("The session that authorized the code has ended.");
+        return ok(refusedExchange("The session that authorized the code has ended."));
       }
       await consumeAuthorizationCode(transaction, { codeId: code.id, at });
       const tokens = await insertTokens(transaction, {
@@ -74,9 +76,11 @@ export async function exchangeAuthorizationCode(
       });
       await recordApplicationUse(transaction, { applicationId: application.id, at });
       await recordConsentUse(transaction, { userId: grant.userId, applicationId: application.id, at });
-      return { kind: "issued", grant, user, tokens, nonce: code.nonce };
+      return ok({ kind: "issued", grant, user, tokens, nonce: code.nonce });
     },
   });
-  if (exchange.kind === "refused") throw toHttpError(oauthError(exchange.error, exchange.description));
-  return tokenResponseOf(context, exchange);
+  if (!exchange.isOk) return exchange;
+  const issued = exchange.value;
+  if (issued.kind === "refused") return err(oauthError(issued.error, issued.description));
+  return tokenResponseOf(context, issued);
 }

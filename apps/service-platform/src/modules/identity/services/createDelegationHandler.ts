@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateDelegationRequest } from "../interfaces/CreateDelegationRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
@@ -7,17 +8,24 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
 
 /**
  * `POST /auth/delegations`: lets a service act for the caller outside a request.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the delegation was not created.
  */
 export async function createDelegationHandler(
   context: RequestContext,
   input: CreateDelegationRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
   const { attributes } = input.body.data;
   const delegation = await createDelegation(context, {
-    userId: ownUserIdOf(context),
+    userId: userId.value,
     service: attributes.service,
     receivers: attributes.receivers,
     expiresAt: new Date(attributes.expiresAt),
   });
-  return createResourceResult({ status: 201, resource: toDelegationResource(delegation) });
+  if (!delegation.isOk) return delegation;
+  return ok(createResourceResult({ status: 201, resource: toDelegationResource(delegation.value) }));
 }

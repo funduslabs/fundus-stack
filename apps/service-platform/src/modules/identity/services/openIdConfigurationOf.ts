@@ -1,13 +1,15 @@
 import type { OpenIdConfiguration } from "../interfaces/OpenIdConfiguration.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { authorizationServerMetadataOf } from "../services/authorizationServerMetadataOf.ts";
 
 /**
  * OpenID Connect Discovery of the host's tenant: the Authorization Server
  * Metadata plus the OpenID fields, so both documents agree by construction.
+ *
+ * @param issuer - The issuer of the host's tenant.
+ * @returns The configuration.
  */
-export function openIdConfigurationOf(context: RequestContext): OpenIdConfiguration {
-  const metadata = authorizationServerMetadataOf(context);
+export function openIdConfigurationOf(issuer: string): OpenIdConfiguration {
+  const metadata = authorizationServerMetadataOf(issuer);
   return {
     ...metadata,
     userinfo_endpoint: metadata.userinfo_endpoint ?? `${metadata.issuer}api/platform/v1/auth/oauth/userinfo`,

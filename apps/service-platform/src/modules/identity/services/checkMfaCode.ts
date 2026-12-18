@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import { hashToken } from "../../../services/hashToken.ts";
@@ -9,48 +11,56 @@ import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 import { markRecoveryCodeUsed } from "../repositories/markRecoveryCodeUsed.ts";
 import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Checks a code of any active authenticator app of a user or operator, or
  * one of their unused recovery codes. An accepted authenticator code
  * cannot be used again; an accepted recovery code is spent.
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the subject, the key ring and the code.
+ * @returns Whether the code was accepted, or why it could not be checked.
  */
-export async function checkMfaCode(context: RequestContext, input: CheckMfaCodeInput): Promise<boolean> {
+export async function checkMfaCode(
+  context: RequestContext,
+  input: CheckMfaCodeInput,
+): Promise<IResult<boolean, RequestError>> {
   if (input.code !== undefined) return checkAuthenticatorCode(context, { ...input, code: input.code });
-  if (input.recoveryCode === undefined) return false;
+  if (input.recoveryCode === undefined) return ok(false);
   const recoveryCodeId = await findUnusedRecoveryCode(input.transaction, {
     subjectId: input.subjectId,
     codeHash: hashToken(normalizeRecoveryCode(input.recoveryCode)),
   });
-  if (recoveryCodeId === undefined) return false;
+  if (recoveryCodeId === undefined) return ok(false);
   await markRecoveryCodeUsed(input.transaction, { recoveryCodeId });
-  return true;
+  return ok(true);
 }
 
 /** Checks a TOTP code against every active authenticator app and records the step it used. */
 async function checkAuthenticatorCode(
-  context: RequestContext,
+  _context: RequestContext,
   input: CheckMfaCodeInput & { readonly code: string },
-): Promise<boolean> {
+): Promise<IResult<boolean, RequestError>> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   for (const factor of factors) {
-    const secret = orThrowHttpError(
-      decryptSecret({
-        keyRing: input.keyRing,
-        ciphertext: factor.secret,
-        associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
-      }),
-    );
+    const secret = decryptSecret({
+      keyRing: input.keyRing,
+      ciphertext: factor.secret,
+      associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
+    });
+    if (!secret.isOk) return secret;
     const counter = findTotpCounter({
-      secret,
+      secret: secret.value,
       code: input.code,
       at: Date.now(),
       lastUsedCounter: factor.lastUsedCounter,
     });
     if (counter === undefined) continue;
-    await updateMfaFactor(input.transaction, { factorId: factor.id, changes: { lastUsedCounter: counter } });
-    return true;
+    const updated = await updateMfaFactor(input.transaction, {
+      factorId: factor.id,
+      changes: { lastUsedCounter: counter },
+    });
+    return updated.isOk ? ok(true) : updated;
   }
-  return false;
+  return ok(false);
 }

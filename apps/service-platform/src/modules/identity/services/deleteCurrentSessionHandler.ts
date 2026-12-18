@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { endCurrentSession } from "./endCurrentSession.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,11 +7,19 @@ import type { DeleteCurrentSessionRequest } from "../interfaces/DeleteCurrentSes
 
 /**
  * `DELETE /auth/sessions/current`: signs out and clears the session cookie.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the session was not ended.
  */
 export async function deleteCurrentSessionHandler(
   context: RequestContext,
   input: DeleteCurrentSessionRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const realm = await endCurrentSession(context, { ifMatch: input.headers["if-match"] });
-  return { status: 204, cookies: [toSessionCookie(context, { realm, token: "", maxAgeMs: 0 })] };
+  if (!realm.isOk) return realm;
+  return ok({
+    status: 204,
+    cookies: [toSessionCookie(context, { realm: realm.value, token: "", maxAgeMs: 0 })],
+  });
 }

@@ -1,4 +1,5 @@
-import { createUuidV7, FundusError } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,7 +11,14 @@ import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+
+/** The `422` of an invitation token that cannot be accepted. */
+const invalidToken: RequestError = {
+  code: "validation_failed",
+  detail: "The invitation is not valid.",
+  source: { pointer: "/data/attributes/token" },
+};
 
 /**
  * Accepts an invitation on its tenant host and signs the new user in
@@ -19,34 +27,43 @@ import { withRealmTransaction } from "../../../services/withRealmTransaction.ts"
  * tenant requires MFA. The new user's relationships are written to SpiceDB
  * before the answer, so its next request is authorised. An unknown, used or
  * expired token is `422`.
+ *
+ * @param context - The context of the request.
+ * @param input - The token, the chosen name and directory's acceptance of the token.
+ * @returns The sign-in of the new user, or why the invitation was refused.
  */
 export async function acceptInvitation(
   context: RequestContext,
   input: AcceptInvitationInput,
-): Promise<SignInOutcome> {
+): Promise<IResult<SignInOutcome, RequestError>> {
   const tenant = context.tenant;
-  if (tenant === undefined) throw invalidToken();
+  if (tenant === undefined) return err(invalidToken);
   const realm: SignInRealm = { kind: "user", tenant };
   const interactionSecret = createOpaqueToken();
-  const outcome = await withRealmTransaction(context, {
+  const outcome = await runRealmTransaction(context, {
     realm,
-    work: async (transaction) => {
+    work: async (transaction): Promise<IResult<SignInOutcome | undefined, RequestError>> => {
       const user = await input.acceptInvitationToken(context, {
         transaction,
         token: input.token,
         displayName: input.displayName,
       });
-      if (user === undefined) return undefined;
-      return signInInvitedUser(context, { transaction, realm, user, interactionSecret });
+      if (!user.isOk) return user;
+      if (user.value === undefined) return ok(undefined);
+      return signInInvitedUser(context, { transaction, realm, user: user.value, interactionSecret });
     },
   });
-  if (outcome === undefined) throw invalidToken();
+  if (!outcome.isOk) return outcome;
+  if (outcome.value === undefined) return err(invalidToken);
   await applyQueuedRelationships(context, { tenantId: tenant.id });
-  return { ...outcome, interactionSecret };
+  return ok({ ...outcome.value, interactionSecret });
 }
 
 /** Creates the sign-in of a user who just accepted an invitation, completed unless MFA is required. */
-async function signInInvitedUser(context: RequestContext, input: InvitedSignInInput): Promise<SignInOutcome> {
+async function signInInvitedUser(
+  context: RequestContext,
+  input: InvitedSignInInput,
+): Promise<IResult<SignInOutcome, RequestError>> {
   const { transaction, realm, user } = input;
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: user.id });
   const signIn = await insertSignIn(transaction, {
@@ -60,14 +77,7 @@ async function signInInvitedUser(context: RequestContext, input: InvitedSignInIn
     expiresAt: new Date(Date.now() + context.config.durations.signInCode),
     interactionHash: hashToken(input.interactionSecret),
   });
-  if (mfaStep !== "none") return { signIn, realm };
-  return completeSignIn(context, { transaction, realm, signIn, mfa: false });
-}
-
-/** The `422` of an invitation token that cannot be accepted. */
-function invalidToken(): FundusError {
-  return new FundusError("validation_failed", "The invitation is not valid.", {
-    status: 422,
-    details: { source: { pointer: "/data/attributes/token" } },
-  });
+  if (!signIn.isOk) return signIn;
+  if (mfaStep !== "none") return ok({ signIn: signIn.value, realm });
+  return completeSignIn(context, { transaction, realm, signIn: signIn.value, mfa: false });
 }

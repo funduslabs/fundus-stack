@@ -1,5 +1,8 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { verifyCode } from "../../../services/verifyCode.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { VerificationResult } from "../interfaces/VerificationResult.ts";
 import type { VerifyEmailCodeInput } from "../interfaces/VerifyEmailCodeInput.ts";
@@ -11,7 +14,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /** Member of the request body that holds the emailed code. */
 const CODE_POINTER = "/data/attributes/code";
@@ -21,32 +24,48 @@ const CODE_POINTER = "/data/attributes/code";
  * completes the sign-in with a session, or moves it to `mfa_required` or
  * `mfa_enrollment_required`; a wrong one uses an attempt, emits
  * `platform.sign_in.failed` and is `422`.
+ *
+ * @param context - The context of the request.
+ * @param input - The sign-in, the secret of the interaction cookie and the code.
+ * @returns The outcome, or why the code was refused.
  */
 export async function verifySignInEmailCode(
   context: RequestContext,
   input: VerifyEmailCodeInput,
-): Promise<SignInOutcome> {
+): Promise<IResult<SignInOutcome, RequestError>> {
   const realm = signInRealmOfHost(context);
-  const result = await withRealmTransaction(context, {
-    realm,
-    work: async (transaction): Promise<VerificationResult> => {
-      const signIn = await loadSignIn(transaction, input);
-      assertSignInStatus(signIn, ["code_sent"]);
-      const step = { transaction, realm, signIn };
-      // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
-      const matches = await verifyCode({ code: input.code, hash: signIn.codeHash });
-      if (signIn.subjectId === null || !matches) {
-        return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
-      }
-      const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: signIn.subjectId });
-      if (mfaStep === "none")
-        return { kind: "verified", outcome: await completeSignIn(context, { ...step, mfa: false }) };
-      const updated = await updateSignIn(transaction, {
-        signInId: signIn.id,
-        changes: { status: mfaStep, codeHash: null, resendAvailableAt: null },
-      });
-      return { kind: "verified", outcome: { signIn: updated, realm } };
-    },
+  if (!realm.isOk) return realm;
+  const result = await runRealmTransaction(context, {
+    realm: realm.value,
+    work: (transaction) => verifyInTransaction(context, { transaction, realm: realm.value }, input),
   });
-  return unwrapVerification(result);
+  return result.isOk ? unwrapVerification(result.value) : result;
+}
+
+/** Checks the code inside the transaction of the realm. */
+async function verifyInTransaction(
+  context: RequestContext,
+  realmStep: RealmTransactionStep,
+  input: VerifyEmailCodeInput,
+): Promise<IResult<VerificationResult, RequestError>> {
+  const { transaction, realm } = realmStep;
+  const signIn = await loadSignIn(transaction, input);
+  if (!signIn.isOk) return signIn;
+  const status = assertSignInStatus(signIn.value, ["code_sent"]);
+  if (!status.isOk) return status;
+  const step = { transaction, realm, signIn: signIn.value };
+  // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
+  const matches = await verifyCode({ code: input.code, hash: signIn.value.codeHash });
+  const subjectId = signIn.value.subjectId;
+  if (subjectId === null || !matches) return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
+  const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });
+  if (mfaStep === "none") {
+    const outcome = await completeSignIn(context, { ...step, mfa: false });
+    return outcome.isOk ? ok({ kind: "verified", outcome: outcome.value }) : outcome;
+  }
+  const updated = await updateSignIn(transaction, {
+    signInId: signIn.value.id,
+    changes: { status: mfaStep, codeHash: null, resendAvailableAt: null },
+  });
+  return updated.isOk ? ok({ kind: "verified", outcome: { signIn: updated.value, realm } }) : updated;
 }

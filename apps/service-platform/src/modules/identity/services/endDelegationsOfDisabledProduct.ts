@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
@@ -14,9 +15,9 @@ import { endDelegation } from "./endDelegation.ts";
  * delegations ended.
  */
 export const endDelegationsOfDisabledProduct: EventConsumer = async (context, event) => {
-  if (event.type !== "platform.product.disabled") return;
+  if (event.type !== "platform.product.disabled") return ok(undefined);
   const { productId } = event.data as { readonly productId?: unknown };
-  if (typeof productId !== "string") return;
+  if (typeof productId !== "string") return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
@@ -33,4 +34,5 @@ export const endDelegationsOfDisabledProduct: EventConsumer = async (context, ev
       }
     },
   });
+  return ok(undefined);
 };

@@ -1,6 +1,11 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { readRelationships, type RelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
+import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { installationObject } from "../../../constants/installationObject.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
@@ -11,7 +16,6 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { operatorSyncLockKey } from "../constants/operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 
 /**
@@ -36,57 +40,68 @@ import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelations
  * operator holds the permission `operator` and no other does. The id of an
  * operator is derived from its address (`operatorIdOf`), so SpiceDB holds no
  * address.
+ *
+ * @param context - The context of the application.
+ * @returns Nothing, or why the operators are not in line yet.
  */
-export async function syncOperators(context: ApplicationContext): Promise<void> {
+export async function syncOperators(context: ApplicationContext): Promise<IResult<void, RequestError>> {
   const configured = new Set(context.config.operators.map((email) => operatorIdOf(email)));
   for (;;) {
-    const outcome = await withTenantTransaction(context, {
+    const outcome = await runTenantTransaction(context, {
       tenantId: operatorPartition,
-      work: async (transaction): Promise<"waiting" | "queued" | "done"> => {
-        await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
-        // SpiceDB does not show them yet, so they would be queued again.
-        if (await hasOpenRelationships(transaction)) return "waiting";
-        const stored = unwrapSpiceDb(
-          await readRelationships(context, {
-            filter: {
-              resourceType: installationObject.type,
-              resourceId: installationObject.id,
-              relation: "member",
-            },
-            consistency: { kind: "full" },
-          }),
-        );
-        const held = new Set(stored.map((relationship) => relationship.subject.id));
-        const added = [...configured].filter((id) => !held.has(id));
-        const removed = [...held].filter((id) => !configured.has(id));
-        const updates = added.map((id): RelationshipUpdate => ({
-          operation: "touch",
-          relationship: {
-            resource: installationObject,
-            relation: "member",
-            subject: { type: "operator", id },
-          },
-        }));
-        await enqueueRelationshipWrite(transaction, { updates });
-        for (const id of removed) {
-          await enqueueRelationshipDelete(transaction, {
-            filter: {
-              resourceType: installationObject.type,
-              resourceId: installationObject.id,
-              relation: "member",
-              subject: { type: "operator", id },
-            },
-          });
-        }
-        await eraseRemovedOperators({ transaction, retainedIds: configured });
-        if (added.length + removed.length === 0) return "done";
-        await reserveQueuedRelationships(transaction);
-        return "queued";
+      work: (transaction) => queueOperatorChanges(context, transaction, configured),
+    });
+    if (!outcome.isOk) return outcome;
+    if (outcome.value === "done") return ok(undefined);
+    if (!(await awaitQueuedRelationships(context, operatorPartition)))
+      return err(internalError("The relationships of the operators are not applied."));
+    if (outcome.value === "queued") return ok(undefined);
+  }
+}
+
+/**
+ * Queues the relationship changes of the operators and erases the identity
+ * data of removed ones, under the advisory lock of the sync.
+ *
+ * @param context - The context of the application.
+ * @param transaction - The transaction of the operator partition.
+ * @param configured - The ids of the configured operators.
+ * @returns `waiting` while changes of another replica are open, `queued` or `done`, or why SpiceDB could not be read.
+ */
+async function queueOperatorChanges(
+  context: ApplicationContext,
+  transaction: TenantTransaction,
+  configured: ReadonlySet<string>,
+): Promise<IResult<"waiting" | "queued" | "done", RequestError>> {
+  await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
+  // SpiceDB does not show them yet, so they would be queued again.
+  if (await hasOpenRelationships(transaction)) return ok("waiting");
+  const stored = await readRelationships(context, {
+    filter: { resourceType: installationObject.type, resourceId: installationObject.id, relation: "member" },
+    consistency: { kind: "full" },
+  });
+  if (!stored.isOk) return err(spiceDbFailure(stored.error));
+  const held = new Set(stored.value.map((relationship) => relationship.subject.id));
+  const added = [...configured].filter((id) => !held.has(id));
+  const removed = [...held].filter((id) => !configured.has(id));
+  const updates = added.map((id): RelationshipUpdate => ({
+    operation: "touch",
+    relationship: { resource: installationObject, relation: "member", subject: { type: "operator", id } },
+  }));
+  await enqueueRelationshipWrite(transaction, { updates });
+  for (const id of removed) {
+    await enqueueRelationshipDelete(transaction, {
+      filter: {
+        resourceType: installationObject.type,
+        resourceId: installationObject.id,
+        relation: "member",
+        subject: { type: "operator", id },
       },
     });
-    if (outcome === "done") return;
-    if (!(await awaitQueuedRelationships(context, operatorPartition)))
-      throw new Error("The relationships of the operators are not applied.");
-    if (outcome === "queued") return;
   }
+  const erased = await eraseRemovedOperators({ transaction, retainedIds: configured });
+  if (!erased.isOk) return erased;
+  if (added.length + removed.length === 0) return ok("done");
+  await reserveQueuedRelationships(transaction);
+  return ok("queued");
 }

@@ -1,10 +1,11 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import type { ServiceAuthenticationInput } from "../interfaces/ServiceAuthenticationInput.ts";
-import { oauthError } from "../../../errors/oauthError.ts";
+import { invalidClientError } from "./invalidClientError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { tokenEndpointAudiencesOf } from "./tokenEndpointAudiencesOf.ts";
@@ -23,33 +24,31 @@ const INSTALLATION = "installation";
  *
  * @param context - The request.
  * @param input - The form body.
- * @returns The service. Fails with `invalid_client`.
+ * @returns The service, or `invalid_client`.
  */
 export async function authenticateService(
   context: RequestContext,
   input: ServiceAuthenticationInput,
-): Promise<RegisteredProduct> {
-  const presented = readClientAuthentication(context, input.body);
+): Promise<IResult<RegisteredProduct, RequestError>> {
+  const read = readClientAuthentication(context, input.body);
+  if (!read.isOk) return read;
+  const presented = read.value;
   const service = presented === undefined ? undefined : findRegisteredProduct(context, presented.clientId);
-  if (presented === undefined || service === undefined) throw refused();
+  if (presented === undefined || service === undefined) return err(invalidClientError());
   if (presented.method === "client_secret_basic") {
     const expected = service.config.secret;
-    if (expected === undefined || !secretMatches({ presented: presented.secret, expected })) throw refused();
-    return service;
+    if (expected === undefined || !secretMatches({ presented: presented.secret, expected }))
+      return err(invalidClientError());
+    return ok(service);
   }
   const jwks = service.config.jwks;
-  if (presented.method !== "private_key_jwt" || jwks === undefined) throw refused();
-  await verifyClientAssertion(context, {
+  if (presented.method !== "private_key_jwt" || jwks === undefined) return err(invalidClientError());
+  const verified = await verifyClientAssertion(context, {
     assertion: presented.assertion,
     clientId: service.slug,
     tenantId: INSTALLATION,
     keys: createClientKeysResolver(context, { jwks, jwksUri: null }),
     audiences: tokenEndpointAudiencesOf(context),
   });
-  return service;
-}
-
-/** The one answer to every failed client authentication. */
-function refused(): Error {
-  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
+  return verified.isOk ? ok(service) : verified;
 }

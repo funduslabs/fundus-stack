@@ -1,15 +1,19 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * The id of the user whose session made the request: the operations of the
  * authorisation server for oneself (`x-fundus-permission: self`) select data
  * by `sub` alone and take no user id from the path, query or body.
+ *
+ * @param context - The context of the request.
+ * @returns The id of the user, or `403` `forbidden` for any other caller.
  */
-export function ownUserIdOf(context: RequestContext): string {
+export function ownUserIdOf(context: RequestContext): IResult<string, RequestError> {
   const principal = context.principal;
   if (principal?.type !== "user" || principal.tenantId !== context.tenant?.id) {
-    throw new FundusError("forbidden", "Only a user can do this for itself.", { status: 403 });
+    return err({ code: "forbidden", detail: "Only a user can do this for itself." });
   }
-  return principal.id;
+  return ok(principal.id);
 }

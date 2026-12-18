@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listServiceAccountCredentialsHandler } from "../../../../../../../../mo
 import { listServiceAccountCredentialsPathSchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsPathSchema.ts";
 import { listServiceAccountCredentialsQuerySchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsQuerySchema.ts";
 import { serviceAccountCredentialsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -64,8 +61,17 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listServiceAccountCredentialsPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listServiceAccountCredentialsQuerySchema });
-    return listServiceAccountCredentialsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listServiceAccountCredentialsHandler(context.value, {
+      path: path.value,
+      query: query.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

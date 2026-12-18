@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
@@ -17,9 +18,10 @@ const REMOVALS: Readonly<Record<string, string>> = {
 export const endAuthorizationsOfRemovedUser: EventConsumer = async (context, event) => {
   const reason = REMOVALS[event.type];
   const userId = (event.data as Readonly<Record<string, unknown>>)["userId"];
-  if (reason === undefined || typeof userId !== "string") return;
+  if (reason === undefined || typeof userId !== "string") return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: (transaction) => endAuthorizations({ transaction, userId, reason, actor: event.actor }),
   });
+  return ok(undefined);
 };

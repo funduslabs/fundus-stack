@@ -1,14 +1,18 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { userinfoOf } from "./userinfoOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
  * `GET /auth/oauth/userinfo`: the claims about the user of the access token.
+ *
+ * @param context - The request.
+ * @returns The answer, or `401` `invalid_token`.
  */
-export async function getUserinfoHandler(context: RequestContext): Promise<OperationResult> {
-  return {
-    status: 200,
-    document: await userinfoOf(context),
-    headers: { "cache-control": "no-store" },
-  };
+export async function getUserinfoHandler(
+  context: RequestContext,
+): Promise<IResult<OperationResult, RequestError>> {
+  const claims = await userinfoOf(context);
+  if (!claims.isOk) return claims;
+  return ok({ status: 200, document: claims.value, headers: { "cache-control": "no-store" } });
 }

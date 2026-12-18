@@ -1,19 +1,19 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import { oauthError } from "../../../errors/oauthError.ts";
-import { readClientAuthentication } from "../services/readClientAuthentication.ts";
-import { secretMatches } from "../services/secretMatches.ts";
-import { verifyClientAssertion } from "../services/verifyClientAssertion.ts";
+import { invalidClientError } from "./invalidClientError.ts";
+import { readClientAuthentication } from "./readClientAuthentication.ts";
+import { secretMatches } from "./secretMatches.ts";
+import { verifyClientAssertion } from "./verifyClientAssertion.ts";
 import type { Application } from "../interfaces/Application.ts";
 import type { AssertionAuthenticationInput } from "../interfaces/AssertionAuthenticationInput.ts";
 import type { ClientRequest } from "../interfaces/ClientRequest.ts";
 import { findApplication } from "../repositories/findApplication.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Authenticates an application of the host's tenant at the token or
@@ -24,48 +24,55 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  *
  * @param context - The request.
  * @param input - The form body and the called endpoint.
- * @returns The application. Fails with `invalid_client`.
+ * @returns The application, or `invalid_client`.
  */
 export async function authenticateClient(
   context: RequestContext,
   input: ClientRequest,
-): Promise<Application> {
+): Promise<IResult<Application, RequestError>> {
   const tenant = context.tenant;
   const presented = readClientAuthentication(context, input.body);
+  if (!presented.isOk) return presented;
+  const clientId = presented.value?.clientId;
   const application =
-    tenant === undefined || presented === undefined
+    tenant === undefined || clientId === undefined
       ? undefined
       : await withTenantTransaction(context, {
           tenantId: tenant.id,
-          work: (transaction) => findApplication(transaction, { applicationId: presented.clientId }),
+          work: (transaction) => findApplication(transaction, { applicationId: clientId }),
         });
-  if (application === undefined || presented?.method !== application.tokenEndpointAuthMethod) throw refused();
-  if (presented.method === "client_secret_basic") {
+  const client = presented.value;
+  if (application === undefined || client?.method !== application.tokenEndpointAuthMethod) {
+    return err(invalidClientError());
+  }
+  if (client.method === "client_secret_basic") {
     const expected = application.clientSecretHash;
-    if (expected === null || !secretMatches({ presented: hashToken(presented.secret), expected }))
-      throw refused();
+    if (expected === null || !secretMatches({ presented: hashToken(client.secret), expected }))
+      return err(invalidClientError());
   }
-  if (presented.method === "private_key_jwt") {
-    await verifyAssertion(context, { application, assertion: presented.assertion, endpoint: input.endpoint });
-  }
-  return application;
+  if (client.method !== "private_key_jwt") return ok(application);
+  const verified = await verifyAssertion(context, {
+    application,
+    assertion: client.assertion,
+    endpoint: input.endpoint,
+  });
+  return verified.isOk ? ok(application) : verified;
 }
 
 /** Verifies the assertion against the application's registered keys. */
-async function verifyAssertion(context: RequestContext, input: AssertionAuthenticationInput): Promise<void> {
-  const tenant = orThrowHttpError(requestTenantOf(context));
-  const issuer = tenantIssuerOf(context, tenant);
+async function verifyAssertion(
+  context: RequestContext,
+  input: AssertionAuthenticationInput,
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const issuer = tenantIssuerOf(context, tenant.value);
   const endpoints = input.endpoint === "revoke" ? ["token", "revoke"] : ["token"];
-  await verifyClientAssertion(context, {
+  return verifyClientAssertion(context, {
     assertion: input.assertion,
     clientId: input.application.id,
-    tenantId: tenant.id,
+    tenantId: tenant.value.id,
     keys: createClientKeysResolver(context, input.application),
     audiences: [issuer, ...endpoints.map((name) => `${issuer}api/platform/v1/auth/oauth/${name}`)],
   });
-}
-
-/** The one answer to every failed client authentication. */
-function refused(): Error {
-  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
 }

@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateServiceAccountCredentialRequest } from "../interfaces/CreateServiceAccountCredentialRequest.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
@@ -8,11 +9,15 @@ import { createServiceAccountCredential } from "./createServiceAccountCredential
  * `POST /organization/service-accounts/{id}/credentials`: creates a client
  * secret or registers a public key for a service account; the secret is in
  * `meta.secret` this once.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the credential was not created.
  */
 export async function createServiceAccountCredentialHandler(
   context: RequestContext,
   input: CreateServiceAccountCredentialRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const { attributes } = input.body.data;
   const created = await createServiceAccountCredential(context, {
     serviceAccountId: input.path.id,
@@ -20,9 +25,13 @@ export async function createServiceAccountCredentialHandler(
     name: attributes.name,
     publicKey: attributes.publicKey,
   });
-  return createResourceResult({
-    status: 201,
-    resource: toCredentialResource(context, created.credential),
-    meta: created.secret === undefined ? {} : { secret: created.secret },
-  });
+  if (!created.isOk) return created;
+  const { credential, secret } = created.value;
+  return ok(
+    createResourceResult({
+      status: 201,
+      resource: toCredentialResource(context, credential),
+      meta: secret === undefined ? {} : { secret },
+    }),
+  );
 }

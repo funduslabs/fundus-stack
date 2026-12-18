@@ -1,3 +1,5 @@
+import { ok, type IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { TouchSessionInput } from "../interfaces/TouchSessionInput.ts";
@@ -8,9 +10,12 @@ import { updateSession } from "../repositories/updateSession.ts";
  * Records a request on a session: `lastActiveAt` and the shortened client
  * address, at most once per `durations.sessionActivity`.
  */
-export async function touchSession(context: RequestContext, input: TouchSessionInput): Promise<Session> {
+export async function touchSession(
+  context: RequestContext,
+  input: TouchSessionInput,
+): Promise<IResult<Session, RequestError>> {
   const sinceLastActivity = input.at.getTime() - input.session.lastActiveAt.getTime();
-  if (sinceLastActivity < context.config.durations.sessionActivity) return input.session;
+  if (sinceLastActivity < context.config.durations.sessionActivity) return ok(input.session);
   return updateSession(input.transaction, {
     sessionId: input.session.id,
     changes: { lastActiveAt: input.at, ipAddress: shortenAddress(context.clientAddress) },

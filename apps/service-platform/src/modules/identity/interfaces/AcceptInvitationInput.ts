@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { User } from "../../../interfaces/User.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,9 +12,9 @@ export interface AcceptInvitationInput {
   readonly token: string;
   /** Name the new user chose. */
   readonly displayName: string;
-  /** Accepts the token inside the caller's tenant transaction: the new user, or `undefined` for a token that is not valid; directory's `acceptInvitationToken`. */
+  /** Accepts the token inside the caller's tenant transaction: the new user, `undefined` for a token that is not valid, or why it failed; directory's `acceptInvitationToken`. */
   readonly acceptInvitationToken: (
     context: RequestContext,
     input: { readonly transaction: TenantTransaction; readonly token: string; readonly displayName: string },
-  ) => Promise<User | undefined>;
+  ) => Promise<IResult<User | undefined, RequestError>>;
 }

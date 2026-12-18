@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { updateApplication } from "./updateApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,15 +7,22 @@ import type { UpdateApplicationRequest } from "../interfaces/UpdateApplicationRe
 
 /**
  * `PATCH /organization/applications/{id}`: blocks or unblocks an application.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the application was not changed.
  */
 export async function updateApplicationHandler(
   context: RequestContext,
   input: UpdateApplicationRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const application = await updateApplication(context, {
     applicationId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toApplicationResource(context, application) });
+  if (!application.isOk) return application;
+  return ok(
+    createResourceResult({ status: 200, resource: toApplicationResource(context, application.value) }),
+  );
 }

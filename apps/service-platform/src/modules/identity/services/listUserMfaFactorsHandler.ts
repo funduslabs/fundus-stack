@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
@@ -10,29 +12,36 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { readExistingUser } from "../../../services/readExistingUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/users/{id}/mfa`: a page of the user's authenticator
  * apps. Needs `platform.manage_users` (`403`); an unknown user is `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the page cannot be read.
  */
 export async function listUserMfaFactorsHandler(
   context: RequestContext,
   input: ListUserMfaFactorsRequest,
-): Promise<OperationResult> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
-  orThrowHttpError(await readExistingUser(context, { userId: input.path.id }));
+): Promise<IResult<OperationResult, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
+  if (!permitted.isOk) return permitted;
+  const user = await readExistingUser(context, { userId: input.path.id });
+  if (!user.isOk) return user;
   const page = await listUserMfaFactors(context, { userId: input.path.id, query: input.query });
+  if (!page.isOk) return page;
+  const { rows, nextCursor, previousCursor } = page.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((factor) =>
+      resources: rows.map((factor) =>
         applySparseFieldsets({ resource: toMfaFactorResource(context, factor), fieldsets }),
       ),
       url: context.url,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      ...(nextCursor === undefined ? {} : { nextCursor }),
+      ...(previousCursor === undefined ? {} : { previousCursor }),
     }),
-  };
+  });
 }

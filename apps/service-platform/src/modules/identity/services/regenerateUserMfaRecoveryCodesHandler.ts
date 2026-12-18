@@ -1,4 +1,5 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "./regenerateUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -8,18 +9,25 @@ import type { RegenerateUserMfaRecoveryCodesRequest } from "../interfaces/Regene
 /**
  * `POST /auth/mfa-factors/{id}/codes`: replaces the app's
  * recovery codes; the new ones are in `meta.secret`, once.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the codes were not replaced.
  */
 export async function regenerateUserMfaRecoveryCodesHandler(
   context: RequestContext,
   input: RegenerateUserMfaRecoveryCodesRequest,
-): Promise<OperationResult> {
-  const target = { userId: ownUserIdOf(context), factorId: input.path.id };
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const target = { userId: userId.value, factorId: input.path.id };
   const regenerated = await regenerateUserRecoveryCodes(context, target);
-  return {
+  if (!regenerated.isOk) return regenerated;
+  return ok({
     status: 201,
     document: createResourceDocument({
-      resource: toRecoveryCodeSetResource(context, { ...target, set: regenerated.set }),
-      meta: { secret: regenerated.recoveryCodes },
+      resource: toRecoveryCodeSetResource(context, { ...target, set: regenerated.value.set }),
+      meta: { secret: regenerated.value.recoveryCodes },
     }),
-  };
+  });
 }

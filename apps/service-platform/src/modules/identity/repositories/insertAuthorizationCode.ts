@@ -1,4 +1,7 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { AuthorizationCode } from "../interfaces/AuthorizationCode.ts";
 import type { NewAuthorizationCode } from "../interfaces/NewAuthorizationCode.ts";
 import { oauthAuthorizationCode } from "../tables/oauthAuthorizationCode.ts";
@@ -9,11 +12,11 @@ import { oauthAuthorizationCode } from "../tables/oauthAuthorizationCode.ts";
 export async function insertAuthorizationCode(
   transaction: TenantTransaction,
   input: NewAuthorizationCode,
-): Promise<AuthorizationCode> {
+): Promise<IResult<AuthorizationCode, RequestError>> {
   const [code] = await transaction.database
     .insert(oauthAuthorizationCode)
     .values({ tenantId: transaction.tenantId, ...input })
     .returning();
-  if (code === undefined) throw new Error("The authorization code was not inserted.");
-  return code;
+  if (code === undefined) return err(internalError("The authorization code was not inserted."));
+  return ok(code);
 }

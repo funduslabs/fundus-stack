@@ -1,6 +1,9 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -12,7 +15,6 @@ import { signInsDocumentSchema } from "../../../../../../modules/identity/schema
 import { acceptInvitationToken } from "../../../../../../modules/directory/services/acceptInvitationToken.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -77,15 +79,21 @@ export default defineHandler({
     operationResponses({ "201": { contentType: jsonApiMediaType, schema: signInsDocumentSchema } }),
   ],
   handler: async (event) => {
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: invitationAcceptancesCreateDocumentSchema,
     });
-    return acceptInvitationHandler(orThrowHttpError(readRequestContext(event)), {
-      body,
-      acceptInvitationToken: (context, input) =>
-        acceptInvitationToken(context, { ...input, access: accessOperations }),
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await acceptInvitationHandler(context.value, {
+      body: body.value,
+      acceptInvitationToken: (requestContext, input) =>
+        acceptInvitationToken(requestContext, { ...input, access: accessOperations }),
     });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });
