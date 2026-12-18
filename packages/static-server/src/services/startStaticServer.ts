@@ -5,9 +5,9 @@ import type { AddressInfo } from "node:net";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { createMtlsServerOptions, isAuthorizedPeer, loadTlsIdentity } from "@fundusstack/mtls";
 import { answerOf } from "./answerOf.ts";
-import type { IStartStaticServerArgs } from "./interfaces/IStartStaticServerArgs.ts";
-import type { IStaticServer } from "./interfaces/IStaticServer.ts";
-import type { IStaticServerConfig } from "./interfaces/IStaticServerConfig.ts";
+import type { IStartStaticServerArgs } from "../interfaces/IStartStaticServerArgs.ts";
+import type { IStaticServer } from "../interfaces/IStaticServer.ts";
+import type { IStaticServerConfig } from "../interfaces/IStaticServerConfig.ts";
 
 /** The health checks, answered to every client, the kubelet without a certificate included. */
 const HEALTH_PATHS: ReadonlySet<string> = new Set(["/health/live", "/health/ready"]);

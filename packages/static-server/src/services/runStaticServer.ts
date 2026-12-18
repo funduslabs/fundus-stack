@@ -1,8 +1,8 @@
 import { loadFundusConfig } from "@fundusstack/config";
 import { createLogger, type IError, type IResult, ok } from "@fundusstack/core";
 import { z } from "zod";
-import type { IStaticServerConfig } from "./interfaces/IStaticServerConfig.ts";
-import { staticServerConfigSchema } from "./staticServerConfigSchema.ts";
+import type { IStaticServerConfig } from "../interfaces/IStaticServerConfig.ts";
+import { staticServerConfigSchema } from "../schemas/staticServerConfigSchema.ts";
 import { startStaticServer } from "./startStaticServer.ts";
 
 /**

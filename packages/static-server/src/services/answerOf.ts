@@ -2,9 +2,9 @@ import type { Stats } from "node:fs";
 import { stat } from "node:fs/promises";
 import { attempt, attemptSync } from "@fundusstack/core";
 import { extname, join, resolve, sep } from "node:path";
-import { CONTENT_TYPES } from "./CONTENT_TYPES.ts";
-import type { IStaticAnswer } from "./interfaces/IStaticAnswer.ts";
-import type { IStaticServerConfig } from "./interfaces/IStaticServerConfig.ts";
+import { CONTENT_TYPES } from "../constants/CONTENT_TYPES.ts";
+import type { IStaticAnswer } from "../interfaces/IStaticAnswer.ts";
+import type { IStaticServerConfig } from "../interfaces/IStaticServerConfig.ts";
 
 /** Headers of every answer. */
 const COMMON = { "x-content-type-options": "nosniff" } as const;
