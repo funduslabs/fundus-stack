@@ -242,3 +242,55 @@ void describe("fundus/one-export", () => {
     deepStrictEqual(lines("package-x/src/services/Card.ts", card), [1]);
   });
 });
+
+void describe("fundus/module-state", () => {
+  const lines = (path: string, source: string): number[] => reported("module-state", path, source);
+
+  void it("forbids a module-level let or var, but not one inside a function", () => {
+    const source = "let a = 1;\nvar b = 2;\nexport function f() {\n  let c = 3;\n  return c;\n}\n";
+    deepStrictEqual(lines("service-x/src/services/f.ts", source), [1, 2]);
+  });
+
+  void it("allows literals, as const arrays and objects, functions and the listed definitions", () => {
+    const source = [
+      'import { z } from "zod";',
+      'import { memoize } from "@fundusstack/core";',
+      'import { pgSchema } from "drizzle-orm/pg-core";',
+      'import { handler } from "./handler.ts";',
+      "const LIMIT = 5_000;",
+      'const NAME = "platform";',
+      "const NEGATIVE = -1;",
+      'const METHODS = ["GET", "HEAD"] as const;',
+      "const HANDLERS = { handler, nested: { size: 1 }, run: () => 1 } as const;",
+      "const double = (value: number): number => value * 2;",
+      "const useClient = memoize(() => ({}));",
+      "const userSchema = z.object({ id: z.string() }).strict();",
+      "const adminSchema = userSchema.extend({ admin: z.boolean() });",
+      'const platformSchema = pgSchema("platform");',
+      'const user = platformSchema.table("user", {}).enableRLS();',
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("service-x/src/services/allowed.ts", source), []);
+  });
+
+  void it("forbids objects created at import, computed values and arrays or objects without as const", () => {
+    const source = [
+      "const PATHS = new Set(['/health']);",
+      "const DAY_MS = 24 * 60 * 60 * 1000;",
+      "const KINDS = ['a', 'b'];",
+      "const columns = { name: table.name } as const;",
+      "const encoder = new TextEncoder();",
+      "const alias = other;",
+      "const created = createClient();",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("service-x/src/services/forbidden.ts", source), [1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  void it("allows the meta object and story objects in a stories file", () => {
+    const source =
+      "const meta = { title: 'Card' };\nexport default meta;\nexport const Plain = story({ args: {} });\n";
+    deepStrictEqual(lines("package-x/src/components/Card.stories.tsx", source), []);
+    deepStrictEqual(lines("package-x/src/components/Card.tsx", "const meta = { title: 'Card' };\n"), [1]);
+  });
+});
