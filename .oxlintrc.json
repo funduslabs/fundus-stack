@@ -440,7 +440,7 @@
             "paths": [
               {
                 "name": "@fundusstack/core",
-                "importNames": ["FundusError", "FundusErrorCode", "FundusErrorOptions", "isFundusError"],
+                "importNames": ["FundusError", "IFundusErrorArgs", "isFundusError"],
                 "message": "Return an IResult with a RequestError instead (07 Code style § 7.10)."
               }
             ]
@@ -449,7 +449,7 @@
       }
     },
     {
-      "files": ["packages/config/src/**", "packages/core/src/**"],
+      "files": ["packages/approvals/src/**", "packages/config/src/**", "packages/core/src/**"],
       "rules": {
         "fundus/names": "error",
         "fundus/types": "error"
