@@ -1,12 +1,12 @@
 import { createUuidV7, ok, type IResult } from "@fundusstack/core";
 import { checkPolicy } from "./checkPolicy.ts";
-import { failure } from "./failure.ts";
+import { failure } from "../errors/failure.ts";
 import { isValidDate } from "./isValidDate.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { CreateApprovalRequestInput } from "./interfaces/CreateApprovalRequestInput.ts";
+import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { CreateApprovalRequestInput } from "../interfaces/CreateApprovalRequestInput.ts";
 
 /**
  * Creates a pending approval request and returns the `requested` change.

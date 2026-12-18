@@ -1,7 +1,7 @@
-export { approvalStatusAt } from "./approvalStatusAt.ts";
-export { approveApprovalRequest } from "./approveApprovalRequest.ts";
-export { createApprovalRequest } from "./createApprovalRequest.ts";
-export { expireApprovalRequest } from "./expireApprovalRequest.ts";
+export { approvalStatusAt } from "./services/approvalStatusAt.ts";
+export { approveApprovalRequest } from "./services/approveApprovalRequest.ts";
+export { createApprovalRequest } from "./services/createApprovalRequest.ts";
+export { expireApprovalRequest } from "./services/expireApprovalRequest.ts";
 export type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
 export type { ApprovalChangeKind } from "./interfaces/ApprovalChangeKind.ts";
 export type { ApprovalDecision } from "./interfaces/ApprovalDecision.ts";
@@ -18,5 +18,5 @@ export type { CreateApprovalRequestInput } from "./interfaces/CreateApprovalRequ
 export type { DecideApprovalRequestInput } from "./interfaces/DecideApprovalRequestInput.ts";
 export type { ExpireApprovalRequestInput } from "./interfaces/ExpireApprovalRequestInput.ts";
 export type { WithdrawApprovalRequestInput } from "./interfaces/WithdrawApprovalRequestInput.ts";
-export { rejectApprovalRequest } from "./rejectApprovalRequest.ts";
-export { withdrawApprovalRequest } from "./withdrawApprovalRequest.ts";
+export { rejectApprovalRequest } from "./services/rejectApprovalRequest.ts";
+export { withdrawApprovalRequest } from "./services/withdrawApprovalRequest.ts";
