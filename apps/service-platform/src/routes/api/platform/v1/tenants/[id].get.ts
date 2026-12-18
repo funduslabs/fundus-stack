@@ -9,6 +9,7 @@ import { getTenantHandler } from "../../../../../modules/tenancy/services/getTen
 import { getTenantPathSchema } from "../../../../../modules/tenancy/schemas/getTenantPathSchema.ts";
 import { getTenantQuerySchema } from "../../../../../modules/tenancy/schemas/getTenantQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../schemas/tenantsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getTenantPathSchema);
     const query = await readValidatedQuery(event, { schema: getTenantQuerySchema });
-    return getTenantHandler(readRequestContext(event), { path, query });
+    return getTenantHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

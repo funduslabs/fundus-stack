@@ -9,6 +9,7 @@ import { listServiceAccountCredentialsHandler } from "../../../../../../../../mo
 import { listServiceAccountCredentialsPathSchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsPathSchema.ts";
 import { listServiceAccountCredentialsQuerySchema } from "../../../../../../../../modules/identity/schemas/listServiceAccountCredentialsQuerySchema.ts";
 import { serviceAccountCredentialsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,6 +66,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listServiceAccountCredentialsPathSchema);
     const query = await readValidatedQuery(event, { schema: listServiceAccountCredentialsQuerySchema });
-    return listServiceAccountCredentialsHandler(readRequestContext(event), { path, query });
+    return listServiceAccountCredentialsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

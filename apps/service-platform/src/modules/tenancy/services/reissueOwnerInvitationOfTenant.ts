@@ -5,6 +5,7 @@ import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
 import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Gives the open owner invitation of a tenant a new token and a new expiry
@@ -22,7 +23,7 @@ export function reissueOwnerInvitationOfTenant(
     tenantId,
     work: async (transaction) => {
       await assertTenantChangeable(transaction);
-      const ownerRoleId = await ownerRoleIdOf(context, { transaction });
+      const ownerRoleId = orThrowHttpError(await ownerRoleIdOf(context, { transaction }));
       const reissued = await input.directory.reissueOwnerInvitation(context, { transaction, ownerRoleId });
       if (reissued === undefined) return undefined;
       await emitEvent(transaction, {

@@ -10,6 +10,7 @@ import { insertGatewayRoute } from "../repositories/insertGatewayRoute.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { gatewayRouteTargetTakenError } from "./gatewayRouteTargetTakenError.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Registers a gateway route of the calling service in the organization,
@@ -23,7 +24,7 @@ export async function createGatewayRoute(
   context: RequestContext,
   input: CreateGatewayRouteInput,
 ): Promise<GatewayRoute> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const service = routingServiceOf(context);
   assertCustomerServiceTarget(context, input);
   return withTenantTransaction(context, {

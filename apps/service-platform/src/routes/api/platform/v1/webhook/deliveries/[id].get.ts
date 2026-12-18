@@ -9,6 +9,7 @@ import { getWebhookDeliveryHandler } from "../../../../../../modules/webhooks/se
 import { getWebhookDeliveryPathSchema } from "../../../../../../modules/webhooks/schemas/getWebhookDeliveryPathSchema.ts";
 import { getWebhookDeliveryQuerySchema } from "../../../../../../modules/webhooks/schemas/getWebhookDeliveryQuerySchema.ts";
 import { webhookDeliveriesDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookDeliveriesDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getWebhookDeliveryPathSchema);
     const query = await readValidatedQuery(event, { schema: getWebhookDeliveryQuerySchema });
-    return getWebhookDeliveryHandler(readRequestContext(event), { path, query });
+    return getWebhookDeliveryHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

@@ -15,6 +15,7 @@ import type { CredentialCreation } from "../interfaces/CredentialCreation.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
 import { insertCredential } from "../repositories/insertCredential.ts";
 import { credentialRefusalError } from "./credentialRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** How many credentials of one service account may be open at a time: the one in use and its successor. */
 const MAX_OPEN_CREDENTIALS = 2;
@@ -35,12 +36,14 @@ export async function createServiceAccountCredential(
   context: RequestContext,
   input: CreateCredentialInput,
 ): Promise<CreatedCredential> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { serviceAccountId } = input;
   const creation = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<CredentialCreation> => {
-      const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
+      const serviceAccount = orThrowHttpError(
+        await loadManageableServiceAccount(context, { transaction, serviceAccountId }),
+      );
       if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
       const open = await findOpenCredentials(transaction, { serviceAccountId });
       if (open.length >= MAX_OPEN_CREDENTIALS) return { kind: "limit_reached" };

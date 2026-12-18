@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listServiceAccountsHandler } from "../../../../../../modules/directory/services/listServiceAccountsHandler.ts";
 import { listServiceAccountsQuerySchema } from "../../../../../../modules/directory/schemas/listServiceAccountsQuerySchema.ts";
 import { serviceAccountsListDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listServiceAccountsQuerySchema });
-    return listServiceAccountsHandler(readRequestContext(event), { query });
+    return listServiceAccountsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

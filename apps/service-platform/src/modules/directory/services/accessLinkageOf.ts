@@ -3,6 +3,7 @@ import { effectivePermissionIdsOf } from "../../../services/effectivePermissionI
 import { listSubjectAssignments } from "../../../services/listSubjectAssignments.ts";
 import type { AccessLinkage } from "../interfaces/AccessLinkage.ts";
 import type { AccessLinkageInput } from "../interfaces/AccessLinkageInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The `roles`, `permissions` and `effectivePermissions` linkage of one
@@ -27,7 +28,7 @@ export async function accessLinkageOf(
     (kind === "role" ? roleIds : permissionIds).push(...ids);
   }
   if (wanted.has("effectivePermissions")) {
-    const ids = await effectivePermissionIdsOf(context, { subject, transaction });
+    const ids = orThrowHttpError(await effectivePermissionIdsOf(context, { subject, transaction }));
     linkage["effectivePermissions"] = { data: ids.map((id) => ({ type: "permissions", id })) };
     permissionIds.push(...ids);
   }

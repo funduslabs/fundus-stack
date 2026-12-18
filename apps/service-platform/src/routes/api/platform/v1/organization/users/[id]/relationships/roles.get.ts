@@ -9,6 +9,7 @@ import { listUserRolesHandler } from "../../../../../../../../modules/directory/
 import { listUserRolesPathSchema } from "../../../../../../../../modules/directory/schemas/listUserRolesPathSchema.ts";
 import { listUserRolesQuerySchema } from "../../../../../../../../modules/directory/schemas/listUserRolesQuerySchema.ts";
 import { roleLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listUserRolesPathSchema);
     const query = await readValidatedQuery(event, { schema: listUserRolesQuerySchema });
-    return listUserRolesHandler(readRequestContext(event), { path, query });
+    return listUserRolesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

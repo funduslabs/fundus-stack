@@ -10,6 +10,7 @@ import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UserUpdate } from "../interfaces/UserUpdate.ts";
 import { applyUserUpdate } from "./applyUserUpdate.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes a user, deactivates or reactivates it (`platform.user.updated`,
@@ -19,7 +20,7 @@ import { applyUserUpdate } from "./applyUserUpdate.ts";
  * thrown after the transaction.
  */
 export async function updateUser(context: RequestContext, input: UpdateUserInput): Promise<User> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.userId });
   const update = await withTenantTransaction(context, {
     tenantId,

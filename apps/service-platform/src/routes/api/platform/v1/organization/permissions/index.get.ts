@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listPermissionsHandler } from "../../../../../../modules/access/services/listPermissionsHandler.ts";
 import { listPermissionsQuerySchema } from "../../../../../../modules/access/schemas/listPermissionsQuerySchema.ts";
 import { permissionsListDocumentSchema } from "../../../../../../modules/access/schemas/permissionsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,6 +64,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listPermissionsQuerySchema });
-    return listPermissionsHandler(readRequestContext(event), { query });
+    return listPermissionsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

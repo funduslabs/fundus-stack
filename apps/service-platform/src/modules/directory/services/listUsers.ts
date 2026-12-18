@@ -11,6 +11,7 @@ import type { User } from "../../../interfaces/User.ts";
 import { userSortValueOf } from "./userSortValueOf.ts";
 import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the users of the organization the principal may see (SpiceDB
@@ -19,9 +20,11 @@ import { userFiltersOf } from "./userFiltersOf.ts";
  * and paged like every list; by default oldest first.
  */
 export async function listUsers(context: RequestContext, query: ListUsersInput): Promise<ListPage<User>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const filters = parseFilters(query);
-  const visibleIds = await lookupPermittedIds(context, { resourceType: "user", permission: "view" });
+  const visibleIds = orThrowHttpError(
+    await lookupPermittedIds(context, { resourceType: "user", permission: "view" }),
+  );
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

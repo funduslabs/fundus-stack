@@ -12,6 +12,7 @@ import { createDelegationHeadersSchema } from "../../../../../../modules/identit
 import { delegationsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsCreateDocumentSchema.ts";
 import { delegationsDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,6 +70,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: delegationsCreateDocumentSchema,
     });
-    return createDelegationHandler(readRequestContext(event), { headers, body });
+    return createDelegationHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

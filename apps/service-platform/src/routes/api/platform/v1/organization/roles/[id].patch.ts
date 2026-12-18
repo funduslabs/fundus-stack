@@ -13,6 +13,7 @@ import { updateRoleHandler } from "../../../../../../modules/access/services/upd
 import { updateRoleHeadersSchema } from "../../../../../../modules/access/schemas/updateRoleHeadersSchema.ts";
 import { updateRolePathSchema } from "../../../../../../modules/access/schemas/updateRolePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,6 +70,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: rolesUpdateDocumentSchema,
     });
-    return updateRoleHandler(readRequestContext(event), { path, headers, body });
+    return updateRoleHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

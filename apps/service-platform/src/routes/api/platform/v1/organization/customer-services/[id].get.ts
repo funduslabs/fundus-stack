@@ -9,6 +9,7 @@ import { customerServicesDocumentSchema } from "../../../../../../modules/regist
 import { getCustomerServiceHandler } from "../../../../../../modules/registry/services/getCustomerServiceHandler.ts";
 import { getCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/getCustomerServicePathSchema.ts";
 import { getCustomerServiceQuerySchema } from "../../../../../../modules/registry/schemas/getCustomerServiceQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getCustomerServicePathSchema);
     const query = await readValidatedQuery(event, { schema: getCustomerServiceQuerySchema });
-    return getCustomerServiceHandler(readRequestContext(event), { path, query });
+    return getCustomerServiceHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

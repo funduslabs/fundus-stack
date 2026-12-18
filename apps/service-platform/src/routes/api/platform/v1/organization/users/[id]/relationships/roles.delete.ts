@@ -11,6 +11,7 @@ import { removeUserRolesPathSchema } from "../../../../../../../../modules/direc
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,6 +58,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: roleLinkageDocumentSchema,
     });
-    return removeUserRolesHandler(readRequestContext(event), { path, body, access: accessOperations });
+    return removeUserRolesHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      body,
+      access: accessOperations,
+    });
   },
 });

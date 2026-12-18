@@ -12,6 +12,7 @@ import { createWebhookSubscriptionHeadersSchema } from "../../../../../../module
 import { createWebhookSubscriptionResponse201Schema } from "../../../../../../modules/webhooks/schemas/createWebhookSubscriptionResponse201Schema.ts";
 import { webhookSubscriptionsCreateDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -85,6 +86,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: webhookSubscriptionsCreateDocumentSchema,
     });
-    return createWebhookSubscriptionHandler(readRequestContext(event), { headers, body });
+    return createWebhookSubscriptionHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

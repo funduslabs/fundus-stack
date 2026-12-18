@@ -12,6 +12,7 @@ import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Revokes one of the caller's delegations: deletes it and its SpiceDB
  * relationships before it answers, so the jwt-bearer grant refuses the
@@ -24,7 +25,7 @@ export async function revokeDelegation(
   context: RequestContext,
   input: DelegationIdInput & IfMatchCondition,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

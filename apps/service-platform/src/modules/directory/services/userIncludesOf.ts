@@ -15,6 +15,7 @@ import type { UserIncludesInput } from "../interfaces/UserIncludesInput.ts";
 import { toTeamResource } from "./toTeamResource.ts";
 import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The relationships and included resources `include` asks for on users:
@@ -30,13 +31,17 @@ export async function userIncludesOf(
   const wanted = new Set(input.include);
   if (wanted.size === 0 || input.users.length === 0) return { relationships: new Map(), included: [] };
   const caller = subjectOf(context);
-  const viewsAccess = await hasTenantPermission(context, { permission: "platform.view_access" });
-  const viewsDirectory = await hasTenantPermission(context, { permission: "platform.view_directory" });
+  const viewsAccess = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.view_access" }),
+  );
+  const viewsDirectory = orThrowHttpError(
+    await hasTenantPermission(context, { permission: "platform.view_directory" }),
+  );
   const relationships = new Map<string, Record<string, unknown>>();
   const included: JsonApiResource[] = [];
   const permissionIds: string[] = [];
   await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const teamsOf = wanted.has("teams")
         ? await findTeamIdsOfMembers(transaction, {
@@ -62,7 +67,7 @@ export async function userIncludesOf(
           (kind === "role" ? roleIds : permissionIds).push(...ids);
         }
         if (wanted.has("effectivePermissions") && mayViewAccess) {
-          const ids = await effectivePermissionIdsOf(context, { subject, transaction });
+          const ids = orThrowHttpError(await effectivePermissionIdsOf(context, { subject, transaction }));
           linkage["effectivePermissions"] = { data: ids.map((id) => ({ type: "permissions", id })) };
           permissionIds.push(...ids);
         }
@@ -71,13 +76,15 @@ export async function userIncludesOf(
       const teamIds = [...new Set([...teamsOf.values()].flat())];
       for (const team of await findTeamsByIds(transaction, { teamIds }))
         included.push(toTeamResource(context, team));
-      const roles = await loadRoles(context, {
-        transaction,
-        rows: await findRoleRows(transaction, { roleIds: [...new Set(roleIds)] }),
-      });
+      const roles = orThrowHttpError(
+        await loadRoles(context, {
+          transaction,
+          rows: await findRoleRows(transaction, { roleIds: [...new Set(roleIds)] }),
+        }),
+      );
       for (const role of roles) included.push(toRoleResource(context, role));
     },
   });
-  included.push(...(await toIncludedPermissions(context, { permissionIds })));
+  included.push(...orThrowHttpError(await toIncludedPermissions(context, { permissionIds })));
   return { relationships, included };
 }

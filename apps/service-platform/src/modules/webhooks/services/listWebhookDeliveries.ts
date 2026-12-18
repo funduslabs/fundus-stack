@@ -13,6 +13,7 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the kept deliveries of the organization (`durations.webhookRetention`),
@@ -25,7 +26,7 @@ export async function listWebhookDeliveries(
   context: RequestContext,
   query: ListWebhookDeliveriesQuery,
 ): Promise<DeliveryPage> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const filters = parseFilters(query);

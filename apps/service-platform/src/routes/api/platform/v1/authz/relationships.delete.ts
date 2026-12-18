@@ -5,6 +5,7 @@ import { operationResponses } from "../../../../../services/operationResponses.t
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { deleteRelationshipsHandler } from "../../../../../modules/access/services/deleteRelationshipsHandler.ts";
 import { deleteRelationshipsQuerySchema } from "../../../../../modules/access/schemas/deleteRelationshipsQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -44,6 +45,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: deleteRelationshipsQuerySchema });
-    return deleteRelationshipsHandler(readRequestContext(event), { query });
+    return deleteRelationshipsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

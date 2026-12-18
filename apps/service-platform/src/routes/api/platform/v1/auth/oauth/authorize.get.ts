@@ -5,6 +5,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { authorizeHandler } from "../../../../../../modules/identity/services/authorizeHandler.ts";
 import { authorizeQuerySchema } from "../../../../../../modules/identity/schemas/authorizeQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -112,6 +113,6 @@ export default defineHandler({
       schema: authorizeQuerySchema,
       unknownParameters: "ignore",
     });
-    return authorizeHandler(readRequestContext(event), { query });
+    return authorizeHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

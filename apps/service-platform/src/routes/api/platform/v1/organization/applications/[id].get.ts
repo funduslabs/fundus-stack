@@ -9,6 +9,7 @@ import { applicationsDocumentSchema } from "../../../../../../modules/identity/s
 import { getApplicationHandler } from "../../../../../../modules/identity/services/getApplicationHandler.ts";
 import { getApplicationPathSchema } from "../../../../../../modules/identity/schemas/getApplicationPathSchema.ts";
 import { getApplicationQuerySchema } from "../../../../../../modules/identity/schemas/getApplicationQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,6 +53,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getApplicationPathSchema);
     const query = await readValidatedQuery(event, { schema: getApplicationQuerySchema });
-    return getApplicationHandler(readRequestContext(event), { path, query });
+    return getApplicationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

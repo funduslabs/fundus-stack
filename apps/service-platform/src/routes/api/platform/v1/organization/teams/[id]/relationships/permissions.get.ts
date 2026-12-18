@@ -9,6 +9,7 @@ import { listTeamPermissionsHandler } from "../../../../../../../../modules/dire
 import { listTeamPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamPermissionsPathSchema.ts";
 import { listTeamPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../schemas/permissionLinkageListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -56,6 +57,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listTeamPermissionsPathSchema);
     const query = await readValidatedQuery(event, { schema: listTeamPermissionsQuerySchema });
-    return listTeamPermissionsHandler(readRequestContext(event), { path, query });
+    return listTeamPermissionsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

@@ -9,6 +9,7 @@ import { resourcesListDocumentSchema } from "../../../../../modules/access/schem
 import { listAuthorizedResourcesHandler } from "../../../../../modules/access/services/listAuthorizedResourcesHandler.ts";
 import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesHeadersSchema.ts";
 import { listAuthorizedResourcesQuerySchema } from "../../../../../modules/access/schemas/listAuthorizedResourcesQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,6 +66,6 @@ export default defineHandler({
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listAuthorizedResourcesQuerySchema });
     const headers = readValidatedHeaders(event, listAuthorizedResourcesHeadersSchema);
-    return listAuthorizedResourcesHandler(readRequestContext(event), { query, headers });
+    return listAuthorizedResourcesHandler(orThrowHttpError(readRequestContext(event)), { query, headers });
   },
 });

@@ -9,6 +9,7 @@ import { authorizationsDocumentSchema } from "../../../../../../modules/identity
 import { getAuthorizationHandler } from "../../../../../../modules/identity/services/getAuthorizationHandler.ts";
 import { getAuthorizationPathSchema } from "../../../../../../modules/identity/schemas/getAuthorizationPathSchema.ts";
 import { getAuthorizationQuerySchema } from "../../../../../../modules/identity/schemas/getAuthorizationQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -54,6 +55,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getAuthorizationPathSchema);
     const query = await readValidatedQuery(event, { schema: getAuthorizationQuerySchema });
-    return getAuthorizationHandler(readRequestContext(event), { path, query });
+    return getAuthorizationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

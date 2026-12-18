@@ -13,6 +13,7 @@ import { updateApplicationHandler } from "../../../../../../modules/identity/ser
 import { updateApplicationHeadersSchema } from "../../../../../../modules/identity/schemas/updateApplicationHeadersSchema.ts";
 import { updateApplicationPathSchema } from "../../../../../../modules/identity/schemas/updateApplicationPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: applicationsUpdateDocumentSchema,
     });
-    return updateApplicationHandler(readRequestContext(event), { path, headers, body });
+    return updateApplicationHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

@@ -12,6 +12,7 @@ import { createSignInHeadersSchema } from "../../../../../../modules/identity/sc
 import { signInsCreateDocumentSchema } from "../../../../../../modules/identity/schemas/signInsCreateDocumentSchema.ts";
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: signInsCreateDocumentSchema,
     });
-    return createSignInHandler(readRequestContext(event), { headers, body });
+    return createSignInHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

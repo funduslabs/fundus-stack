@@ -13,6 +13,7 @@ import { updateServiceAccountHandler } from "../../../../../../modules/directory
 import { updateServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountHeadersSchema.ts";
 import { updateServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/updateServiceAccountPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -77,6 +78,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: serviceAccountsUpdateDocumentSchema,
     });
-    return updateServiceAccountHandler(readRequestContext(event), { path, headers, body });
+    return updateServiceAccountHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

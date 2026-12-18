@@ -16,6 +16,7 @@ import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { invitationRefusalError } from "./invitationRefusalError.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { mailInvitation } from "./mailInvitation.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Invites an address to the organization with the roles it is given and
@@ -30,12 +31,15 @@ export async function createInvitation(
   context: RequestContext,
   input: CreateInvitationInput,
 ): Promise<Invitation> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const { attributes, relationships } = input.document.data;
   const email = attributes.email.toLowerCase();
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
-  if (teams.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_teams" }))) {
+  if (
+    teams.length > 0 &&
+    !orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_teams" }))
+  ) {
     throw toHttpError(permissionNotHeldError("Inviting into teams needs platform.manage_teams."));
   }
   const change = await withTenantTransaction(context, {

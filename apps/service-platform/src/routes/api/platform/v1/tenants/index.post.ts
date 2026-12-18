@@ -15,6 +15,7 @@ import { tenantsDocumentSchema } from "../../../../../schemas/tenantsDocumentSch
 import { accessOperations } from "../../../../../modules/access/services/accessOperations.ts";
 import { directoryOperations } from "../../../../../modules/directory/services/directoryOperations.ts";
 import { registryOperations } from "../../../../../modules/registry/services/registryOperations.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -77,7 +78,7 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: tenantsCreateDocumentSchema,
     });
-    return createTenantHandler(readRequestContext(event), {
+    return createTenantHandler(orThrowHttpError(readRequestContext(event)), {
       headers,
       body,
       directory: directoryOperations,

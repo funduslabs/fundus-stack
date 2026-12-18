@@ -9,6 +9,7 @@ import { delegationsDocumentSchema } from "../../../../../../modules/identity/sc
 import { getDelegationHandler } from "../../../../../../modules/identity/services/getDelegationHandler.ts";
 import { getDelegationPathSchema } from "../../../../../../modules/identity/schemas/getDelegationPathSchema.ts";
 import { getDelegationQuerySchema } from "../../../../../../modules/identity/schemas/getDelegationQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,6 +54,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getDelegationPathSchema);
     const query = await readValidatedQuery(event, { schema: getDelegationQuerySchema });
-    return getDelegationHandler(readRequestContext(event), { path, query });
+    return getDelegationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

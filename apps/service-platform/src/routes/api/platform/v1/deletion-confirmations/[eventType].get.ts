@@ -9,6 +9,7 @@ import { deletionConfirmationStatesDocumentSchema } from "../../../../../modules
 import { getDeletionConfirmationHandler } from "../../../../../modules/tenancy/services/getDeletionConfirmationHandler.ts";
 import { getDeletionConfirmationPathSchema } from "../../../../../modules/tenancy/schemas/getDeletionConfirmationPathSchema.ts";
 import { getDeletionConfirmationQuerySchema } from "../../../../../modules/tenancy/schemas/getDeletionConfirmationQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getDeletionConfirmationPathSchema);
     const query = await readValidatedQuery(event, { schema: getDeletionConfirmationQuerySchema });
-    return getDeletionConfirmationHandler(readRequestContext(event), { path, query });
+    return getDeletionConfirmationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

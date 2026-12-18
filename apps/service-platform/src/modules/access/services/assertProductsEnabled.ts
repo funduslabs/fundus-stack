@@ -3,6 +3,7 @@ import { findCatalogPermission } from "../../../services/findCatalogPermission.t
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Throws `409` `product_not_enabled` when one of the permissions to give
@@ -13,7 +14,7 @@ export async function assertProductsEnabled(
   context: RequestContext,
   permissionIds: readonly string[],
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const products = new Set(permissionIds.flatMap((id) => findCatalogPermission(context, id)?.product ?? []));
   for (const product of products) {
     if (!(await isProductEnabled(context, { tenantId, product }))) {

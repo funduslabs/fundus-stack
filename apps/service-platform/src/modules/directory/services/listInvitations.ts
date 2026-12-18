@@ -10,6 +10,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import { invitationSortValueOf } from "./invitationSortValueOf.ts";
 import { listInvitationRows } from "../repositories/listInvitationRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the invitations of the organization, newest first by default, for
@@ -20,10 +21,10 @@ export async function listInvitations(
   context: RequestContext,
   query: ListInvitationsQuery,
 ): Promise<ListPage<Invitation>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   parseInclude({ value: query.include, allowed: ["invitedBy"] });
   const filters = parseFilters(query);
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

@@ -13,6 +13,7 @@ import { partitionOf } from "../../../services/partitionOf.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per
@@ -24,12 +25,14 @@ export async function startSignIn(context: RequestContext, input: StartSignInInp
   const { config } = context;
   const realm = signInRealmFor(context, input.principalType);
   const email = input.email.toLowerCase();
-  await enforceRateLimit(context, {
-    policy: "sign-in-address",
-    key: `sign-in:${partitionOf(realm)}:${email}`,
-    limit: config.rateLimits.signInsPerAddress,
-    windowMs: config.durations.signInAddressWindow,
-  });
+  orThrowHttpError(
+    await enforceRateLimit(context, {
+      policy: "sign-in-address",
+      key: `sign-in:${partitionOf(realm)}:${email}`,
+      limit: config.rateLimits.signInsPerAddress,
+      windowMs: config.durations.signInAddressWindow,
+    }),
+  );
   const interactionSecret = createOpaqueToken();
   const code = createEmailCode();
   const codeHash = await hashCode(code);

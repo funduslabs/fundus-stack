@@ -12,6 +12,7 @@ import { reauthenticateCurrentSessionHeadersSchema } from "../../../../../../../
 import { reauthenticateCurrentSessionRequestBodySchema } from "../../../../../../../modules/identity/schemas/reauthenticateCurrentSessionRequestBodySchema.ts";
 import { sessionsDocumentSchema } from "../../../../../../../modules/identity/schemas/sessionsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -94,6 +95,9 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: reauthenticateCurrentSessionRequestBodySchema,
     });
-    return reauthenticateCurrentSessionHandler(readRequestContext(event), { headers, body });
+    return reauthenticateCurrentSessionHandler(orThrowHttpError(readRequestContext(event)), {
+      headers,
+      body,
+    });
   },
 });

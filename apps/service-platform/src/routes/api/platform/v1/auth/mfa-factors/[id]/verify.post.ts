@@ -14,6 +14,7 @@ import { verifyUserMfaFactorPathSchema } from "../../../../../../../modules/iden
 import { verifyUserMfaFactorRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifyUserMfaFactorRequestBodySchema.ts";
 import { verifyUserMfaFactorResponse200Schema } from "../../../../../../../modules/identity/schemas/verifyUserMfaFactorResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -105,6 +106,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: verifyUserMfaFactorRequestBodySchema,
     });
-    return verifyUserMfaFactorHandler(readRequestContext(event), { path, headers, body });
+    return verifyUserMfaFactorHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

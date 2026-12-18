@@ -14,6 +14,7 @@ import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
 import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Adds users to a team (`team#member` in SpiceDB) and emits one
@@ -25,7 +26,7 @@ import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
  * user of the organization is `422`.
  */
 export async function addTeamMembers(context: RequestContext, input: AddTeamMembersInput): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

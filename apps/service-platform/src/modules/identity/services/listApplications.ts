@@ -10,6 +10,7 @@ import type { Application } from "../interfaces/Application.ts";
 import { applicationSortValueOf } from "./applicationSortValueOf.ts";
 import { listApplicationRows } from "../repositories/listApplicationRows.ts";
 import { canManageApplications } from "./canManageApplications.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the organization's applications, filtered by status and name,
@@ -24,7 +25,7 @@ export async function listApplications(
   const statuses = parseFilters(query)["status"] ?? [];
   const search = query["filter[search]"];
   return withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) =>
       readListPage({
         query,

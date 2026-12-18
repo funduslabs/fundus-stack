@@ -14,6 +14,7 @@ import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Gives a subscription a new signing secret and emits
@@ -26,7 +27,7 @@ export async function rotateWebhookSecret(
   context: RequestContext,
   input: SubscriptionIdInput,
 ): Promise<RotatedWebhookSecret> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const secret = createWebhookSecret();
   const keyRing = await context.dataKeys.keyRingOf(tenantId);
@@ -38,11 +39,13 @@ export async function rotateWebhookSecret(
       const rotated = await updateWebhookSubscriptionRow(transaction, {
         subscriptionId: current.id,
         changes: {
-          secret: encryptSecret({
-            keyRing,
-            plaintext: secret,
-            associatedData: webhookSecretBindingOf(tenantId, current.id),
-          }),
+          secret: orThrowHttpError(
+            encryptSecret({
+              keyRing,
+              plaintext: secret,
+              associatedData: webhookSecretBindingOf(tenantId, current.id),
+            }),
+          ),
           previousSecret: current.secret,
           previousSecretExpiresAt: new Date(Date.now() + context.config.durations.webhookSecretOverlap),
         },

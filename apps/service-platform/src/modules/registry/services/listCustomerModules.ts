@@ -9,6 +9,7 @@ import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { ListCustomerModulesQuery } from "../interfaces/ListCustomerModulesQuery.ts";
 import { customerModuleSortValueOf } from "./customerModuleSortValueOf.ts";
 import { listCustomerModuleRows } from "../repositories/listCustomerModuleRows.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the organization's customer modules, filtered by status, sorted
@@ -18,8 +19,8 @@ export async function listCustomerModules(
   context: RequestContext,
   query: ListCustomerModulesQuery,
 ): Promise<ListPage<CustomerModule>> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_modules" }));
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
     tenantId,

@@ -7,6 +7,7 @@ import type { Team } from "../interfaces/Team.ts";
 import type { UpdateTeamInput } from "../interfaces/UpdateTeamInput.ts";
 import { applyTeamUpdate } from "./applyTeamUpdate.ts";
 import { teamRefusalError } from "./teamRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes a team or moves it to another parent (`platform.team.updated`). A parent
@@ -15,7 +16,7 @@ import { teamRefusalError } from "./teamRefusalError.ts";
  * thrown after the transaction.
  */
 export async function updateTeam(context: RequestContext, input: UpdateTeamInput): Promise<Team> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.teamId });
   const change = await withTenantTransaction(context, {
     tenantId,

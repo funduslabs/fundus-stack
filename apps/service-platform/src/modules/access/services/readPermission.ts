@@ -5,6 +5,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findTenantPermission } from "../../../services/findTenantPermission.ts";
 import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one permission of the organization's catalogue. Needs
@@ -15,8 +16,10 @@ export async function readPermission(
   context: RequestContext,
   input: PermissionIdInput,
 ): Promise<PermissionDefinition> {
-  await assertTenantPermission(context, { permission: "platform.view_directory" });
-  const permission = await findTenantPermission(context, { permissionId: input.permissionId });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
+  const permission = orThrowHttpError(
+    await findTenantPermission(context, { permissionId: input.permissionId }),
+  );
   if (permission === undefined) throw toHttpError(notFoundError("The permission"));
   return permission;
 }

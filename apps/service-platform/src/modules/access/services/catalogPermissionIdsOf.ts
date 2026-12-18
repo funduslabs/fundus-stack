@@ -2,6 +2,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { CatalogueEntriesInput } from "../interfaces/CatalogueEntriesInput.ts";
 import { validationError } from "./validationError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The permission ids of a role's `relationships.permissions`, each a
@@ -12,7 +13,9 @@ export async function catalogPermissionIdsOf(
   context: RequestContext,
   input: CatalogueEntriesInput,
 ): Promise<string[]> {
-  const known = new Set((await tenantCatalogPermissions(context, input)).map((permission) => permission.id));
+  const known = new Set(
+    orThrowHttpError(await tenantCatalogPermissions(context, input)).map((permission) => permission.id),
+  );
   input.entries.forEach((entry, index) => {
     if (!known.has(entry.id)) {
       throw validationError(

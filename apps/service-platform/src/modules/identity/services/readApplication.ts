@@ -8,6 +8,7 @@ import type { Application } from "../interfaces/Application.ts";
 import type { ApplicationIdInput } from "../interfaces/ApplicationIdInput.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { canManageApplications } from "./canManageApplications.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one application of the organization; needs
@@ -19,7 +20,7 @@ export async function readApplication(
 ): Promise<Application> {
   if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
   const application = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) => findApplication(transaction, input),
   });
   if (application === undefined) throw toHttpError(notFoundError("The application"));

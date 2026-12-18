@@ -17,6 +17,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Adds a pending authenticator app to a sign-in in
@@ -52,11 +53,13 @@ export async function enrollSignInMfa(
         id,
         subjectId,
         name: input.name,
-        secret: encryptSecret({
-          keyRing,
-          plaintext: secret,
-          associatedData: mfaSecretBindingOf(partitionOf(realm), id),
-        }),
+        secret: orThrowHttpError(
+          encryptSecret({
+            keyRing,
+            plaintext: secret,
+            associatedData: mfaSecretBindingOf(partitionOf(realm), id),
+          }),
+        ),
         status: "pending",
       });
       const signIn = await updateSignIn(transaction, {

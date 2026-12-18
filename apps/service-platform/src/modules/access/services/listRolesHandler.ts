@@ -11,6 +11,7 @@ import { listRoles } from "./listRoles.ts";
 import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/roles`: a page of the organization's roles, with
@@ -32,9 +33,11 @@ export async function listRolesHandler(
       url: context.url,
       ...(include.includes("permissions")
         ? {
-            included: await toIncludedPermissions(context, {
-              permissionIds: page.rows.flatMap((role) => role.permissionIds),
-            }),
+            included: orThrowHttpError(
+              await toIncludedPermissions(context, {
+                permissionIds: page.rows.flatMap((role) => role.permissionIds),
+              }),
+            ),
           }
         : {}),
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),

@@ -16,6 +16,7 @@ import { insertTeam } from "../repositories/insertTeam.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";
 import { parentIdOf } from "./parentIdOf.ts";
 import { teamRefusalError } from "./teamRefusalError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a team, a subteam when the document names a parent, writes its
@@ -24,8 +25,8 @@ import { teamRefusalError } from "./teamRefusalError.ts";
  * parent is `422`, a taken `externalId` `409`.
  */
 export async function createTeam(context: RequestContext, input: CreateTeamInput): Promise<Team> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_teams" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_teams" }));
   const { attributes, relationships } = input.document.data;
   const parentId = parentIdOf(relationships?.parent) ?? null;
   const change = await withTenantTransaction(context, {

@@ -9,6 +9,7 @@ import { regenerateUserMfaRecoveryCodesHandler } from "../../../../../../../modu
 import { regenerateUserMfaRecoveryCodesPathSchema } from "../../../../../../../modules/identity/schemas/regenerateUserMfaRecoveryCodesPathSchema.ts";
 import { regenerateUserMfaRecoveryCodesResponse201Schema } from "../../../../../../../modules/identity/schemas/regenerateUserMfaRecoveryCodesResponse201Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -64,6 +65,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, regenerateUserMfaRecoveryCodesPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
-    return regenerateUserMfaRecoveryCodesHandler(readRequestContext(event), { path });
+    return regenerateUserMfaRecoveryCodesHandler(orThrowHttpError(readRequestContext(event)), { path });
   },
 });

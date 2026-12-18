@@ -17,6 +17,7 @@ import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Removes one of the caller's authenticator apps with its recovery codes
  * and emits `platform.mfa_factor.deleted`; `mfaEnabled` follows. An active app needs
@@ -28,7 +29,7 @@ export async function deleteUserMfaFactor(
   context: RequestContext,
   input: UserFactorInput & IfMatchCondition,
 ): Promise<void> {
-  const tenant = requestTenantOf(context);
+  const tenant = orThrowHttpError(requestTenantOf(context));
   await withRealmTransaction(context, {
     realm: userRealmOf(context),
     work: async (transaction) => {

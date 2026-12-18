@@ -18,6 +18,7 @@ import { assertTenantObjects } from "./assertTenantObjects.ts";
 import { relationshipConflictError } from "./relationshipConflictError.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Applies a batch of relationship updates atomically and returns the
@@ -39,9 +40,9 @@ export async function writeProductRelationships(
   context: RequestContext,
   input: ProductRelationshipsInput,
 ): Promise<string> {
-  await assertTenantPermission(context, { permission: "platform.write_relationships" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.write_relationships" }));
   const namespaces = await writableNamespacesOf(context);
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const asked: RelationshipUpdate[] = input.batch.updates.map((update) => ({
     operation: update.operation,
     relationship: {

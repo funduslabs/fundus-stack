@@ -12,6 +12,7 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one kept delivery of the organization, with its subscription when
@@ -22,7 +23,7 @@ export async function readWebhookDelivery(
   context: RequestContext,
   input: ReadDeliveryInput,
 ): Promise<DeliveryResult> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const include = parseInclude({ value: input.include, allowed: deliveryIncludes });
   if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const result = await withTenantTransaction(context, {

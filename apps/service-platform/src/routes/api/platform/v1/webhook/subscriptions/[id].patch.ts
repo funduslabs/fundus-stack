@@ -13,6 +13,7 @@ import { updateWebhookSubscriptionPathSchema } from "../../../../../../modules/w
 import { webhookSubscriptionsDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsDocumentSchema.ts";
 import { webhookSubscriptionsUpdateDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsUpdateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -74,6 +75,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: webhookSubscriptionsUpdateDocumentSchema,
     });
-    return updateWebhookSubscriptionHandler(readRequestContext(event), { path, headers, body });
+    return updateWebhookSubscriptionHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      headers,
+      body,
+    });
   },
 });

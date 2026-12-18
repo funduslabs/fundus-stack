@@ -12,6 +12,7 @@ import { createCustomerModuleHeadersSchema } from "../../../../../../modules/reg
 import { customerModulesCreateDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesCreateDocumentSchema.ts";
 import { customerModulesDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: customerModulesCreateDocumentSchema,
     });
-    return createCustomerModuleHandler(readRequestContext(event), { headers, body });
+    return createCustomerModuleHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

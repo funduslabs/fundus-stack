@@ -6,6 +6,7 @@ import { readRequestContext } from "../../../services/readRequestContext.ts";
 import { getProtectedResourceMetadataHandler } from "../../../modules/identity/services/getProtectedResourceMetadataHandler.ts";
 import { getProtectedResourceMetadataPathSchema } from "../../../modules/identity/schemas/getProtectedResourceMetadataPathSchema.ts";
 import { protectedResourceMetadataSchema } from "../../../modules/identity/schemas/protectedResourceMetadataSchema.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,6 +66,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, getProtectedResourceMetadataPathSchema);
-    return getProtectedResourceMetadataHandler(readRequestContext(event), { path });
+    return getProtectedResourceMetadataHandler(orThrowHttpError(readRequestContext(event)), { path });
   },
 });

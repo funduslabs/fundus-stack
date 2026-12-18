@@ -10,6 +10,7 @@ import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAss
 import { assertOwnerRemains } from "./assertOwnerRemains.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderExists } from "./holderExists.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Gives roles or permissions to a user, team or service account, or takes them away
@@ -21,8 +22,8 @@ export async function changeHolderAssignments(
   context: RequestContext,
   input: ChangeHolderAssignmentsInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_access" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_access" }));
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

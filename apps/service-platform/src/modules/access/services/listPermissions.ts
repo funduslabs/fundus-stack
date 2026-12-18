@@ -6,6 +6,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
@@ -21,10 +22,10 @@ export async function listPermissions(
   query: ListPermissionsInput,
 ): Promise<ListPage<PermissionDefinition>> {
   const filters = parseFilters(query);
-  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
   const namespaces = filters["namespace"];
   const products = filters["product"];
-  const catalogue = (await tenantCatalogPermissions(context, {})).filter(
+  const catalogue = orThrowHttpError(await tenantCatalogPermissions(context, {})).filter(
     (permission) =>
       (namespaces === undefined || namespaces.includes(permission.namespace)) &&
       (products === undefined || (permission.product !== undefined && products.includes(permission.product))),

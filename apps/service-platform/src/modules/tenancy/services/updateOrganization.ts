@@ -14,6 +14,7 @@ import { toOrganizationResource } from "./toOrganizationResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 import { organizationChangesOf } from "./organizationChangesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the name, locale or settings of the request's organization and
@@ -25,9 +26,9 @@ export async function updateOrganization(
   context: RequestContext,
   input: UpdateOrganizationInput,
 ): Promise<Tenant> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: tenantId });
-  await assertTenantPermission(context, { permission: "platform.manage_organization" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_organization" }));
   const update = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<OrganizationUpdate> => {

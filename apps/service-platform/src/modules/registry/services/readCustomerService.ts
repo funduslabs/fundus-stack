@@ -7,6 +7,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceIdInput } from "../interfaces/CustomerServiceIdInput.ts";
 import { findCustomerService } from "../repositories/findCustomerService.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one customer service of the organization. Needs
@@ -17,8 +18,8 @@ export async function readCustomerService(
   context: RequestContext,
   input: CustomerServiceIdInput,
 ): Promise<CustomerService> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
   const customerService = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findCustomerService(transaction, input),

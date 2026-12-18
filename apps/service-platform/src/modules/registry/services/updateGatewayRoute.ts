@@ -16,6 +16,7 @@ import { updateGatewayRouteRow } from "../repositories/updateGatewayRouteRow.ts"
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { gatewayRouteChangesOf } from "./gatewayRouteChangesOf.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the URL, the certificate authority of a gateway route of the
@@ -30,7 +31,7 @@ export async function updateGatewayRoute(
   context: RequestContext,
   input: UpdateGatewayRouteInput,
 ): Promise<GatewayRoute> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const { data } = input.document;
   assertDocumentId({ documentId: data.id, resourceId: input.gatewayRouteId });
   const service = routingServiceOf(context);

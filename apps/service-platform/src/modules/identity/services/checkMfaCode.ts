@@ -9,6 +9,7 @@ import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 import { markRecoveryCodeUsed } from "../repositories/markRecoveryCodeUsed.ts";
 import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Checks a code of any active authenticator app of a user or operator, or
@@ -34,11 +35,13 @@ async function checkAuthenticatorCode(
 ): Promise<boolean> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   for (const factor of factors) {
-    const secret = decryptSecret({
-      keyRing: input.keyRing,
-      ciphertext: factor.secret,
-      associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
-    });
+    const secret = orThrowHttpError(
+      decryptSecret({
+        keyRing: input.keyRing,
+        ciphertext: factor.secret,
+        associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
+      }),
+    );
     const counter = findTotpCounter({
       secret,
       code: input.code,

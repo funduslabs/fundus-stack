@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { delegationsListDocumentSchema } from "../../../../../../modules/identity/schemas/delegationsListDocumentSchema.ts";
 import { listDelegationsHandler } from "../../../../../../modules/identity/services/listDelegationsHandler.ts";
 import { listDelegationsQuerySchema } from "../../../../../../modules/identity/schemas/listDelegationsQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -50,6 +51,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listDelegationsQuerySchema });
-    return listDelegationsHandler(readRequestContext(event), { query });
+    return listDelegationsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

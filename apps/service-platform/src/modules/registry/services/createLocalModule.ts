@@ -9,6 +9,7 @@ import { insertLocalModule } from "../repositories/insertLocalModule.ts";
 import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";
 import { localModuleSlugTakenError } from "./localModuleSlugTakenError.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Enters a local module for the signed-in user. Needs
@@ -21,8 +22,8 @@ export async function createLocalModule(
   context: RequestContext,
   input: CreateLocalModuleInput,
 ): Promise<LocalModule> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
   const userId = localModuleUserOf(context);
   assertLocalModuleUrl(input.url);
   const created = await withTenantTransaction(context, {

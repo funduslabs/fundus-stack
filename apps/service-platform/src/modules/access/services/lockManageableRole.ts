@@ -4,6 +4,7 @@ import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleInTransactionInput } from "../interfaces/RoleInTransactionInput.ts";
 import { lockRoleRow } from "../repositories/lockRoleRow.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Loads and locks a role the principal may change
@@ -15,7 +16,7 @@ export async function lockManageableRole(
 ): Promise<Role | undefined> {
   const row = await lockRoleRow(input.transaction, input);
   if (row === undefined) return undefined;
-  await assertTenantPermission(context, { permission: "platform.manage_access" });
-  const [role] = await loadRoles(context, { transaction: input.transaction, rows: [row] });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_access" }));
+  const [role] = orThrowHttpError(await loadRoles(context, { transaction: input.transaction, rows: [row] }));
   return role;
 }

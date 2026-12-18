@@ -13,6 +13,7 @@ import { insertServiceAccountToken } from "../repositories/insertServiceAccountT
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { authenticateServiceAccountClient } from "./authenticateServiceAccountClient.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /** Prefix of the access tokens of service accounts; the one of users is `foat_`. */
 const ACCESS_TOKEN_PREFIX = "fcat_";
@@ -32,7 +33,7 @@ export async function issueServiceAccountToken(
   context: RequestContext,
   input: IssueServiceAccountTokenInput,
 ): Promise<ServiceAccountAccessToken> {
-  const tenant = requestTenantOf(context);
+  const tenant = orThrowHttpError(requestTenantOf(context));
   const { body, account } = input;
   const credential = await authenticateServiceAccountClient(context, { body, account });
   if (body.resource !== undefined && body.resource !== `urn:fundus:tenant:${tenant.id}`) {

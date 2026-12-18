@@ -15,6 +15,7 @@ import { emitUserChangeEvents } from "./emitUserChangeEvents.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
 import { lockedFieldOf } from "./lockedFieldOf.ts";
 import { userChangesOf } from "./userChangesOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The steps of a user change inside its transaction: check
@@ -28,7 +29,7 @@ export async function applyUserUpdate(
   input: ApplyUserUpdateInput,
 ): Promise<UserUpdate> {
   const { transaction } = input;
-  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
   const user = await lockUser(transaction, { userId: input.userId });
   if (user === undefined || user.deletedAt !== null) return { kind: "not_found" };
   assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });

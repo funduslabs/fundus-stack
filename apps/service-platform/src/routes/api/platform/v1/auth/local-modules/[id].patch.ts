@@ -13,6 +13,7 @@ import { updateLocalModuleHandler } from "../../../../../../modules/registry/ser
 import { updateLocalModuleHeadersSchema } from "../../../../../../modules/registry/schemas/updateLocalModuleHeadersSchema.ts";
 import { updateLocalModulePathSchema } from "../../../../../../modules/registry/schemas/updateLocalModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: localModulesUpdateDocumentSchema,
     });
-    return updateLocalModuleHandler(readRequestContext(event), { path, headers, body });
+    return updateLocalModuleHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

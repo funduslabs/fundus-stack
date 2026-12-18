@@ -8,21 +8,24 @@ import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one role of the organization with its permissions. Needs
  * `platform.view_access` (`403`); a missing role is `404`.
  */
 export async function readRole(context: RequestContext, input: RoleIdInput): Promise<Role> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.view_access" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_access" }));
   const [role] = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) =>
-      loadRoles(context, {
-        transaction,
-        rows: await findRoleRows(transaction, { roleIds: [input.roleId] }),
-      }),
+      orThrowHttpError(
+        await loadRoles(context, {
+          transaction,
+          rows: await findRoleRows(transaction, { roleIds: [input.roleId] }),
+        }),
+      ),
   });
   if (role === undefined) throw toHttpError(notFoundError("The role"));
   return role;

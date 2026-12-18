@@ -9,6 +9,7 @@ import { listUserSessionsHandler } from "../../../../../../../../modules/identit
 import { listUserSessionsPathSchema } from "../../../../../../../../modules/identity/schemas/listUserSessionsPathSchema.ts";
 import { listUserSessionsQuerySchema } from "../../../../../../../../modules/identity/schemas/listUserSessionsQuerySchema.ts";
 import { sessionsListDocumentSchema } from "../../../../../../../../modules/identity/schemas/sessionsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -62,6 +63,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listUserSessionsPathSchema);
     const query = await readValidatedQuery(event, { schema: listUserSessionsQuerySchema });
-    return listUserSessionsHandler(readRequestContext(event), { path, query });
+    return listUserSessionsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

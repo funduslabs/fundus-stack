@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { getOrganizationHandler } from "../../../../modules/tenancy/services/getOrganizationHandler.ts";
 import { getOrganizationQuerySchema } from "../../../../modules/tenancy/schemas/getOrganizationQuerySchema.ts";
 import { organizationsDocumentSchema } from "../../../../modules/tenancy/schemas/organizationsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -46,6 +47,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: getOrganizationQuerySchema });
-    return getOrganizationHandler(readRequestContext(event), { query });
+    return getOrganizationHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

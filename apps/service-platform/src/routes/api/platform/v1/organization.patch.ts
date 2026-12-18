@@ -11,6 +11,7 @@ import { organizationsUpdateDocumentSchema } from "../../../../modules/tenancy/s
 import { updateOrganizationHandler } from "../../../../modules/tenancy/services/updateOrganizationHandler.ts";
 import { updateOrganizationHeadersSchema } from "../../../../modules/tenancy/schemas/updateOrganizationHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -66,6 +67,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: organizationsUpdateDocumentSchema,
     });
-    return updateOrganizationHandler(readRequestContext(event), { headers, body });
+    return updateOrganizationHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

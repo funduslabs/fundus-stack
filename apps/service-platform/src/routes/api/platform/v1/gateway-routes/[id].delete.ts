@@ -9,6 +9,7 @@ import { deleteGatewayRouteHandler } from "../../../../../modules/registry/servi
 import { deleteGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/deleteGatewayRouteHeadersSchema.ts";
 import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/gatewayRoutePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -47,6 +48,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, gatewayRoutePathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteGatewayRouteHeadersSchema);
-    return deleteGatewayRouteHandler(readRequestContext(event), { path, headers });
+    return deleteGatewayRouteHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

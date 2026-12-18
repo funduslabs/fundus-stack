@@ -12,6 +12,7 @@ import { authenticateService } from "./authenticateService.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { verifyGrantAssertion } from "./verifyGrantAssertion.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The token endpoint's jwt-bearer grant (RFC 7523, policy § 9.7 (2)): a
@@ -39,13 +40,15 @@ export async function issueDelegatedToken(
   const tenant = await activeTenantOf(context, tenantId);
   await assertReceiver(context, { service, tenantId, audience: body.audience, mayBeDisabled: false });
   await assertDelegated(context, { tenantId, userId, service: service.slug, receiver: body.audience });
-  const jwt = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant),
-    audience: body.audience,
-    subject: userId,
-    tenantId,
-    clientId: service.slug,
-    actor: service.slug,
-  });
+  const jwt = orThrowHttpError(
+    await signServiceJwt(context, {
+      issuer: tenantIssuerOf(context, tenant),
+      audience: body.audience,
+      subject: userId,
+      tenantId,
+      clientId: service.slug,
+      actor: service.slug,
+    }),
+  );
   return { access_token: jwt.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS };
 }

@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { clientRegistrationRequestSchema } from "../../../../../../modules/identity/schemas/clientRegistrationRequestSchema.ts";
 import { clientRegistrationResponseSchema } from "../../../../../../modules/identity/schemas/clientRegistrationResponseSchema.ts";
 import { registerClientHandler } from "../../../../../../modules/identity/services/registerClientHandler.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -64,6 +65,6 @@ export default defineHandler({
       schema: clientRegistrationRequestSchema,
       validationError: oauthValidationError,
     });
-    return registerClientHandler(readRequestContext(event), { body });
+    return registerClientHandler(orThrowHttpError(readRequestContext(event)), { body });
   },
 });

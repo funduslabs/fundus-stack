@@ -15,6 +15,7 @@ import { findDelegation } from "../repositories/findDelegation.ts";
 import { insertDelegation } from "../repositories/insertDelegation.ts";
 import { assertDelegable } from "./assertDelegable.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lets a service act for the caller outside a request (policy § 9.7 (2)):
@@ -29,7 +30,7 @@ export async function createDelegation(
   input: CreateDelegationInput,
 ): Promise<Delegation> {
   assertRecentAuthentication(context);
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   await assertDelegable(context, { ...input, tenantId });
   const delegation = await withTenantTransaction(context, {
     tenantId,

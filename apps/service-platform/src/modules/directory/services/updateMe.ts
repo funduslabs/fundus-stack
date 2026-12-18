@@ -6,6 +6,7 @@ import type { User } from "../../../interfaces/User.ts";
 import type { UpdateMeRequest } from "../interfaces/UpdateMeRequest.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes the language or theme of the user behind the request's
@@ -19,7 +20,7 @@ export async function updateMe(context: RequestContext, input: UpdateMeRequest):
     throw new FundusError("not_found", "The caller is no user.", { status: 404 });
   assertDocumentId({ documentId: input.body.data.id, resourceId: principal.id });
   const user = await withRealmTransaction(context, {
-    realm: realmOfPrincipal(context),
+    realm: orThrowHttpError(realmOfPrincipal(context)),
     work: (transaction) =>
       updateUserPreferences(context, {
         transaction,

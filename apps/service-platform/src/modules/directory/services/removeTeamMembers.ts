@@ -13,6 +13,7 @@ import { toTeamMemberReference } from "./toTeamMemberReference.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteTeamMembers } from "../repositories/deleteTeamMembers.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Removes members from a team (`team#member` in SpiceDB) and emits one
@@ -23,7 +24,7 @@ export async function removeTeamMembers(
   context: RequestContext,
   input: ChangeTeamMembersInput,
 ): Promise<void> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

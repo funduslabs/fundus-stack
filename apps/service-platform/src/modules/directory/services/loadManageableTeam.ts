@@ -3,6 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Team } from "../interfaces/Team.ts";
 import type { TeamInTransactionInput } from "../interfaces/TeamInTransactionInput.ts";
 import { lockTeam } from "../repositories/lockTeam.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Loads and locks a team for a change, which needs `platform.manage_teams`
@@ -12,6 +13,6 @@ export async function loadManageableTeam(
   context: RequestContext,
   input: TeamInTransactionInput,
 ): Promise<Team | undefined> {
-  await assertTenantPermission(context, { permission: "platform.manage_teams" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_teams" }));
   return lockTeam(input.transaction, { teamId: input.teamId });
 }

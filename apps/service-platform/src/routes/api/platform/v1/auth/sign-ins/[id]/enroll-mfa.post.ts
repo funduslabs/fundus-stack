@@ -14,6 +14,7 @@ import { enrollSignInMfaPathSchema } from "../../../../../../../modules/identity
 import { enrollSignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaRequestBodySchema.ts";
 import { enrollSignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -113,6 +114,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: enrollSignInMfaRequestBodySchema,
     });
-    return enrollSignInMfaHandler(readRequestContext(event), { path, headers, body });
+    return enrollSignInMfaHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

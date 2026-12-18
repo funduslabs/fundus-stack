@@ -12,6 +12,7 @@ import { createServiceAccountHeadersSchema } from "../../../../../../modules/dir
 import { serviceAccountsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsCreateDocumentSchema.ts";
 import { serviceAccountsDocumentSchema } from "../../../../../../modules/directory/schemas/serviceAccountsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -70,6 +71,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: serviceAccountsCreateDocumentSchema,
     });
-    return createServiceAccountHandler(readRequestContext(event), { headers, body });
+    return createServiceAccountHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

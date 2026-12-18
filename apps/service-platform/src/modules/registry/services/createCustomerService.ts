@@ -17,6 +17,7 @@ import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { customerServiceAccountTakenError } from "./customerServiceAccountTakenError.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
 import { customerServiceSlugTakenError } from "./customerServiceSlugTakenError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Registers a customer service of the organization and emits
@@ -31,8 +32,8 @@ export async function createCustomerService(
   context: RequestContext,
   input: CreateCustomerServiceInput,
 ): Promise<CustomerService> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
   assertCustomerServiceTarget(context, input);
   const serviceAccountId = input.serviceAccountId ?? null;
   if (serviceAccountId !== null) await assertCustomerServiceAccount(context, { serviceAccountId });

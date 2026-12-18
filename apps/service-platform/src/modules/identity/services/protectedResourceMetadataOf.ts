@@ -5,6 +5,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { ResourcePathInput } from "../../../interfaces/ResourcePathInput.ts";
 import { findOAuthResource } from "../../../services/findOAuthResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The Protected Resource Metadata (RFC 9728) of a product path a manifest
@@ -22,7 +23,7 @@ export function protectedResourceMetadataOf(
       status: 404,
     });
   }
-  const issuer = tenantIssuerOf(context, requestTenantOf(context));
+  const issuer = tenantIssuerOf(context, orThrowHttpError(requestTenantOf(context)));
   return {
     resource: `${issuer.slice(0, -1)}${resource.path}`,
     authorization_servers: [issuer],

@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../services/readRequestContext.t
 import { gatewayRoutesListDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesListDocumentSchema.ts";
 import { listGatewayRoutesHandler } from "../../../../../modules/registry/services/listGatewayRoutesHandler.ts";
 import { listGatewayRoutesQuerySchema } from "../../../../../modules/registry/schemas/listGatewayRoutesQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -60,6 +61,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listGatewayRoutesQuerySchema });
-    return listGatewayRoutesHandler(readRequestContext(event), { query });
+    return listGatewayRoutesHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

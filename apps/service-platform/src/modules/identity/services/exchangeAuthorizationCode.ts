@@ -21,6 +21,7 @@ import { refusedExchange } from "./refusedExchange.ts";
 import { pkceMatches } from "./pkceMatches.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The authorization code grant: the code must be known, unused, unexpired
@@ -39,7 +40,7 @@ export async function exchangeAuthorizationCode(
   const { application, body } = input;
   const at = new Date();
   const exchange = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction): Promise<TokenExchange> => {
       const code = await lockAuthorizationCode(transaction, { hash: hashToken(body.code) });
       if (code === undefined) return refusedExchange("The code is unknown.");

@@ -6,6 +6,7 @@ import { readRole } from "./readRole.ts";
 import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/roles/{id}`: one role, with its permissions when
@@ -22,7 +23,11 @@ export async function getRoleHandler(
     resource: toRoleResource(context, role),
     fieldsets: parseFieldsets(input.query),
     ...(include.includes("permissions")
-      ? { included: await toIncludedPermissions(context, { permissionIds: role.permissionIds }) }
+      ? {
+          included: orThrowHttpError(
+            await toIncludedPermissions(context, { permissionIds: role.permissionIds }),
+          ),
+        }
       : {}),
   });
 }

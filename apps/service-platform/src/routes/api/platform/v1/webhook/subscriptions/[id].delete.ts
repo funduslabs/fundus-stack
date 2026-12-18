@@ -9,6 +9,7 @@ import { deleteWebhookSubscriptionHandler } from "../../../../../../modules/webh
 import { deleteWebhookSubscriptionHeadersSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionHeadersSchema.ts";
 import { deleteWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -46,6 +47,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteWebhookSubscriptionPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteWebhookSubscriptionHeadersSchema);
-    return deleteWebhookSubscriptionHandler(readRequestContext(event), { path, headers });
+    return deleteWebhookSubscriptionHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

@@ -3,6 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The slug of the customer service whose registration names the request's
@@ -13,7 +14,7 @@ export async function ownCustomerServiceSlugOf(context: RequestContext): Promise
   const subject = subjectOf(context);
   if (subject?.type !== "service_account") return undefined;
   const customerService = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) => findCustomerServiceOfAccount(transaction, { serviceAccountId: subject.id }),
   });
   return customerService?.slug;

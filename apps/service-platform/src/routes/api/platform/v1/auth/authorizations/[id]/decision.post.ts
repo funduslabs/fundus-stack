@@ -11,6 +11,7 @@ import { decideAuthorizationHandler } from "../../../../../../../modules/identit
 import { decideAuthorizationPathSchema } from "../../../../../../../modules/identity/schemas/decideAuthorizationPathSchema.ts";
 import { decideAuthorizationResponse200Schema } from "../../../../../../../modules/identity/schemas/decideAuthorizationResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -85,6 +86,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: authorizationDecisionsCreateDocumentSchema,
     });
-    return decideAuthorizationHandler(readRequestContext(event), { path, body });
+    return decideAuthorizationHandler(orThrowHttpError(readRequestContext(event)), { path, body });
   },
 });

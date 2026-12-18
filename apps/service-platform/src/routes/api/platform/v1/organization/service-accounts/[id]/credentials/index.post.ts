@@ -14,6 +14,7 @@ import { createServiceAccountCredentialPathSchema } from "../../../../../../../.
 import { createServiceAccountCredentialResponse201Schema } from "../../../../../../../../modules/identity/schemas/createServiceAccountCredentialResponse201Schema.ts";
 import { serviceAccountCredentialsCreateDocumentSchema } from "../../../../../../../../modules/identity/schemas/serviceAccountCredentialsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -95,6 +96,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: serviceAccountCredentialsCreateDocumentSchema,
     });
-    return createServiceAccountCredentialHandler(readRequestContext(event), { path, headers, body });
+    return createServiceAccountCredentialHandler(orThrowHttpError(readRequestContext(event)), {
+      path,
+      headers,
+      body,
+    });
   },
 });

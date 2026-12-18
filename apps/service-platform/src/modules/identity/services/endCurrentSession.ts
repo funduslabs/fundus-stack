@@ -11,6 +11,7 @@ import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toSessionResource } from "./toSessionResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Signs out: revokes the session of the request and emits
  * `platform.session.revoked` (`platform.operator_session.revoked`). Returns the realm, whose
@@ -21,7 +22,7 @@ export async function endCurrentSession(
   context: RequestContext,
   input: IfMatchCondition,
 ): Promise<SignInRealm> {
-  const realm = realmOfPrincipal(context);
+  const realm = orThrowHttpError(realmOfPrincipal(context));
   await withRealmTransaction(context, {
     realm,
     work: async (transaction) => {

@@ -21,6 +21,7 @@ import { mayUseProduct } from "./mayUseProduct.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { toGrantPrincipal } from "./toGrantPrincipal.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The refresh token grant with rotation (OAuth 2.1 §4.3.1): the refresh
@@ -38,7 +39,7 @@ export async function refreshTokens(
   const { application, body } = input;
   const at = new Date();
   const exchange = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction): Promise<TokenExchange> => {
       const token = await lockTokenByHash(transaction, { hash: hashToken(body.refresh_token) });
       if (token?.kind !== "refresh") return refusedExchange("The refresh token is unknown.");

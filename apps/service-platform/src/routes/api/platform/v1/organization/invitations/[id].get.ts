@@ -9,6 +9,7 @@ import { getInvitationHandler } from "../../../../../../modules/directory/servic
 import { getInvitationPathSchema } from "../../../../../../modules/directory/schemas/getInvitationPathSchema.ts";
 import { getInvitationQuerySchema } from "../../../../../../modules/directory/schemas/getInvitationQuerySchema.ts";
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -58,6 +59,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getInvitationPathSchema);
     const query = await readValidatedQuery(event, { schema: getInvitationQuerySchema });
-    return getInvitationHandler(readRequestContext(event), { path, query });
+    return getInvitationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

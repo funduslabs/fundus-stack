@@ -13,6 +13,7 @@ import { invitationsCreateDocumentSchema } from "../../../../../../modules/direc
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,6 +70,10 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: invitationsCreateDocumentSchema,
     });
-    return createInvitationHandler(readRequestContext(event), { headers, body, access: accessOperations });
+    return createInvitationHandler(orThrowHttpError(readRequestContext(event)), {
+      headers,
+      body,
+      access: accessOperations,
+    });
   },
 });

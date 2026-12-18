@@ -13,6 +13,7 @@ import { gatewayRoutesUpdateDocumentSchema } from "../../../../../modules/regist
 import { updateGatewayRouteHandler } from "../../../../../modules/registry/services/updateGatewayRouteHandler.ts";
 import { updateGatewayRouteHeadersSchema } from "../../../../../modules/registry/schemas/updateGatewayRouteHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -73,6 +74,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: gatewayRoutesUpdateDocumentSchema,
     });
-    return updateGatewayRouteHandler(readRequestContext(event), { path, headers, body });
+    return updateGatewayRouteHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

@@ -8,6 +8,7 @@ import type { ListGatewayRoutesQuery } from "../interfaces/ListGatewayRoutesQuer
 import { gatewayRouteSortValueOf } from "./gatewayRouteSortValueOf.ts";
 import { listGatewayRouteRows } from "../repositories/listGatewayRouteRows.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the gateway routes the calling service registered in the
@@ -19,7 +20,7 @@ export async function listGatewayRoutes(
   context: RequestContext,
   query: ListGatewayRoutesQuery,
 ): Promise<ListPage<GatewayRoute>> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const service = routingServiceOf(context);
   return withTenantTransaction(context, {
     tenantId,

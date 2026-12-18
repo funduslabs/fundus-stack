@@ -3,6 +3,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The Authorization Server Metadata (RFC 8414) of the host's tenant: its
@@ -10,7 +11,7 @@ import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
  * support. Products find the JWKS through it (`jwks_uri`).
  */
 export function authorizationServerMetadataOf(context: RequestContext): AuthorizationServerMetadata {
-  const issuer = tenantIssuerOf(context, requestTenantOf(context));
+  const issuer = tenantIssuerOf(context, orThrowHttpError(requestTenantOf(context)));
   const endpoint = (name: string): string => `${issuer}api/platform/v1/auth/oauth/${name}`;
   return {
     issuer,

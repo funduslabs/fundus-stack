@@ -12,6 +12,7 @@ import { resetUserMfaFactorHeadersSchema } from "../../../../../../../../../modu
 import { resetUserMfaFactorPathSchema } from "../../../../../../../../../modules/identity/schemas/resetUserMfaFactorPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../../schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../../../../schemas/usersDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -61,6 +62,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, resetUserMfaFactorPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, resetUserMfaFactorHeadersSchema);
-    return resetUserMfaFactorHandler(readRequestContext(event), { path, headers });
+    return resetUserMfaFactorHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

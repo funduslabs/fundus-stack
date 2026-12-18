@@ -14,6 +14,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Authenticates a service account of the host's tenant at the token
@@ -35,7 +36,7 @@ export async function authenticateServiceAccountClient(
   const presented = readClientAuthentication(context, input.body);
   if (presented === undefined || serviceAccountStatusOf(account, new Date()) !== "active") throw refused();
   const credentials = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) => findOpenCredentials(transaction, { serviceAccountId: account.id }),
   });
   const credential = await matchingCredentialOf(context, { presented, account, credentials });
@@ -63,7 +64,7 @@ async function matchingCredentialOf(
     );
   }
   if (presented.method !== "private_key_jwt") return undefined;
-  const tenant = requestTenantOf(context);
+  const tenant = orThrowHttpError(requestTenantOf(context));
   const issuer = tenantIssuerOf(context, tenant);
   for (const credential of credentials) {
     if (credential.kind !== "key" || credential.publicKey === null) continue;

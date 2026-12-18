@@ -9,6 +9,7 @@ import { deleteUserMfaFactorHandler } from "../../../../../../modules/identity/s
 import { deleteUserMfaFactorHeadersSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorHeadersSchema.ts";
 import { deleteUserMfaFactorPathSchema } from "../../../../../../modules/identity/schemas/deleteUserMfaFactorPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -49,6 +50,6 @@ export default defineHandler({
     const path = await readValidatedPath(event, deleteUserMfaFactorPathSchema);
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteUserMfaFactorHeadersSchema);
-    return deleteUserMfaFactorHandler(readRequestContext(event), { path, headers });
+    return deleteUserMfaFactorHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
   },
 });

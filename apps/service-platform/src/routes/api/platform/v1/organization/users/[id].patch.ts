@@ -13,6 +13,7 @@ import { updateUserPathSchema } from "../../../../../../modules/directory/schema
 import { usersUpdateDocumentSchema } from "../../../../../../modules/directory/schemas/usersUpdateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,6 +70,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: usersUpdateDocumentSchema,
     });
-    return updateUserHandler(readRequestContext(event), { path, headers, body });
+    return updateUserHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
   },
 });

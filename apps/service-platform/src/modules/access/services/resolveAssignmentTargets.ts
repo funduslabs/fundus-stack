@@ -11,6 +11,7 @@ import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import { peopleOnlyPermissionError } from "./peopleOnlyPermissionError.ts";
 import { validationError } from "./validationError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Resolves the entries of a role or permission linkage document: each must
@@ -34,9 +35,11 @@ export async function resolveAssignmentTargets(
     }
     return { id: entry.id, includeSubteams, pointer };
   });
-  const ownerRoleId = await ownerRoleIdOf(context, input);
+  const ownerRoleId = orThrowHttpError(await ownerRoleIdOf(context, input));
   if (input.kind === "permission") {
-    const catalogue = await tenantCatalogPermissions(context, { transaction: input.transaction });
+    const catalogue = orThrowHttpError(
+      await tenantCatalogPermissions(context, { transaction: input.transaction }),
+    );
     const known = new Map(catalogue.map((permission) => [permission.id, permission]));
     const targets = entries.filter((entry) => {
       const permission = known.get(entry.id);
@@ -63,7 +66,10 @@ export async function resolveAssignmentTargets(
   }
   const rows = await findRoleRows(input.transaction, { roleIds: entries.map((entry) => entry.id) });
   const roles = new Map<string, Role>(
-    (await loadRoles(context, { transaction: input.transaction, rows })).map((role) => [role.id, role]),
+    orThrowHttpError(await loadRoles(context, { transaction: input.transaction, rows })).map((role) => [
+      role.id,
+      role,
+    ]),
   );
   const targets = entries.filter((entry) => {
     const role = roles.get(entry.id);

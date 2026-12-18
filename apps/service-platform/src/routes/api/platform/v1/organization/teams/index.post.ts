@@ -12,6 +12,7 @@ import { createTeamHeadersSchema } from "../../../../../../modules/directory/sch
 import { teamsCreateDocumentSchema } from "../../../../../../modules/directory/schemas/teamsCreateDocumentSchema.ts";
 import { teamsDocumentSchema } from "../../../../../../modules/directory/schemas/teamsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -67,6 +68,6 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: teamsCreateDocumentSchema,
     });
-    return createTeamHandler(readRequestContext(event), { headers, body });
+    return createTeamHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
   },
 });

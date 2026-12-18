@@ -20,6 +20,7 @@ import { issueAuthorizationCode } from "./issueAuthorizationCode.ts";
 import { mayUseProduct } from "./mayUseProduct.ts";
 import { readAuthorization } from "./readAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Records the user's decision on a pending authorization of their own
@@ -40,7 +41,7 @@ export async function decideAuthorization(
   const usable =
     product === null || (await mayUseProduct(context, { principal: session.principal, product }));
   const decision = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction): Promise<Decision> => {
       const authorization = await lockSessionAuthorization(transaction, {
         authorizationId: input.authorizationId,

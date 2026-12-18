@@ -7,6 +7,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listTeamsHandler } from "../../../../../../modules/directory/services/listTeamsHandler.ts";
 import { listTeamsQuerySchema } from "../../../../../../modules/directory/schemas/listTeamsQuerySchema.ts";
 import { teamsListDocumentSchema } from "../../../../../../modules/directory/schemas/teamsListDocumentSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -84,6 +85,6 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listTeamsQuerySchema });
-    return listTeamsHandler(readRequestContext(event), { query });
+    return listTeamsHandler(orThrowHttpError(readRequestContext(event)), { query });
   },
 });

@@ -6,6 +6,7 @@ import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { confirmingServiceOf } from "./confirmingServiceOf.ts";
 import { confirmProductDeletion } from "./confirmProductDeletion.ts";
 import { confirmTenantDeletion } from "./confirmTenantDeletion.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Records that the calling service has deleted what an event asked it to:
@@ -18,7 +19,7 @@ export async function confirmDeletion(
 ): Promise<DeletionConfirmationResult> {
   const service = confirmingServiceOf(context);
   return withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: (transaction) =>
       eventType === "platform.tenant.purge_due"
         ? confirmTenantDeletion(transaction, service.slug)

@@ -15,6 +15,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Adds a pending authenticator app for the caller and returns its
@@ -50,11 +51,13 @@ export async function createUserMfaFactor(
         id,
         subjectId,
         name: input.name.trim(),
-        secret: encryptSecret({
-          keyRing,
-          plaintext: secret,
-          associatedData: mfaSecretBindingOf(partitionOf(realm), id),
-        }),
+        secret: orThrowHttpError(
+          encryptSecret({
+            keyRing,
+            plaintext: secret,
+            associatedData: mfaSecretBindingOf(partitionOf(realm), id),
+          }),
+        ),
         status: "pending",
       });
       await emitEvent(transaction, {

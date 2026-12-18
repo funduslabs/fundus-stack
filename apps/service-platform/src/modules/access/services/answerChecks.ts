@@ -11,6 +11,7 @@ import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Answers permission checks in SpiceDB, one per check in order; nothing is
@@ -32,7 +33,7 @@ export async function answerChecks(context: RequestContext, input: SubjectChecks
     })),
   );
   const consistency = consistencyOf(input.consistency);
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   const subjectsOfChecks = input.checks.map((item) =>
     item.subject === undefined ? undefined : toInternalObject({ tenantId, object: item.subject }),
   );

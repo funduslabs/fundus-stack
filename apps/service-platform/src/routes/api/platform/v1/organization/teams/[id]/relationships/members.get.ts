@@ -9,6 +9,7 @@ import { listTeamMembersHandler } from "../../../../../../../../modules/director
 import { listTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersPathSchema.ts";
 import { listTeamMembersQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../schemas/toManySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -49,6 +50,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, listTeamMembersPathSchema);
     const query = await readValidatedQuery(event, { schema: listTeamMembersQuerySchema });
-    return listTeamMembersHandler(readRequestContext(event), { path, query });
+    return listTeamMembersHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });

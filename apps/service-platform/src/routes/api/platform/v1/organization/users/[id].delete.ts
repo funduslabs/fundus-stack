@@ -11,6 +11,7 @@ import { deleteUserPathSchema } from "../../../../../../modules/directory/schema
 import { eraseUserIdentityData } from "../../../../../../modules/identity/services/eraseUserIdentityData.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -51,7 +52,7 @@ export default defineHandler({
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, deleteUserHeadersSchema);
     return deleteUserHandler(
-      readRequestContext(event),
+      orThrowHttpError(readRequestContext(event)),
       { path, headers, access: accessOperations },
       eraseUserIdentityData,
     );

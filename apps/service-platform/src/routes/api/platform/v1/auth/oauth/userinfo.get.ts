@@ -4,6 +4,7 @@ import { operationResponses } from "../../../../../../services/operationResponse
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
 import { getUserinfoHandler } from "../../../../../../modules/identity/services/getUserinfoHandler.ts";
 import { userinfoClaimsSchema } from "../../../../../../modules/identity/schemas/userinfoClaimsSchema.ts";
+import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -48,6 +49,6 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    return getUserinfoHandler(readRequestContext(event));
+    return getUserinfoHandler(orThrowHttpError(readRequestContext(event)));
   },
 });

@@ -26,6 +26,7 @@ import { assertRoleChangeAllowed } from "./assertRoleChangeAllowed.ts";
 import { lockManageableRole } from "./lockManageableRole.ts";
 import { roleChangesOf } from "./roleChangesOf.ts";
 import { roleNameTakenError } from "./roleNameTakenError.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Changes a role's name, description or whole set of permissions, which
@@ -36,7 +37,7 @@ import { roleNameTakenError } from "./roleNameTakenError.ts";
  * {@link assertRoleChangeAllowed} says.
  */
 export async function updateRole(context: RequestContext, input: UpdateRoleInput): Promise<Role> {
-  const tenantId = requestTenantOf(context).id;
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.roleId });
   const updated = await withTenantTransaction(context, {
     tenantId,

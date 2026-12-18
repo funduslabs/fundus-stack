@@ -8,6 +8,7 @@ import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 import { confirmingServiceOf } from "./confirmingServiceOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The confirmation the platform waits for, or has received, from the calling
@@ -21,7 +22,7 @@ export async function readDeletionConfirmation(
   eventType: DeletionEventType,
 ): Promise<DeletionConfirmation> {
   const service = confirmingServiceOf(context);
-  const tenant = requestTenantOf(context);
+  const tenant = orThrowHttpError(requestTenantOf(context));
   const confirmation = await withTenantTransaction(context, {
     tenantId: tenant.id,
     work: async (transaction): Promise<DeletionConfirmation | undefined> => {

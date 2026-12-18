@@ -4,6 +4,7 @@ import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.t
 import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Throws `403` `permission_not_held` unless the caller holds every
@@ -19,7 +20,7 @@ export async function assertConferredHeld(
   const needed: TenantPermission[] = input.owner
     ? ["owner"]
     : [...new Set(input.permissionIds as TenantPermission[])];
-  const held = await heldTenantPermissions(context, { permissions: needed });
+  const held = orThrowHttpError(await heldTenantPermissions(context, { permissions: needed }));
   const missing = needed.filter((permission) => !held.has(permission));
   if (missing.length === 0) return;
   throw toHttpError(

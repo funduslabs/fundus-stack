@@ -9,6 +9,7 @@ import { productSortValueOf } from "./productSortValueOf.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 import { productViewsOf } from "./productViewsOf.ts";
 import { usableProductsOf } from "./usableProductsOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the products of the installation by name, each with whether it is
@@ -22,7 +23,7 @@ export async function listProducts(
   context: RequestContext,
   query: ListProductsQuery,
 ): Promise<ListPage<ProductView>> {
-  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
   const views = await usableProductsOf(context, await productViewsOf(context));
   const kept = await Promise.all(
     views.map(

@@ -17,6 +17,7 @@ import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 /**
  * Revokes one session of a user at once and emits `platform.session.revoked`.
  * Needs `user#manage_credentials` (`403`). A session of someone else, or one
@@ -29,10 +30,12 @@ export async function revokeUserSession(
   input: UserSessionInput & IfMatchCondition,
 ): Promise<RevokedSession> {
   const realm = userRealmOf(context);
-  await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
+  orThrowHttpError(
+    await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" }),
+  );
   const current = sessionIdOf(context) === input.sessionId;
   await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: orThrowHttpError(requestTenantOf(context)).id,
     work: async (transaction) => {
       const session = await findSession(transaction, { sessionId: input.sessionId });
       if (session === undefined || !isOpenSessionOf(session, input.userId))

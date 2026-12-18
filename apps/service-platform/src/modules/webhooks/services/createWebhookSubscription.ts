@@ -13,6 +13,7 @@ import { insertWebhookSubscription } from "../repositories/insertWebhookSubscrip
 import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
+import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Subscribes an endpoint of the organization to event types with a new
@@ -24,8 +25,8 @@ export async function createWebhookSubscription(
   context: RequestContext,
   input: CreateWebhookSubscriptionInput,
 ): Promise<CreatedWebhookSubscription> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_webhooks" }));
   assertWebhookTarget(context, input);
   await assertEnabledEventTypes(context, { tenantId, eventTypes: input.eventTypes });
   const secret = createWebhookSecret();
@@ -42,11 +43,13 @@ export async function createWebhookSubscription(
         eventTypes: input.eventTypes,
         status,
         disabledReason: status === "disabled" ? "manual" : null,
-        secret: encryptSecret({
-          keyRing,
-          plaintext: secret,
-          associatedData: webhookSecretBindingOf(tenantId, id),
-        }),
+        secret: orThrowHttpError(
+          encryptSecret({
+            keyRing,
+            plaintext: secret,
+            associatedData: webhookSecretBindingOf(tenantId, id),
+          }),
+        ),
       });
       await emitEvent(transaction, {
         type: "platform.webhook_subscription.created",

@@ -9,6 +9,7 @@ import { serviceAccountCredentialsDocumentSchema } from "../../../../../../../..
 import { getServiceAccountCredentialHandler } from "../../../../../../../../modules/identity/services/getServiceAccountCredentialHandler.ts";
 import { getServiceAccountCredentialPathSchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialPathSchema.ts";
 import { getServiceAccountCredentialQuerySchema } from "../../../../../../../../modules/identity/schemas/getServiceAccountCredentialQuerySchema.ts";
+import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -61,6 +62,6 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, getServiceAccountCredentialPathSchema);
     const query = await readValidatedQuery(event, { schema: getServiceAccountCredentialQuerySchema });
-    return getServiceAccountCredentialHandler(readRequestContext(event), { path, query });
+    return getServiceAccountCredentialHandler(orThrowHttpError(readRequestContext(event)), { path, query });
   },
 });
