@@ -401,6 +401,7 @@
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
+        "packages/server/src/**",
         "packages/static-server/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
