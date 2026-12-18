@@ -1,7 +1,8 @@
 Feature: The fake platform issues the JWTs of a service
   The product gets a JWT for itself with client credentials and exchanges
   the JWT it received for one of the platform, never sending it on
-  (policy § 9.7). The fake platform plays one receiver, the platform.
+  (policy § 9.7). The fake platform plays one receiver, the platform, and
+  issues JWTs for the way out of the gateway as well (policy § 9.5 (6)).
 
   Background:
     Given the product "notes" is enabled for the organization "acme"
@@ -14,6 +15,13 @@ Feature: The fake platform issues the JWTs of a service
     And the issued JWT has the claim "aud" "platform"
     And the issued JWT has the claim "tenantId" "{acme}"
     And the issued JWT has no claim "act"
+
+  Scenario: The product's JWT for the way out of the gateway names the gateway as receiver
+    When the product asks for its own JWT for "acme" for a JWT of "gateway"
+    Then the response status is 200
+    And the issued JWT has the claim "sub" "notes"
+    And the issued JWT has the claim "aud" "gateway"
+    And the issued JWT has the claim "tenantId" "{acme}"
 
   Scenario: An exchanged JWT keeps the caller and names the product as actor
     When the product exchanges the JWT of "alice" for a JWT of "platform"

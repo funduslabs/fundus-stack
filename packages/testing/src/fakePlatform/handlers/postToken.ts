@@ -28,8 +28,15 @@ const SUBJECT_TOKEN_TYPES = new Set([
   "urn:ietf:params:oauth:token-type:jwt",
 ]);
 
-/** The only receiver the fake platform knows besides the product: itself. */
+/** The receiver of a JWT when the request names none: the platform. */
 const PLATFORM = "platform";
+
+/**
+ * The receivers the fake platform issues JWTs for besides the product:
+ * itself, and the gateway, whose way out a service calls with a JWT of
+ * `aud` `gateway` (policy § 9.5 (6)).
+ */
+const RECEIVERS: ReadonlySet<string> = new Set([PLATFORM, "gateway"]);
 
 /**
  * `POST /api/platform/v1/auth/oauth/token` with the two grants of a service
@@ -44,8 +51,9 @@ const PLATFORM = "platform";
  *   of the platform that keeps `sub` and `tenantId` and names the product in
  *   `act` (`400` `invalid_grant` otherwise).
  *
- * `audience` may only be `platform`, the one receiver the fake platform
- * plays (`400` `invalid_target` otherwise). Errors follow RFC 6749 §5.2.
+ * `audience` may only be `platform`, the receiver the fake platform plays,
+ * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
+ * `aud`. Errors follow RFC 6749 §5.2.
  */
 export async function postToken(input: FakeRequest): Promise<IResult<void, FakeError>> {
   const { state, response } = input;
@@ -69,8 +77,9 @@ export async function postToken(input: FakeRequest): Promise<IResult<void, FakeE
     refuse(response, "unsupported_grant_type", "only client_credentials and token exchange are offered here");
     return ok(undefined);
   }
-  if ((form.get("audience") ?? PLATFORM) !== PLATFORM) {
-    refuse(response, "invalid_target", "the fake platform knows no other receiver than platform");
+  const audience = form.get("audience") ?? PLATFORM;
+  if (!RECEIVERS.has(audience)) {
+    refuse(response, "invalid_target", "the fake platform knows no other receiver than platform and gateway");
     return ok(undefined);
   }
   const claims =
@@ -88,7 +97,7 @@ export async function postToken(input: FakeRequest): Promise<IResult<void, FakeE
     return ok(undefined);
   }
   const token = await state.signer.sign({
-    claims: { iss: state.issuer, aud: PLATFORM, client_id: state.manifest.slug, ...claims },
+    claims: { iss: state.issuer, aud: audience, client_id: state.manifest.slug, ...claims },
     type: "at+jwt",
     lifetimeSeconds: CREDENTIAL_SECONDS,
   });
