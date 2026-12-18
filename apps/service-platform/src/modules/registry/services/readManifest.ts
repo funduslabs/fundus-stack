@@ -1,5 +1,5 @@
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import { manifestMaxBytes, validateManifest } from "@fundusstack/manifest";
+import { MANIFEST_MAX_BYTES, validateManifest } from "@fundusstack/manifest";
 import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";
@@ -33,7 +33,7 @@ export async function readManifest(product: ProductConfig): Promise<ManifestRead
   if (!fetched.value.isOk) return fetched.value.error;
   const text = fetched.value.value;
   if (text === undefined) {
-    return { status: "incompatible", reason: `the manifest is larger than ${manifestMaxBytes} bytes` };
+    return { status: "incompatible", reason: `the manifest is larger than ${MANIFEST_MAX_BYTES} bytes` };
   }
   const body = attemptSync((): unknown => JSON.parse(text));
   if (!body.isOk) return { status: "incompatible", reason: "the manifest is malformed JSON" };
@@ -67,7 +67,7 @@ async function fetchManifestText(
     await response.body?.cancel();
     return err({ status: "unreachable", reason: "the manifest is not served as JSON" });
   }
-  return ok(await readLimitedText(response, manifestMaxBytes));
+  return ok(await readLimitedText(response, MANIFEST_MAX_BYTES));
 }
 
 /** `GET` of a manifest address, without credentials and following no redirect; over mutual TLS with `platform.http.tls`. */

@@ -1,6 +1,6 @@
-import type { FundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/manifest";
 
 /**
  * A product's manifest as the platform read and validated it.
  */
-export type ProductManifest = FundusManifest;
+export type ProductManifest = IFundusManifest;

@@ -1,5 +1,5 @@
-import type { ExactManifest } from "../interfaces/ExactManifest.ts";
-import type { FundusManifestInput } from "../interfaces/FundusManifestInput.ts";
+import type { IExactManifest } from "../interfaces/IExactManifest.ts";
+import type { IFundusManifestSource } from "../interfaces/IFundusManifestSource.ts";
 
 /**
  * Declares a product's manifest, typically in `<slug>-contracts`, with
@@ -8,8 +8,8 @@ import type { FundusManifestInput } from "../interfaces/FundusManifestInput.ts";
  * the manifest unchanged; the product serves it as `/.well-known/fundus-manifest`
  * and checks it with {@link validateManifest} in its tests.
  */
-export function defineManifest<const TManifest extends FundusManifestInput>(
-  manifest: TManifest & ExactManifest<FundusManifestInput, TManifest>,
+export function defineManifest<const TManifest extends IFundusManifestSource>(
+  manifest: TManifest & IExactManifest<IFundusManifestSource, TManifest>,
 ): TManifest {
   return manifest;
 }

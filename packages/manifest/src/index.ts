@@ -1,11 +1,11 @@
 export { defineManifest } from "./services/defineManifest.ts";
-export type { FundusManifest } from "./interfaces/FundusManifest.ts";
-export type { FundusManifestInput } from "./interfaces/FundusManifestInput.ts";
-export type { LocalizedText } from "./interfaces/LocalizedText.ts";
-export type { ManifestNotification } from "./interfaces/ManifestNotification.ts";
-export type { ManifestPermission } from "./interfaces/ManifestPermission.ts";
+export type { IFundusManifest } from "./interfaces/IFundusManifest.ts";
+export type { IFundusManifestSource } from "./interfaces/IFundusManifestSource.ts";
+export type { ILocalizedText } from "./interfaces/ILocalizedText.ts";
+export type { IManifestNotification } from "./interfaces/IManifestNotification.ts";
+export type { IManifestPermission } from "./interfaces/IManifestPermission.ts";
 export { isNormalizedPath } from "./services/isNormalizedPath.ts";
-export { manifestMaxBytes } from "./constants/manifestMaxBytes.ts";
+export { MANIFEST_MAX_BYTES } from "./constants/MANIFEST_MAX_BYTES.ts";
 export { manifestSchema } from "./schemas/manifestSchema.ts";
 export { namespaceOf } from "./services/namespaceOf.ts";
 export { remoteNameOf } from "./services/remoteNameOf.ts";

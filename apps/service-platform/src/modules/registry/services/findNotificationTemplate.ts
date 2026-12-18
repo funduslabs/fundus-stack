@@ -1,4 +1,4 @@
-import type { ManifestNotification } from "@fundusstack/manifest";
+import type { IManifestNotification } from "@fundusstack/manifest";
 import { findStoredManifest } from "../repositories/findStoredManifest.ts";
 
 /**
@@ -10,7 +10,7 @@ import { findStoredManifest } from "../repositories/findStoredManifest.ts";
 export async function findNotificationTemplate(input: {
   readonly product: string;
   readonly eventType: string;
-}): Promise<ManifestNotification | undefined> {
+}): Promise<IManifestNotification | undefined> {
   const manifest = await findStoredManifest(input);
   return manifest?.notifications.find((notification) => notification.event === input.eventType);
 }

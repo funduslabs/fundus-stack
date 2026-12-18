@@ -1,4 +1,4 @@
-import type { LocalizedText } from "@fundusstack/manifest";
+import type { ILocalizedText } from "@fundusstack/manifest";
 import { boolean, index, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
@@ -26,9 +26,9 @@ export const notificationsNotification = platformSchema
       /** The type of that event. */
       eventType: text("event_type").notNull(),
       /** The title by language. */
-      title: jsonb("title").$type<LocalizedText>().notNull(),
+      title: jsonb("title").$type<ILocalizedText>().notNull(),
       /** The body by language. */
-      body: jsonb("body").$type<LocalizedText>().notNull(),
+      body: jsonb("body").$type<ILocalizedText>().notNull(),
       /** The path in the console of what it is about, `/<slug>/…`; `null` when the template names none. */
       link: text("link"),
       /** Whether the receiver marked it as read. */

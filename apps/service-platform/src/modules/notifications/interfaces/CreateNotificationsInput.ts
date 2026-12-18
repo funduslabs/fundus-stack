@@ -1,5 +1,5 @@
 import type { IEventEnvelope } from "@fundusstack/core";
-import type { ManifestNotification } from "@fundusstack/manifest";
+import type { IManifestNotification } from "@fundusstack/manifest";
 
 /**
  * An event of the outbox to create notifications for.
@@ -11,5 +11,5 @@ export interface CreateNotificationsInput {
   readonly findNotificationTemplate: (input: {
     readonly product: string;
     readonly eventType: string;
-  }) => Promise<ManifestNotification | undefined>;
+  }) => Promise<IManifestNotification | undefined>;
 }

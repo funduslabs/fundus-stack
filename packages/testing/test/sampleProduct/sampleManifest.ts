@@ -1,4 +1,4 @@
-import type { FundusManifestInput } from "@fundusstack/manifest";
+import type { IFundusManifestSource } from "@fundusstack/manifest";
 
 /**
  * The manifest of the sample product `notes`: one declared permission
@@ -45,4 +45,4 @@ definition notes/notebook {
   permission view = (owner + reader) & tenant->member
 }
 `,
-} satisfies FundusManifestInput;
+} satisfies IFundusManifestSource;

@@ -449,6 +449,7 @@
         "packages/authz/src/**",
         "packages/config/src/**",
         "packages/core/src/**",
+        "packages/manifest/src/**",
         "packages/mtls/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
