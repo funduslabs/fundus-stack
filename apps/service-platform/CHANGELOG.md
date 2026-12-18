@@ -1,5 +1,11 @@
 # @fundusstack/service-platform
 
+## 0.37.3
+
+### Patch Changes
+
+- f2594d7: The application context is gone. A request's functions get only the request context (request fields, tenant, principal); background work, outbox consumers and server commands get the logger and span of their work. Server commands no longer build the modules' consumer and operation lists and never create the telemetry.
+
 ## 0.37.2
 
 ### Patch Changes
