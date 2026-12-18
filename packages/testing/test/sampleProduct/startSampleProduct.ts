@@ -89,15 +89,18 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   const answerPublic = async (request: SampleRequest): Promise<SampleAnswer | undefined> => {
     if (request.route === "GET /_openapi.json") return { status: 200, body: sampleOpenApiDocument };
     if (request.route === "GET /.well-known/fundus-manifest") return { status: 200, body: sampleManifest };
-    if (request.route === "GET /health/live") return { status: 200, body: { status: "pass" } };
+    if (request.route === "GET /health/live") return { status: 200, body: health("live", "pass") };
     if (request.route === "GET /health/ready") {
       const ready = await sql`select 1`.then(
         () => true,
         () => false,
       );
-      return { status: ready ? 200 : 503, body: { status: ready ? "pass" : "fail" } };
+      return { status: ready ? 200 : 503, body: health("ready", ready ? "pass" : "fail") };
     }
-    if (request.route === "GET /version") return { status: 200, body: { name: "notes", version: "1.0.0" } };
+    if (request.route === "GET /version") {
+      const attributes = { name: "notes", version: "1.0.0" };
+      return { status: 200, body: { data: { type: "versions", id: "notes", attributes } } };
+    }
     if (request.route === "POST /webhooks/platform") return receiveWebhook(request);
     return undefined;
   };
@@ -353,4 +356,9 @@ function send(response: ServerResponse, answer: SampleAnswer): void {
 function valueOf<TValue>(result: IResult<TValue, ApiError>): TValue {
   if (!result.isOk) throw new Error(result.error.detail);
   return result.value;
+}
+
+/** A health document of the sample product. */
+function health(id: string, status: string): unknown {
+  return { data: { type: "health-checks", id, attributes: { status } } };
 }
