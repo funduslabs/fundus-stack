@@ -1,5 +1,12 @@
 # @fundusstack/static-server
 
+## 0.1.8
+
+### Patch Changes
+
+- Updated dependencies [bd45f3d]
+  - @fundusstack/mtls@0.5.0
+
 ## 0.1.7
 
 ### Patch Changes
