@@ -1,7 +1,8 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
+import type { PlatformOutbox } from "./PlatformOutbox.ts";
 import type { HttpApplication, ServerApplication, Telemetry, TraceContext } from "@fundusstack/server";
 import type { IMtlsFetch } from "@fundusstack/mtls";
-import type { ThrowingDataKeys } from "./ThrowingDataKeys.ts";
+import type { DataKeys } from "@fundusstack/secrets";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { MailTransport } from "./MailTransport.ts";
@@ -30,8 +31,10 @@ export interface ApplicationContext
   readonly config: PlatformConfig;
   /** The connection pool of the application role; used through `withTenantTransaction`. */
   readonly database: PlatformDatabase;
+  /** The outbox of the platform (`definePlatformOutbox`). */
+  readonly outbox: PlatformOutbox;
   /** The data keys that encrypt stored secrets, one per tenant and one of the installation. */
-  readonly dataKeys: ThrowingDataKeys;
+  readonly dataKeys: DataKeys;
   /** Deletes what the gateway cached for revoked sessions and tokens. */
   readonly refuseExchanges: (credentialHashes: readonly string[]) => Promise<void>;
   /** Where SpiceDB is; used through `@fundusstack/authz`. */

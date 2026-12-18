@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { attempt, ok } from "@fundusstack/core";
+import { attempt } from "@fundusstack/core";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
@@ -48,10 +48,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
       name: "data key rewrap",
       step: { done: false },
       signal,
-      run: async () => {
-        await input.rewrapDataKeys(context);
-        return ok(undefined);
-      },
+      run: () => input.rewrapDataKeys(context),
     }),
   );
   const products = database

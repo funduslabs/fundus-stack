@@ -3,7 +3,6 @@ import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 import { internalError } from "../services/internalError.ts";
-import { platformOutbox } from "../constants/platformOutbox.ts";
 
 /**
  * Puts an event that did not start here (a product's event from `POST
@@ -15,7 +14,7 @@ export async function enqueueEvent(
   transaction: TenantTransaction,
   event: EventEnvelope,
 ): Promise<IResult<void, RequestError>> {
-  const queued = await platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
+  const queued = await transaction.outbox.enqueueEvent(outboxTransactionOf(transaction), event);
   if (!queued.isOk) return err(internalError(queued.error.detail));
   return ok(undefined);
 }

@@ -2,7 +2,6 @@ import type { EventEnvelope } from "@fundusstack/core";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import type { EmitEventInput } from "../interfaces/EmitEventInput.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
-import { platformOutbox } from "../constants/platformOutbox.ts";
 
 /**
  * Emits the `EventEnvelope` of a state change into the outbox, in the same
@@ -14,5 +13,5 @@ export function emitEvent<TType extends `platform.${string}`, TData>(
   transaction: TenantTransaction,
   input: EmitEventInput<TType, TData>,
 ): Promise<EventEnvelope<TType, TData>> {
-  return platformOutbox.emitEvent(outboxTransactionOf(transaction), input);
+  return transaction.outbox.emitEvent(outboxTransactionOf(transaction), input);
 }

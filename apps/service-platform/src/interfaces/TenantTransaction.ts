@@ -1,3 +1,4 @@
+import type { PlatformOutbox } from "./PlatformOutbox.ts";
 import type { PlatformTransaction } from "./PlatformTransaction.ts";
 
 /**
@@ -11,6 +12,8 @@ export interface TenantTransaction {
   readonly tenantId: string;
   /** The open transaction. */
   readonly database: PlatformTransaction;
+  /** The outbox of the platform, which the transaction writes its messages to. */
+  readonly outbox: PlatformOutbox;
   /**
    * Hashes of the sessions and opaque tokens this transaction revokes; what
    * the gateway cached for them is deleted before it commits.

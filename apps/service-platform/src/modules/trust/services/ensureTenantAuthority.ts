@@ -1,4 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
+import { keyRingOf } from "../../../services/keyRingOf.ts";
 import {
   createCertificateAuthority,
   readPrivateKey,
@@ -28,7 +29,9 @@ export async function ensureTenantAuthority(
   context: ApplicationContext,
   tenantId: string,
 ): Promise<IResult<ICertificateAuthority, RequestError>> {
-  const keyRing = await context.dataKeys.keyRingOf(tenantId);
+  const ring = await keyRingOf(context, tenantId);
+  if (!ring.isOk) return ring;
+  const keyRing = ring.value;
   const associatedData = tenantAuthorityBindingOf(tenantId);
   const stored = await runTenantTransaction(context, {
     tenantId,

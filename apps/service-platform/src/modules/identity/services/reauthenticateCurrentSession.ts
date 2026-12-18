@@ -35,7 +35,9 @@ export async function reauthenticateCurrentSession(
 ): Promise<IResult<Session, RequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
-  const keyRing = await mfaKeyRingOf(context, realm.value);
+  const ring = await mfaKeyRingOf(context, realm.value);
+  if (!ring.isOk) return ring;
+  const keyRing = ring.value;
   const outcome = await runRealmTransaction(context, {
     realm: realm.value,
     work: (transaction) => confirmInTransaction(context, { transaction, realm: realm.value, keyRing }, input),

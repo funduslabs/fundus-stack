@@ -451,19 +451,6 @@
           }
         ]
       }
-    },
-    {
-      "files": [
-        "apps/service-platform/src/constants/platformOutbox.ts",
-        "apps/service-platform/src/services/assertStepDone.ts",
-        "apps/service-platform/src/services/orThrow.ts",
-        "apps/service-platform/src/services/unwrapSpiceDb.ts"
-      ],
-      "rules": {
-        "fundus/no-throw": "off",
-        "fundus/catch-returns-err": "off",
-        "no-restricted-imports": "off"
-      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]

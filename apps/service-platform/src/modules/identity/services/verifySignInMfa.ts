@@ -36,7 +36,9 @@ export async function verifySignInMfa(
 ): Promise<IResult<SignInOutcome, RequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
-  const keyRing = await mfaKeyRingOf(context, realm.value);
+  const ring = await mfaKeyRingOf(context, realm.value);
+  if (!ring.isOk) return ring;
+  const keyRing = ring.value;
   const result = await runRealmTransaction(context, {
     realm: realm.value,
     work: (transaction) => verifyInTransaction(context, { transaction, realm: realm.value, keyRing }, input),

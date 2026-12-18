@@ -26,7 +26,9 @@ export async function verifyUserMfaFactor(
 ): Promise<IResult<ActivatedMfaFactor, RequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
-  const keyRing = await mfaKeyRingOf(context, realm.value);
+  const ring = await mfaKeyRingOf(context, realm.value);
+  if (!ring.isOk) return ring;
+  const keyRing = ring.value;
   return runRealmTransaction(context, {
     realm: realm.value,
     work: async (transaction) => {

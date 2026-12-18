@@ -1,5 +1,6 @@
 import type { TraceContext } from "@fundusstack/server";
 import type { PlatformDatabase } from "./PlatformDatabase.ts";
+import type { PlatformOutbox } from "./PlatformOutbox.ts";
 
 /**
  * The part of the application context that database code needs.
@@ -7,6 +8,8 @@ import type { PlatformDatabase } from "./PlatformDatabase.ts";
 export interface DatabaseContext {
   /** The pool of the application role. */
   readonly database: PlatformDatabase;
+  /** The outbox the transactions write their events and relationship changes to. */
+  readonly outbox: PlatformOutbox;
   /**
    * Deletes what the gateway cached for revoked credentials
    * (`createExchangeRefusals`); absent where nothing is revoked.
