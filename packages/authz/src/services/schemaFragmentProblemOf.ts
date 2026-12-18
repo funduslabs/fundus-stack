@@ -1,4 +1,4 @@
-import type { SchemaFragment } from "./interfaces/SchemaFragment.ts";
+import type { SchemaFragment } from "../interfaces/SchemaFragment.ts";
 
 /** `/* … *\/` and `// …` comments of a schema text. */
 const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu;

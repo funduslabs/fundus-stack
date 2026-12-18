@@ -7,10 +7,10 @@
  * writes of a state change go through its outbox, not straight through
  * this client.
  */
-export { checkBulkPermissions } from "./checkBulkPermissions.ts";
-export { checkPermission } from "./checkPermission.ts";
-export { composeSchema } from "./composeSchema.ts";
-export { deleteRelationships } from "./deleteRelationships.ts";
+export { checkBulkPermissions } from "./repositories/checkBulkPermissions.ts";
+export { checkPermission } from "./repositories/checkPermission.ts";
+export { composeSchema } from "./services/composeSchema.ts";
+export { deleteRelationships } from "./repositories/deleteRelationships.ts";
 export type { CheckBulkPermissionsInput } from "./interfaces/CheckBulkPermissionsInput.ts";
 export type { CheckBulkPermissionsResult } from "./interfaces/CheckBulkPermissionsResult.ts";
 export type { CheckPermissionInput } from "./interfaces/CheckPermissionInput.ts";
@@ -35,12 +35,12 @@ export type { SchemaInput } from "./interfaces/SchemaInput.ts";
 export type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
 export type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
 export type { StoredRelationship } from "./interfaces/StoredRelationship.ts";
-export { isSpiceDbInvalidArgument } from "./isSpiceDbInvalidArgument.ts";
-export { lookupResources } from "./lookupResources.ts";
-export { lookupSubjects } from "./lookupSubjects.ts";
-export { readRelationships } from "./readRelationships.ts";
-export { readSchema } from "./readSchema.ts";
-export { schemaFragmentProblemOf } from "./schemaFragmentProblemOf.ts";
-export { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
-export { writeRelationships } from "./writeRelationships.ts";
-export { writeSchema } from "./writeSchema.ts";
+export { isSpiceDbInvalidArgument } from "./services/isSpiceDbInvalidArgument.ts";
+export { lookupResources } from "./repositories/lookupResources.ts";
+export { lookupSubjects } from "./repositories/lookupSubjects.ts";
+export { readRelationships } from "./repositories/readRelationships.ts";
+export { readSchema } from "./repositories/readSchema.ts";
+export { schemaFragmentProblemOf } from "./services/schemaFragmentProblemOf.ts";
+export { spiceDbPermissionNameOf } from "./services/spiceDbPermissionNameOf.ts";
+export { writeRelationships } from "./repositories/writeRelationships.ts";
+export { writeSchema } from "./repositories/writeSchema.ts";

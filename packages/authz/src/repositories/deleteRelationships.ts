@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
-import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
+import type { DeleteRelationshipsInput } from "../interfaces/DeleteRelationshipsInput.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 
 /**

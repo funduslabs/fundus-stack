@@ -1,4 +1,4 @@
-import type { PermissionCheck } from "./interfaces/PermissionCheck.ts";
+import type { PermissionCheck } from "../interfaces/PermissionCheck.ts";
 import { toApiObject } from "./toApiObject.ts";
 import { toApiSubject } from "./toApiSubject.ts";
 

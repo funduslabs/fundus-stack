@@ -1,4 +1,4 @@
-import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
+import type { SchemaPermission } from "../interfaces/SchemaPermission.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 
 /**

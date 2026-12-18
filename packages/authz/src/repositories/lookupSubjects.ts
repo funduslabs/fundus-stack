@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { LookupSubjectsInput } from "./interfaces/LookupSubjectsInput.ts";
-import type { LookupSubjectsLine } from "./interfaces/LookupSubjectsLine.ts";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
+import type { LookupSubjectsInput } from "../interfaces/LookupSubjectsInput.ts";
+import type { LookupSubjectsLine } from "../interfaces/LookupSubjectsLine.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
 import { streamSpiceDb } from "./streamSpiceDb.ts";
-import { toApiConsistency } from "./toApiConsistency.ts";
-import { toApiObject } from "./toApiObject.ts";
+import { toApiConsistency } from "../services/toApiConsistency.ts";
+import { toApiObject } from "../services/toApiObject.ts";
 
 /**
  * Lists the ids of the subjects of a type that have a permission or

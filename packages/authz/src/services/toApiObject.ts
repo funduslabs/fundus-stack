@@ -1,4 +1,4 @@
-import type { ObjectReference } from "./interfaces/ObjectReference.ts";
+import type { ObjectReference } from "../interfaces/ObjectReference.ts";
 
 /**
  * Turns an object into SpiceDB's `ObjectReference`.

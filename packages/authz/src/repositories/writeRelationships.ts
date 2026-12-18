@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
-import type { WriteRelationshipsInput } from "./interfaces/WriteRelationshipsInput.ts";
-import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { WriteRelationshipsInput } from "../interfaces/WriteRelationshipsInput.ts";
+import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
-import { toApiObject } from "./toApiObject.ts";
-import { toApiSubject } from "./toApiSubject.ts";
+import { toApiObject } from "../services/toApiObject.ts";
+import { toApiSubject } from "../services/toApiSubject.ts";
 
 /** SpiceDB's name of each update operation. */
 const OPERATIONS = {

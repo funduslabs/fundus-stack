@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { ReadRelationshipsInput } from "./interfaces/ReadRelationshipsInput.ts";
-import type { ReadRelationshipsLine } from "./interfaces/ReadRelationshipsLine.ts";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
-import type { StoredRelationship } from "./interfaces/StoredRelationship.ts";
+import type { ReadRelationshipsInput } from "../interfaces/ReadRelationshipsInput.ts";
+import type { ReadRelationshipsLine } from "../interfaces/ReadRelationshipsLine.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { StoredRelationship } from "../interfaces/StoredRelationship.ts";
 import { streamSpiceDb } from "./streamSpiceDb.ts";
-import { toApiConsistency } from "./toApiConsistency.ts";
+import { toApiConsistency } from "../services/toApiConsistency.ts";
 
 /**
  * Reads every relationship the filter selects (SpiceDB

@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 
 /**

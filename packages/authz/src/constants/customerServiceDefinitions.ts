@@ -1,4 +1,4 @@
-import { ASSIGNEE_TYPES } from "./assigneeTypes.ts";
+import { ASSIGNEE_TYPES } from "./ASSIGNEE_TYPES.ts";
 
 /**
  * The definitions of the base schema for customer services, the same in
