@@ -1,5 +1,5 @@
-import type { DevRemote } from "../interfaces/DevRemote.ts";
-import type { ServerSetup } from "../interfaces/ServerSetup.ts";
+import type { IDevRemote } from "../interfaces/IDevRemote.ts";
+import type { IServerSetup } from "../interfaces/IServerSetup.ts";
 
 /** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */
 const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
@@ -9,7 +9,7 @@ const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
  * among them) sees them, like the platform does: only `GET` and `HEAD` of
  * normalized paths, and without cookies or authorisation headers.
  */
-export function devRemoteGuard(remotes: DevRemote[]): ServerSetup {
+export function devRemoteGuard(remotes: readonly IDevRemote[]): IServerSetup {
   return ({ server }) => {
     server.middlewares.use((request, response, next) => {
       const path = (request.url ?? "").split("?")[0] ?? "";

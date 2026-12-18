@@ -2,8 +2,8 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 
 import { installedVersion } from "./installedVersion.ts";
-import type { SharedEntry } from "../interfaces/SharedEntry.ts";
-import type { SharedSingletonPackage } from "../interfaces/SharedSingletonPackage.ts";
+import type { ISharedEntry } from "../interfaces/ISharedEntry.ts";
+import type { ISharedSingletonPackage } from "@fundusstack/module-sdk/build";
 
 /**
  * Shared configuration of the host: it provides the singletons of the module
@@ -14,9 +14,9 @@ import type { SharedSingletonPackage } from "../interfaces/SharedSingletonPackag
  */
 export function hostShared(
   root: string,
-  optional: readonly SharedSingletonPackage[] = [],
-): IResult<Record<string, SharedEntry>, IError<"invalid_config">> {
-  const versions = new Map<SharedSingletonPackage, string | undefined>();
+  optional: readonly ISharedSingletonPackage[] = [],
+): IResult<Record<string, ISharedEntry>, IError<"invalid_config">> {
+  const versions = new Map<ISharedSingletonPackage, string | undefined>();
   for (const packageName of sharedSingletonPackages()) {
     const version = installedVersion(root, packageName);
     if (!version.isOk) return version;
@@ -31,7 +31,7 @@ export function hostShared(
       detail: `The host must provide every shared singleton; not installed: ${missing.join(", ")}.`,
     });
   }
-  const shared: Record<string, SharedEntry> = {};
+  const shared: Record<string, ISharedEntry> = {};
   for (const packageName of sharedSingletonPackages()) {
     const version = versions.get(packageName);
     if (version === undefined) continue;
@@ -43,6 +43,6 @@ export function hostShared(
 }
 
 /** The packages of the singletons of the module contract. */
-function sharedSingletonPackages(): SharedSingletonPackage[] {
-  return Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
+function sharedSingletonPackages(): ISharedSingletonPackage[] {
+  return Object.keys(SHARED_SINGLETONS) as ISharedSingletonPackage[];
 }

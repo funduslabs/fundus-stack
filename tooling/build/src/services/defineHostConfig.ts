@@ -4,9 +4,9 @@ import { pluginReact } from "@rsbuild/plugin-react";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 
 import { checkModuleSlug } from "./checkModuleSlug.ts";
-import type { DevRemote } from "../interfaces/DevRemote.ts";
+import type { IDevRemote } from "../interfaces/IDevRemote.ts";
 import { HOST_NAME } from "../constants/HOST_NAME.ts";
-import type { HostPresetOptions } from "../interfaces/HostPresetOptions.ts";
+import type { IDefineHostConfigArgs } from "../interfaces/IDefineHostConfigArgs.ts";
 import { hostShared } from "./hostShared.ts";
 import { pluginFundusHost } from "./pluginFundusHost.ts";
 
@@ -19,12 +19,12 @@ import { pluginFundusHost } from "./pluginFundusHost.ts";
  * not installed, is `invalid_config`; the config file throws it.
  */
 export function defineHostConfig(
-  options: HostPresetOptions = {},
+  options: IDefineHostConfigArgs = {},
   config: RsbuildConfig = {},
 ): IResult<RsbuildConfig, IError<"invalid_config">> {
   const { port = 3000, devRemotes = {}, optionalSingletons = [] } = options;
   const root = config.root ?? process.cwd();
-  const remotes: DevRemote[] = [];
+  const remotes: IDevRemote[] = [];
   for (const [slug, target] of Object.entries(devRemotes)) {
     const checked = checkModuleSlug(slug);
     if (!checked.isOk) return checked;

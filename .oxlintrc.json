@@ -459,7 +459,8 @@
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
         "packages/server/src/**",
-        "packages/static-server/src/**"
+        "packages/static-server/src/**",
+        "tooling/build/src/**"
       ],
       "rules": {
         "fundus/names": "error",
