@@ -213,6 +213,15 @@ void describe("fundus/one-export", () => {
     deepStrictEqual(lines("package-z/src/index.ts", 'export { pay } from "./pay.ts";\n'), []);
   });
 
+  void it("allows only export { … } from statements in an entry file", () => {
+    writeManifest("package-y");
+    const reExports = 'export { pay } from "./pay.ts";\nexport type { Bill } from "./Bill.ts";\n';
+    deepStrictEqual(lines("package-y/src/index.ts", reExports), []);
+    deepStrictEqual(lines("package-y/src/index.ts", `${reExports}export * from "./all.ts";\n`), [3]);
+    deepStrictEqual(lines("package-y/src/index.ts", `import { a } from "./a.ts";\n${reExports}`), [1]);
+    deepStrictEqual(lines("package-y/src/index.ts", `${reExports}export const b = 1;\n`), [3]);
+  });
+
   void it("requires one export default in routes, middleware, plugins, commands and errorHandler.ts", () => {
     const handler = "export default function handler() {}\n";
     deepStrictEqual(lines("service-x/src/routes/users.get.ts", handler), []);

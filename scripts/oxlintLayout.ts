@@ -3,7 +3,9 @@
 // fundus/file-layout: every file lies in a folder of the table of § 7.2 (2), allowed where it lies, with no folder
 // in a folder of (3), folders in camelCase (1), only the files of § 7.3 (1) directly in `src/`, the suffixes of
 // § 7.3 (2), and the names of routes, middleware, plugins and server commands of § 7.4 (1) to (5).
-// fundus/one-export: one export named like the file (§ 7.3 (3)), re-exports only in entry files (§ 7.3 (7)),, one `export default` in the files of § 7.4 (6), and none in `src/commands.ts` (§ 7.4 (7)).
+// fundus/one-export: one export named like the file (§ 7.3 (3)), entry files of only `export { … } from` and
+// `export type { … } from` (§ 7.3 (6)), re-exports only in entry files (§ 7.3 (7)), one `export default` in the files
+// of § 7.4 (6), and none in `src/commands.ts` (§ 7.4 (7)).
 
 import { existsSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
@@ -271,13 +273,27 @@ function exportProblem(file: SourceFile, statements: readonly Node[]): string | 
   return `This file must have exactly one export, named ${base} (07 Code style § 7.3 (3)).`;
 }
 
+/** Whether a statement of an entry file is an `export { … } from` or `export type { … } from` (§ 7.3 (6)). */
+function isNamedReExport(statement: Node): boolean {
+  return statement.type === "ExportNamedDeclaration" && statement["source"] != null;
+}
+
 export const oneExport = {
   create(context: Context) {
     const file = sourceFileOf(context.filename);
     if (file === undefined) return {};
     const name = file.parts.at(-1) ?? "";
     if (STORIES_FILE.test(name) || DECLARATION_FILE.test(name) || file.parts[0] === "generated") return {};
-    if (file.parts.length === 1 && entryFilesOf(file.root).has(name)) return {};
+    if (file.parts.length === 1 && entryFilesOf(file.root).has(name)) {
+      return {
+        Program(node: Node) {
+          const other = childrenOf(node, "body").find((statement) => !isNamedReExport(statement));
+          if (other === undefined) return;
+          const message = `An entry file may hold only export { … } from statements (07 Code style § 7.3 (6)).`;
+          context.report({ node: other, message });
+        },
+      };
+    }
     return {
       Program(node: Node) {
         const message = exportProblem(file, childrenOf(node, "body"));
