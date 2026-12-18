@@ -21,6 +21,9 @@
       "dependsOn": ["@fundusstack/service-platform#openapi:check"],
       "cache": false
     },
+    "features:check": {
+      "outputs": []
+    },
     "typecheck": {
       "outputs": []
     },
