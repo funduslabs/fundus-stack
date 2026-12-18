@@ -1,5 +1,14 @@
 # @fundusstack/events-server
 
+## 0.10.1
+
+### Patch Changes
+
+- 7c2402b: Breaking for `@fundusstack/server`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IServerApplication`, `IJsonApiResource`, `IOperationResult`, …); the arguments of a function are `I<Function>Args` (`ListPageInput` → `IReadListPageArgs`, `TelemetryInput` → `ICreateTelemetryArgs`, …), and shared ones have names of their own (`ErrorHandlerInput` → `IErrorHandlerSettings`, `ClientAddressInput` → `IProxiedRequest`, `ListParameterInput` → `IListParameter`); function types are interfaces with a call signature. Booleans: `ServerSettings.validateResponses` → `shouldValidateResponses`, `IdempotencyRecord.withheld` → `isWithheld` (records stored before the upgrade lose the flag; they expire within a day), `allowLoopback` → `isLoopbackAllowed`, the way-out option `refusePrivateNetworks` → `shouldRefusePrivateNetworks`. Constants are in UPPER_SNAKE_CASE. `describeOperation` sets a new request state instead of changing it. The other packages and both services follow the renames.
+- 5102d56: `applyQueuedRelationships` waits for a relationship change that another replica holds until that replica has delivered it or its lease has run out, and then claims it itself, instead of giving up after two seconds. Before, a request whose own changes queued behind one that a busy dispatcher held, for example in a batch behind slow events, answered without them, and the caller's next request was refused.
+- Updated dependencies [7c2402b]
+  - @fundusstack/server@0.20.0
+
 ## 0.10.0
 
 ### Minor Changes

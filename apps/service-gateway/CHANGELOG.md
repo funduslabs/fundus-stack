@@ -1,5 +1,16 @@
 # @fundusstack/service-gateway
 
+## 0.41.6
+
+### Patch Changes
+
+- bd45f3d: The gateway closes a kept-alive connection to a service after 1 s unused, so a request it sends is no longer refused with `502` (`ECONNRESET`) when the service closes the connection at the same moment. Over `gateway.tls` this comes from `@fundusstack/mtls`; without it the gateway now uses agents of its own with the same limit instead of the global agents of Node.js.
+- 7c2402b: Breaking for `@fundusstack/server`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IServerApplication`, `IJsonApiResource`, `IOperationResult`, …); the arguments of a function are `I<Function>Args` (`ListPageInput` → `IReadListPageArgs`, `TelemetryInput` → `ICreateTelemetryArgs`, …), and shared ones have names of their own (`ErrorHandlerInput` → `IErrorHandlerSettings`, `ClientAddressInput` → `IProxiedRequest`, `ListParameterInput` → `IListParameter`); function types are interfaces with a call signature. Booleans: `ServerSettings.validateResponses` → `shouldValidateResponses`, `IdempotencyRecord.withheld` → `isWithheld` (records stored before the upgrade lose the flag; they expire within a day), `allowLoopback` → `isLoopbackAllowed`, the way-out option `refusePrivateNetworks` → `shouldRefusePrivateNetworks`. Constants are in UPPER_SNAKE_CASE. `describeOperation` sets a new request state instead of changing it. The other packages and both services follow the renames.
+- Updated dependencies [bd45f3d]
+- Updated dependencies [7c2402b]
+  - @fundusstack/mtls@0.5.0
+  - @fundusstack/server@0.20.0
+
 ## 0.41.5
 
 ### Patch Changes

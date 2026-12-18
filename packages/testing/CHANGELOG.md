@@ -1,5 +1,15 @@
 # @fundusstack/testing
 
+## 0.21.0
+
+### Minor Changes
+
+- 061b7e2: `startOtelCollector` starts the OpenTelemetry Collector (policy 06 § 6.3 (9)) with an OTLP/HTTP receiver, optionally on the run's network, and keeps the spans and metric data points a service exports (`spans()`, `metricPoints()`, `clear()`), read from the collector's file exporter on stdout. `containerImages` pins the collector image and the Node.js image for servers of a test's own.
+
+### Patch Changes
+
+- 7c2402b: Breaking for `@fundusstack/server`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IServerApplication`, `IJsonApiResource`, `IOperationResult`, …); the arguments of a function are `I<Function>Args` (`ListPageInput` → `IReadListPageArgs`, `TelemetryInput` → `ICreateTelemetryArgs`, …), and shared ones have names of their own (`ErrorHandlerInput` → `IErrorHandlerSettings`, `ClientAddressInput` → `IProxiedRequest`, `ListParameterInput` → `IListParameter`); function types are interfaces with a call signature. Booleans: `ServerSettings.validateResponses` → `shouldValidateResponses`, `IdempotencyRecord.withheld` → `isWithheld` (records stored before the upgrade lose the flag; they expire within a day), `allowLoopback` → `isLoopbackAllowed`, the way-out option `refusePrivateNetworks` → `shouldRefusePrivateNetworks`. Constants are in UPPER_SNAKE_CASE. `describeOperation` sets a new request state instead of changing it. The other packages and both services follow the renames.
+
 ## 0.20.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # @fundusstack/service-platform
 
+## 0.41.6
+
+### Patch Changes
+
+- 7c2402b: Breaking for `@fundusstack/server`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IServerApplication`, `IJsonApiResource`, `IOperationResult`, …); the arguments of a function are `I<Function>Args` (`ListPageInput` → `IReadListPageArgs`, `TelemetryInput` → `ICreateTelemetryArgs`, …), and shared ones have names of their own (`ErrorHandlerInput` → `IErrorHandlerSettings`, `ClientAddressInput` → `IProxiedRequest`, `ListParameterInput` → `IListParameter`); function types are interfaces with a call signature. Booleans: `ServerSettings.validateResponses` → `shouldValidateResponses`, `IdempotencyRecord.withheld` → `isWithheld` (records stored before the upgrade lose the flag; they expire within a day), `allowLoopback` → `isLoopbackAllowed`, the way-out option `refusePrivateNetworks` → `shouldRefusePrivateNetworks`. Constants are in UPPER_SNAKE_CASE. `describeOperation` sets a new request state instead of changing it. The other packages and both services follow the renames.
+- 8a53ff0: The purge of expired notifications deletes them for all tenants in one transaction instead of one per tenant, so a round takes no longer with more tenants. New row-level security policies on `notifications_notification` let it read and delete them.
+- 506c9c7: A request no longer answers before its permission changes are in SpiceDB just because the outbox dispatcher was busy: the owner who had just accepted the invitation to a new organization could get `403` `permission_missing` on the next request. `applyQueuedRelationships` logs `queued relationships not applied` when changes stay for the dispatcher. The outbox consumer that ends a tenant's setup no longer applies relationships itself; while they are pending it is repeated with backoff.
+- Updated dependencies [bd45f3d]
+- Updated dependencies [7c2402b]
+- Updated dependencies [5102d56]
+  - @fundusstack/mtls@0.5.0
+  - @fundusstack/server@0.20.0
+  - @fundusstack/events-server@0.10.1
+
 ## 0.41.5
 
 ### Patch Changes
