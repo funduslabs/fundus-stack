@@ -1,5 +1,21 @@
 # @fundusstack/service-platform
 
+## 0.38.1
+
+### Patch Changes
+
+- e12ea96: Module-level values follow 07 Code style § 7.12: arrays and objects of literals are `as const`, sets of names are arrays, Drizzle column maps and SQL fragments are functions, and objects are created where they are used. `service-gateway` has no application context any more: its configuration, transports, way-out guard, address book, caches and platform operations come from memoized `use<Name>` functions, created at start as before.
+- Updated dependencies [a2320e8]
+- Updated dependencies [f2f7f17]
+  - @fundusstack/authz@0.9.2
+  - @fundusstack/config@0.3.7
+  - @fundusstack/mtls@0.3.6
+  - @fundusstack/secrets@0.8.6
+  - @fundusstack/core@0.9.1
+  - @fundusstack/events-server@0.8.11
+  - @fundusstack/manifest@0.9.2
+  - @fundusstack/server@0.18.1
+
 ## 0.38.0
 
 ### Minor Changes

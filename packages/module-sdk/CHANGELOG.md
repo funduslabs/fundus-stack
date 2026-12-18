@@ -1,5 +1,13 @@
 # @fundusstack/module-sdk
 
+## 0.38.1
+
+### Patch Changes
+
+- a2320e8: Module-level values follow 07 Code style § 7.12: arrays and objects of literals are `as const`, sets of names are `as const` arrays, and objects created once and shared (the platform's JSON:API client, the key material of key rings and TLS identities, the address lists of OAuth checks, the MSW worker of stories) come from memoized `use<Name>` functions. `module-sdk` reads `CI` in a `config/` function. The public API is unchanged.
+- Updated dependencies [f2f7f17]
+  - @fundusstack/core@0.9.1
+
 ## 0.38.0
 
 No changes in this release.
