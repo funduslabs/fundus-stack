@@ -4,6 +4,7 @@ import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TokenResponseInput } from "../interfaces/TokenResponseInput.ts";
 import { signIdToken } from "./signIdToken.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The token response of a code exchange or refresh: the opaque access and
@@ -21,7 +22,7 @@ export async function tokenResponseOf(
   const response: UserTokenResponse = {
     access_token: tokens.accessToken,
     token_type: "Bearer",
-    expires_in: Math.floor(context.config.durations.accessToken / 1000),
+    expires_in: Math.floor(usePlatformConfig().durations.accessToken / 1000),
     refresh_token: tokens.refreshToken,
   };
   if (!grant.claims.includes("openid")) return ok(response);

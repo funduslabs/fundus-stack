@@ -1,6 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Refuses with `403` `reauthentication_required` unless the session of the
@@ -14,7 +15,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 export function assertRecentAuthentication(context: RequestContext): IResult<void, RequestError> {
   const credential = context.principal?.credential;
   const authenticatedAt = credential?.type === "session" ? credential.authenticatedAt.getTime() : 0;
-  if (Date.now() - authenticatedAt <= context.config.durations.reauthentication) return ok(undefined);
+  if (Date.now() - authenticatedAt <= usePlatformConfig().durations.reauthentication) return ok(undefined);
   return err({
     code: "reauthentication_required",
     detail: "Confirm the session first: POST /auth/sessions/current/reauthenticate.",

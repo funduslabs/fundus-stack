@@ -14,6 +14,7 @@ import { claimsOfScope } from "./claimsOfScope.ts";
 import { clientKeysProblemOf } from "./clientKeysProblemOf.ts";
 import { redirectUriProblemOf } from "./redirectUriProblemOf.ts";
 import { insertApplication } from "../repositories/insertApplication.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** Grants of a registration without `grant_types`. */
 const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_token"];
@@ -96,7 +97,7 @@ function metadataProblemOf(
   }
   const problem =
     request.token_endpoint_auth_method === "private_key_jwt"
-      ? clientKeysProblemOf({ request, rules: context.config.oauth.jwksUri })
+      ? clientKeysProblemOf({ request, rules: usePlatformConfig().oauth.jwksUri })
       : undefined;
   return problem === undefined ? undefined : oauthError("invalid_client_metadata", problem);
 }

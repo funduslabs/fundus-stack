@@ -5,6 +5,7 @@ import type { Session } from "../interfaces/Session.ts";
 import type { TouchSessionInput } from "../interfaces/TouchSessionInput.ts";
 import { shortenAddress } from "./shortenAddress.ts";
 import { updateSession } from "../repositories/updateSession.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Records a request on a session: `lastActiveAt` and the shortened client
@@ -15,7 +16,7 @@ export async function touchSession(
   input: TouchSessionInput,
 ): Promise<IResult<Session, RequestError>> {
   const sinceLastActivity = input.at.getTime() - input.session.lastActiveAt.getTime();
-  if (sinceLastActivity < context.config.durations.sessionActivity) return ok(input.session);
+  if (sinceLastActivity < usePlatformConfig().durations.sessionActivity) return ok(input.session);
   return updateSession(input.transaction, {
     sessionId: input.session.id,
     changes: { lastActiveAt: input.at, ipAddress: shortenAddress(context.clientAddress) },

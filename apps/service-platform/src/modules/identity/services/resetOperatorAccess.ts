@@ -12,6 +12,7 @@ import { deleteSignInRowsOfSubject } from "../repositories/deleteSignInRowsOfSub
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** `reason` of the sessions the reset revokes. */
 const SESSION_REASON = "operator_access_reset";
@@ -37,7 +38,7 @@ export async function resetOperatorAccess(
   input: OperatorAccessResetInput,
 ): Promise<IResult<OperatorAccessReset, RequestError>> {
   const email = input.email.toLowerCase();
-  if (!context.config.operators.some((operator) => operator.toLowerCase() === email)) {
+  if (!usePlatformConfig().operators.some((operator) => operator.toLowerCase() === email)) {
     return err({ code: "not_found", detail: `${input.email} is no operator of platform.operators.` });
   }
   const operatorId = operatorIdOf(email);

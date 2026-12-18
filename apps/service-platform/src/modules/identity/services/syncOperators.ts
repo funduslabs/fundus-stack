@@ -17,6 +17,7 @@ import { operatorSyncLockKey } from "../constants/operatorSyncLockKey.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Brings SpiceDB and the identity data in line with `platform.operators`
@@ -45,7 +46,7 @@ import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelations
  * @returns Nothing, or why the operators are not in line yet.
  */
 export async function syncOperators(context: ApplicationContext): Promise<IResult<void, RequestError>> {
-  const configured = new Set(context.config.operators.map((email) => operatorIdOf(email)));
+  const configured = new Set(usePlatformConfig().operators.map((email) => operatorIdOf(email)));
   for (;;) {
     const outcome = await runTenantTransaction(context, {
       tenantId: operatorPartition,

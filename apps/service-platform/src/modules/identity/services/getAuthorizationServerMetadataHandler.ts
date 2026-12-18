@@ -4,6 +4,7 @@ import { authorizationServerMetadataOf } from "./authorizationServerMetadataOf.t
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * `GET /.well-known/oauth-authorization-server`: the tenant's
@@ -20,6 +21,8 @@ export async function getAuthorizationServerMetadataHandler(
   return ok({
     status: 200,
     document: authorizationServerMetadataOf(tenantIssuerOf(tenant.value)),
-    headers: { "cache-control": `public, max-age=${Math.floor(context.config.durations.jwksMaxAge / 1000)}` },
+    headers: {
+      "cache-control": `public, max-age=${Math.floor(usePlatformConfig().durations.jwksMaxAge / 1000)}`,
+    },
   });
 }

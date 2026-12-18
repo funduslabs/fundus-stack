@@ -14,6 +14,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Sends a new code for a sign-in in `code_sent`: the previous code stops
@@ -47,7 +48,7 @@ async function renewCode(
   transaction: TenantTransaction,
   input: SignInRequestInput & { readonly codeHash: string },
 ): Promise<IResult<SignIn, RequestError>> {
-  const { durations } = context.config;
+  const { durations } = usePlatformConfig();
   const current = await loadSignIn(transaction, input);
   if (!current.isOk) return current;
   const now = new Date();

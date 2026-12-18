@@ -2,6 +2,7 @@ import { attempt } from "@fundusstack/core";
 import { sendMail } from "../../../services/sendMail.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInCodeMailInput } from "../interfaces/SignInCodeMailInput.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Sends the mail with a sign-in code without waiting for the mail server,
@@ -12,7 +13,7 @@ import type { SignInCodeMailInput } from "../interfaces/SignInCodeMailInput.ts";
  * @param input - The address and the code.
  */
 export function sendSignInCodeMail(context: RequestContext, input: SignInCodeMailInput): void {
-  const minutes = Math.max(1, Math.round(context.config.durations.signInCode / 60_000));
+  const minutes = Math.max(1, Math.round(usePlatformConfig().durations.signInCode / 60_000));
   const text = [
     `Your sign-in code is ${input.code}.`,
     "",

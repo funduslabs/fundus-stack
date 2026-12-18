@@ -5,6 +5,8 @@ import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { deleteExpiredSessions } from "../repositories/deleteExpiredSessions.ts";
 import { deleteExpiredSignIns } from "../repositories/deleteExpiredSignIns.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Starts this replica's worker that deletes sessions and sign-ins of every
@@ -18,16 +20,16 @@ export function startSessionPurgeWorker(context: ApplicationContext): Background
       await purgeExpired(tracedContextOf(context, trace));
       return "idle";
     },
-    intervalMs: context.config.durations.sessionPurge,
+    intervalMs: usePlatformConfig().durations.sessionPurge,
     logger: context.logger,
     name: "sessionPurge",
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
   });
 }
 
 /** One transaction for all partitions, so a round takes no longer with more tenants. */
 async function purgeExpired(context: ApplicationContext): Promise<void> {
-  const expiredBefore = new Date(Date.now() - context.config.durations.sessionRetention);
+  const expiredBefore = new Date(Date.now() - usePlatformConfig().durations.sessionRetention);
   await withSessionPurgeTransaction(context, async (database) => {
     await deleteExpiredSessions(database, { expiredBefore });
     await deleteExpiredSignIns(database, { expiredBefore });

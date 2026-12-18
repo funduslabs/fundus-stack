@@ -1,6 +1,7 @@
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The sign-in screen for an authorization request: `returnTo` is the
@@ -26,7 +27,7 @@ export function signInScreenOf(
   if (request.prompt === "login") again.searchParams.delete("prompt");
   again.searchParams.delete("max_age");
   return screenUrlOf(issuer, {
-    path: context.config.oauth.signInPath,
+    path: usePlatformConfig().oauth.signInPath,
     parameters: {
       returnTo: `${again.pathname}${again.search}`,
       ...(request.login_hint === undefined ? {} : { login_hint: request.login_hint }),

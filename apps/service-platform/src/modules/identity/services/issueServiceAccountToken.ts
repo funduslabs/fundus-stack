@@ -14,6 +14,7 @@ import { insertServiceAccountToken } from "../repositories/insertServiceAccountT
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { authenticateServiceAccountClient } from "./authenticateServiceAccountClient.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** Prefix of the access tokens of service accounts; the one of users is `foat_`. */
 const ACCESS_TOKEN_PREFIX = "fcat_";
@@ -45,7 +46,7 @@ export async function issueServiceAccountToken(
   const audience = await receiverOf(context, { tenant: tenant.value, input });
   if (!audience.isOk) return audience;
   const secret = `${ACCESS_TOKEN_PREFIX}${createOpaqueToken()}`;
-  const lifetimeMs = context.config.durations.accessToken;
+  const lifetimeMs = usePlatformConfig().durations.accessToken;
   const stored = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction) => {

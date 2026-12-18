@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReserveAssertionIdInput } from "../interfaces/ReserveAssertionIdInput.ts";
+import { useValkey } from "../../../clients/useValkey.ts";
 
 /**
  * Records the `jti` of a client assertion in Valkey, which every replica
@@ -13,7 +14,7 @@ export async function reserveAssertionId(
   context: RequestContext,
   input: ReserveAssertionIdInput,
 ): Promise<boolean> {
-  const stored = await context.valkey.set(
+  const stored = await useValkey().set(
     `platform:client-assertion:${input.key}`,
     "1",
     "PX",
