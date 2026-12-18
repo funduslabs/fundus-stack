@@ -5,7 +5,7 @@
  */
 import { ok, strictEqual } from "node:assert";
 import { Then } from "@cucumber/cucumber";
-import { requireLastExchange } from "@fundusstack/testing";
+import { requireLastExchange, type SentRequest } from "@fundusstack/testing";
 import { exchangeKeysOf, hashOfCredential, sessionCookieNames } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import { Valkey } from "iovalkey";
@@ -23,9 +23,19 @@ function stubOf(world: PlatformWorld): StubPlatform {
   return world.stubPlatform;
 }
 
-/** A header of the request the stub platform received last. */
+/**
+ * The requests the gateway forwarded to the stub platform; each carries the
+ * gateway's request id. Others come from outside the scenario: a process on
+ * the machine that probes every new loopback port (`GET /`) reaches the
+ * stub's port too.
+ */
+function forwardedTo(world: PlatformWorld): readonly SentRequest[] {
+  return stubOf(world).requests.filter((request) => request.headers["x-request-id"] !== undefined);
+}
+
+/** A header of the request the gateway forwarded to the stub platform last. */
 function lastHeaderOf(world: PlatformWorld, name: string): string | undefined {
-  const request = stubOf(world).requests.at(-1);
+  const request = forwardedTo(world).at(-1);
   if (request === undefined) throw new Error("The stub platform received no request.");
   return request.headers[name];
 }
@@ -55,7 +65,7 @@ Then("the stub platform was asked for {int} exchange(s)", function (this: Platfo
 });
 
 Then("the stub platform received no request", function (this: PlatformWorld) {
-  strictEqual(stubOf(this).requests.length, 0);
+  strictEqual(forwardedTo(this).length, 0);
 });
 
 Then("the answer contains no JWT", function (this: PlatformWorld) {
