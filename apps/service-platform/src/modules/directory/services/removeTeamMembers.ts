@@ -1,6 +1,6 @@
-import { toHttpError } from "@fundusstack/server";
-import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -13,42 +13,48 @@ import { toTeamMemberReference } from "./toTeamMemberReference.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteTeamMembers } from "../repositories/deleteTeamMembers.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Removes members from a team (`team#member` in SpiceDB) and emits one
  * `platform.team.member_removed` per removed member; others are ignored. Needs
  * `platform.manage_teams` (`403`); a missing team is `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The team and the linkage document.
+ * @returns Nothing, or why the members were not removed.
  */
 export async function removeTeamMembers(
   context: RequestContext,
   input: ChangeTeamMembersInput,
-): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  await withTenantTransaction(context, {
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const removal = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
       const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
-      if (team === undefined) throw toHttpError(notFoundError("The team"));
+      if (!team.isOk) return team;
+      const teamId = team.value.id;
       const members = (input.document.data ?? [])
         .map((identifier) => toTeamMemberReference(identifier))
         .filter((reference) => reference !== undefined);
-      const removed = await deleteTeamMembers(transaction, { teamId: team.id, members });
-      if (removed.length === 0) return;
+      const removed = await deleteTeamMembers(transaction, { teamId, members });
+      if (removed.length === 0) return ok(undefined);
       await enqueueRelationshipWrite(transaction, {
-        updates: removed.map((member) =>
-          toTeamMembershipUpdate({ operation: "delete", teamId: team.id, member }),
-        ),
+        updates: removed.map((member) => toTeamMembershipUpdate({ operation: "delete", teamId, member })),
       });
       await reserveQueuedRelationships(transaction);
       for (const member of removed) {
         await emitEvent(transaction, {
           type: "platform.team.member_removed",
           actor: principalActorOf(context),
-          data: { teamId: team.id, memberType: member.memberType, memberId: member.memberId },
+          data: { teamId, memberType: member.memberType, memberId: member.memberId },
         });
       }
+      return ok(undefined);
     },
   });
-  await applyQueuedRelationships(context, { tenantId });
+  if (removal.isOk) await applyQueuedRelationships(context, { tenantId });
+  return removal;
 }

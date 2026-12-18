@@ -1,8 +1,9 @@
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -15,7 +16,6 @@ import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { removeMemberships } from "./removeMemberships.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a service account with its roles and permissions
@@ -23,45 +23,61 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * SpiceDB relationships, and emits `platform.service_account.deleted`; the identity
  * module revokes its tokens on that event. Authentication refuses them at
  * once, since the account is gone.
+ *
+ * @param context - The context of the request.
+ * @param input - The service account, `If-Match` and the writes of access.
+ * @returns Nothing, or why the service account was not deleted.
  */
 export async function deleteServiceAccount(
   context: RequestContext,
   input: DeleteServiceAccountInput,
-): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  const subject = { type: "service_account" as const, id: input.serviceAccountId };
-  await withTenantTransaction(context, {
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const deleted = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      const serviceAccount = orThrowHttpError(
-        await loadManageableServiceAccount(context, { ...input, transaction }),
-      );
-      if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
-      assertIfMatch({
-        ifMatch: input.ifMatch,
-        currentEtag: computeEtag(toServiceAccountResource(context, serviceAccount)),
-      });
-      await input.access.removeSubjectAssignments(context, { transaction, subject });
-      await removeMemberships(context, { transaction, memberType: subject.type, memberId: subject.id });
-      await deleteServiceAccountRow(transaction, input);
-      await enqueueRelationshipWrite(transaction, {
-        updates: [
-          {
-            operation: "delete",
-            relationship: { resource: { type: "tenant", id: tenantId }, relation: "member", subject },
-          },
-        ],
-      });
-      await enqueueRelationshipDelete(transaction, {
-        filter: { resourceType: "service_account", resourceId: subject.id },
-      });
-      await reserveQueuedRelationships(transaction);
-      await emitEvent(transaction, {
-        type: "platform.service_account.deleted",
-        actor: principalActorOf(context),
-        data: { serviceAccountId: subject.id },
-      });
+      const loaded = await loadManageableServiceAccount(context, { ...input, transaction });
+      if (!loaded.isOk) return loaded;
+      if (loaded.value === undefined) return err(notFoundError("The service account"));
+      const currentEtag = computeEtag(toServiceAccountResource(context, loaded.value));
+      const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+      if (!fresh.isOk) return fresh;
+      return removeServiceAccount(context, transaction, input);
     },
   });
-  await applyQueuedRelationships(context, { tenantId });
+  if (deleted.isOk) await applyQueuedRelationships(context, { tenantId });
+  return deleted;
+}
+
+/** Removes the account's access, memberships, row and relationships and emits its event. */
+async function removeServiceAccount(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: DeleteServiceAccountInput,
+): Promise<IResult<void, RequestError>> {
+  const subject = { type: "service_account" as const, id: input.serviceAccountId };
+  const removed = await input.access.removeSubjectAssignments(context, { transaction, subject });
+  if (!removed.isOk) return removed;
+  await removeMemberships(context, { transaction, memberType: subject.type, memberId: subject.id });
+  await deleteServiceAccountRow(transaction, input);
+  await enqueueRelationshipWrite(transaction, {
+    updates: [
+      {
+        operation: "delete",
+        relationship: { resource: { type: "tenant", id: transaction.tenantId }, relation: "member", subject },
+      },
+    ],
+  });
+  await enqueueRelationshipDelete(transaction, {
+    filter: { resourceType: "service_account", resourceId: subject.id },
+  });
+  await reserveQueuedRelationships(transaction);
+  await emitEvent(transaction, {
+    type: "platform.service_account.deleted",
+    actor: principalActorOf(context),
+    data: { serviceAccountId: subject.id },
+  });
+  return ok(undefined);
 }

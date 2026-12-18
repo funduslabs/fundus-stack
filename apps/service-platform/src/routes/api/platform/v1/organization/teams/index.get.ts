@@ -1,5 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listTeamsHandler } from "../../../../../../modules/directory/services/listTeamsHandler.ts";
 import { listTeamsQuerySchema } from "../../../../../../modules/directory/schemas/listTeamsQuerySchema.ts";
 import { teamsListDocumentSchema } from "../../../../../../modules/directory/schemas/teamsListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -84,7 +82,12 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: teamsListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listTeamsQuerySchema });
-    return listTeamsHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listTeamsHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

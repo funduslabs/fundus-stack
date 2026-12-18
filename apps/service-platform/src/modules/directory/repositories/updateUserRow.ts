@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { UpdateUserRowInput } from "../interfaces/UpdateUserRowInput.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
@@ -11,12 +14,12 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
 export async function updateUserRow(
   transaction: TenantTransaction,
   input: UpdateUserRowInput,
-): Promise<User> {
+): Promise<IResult<User, RequestError>> {
   const [user] = await transaction.database
     .update(directoryUser)
     .set({ ...input.changes, updatedAt: new Date() })
     .where(and(eq(directoryUser.tenantId, transaction.tenantId), eq(directoryUser.id, input.userId)))
     .returning();
-  if (user === undefined) throw new Error(`User ${input.userId} was not found for the update.`);
-  return user;
+  if (user === undefined) return err(internalError(`User ${input.userId} was not found for the update.`));
+  return ok(user);
 }

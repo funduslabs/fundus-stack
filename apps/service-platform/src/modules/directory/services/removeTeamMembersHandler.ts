@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { removeTeamMembers } from "./removeTeamMembers.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RemoveTeamMembersRequest } from "../interfaces/RemoveTeamMembersRequest.ts";
@@ -9,7 +10,7 @@ import type { RemoveTeamMembersRequest } from "../interfaces/RemoveTeamMembersRe
 export async function removeTeamMembersHandler(
   context: RequestContext,
   input: RemoveTeamMembersRequest,
-): Promise<OperationResult> {
-  await removeTeamMembers(context, { teamId: input.path.id, document: input.body });
-  return { status: 204 };
+): Promise<IResult<OperationResult, RequestError>> {
+  const done = await removeTeamMembers(context, { teamId: input.path.id, document: input.body });
+  return done.isOk ? ok({ status: 204 }) : done;
 }

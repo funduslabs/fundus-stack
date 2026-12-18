@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { resendInvitation } from "./resendInvitation.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,7 +11,8 @@ import type { ResendInvitationRequest } from "../interfaces/ResendInvitationRequ
 export async function resendInvitationHandler(
   context: RequestContext,
   input: ResendInvitationRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const invitation = await resendInvitation(context, { invitationId: input.path.id });
-  return createResourceResult({ status: 200, resource: toInvitationResource(context, invitation) });
+  if (!invitation.isOk) return invitation;
+  return ok(createResourceResult({ status: 200, resource: toInvitationResource(context, invitation.value) }));
 }

@@ -1,4 +1,5 @@
-import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createCollectionDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toAssignedIdentifier } from "../../../services/toAssignedIdentifier.ts";
 import { readHolderAssignments } from "./readHolderAssignments.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,19 +11,20 @@ import type { ListServiceAccountRolesRequest } from "../interfaces/ListServiceAc
 export async function listServiceAccountRolesHandler(
   context: RequestContext,
   input: ListServiceAccountRolesRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const page = await readHolderAssignments(context, {
     holder: { type: "service_account", id: input.path.id },
     kind: "role",
     query: input.query,
   });
-  return {
+  if (!page.isOk) return page;
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((assignment) => toAssignedIdentifier(assignment)),
+      resources: page.value.rows.map((assignment) => toAssignedIdentifier(assignment)),
       url: context.url,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      ...(page.value.nextCursor === undefined ? {} : { nextCursor: page.value.nextCursor }),
+      ...(page.value.previousCursor === undefined ? {} : { previousCursor: page.value.previousCursor }),
     }),
-  };
+  });
 }

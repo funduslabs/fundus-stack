@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { updateUser } from "./updateUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,11 +11,12 @@ import type { UpdateUserRequest } from "../interfaces/UpdateUserRequest.ts";
 export async function updateUserHandler(
   context: RequestContext,
   input: UpdateUserRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const user = await updateUser(context, {
     userId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toUserResource(context, user) });
+  if (!user.isOk) return user;
+  return ok(createResourceResult({ status: 200, resource: toUserResource(context, user.value) }));
 }

@@ -1,34 +1,44 @@
-import { FundusError } from "@fundusstack/core";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { updateUserPreferences } from "./updateUserPreferences.ts";
 import type { User } from "../../../interfaces/User.ts";
 import type { UpdateMeRequest } from "../interfaces/UpdateMeRequest.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { notMeError } from "./notMeError.ts";
 
 /**
  * Changes the language or theme of the user behind the request's
  * credential. The user is selected by the principal alone: the document's
  * `id` must name that same user (`422`), so it never reaches another one.
  * A principal that is no user of the tenant is `404`.
+ *
+ * @param context - The context of the request.
+ * @param input - The `If-Match` header and the validated document.
+ * @returns The user as stored, or why the change is refused.
  */
-export async function updateMe(context: RequestContext, input: UpdateMeRequest): Promise<User> {
+export async function updateMe(
+  context: RequestContext,
+  input: UpdateMeRequest,
+): Promise<IResult<User, RequestError>> {
   const principal = context.principal;
-  if (principal?.type !== "user")
-    throw new FundusError("not_found", "The caller is no user.", { status: 404 });
-  assertDocumentId({ documentId: input.body.data.id, resourceId: principal.id });
-  const user = await withRealmTransaction(context, {
-    realm: orThrowHttpError(realmOfPrincipal(context)),
-    work: (transaction) =>
-      updateUserPreferences(context, {
+  if (principal?.type !== "user") return err(notMeError());
+  const document = checkDocumentId({ documentId: input.body.data.id, resourceId: principal.id });
+  if (!document.isOk) return document;
+  const realm = realmOfPrincipal(context);
+  if (!realm.isOk) return realm;
+  return runRealmTransaction(context, {
+    realm: realm.value,
+    work: async (transaction) => {
+      const user = await updateUserPreferences(context, {
         transaction,
         userId: principal.id,
         ifMatch: input.headers["if-match"],
         preferences: input.body.data.attributes,
-      }),
+      });
+      if (!user.isOk) return user;
+      return user.value === undefined ? err(notMeError()) : ok(user.value);
+    },
   });
-  if (user === undefined) throw new FundusError("not_found", "The caller is no user.", { status: 404 });
-  return user;
 }

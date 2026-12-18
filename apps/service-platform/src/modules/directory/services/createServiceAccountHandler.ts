@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { createServiceAccount } from "./createServiceAccount.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,7 +11,10 @@ import type { CreateServiceAccountRequest } from "../interfaces/CreateServiceAcc
 export async function createServiceAccountHandler(
   context: RequestContext,
   input: CreateServiceAccountRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const serviceAccount = await createServiceAccount(context, { document: input.body });
-  return createResourceResult({ status: 201, resource: toServiceAccountResource(context, serviceAccount) });
+  if (!serviceAccount.isOk) return serviceAccount;
+  return ok(
+    createResourceResult({ status: 201, resource: toServiceAccountResource(context, serviceAccount.value) }),
+  );
 }

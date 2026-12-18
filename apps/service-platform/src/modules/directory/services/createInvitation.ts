@@ -1,22 +1,23 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateInvitationInput } from "../interfaces/CreateInvitationInput.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { InvitationChange } from "../interfaces/InvitationChange.ts";
+import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
-import { invitationRefusalError } from "./invitationRefusalError.ts";
+import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { mailInvitation } from "./mailInvitation.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { requirePermissionHeld } from "./requirePermissionHeld.ts";
+import { unknownTeamError } from "./unknownTeamError.ts";
 
 /**
  * Invites an address to the organization with the roles it is given and
@@ -26,52 +27,65 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * teams `platform.manage_teams` (`403` `permission_not_held`). An address
  * with a user or a pending invitation is `409`; unknown teams or roles are
  * `422`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated document and the writes of access.
+ * @returns The invitation, or why it was not created.
  */
 export async function createInvitation(
   context: RequestContext,
   input: CreateInvitationInput,
-): Promise<Invitation> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
+): Promise<IResult<Invitation, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
+  if (!permitted.isOk) return permitted;
+  if ((input.document.data.relationships?.teams?.data ?? []).length > 0) {
+    const detail = "Inviting into teams needs platform.manage_teams.";
+    const held = await requirePermissionHeld(context, { permission: "platform.manage_teams", detail });
+    if (!held.isOk) return held;
+  }
+  const invited = await runTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: (transaction) => storeInvitation(context, transaction, input),
+  });
+  if (!invited.isOk) return invited;
+  await mailInvitation(context, invited.value);
+  return ok(invited.value.invitation);
+}
+
+/** Refuses a taken address, unknown roles or teams, stores the invitation and emits `platform.user.invited`. */
+async function storeInvitation(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: CreateInvitationInput,
+): Promise<IResult<InvitedUser, RequestError>> {
   const { attributes, relationships } = input.document.data;
   const email = attributes.email.toLowerCase();
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
-  if (
-    teams.length > 0 &&
-    !orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_teams" }))
-  ) {
-    throw toHttpError(permissionNotHeldError("Inviting into teams needs platform.manage_teams."));
+  if ((await findUserByEmail(transaction, { email })) !== undefined) return err(alreadyMemberError());
+  if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
+    return err({
+      code: "already_invited",
+      detail: "The address has a pending invitation; resend it instead.",
+      source: { pointer: "/data/attributes/email" },
+    });
   }
-  const change = await withTenantTransaction(context, {
-    tenantId,
-    work: async (transaction): Promise<InvitationChange> => {
-      if ((await findUserByEmail(transaction, { email })) !== undefined) return { kind: "already_member" };
-      if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
-        return { kind: "already_invited" };
-      }
-      const roles = await input.access.checkInvitationRoles(context, {
-        transaction,
-        entries: relationships?.roles?.data ?? [],
-      });
-      const existing = new Set(await findTeamIds(transaction, { teamIds: teams }));
-      const unknown = teams.findIndex((id) => !existing.has(id));
-      if (unknown !== -1) return { kind: "unknown_team", index: unknown };
-      const invited = await inviteUser(context, {
-        transaction,
-        email,
-        roles,
-        teams,
-        invitedBy: context.principal?.id ?? null,
-      });
-      await emitEvent(transaction, {
-        type: "platform.user.invited",
-        actor: principalActorOf(context),
-        data: { invitationId: invited.invitation.id },
-      });
-      return { kind: "done", ...invited };
-    },
+  const roles = await input.access.checkInvitationRoles(context, {
+    transaction,
+    entries: relationships?.roles?.data ?? [],
   });
-  if (change.kind !== "done") throw invitationRefusalError(change);
-  await mailInvitation(context, change);
-  return change.invitation;
+  if (!roles.isOk) return roles;
+  const existing = new Set(await findTeamIds(transaction, { teamIds: teams }));
+  const unknown = teams.findIndex((id) => !existing.has(id));
+  if (unknown !== -1) return err(unknownTeamError(unknown));
+  const invitedBy = context.principal?.id ?? null;
+  const invited = await inviteUser(context, { transaction, email, roles: roles.value, teams, invitedBy });
+  if (!invited.isOk) return invited;
+  await emitEvent(transaction, {
+    type: "platform.user.invited",
+    actor: principalActorOf(context),
+    data: { invitationId: invited.value.invitation.id },
+  });
+  return invited;
 }

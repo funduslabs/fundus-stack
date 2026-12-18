@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -11,7 +14,6 @@ import { removeTeamRolesPathSchema } from "../../../../../../../../modules/direc
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,16 +54,23 @@ export default defineHandler({
     operationResponses({ "204": {} }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, removeTeamRolesPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: roleLinkageDocumentSchema,
     });
-    return removeTeamRolesHandler(orThrowHttpError(readRequestContext(event)), {
-      path,
-      body,
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await removeTeamRolesHandler(context.value, {
+      path: path.value,
+      body: body.value,
       access: accessOperations,
     });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

@@ -1,8 +1,10 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -10,42 +12,58 @@ import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAss
 import { assertOwnerRemains } from "./assertOwnerRemains.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderExists } from "./holderExists.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Gives roles or permissions to a user, team or service account, or takes them away
  * (`relationships/roles`, `relationships/permissions`). Needs
  * `platform.manage_access` (`403`); a missing subject is `404`. Taking
- * away the last owner is `409` `last_owner`, and nothing changes.
+ * away the last owner is `409` `last_owner`, and nothing changes: the
+ * refusal rolls back what the transaction took.
+ *
+ * @param context - The context of the request.
+ * @param input - The holder, the kind, the operation, the entries and the writes of access.
+ * @returns Nothing, or why the change is refused.
  */
 export async function changeHolderAssignments(
   context: RequestContext,
   input: ChangeHolderAssignmentsInput,
-): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_access" }));
-  await withTenantTransaction(context, {
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });
+  if (!permitted.isOk) return permitted;
+  const tenantId = tenant.value.id;
+  const changed = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
       if (!(await holderExists(context, { transaction, holder: input.holder }))) {
-        throw toHttpError(notFoundError(holderDescription(input.holder)));
+        return err(notFoundError(holderDescription(input.holder)));
       }
-      const change = {
-        transaction,
-        subject: input.holder,
-        kind: input.kind,
-        entries: input.entries,
-        pointer: "/data",
-      };
-      if (input.operation === "give") {
-        await input.access.giveAssignments(context, change);
-        await reserveQueuedRelationships(transaction);
-        return;
-      }
-      const taken = await input.access.takeAssignments(context, change);
-      if (taken.ownerRemoved) await assertOwnerRemains(context, { transaction });
+      const applied = await applyChange(context, transaction, input);
+      if (!applied.isOk) return applied;
       await reserveQueuedRelationships(transaction);
+      return ok(undefined);
     },
   });
-  await applyQueuedRelationships(context, { tenantId });
+  if (changed.isOk) await applyQueuedRelationships(context, { tenantId });
+  return changed;
+}
+
+/** Gives or takes the entries; taking checks afterwards that an active owner remains. */
+async function applyChange(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: ChangeHolderAssignmentsInput,
+): Promise<IResult<void, RequestError>> {
+  const change = {
+    transaction,
+    subject: input.holder,
+    kind: input.kind,
+    entries: input.entries,
+    pointer: "/data",
+  };
+  if (input.operation === "give") return input.access.giveAssignments(context, change);
+  const taken = await input.access.takeAssignments(context, change);
+  if (!taken.isOk) return taken;
+  return taken.value.ownerRemoved ? assertOwnerRemains(context, { transaction }) : ok(undefined);
 }

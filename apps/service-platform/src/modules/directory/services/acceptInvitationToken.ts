@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -22,23 +23,32 @@ import { joinInvitedTeams } from "./joinInvitedTeams.ts";
  * caller (`reserveQueuedRelationships`), which applies them after the commit.
  * Returns `undefined` when the token is
  * unknown, used, expired or its address already has a user.
+ *
+ * @param context - The context of the request.
+ * @param input - The caller's transaction, the token, the display name and the writes of access.
+ * @returns The new user, `undefined` for a token that is not valid, or why the roles cannot be given.
  */
 export async function acceptInvitationToken(
   context: RequestContext,
   input: AcceptInvitationTokenInput,
-): Promise<User | undefined> {
+): Promise<IResult<User | undefined, RequestError>> {
   const { transaction } = input;
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
-  if (invitation === undefined || !isAcceptable(invitation)) return undefined;
+  if (invitation === undefined || !isAcceptable(invitation)) return ok(undefined);
   const user = await insertUser(transaction, {
     id: createUuidV7(),
     email: invitation.email,
     displayName: input.displayName,
   });
-  if (user === undefined) return undefined;
+  if (user === undefined) return ok(undefined);
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
   await enqueueRelationshipWrite(transaction, { updates: toNewUserRelationships(user) });
-  await input.access.giveInvitedRoles(context, { transaction, roleIds: invitation.roles, userId: user.id });
+  const given = await input.access.giveInvitedRoles(context, {
+    transaction,
+    roleIds: invitation.roles,
+    userId: user.id,
+  });
+  if (!given.isOk) return given;
   await joinInvitedTeams(context, { transaction, invitation, user });
   await emitEvent(transaction, {
     type: "platform.user.created",
@@ -46,7 +56,7 @@ export async function acceptInvitationToken(
     data: { userId: user.id, invitationId: invitation.id },
   });
   await reserveQueuedRelationships(transaction);
-  return user;
+  return ok(user);
 }
 
 /** Whether an invitation can still be accepted. */

@@ -53,6 +53,19 @@ Feature: Take roles from a user
     When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 
+  Scenario: A refused removal leaves no row and no event behind
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{ownerRole}" } ] }
+      """
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "last_owner"
+    And the outbox of tenant "acme" holds no "platform.role.unassigned" event
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
+    Then the response status is 200
+    And the response lists the resource "{ownerRole}"
+
   Scenario: Only owners take the owner role
     Given the request body is:
       """

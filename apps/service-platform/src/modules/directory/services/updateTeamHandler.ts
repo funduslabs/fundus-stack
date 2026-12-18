@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { updateTeam } from "./updateTeam.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -10,11 +11,12 @@ import type { UpdateTeamRequest } from "../interfaces/UpdateTeamRequest.ts";
 export async function updateTeamHandler(
   context: RequestContext,
   input: UpdateTeamRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const team = await updateTeam(context, {
     teamId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toTeamResource(context, team) });
+  if (!team.isOk) return team;
+  return ok(createResourceResult({ status: 200, resource: toTeamResource(context, team.value) }));
 }

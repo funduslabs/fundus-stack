@@ -1,19 +1,24 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { effectivePermissionIdsOf } from "../../../services/effectivePermissionIdsOf.ts";
 import { listSubjectAssignments } from "../../../services/listSubjectAssignments.ts";
 import type { AccessLinkage } from "../interfaces/AccessLinkage.ts";
 import type { AccessLinkageInput } from "../interfaces/AccessLinkageInput.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The `roles`, `permissions` and `effectivePermissions` linkage of one
  * subject that `include` asks for: direct assignments from the database,
  * effective permissions from SpiceDB.
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the subject and the requested relationships.
+ * @returns The linkage with the ids it names, or why it cannot be read.
  */
 export async function accessLinkageOf(
   context: RequestContext,
   input: AccessLinkageInput,
-): Promise<AccessLinkage> {
+): Promise<IResult<AccessLinkage, RequestError>> {
   const { transaction, subject, wanted } = input;
   const linkage: Record<string, unknown> = {};
   const roleIds: string[] = [];
@@ -27,10 +32,9 @@ export async function accessLinkageOf(
     linkage[name] = { data: ids.map((id) => ({ type: name, id })) };
     (kind === "role" ? roleIds : permissionIds).push(...ids);
   }
-  if (wanted.has("effectivePermissions")) {
-    const ids = orThrowHttpError(await effectivePermissionIdsOf(context, { subject, transaction }));
-    linkage["effectivePermissions"] = { data: ids.map((id) => ({ type: "permissions", id })) };
-    permissionIds.push(...ids);
-  }
-  return { linkage, roleIds, permissionIds };
+  if (!wanted.has("effectivePermissions")) return ok({ linkage, roleIds, permissionIds });
+  const effective = await effectivePermissionIdsOf(context, { subject, transaction });
+  if (!effective.isOk) return effective;
+  linkage["effectivePermissions"] = { data: effective.value.map((id) => ({ type: "permissions", id })) };
+  return ok({ linkage, roleIds, permissionIds: [...permissionIds, ...effective.value] });
 }

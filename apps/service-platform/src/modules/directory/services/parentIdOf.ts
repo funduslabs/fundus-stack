@@ -1,19 +1,24 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ToOne } from "../../../interfaces/ToOne.ts";
 
 /**
  * The parent a team document names in `relationships.parent`: a team id,
  * `null` for a top-level team, or `undefined` when the document leaves it
  * out. Another resource type is `422`.
+ *
+ * @param parent - The `parent` relationship of the document.
+ * @returns The parent's id, `null` or `undefined`, or the `422`.
  */
-export function parentIdOf(parent: ToOne | undefined): string | null | undefined {
-  if (parent === undefined || parent.data === undefined) return undefined;
-  if (parent.data === null) return null;
+export function parentIdOf(parent: ToOne | undefined): IResult<string | null | undefined, RequestError> {
+  if (parent === undefined || parent.data === undefined) return ok(undefined);
+  if (parent.data === null) return ok(null);
   if (parent.data.type !== "teams") {
-    throw new FundusError("validation_failed", "The parent must be a team.", {
-      status: 422,
-      details: { source: { pointer: "/data/relationships/parent/data/type" } },
+    return err({
+      code: "validation_failed",
+      detail: "The parent must be a team.",
+      source: { pointer: "/data/relationships/parent/data/type" },
     });
   }
-  return parent.data.id;
+  return ok(parent.data.id);
 }
