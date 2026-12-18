@@ -65,7 +65,8 @@ Feature: Register an application (Dynamic Client Registration)
       | both keys and URL    | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "EC" } ] }, "jwks_uri": "https://app.example.com/jwks"        |
       | a private key        | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "EC", "d": "secret" } ] }                                     |
       | a symmetric key      | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "oct", "k": "secret" } ] }                                    |
-      | a private address    | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "https://10.0.0.1/jwks"                                                       |
+      | a loopback address   | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "https://127.0.0.1/jwks"                                                      |
+      | a metadata address   | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "https://169.254.169.254/jwks"                                                |
       | no http URL          | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "ftp://app.example.com/jwks"                                                  |
       | another method       | "token_endpoint_auth_method": "client_secret_jwt" |
 

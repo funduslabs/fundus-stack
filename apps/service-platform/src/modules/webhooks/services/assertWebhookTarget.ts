@@ -37,10 +37,7 @@ function checkUrl(value: string): IResult<void, RequestError> {
       allowHttp ? "The URL must be http or https." : "The URL must be https.",
     );
   }
-  const problem = tenantUrlHostProblemOf(usePlatformConfig(), {
-    url,
-    throughGateway: usePlatformConfig().wayOut !== undefined,
-  });
+  const problem = tenantUrlHostProblemOf(url);
   return problem === undefined ? ok(undefined) : invalid("/data/attributes/url", problem);
 }
 

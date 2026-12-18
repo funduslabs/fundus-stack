@@ -15,11 +15,12 @@ export const webhooksConfigSchema = z
     concurrency: z.number().int().positive().default(10),
     /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
     allowHttp: z.boolean().default(false),
-    /**
-     * Private, loopback and link-local addresses endpoints may still resolve to
-     * (exact IP addresses). Every other such address is refused, at subscription
-     * time for IP literals and at connection time for host names.
-     */
-    allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
+    /** Removed: deliveries leave through the way out of the gateway, which decides what endpoints reach (`gateway.wayOut`). */
+    allowedPrivateAddresses: z
+      .never({
+        error:
+          "platform.webhooks.allowedPrivateAddresses is gone: the way out of the gateway decides what endpoints reach (gateway.wayOut).",
+      })
+      .optional(),
   })
   .prefault({});

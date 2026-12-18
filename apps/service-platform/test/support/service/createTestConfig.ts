@@ -62,16 +62,13 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       mfa: { issuer: "Fundus Test" },
       keyManagement: { type: "file", active: "test", keys: { test: testMasterKeyFile() } },
       valkey: { url: input.valkey.url },
-      webhooks: {
-        maxAttempts: 3,
-        disableAfterFailures: 5,
-        allowHttp: true,
-        allowedPrivateAddresses: ["127.0.0.1"],
-      },
+      wayOut: { url: input.wayOutUrl },
+      webhooks: { maxAttempts: 3, disableAfterFailures: 5, allowHttp: true },
       internalSubscribers: testInternalSubscribers(input.stubProduct.url),
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
-      oauth: { jwksUri: { allowHttp: true, allowedPrivateAddresses: ["127.0.0.1"] } },
+      // The key servers of the scenarios run on a private address of this machine.
+      oauth: { jwksUri: { allowHttp: true, allowPrivateNetworks: true } },
       durations: {
         dataKeyCache: "1s",
         signInCode: "5s",

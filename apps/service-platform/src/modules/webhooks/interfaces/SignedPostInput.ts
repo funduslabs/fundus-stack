@@ -14,9 +14,8 @@ export interface SignedPostInput {
   readonly secrets: readonly string[];
   /**
    * Who chose the endpoint: a tenant (the delivery leaves through the way out
-   * of the gateway, or without `platform.wayOut` its address is checked
-   * against `webhooks.allowedPrivateAddresses`) or the operator in
-   * `fundus.config.yaml` (any address).
+   * of the gateway) or the operator in `fundus.config.yaml` (posted directly,
+   * any address).
    */
   readonly chosenBy: "tenant" | "operator";
 }

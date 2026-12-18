@@ -14,10 +14,19 @@ export const oauthConfigSchema = z
         /** Whether a `jwks_uri` may use plain `http`; off, only `https`. */
         allowHttp: z.boolean().default(false),
         /**
-         * Private, loopback and link-local addresses a `jwks_uri` may still
-         * resolve to (exact IP addresses). Every other such address is refused.
+         * Whether a `jwks_uri` may reach private networks the way out of the
+         * gateway allows. Off, the way out refuses all private networks for
+         * it, because anyone may register a client; loopback, link-local and
+         * metadata addresses are refused either way.
          */
-        allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
+        allowPrivateNetworks: z.boolean().default(false),
+        /** Removed: see `allowPrivateNetworks`. */
+        allowedPrivateAddresses: z
+          .never({
+            error:
+              "platform.oauth.jwksUri.allowedPrivateAddresses is gone: set platform.oauth.jwksUri.allowPrivateNetworks.",
+          })
+          .optional(),
         /** How long fetched keys are used before they are fetched again. */
         maxAge: durationSchema.prefault("5m"),
       })

@@ -1,12 +1,14 @@
 import { isIP } from "node:net";
 import { isForbiddenAddress } from "@fundusstack/events-server";
+import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { ClientKeysProblemInput } from "../interfaces/ClientKeysProblemInput.ts";
 
 /**
  * Why the keys of a `private_key_jwt` registration cannot be registered:
  * exactly one of `jwks` and `jwks_uri`; the URL is `https` without
- * credentials and no forbidden IP literal (host names are checked when the
- * keys are fetched).
+ * credentials and no IP literal the way out would refuse for it: loopback,
+ * link-local and metadata addresses, and private ones unless
+ * `allowPrivateNetworks` (host names are checked when the keys are fetched).
  *
  * @param input - The registration and the rules for key URLs.
  * @returns The problem, or `undefined` when the keys can be registered.
@@ -22,7 +24,11 @@ export function clientKeysProblemOf(input: ClientKeysProblemInput): string | und
   }
   if (url.username !== "" || url.password !== "") return "jwks_uri must not contain credentials.";
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
-  const allowed = input.rules.allowedPrivateAddresses;
-  if (isIP(host) === 0 || !isForbiddenAddress({ address: host, allowed })) return undefined;
+  if (isIP(host) === 0) return undefined;
+  if (tenantUrlHostProblemOf(url) !== undefined) {
+    return "jwks_uri must not name a loopback, link-local or metadata address.";
+  }
+  if (input.rules.allowPrivateNetworks || !isForbiddenAddress({ address: host, allowed: [] }))
+    return undefined;
   return "jwks_uri must not name a private address.";
 }

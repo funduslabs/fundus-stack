@@ -1,13 +1,11 @@
-import { request as httpRequest, type IncomingMessage } from "node:http";
-import { request as httpsRequest } from "node:https";
-import { lookup, type LookupAddress } from "node:dns";
-import { isIP, type LookupFunction } from "node:net";
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import { isForbiddenAddress } from "@fundusstack/events-server";
-import type { RequestError } from "@fundusstack/server";
+import { createWayOutFetch, type RequestError } from "@fundusstack/server";
 import { clientJwksSchema } from "../schemas/clientJwksSchema.ts";
 import type { ClientJwks } from "../interfaces/ClientJwks.ts";
 import type { FetchClientJwksInput } from "../interfaces/FetchClientJwksInput.ts";
+import { signWayOutJwt } from "./signWayOutJwt.ts";
+import { useInternalFetch } from "../clients/useInternalFetch.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** Longest a key server may take. */
 const TIMEOUT_MS = 5000;
@@ -16,36 +14,32 @@ const TIMEOUT_MS = 5000;
 const MAX_BYTES = 65_536;
 
 /**
- * Fetches the keys behind a `jwks_uri` with protection against server-side
- * request forgery: forbidden addresses are refused on the address dialled,
- * redirects are not followed, and time and size are limited.
+ * Fetches the keys behind a `jwks_uri` through the way out of the gateway
+ * (policy § 9.5 (6)), which checks the address it connects to: anyone may
+ * register a client, so all private networks are refused too unless
+ * `allowPrivateNetworks`. Redirects are not followed, and time and size are
+ * limited.
  *
- * @param input - The URL and the addresses allowed although private.
+ * @param input - The URL, the tenant of the client and whether private networks may be reached.
  * @returns The keys, or why they cannot be fetched.
  */
 export async function fetchClientJwks(
   input: FetchClientJwksInput,
 ): Promise<IResult<ClientJwks, RequestError>> {
-  const url = new URL(input.url);
-  const allowed = input.allowedPrivateAddresses;
-  const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
-  if (isIP(host) !== 0 && isForbiddenAddress({ address: host, allowed })) {
-    return failure("The address of the jwks_uri is not allowed.");
-  }
-  const send = url.protocol === "https:" ? httpsRequest : httpRequest;
-  const response = await attempt(
-    () =>
-      new Promise<IncomingMessage>((resolve, reject) => {
-        const options = {
-          agent: false,
-          lookup: guardedLookup(allowed),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        };
-        send(url, options, resolve).on("error", reject).end();
-      }),
-  );
-  if (!response.isOk) return failure("The jwks_uri cannot be reached.", response.error);
-  const body = await readLimited(response.value);
+  const jwt = await signWayOutJwt(input.tenant);
+  if (!jwt.isOk) return failure("No JWT for the way out.", jwt.error);
+  const send = createWayOutFetch({
+    wayOutUrl: usePlatformConfig().wayOut.url,
+    token: async () => jwt.value.token,
+    fetch: useInternalFetch().fetch,
+  });
+  const answer = await send(input.url, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    refusePrivateNetworks: !input.allowPrivateNetworks,
+  });
+  if (!answer.isOk) return failure("The jwks_uri cannot be reached.", answer.error);
+  const body = await readLimited(answer.value);
   if (!body.isOk) return body;
   const parsed = attemptSync<unknown>(() => JSON.parse(body.value));
   const jwks = parsed.isOk ? clientJwksSchema.safeParse(parsed.value) : undefined;
@@ -54,21 +48,22 @@ export async function fetchClientJwks(
 }
 
 /** The body of a `200` answer of at most `MAX_BYTES`. */
-async function readLimited(response: IncomingMessage): Promise<IResult<string, RequestError>> {
-  if (response.statusCode !== 200) {
-    response.destroy();
-    return failure(`The jwks_uri answered ${response.statusCode}.`);
+async function readLimited(response: Response): Promise<IResult<string, RequestError>> {
+  if (response.status !== 200) {
+    await attempt(async () => response.body?.cancel());
+    return failure(`The jwks_uri answered ${response.status}.`);
   }
-  const chunks: Buffer[] = [];
+  const chunks: Uint8Array[] = [];
   let size = 0;
   const read = await attempt(async () => {
-    for await (const chunk of response) {
-      const buffer = Buffer.from(chunk);
-      size += buffer.length;
-      if (size > MAX_BYTES) return response.destroy();
-      chunks.push(buffer);
+    const reader = response.body?.getReader();
+    for (;;) {
+      const chunk = await reader?.read();
+      if (chunk === undefined || chunk.done) return undefined;
+      size += chunk.value.byteLength;
+      if (size > MAX_BYTES) return reader?.cancel();
+      chunks.push(chunk.value);
     }
-    return undefined;
   });
   if (!read.isOk) return failure("The jwks_uri answer cannot be read.", read.error);
   if (size > MAX_BYTES) return failure("The jwks_uri answered too much.");
@@ -78,18 +73,4 @@ async function readLimited(response: IncomingMessage): Promise<IResult<string, R
 /** Why the keys cannot be used: `500` `internal`, which a client authentication turns into `invalid_client`. */
 function failure(detail: string, cause?: unknown): IResult<never, RequestError> {
   return err({ code: "internal", detail, cause });
-}
-
-/** A DNS lookup that fails when any address of the host is forbidden. */
-function guardedLookup(allowed: readonly string[]): LookupFunction {
-  return (hostname, options, callback) => {
-    lookup(hostname, { ...options, all: true }, (error, addresses: LookupAddress[]) => {
-      if (error !== null) return callback(error, "", 0);
-      const [first] = addresses;
-      const isRefused = addresses.some((entry) => isForbiddenAddress({ address: entry.address, allowed }));
-      if (first === undefined || isRefused) return callback(new Error(`${hostname} is not allowed.`), "", 0);
-      if (options.all === true) return callback(null, addresses, 0);
-      return callback(null, first.address, first.family);
-    });
-  };
 }

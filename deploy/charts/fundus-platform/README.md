@@ -299,8 +299,10 @@ chart sets:
 
 `service-gateway.config.gateway` is merged over them (`apps/service-gateway/src/config/gatewayConfigSchema.ts`).
 
-**The way out** (policy § 9.5 (6)) is always on: the platform delivers the webhooks of tenants through it, and the
-gateway reaches customer services only with its address guard (FUN-293). It never reaches
+**The way out** (policy § 9.5 (6)) is always on, and neither the platform nor the gateway starts without it: the
+platform delivers the webhooks of tenants and fetches the `jwks_uri` of clients through it, and the gateway reaches
+customer services only with its address guard (FUN-293). A `jwks_uri` reaches no private address unless
+`service-platform.config.platform.oauth.jwksUri.allowPrivateNetworks` is `true`, because anyone may register a client. It never reaches
 `global.fundus.clusterNetworks` or `service-gateway.wayOut.blockedNetworks`; `blockPrivateNetworks: true` refuses every
 private address, as in Fundus Cloud. Its port has a Service of its own that no Ingress names, and its NetworkPolicy lets
 in only the pods of the installation (`app.kubernetes.io/part-of: fundus`) and `service-gateway.networkPolicy.wayOutFrom`.

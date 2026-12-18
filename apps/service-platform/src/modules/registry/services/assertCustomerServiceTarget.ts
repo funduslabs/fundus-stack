@@ -3,7 +3,6 @@ import type { RequestError } from "@fundusstack/server";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { CustomerServiceTargetInput } from "../interfaces/CustomerServiceTargetInput.ts";
 import { certificateAuthorityProblemOf } from "./certificateAuthorityProblemOf.ts";
-import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Checks the members a customer service is reached with, else `422`
@@ -36,7 +35,7 @@ function urlProblemOf(value: string): string | undefined {
   if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
     return "The URL must have no user name, password, query or fragment.";
   }
-  return tenantUrlHostProblemOf(usePlatformConfig(), { url, throughGateway: true });
+  return tenantUrlHostProblemOf(url);
 }
 
 /** The `422` of one member. */

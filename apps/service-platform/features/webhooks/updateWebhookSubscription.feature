@@ -87,7 +87,7 @@ Feature: Update, disable or enable a webhook subscription
     And the response header "ETag" is "{etag}"
     And the webhook receiver receives no delivery of "platform.webhook_subscription.updated"
 
-  Scenario: A private address is refused
+  Scenario: A metadata address is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """

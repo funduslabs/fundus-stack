@@ -49,6 +49,18 @@ Feature: Start against empty infrastructure
       | platform.signingKeys             | platform.signingKeys is gone                                 |
       | platform.mfa.encryptionKeys      | platform.mfa.encryptionKeys is gone                          |
       | platform.webhooks.encryptionKeys | platform.webhooks.encryptionKeys is gone                     |
+      | platform.webhooks.allowedPrivateAddresses | platform.webhooks.allowedPrivateAddresses is gone |
+      | platform.oauth.jwksUri.allowedPrivateAddresses | platform.oauth.jwksUri.allowedPrivateAddresses is gone |
+
+  @replica
+  Scenario: A configuration without the way out of the gateway stops the start with a message
+    The platform connects to no URL a tenant entered, so it does not run
+    without `platform.wayOut` (policy § 9.5 (6)).
+
+    When the service is started without the setting "platform.wayOut"
+    Then the service did not start
+    And its log says "Invalid configuration"
+    And its log says "platform.wayOut"
 
   @replica
   Scenario: A platform with operators started on a database that has tenants enables no product by itself

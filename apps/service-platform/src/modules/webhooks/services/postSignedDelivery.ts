@@ -17,8 +17,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * service of the operator gets the event's `traceparent` and the
  * `traceparent` header of the delivery's span, so it continues the trace; a
  * tenant's endpoint gets neither, nor `tracestate` (policy § 10.7 (2)). With
- * `platform.wayOut`, a tenant's endpoint is called through the way out of the
- * gateway; the services of the operator are called directly.
+ * tenant's endpoint is called through the way out of the gateway
+ * (`platform.wayOut`); the services of the operator are called directly.
  *
  * @param context - The application, in the span of the attempt.
  * @param input - The endpoint, the event and the secrets.
@@ -61,17 +61,11 @@ function signedRequestOf(context: WorkContext, input: SignedPostInput): SignedRe
   return { headers, body };
 }
 
-/** Posts directly, or through the way out for a tenant's endpoint with `platform.wayOut`. */
+/** Posts through the way out for a tenant's endpoint, directly for a service of the operator. */
 async function post(input: SignedPostInput, request: SignedRequest): Promise<IResult<number, Error>> {
-  const wayOutUrl = input.chosenBy === "tenant" ? usePlatformConfig().wayOut?.url : undefined;
-  if (wayOutUrl !== undefined) {
+  if (input.chosenBy === "tenant") {
+    const wayOutUrl = usePlatformConfig().wayOut.url;
     return postThroughWayOut({ wayOutUrl, tenantId: input.tenantId, url: input.url, ...request });
   }
-  return postWebhook({
-    url: input.url,
-    ...request,
-    allowedPrivateAddresses: usePlatformConfig().webhooks.allowedPrivateAddresses,
-    configuredByOperator: input.chosenBy === "operator",
-    timeoutMs: usePlatformConfig().durations.webhookTimeout,
-  });
+  return postWebhook({ url: input.url, ...request, timeoutMs: usePlatformConfig().durations.webhookTimeout });
 }
