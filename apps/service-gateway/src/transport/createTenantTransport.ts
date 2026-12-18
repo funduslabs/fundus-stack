@@ -23,9 +23,8 @@ import { requestTenantCertificate } from "./requestTenantCertificate.ts";
  * Every agent is guarded by the address guard of the way out, which a
  * tenant's server, wherever its address was entered, must pass like every
  * other URL a tenant entered (policy § 9.5 (6)): loopback, metadata, the
- * cluster's and blocked networks are refused on the address dialled. Without
- * `gateway.wayOut` the gateway knows no cluster networks and reaches no
- * server of a tenant. A new guard, after the protected addresses changed,
+ * cluster's and blocked networks are refused on the address dialled. Until
+ * the guard is created, no server of a tenant is reached. A new guard, after the protected addresses changed,
  * retires the agents of the old one.
  */
 export function createTenantTransport(input: {

@@ -178,7 +178,7 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
   pooled agents. Every other connection to a server of a tenant, such as a [customer module](#module-proxy), takes its
   agent from `tenantTransport.agentFor` and is guarded the same way.
 
-It needs `tls` and `wayOut`, whose networks it must not reach: without either a call to a customer service is `502`.
+It needs `tls`: without it a call to a customer service is `502`.
 
 ## Gateway routes
 
@@ -259,8 +259,8 @@ file of the build or, for every other path, the page, so the host's router handl
 
 ## Way out
 
-With `wayOut`, the services of the installation call URLs that tenants entered through the gateway (policy § 9.5 (6)),
-on a port of its own. A port it cannot listen on ends the gateway, as a taken public port does: whatever held it would
+The services of the installation call URLs that tenants entered through the gateway (policy § 9.5 (6)), on a port of
+its own (`wayOut`, required: no service connects to such a URL itself, so the gateway does not start without it). A port it cannot listen on ends the gateway, as a taken public port does: whatever held it would
 get the calls and the JWTs of the services. Nothing outside reaches it: no Ingress or published port points to that port, and the public port
 has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](../../packages/server/README.md).
 
@@ -272,7 +272,9 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
 - **What is refused** (`502` `outbound_address_forbidden`): loopback, link-local and cloud metadata addresses,
   `wayOut.clusterNetworks`, `wayOut.blockedNetworks`, the addresses of `service-platform` and Valkey, multicast and
   reserved ranges, and the 6to4, Teredo and local-use NAT64 ranges; with `wayOut.blockPrivateNetworks` also all private
-  networks. Other private addresses are reached. The address is checked on the exact address dialled, so a name that
+  networks. Other private addresses are reached, but for a call with `X-Fundus-Private-Networks: refuse`, which
+  refuses all private networks too and presents no client certificate of the tenant (`service-platform` sends it for
+  the `jwks_uri` of an open client registration). The address is checked on the exact address dialled, so a name that
   resolves differently a moment later does not get through.
 - **What goes through.** Headers and credentials unchanged, request and answer streamed in both directions. Held back:
   the headers of the connection and of the way out, `traceparent`/`tracestate` and `x-request-id`. No redirect is followed: it is the
@@ -313,7 +315,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.readinessTimeout`       | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check         |
 | `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`                     |
 | `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                    |
-| `wayOut.port`                      | —       | Port of the [way out](#way-out); without `wayOut` there is none                       |
+| `wayOut.port`                      | —       | Port of the [way out](#way-out); required                                             |
 | `wayOut.host`                      | all     | Address it listens on                                                                 |
 | `wayOut.clusterNetworks`           | —       | Networks of the installation's cluster, never reached; required                       |
 | `wayOut.blockedNetworks`           | `[]`    | Further addresses and networks never reached                                          |

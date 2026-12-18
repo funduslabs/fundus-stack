@@ -8,3 +8,11 @@ gateway:
   appPlatformUrl: http://localhost:8080
   http:
     trustedProxies: []
+  # The way out for the calls of the services to URLs that tenants entered
+  # (README: Way out); the gateway does not start without it.
+  wayOut:
+    port: 3002
+    host: 127.0.0.1
+    # Never reached. Name the networks of your own machine's containers here.
+    clusterNetworks:
+      - 172.17.0.0/16

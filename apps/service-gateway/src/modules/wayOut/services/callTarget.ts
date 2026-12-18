@@ -37,7 +37,7 @@ export async function callTarget(args: ICallTargetArgs): Promise<IResult<Respons
     headers: outboundHeadersOf(request.headers, body !== null),
     body,
     lookup: guard.value.lookup,
-    agent: await agentOfTenant({ tenantId: args.tenantId, url }),
+    agent: args.presentsCertificate ? await agentOfTenant({ tenantId: args.tenantId, url }) : undefined,
     timeoutMs: durations.forwardTimeout,
     signal: request.signal,
   });

@@ -3,7 +3,6 @@ import {
   createErrorHandler,
   createErrorMiddleware,
   createRequestFieldsMiddleware,
-  type ProtectedAddressGuard,
   type RequestError,
   readRequestFields,
   toHttpError,
@@ -11,6 +10,7 @@ import {
   WAY_OUT_HEADERS,
 } from "@fundusstack/server";
 import { H3, type H3Event } from "nitro/h3";
+import type { IWayOutGuards } from "../../../transport/interfaces/IWayOutGuards.ts";
 import { wayOutError } from "../errors/wayOutError.ts";
 import { authenticateWayOutCall } from "./authenticateWayOutCall.ts";
 import { callTarget } from "./callTarget.ts";
@@ -20,12 +20,14 @@ import { useServerApplication } from "../../../clients/useServerApplication.ts";
  * The HTTP application of the way out, apart from the public one: every
  * request is a call to the URL its `x-fundus-url` header names, with its
  * method, headers and body. It writes the one access log entry of each call,
- * with the host instead of the path (policy § 10.4 (1)).
+ * with the host instead of the path (policy § 10.4 (1)). A call with
+ * `x-fundus-private-networks: refuse` is checked by the guard that blocks
+ * all private networks and presents no client certificate of the tenant.
  *
- * @param input - The address guard.
+ * @param input - The address guards.
  * @returns The application.
  */
-export function createWayOutApp(input: { readonly guard: ProtectedAddressGuard }): H3 {
+export function createWayOutApp(input: { readonly guards: IWayOutGuards }): H3 {
   const applicationOf = (): ServerApplication => useServerApplication();
   const handleError = createErrorHandler({ applicationOf });
   const app = new H3();
@@ -52,16 +54,19 @@ export function createWayOutApp(input: { readonly guard: ProtectedAddressGuard }
 
 /** Authenticates the service and makes its call: the answer, and the tenant once it is known. */
 async function handleCall(input: {
-  readonly guard: ProtectedAddressGuard;
+  readonly guards: IWayOutGuards;
   readonly request: Request;
   readonly url: URL | undefined;
 }): Promise<{ readonly answer: IResult<Response, RequestError>; readonly tenantId?: string }> {
   const caller = await authenticateWayOutCall(input);
   if (!caller.isOk) return { answer: caller };
   const { tenantId } = caller.value;
-  const { url } = input;
+  const { request, url } = input;
   if (url === undefined) return { answer: err(invalidTarget()), tenantId };
-  return { answer: await callTarget({ ...input, tenantId, url }), tenantId };
+  const refusesPrivate = request.headers.get(WAY_OUT_HEADERS.privateNetworks) === "refuse";
+  const guard = refusesPrivate ? input.guards.refusingPrivate : input.guards.standard;
+  const answer = await callTarget({ request, tenantId, url, guard, presentsCertificate: !refusesPrivate });
+  return { answer, tenantId };
 }
 
 /** The `500` of a call the gateway failed at. */

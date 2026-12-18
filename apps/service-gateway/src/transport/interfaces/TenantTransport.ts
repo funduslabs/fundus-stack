@@ -15,7 +15,7 @@ export interface TenantTransport {
    * address it dials, after the name is resolved, so DNS rebinding cannot
    * slip past it. Resolves at once while the tenant's certificate is valid;
    * fails with `502` when there is none and none can be had, and when the
-   * gateway has no address guard (no `gateway.wayOut`) or it is not ready.
+   * address guard of `gateway.wayOut` is not ready.
    */
   readonly agentFor: (input: {
     readonly tenantId: string;
