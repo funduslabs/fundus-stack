@@ -33,7 +33,7 @@ const CUCUMBER_FUNCTIONS = new Set([
   "AfterStep",
 ]);
 /** Files of the build tooling, whose plugin hooks fail a build by throwing (§ 7.10 (2)). */
-const BUILD_TOOLING_FILE = /\/tooling\/build\/src\/[^/]+\.ts$/;
+const BUILD_TOOLING_FILE = /\/tooling\/build\/src\/.+\.ts$/;
 /** Hooks of the plugin API of Rsbuild: `api.on…` and `api.modify…`. */
 const BUILD_HOOK = /^(?:on|modify)[A-Z]/;
 /** Files of § 7.4, whose default export may throw. */
