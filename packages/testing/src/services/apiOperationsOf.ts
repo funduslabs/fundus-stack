@@ -8,7 +8,7 @@ import { definitionsOf } from "./definitionsOf.ts";
 import { toValidationSchema } from "../schemas/toValidationSchema.ts";
 
 /** HTTP methods of an OpenAPI path item. */
-const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
+const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
 
 /** The parts of a response object read here. */
 interface ResponseObject {

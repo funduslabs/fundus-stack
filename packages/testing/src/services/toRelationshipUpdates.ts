@@ -27,7 +27,7 @@ export function toRelationshipUpdates(value: unknown): IResult<RelationshipUpdat
     const pointer = `/data/attributes/updates/${index}`;
     const operation = update["operation"];
     const relation = relationship["relation"];
-    if (typeof operation !== "string" || !RELATIONSHIP_OPERATIONS.has(operation)) {
+    if (typeof operation !== "string" || !RELATIONSHIP_OPERATIONS.includes(operation)) {
       return err(
         invalidRelationshipUpdate(`${pointer}/operation`, "operation must be touch, create or delete."),
       );

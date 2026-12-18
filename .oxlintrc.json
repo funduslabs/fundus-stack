@@ -462,17 +462,7 @@
       }
     },
     {
-      "files": [
-        "**/src/testing/**",
-        "**/*.test.ts",
-        "**/*.test.tsx",
-        "**/test/**",
-        "packages/core/src/**",
-        "packages/events-server/src/**",
-        "packages/manifest/src/**",
-        "packages/server/src/**",
-        "packages/testing/src/**"
-      ],
+      "files": ["**/src/testing/**", "**/*.test.ts", "**/*.test.tsx", "**/test/**"],
       "rules": {
         "fundus/module-state": "off"
       }

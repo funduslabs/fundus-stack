@@ -2,7 +2,7 @@ import { attempt } from "@fundusstack/core";
 import type { IdleLimitInput } from "../interfaces/IdleLimitInput.ts";
 
 /** The longest delay `setTimeout` keeps; longer ones fire at once. */
-const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /**
  * Relays a byte stream chunk by chunk, for a proxy that streams a long-lived

@@ -9,7 +9,7 @@ import { readOutboxEventTypes } from "./readOutboxEventTypes.ts";
 import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
 
 /** Methods that do not change state. */
-const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
 
 /**
  * Registers the step of the events feature, that every operation that
@@ -29,7 +29,7 @@ export function defineEventSteps(options: ContractStepsInput): void {
     const operations = readApiOperations(options.coverageDirectory);
     if (!operations.isOk) throw new Error(operations.error.detail);
     const undeclared = operations.value
-      .filter((operation) => !SAFE_METHODS.has(operation.method) && operation.events === undefined)
+      .filter((operation) => !SAFE_METHODS.includes(operation.method) && operation.events === undefined)
       .map((operation) => `${operation.operationId} (${operation.method} ${operation.path})`);
     ok(undeclared.length === 0, `Operations without x-fundus-events:\n  ${undeclared.join("\n  ")}`);
   });

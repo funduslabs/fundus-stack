@@ -1,17 +1,15 @@
 import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
 import type { ContractState } from "../interfaces/ContractState.ts";
-
-/** The contract state of each scenario's world. */
-const states = new WeakMap<ExchangeWorld, ContractState>();
+import { useContractStates } from "../clients/useContractStates.ts";
 
 /**
  * The state the contract steps keep for a scenario, created on first use.
  */
 export function contractStateOf(world: ExchangeWorld): ContractState {
-  let state = states.get(world);
+  let state = useContractStates().get(world);
   if (state === undefined) {
     state = { sweep: [] };
-    states.set(world, state);
+    useContractStates().set(world, state);
   }
   return state;
 }

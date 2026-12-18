@@ -6,6 +6,7 @@ import type { ServiceProcessInput } from "../interfaces/ServiceProcessInput.ts";
 import { waitUntil } from "./waitUntil.ts";
 import { probeLiveness } from "./probeLiveness.ts";
 import { stopProcess } from "./stopProcess.ts";
+import { inheritedEnvironment } from "../config/inheritedEnvironment.ts";
 
 /** How long the service may take to answer its liveness check, in milliseconds. */
 const START_TIMEOUT_MS = 30_000;
@@ -16,9 +17,11 @@ const START_TIMEOUT_MS = 30_000;
  * and they would keep dialling the ports of the run, which `findFreePort`
  * hands to the next run.
  */
-const EXIT_WITH_PARENT = `data:text/javascript,${encodeURIComponent(
-  "const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) process.exit(1); }, 1000).unref();",
-)}`;
+function exitWithParent(): string {
+  return `data:text/javascript,${encodeURIComponent(
+    "const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) process.exit(1); }, 1000).unref();",
+  )}`;
+}
 
 /**
  * Starts a service as a real process from its build output (ADR G-0013
@@ -36,11 +39,11 @@ export async function startServiceProcess(input: ServiceProcessInput): Promise<S
   const child = spawn(process.execPath, [input.entry], {
     cwd: input.workingDirectory,
     env: {
-      ...process.env,
+      ...inheritedEnvironment(),
       ...input.environment,
       PORT: String(input.port),
       NODE_V8_COVERAGE: input.v8CoverageDirectory,
-      NODE_OPTIONS: `--enable-source-maps --import=${EXIT_WITH_PARENT}`,
+      NODE_OPTIONS: `--enable-source-maps --import=${exitWithParent()}`,
     },
     stdio: ["ignore", log, log],
   });

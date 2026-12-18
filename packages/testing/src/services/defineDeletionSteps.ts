@@ -9,19 +9,17 @@ import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
 import type { DeletionState } from "../interfaces/DeletionState.ts";
 import { requireOption } from "./requireOption.ts";
 import { postWebhookDelivery } from "./postWebhookDelivery.ts";
+import { useDeletionStates } from "../clients/useDeletionStates.ts";
 
 /** The deletion events by what a step calls them. */
 const EVENT_TYPES: Readonly<Record<string, FakeDeletionEventType>> = {
   "its tenant": "platform.tenant.purge_due",
   "the product's data": "platform.product.purge_due",
-};
-
-/** The state of each scenario's world. */
-const states = new WeakMap<ExchangeWorld, DeletionState>();
+} as const;
 
 /** What the scenario of a world holds. */
 function stateOf(world: ExchangeWorld): DeletionState {
-  const state = states.get(world);
+  const state = useDeletionStates().get(world);
   ok(state, "The service holds no data yet; a Given step must come first.");
   return state;
 }
@@ -74,7 +72,7 @@ export function defineDeletionSteps(options: ContractStepsInput): void {
       tenantIds[organization] = tenantId;
       held.set(tenantId, counts);
     }
-    states.set(this, { tenantIds, held });
+    useDeletionStates().set(this, { tenantIds, held });
   });
 
   When(

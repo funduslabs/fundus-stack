@@ -1,8 +1,6 @@
 import { z } from "zod";
 import type { ApiResponse } from "../interfaces/ApiResponse.ts";
-
-/** zod schemas already built, by the JSON Schema they come from. */
-const built = new WeakMap<object, z.ZodType>();
+import { useBuiltSchemas } from "../clients/useBuiltSchemas.ts";
 
 /**
  * The zod schema of a documented response body for the media type the
@@ -16,9 +14,9 @@ export function documentedSchemaOf(
   const mediaType = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
   const jsonSchema = response.content[mediaType] ?? Object.values(response.content)[0];
   if (jsonSchema === undefined) return undefined;
-  const cached = built.get(jsonSchema);
+  const cached = useBuiltSchemas().get(jsonSchema);
   if (cached !== undefined) return cached;
   const schema = z.fromJSONSchema(jsonSchema);
-  built.set(jsonSchema, schema);
+  useBuiltSchemas().set(jsonSchema, schema);
   return schema;
 }

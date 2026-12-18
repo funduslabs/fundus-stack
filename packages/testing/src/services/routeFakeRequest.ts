@@ -23,23 +23,25 @@ const PLATFORM_API = "/api/platform/v1";
 const PROXY_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
 
 /** The operations of the platform API the fake platform serves, by `<method> <path>`. */
-const OPERATIONS: Readonly<Record<string, (input: FakeRequest) => Promise<IResult<void, FakeError>>>> = {
-  [`GET ${PLATFORM_API}/auth/oauth/jwks`]: getJwks,
-  [`POST ${PLATFORM_API}/auth/oauth/token`]: postToken,
-  [`POST ${PLATFORM_API}/authz/evaluations`]: postEvaluations,
-  [`GET ${PLATFORM_API}/authz/resources`]: getAuthorizedResources,
-  [`POST ${PLATFORM_API}/authz/subject-evaluations`]: postSubjectEvaluations,
-  [`GET ${PLATFORM_API}/authz/subject-resources`]: getSubjectResources,
-  [`GET ${PLATFORM_API}/authz/relationships`]: getRelationships,
-  [`POST ${PLATFORM_API}/authz/relationship-updates`]: postRelationshipUpdates,
-  [`DELETE ${PLATFORM_API}/authz/relationships`]: deleteRelationships,
-  [`POST ${PLATFORM_API}/events`]: postEvents,
-  [`POST ${PLATFORM_API}/deletion-confirmations`]: postDeletionConfirmation,
-  [`GET ${PLATFORM_API}/deletion-confirmations/platform.tenant.purge_due`]: (input) =>
-    getDeletionConfirmation(input, "platform.tenant.purge_due"),
-  [`GET ${PLATFORM_API}/deletion-confirmations/platform.product.purge_due`]: (input) =>
-    getDeletionConfirmation(input, "platform.product.purge_due"),
-};
+function operations(): Readonly<Record<string, (input: FakeRequest) => Promise<IResult<void, FakeError>>>> {
+  return {
+    [`GET ${PLATFORM_API}/auth/oauth/jwks`]: getJwks,
+    [`POST ${PLATFORM_API}/auth/oauth/token`]: postToken,
+    [`POST ${PLATFORM_API}/authz/evaluations`]: postEvaluations,
+    [`GET ${PLATFORM_API}/authz/resources`]: getAuthorizedResources,
+    [`POST ${PLATFORM_API}/authz/subject-evaluations`]: postSubjectEvaluations,
+    [`GET ${PLATFORM_API}/authz/subject-resources`]: getSubjectResources,
+    [`GET ${PLATFORM_API}/authz/relationships`]: getRelationships,
+    [`POST ${PLATFORM_API}/authz/relationship-updates`]: postRelationshipUpdates,
+    [`DELETE ${PLATFORM_API}/authz/relationships`]: deleteRelationships,
+    [`POST ${PLATFORM_API}/events`]: postEvents,
+    [`POST ${PLATFORM_API}/deletion-confirmations`]: postDeletionConfirmation,
+    [`GET ${PLATFORM_API}/deletion-confirmations/platform.tenant.purge_due`]: (input) =>
+      getDeletionConfirmation(input, "platform.tenant.purge_due"),
+    [`GET ${PLATFORM_API}/deletion-confirmations/platform.product.purge_due`]: (input) =>
+      getDeletionConfirmation(input, "platform.product.purge_due"),
+  };
+}
 
 /**
  * Hands a request to its operation, or to the proxy for `/api/<slug>/…`
@@ -64,7 +66,7 @@ export async function routeFakeRequest(input: FakeRequest): Promise<void> {
 
 /** Answers a request with its operation or the proxy. */
 function answer(input: FakeRequest): Promise<IResult<void, FakeError>> {
-  const operation = OPERATIONS[`${input.request.method ?? "GET"} ${input.url.pathname}`];
+  const operation = operations()[`${input.request.method ?? "GET"} ${input.url.pathname}`];
   if (operation !== undefined) return operation(input);
   const match = PROXY_PATH.exec(input.url.pathname);
   if (match?.[1] === input.state.manifest.slug) return proxyToProduct({ ...input, path: match[2] ?? "/" });

@@ -1,5 +1,5 @@
 /** Largest timestamp of a UUIDv7: 48 bits of milliseconds. */
-const MAX_TIME = 2 ** 48 - 1;
+const MAX_TIME = 281_474_976_710_655;
 
 /**
  * Creates a UUIDv7 (RFC 9562), the id of every resource (§ 8.7 (1) of the

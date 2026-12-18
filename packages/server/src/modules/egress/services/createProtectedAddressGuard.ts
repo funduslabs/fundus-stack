@@ -7,11 +7,6 @@ import type { ProtectedAddressGuard } from "../interfaces/ProtectedAddressGuard.
 import type { ProtectedAddressGuardInput } from "../interfaces/ProtectedAddressGuardInput.ts";
 import { resolveHostAddresses } from "./resolveHostAddresses.ts";
 
-/** Loopback, removed from the protected addresses with `allowLoopback`. */
-const loopback = new BlockList();
-loopback.addSubnet("127.0.0.0", 8, "ipv4");
-loopback.addAddress("::1", "ipv6");
-
 /**
  * An address guard that also refuses the service's own infrastructure:
  * `protectedHosts` are resolved at start and every `refreshIntervalMs`,
@@ -110,5 +105,9 @@ async function untilSettledOrAborted(promise: Promise<void>, signal: AbortSignal
 
 /** Whether an address is loopback, IPv4 written as IPv6 included. */
 function isLoopback(address: string): boolean {
+  // Loopback, removed from the protected addresses with `allowLoopback`.
+  const loopback = new BlockList();
+  loopback.addSubnet("127.0.0.0", 8, "ipv4");
+  loopback.addAddress("::1", "ipv6");
   return loopback.check(address, address.includes(":") ? "ipv6" : "ipv4");
 }

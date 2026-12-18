@@ -1,3 +1,4 @@
+import { type IMemoized, memoize } from "@fundusstack/core";
 import { BlockList } from "node:net";
 
 /**
@@ -7,9 +8,9 @@ import { BlockList } from "node:net";
  * and their IPv6 counterparts including unique-local addresses and the
  * local-use IPv4/IPv6 translation prefix (RFC 8215).
  */
-export const privateAddresses: BlockList = createPrivateAddresses();
+export const usePrivateAddresses: IMemoized<BlockList> = memoize(createPrivateAddresses);
 
-/** Builds the block list once. */
+/** Builds the block list. */
 function createPrivateAddresses(): BlockList {
   const list = new BlockList();
   const ipv4: readonly [string, number][] = [

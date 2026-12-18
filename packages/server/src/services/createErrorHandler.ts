@@ -9,7 +9,7 @@ import type { ErrorHandlerInput } from "../interfaces/ErrorHandlerInput.ts";
 import { responseErrorOf } from "../errors/responseErrorOf.ts";
 
 /** The error format of a route that declares none. */
-const JSON_API_ERRORS: ErrorFormat = { kind: "jsonApi", contentType: jsonApiMediaType };
+const JSON_API_ERRORS: ErrorFormat = { kind: "jsonApi", contentType: jsonApiMediaType } as const;
 
 /**
  * Creates the service's Nitro `errorHandler`: every error of a route, a

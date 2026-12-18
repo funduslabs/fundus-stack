@@ -17,16 +17,16 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
 const BASIC_PATTERN = /^Basic\s+(\S+)$/iu;
 
 /** Headers of every token response. */
-const NO_STORE = { "cache-control": "no-store" };
+const NO_STORE = { "cache-control": "no-store" } as const;
 
 /** The grant type of RFC 8693. */
 const TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange";
 
 /** The token types of RFC 8693 that name a JWT of the platform. */
-const SUBJECT_TOKEN_TYPES = new Set([
+const SUBJECT_TOKEN_TYPES: readonly string[] = [
   "urn:ietf:params:oauth:token-type:access_token",
   "urn:ietf:params:oauth:token-type:jwt",
-]);
+] as const;
 
 /** The receiver of a JWT when the request names none: the platform. */
 const PLATFORM = "platform";
@@ -36,7 +36,7 @@ const PLATFORM = "platform";
  * itself, and the gateway, whose way out a service calls with a JWT of
  * `aud` `gateway` (policy § 9.5 (6)).
  */
-const RECEIVERS: ReadonlySet<string> = new Set([PLATFORM, "gateway"]);
+const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
 
 /**
  * `POST /api/platform/v1/auth/oauth/token` with the two grants of a service
@@ -78,7 +78,7 @@ export async function postToken(input: FakeRequest): Promise<IResult<void, FakeE
     return ok(undefined);
   }
   const audience = form.get("audience") ?? PLATFORM;
-  if (!RECEIVERS.has(audience)) {
+  if (!RECEIVERS.includes(audience)) {
     refuse(response, "invalid_target", "the fake platform knows no other receiver than platform and gateway");
     return ok(undefined);
   }
@@ -137,7 +137,7 @@ async function exchangedClaims(
   form: URLSearchParams,
 ): Promise<Readonly<Record<string, unknown>> | "invalid_grant" | "invalid_target"> {
   const subjectToken = form.get("subject_token");
-  if (subjectToken === null || !SUBJECT_TOKEN_TYPES.has(form.get("subject_token_type") ?? "")) {
+  if (subjectToken === null || !SUBJECT_TOKEN_TYPES.includes(form.get("subject_token_type") ?? "")) {
     return "invalid_grant";
   }
   const subject = await state.signer.verify(subjectToken, state.manifest.slug);

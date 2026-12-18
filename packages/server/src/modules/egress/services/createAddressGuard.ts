@@ -14,7 +14,7 @@ import type { CheckedAgentInput } from "../interfaces/CheckedAgentInput.ts";
 import { toConnectionError } from "../errors/toConnectionError.ts";
 
 /** The loopback entries of `alwaysForbiddenNetworks`. */
-const LOOPBACK = new Set(["127.0.0.0/8", "::1/128"]);
+const LOOPBACK: readonly string[] = ["127.0.0.0/8", "::1/128"] as const;
 
 /**
  * Guards a service's outbound connections against server-side request
@@ -32,7 +32,7 @@ export function createAddressGuard(
 ): IResult<AddressGuard, IError<"invalid_config">> {
   const blockList = new BlockList();
   const fixed = alwaysForbiddenNetworks.filter(
-    (entry) => !(input.allowLoopback === true && LOOPBACK.has(entry)),
+    (entry) => !(input.allowLoopback === true && LOOPBACK.includes(entry)),
   );
   const nat64Prefixes: number[][] = [];
   for (const prefix of input.nat64Prefixes ?? []) {
