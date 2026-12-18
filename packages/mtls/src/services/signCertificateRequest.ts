@@ -1,6 +1,6 @@
 import { err, type IError, type IResult } from "@fundusstack/core";
-import type { ISignCertificateRequestArgs } from "./interfaces/ISignCertificateRequestArgs.ts";
-import type { ISignedCertificate } from "./interfaces/ISignedCertificate.ts";
+import type { ISignCertificateRequestArgs } from "../interfaces/ISignCertificateRequestArgs.ts";
+import type { ISignedCertificate } from "../interfaces/ISignedCertificate.ts";
 import { signPublicKey } from "./signPublicKey.ts";
 import { loadX509 } from "./loadX509.ts";
 

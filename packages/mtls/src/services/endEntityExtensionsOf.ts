@@ -1,5 +1,5 @@
 import type { Extension } from "@peculiar/x509";
-import type { IEndEntityExtensionsOfArgs } from "./interfaces/IEndEntityExtensionsOfArgs.ts";
+import type { IEndEntityExtensionsOfArgs } from "../interfaces/IEndEntityExtensionsOfArgs.ts";
 import { loadX509 } from "./loadX509.ts";
 
 /**

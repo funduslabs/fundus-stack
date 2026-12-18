@@ -1,8 +1,8 @@
 import { Agent } from "node:https";
-import type { ITlsIdentity } from "./interfaces/ITlsIdentity.ts";
-import type { IMtlsAgent } from "./interfaces/IMtlsAgent.ts";
-import type { ITlsMaterial } from "./interfaces/ITlsMaterial.ts";
-import { tlsMaterialOf } from "./tlsMaterialOf.ts";
+import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
+import type { IMtlsAgent } from "../interfaces/IMtlsAgent.ts";
+import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
+import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
 
 /**
  * HTTPS agents for `node:https` requests over mutual TLS: each presents the

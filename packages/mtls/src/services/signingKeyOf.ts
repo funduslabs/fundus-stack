@@ -1,5 +1,5 @@
 import type { KeyObject } from "node:crypto";
-import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
+import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 
 /**
  * The WebCrypto key that signs with a private key.

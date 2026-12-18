@@ -1,6 +1,6 @@
 import type { KeyObject } from "node:crypto";
-import type { IPrivateKey } from "./interfaces/IPrivateKey.ts";
-import { privateKeyMaterial } from "./privateKeyMaterial.ts";
+import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
+import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
 
 /**
  * Makes the private key object of this package for a key.

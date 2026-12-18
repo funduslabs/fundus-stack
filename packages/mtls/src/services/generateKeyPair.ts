@@ -1,4 +1,4 @@
-import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
+import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 
 /**
  * Generates an ECDSA P-256 key pair whose private key can be exported.

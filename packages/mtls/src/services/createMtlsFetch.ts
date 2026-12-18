@@ -1,9 +1,9 @@
 import { Agent, fetch as undiciFetch } from "undici";
-import type { IMtlsFetch } from "./interfaces/IMtlsFetch.ts";
-import type { IMtlsRequestInit } from "./interfaces/IMtlsRequestInit.ts";
-import type { ITlsIdentity } from "./interfaces/ITlsIdentity.ts";
-import type { ITlsMaterial } from "./interfaces/ITlsMaterial.ts";
-import { tlsMaterialOf } from "./tlsMaterialOf.ts";
+import type { IMtlsFetch } from "../interfaces/IMtlsFetch.ts";
+import type { IMtlsRequestInit } from "../interfaces/IMtlsRequestInit.ts";
+import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
+import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
+import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
 import { toResponseBody } from "./toResponseBody.ts";
 
 /**

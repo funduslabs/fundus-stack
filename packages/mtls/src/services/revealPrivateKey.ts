@@ -1,6 +1,6 @@
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import type { IPrivateKey } from "./interfaces/IPrivateKey.ts";
-import { privateKeyMaterial } from "./privateKeyMaterial.ts";
+import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
+import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
 
 /**
  * Returns the material of a private key as PKCS #8 PEM, to store it
