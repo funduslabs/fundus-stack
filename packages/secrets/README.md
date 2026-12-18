@@ -220,6 +220,7 @@ const created = createOAuthConnectionClient({
   keyRing: config.connections.encryptionKeys,
   secretResolver,
   isAllowedUrl: (url) => allowedTargetHosts.has(url.host), // the product's egress policy
+  wayOut: createWayOutFetch({ wayOutUrl, token: () => gatewayTokenOf(tenantId) }), // @fundusstack/server
 });
 if (!created.isOk) return created;
 const oauth = created.value;
@@ -269,18 +270,15 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   resource metadata needs a configured `issuer`; no resource indicator
   is sent to it then.
 - **Requests.** HTTPS only, no redirects, a timeout (`timeout`, default
-  10 s), bodies up to 1 MiB. Internal addresses are refused: as IP
-  literals, `localhost` names, and the resolved addresses of a host name
-  right before the call. Loopback (plain HTTP included) only with
-  `allowLoopback`, for development. `isAllowedUrl` is required: the
-  product's egress policy, e.g. an allowlist of target hosts. As the
-  request resolves the name again, DNS rebinding is only fully stopped by
-  an allowlist or an egress proxy.
-- **Way out.** With `wayOut` every request leaves through
+  10 s), bodies up to 1 MiB. Loopback hosts are refused, but with
+  `allowLoopback` (plain HTTP included), for tests. `isAllowedUrl` is
+  required: the product's egress policy, e.g. an allowlist of target hosts.
+- **Way out.** `wayOut` is required: every request leaves through
   `service-gateway` (policy § 9.5 (6)) and the service connects to no URL a
   tenant entered. The gateway checks the address it connects to, so private
   addresses are accepted unless it blocks them, and DNS rebinding cannot
-  slip through. Make one client per tenant with that tenant's JWT:
+  slip through; a refused address is `oauth_url_forbidden`. Make one client
+  per tenant with that tenant's JWT:
 
   ```ts
   createOAuthConnectionClient({
@@ -328,18 +326,18 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   and writes back what changed; both return a result with the same object
   when it is already under the active key. Then drop the previous ring.
 
-| Error code                   | Meaning                                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------------- |
-| `oauth_grant_invalid`        | `invalid_grant` or no refresh token: revoked or expired; mark the connection broken (409) |
-| `oauth_client_invalid`       | The target refused the client (`invalid_client`); register again or fix the secret        |
-| `oauth_state_invalid`        | The `state` was changed, expired, or belongs to another person, target or client          |
-| `oauth_callback_invalid`     | No `state` or `code`, or the response names another issuer                                |
-| `oauth_authorization_denied` | The person or the target declined; `cause.error` holds the OAuth error code               |
-| `oauth_discovery_failed`     | No metadata, malformed metadata, or metadata for another resource or issuer               |
-| `oauth_target_unsupported`   | No `S256` PKCE, no code flow, or no registration endpoint for `registerClient`            |
-| `oauth_url_forbidden`        | A URL is not HTTPS, holds user info or a fragment, or `isAllowedUrl` refused it           |
-| `oauth_target_rejected`      | Another OAuth error, or a malformed response                                              |
-| `oauth_target_unavailable`   | Network failure, timeout, redirect or `5xx` (503)                                         |
+| Error code                   | Meaning                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `oauth_grant_invalid`        | `invalid_grant` or no refresh token: revoked or expired; mark the connection broken (409)                |
+| `oauth_client_invalid`       | The target refused the client (`invalid_client`); register again or fix the secret                       |
+| `oauth_state_invalid`        | The `state` was changed, expired, or belongs to another person, target or client                         |
+| `oauth_callback_invalid`     | No `state` or `code`, or the response names another issuer                                               |
+| `oauth_authorization_denied` | The person or the target declined; `cause.error` holds the OAuth error code                              |
+| `oauth_discovery_failed`     | No metadata, malformed metadata, or metadata for another resource or issuer                              |
+| `oauth_target_unsupported`   | No `S256` PKCE, no code flow, or no registration endpoint for `registerClient`                           |
+| `oauth_url_forbidden`        | A URL is not HTTPS, is loopback, holds user info or a fragment, `isAllowedUrl` or the way out refused it |
+| `oauth_target_rejected`      | Another OAuth error, or a malformed response                                                             |
+| `oauth_target_unavailable`   | Network failure, timeout, redirect or `5xx` (503)                                                        |
 
 Errors carry known OAuth error codes only and URLs as their origin, never
 `error_description`, a token, or a URL's path, query or user info.

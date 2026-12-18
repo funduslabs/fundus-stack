@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { useInternalAddresses } from "../clients/useInternalAddresses.ts";
+import { useLoopbackAddresses } from "../clients/useLoopbackAddresses.ts";
 
 /**
  * Whether a URL's hostname is the loopback interface: `localhost`, a
@@ -13,5 +13,5 @@ export function isLoopbackHost(hostname: string): boolean {
   if (host === "localhost" || host.endsWith(".localhost")) return true;
   const family = isIP(host);
   if (family === 0) return false;
-  return useInternalAddresses().loopback.check(host, family === 4 ? "ipv4" : "ipv6");
+  return useLoopbackAddresses().check(host, family === 4 ? "ipv4" : "ipv6");
 }

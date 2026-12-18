@@ -30,7 +30,8 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  *
  * ```ts
  * const keyRing = await dataKeys.keyRingOf(tenantId);
- * const oauth = createOAuthConnectionClient({ keyRing, secretResolver, isAllowedUrl: (url) => allowedHosts.has(url.host) });
+ * const wayOut = createWayOutFetch({ wayOutUrl, token: () => gatewayTokenOf(tenantId) });
+ * const oauth = createOAuthConnectionClient({ keyRing, secretResolver, wayOut, isAllowedUrl: (url) => allowedHosts.has(url.host) });
  * const target = await oauth.discoverOAuthTarget({ resource: "https://mcp.vendor.example/mcp", wwwAuthenticate });
  * const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
  * ```
@@ -47,7 +48,7 @@ export function createOAuthConnectionClient(
     keyRing: config.keyRing,
     previousKeyRings: config.previousKeyRings ?? [],
     ...(config.secretResolver === undefined ? {} : { secretResolver: config.secretResolver }),
-    ...(config.wayOut === undefined ? {} : { wayOut: config.wayOut }),
+    wayOut: config.wayOut,
     timeout,
     authorizationTtl,
     isAllowedUrl: config.isAllowedUrl,

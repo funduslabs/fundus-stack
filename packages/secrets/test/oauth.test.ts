@@ -215,12 +215,16 @@ function stubAuthorizationServer(options: StubOAuthOptions = {}) {
 /** The stub's type. */
 type Stub = ReturnType<typeof stubAuthorizationServer>;
 
+/** A way out that calls the target directly, as the gateway would for an allowed address. */
+const directWayOut: OAuthWayOut = async (url, init) => ok(await fetch(url, init));
+
 /** A client with the test key ring, allowed to call the stub on loopback. */
 function oauthClient(overrides: Partial<OAuthConnectionClientConfig> = {}) {
   return createOAuthConnectionClient({
     keyRing,
     allowLoopback: true,
     isAllowedUrl: () => true,
+    wayOut: directWayOut,
     ...overrides,
   });
 }
@@ -456,37 +460,29 @@ describe("discoverOAuthTarget", () => {
     });
   });
 
-  it("refuses plain HTTP, internal addresses, loopback by default and URLs the product forbids", async () => {
+  it("refuses plain HTTP, loopback by default and URLs the product forbids", async () => {
     const discover = (resource: string, client = oauthClient()) =>
       errorOf(() => client.discoverOAuthTarget({ resource }));
+    const strict = oauthClient({ allowLoopback: false });
     expect(await discover("http://mcp.example.com/mcp")).toMatchObject({
       message: "The resource must use HTTPS.",
     });
-    for (const internal of [
+    for (const loopback of [
       "https://localhost./mcp",
-      "https://198.18.0.1/",
-      "https://10.1.2.3/mcp",
-      "https://[fd00::1]/mcp",
-      "https://[::ffff:192.168.0.1]/",
       "https://localhost/",
+      "https://app.localhost/",
+      "https://127.0.0.2/mcp",
+      "https://[::1]/mcp",
+      "https://[::ffff:127.0.0.1]/",
     ]) {
-      expect(
-        await discover(internal, createOAuthConnectionClient({ keyRing, isAllowedUrl: () => true })),
-      ).toMatchObject({
+      expect(await discover(loopback, strict)).toMatchObject({
         code: "oauth_url_forbidden",
-        message: "The resource must not be an internal address.",
+        message: "The resource must not be a loopback address.",
       });
     }
-    const stub = stubAuthorizationServer({
-      resourceMetadata: { authorization_servers: ["https://169.254.169.254"] },
-    });
-    expect(
-      await discover(`${stub.base}/mcp`, createOAuthConnectionClient({ keyRing, isAllowedUrl: () => true })),
-    ).toMatchObject({
-      message: "The resource must not be an internal address.",
-    });
-    expect(await discover(`${stub.base}/mcp`)).toMatchObject({
-      message: "The issuer must not be an internal address.",
+    const stub = stubAuthorizationServer();
+    expect(await discover(`${stub.base}/mcp`, strict)).toMatchObject({
+      message: "The resource must not be a loopback address.",
     });
     const forbidding = oauthClient({ isAllowedUrl: (url) => url.hostname !== "127.0.0.1" });
     expect(await discover(`${stub.base}/mcp`, forbidding)).toMatchObject({
@@ -494,7 +490,7 @@ describe("discoverOAuthTarget", () => {
     });
   });
 
-  it("sends every call through the way out when there is one", async () => {
+  it("sends every call through the way out", async () => {
     const stub = stubAuthorizationServer();
     const redirects: string[] = [];
     const wayOut: OAuthWayOut = async (url, init) => {
@@ -524,7 +520,7 @@ describe("discoverOAuthTarget", () => {
       };
       return createOAuthConnectionClient({ keyRing, isAllowedUrl: () => true, wayOut });
     };
-    // Without a way out the client refuses this address itself (the test above).
+    // A private address is the way out's to refuse or to reach.
     expect(await discover("https://10.0.0.5/mcp", answering("bad_gateway"))).toMatchObject({
       code: "oauth_target_unavailable",
     });
