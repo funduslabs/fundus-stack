@@ -326,3 +326,155 @@ void describe("fundus/module-state", () => {
     deepStrictEqual(lines("package-x/src/components/Card.tsx", "const meta = { title: 'Card' };\n"), [1]);
   });
 });
+
+void describe("fundus/names", () => {
+  const lines = (path: string, source: string): number[] => reported("names", path, source);
+
+  void it("requires I<Name> for interfaces and type aliases, but not in an augmentation", () => {
+    const source = [
+      "export interface IUser {}",
+      "export interface User {}",
+      'export type Kind = "a" | "b";',
+      'export type IKind = "a" | "b";',
+      'declare module "h3" {',
+      "  interface H3EventContext {}",
+      "}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/interfaces/IUser.ts", source), [2, 3]);
+  });
+
+  void it("forbids the suffixes of arguments other than Args", () => {
+    const source = [
+      "export interface ICreateUserArgs {}",
+      "export interface ICreateUserInput {}",
+      "export interface IServerOptions {}",
+      "export interface IListParams {}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/interfaces/ICreateUserArgs.ts", source), [2, 3, 4]);
+  });
+
+  void it("requires an exported function's arguments interface to be named after it", () => {
+    const source = [
+      "export function createUser(args: ICreateUserArgs): void {}",
+      "export function deleteUser(args: ICreateUserArgs): void {}",
+      "export const readUser = (args: IReadUserArgs): void => {};",
+      "export const listUsers = (args: IReadUserArgs): void => {};",
+      "function helper(args: ICreateUserArgs): void {}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/createUser.ts", source), [2, 4]);
+  });
+
+  void it("requires T<Name> for type parameters, but not for keys of mapped types or inferred types", () => {
+    const source = [
+      "export function first<TValue>(values: readonly TValue[]): TValue | undefined {",
+      "  return values[0];",
+      "}",
+      "export function last<T>(values: readonly T[]): T | undefined {",
+      "  return values.at(-1);",
+      "}",
+      "export type IKeys<TValue> = { [K in keyof TValue]: TValue[K] };",
+      "export type IItem<TList> = TList extends readonly (infer U)[] ? U : never;",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/first.ts", source), [4]);
+  });
+
+  void it("requires UPPER_SNAKE_CASE for module-level constants of literals only", () => {
+    const source = [
+      'import { handler } from "./handler.ts";',
+      "const MAX_RETRIES = 3;",
+      "const maxRetries = 3;",
+      'const methods = ["GET", "HEAD"] as const;',
+      "const HANDLERS = { handler } as const;",
+      "const handlers = { handler } as const;",
+      "const double = (value: number): number => value * 2;",
+      "export function f(): number {",
+      "  const local = 3;",
+      "  return local;",
+      "}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/constants/MAX_RETRIES.ts", source), [3, 4, 6]);
+  });
+
+  void it("requires is, has, can or should for booleans whose type or value is written", () => {
+    const source = [
+      'import { z } from "zod";',
+      "export interface IFlags {",
+      "  readonly isEnabled: boolean;",
+      "  readonly enabled?: boolean;",
+      "  readonly granted: true;",
+      "  readonly count: number;",
+      "}",
+      "export function f(isDone: boolean, done: boolean, value = false): void {",
+      "  const hasItems = value === true;",
+      "  const ready = !isDone;",
+      "  const valid: boolean = done;",
+      "  const total = 1 + 2;",
+      "}",
+      "export const flagsSchema = z.object({",
+      "  canWrite: z.boolean(),",
+      "  write: z.boolean().default(false),",
+      '  "filter[enabled]": z.coerce.boolean(),',
+      "});",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/f.ts", source), [4, 5, 8, 8, 10, 11, 16, 17]);
+  });
+});
+
+void describe("fundus/types", () => {
+  const lines = (path: string, source: string): number[] => reported("types", path, source);
+
+  void it("allows only the kinds of type alias of § 7.7 (1)", () => {
+    const source = [
+      'import type { z } from "zod";',
+      'export type IKind = "a" | "b";',
+      "export type IBoth = IA & IB;",
+      "export type IPair = readonly [string, number];",
+      "export type IId = string;",
+      "export type IUser = z.infer<typeof userSchema>;",
+      'export type IName = Pick<IUser, "name">;',
+      "export type IKey = keyof typeof KEYS;",
+      "export type IRenamed = IUser;",
+      "export type IHandler = (value: string) => void;",
+      'export type IMember = IUser["name"];',
+      "export type IOutput = z.output<typeof userSchema>;",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/interfaces/IKind.ts", source), [9, 10, 11, 12]);
+  });
+
+  void it("requires readonly properties and readonly arrays in interfaces and parameters", () => {
+    const source = [
+      "export interface IUser {",
+      "  readonly id: string;",
+      "  name: string;",
+      "  readonly roles: string[];",
+      "  readonly tags: readonly string[];",
+      "  readonly pairs: Array<string>;",
+      "  [key: string]: unknown;",
+      "}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/interfaces/IUser.ts", source), [3, 4, 6, 7]);
+    const parameters = [
+      "export function f(values: string[], other: readonly string[]): string[] {",
+      "  const local: string[] = [];",
+      "  return [...values, ...other, ...local];",
+      "}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/f.ts", parameters), [1]);
+  });
+
+  void it("requires interfaces and type aliases to lie in interfaces/, except in declarations", () => {
+    const source = "export interface IUser {\n  readonly id: string;\n}\n";
+    deepStrictEqual(lines("package-x/src/interfaces/IUser.ts", source), []);
+    deepStrictEqual(lines("package-x/src/services/IUser.ts", source), [1]);
+    deepStrictEqual(lines("package-x/src/env.d.ts", source), []);
+  });
+});
