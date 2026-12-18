@@ -1,0 +1,22 @@
+import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
+import type { FakeDeletionInput } from "../interfaces/FakeDeletionInput.ts";
+
+/**
+ * The event the platform sends when it deletes an organisation's data of the
+ * product (`platform.tenant.purge_due` or the product's deletion).
+ *
+ * @param input - The organisation and the type of the event.
+ * @param slug - The slug of the product.
+ * @returns The event.
+ */
+export function deletionEventOf(input: FakeDeletionInput, slug: string): EventEnvelope {
+  const { tenantId, eventType } = input;
+  return {
+    id: createUuidV7(),
+    type: eventType,
+    tenantId,
+    occurredAt: new Date().toISOString(),
+    actor: { type: "system" },
+    data: eventType === "platform.tenant.purge_due" ? { tenantId } : { tenantId, productId: slug },
+  };
+}

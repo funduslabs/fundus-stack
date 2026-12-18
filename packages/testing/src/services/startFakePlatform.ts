@@ -1,36 +1,30 @@
-import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
-  composeSchema,
-  deleteRelationships,
   schemaFragmentProblemOf,
   spiceDbPermissionNameOf,
-  writeRelationships,
   writeSchema,
   type Relationship,
 } from "@fundusstack/authz";
 import { createUuidV7, type IResult } from "@fundusstack/core";
 import { namespaceOf, validateManifest } from "@fundusstack/manifest";
-import { startSpiceDb } from "./startSpiceDb.ts";
 import type { FakePlatform } from "../interfaces/FakePlatform.ts";
 import type { FakePlatformInput } from "../interfaces/FakePlatformInput.ts";
 import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
 import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
-import type { IssuedToken } from "../interfaces/IssuedToken.ts";
-import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";
-import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 import { createFakeSigner } from "./createFakeSigner.ts";
+import { deletionEventOf } from "./deletionEventOf.ts";
+import { fakePlatformSchemaOf } from "./fakePlatformSchemaOf.ts";
 import { fakeTenantRelationships } from "./fakeTenantRelationships.ts";
+import { deleteFakeRelationships } from "./deleteFakeRelationships.ts";
+import { hasEnabledProduct } from "./hasEnabledProduct.ts";
+import { issueFakeToken } from "./issueFakeToken.ts";
 import { mintProductJwt } from "./mintProductJwt.ts";
-import { platformPermissions } from "../constants/platformPermissions.ts";
+import { productPrincipalsOf } from "./productPrincipalsOf.ts";
 import { routeFakeRequest } from "./routeFakeRequest.ts";
-
-/** Most updates of one SpiceDB write. */
-const WRITE_BATCH_SIZE = 1000;
-
-/** The definitions of the base schema, whose relationships `reset` deletes. */
-const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "product"];
+import { startSpiceDb } from "./startSpiceDb.ts";
+import { touchRelationships } from "./touchRelationships.ts";
+import { writeProductEnabled } from "./writeProductEnabled.ts";
 
 /**
  * Starts the fake platform for one product's black-box tests (ADR G-0013
@@ -71,28 +65,8 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     writeQueue: { tail: Promise.resolve() },
     events: [],
   };
-  valueOf(
-    await writeSchema(
-      state,
-      composeSchema({
-        permissions: [
-          ...platformPermissions.map((id) => ({ id, namespace: "platform" })),
-          ...["use", ...manifest.permissions.map((permission) => permission.name)].map((name) => ({
-            id: `${manifest.slug}.${name}`,
-            namespace: manifest.slug,
-          })),
-        ],
-        products: [{ namespace, fragment: manifest.schema }],
-      }),
-    ),
-  );
-  const product = { type: "product", id: manifest.slug };
-  /** Every user and service account is a principal of the product, reached while the product is enabled for the organisation. */
-  const productPrincipals: Relationship[] = ["user", "service_account"].map((type) => ({
-    resource: product,
-    relation: "principal",
-    subject: { type, id: "*" },
-  }));
+  valueOf(await writeSchema(state, fakePlatformSchemaOf(manifest, namespace)));
+  const productPrincipals = productPrincipalsOf(manifest.slug);
   const server = createServer((request, response) => {
     void routeFakeRequest({
       state,
@@ -106,25 +80,10 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   const url = `http://127.0.0.1:${port}`;
   state.issuer = `${url}/`;
 
-  /** Writes relationships with `touch`, in batches of SpiceDB's 1000. */
+  /** Writes relationships with `touch`; a failure fails the test. */
   const touch = async (relationships: readonly Relationship[]): Promise<void> => {
-    for (let start = 0; start < relationships.length; start += WRITE_BATCH_SIZE) {
-      valueOf(
-        await writeRelationships(state, {
-          updates: relationships
-            .slice(start, start + WRITE_BATCH_SIZE)
-            .map((relationship) => ({ operation: "touch" as const, relationship })),
-        }),
-      );
-    }
+    valueOf(await touchRelationships(state, relationships));
   };
-
-  /** The relationship that gives the organisation access to the product while it is enabled. */
-  const enabledRelationship = (tenantId: string): Relationship => ({
-    resource: { type: "tenant", id: tenantId },
-    relation: `enabled_${namespace}`,
-    subject: product,
-  });
 
   /** The service account of the product as a subject. */
   const service = { type: "service_account", id: manifest.slug };
@@ -134,22 +93,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
     tenant.enabled = enabled;
-    const member = { resource: { type: "tenant", id: tenantId }, relation: "member", subject: service };
-    valueOf(
-      await writeRelationships(state, {
-        updates: [enabledRelationship(tenantId), member].map((relationship) => ({
-          operation: enabled ? "touch" : "delete",
-          relationship,
-        })),
-      }),
-    );
-  };
-
-  /** Issues an opaque proxy token for what it stands for. */
-  const issueToken = (token: IssuedToken): string => {
-    const value = `fpt_${randomBytes(24).toString("base64url")}`;
-    state.tokens.set(value, token);
-    return value;
+    valueOf(await writeProductEnabled(state, { tenantId, slug: manifest.slug, namespace, enabled }));
   };
 
   await touch(productPrincipals);
@@ -177,15 +121,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
       await setProductEnabled(tenantId, false);
       tenant.deletions.set(eventType, { id: createUuidV7(), confirmedAt: null });
-      return {
-        id: createUuidV7(),
-        type: eventType,
-        tenantId,
-        occurredAt: new Date().toISOString(),
-        actor: { type: "system" },
-        data:
-          eventType === "platform.tenant.purge_due" ? { tenantId } : { tenantId, productId: manifest.slug },
-      };
+      return deletionEventOf({ tenantId, eventType }, manifest.slug);
     },
     finishDeletion: ({ tenantId, eventType }) => {
       if (eventType === "platform.tenant.purge_due") state.tenants.delete(tenantId);
@@ -202,7 +138,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
         id,
         type: principalInput.type,
         tenantId: principalInput.tenantId,
-        token: issueToken({ principalId: id }),
+        token: issueFakeToken(state, { principalId: id }),
       };
       state.principals.set(id, principal);
       await touch(fakeTenantRelationships(principal));
@@ -221,7 +157,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     },
     issueAccessToken: (token) => {
       if (!state.principals.has(token.principalId)) throw new Error(`No principal ${token.principalId}.`);
-      return issueToken(token);
+      return issueFakeToken(state, token);
     },
     writeRelationships: async (relationships) => {
       await touch(relationships);
@@ -231,12 +167,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     mintProductJwt: async (jwt) => valueOf(await mintProductJwt(state, jwt)),
     receivedEvents: () => [...state.events],
     reset: async () => {
-      for (const resourceType of [
-        ...BASE_DEFINITIONS,
-        ...fragmentDefinitionsOf(manifest.schema, namespace),
-      ]) {
-        valueOf(await deleteRelationships(state, { filter: { resourceType } }));
-      }
+      valueOf(await deleteFakeRelationships(state));
       await touch(productPrincipals);
       state.tenants.clear();
       state.principals.clear();
