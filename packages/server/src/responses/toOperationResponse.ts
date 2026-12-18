@@ -1,6 +1,6 @@
 import { computeEtag } from "../jsonApi/computeEtag.ts";
 import { jsonApiMediaType } from "../jsonApi/jsonApiMediaType.ts";
-import type { OperationResponseInput } from "./interfaces/OperationResponseInput.ts";
+import type { ToOperationResponseInput } from "./interfaces/ToOperationResponseInput.ts";
 
 /**
  * Writes a handler result as the response: the documented media type
@@ -9,7 +9,7 @@ import type { OperationResponseInput } from "./interfaces/OperationResponseInput
  * `ETag` header and the handler set none. A streamed result (server-sent
  * events) is passed on unbuffered and uncached.
  */
-export function toOperationResponse(input: OperationResponseInput): Response {
+export function toOperationResponse(input: ToOperationResponseInput): Response {
   const { result, definition } = input;
   const headers = new Headers(result.headers);
   for (const cookie of result.cookies ?? []) headers.append("set-cookie", cookie);

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { ExchangeKeys } from "./interfaces/ExchangeKeys.ts";
 
 /** Prefix of the Valkey keys of the gateway's credential exchange. */
@@ -17,9 +16,4 @@ export function exchangeKeysOf(credentialHash: string): ExchangeKeys {
     cache: `${KEY_PREFIX}cache:${credentialHash}`,
     revoked: `${KEY_PREFIX}revoked:${credentialHash}`,
   };
-}
-
-/** The hash a session ID or opaque token is stored and cached under: SHA-256, base64url. */
-export function hashOfCredential(credential: string): string {
-  return createHash("sha256").update(credential, "utf8").digest("base64url");
 }
