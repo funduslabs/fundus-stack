@@ -3,13 +3,15 @@ import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { IMtlsAgent } from "../interfaces/IMtlsAgent.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
+import { IDLE_CONNECTION_TIMEOUT_MS } from "../constants/IDLE_CONNECTION_TIMEOUT_MS.ts";
 
 /**
  * HTTPS agents for `node:https` requests over mutual TLS: each presents the
  * identity's certificate and accepts a server only with a certificate of
  * the identity's authority for the host name it is asked for. Connections
- * are kept alive. When the files change, the next request gets a new agent
- * and new connections, while requests already running finish on the old
+ * are kept alive and closed once unused for `IDLE_CONNECTION_TIMEOUT_MS`.
+ * When the files change, the next request gets a new agent and new
+ * connections, while requests already running finish on the old
  * agent, which is closed once it has none left. There is no fallback to
  * plain HTTP.
  *
@@ -47,6 +49,7 @@ export function createMtlsAgent(identity: ITlsIdentity): IMtlsAgent | undefined 
 function agentOf(material: ITlsMaterial): Agent {
   return new Agent({
     keepAlive: true,
+    timeout: IDLE_CONNECTION_TIMEOUT_MS,
     cert: material.certificate,
     key: material.privateKey,
     ca: [...material.authorities],
