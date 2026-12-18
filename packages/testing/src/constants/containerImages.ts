@@ -8,4 +8,6 @@ export const containerImages = {
   valkey: "valkey/valkey:9.2.1-alpine",
   mailpit: "axllent/mailpit:v1.34.0",
   vault: "hashicorp/vault:1.20.4",
+  node: "node:24.24.0-alpine3.25",
+  otelCollector: "otel/opentelemetry-collector-contrib:0.120.0",
 } as const;
