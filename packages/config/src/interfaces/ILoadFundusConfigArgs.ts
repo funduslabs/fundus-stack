@@ -3,7 +3,7 @@ import type { z } from "zod";
 /**
  * What {@link loadFundusConfig} needs to read one section of `fundus.config.yaml`.
  */
-export interface LoadFundusConfigInput<TSchema extends z.ZodType> {
+export interface ILoadFundusConfigArgs<TSchema extends z.ZodType> {
   /** The zod schema of the section; its output is what the caller gets. */
   readonly schema: TSchema;
   /** The top-level key of the section, e.g. `platform`. */
