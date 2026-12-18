@@ -1,5 +1,11 @@
 # @fundusstack/storybook
 
+## 0.5.4
+
+### Patch Changes
+
+- c2693f4: The README keeps an app's MSW handlers in its `test/fixtures/`, outside `src/`, and names the story ids of a route's own story file.
+
 ## 0.5.3
 
 ### Patch Changes

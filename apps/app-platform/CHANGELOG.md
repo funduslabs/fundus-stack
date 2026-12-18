@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.15.25
+
+### Patch Changes
+
+- 7cf93dc: A read the platform refuses as unknown or hidden (`403`, `404`) is no longer retried: the page says so at once instead of after about 7 seconds. Other failed reads are still retried three times.
+- @fundusstack/module-sdk@0.41.3
+
 ## 0.15.24
 
 ### Patch Changes

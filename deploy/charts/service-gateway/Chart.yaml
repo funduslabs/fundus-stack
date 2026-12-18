@@ -7,8 +7,8 @@ description: >-
   chart fundus-platform.
 type: application
 # Both follow apps/service-gateway/package.json (scripts/syncChartVersion.ts).
-version: 0.41.2
-appVersion: "0.41.2"
+version: 0.41.3
+appVersion: "0.41.3"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/service-gateway
 sources:

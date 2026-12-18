@@ -1,5 +1,12 @@
 # @fundusstack/service-gateway
 
+## 0.41.3
+
+### Patch Changes
+
+- Updated dependencies [1926442]
+  - @fundusstack/manifest@0.10.0
+
 ## 0.41.2
 
 No changes in this release.

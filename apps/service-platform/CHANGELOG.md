@@ -1,5 +1,19 @@
 # @fundusstack/service-platform
 
+## 0.41.3
+
+### Patch Changes
+
+- 85decc5: Breaking for `@fundusstack/authz`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IRelationship`, `IConsistency`, `ISpiceDbContext`, …); the arguments of a function are `I<Function>Args` (`CheckPermissionInput` → `ICheckPermissionArgs`, `LookupResourcesInput` → `ILookupResourcesArgs`, `SchemaInput` → `IComposeSchemaArgs`, …); the shared arguments of writing and deleting are `IRelationshipWrite` and `IRelationshipDeletion`. `StoredRelationship` is gone: use `IRelationship`. `CheckPermissionResult.allowed` is `isAllowed`. The platform and `testing` follow the renames.
+- 1926442: Breaking for `@fundusstack/manifest`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported type is named `I<Name>` (`IFundusManifest`, `IParsedManifest`, `IManifestIssue`, `ILocalizedText`, …); `FundusManifestInput`, the manifest as a product writes it, is `IFundusManifestSource`. `IManifestNotification` and `IManifestPermission` are `z.infer` of their schemas, and the constants are in UPPER_SNAKE_CASE. `testing` and the platform follow the renames.
+- a4dccfd: Breaking for `@fundusstack/secrets`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`ISecretProvider`, `IResolvedSecret`, `IDataKeys`, `IOAuthTarget`, …); the arguments of a function are `I<Function>Args` (`DataKeysInput` → `ICreateDataKeysArgs`, …), and arguments several functions share have names of their own (`GrantInput` → `IGrantCall`, `DecryptSecretInput` → `IDecryptSecret`). Booleans: `ResolvedSecret.lease.renewable` → `isRenewable`, `RevokeGrantResult.revoked` → `isRevoked`, `OAuthTarget.issParameterSupported` → `isIssParameterSupported`, `allowLoopback` → `isLoopbackAllowed`. The OAuth `state` stores `isIssRequired` instead of `isr`, so an authorization started before the upgrade must be started again. `SecretError` and `KeyManagementError` are interfaces extending `IError`. The other packages and the platform follow the renames.
+- Updated dependencies [85decc5]
+- Updated dependencies [1926442]
+- Updated dependencies [a4dccfd]
+  - @fundusstack/authz@0.10.0
+  - @fundusstack/manifest@0.10.0
+  - @fundusstack/secrets@0.10.0
+
 ## 0.41.2
 
 ### Patch Changes
