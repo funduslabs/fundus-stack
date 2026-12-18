@@ -5,4 +5,6 @@ import type { RequestHandler } from "msw";
  * of its meta's lists by name and keeps the others (Storybook merges
  * parameters object by object, but replaces arrays).
  */
-export type MockApiHandlers = readonly RequestHandler[] | Readonly<Record<string, readonly RequestHandler[]>>;
+export type IMockApiHandlers =
+  | readonly RequestHandler[]
+  | Readonly<Record<string, readonly RequestHandler[]>>;

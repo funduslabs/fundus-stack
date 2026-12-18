@@ -1,6 +1,6 @@
 import { expect, type Page } from "playwright/test";
 
-import type { StorybookPreview } from "../interfaces/StorybookPreview.ts";
+import type { IStorybookPreview } from "../interfaces/IStorybookPreview.ts";
 
 /**
  * Opens the story `id` (`routes--users`) of the built Storybook alone, as
@@ -18,7 +18,7 @@ export async function openStory(page: Page, id: string): Promise<void> {
     if (classList.contains("sb-show-errordisplay")) return "errored";
     if (classList.contains("sb-show-nopreview")) return "missing";
     // oxlint-disable-next-line no-underscore-dangle -- Storybook's name for its preview
-    const preview: StorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
+    const preview: IStorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
     const render = preview?.storyRenders.find((candidate) => candidate.id === storyId);
     return render?.phase === "finished" ? "finished" : false;
   }, id);

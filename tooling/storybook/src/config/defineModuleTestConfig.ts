@@ -1,7 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "playwright/test";
 
 import { MODULE_TESTS } from "../constants/MODULE_TESTS.ts";
-import type { ModuleTestConfigOptions } from "../interfaces/ModuleTestConfigOptions.ts";
+import type { IDefineModuleTestConfigArgs } from "../interfaces/IDefineModuleTestConfigArgs.ts";
 
 /**
  * The Playwright config of a frontend's or package's module tests: every
@@ -20,7 +20,7 @@ import type { ModuleTestConfigOptions } from "../interfaces/ModuleTestConfigOpti
 export function defineModuleTestConfig({
   port,
   storybookDir = "storybook-static",
-}: ModuleTestConfigOptions): PlaywrightTestConfig {
+}: IDefineModuleTestConfigArgs): PlaywrightTestConfig {
   const baseURL = `http://127.0.0.1:${port}/`;
   const isCi = process.env["CI"] !== undefined && process.env["CI"] !== "";
   return defineConfig({

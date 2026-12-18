@@ -1,5 +1,5 @@
 /** What `defineModuleTestConfig` needs to know of a frontend or package. */
-export interface ModuleTestConfigOptions {
+export interface IDefineModuleTestConfigArgs {
   /**
    * The port the built Storybook is served on during the tests; one per
    * frontend or package, so Turborepo can run them side by side.
