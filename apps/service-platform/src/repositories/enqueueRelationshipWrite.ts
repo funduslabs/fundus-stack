@@ -1,7 +1,6 @@
 import type { WriteRelationshipsInput } from "@fundusstack/authz";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
-import { platformOutbox } from "../constants/platformOutbox.ts";
 
 /**
  * Queues SpiceDB relationship changes in the outbox, in the transaction of
@@ -13,7 +12,7 @@ export async function enqueueRelationshipWrite(
   transaction: TenantTransaction,
   input: WriteRelationshipsInput,
 ): Promise<void> {
-  await platformOutbox.enqueueRelationshipWrite(outboxTransactionOf(transaction), {
+  await transaction.outbox.enqueueRelationshipWrite(outboxTransactionOf(transaction), {
     updates: input.updates,
   });
 }

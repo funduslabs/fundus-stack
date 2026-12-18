@@ -1,4 +1,5 @@
 import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { keyRingOf } from "./keyRingOf.ts";
 import type { RequestError } from "@fundusstack/server";
 import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";
 import { installationKeyOwner } from "@fundusstack/secrets";
@@ -41,8 +42,10 @@ async function privateKeyOf(
 ): Promise<IResult<CryptoKey, RequestError>> {
   const cached = context.signingKeyCache.privateKeys.get(row.id);
   if (cached !== undefined) return ok(cached);
+  const keyRing = await keyRingOf(context, installationKeyOwner);
+  if (!keyRing.isOk) return keyRing;
   const decrypted = decryptSecret({
-    keyRing: await context.dataKeys.keyRingOf(installationKeyOwner),
+    keyRing: keyRing.value,
     ciphertext: row.privateJwk,
     associatedData: signingKeyBindingOf(row.id),
   });

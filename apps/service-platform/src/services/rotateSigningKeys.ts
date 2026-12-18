@@ -1,4 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
+import { keyRingOf } from "./keyRingOf.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import { runTransaction } from "../repositories/runTransaction.ts";
@@ -22,7 +23,9 @@ export async function rotateSigningKeys(
   context: SigningContext,
   now: number,
 ): Promise<IResult<SigningKeyRow[], RequestError>> {
-  const keyRing = await context.dataKeys.keyRingOf(installationKeyOwner);
+  const ring = await keyRingOf(context, installationKeyOwner);
+  if (!ring.isOk) return ring;
+  const keyRing = ring.value;
   return runTransaction(context.database, async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${signingKeyLockKey})`);
     const rows = await listSigningKeys(transaction);

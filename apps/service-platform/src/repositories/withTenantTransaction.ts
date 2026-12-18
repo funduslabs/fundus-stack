@@ -22,6 +22,7 @@ export function withTenantTransaction<TResult>(
     const result = await input.work({
       tenantId: input.tenantId,
       database,
+      outbox: context.outbox,
       revokedCredentialHashes,
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     });

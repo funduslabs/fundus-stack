@@ -1,6 +1,5 @@
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
-import { platformOutbox } from "../constants/platformOutbox.ts";
 
 /**
  * Keeps the relationship changes the transaction queued from the outbox
@@ -12,5 +11,5 @@ import { platformOutbox } from "../constants/platformOutbox.ts";
  * reservation ends.
  */
 export async function reserveQueuedRelationships(transaction: TenantTransaction): Promise<void> {
-  await platformOutbox.reserveQueuedRelationships(outboxTransactionOf(transaction));
+  await transaction.outbox.reserveQueuedRelationships(outboxTransactionOf(transaction));
 }

@@ -30,6 +30,7 @@ export function runTenantTransaction<TValue, TError extends RequestError>(
     const result = await input.work({
       tenantId: input.tenantId,
       database,
+      outbox: context.outbox,
       revokedCredentialHashes,
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     });

@@ -6,7 +6,6 @@ import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispa
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
-import { platformOutbox } from "../constants/platformOutbox.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 import { internalError } from "./internalError.ts";
@@ -21,7 +20,7 @@ import { internalError } from "./internalError.ts";
 export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxDispatcher, RequestError> {
   const { config } = context;
   const dispatcher = createOutboxDispatcher({
-    outbox: platformOutbox,
+    outbox: context.outbox,
     execute: (statement) =>
       withOutboxDispatcherTransaction(context, (database) => executeStatement(database, statement)),
     targets: {

@@ -6,7 +6,7 @@ import { equal, notEqual } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { createFileKeyManagement } from "@fundusstack/secrets";
-import { orThrow } from "../../../src/services/orThrow.ts";
+import { orThrow } from "../../support/orThrow.ts";
 import { findFreePort, queryAsTenant, waitUntil } from "@fundusstack/testing";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

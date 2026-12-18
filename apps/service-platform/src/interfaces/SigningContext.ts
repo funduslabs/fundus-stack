@@ -1,5 +1,5 @@
 import type { Logger } from "@fundusstack/core";
-import type { ThrowingDataKeys } from "./ThrowingDataKeys.ts";
+import type { DataKeys } from "@fundusstack/secrets";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { DatabaseContext } from "./DatabaseContext.ts";
 import type { SigningKeyCache } from "./SigningKeyCache.ts";
@@ -9,7 +9,7 @@ import type { SigningKeyCache } from "./SigningKeyCache.ts";
  */
 export interface SigningContext extends DatabaseContext {
   /** The data key of the installation, which encrypts the private signing keys. */
-  readonly dataKeys: ThrowingDataKeys;
+  readonly dataKeys: DataKeys;
   /** The configuration: durations. */
   readonly config: PlatformConfig;
   /** This replica's copy of the keys. */

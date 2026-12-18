@@ -1,6 +1,6 @@
-import { createLogger, type IResult, ok } from "@fundusstack/core";
+import { createLogger, err, type IResult, ok } from "@fundusstack/core";
+import { definePlatformOutbox } from "./definePlatformOutbox.ts";
 import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
-import { throwingDataKeys } from "./throwingDataKeys.ts";
 import { createTelemetry, createValkeyIdempotencyStore, type RequestError } from "@fundusstack/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
@@ -46,8 +46,11 @@ export function createApplicationContext(
   if (!keyManagement.isOk) return keyManagement;
   const internalFetch = createInternalFetch({ tls: config.http.tls, logger });
   if (!internalFetch.isOk) return internalFetch;
+  const outbox = definePlatformOutbox();
+  if (!outbox.isOk) return err({ code: outbox.error.code, detail: outbox.error.detail });
   const dependencies = {
     config,
+    outbox: outbox.value,
     database: createDatabase(config),
     spiceDb: { url: config.spiceDb.url, presharedKey: config.spiceDb.presharedKey },
     start: { database: { done: false }, spiceDbSchema: { done: false } },
@@ -59,13 +62,11 @@ export function createApplicationContext(
   });
   const idempotencyStore = createValkeyIdempotencyStore({ valkey, service: "platform" });
   if (!idempotencyStore.isOk) return idempotencyStore;
-  const dataKeys = throwingDataKeys(
-    createDataKeys({
-      keyManagement: keyManagement.value,
-      store: createDataKeyStore(dependencies),
-      cacheTtlMs: config.durations.dataKeyCache,
-    }),
-  );
+  const dataKeys = createDataKeys({
+    keyManagement: keyManagement.value,
+    store: createDataKeyStore(dependencies),
+    cacheTtlMs: config.durations.dataKeyCache,
+  });
   return ok({
     ...dependencies,
     dataKeys,

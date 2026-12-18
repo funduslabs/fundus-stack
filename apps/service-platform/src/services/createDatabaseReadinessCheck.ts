@@ -1,6 +1,7 @@
 import type { ReadinessCheck } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
-import { assertStepDone } from "./assertStepDone.ts";
+import { ok } from "@fundusstack/core";
+import { stepDoneOf } from "./stepDoneOf.ts";
 import type { ReadinessCheckContext } from "../interfaces/ReadinessCheckContext.ts";
 import { withTimeout } from "./withTimeout.ts";
 
@@ -12,8 +13,10 @@ export function createDatabaseReadinessCheck(context: ReadinessCheckContext): Re
   return {
     name: "postgres:connection",
     check: async () => {
-      assertStepDone(context.start.database, "migrations");
+      const done = stepDoneOf(context.start.database, "migrations");
+      if (!done.isOk) return done;
       await withTimeout(context.database.execute(sql`select 1`), context.config.durations.readinessTimeout);
+      return ok(undefined);
     },
   };
 }

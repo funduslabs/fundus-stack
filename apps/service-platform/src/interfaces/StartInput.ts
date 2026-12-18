@@ -17,7 +17,7 @@ export interface StartInput {
   /** Brings the operators in SpiceDB and the identity data of removed operators in line with `platform.operators`, once after `syncEnabledProducts` (identity). */
   readonly syncOperators: (context: ApplicationContext) => Promise<IResult<void, RequestError>>;
   /** Wraps the data keys again that use an older master key, once per start (retried). */
-  readonly rewrapDataKeys: (context: ApplicationContext) => Promise<void>;
+  readonly rewrapDataKeys: (context: ApplicationContext) => Promise<IResult<void, RequestError>>;
   /** Workers started with the outbox dispatcher once the database is migrated (webhook deliveries). */
   readonly workers: readonly BackgroundWorkerStarter[];
 }
