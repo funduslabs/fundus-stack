@@ -4,11 +4,11 @@
  * with a four-eyes approval, erasure with a journal, key rotation and the
  * tenant purge.
  */
-export { createPseudonym } from "./createPseudonym.ts";
-export { createPseudonymizer } from "./createPseudonymizer.ts";
-export { createSqlErasureJournal } from "./createSqlErasureJournal.ts";
-export { createSqlPseudonymKeys } from "./createSqlPseudonymKeys.ts";
-export { erasureJournalMigrationSql } from "./erasureJournalMigrationSql.ts";
+export { createPseudonym } from "./services/createPseudonym.ts";
+export { createPseudonymizer } from "./services/createPseudonymizer.ts";
+export { createSqlErasureJournal } from "./repositories/createSqlErasureJournal.ts";
+export { createSqlPseudonymKeys } from "./repositories/createSqlPseudonymKeys.ts";
+export { erasureJournalMigrationSql } from "./services/erasureJournalMigrationSql.ts";
 export type { Erasure } from "./interfaces/Erasure.ts";
 export type { ErasureJournal } from "./interfaces/ErasureJournal.ts";
 export type { ErasureJournalEntry } from "./interfaces/ErasureJournalEntry.ts";
@@ -36,8 +36,8 @@ export type { SqlPseudonymKeysInput } from "./interfaces/SqlPseudonymKeysInput.t
 export type { StartKeyRotationInput } from "./interfaces/StartKeyRotationInput.ts";
 export type { SubjectInput } from "./interfaces/SubjectInput.ts";
 export type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
-export { isPseudonym } from "./isPseudonym.ts";
-export { pseudonymMigrationSql } from "./pseudonymMigrationSql.ts";
-export { pseudonymousActor } from "./pseudonymousActor.ts";
-export { pseudonymTenantKeyMigrationSql } from "./pseudonymTenantKeyMigrationSql.ts";
-export { reidentificationSubjectType } from "./reidentificationSubjectType.ts";
+export { isPseudonym } from "./services/isPseudonym.ts";
+export { pseudonymMigrationSql } from "./services/pseudonymMigrationSql.ts";
+export { pseudonymousActor } from "./services/pseudonymousActor.ts";
+export { pseudonymTenantKeyMigrationSql } from "./services/pseudonymTenantKeyMigrationSql.ts";
+export { reidentificationSubjectType } from "./constants/reidentificationSubjectType.ts";
