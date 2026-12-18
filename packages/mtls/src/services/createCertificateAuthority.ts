@@ -1,10 +1,10 @@
 import { KeyObject } from "node:crypto";
-import { CLOCK_SKEW_MS } from "./clockSkewMs.ts";
+import { CLOCK_SKEW_MS } from "../constants/CLOCK_SKEW_MS.ts";
 import { generateKeyPair } from "./generateKeyPair.ts";
-import type { ICertificateAuthority } from "./interfaces/ICertificateAuthority.ts";
-import type { ICreateCertificateAuthorityArgs } from "./interfaces/ICreateCertificateAuthorityArgs.ts";
+import type { ICertificateAuthority } from "../interfaces/ICertificateAuthority.ts";
+import type { ICreateCertificateAuthorityArgs } from "../interfaces/ICreateCertificateAuthorityArgs.ts";
 import { randomSerialNumber } from "./randomSerialNumber.ts";
-import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
+import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
 import { loadX509 } from "./loadX509.ts";
 

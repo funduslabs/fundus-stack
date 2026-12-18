@@ -1,6 +1,6 @@
-import type { ICreateMtlsServerOptionsArgs } from "./interfaces/ICreateMtlsServerOptionsArgs.ts";
-import type { IMtlsServerOptions } from "./interfaces/IMtlsServerOptions.ts";
-import { tlsMaterialOf } from "./tlsMaterialOf.ts";
+import type { ICreateMtlsServerOptionsArgs } from "../interfaces/ICreateMtlsServerOptionsArgs.ts";
+import type { IMtlsServerOptions } from "../interfaces/IMtlsServerOptions.ts";
+import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
 
 /**
  * Options for a Node.js HTTPS or HTTP/2 server that requires a client

@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import type { ITlsFiles } from "./interfaces/ITlsFiles.ts";
+import type { ITlsFiles } from "../interfaces/ITlsFiles.ts";
 
 /**
  * Size and modification time of the TLS files: a change of any of them

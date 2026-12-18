@@ -1,7 +1,7 @@
 import { KeyObject } from "node:crypto";
 import { generateKeyPair } from "./generateKeyPair.ts";
-import type { ICertificateRequest } from "./interfaces/ICertificateRequest.ts";
-import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
+import type { ICertificateRequest } from "../interfaces/ICertificateRequest.ts";
+import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
 import { loadX509 } from "./loadX509.ts";
 

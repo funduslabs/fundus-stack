@@ -1,7 +1,7 @@
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import type { IClientCertificate } from "./interfaces/IClientCertificate.ts";
-import type { ICreateRenewingCertificateArgs } from "./interfaces/ICreateRenewingCertificateArgs.ts";
-import type { IRenewingCertificate } from "./interfaces/IRenewingCertificate.ts";
+import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
+import type { ICreateRenewingCertificateArgs } from "../interfaces/ICreateRenewingCertificateArgs.ts";
+import type { IRenewingCertificate } from "../interfaces/IRenewingCertificate.ts";
 import { requestClientCertificate } from "./requestClientCertificate.ts";
 
 /**

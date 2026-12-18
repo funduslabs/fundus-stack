@@ -1,5 +1,5 @@
-import type { ITlsIdentity } from "./interfaces/ITlsIdentity.ts";
-import type { ITlsMaterial } from "./interfaces/ITlsMaterial.ts";
+import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
+import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 
 /**
  * How to get the current material of every identity of this package, kept

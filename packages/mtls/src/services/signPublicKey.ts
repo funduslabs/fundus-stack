@@ -1,11 +1,11 @@
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import { CLOCK_SKEW_MS } from "./clockSkewMs.ts";
+import { CLOCK_SKEW_MS } from "../constants/CLOCK_SKEW_MS.ts";
 import { endEntityExtensionsOf } from "./endEntityExtensionsOf.ts";
-import type { IIssueCertificateArgs } from "./interfaces/IIssueCertificateArgs.ts";
-import type { ISignedCertificate } from "./interfaces/ISignedCertificate.ts";
-import { privateKeyMaterial } from "./privateKeyMaterial.ts";
+import type { IIssueCertificateArgs } from "../interfaces/IIssueCertificateArgs.ts";
+import type { ISignedCertificate } from "../interfaces/ISignedCertificate.ts";
+import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
 import { randomSerialNumber } from "./randomSerialNumber.ts";
-import { SIGNING_ALGORITHM } from "./signingAlgorithm.ts";
+import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 import { signingKeyOf } from "./signingKeyOf.ts";
 import { loadX509 } from "./loadX509.ts";
 

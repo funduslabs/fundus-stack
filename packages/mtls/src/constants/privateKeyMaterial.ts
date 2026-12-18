@@ -1,5 +1,5 @@
 import type { KeyObject } from "node:crypto";
-import type { IPrivateKey } from "./interfaces/IPrivateKey.ts";
+import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
 
 /**
  * The key material of every private key of this package, kept outside the

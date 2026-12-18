@@ -1,6 +1,6 @@
 import { Agent } from "node:https";
-import { clientKeyMaterial } from "./clientKeyMaterial.ts";
-import type { ICreateClientAgentArgs } from "./interfaces/ICreateClientAgentArgs.ts";
+import { clientKeyMaterial } from "../constants/clientKeyMaterial.ts";
+import type { ICreateClientAgentArgs } from "../interfaces/ICreateClientAgentArgs.ts";
 
 /**
  * A keep-alive agent of `node:https` that presents a client certificate

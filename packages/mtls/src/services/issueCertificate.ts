@@ -1,8 +1,8 @@
 import { KeyObject } from "node:crypto";
 import { ok, type IError, type IResult } from "@fundusstack/core";
 import { generateKeyPair } from "./generateKeyPair.ts";
-import type { IIssueCertificateArgs } from "./interfaces/IIssueCertificateArgs.ts";
-import type { IIssuedCertificate } from "./interfaces/IIssuedCertificate.ts";
+import type { IIssueCertificateArgs } from "../interfaces/IIssueCertificateArgs.ts";
+import type { IIssuedCertificate } from "../interfaces/IIssuedCertificate.ts";
 import { signPublicKey } from "./signPublicKey.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
 

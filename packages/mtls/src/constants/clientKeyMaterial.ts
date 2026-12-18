@@ -1,4 +1,4 @@
-import type { IClientCertificate } from "./interfaces/IClientCertificate.ts";
+import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
 
 /**
  * The private key of every client certificate of this package as PEM,

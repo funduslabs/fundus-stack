@@ -1,9 +1,9 @@
 import { createPrivateKey, X509Certificate } from "node:crypto";
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import { clientKeyMaterial } from "./clientKeyMaterial.ts";
+import { clientKeyMaterial } from "../constants/clientKeyMaterial.ts";
 import { createCertificateRequest } from "./createCertificateRequest.ts";
-import type { ICreateRenewingCertificateArgs } from "./interfaces/ICreateRenewingCertificateArgs.ts";
-import type { IClientCertificate } from "./interfaces/IClientCertificate.ts";
+import type { ICreateRenewingCertificateArgs } from "../interfaces/ICreateRenewingCertificateArgs.ts";
+import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
 import { revealPrivateKey } from "./revealPrivateKey.ts";
 
 /**

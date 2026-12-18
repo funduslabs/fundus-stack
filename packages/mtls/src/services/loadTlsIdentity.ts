@@ -1,11 +1,11 @@
 import { ok, type IError, type IResult } from "@fundusstack/core";
-import type { ILoadTlsIdentityArgs } from "./interfaces/ILoadTlsIdentityArgs.ts";
-import type { ITlsFiles } from "./interfaces/ITlsFiles.ts";
-import type { ITlsIdentity } from "./interfaces/ITlsIdentity.ts";
-import type { ITlsMaterial } from "./interfaces/ITlsMaterial.ts";
+import type { ILoadTlsIdentityArgs } from "../interfaces/ILoadTlsIdentityArgs.ts";
+import type { ITlsFiles } from "../interfaces/ITlsFiles.ts";
+import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
+import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 import { readTlsMaterial } from "./readTlsMaterial.ts";
 import { tlsFilesStampOf } from "./tlsFilesStampOf.ts";
-import { tlsMaterialOf } from "./tlsMaterialOf.ts";
+import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
 
 /**
  * Reads the TLS files of a service and keeps them current: every use after
