@@ -28,7 +28,7 @@ Given("a gateway in front of a stub platform", async function (this: PlatformWor
     platformUrl: platform.url,
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
     trustedNetworks: environment.trustedNetworks,
-    telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
+    telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpEndpoint },
     runDirectory: environment.runDirectory,
     network: environment.network,
   });

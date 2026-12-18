@@ -52,10 +52,10 @@ BeforeAll({ timeout: START_TIMEOUT_MS }, async () => {
   environment = await startEnvironment();
 });
 
-Before(function (this: PlatformWorld, { pickle }) {
+Before(async function (this: PlatformWorld, { pickle }) {
   if (environment === undefined) throw new Error("The test environment did not start.");
   environment.stubProduct.clear();
-  environment.webhookReceiver.clear();
+  await environment.webhookReceiver.clear();
   environment.otlpCollector.clear();
   initializeWorld(
     this,

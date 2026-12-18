@@ -30,8 +30,8 @@ Given(
   },
 );
 
-Given("the webhook receiver answers {int}", function (this: PlatformWorld, status: number) {
-  this.environment.webhookReceiver.respondWith(status);
+Given("the webhook receiver answers {int}", async function (this: PlatformWorld, status: number) {
+  await this.environment.webhookReceiver.respondWith(status);
 });
 
 Given(
@@ -58,19 +58,28 @@ Given(
 
 Given(
   "the webhook receiver answers {int} at {string}",
-  function (this: PlatformWorld, status: number, path: string) {
-    this.environment.webhookReceiver.respondAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`, status);
+  async function (this: PlatformWorld, status: number, path: string) {
+    await this.environment.webhookReceiver.respondAt(
+      `${webhookReceiverPathOf(this.scenarioId)}${path}`,
+      status,
+    );
   },
 );
 
-Given("the webhook receiver holds its answers at {string}", function (this: PlatformWorld, path: string) {
-  this.environment.webhookReceiver.holdAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`);
-});
+Given(
+  "the webhook receiver holds its answers at {string}",
+  async function (this: PlatformWorld, path: string) {
+    await this.environment.webhookReceiver.holdAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`);
+  },
+);
 
 Given(
   "the webhook receiver answers the held requests at {string} with {int}",
-  function (this: PlatformWorld, path: string, status: number) {
-    this.environment.webhookReceiver.answerHeld(`${webhookReceiverPathOf(this.scenarioId)}${path}`, status);
+  async function (this: PlatformWorld, path: string, status: number) {
+    await this.environment.webhookReceiver.answerHeld(
+      `${webhookReceiverPathOf(this.scenarioId)}${path}`,
+      status,
+    );
   },
 );
 

@@ -1,4 +1,4 @@
-import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
+import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { webhookReceiverPathOf } from "./webhookReceiverPathOf.ts";
 

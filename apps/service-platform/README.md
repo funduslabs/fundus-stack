@@ -375,7 +375,8 @@ images.
 | `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                                                                    |
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response) |
 | `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                     |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector                                                    |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and the servers still in the test process                                            |
+| `test/containers/`              | Servers of the test's own that run in a container: the webhook receiver                                                                     |
 | `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                          |
 | `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                       |
 | `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                       |
@@ -388,12 +389,13 @@ and the coverage gate come from `@fundusstack/testing`.
 Each Cucumber process creates a Docker network of its own and starts
 PostgreSQL (with an owner and an application role, like an operator creates
 them), SpiceDB (in-memory datastore), Valkey and Mailpit on it with
-`GenericContainer`, the stubs on the private address of the machine (which
-the containers reach), and the image of the service as the container
+`GenericContainer`, the OpenTelemetry Collector (`startOtelCollector`) and the
+webhook receiver (`test/containers/webhookReceiver.mjs`) as containers on it,
+the stubs on the private address of the machine (which the containers reach), and the image of the service as the container
 `platform.test.internal` with a generated test `fundus.config.yaml` and the
 files it names copied in (short durations, response validation on, the data
 stores by their names on the network, the Prometheus endpoint on a free port
-and OTLP export to the stub collector every 200 ms;
+and OTLP export to the collector every 200 ms;
 `test/support/service/createTestConfig.ts`), then the image of
 `service-gateway` in front of it. Every container publishes its ports on the
 same ports of the host, and the run's certificates name `*.test.internal`,

@@ -59,7 +59,7 @@ export async function startReplicaBehindGateway(
     tls: tls.gateway,
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
     trustedNetworks: environment.trustedNetworks,
-    telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
+    telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpEndpoint },
     runDirectory: environment.runDirectory,
     network: environment.network,
   });
