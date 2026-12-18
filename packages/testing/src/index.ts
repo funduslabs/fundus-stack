@@ -45,6 +45,7 @@ export type { IServiceCommandResult } from "./interfaces/IServiceCommandResult.t
 export type { IServiceContainer } from "./interfaces/IServiceContainer.ts";
 export type { IStartServiceContainerArgs } from "./interfaces/IStartServiceContainerArgs.ts";
 export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
+export type { IMailpitArgs } from "./interfaces/IMailpitArgs.ts";
 export type { CoverageGate } from "./interfaces/CoverageGate.ts";
 export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
 export type { PostgresEndpoint } from "./interfaces/PostgresEndpoint.ts";
