@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { keyRingOf } from "./keyRingOf.ts";
-import { installationKeyOwner } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import { runTransaction } from "../repositories/runTransaction.ts";
 import { sql } from "drizzle-orm";
@@ -21,7 +21,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * that cannot be encrypted rolls back.
  */
 export async function rotateSigningKeys(now: number): Promise<IResult<SigningKeyRow[], RequestError>> {
-  const ring = await keyRingOf(installationKeyOwner);
+  const ring = await keyRingOf(INSTALLATION_KEY_OWNER);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   return runTransaction(useDatabase(), async (transaction) => {

@@ -1,9 +1,9 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientAuthenticationOf } from "./clientAuthenticationOf.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { RequestTokensInput } from "../interfaces/RequestTokensInput.ts";
-import type { TokenResponse } from "../interfaces/TokenResponse.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IRequestTokensArgs } from "../interfaces/IRequestTokensArgs.ts";
+import type { ITokenResponse } from "../interfaces/ITokenResponse.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
 import { tokenResponseSchema } from "../schemas/tokenResponseSchema.ts";
@@ -13,9 +13,9 @@ import { tokenResponseSchema } from "../schemas/tokenResponseSchema.ts";
  * resource indicator (RFC 8707). Only `Bearer` tokens are accepted.
  */
 export async function requestTokens(
-  context: OAuthContext,
-  input: RequestTokensInput,
-): Promise<IResult<TokenResponse, IError>> {
+  context: IOAuthContext,
+  input: IRequestTokensArgs,
+): Promise<IResult<ITokenResponse, IError>> {
   const { target } = input;
   const authentication = await clientAuthenticationOf(context, input);
   if (!authentication.isOk) return authentication;

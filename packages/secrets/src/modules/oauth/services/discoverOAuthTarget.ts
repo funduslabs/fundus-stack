@@ -3,9 +3,9 @@ import type { z } from "zod";
 import { authorizationServerMetadataSchema } from "../schemas/authorizationServerMetadataSchema.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { fetchMetadata } from "./fetchMetadata.ts";
-import type { DiscoverOAuthTargetInput } from "../interfaces/DiscoverOAuthTargetInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthTarget } from "../interfaces/OAuthTarget.ts";
+import type { IDiscoverOAuthTargetArgs } from "../interfaces/IDiscoverOAuthTargetArgs.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthTarget } from "../interfaces/IOAuthTarget.ts";
 import { parseBearerChallenge } from "./parseBearerChallenge.ts";
 import { protectedResourceMetadataSchema } from "../schemas/protectedResourceMetadataSchema.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
@@ -21,9 +21,9 @@ import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
  * `oauth_discovery_failed` or `oauth_target_unsupported`.
  */
 export async function discoverOAuthTarget(
-  context: OAuthContext,
-  input: DiscoverOAuthTargetInput,
-): Promise<IResult<OAuthTarget, IError>> {
+  context: IOAuthContext,
+  input: IDiscoverOAuthTargetArgs,
+): Promise<IResult<IOAuthTarget, IError>> {
   const resourceUrl = checkOAuthUrl(context, input.resource, "resource");
   if (!resourceUrl.isOk) return resourceUrl;
   const challenge = input.wwwAuthenticate === undefined ? {} : parseBearerChallenge(input.wwwAuthenticate);
@@ -47,14 +47,14 @@ export async function discoverOAuthTarget(
     ...(metadata.value.revocation_endpoint_auth_methods_supported === undefined
       ? {}
       : { revocationEndpointAuthMethods: metadata.value.revocation_endpoint_auth_methods_supported }),
-    issParameterSupported: metadata.value.authorization_response_iss_parameter_supported === true,
+    isIssParameterSupported: metadata.value.authorization_response_iss_parameter_supported === true,
   });
 }
 
 /** The issuer, resource and scopes that a protected resource's metadata (RFC 9728) names. */
 async function issuerOfResource(
-  context: OAuthContext,
-  input: DiscoverOAuthTargetInput,
+  context: IOAuthContext,
+  input: IDiscoverOAuthTargetArgs,
   resourceUrl: URL,
   resourceMetadata: string | undefined,
 ): Promise<
@@ -80,10 +80,10 @@ async function issuerOfResource(
 
 /** The metadata of an authorization server (RFC 8414, OpenID Connect Discovery as fallback), checked. */
 async function serverMetadataOf(
-  context: OAuthContext,
+  context: IOAuthContext,
   issuer: string,
   signal: AbortSignal | undefined,
-): Promise<IResult<z.output<typeof authorizationServerMetadataSchema>, IError>> {
+): Promise<IResult<z.infer<typeof authorizationServerMetadataSchema>, IError>> {
   const issuerUrl = checkOAuthUrl(context, issuer, "issuer");
   if (!issuerUrl.isOk) return issuerUrl;
   if (issuerUrl.value.search !== "") return discoveryFailed("The issuer must not hold a query.", issuer);
@@ -112,11 +112,11 @@ async function serverMetadataOf(
 
 /** The endpoints of the metadata, each checked like every URL of the target. */
 function endpointsOf(
-  context: OAuthContext,
-  metadata: z.output<typeof authorizationServerMetadataSchema>,
+  context: IOAuthContext,
+  metadata: z.infer<typeof authorizationServerMetadataSchema>,
 ): IResult<
   Pick<
-    OAuthTarget,
+    IOAuthTarget,
     "authorizationEndpoint" | "tokenEndpoint" | "registrationEndpoint" | "revocationEndpoint"
   >,
   IError

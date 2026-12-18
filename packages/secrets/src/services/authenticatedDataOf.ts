@@ -1,6 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import { ciphertextVersion } from "../constants/ciphertextVersion.ts";
-import type { AssociatedData } from "../interfaces/AssociatedData.ts";
+import { CIPHERTEXT_VERSION } from "../constants/CIPHERTEXT_VERSION.ts";
+import type { IAssociatedData } from "../interfaces/IAssociatedData.ts";
 
 /**
  * The additional authenticated data of AES-256-GCM: the version, the key
@@ -9,7 +9,7 @@ import type { AssociatedData } from "../interfaces/AssociatedData.ts";
  */
 export function authenticatedDataOf(
   keyId: string,
-  associatedData: AssociatedData,
+  associatedData: IAssociatedData,
 ): IResult<Buffer, IError<"internal">> {
   const entries = Object.entries(associatedData).toSorted(([left], [right]) => (left < right ? -1 : 1));
   if (entries.length === 0) {
@@ -18,5 +18,5 @@ export function authenticatedDataOf(
       detail: "associatedData needs at least one entry, e.g. the tenant and record id.",
     });
   }
-  return ok(Buffer.from(JSON.stringify([ciphertextVersion, keyId, entries]), "utf8"));
+  return ok(Buffer.from(JSON.stringify([CIPHERTEXT_VERSION, keyId, entries]), "utf8"));
 }

@@ -1,8 +1,8 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
-import type { EncryptClientSecretInput } from "../interfaces/EncryptClientSecretInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
+import type { IEncryptClientSecretArgs } from "../interfaces/IEncryptClientSecretArgs.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 
 /**
  * The secret of a pre-registered client as the `clientSecret` to store,
@@ -10,8 +10,8 @@ import type { OAuthContext } from "../interfaces/OAuthContext.ts";
  * `registerClient` binds a registered client's secret.
  */
 export function encryptClientSecret(
-  context: OAuthContext,
-  input: EncryptClientSecretInput,
+  context: IOAuthContext,
+  input: IEncryptClientSecretArgs,
 ): IResult<{ readonly ciphertext: string }, IError> {
   const ciphertext = encryptSecret({
     keyRing: context.keyRing,

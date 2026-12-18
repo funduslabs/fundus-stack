@@ -2,9 +2,9 @@ import { FundusError } from "@fundusstack/core";
 import {
   formatSecretReference,
   parseSecretReference,
-  type ResolvedSecret,
-  type SecretResolveContext,
-  type VaultSecretReference,
+  type IResolvedSecret,
+  type ISecretResolveContext,
+  type IVaultSecretReference,
 } from "@fundusstack/secrets";
 import { z } from "zod";
 import { authorizeLease } from "./authorizeLease.ts";
@@ -59,7 +59,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
   const leases = createLeaseBook(config.maxLeases);
 
   /** Reads a KV v2 secret, from the cache when it is fresh. */
-  async function readKv(reference: VaultSecretReference, context: SecretResolveContext): Promise<KvSecret> {
+  async function readKv(reference: IVaultSecretReference, context: ISecretResolveContext): Promise<KvSecret> {
     const subject = formatSecretReference(reference);
     const key = `${context.tenantId}\u0000${reference.mount}/${reference.path}\u0000${reference.version ?? ""}`;
     const cached = cache.get(key);
@@ -82,7 +82,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
   }
 
   /** Issues a dynamic secret at an authorised path. */
-  async function issue(input: DynamicSecretPath, context: SecretResolveContext): Promise<DynamicSecret> {
+  async function issue(input: DynamicSecretPath, context: ISecretResolveContext): Promise<DynamicSecret> {
     const subject = `vault://${input.mount}/${input.path}`;
     if (!leases.hasRoom()) {
       throw new FundusError(
@@ -133,7 +133,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
   return {
     scheme: "vault",
 
-    resolve: async (input, context): Promise<ResolvedSecret> => {
+    resolve: async (input, context): Promise<IResolvedSecret> => {
       const reference = parseSecretReference(formatSecretReference(input));
       if (reference?.scheme !== "vault") throw malformed("The secret reference is malformed.");
       const subject = formatSecretReference(reference);
@@ -159,7 +159,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
         return {
           value: fieldOf({ data: secret.data, field: reference.field, subject }),
           expiresAt,
-          lease: { id, renewable },
+          lease: { id, isRenewable: renewable },
         };
       } catch (error) {
         await revoke(id, subject).catch(() => undefined);

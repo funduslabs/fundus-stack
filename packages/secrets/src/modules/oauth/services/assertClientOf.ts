@@ -1,6 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { OAuthClientCredentials } from "../interfaces/OAuthClientCredentials.ts";
-import type { OAuthTarget } from "../interfaces/OAuthTarget.ts";
+import type { IOAuthClientCredentials } from "../interfaces/IOAuthClientCredentials.ts";
+import type { IOAuthTarget } from "../interfaces/IOAuthTarget.ts";
 
 /**
  * Refuses a client used with a target of another issuer, before its
@@ -8,8 +8,8 @@ import type { OAuthTarget } from "../interfaces/OAuthTarget.ts";
  * receive another server's client secret.
  */
 export function assertClientOf(
-  target: OAuthTarget,
-  client: OAuthClientCredentials,
+  target: IOAuthTarget,
+  client: IOAuthClientCredentials,
 ): IResult<void, IError<"oauth_client_invalid">> {
   if (client.issuer === target.issuer) return ok(undefined);
   return err({

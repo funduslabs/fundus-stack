@@ -1,8 +1,8 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
-import type { OAuthClientCredentials } from "../interfaces/OAuthClientCredentials.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { ReEncryptClientSecretInput } from "../interfaces/ReEncryptClientSecretInput.ts";
+import type { IOAuthClientCredentials } from "../interfaces/IOAuthClientCredentials.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IReEncryptClientSecretArgs } from "../interfaces/IReEncryptClientSecretArgs.ts";
 import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
 
 /**
@@ -12,9 +12,9 @@ import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
  * the active key.
  */
 export function reEncryptClientSecret(
-  context: OAuthContext,
-  input: ReEncryptClientSecretInput,
-): IResult<OAuthClientCredentials, IError> {
+  context: IOAuthContext,
+  input: IReEncryptClientSecretArgs,
+): IResult<IOAuthClientCredentials, IError> {
   const { client } = input;
   const secret = client.clientSecret;
   if (secret === undefined || !("ciphertext" in secret)) return ok(client);

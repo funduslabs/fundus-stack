@@ -1,4 +1,4 @@
-import type { RedactSecretsOptions } from "../interfaces/RedactSecretsOptions.ts";
+import type { IRedactSecretsArgs } from "../interfaces/IRedactSecretsArgs.ts";
 
 /** What replaces a secret. */
 const REDACTED = "[REDACTED]";
@@ -33,7 +33,7 @@ const SECRET_NAME_ENDINGS = [
  * `{ name, message, stack, cause, … }`, objects with `toJSON` their JSON
  * form, binary data `[REDACTED]`; dates are kept.
  */
-export function redactSecrets<TValue>(value: TValue, options: RedactSecretsOptions = {}): TValue {
+export function redactSecrets<TValue>(value: TValue, options: IRedactSecretsArgs = {}): TValue {
   const secrets = (options.secrets ?? []).filter((secret) => secret !== "");
   return redactValue(value, secrets, new WeakMap()) as TValue;
 }

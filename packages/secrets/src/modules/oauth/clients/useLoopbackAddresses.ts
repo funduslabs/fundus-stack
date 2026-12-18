@@ -1,7 +1,7 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
 import { BlockList } from "node:net";
 
-/** The loopback networks, which only `allowLoopback` lets a client call. */
+/** The loopback networks, which only `isLoopbackAllowed` lets a client call. */
 export const useLoopbackAddresses: IMemoized<BlockList> = memoize(() => {
   const loopback = new BlockList();
   loopback.addSubnet("127.0.0.0", 8, "ipv4");

@@ -3,10 +3,10 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { assertClientOf } from "./assertClientOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
-import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
-import type { AuthorizationStatePayload } from "../interfaces/AuthorizationStatePayload.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { StartAuthorizationInput } from "../interfaces/StartAuthorizationInput.ts";
+import type { IAuthorizationRequest } from "../interfaces/IAuthorizationRequest.ts";
+import type { IAuthorizationStatePayload } from "../interfaces/IAuthorizationStatePayload.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IStartAuthorizationArgs } from "../interfaces/IStartAuthorizationArgs.ts";
 import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
 
 /**
@@ -18,9 +18,9 @@ import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
  * `authorizationTtl` ends; `completeAuthorization` makes it single use.
  */
 export function startAuthorization(
-  context: OAuthContext,
-  input: StartAuthorizationInput,
-): IResult<AuthorizationRequest, IError> {
+  context: IOAuthContext,
+  input: IStartAuthorizationArgs,
+): IResult<IAuthorizationRequest, IError> {
   const { target, client } = input;
   const checked = assertClientOf(target, client);
   if (!checked.isOk) return checked;
@@ -39,14 +39,14 @@ export function startAuthorization(
   const id = randomBytes(16).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + context.authorizationTtl);
-  const payload: AuthorizationStatePayload = {
+  const payload: IAuthorizationStatePayload = {
     id,
     iss: target.issuer,
     cid: client.clientId,
     ru: input.redirectUri,
     res: target.resource,
     te: target.tokenEndpoint,
-    isr: target.issParameterSupported,
+    isIssRequired: target.isIssParameterSupported,
     cv: verifier,
     exp: expiresAt.getTime(),
     ctx: input.context,

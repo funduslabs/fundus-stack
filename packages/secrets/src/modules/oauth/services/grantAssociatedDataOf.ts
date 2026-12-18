@@ -1,6 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { AssociatedData } from "../../../interfaces/AssociatedData.ts";
-import type { GrantAssociatedDataInput } from "../interfaces/GrantAssociatedDataInput.ts";
+import type { IAssociatedData } from "../../../interfaces/IAssociatedData.ts";
+import type { IGrantAssociatedDataOfArgs } from "../interfaces/IGrantAssociatedDataOfArgs.ts";
 
 /**
  * The associated data of a token ciphertext: the product's connection row
@@ -10,8 +10,8 @@ import type { GrantAssociatedDataInput } from "../interfaces/GrantAssociatedData
  * or one naming a bound key with another value, is a programming error.
  */
 export function grantAssociatedDataOf(
-  input: GrantAssociatedDataInput,
-): IResult<AssociatedData, IError<"internal">> {
+  input: IGrantAssociatedDataOfArgs,
+): IResult<IAssociatedData, IError<"internal">> {
   const row = input.associatedData;
   if (!row["record"] || !row["id"]) {
     return err({ code: "internal", detail: "associatedData needs the connection row's record and id." });

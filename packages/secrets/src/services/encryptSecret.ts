@@ -1,10 +1,10 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { authenticatedDataOf } from "./authenticatedDataOf.ts";
-import { ciphertextVersion } from "../constants/ciphertextVersion.ts";
-import type { EncryptSecretInput } from "../interfaces/EncryptSecretInput.ts";
-import type { SecretError } from "../interfaces/SecretError.ts";
-import { ivBytes } from "../constants/ivBytes.ts";
+import { CIPHERTEXT_VERSION } from "../constants/CIPHERTEXT_VERSION.ts";
+import type { IEncryptSecretArgs } from "../interfaces/IEncryptSecretArgs.ts";
+import type { ISecretError } from "../interfaces/ISecretError.ts";
+import { IV_BYTES } from "../constants/IV_BYTES.ts";
 import { keyOf } from "./keyOf.ts";
 
 /**
@@ -13,7 +13,7 @@ import { keyOf } from "./keyOf.ts";
  * result is `v1.<keyId>.<iv>.<tag>.<ciphertext>`, base64url, and holds no
  * associated data: `decryptSecret` needs it again.
  */
-export function encryptSecret(input: EncryptSecretInput): IResult<string, SecretError> {
+export function encryptSecret(input: IEncryptSecretArgs): IResult<string, ISecretError> {
   const keyId = input.keyRing.activeKeyId;
   const aad = authenticatedDataOf(keyId, input.associatedData);
   if (!aad.isOk) return aad;
@@ -22,10 +22,10 @@ export function encryptSecret(input: EncryptSecretInput): IResult<string, Secret
   // The active key of a key ring made by createKeyRing is always one of its keys.
   if (key.value === undefined)
     return err({ code: "encryption_key_unknown", detail: `The key ring holds no key "${keyId}".` });
-  const iv = randomBytes(ivBytes);
+  const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv("aes-256-gcm", key.value, iv);
   cipher.setAAD(aad.value);
   const encrypted = Buffer.concat([cipher.update(input.plaintext, "utf8"), cipher.final()]);
   const parts = [iv, cipher.getAuthTag(), encrypted].map((part) => part.toString("base64url"));
-  return ok([ciphertextVersion, keyId, ...parts].join("."));
+  return ok([CIPHERTEXT_VERSION, keyId, ...parts].join("."));
 }

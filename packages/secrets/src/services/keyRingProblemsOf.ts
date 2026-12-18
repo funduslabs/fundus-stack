@@ -1,4 +1,4 @@
-import type { KeyRingConfig } from "../interfaces/KeyRingConfig.ts";
+import type { IKeyRingConfig } from "../interfaces/IKeyRingConfig.ts";
 
 const KEY_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const BASE64_PATTERN = /^[A-Za-z0-9+/]{43}=$/;
@@ -9,7 +9,7 @@ const BASE64_PATTERN = /^[A-Za-z0-9+/]{43}=$/;
  * configured value: `active` or a key may hold key material by mistake.
  */
 export function keyRingProblemsOf(
-  config: KeyRingConfig,
+  config: IKeyRingConfig,
 ): { readonly path: readonly string[]; readonly message: string }[] {
   const problems: { path: string[]; message: string }[] = [];
   const keyIds = Object.keys(config.keys);

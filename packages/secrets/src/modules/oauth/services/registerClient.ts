@@ -2,16 +2,16 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
-import type { OAuthClientAuthMethod } from "../interfaces/OAuthClientAuthMethod.ts";
-import type { OAuthClientCredentials } from "../interfaces/OAuthClientCredentials.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { RegisterOAuthClientInput } from "../interfaces/RegisterOAuthClientInput.ts";
+import type { IOAuthClientAuthMethod } from "../interfaces/IOAuthClientAuthMethod.ts";
+import type { IOAuthClientCredentials } from "../interfaces/IOAuthClientCredentials.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IRegisterClientArgs } from "../interfaces/IRegisterClientArgs.ts";
 import { registrationResponseSchema } from "../schemas/registrationResponseSchema.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
 
 /** Client authentication methods this client can use, most preferred first. */
-const AUTH_METHODS: readonly OAuthClientAuthMethod[] = [
+const AUTH_METHODS: readonly IOAuthClientAuthMethod[] = [
   "client_secret_basic",
   "client_secret_post",
   "none",
@@ -27,9 +27,9 @@ const AUTH_METHODS: readonly OAuthClientAuthMethod[] = [
  * offers no registration or no common authentication method.
  */
 export async function registerClient(
-  context: OAuthContext,
-  input: RegisterOAuthClientInput,
-): Promise<IResult<OAuthClientCredentials, IError>> {
+  context: IOAuthContext,
+  input: IRegisterClientArgs,
+): Promise<IResult<IOAuthClientCredentials, IError>> {
   const { target } = input;
   const requested = AUTH_METHODS.find((method) => target.tokenEndpointAuthMethods.includes(method));
   if (target.registrationEndpoint === undefined || requested === undefined) {
@@ -62,8 +62,8 @@ export async function registerClient(
   const parsed = registrationResponseSchema.safeParse(response.value.body);
   if (!parsed.success) return malformed(target.issuer);
   const registration = parsed.data;
-  const method = (registration.token_endpoint_auth_method ?? requested) as OAuthClientAuthMethod;
-  const usable =
+  const method = (registration.token_endpoint_auth_method ?? requested) as IOAuthClientAuthMethod;
+  const isUsable =
     AUTH_METHODS.includes(method) &&
     target.tokenEndpointAuthMethods.includes(method) &&
     (method !== "none") === (registration.client_secret !== undefined) &&
@@ -73,7 +73,7 @@ export async function registerClient(
       (registration.grant_types.includes("authorization_code") &&
         registration.grant_types.includes("refresh_token"))) &&
     (registration.response_types ?? ["code"]).includes("code");
-  if (!usable) return malformed(target.issuer);
+  if (!isUsable) return malformed(target.issuer);
   const { client_id: clientId, client_secret: secret, client_secret_expires_at: expiresAt } = registration;
   const ciphertext =
     secret === undefined

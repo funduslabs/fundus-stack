@@ -2,9 +2,9 @@ import { err, type IError, type IResult } from "@fundusstack/core";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
-import type { GrantInput } from "../interfaces/GrantInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthGrant } from "../interfaces/OAuthGrant.ts";
+import type { IGrantCall } from "../interfaces/IGrantCall.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
 import { requestTokens } from "./requestTokens.ts";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
@@ -15,9 +15,9 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * token, is `oauth_grant_invalid`.
  */
 export async function refreshGrant(
-  context: OAuthContext,
-  input: GrantInput,
-): Promise<IResult<OAuthGrant, IError>> {
+  context: IOAuthContext,
+  input: IGrantCall,
+): Promise<IResult<IOAuthGrant, IError>> {
   const checked = assertGrantOf(input);
   if (!checked.isOk) return checked;
   const { grant, target, client, owner } = input;

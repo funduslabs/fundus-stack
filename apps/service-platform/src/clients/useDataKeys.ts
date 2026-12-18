@@ -1,5 +1,5 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
-import { createDataKeys, createKeyManagement, type DataKeys } from "@fundusstack/secrets";
+import { createDataKeys, createKeyManagement, type IDataKeys } from "@fundusstack/secrets";
 import { createDataKeyStore } from "../repositories/createDataKeyStore.ts";
 import { valueOrExit } from "../services/valueOrExit.ts";
 import { usePlatformConfig } from "./usePlatformConfig.ts";
@@ -9,7 +9,7 @@ import { usePlatformConfig } from "./usePlatformConfig.ts";
  * installation, wrapped by the key management of `platform.keyManagement`;
  * an invalid key management ends the process.
  */
-export const useDataKeys: IMemoized<DataKeys> = memoize(() => {
+export const useDataKeys: IMemoized<IDataKeys> = memoize(() => {
   const config = usePlatformConfig();
   return createDataKeys({
     keyManagement: valueOrExit(createKeyManagement(config.keyManagement)),

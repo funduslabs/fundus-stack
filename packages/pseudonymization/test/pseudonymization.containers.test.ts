@@ -7,11 +7,11 @@ import { type IIdentifiedActor, ok } from "@fundusstack/core";
 import {
   createDataKeys,
   createFileKeyManagement,
-  type DataKeys,
-  type DataKeysInput,
-  type DataKeyStore,
+  type IDataKeys,
+  type ICreateDataKeysArgs,
+  type IDataKeyStore,
   generateDataKey,
-  type StoredDataKey,
+  type IStoredDataKey,
 } from "@fundusstack/secrets";
 import {
   createServiceDatabase,
@@ -66,8 +66,8 @@ const REQUESTER: IIdentifiedActor = { type: "user", id: "usr_requester" };
 const APPROVER: IIdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** The data keys of the service, in memory. */
-function createMemoryDataKeyStore(): DataKeyStore & { readonly rows: StoredDataKey[] } {
-  const rows: StoredDataKey[] = [];
+function createMemoryDataKeyStore(): IDataKeyStore & { readonly rows: IStoredDataKey[] } {
+  const rows: IStoredDataKey[] = [];
   return {
     rows,
     list: (owner) => Promise.resolve(rows.filter((row) => row.owner === owner)),
@@ -86,8 +86,8 @@ function createMemoryDataKeyStore(): DataKeyStore & { readonly rows: StoredDataK
 }
 
 const dataKeyStore = createMemoryDataKeyStore();
-let dataKeysInput: DataKeysInput;
-let dataKeys: DataKeys;
+let dataKeysInput: ICreateDataKeysArgs;
+let dataKeys: IDataKeys;
 /** The tenant keys as the pseudonymizer gets them, and as the tests call them. */
 let sqlKeys: ISqlPseudonymKeys;
 let keys: ReturnType<typeof createSqlPseudonymKeys>;

@@ -1,4 +1,4 @@
-import type { AssociatedData } from "../../../interfaces/AssociatedData.ts";
+import type { IAssociatedData } from "../../../interfaces/IAssociatedData.ts";
 
 /**
  * The associated data of a registered client's secret: the tenant, the
@@ -8,6 +8,6 @@ export function clientSecretAssociatedDataOf(
   tenantId: string,
   issuer: string,
   clientId: string,
-): AssociatedData {
+): IAssociatedData {
   return { tenantId, issuer, clientId, use: "oauth_client_secret" };
 }

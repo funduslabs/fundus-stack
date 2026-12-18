@@ -26,5 +26,5 @@ export const authorizationServerMetadataSchema: z.ZodObject<{
   code_challenge_methods_supported: z.array(z.string()).optional(),
   token_endpoint_auth_methods_supported: z.array(z.string()).optional(),
   revocation_endpoint_auth_methods_supported: z.array(z.string()).optional(),
-  authorization_response_iss_parameter_supported: z.boolean().optional(),
+  authorization_response_iss_parameter_supported: z.boolean().optional(), // oxlint-disable-line fundus/names -- RFC 9207 metadata (§ 7.6 (3))
 });

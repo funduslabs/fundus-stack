@@ -1,8 +1,8 @@
 import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { fetchFromTarget } from "./fetchFromTarget.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthRequestInput } from "../interfaces/OAuthRequestInput.ts";
-import type { OAuthResponse } from "../interfaces/OAuthResponse.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { ISendOAuthRequestArgs } from "../interfaces/ISendOAuthRequestArgs.ts";
+import type { IOAuthResponse } from "../interfaces/IOAuthResponse.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /** Largest response body read, decoded: 1 MiB. */
@@ -17,9 +17,9 @@ const MAX_BODY_BYTES = 1_048_576;
  * abort is passed on as it is.
  */
 export async function sendOAuthRequest(
-  context: OAuthContext,
-  input: OAuthRequestInput,
-): Promise<IResult<OAuthResponse, IError>> {
+  context: IOAuthContext,
+  input: ISendOAuthRequestArgs,
+): Promise<IResult<IOAuthResponse, IError>> {
   const headers: Record<string, string> = { Accept: "application/json", ...input.headers };
   let body: string | undefined;
   if (input.form !== undefined) {
@@ -68,8 +68,8 @@ async function limitedTextOf(response: Response): Promise<IResult<string, Error>
   const chunks: Uint8Array[] = [];
   let size = 0;
   for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
+    const { done: isDone, value } = await reader.read();
+    if (isDone) break;
     size += value.byteLength;
     if (size > MAX_BODY_BYTES) {
       await reader.cancel();

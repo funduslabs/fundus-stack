@@ -1,4 +1,4 @@
-import type { BearerChallenge } from "../interfaces/BearerChallenge.ts";
+import type { IBearerChallenge } from "../interfaces/IBearerChallenge.ts";
 
 /** A token (RFC 9110 §5.6.2). */
 const TOKEN_PATTERN = /[!#$%&'*+.^_`|~0-9A-Za-z-]+/y;
@@ -18,7 +18,7 @@ const SEPARATOR_PATTERN = /[\s,]*/y;
  * The header is read challenge by challenge, so a quoted value of another
  * scheme that contains "Bearer" is not mistaken for one.
  */
-export function parseBearerChallenge(header: string): BearerChallenge {
+export function parseBearerChallenge(header: string): IBearerChallenge {
   const challenges: { scheme: string; parameters: Map<string, string> }[] = [];
   let index = 0;
   const match = (pattern: RegExp): RegExpExecArray | null => {

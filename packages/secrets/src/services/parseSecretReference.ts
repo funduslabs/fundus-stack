@@ -1,4 +1,4 @@
-import type { SecretReference } from "../interfaces/SecretReference.ts";
+import type { ISecretReference } from "../interfaces/ISecretReference.ts";
 
 /** A segment of a Vault mount or path; `.` and `..` are refused separately. */
 const VAULT_SEGMENT = "[A-Za-z0-9_.~@+=-]+";
@@ -21,7 +21,7 @@ const AZURE_KEY_VAULT_PATTERN =
  * Returns `undefined` for anything else, including `.` or `..` segments,
  * empty segments, query strings other than `?version=<n>` and unknown schemes.
  */
-export function parseSecretReference(text: string): SecretReference | undefined {
+export function parseSecretReference(text: string): ISecretReference | undefined {
   const vault = vaultPattern().exec(text);
   if (vault !== null) {
     const [, mount = "", path = "", version, field = ""] = vault;

@@ -1,11 +1,11 @@
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { formatSecretReference } from "../../../services/formatSecretReference.ts";
-import type { ResolvedSecret } from "../../../interfaces/ResolvedSecret.ts";
-import type { SecretReference } from "../../../interfaces/SecretReference.ts";
-import type { SecretResolveContext } from "../../../interfaces/SecretResolveContext.ts";
-import type { SecretResolver } from "../../../interfaces/SecretResolver.ts";
+import type { IResolvedSecret } from "../../../interfaces/IResolvedSecret.ts";
+import type { ISecretReference } from "../../../interfaces/ISecretReference.ts";
+import type { ISecretResolveContext } from "../../../interfaces/ISecretResolveContext.ts";
+import type { ISecretResolver } from "../../../interfaces/ISecretResolver.ts";
 import { parseSecretReference } from "../../../services/parseSecretReference.ts";
-import type { SecretProviderClientConfig } from "../interfaces/SecretProviderClientConfig.ts";
+import type { ISecretProviderClientConfig } from "../interfaces/ISecretProviderClientConfig.ts";
 import { secretProviderAddressOf } from "./secretProviderAddressOf.ts";
 import { secretProviderErrorOf } from "../errors/secretProviderErrorOf.ts";
 
@@ -27,8 +27,8 @@ const MEDIA_TYPE = "application/vnd.api+json";
  * ```
  */
 export function createSecretProviderClient(
-  config: SecretProviderClientConfig,
-): IResult<SecretResolver, IError<"invalid_config">> {
+  config: ISecretProviderClientConfig,
+): IResult<ISecretResolver, IError<"invalid_config">> {
   const address = config.address === undefined ? undefined : secretProviderAddressOf(config.address);
   if (address !== undefined && !address.isOk) return address;
   const url = address?.value;
@@ -48,7 +48,7 @@ export function createSecretProviderClient(
 
 /** The text of a `vault://` reference; anything else is never sent. */
 function referenceTextOf(
-  input: SecretReference | string,
+  input: ISecretReference | string,
 ): IResult<string, IError<"invalid_secret_reference">> {
   const text =
     typeof input === "string" ? input : input.scheme === "vault" ? formatSecretReference(input) : "";
@@ -62,8 +62,8 @@ function referenceTextOf(
 async function requestOf(
   url: string,
   reference: string,
-  config: SecretProviderClientConfig,
-  context: SecretResolveContext,
+  config: ISecretProviderClientConfig,
+  context: ISecretResolveContext,
 ): Promise<IResult<Response, IError<"secret_provider_unavailable">>> {
   const timeout = AbortSignal.timeout(config.timeout ?? TIMEOUT_MS);
   const response = await attempt(async () => {
@@ -89,7 +89,7 @@ async function requestOf(
 /** `meta.secret` of an answer. A parse error is dropped, as it quotes the body. */
 async function secretOf(
   response: Response,
-): Promise<IResult<ResolvedSecret, IError<"secret_provider_rejected">>> {
+): Promise<IResult<IResolvedSecret, IError<"secret_provider_rejected">>> {
   const body = await attempt((): Promise<unknown> => response.json());
   const secret = (body.isOk ? (body.value as { meta?: { secret?: unknown } } | null | undefined) : undefined)
     ?.meta?.secret;

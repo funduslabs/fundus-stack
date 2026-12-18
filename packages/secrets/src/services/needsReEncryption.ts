@@ -1,6 +1,6 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { parseCiphertext } from "./parseCiphertext.ts";
-import type { NeedsReEncryptionInput } from "../interfaces/NeedsReEncryptionInput.ts";
+import type { INeedsReEncryptionArgs } from "../interfaces/INeedsReEncryptionArgs.ts";
 
 /**
  * Whether a ciphertext is encrypted with a key other than the active one
@@ -8,7 +8,7 @@ import type { NeedsReEncryptionInput } from "../interfaces/NeedsReEncryptionInpu
  * the ring. Reads only the key id; it does not decrypt.
  */
 export function needsReEncryption(
-  input: NeedsReEncryptionInput,
+  input: INeedsReEncryptionArgs,
 ): IResult<boolean, IError<"secret_decryption_failed">> {
   const parts = parseCiphertext(input.ciphertext);
   return parts.isOk ? ok(parts.value.keyId !== input.keyRing.activeKeyId) : parts;

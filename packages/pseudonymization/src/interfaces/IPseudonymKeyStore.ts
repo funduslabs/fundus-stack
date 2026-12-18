@@ -1,4 +1,4 @@
-import type { DataKeys } from "@fundusstack/secrets";
+import type { IDataKeys } from "@fundusstack/secrets";
 import type { IPseudonymTables } from "./IPseudonymTables.ts";
 
 /** What `createSqlPseudonymKeys` works with. */
@@ -9,5 +9,5 @@ export interface IPseudonymKeyStore {
    * The data keys of the service (`createDataKeys`); the data key of a
    * tenant encrypts its pseudonymization keys.
    */
-  readonly dataKeys: Pick<DataKeys, "keyRingOf">;
+  readonly dataKeys: Pick<IDataKeys, "keyRingOf">;
 }

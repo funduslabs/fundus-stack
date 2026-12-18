@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { KeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
@@ -49,7 +49,7 @@ export async function verifyMfaSignIn(
 /** Loads the sign-in and checks the code of the step it is in. */
 async function verifyInTransaction(
   context: RequestContext,
-  realmStep: RealmTransactionStep & { readonly keyRing: KeyRing },
+  realmStep: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
 ): Promise<IResult<VerificationResult, RequestError>> {
   const signIn = await loadSignIn(realmStep.transaction, input);
@@ -67,7 +67,7 @@ async function verifyInTransaction(
 /** Completes a sign-in with the first code of the app being enrolled. */
 async function verifyEnrollment(
   context: RequestContext,
-  step: SignInStep & { readonly keyRing: KeyRing },
+  step: SignInStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
 ): Promise<IResult<VerificationResult, RequestError>> {
   const recoveryCodes = await activatePendingFactor(context, { ...step, ...input });
@@ -82,7 +82,7 @@ async function verifyEnrollment(
 /** Completes a sign-in with a code of an active app or a recovery code. */
 async function verifyActiveFactor(
   context: RequestContext,
-  step: SignInStep & { readonly keyRing: KeyRing },
+  step: SignInStep & { readonly keyRing: IKeyRing },
   input: VerifyMfaInput,
 ): Promise<IResult<VerificationResult, RequestError>> {
   const subjectId = step.signIn.subjectId ?? "";

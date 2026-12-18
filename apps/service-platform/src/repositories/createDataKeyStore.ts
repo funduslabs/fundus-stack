@@ -1,4 +1,4 @@
-import type { DataKeyStore } from "@fundusstack/secrets";
+import type { IDataKeyStore } from "@fundusstack/secrets";
 import { and, eq } from "drizzle-orm";
 import { withTenantTransaction } from "./withTenantTransaction.ts";
 import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
@@ -8,7 +8,7 @@ import { dataKey } from "../tables/dataKey.ts";
  * The data keys in the table `data_key`. Every call runs in a transaction
  * of its owner, so row-level security admits only that owner's keys.
  */
-export function createDataKeyStore(context: DatabaseContext): DataKeyStore {
+export function createDataKeyStore(context: DatabaseContext): IDataKeyStore {
   return {
     list: (owner) =>
       withTenantTransaction(context, {

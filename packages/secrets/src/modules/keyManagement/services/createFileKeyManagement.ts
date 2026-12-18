@@ -5,8 +5,8 @@ import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { needsReEncryption } from "../../../services/needsReEncryption.ts";
 import { dataKeyBindingOf } from "./dataKeyBindingOf.ts";
-import type { FileKeyManagementConfig } from "../interfaces/FileKeyManagementConfig.ts";
-import type { KeyManagement } from "../interfaces/KeyManagement.ts";
+import type { IFileKeyManagementConfig } from "../interfaces/IFileKeyManagementConfig.ts";
+import type { IKeyManagement } from "../interfaces/IKeyManagement.ts";
 
 /**
  * Key management with master keys in files, which also covers a mounted
@@ -14,8 +14,8 @@ import type { KeyManagement } from "../interfaces/KeyManagement.ts";
  * for a missing file or a bad key.
  */
 export function createFileKeyManagement(
-  config: Omit<FileKeyManagementConfig, "type">,
-): IResult<KeyManagement, IError<"invalid_config">> {
+  config: Omit<IFileKeyManagementConfig, "type">,
+): IResult<IKeyManagement, IError<"invalid_config">> {
   const keys: [string, string][] = [];
   for (const [keyId, path] of Object.entries(config.keys)) {
     const key = readKeyFile(path);

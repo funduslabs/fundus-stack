@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { TransitKeyManagementConfig } from "../interfaces/TransitKeyManagementConfig.ts";
+import type { ITransitKeyManagementConfig } from "../interfaces/ITransitKeyManagementConfig.ts";
 
 const TIMEOUT_MS = 10_000;
 
@@ -10,7 +10,7 @@ const TIMEOUT_MS = 10_000;
  * error names the operation and status, never a key or the token.
  */
 export async function transitRequest(
-  config: Omit<TransitKeyManagementConfig, "type">,
+  config: Omit<ITransitKeyManagementConfig, "type">,
   operation: "encrypt" | "decrypt" | "keys",
   body?: Readonly<Record<string, string>>,
 ): Promise<IResult<unknown, IError<"key_management_unavailable">>> {
