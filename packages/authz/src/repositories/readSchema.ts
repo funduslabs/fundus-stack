@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 
 /**
@@ -12,9 +12,9 @@ import { postSpiceDb } from "./postSpiceDb.ts";
  *   unreachable or has no schema.
  */
 export async function readSchema(
-  context: SpiceDbContext,
+  context: ISpiceDbContext,
   signal?: AbortSignal,
-): Promise<IResult<string, SpiceDbError>> {
+): Promise<IResult<string, ISpiceDbError>> {
   const response = await postSpiceDb<{ readonly schemaText: string }>(context, {
     path: "/v1/schema/read",
     body: {},

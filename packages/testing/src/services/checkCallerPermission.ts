@@ -20,6 +20,6 @@ export async function checkCallerPermission(input: CallerPermissionInput): Promi
     consistency: { kind: "full" },
   });
   if (!checked.isOk) return err(spiceDbFailure(checked.error));
-  if (checked.value.allowed) return ok(undefined);
+  if (checked.value.isAllowed) return ok(undefined);
   return err({ code: "permission_missing", detail: "You do not hold the permission this needs." });
 }

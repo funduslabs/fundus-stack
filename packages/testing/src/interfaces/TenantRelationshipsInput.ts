@@ -1,4 +1,4 @@
-import type { Consistency } from "@fundusstack/authz";
+import type { IConsistency } from "@fundusstack/authz";
 import type { FakePlatformState } from "./FakePlatformState.ts";
 
 /**
@@ -12,5 +12,5 @@ export interface TenantRelationshipsInput {
   /** The query with the `filter[…]` parameters. */
   readonly query: URLSearchParams;
   /** How fresh the read must be. */
-  readonly consistency: Consistency;
+  readonly consistency: IConsistency;
 }

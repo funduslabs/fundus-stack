@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { SpiceDbRequestInput } from "../interfaces/SpiceDbRequestInput.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { ISpiceDbRequest } from "../interfaces/ISpiceDbRequest.ts";
 
 /**
  * Calls one endpoint of SpiceDB's HTTP API with the preshared key.
@@ -12,9 +12,9 @@ import type { SpiceDbRequestInput } from "../interfaces/SpiceDbRequestInput.ts";
  *   when the answer is not `200` or none came.
  */
 export async function callSpiceDb(
-  context: SpiceDbContext,
-  input: SpiceDbRequestInput,
-): Promise<IResult<string, SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: ISpiceDbRequest,
+): Promise<IResult<string, ISpiceDbError>> {
   try {
     const response = await fetch(new URL(input.path, context.spiceDb.url), {
       method: "POST",

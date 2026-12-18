@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/authz";
 import type { CatalogueInput } from "./CatalogueInput.ts";
 
 /**
@@ -6,5 +6,5 @@ import type { CatalogueInput } from "./CatalogueInput.ts";
  */
 export interface EffectivePermissionsInput extends CatalogueInput {
   /** The user, team or service account. */
-  readonly subject: SubjectReference;
+  readonly subject: ISubjectReference;
 }

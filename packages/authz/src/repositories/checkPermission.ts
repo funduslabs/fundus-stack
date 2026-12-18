@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { hasPermission } from "../services/hasPermission.ts";
-import type { CheckPermissionInput } from "../interfaces/CheckPermissionInput.ts";
-import type { CheckPermissionResult } from "../interfaces/CheckPermissionResult.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
+import type { ICheckPermissionArgs } from "../interfaces/ICheckPermissionArgs.ts";
+import type { ICheckPermissionResult } from "../interfaces/ICheckPermissionResult.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { IZedTokenResponse } from "../interfaces/IZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 import { toApiCheck } from "../services/toApiCheck.ts";
 import { toApiConsistency } from "../services/toApiConsistency.ts";
@@ -17,11 +17,11 @@ import { toApiConsistency } from "../services/toApiConsistency.ts";
  * @returns Whether it is allowed and the ZedToken, or the `SpiceDbError` of the call.
  */
 export async function checkPermission(
-  context: SpiceDbContext,
-  input: CheckPermissionInput,
-): Promise<IResult<CheckPermissionResult, SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: ICheckPermissionArgs,
+): Promise<IResult<ICheckPermissionResult, ISpiceDbError>> {
   const response = await postSpiceDb<{
-    readonly checkedAt: ZedTokenResponse;
+    readonly checkedAt: IZedTokenResponse;
     readonly permissionship?: string;
   }>(context, {
     path: "/v1/permissions/check",
@@ -29,7 +29,7 @@ export async function checkPermission(
   });
   if (!response.isOk) return response;
   return ok({
-    allowed: hasPermission(response.value.permissionship),
+    isAllowed: hasPermission(response.value.permissionship),
     checkedAt: response.value.checkedAt.token,
   });
 }

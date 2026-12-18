@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { WriteRelationshipsInput } from "../interfaces/WriteRelationshipsInput.ts";
-import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { IRelationshipWrite } from "../interfaces/IRelationshipWrite.ts";
+import type { IZedTokenResponse } from "../interfaces/IZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 import { toApiObject } from "../services/toApiObject.ts";
 import { toApiSubject } from "../services/toApiSubject.ts";
@@ -24,10 +24,10 @@ const OPERATIONS = {
  * @returns The ZedToken of the write, or the `SpiceDbError` of the call.
  */
 export async function writeRelationships(
-  context: SpiceDbContext,
-  input: WriteRelationshipsInput,
-): Promise<IResult<string, SpiceDbError>> {
-  const response = await postSpiceDb<{ readonly writtenAt: ZedTokenResponse }>(context, {
+  context: ISpiceDbContext,
+  input: IRelationshipWrite,
+): Promise<IResult<string, ISpiceDbError>> {
+  const response = await postSpiceDb<{ readonly writtenAt: IZedTokenResponse }>(context, {
     path: "/v1/relationships/write",
     body: {
       updates: input.updates.map((update) => ({

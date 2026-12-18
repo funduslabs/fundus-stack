@@ -1,4 +1,4 @@
-import type { ReadRelationshipsFilter } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter } from "@fundusstack/authz";
 import type { TenantFilterInput } from "../interfaces/TenantFilterInput.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
@@ -10,12 +10,12 @@ import { toInternalObject } from "./toInternalObject.ts";
  * `customer_resource` objects of the tenant below its prefix, or the one
  * object of `resourceId`; a subject of one is its `customer_resource`.
  */
-export function toInternalFilter(input: TenantFilterInput): ReadRelationshipsFilter {
+export function toInternalFilter(input: TenantFilterInput): IReadRelationshipsFilter {
   const { tenantId, filter } = input;
   const { subject, ...rest } = filter;
   const internalSubject = subject === undefined ? undefined : internalSubjectOf(tenantId, subject);
   const type = filter.resourceType === undefined ? undefined : customerResourceTypeOf(filter.resourceType);
-  const resource: ReadRelationshipsFilter =
+  const resource: IReadRelationshipsFilter =
     type === undefined
       ? rest
       : {
@@ -31,8 +31,8 @@ export function toInternalFilter(input: TenantFilterInput): ReadRelationshipsFil
 /** The subject of a filter in SpiceDB's form; one of a customer service without an id is every `customer_resource`. */
 function internalSubjectOf(
   tenantId: string,
-  subject: NonNullable<ReadRelationshipsFilter["subject"]>,
-): NonNullable<ReadRelationshipsFilter["subject"]> {
+  subject: NonNullable<IReadRelationshipsFilter["subject"]>,
+): NonNullable<IReadRelationshipsFilter["subject"]> {
   if (customerResourceTypeOf(subject.type) === undefined) return subject;
   if (subject.id === undefined) return { ...subject, type: "customer_resource" };
   return toInternalObject({ tenantId, object: { ...subject, id: subject.id } });

@@ -1,11 +1,11 @@
-import type { Consistency, SubjectReference } from "@fundusstack/authz";
+import type { IConsistency, ISubjectReference } from "@fundusstack/authz";
 
 /**
  * Subjects an authorisation request asks about.
  */
 export interface SubjectsInput {
   /** The subjects, the caller's own included. */
-  readonly subjects: readonly SubjectReference[];
+  readonly subjects: readonly ISubjectReference[];
   /** Freshness of the reads. */
-  readonly consistency: Consistency;
+  readonly consistency: IConsistency;
 }

@@ -1,4 +1,4 @@
-import { readRelationships, writeRelationships, type RelationshipUpdate } from "@fundusstack/authz";
+import { readRelationships, writeRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
@@ -15,7 +15,7 @@ export async function applyRelationshipUpdates(
   input: FakeRequest,
   batch: {
     readonly caller: RelationshipsWriteInput["caller"];
-    readonly updates: readonly RelationshipUpdate[];
+    readonly updates: readonly IRelationshipUpdate[];
     readonly joining: ReadonlySet<string>;
   },
 ): Promise<IResult<string, FakeError>> {

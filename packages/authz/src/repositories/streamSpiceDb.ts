@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { callSpiceDb } from "./callSpiceDb.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { SpiceDbRequestInput } from "../interfaces/SpiceDbRequestInput.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { ISpiceDbRequest } from "../interfaces/ISpiceDbRequest.ts";
 import { parseSpiceDbJson } from "../services/parseSpiceDbJson.ts";
 
 /**
@@ -15,9 +15,9 @@ import { parseSpiceDbJson } from "../services/parseSpiceDbJson.ts";
  *   the first line that holds an error.
  */
 export async function streamSpiceDb<TResult>(
-  context: SpiceDbContext,
-  input: SpiceDbRequestInput,
-): Promise<IResult<TResult[], SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: ISpiceDbRequest,
+): Promise<IResult<TResult[], ISpiceDbError>> {
   const text = await callSpiceDb(context, input);
   if (!text.isOk) return text;
   const results: TResult[] = [];

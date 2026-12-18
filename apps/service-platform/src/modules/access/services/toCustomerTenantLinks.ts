@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { CustomerTenantLinksInput } from "../interfaces/CustomerTenantLinksInput.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { CustomerTenantLinksInput } from "../interfaces/CustomerTenantLinks
  * relationships to, as resource or subject, once each: the platform writes
  * them itself, since the id of the object already names the tenant.
  */
-export function toCustomerTenantLinks(input: CustomerTenantLinksInput): RelationshipUpdate[] {
+export function toCustomerTenantLinks(input: CustomerTenantLinksInput): IRelationshipUpdate[] {
   const ids = new Set(
     input.updates
       .filter((update) => update.operation !== "delete")

@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/authz";
 
 /**
  * Permission checks whose subjects are decided.
@@ -8,7 +8,7 @@ export interface SubjectChecksInput {
   readonly checks: readonly {
     readonly resource: string;
     readonly permission: string;
-    readonly subject: SubjectReference | undefined;
+    readonly subject: ISubjectReference | undefined;
   }[];
   /** `Fundus-Consistency` of the request. */
   readonly consistency?: string;

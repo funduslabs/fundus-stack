@@ -1,4 +1,4 @@
-import { type PermissionCheck, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IPermissionCheck, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
 import type { BulkChecksInput } from "../interfaces/BulkChecksInput.ts";
 
@@ -11,7 +11,7 @@ import type { BulkChecksInput } from "../interfaces/BulkChecksInput.ts";
  * @param input - The permissions, resources and subjects of the checks.
  * @returns The checks to ask SpiceDB.
  */
-export function bulkChecksOf(input: BulkChecksInput): PermissionCheck[] {
+export function bulkChecksOf(input: BulkChecksInput): IPermissionCheck[] {
   return input.permissions.flatMap((permission, index) => {
     const resource = input.resources[index];
     const subject = input.subjects[index];

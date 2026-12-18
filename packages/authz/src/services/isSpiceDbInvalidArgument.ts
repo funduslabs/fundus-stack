@@ -1,4 +1,4 @@
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 
 /**
  * Whether an error is SpiceDB refusing the request itself (`400`: unknown
@@ -8,7 +8,7 @@ import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
  * @param error - The error of a failed call, or any other value.
  * @returns `true` for a `SpiceDbError` with status `400`.
  */
-export function isSpiceDbInvalidArgument(error: unknown): error is SpiceDbError {
+export function isSpiceDbInvalidArgument(error: unknown): error is ISpiceDbError {
   return (
     typeof error === "object" && error !== null && "spiceDbStatus" in error && error.spiceDbStatus === 400
   );

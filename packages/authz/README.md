@@ -2,24 +2,24 @@
 
 Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API. No gRPC.
 Every function takes a context with `spiceDb: { url, presharedKey }`. Every function that calls SpiceDB returns
-an `IResult` whose error is a `SpiceDbError` value (`spiceDbStatus`, `detail`, `cause`): `spiceDbStatus` is SpiceDB's
+an `IResult` whose error is a `ISpiceDbError` value (`spiceDbStatus`, `detail`, `cause`): `spiceDbStatus` is SpiceDB's
 HTTP status, or `undefined` when SpiceDB could not be reached or its answer could not be read.
 
-| Export                              | Purpose                                                                                                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `checkPermission`                   | One check; `{ allowed, checkedAt }` with the ZedToken                                                                                            |
-| `checkBulkPermissions`              | Several checks in one call                                                                                                                       |
-| `lookupResources`, `lookupSubjects` | Ids a subject may reach, subjects that hold a permission                                                                                         |
-| `readRelationships`                 | Stored relationships matching a filter, also by an id prefix (`resourceIdPrefix`)                                                                |
-| `writeRelationships`                | Touch, create or delete relationships; returns the ZedToken                                                                                      |
-| `deleteRelationships`               | Delete by filter, also by an id prefix                                                                                                           |
-| `readSchema`, `writeSchema`         | The schema                                                                                                                                       |
-| `isSpiceDbInvalidArgument`          | Whether a `SpiceDbError` is SpiceDB refusing the request (`400`) rather than being down                                                          |
-| `composeSchema`                     | The platform's base schema with the catalogue's permissions and product fragments                                                                |
-| `schemaFragmentProblemOf`           | Why a product's schema fragment breaks the fragment rules, or `undefined`                                                                        |
-| Types                               | `SpiceDbContext`, `Consistency`, `Relationship`, `RelationshipUpdate`, `ObjectReference`, `SubjectReference`, `SpiceDbError`, inputs and results |
+| Export                              | Purpose                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checkPermission`                   | One check; `{ allowed, checkedAt }` with the ZedToken                                                                                                   |
+| `checkBulkPermissions`              | Several checks in one call                                                                                                                              |
+| `lookupResources`, `lookupSubjects` | Ids a subject may reach, subjects that hold a permission                                                                                                |
+| `readRelationships`                 | Stored relationships matching a filter, also by an id prefix (`resourceIdPrefix`)                                                                       |
+| `writeRelationships`                | Touch, create or delete relationships; returns the ZedToken                                                                                             |
+| `deleteRelationships`               | Delete by filter, also by an id prefix                                                                                                                  |
+| `readSchema`, `writeSchema`         | The schema                                                                                                                                              |
+| `isSpiceDbInvalidArgument`          | Whether a `ISpiceDbError` is SpiceDB refusing the request (`400`) rather than being down                                                                |
+| `composeSchema`                     | The platform's base schema with the catalogue's permissions and product fragments                                                                       |
+| `schemaFragmentProblemOf`           | Why a product's schema fragment breaks the fragment rules, or `undefined`                                                                               |
+| Types                               | `ISpiceDbContext`, `IConsistency`, `IRelationship`, `IRelationshipUpdate`, `IObjectReference`, `ISubjectReference`, `ISpiceDbError`, inputs and results |
 
-`Consistency` is `minimizeLatency` (default), `full` or `atLeastAsFresh`
+`IConsistency` is `minimizeLatency` (default), `full` or `atLeastAsFresh`
 with a ZedToken. A service's relationship writes of a state change go
 through its outbox, not straight through this client. Products do not use
 this package: they reach SpiceDB only through the platform's authorisation

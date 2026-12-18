@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -60,7 +60,7 @@ export async function writeProductRelationships(
       ),
     );
   }
-  const updates: RelationshipUpdate[] = asked.map(({ operation, relationship }) => ({
+  const updates: IRelationshipUpdate[] = asked.map(({ operation, relationship }) => ({
     operation,
     relationship: {
       ...relationship,
@@ -85,7 +85,7 @@ export async function writeProductRelationships(
 }
 
 /** The updates of the request document, with the objects as the authorisation API names them. */
-function askedUpdatesOf(input: ProductRelationshipsInput): RelationshipUpdate[] {
+function askedUpdatesOf(input: ProductRelationshipsInput): IRelationshipUpdate[] {
   return input.batch.updates.map((update) => ({
     operation: update.operation,
     relationship: {
@@ -97,7 +97,7 @@ function askedUpdatesOf(input: ProductRelationshipsInput): RelationshipUpdate[] 
 }
 
 /** The types the caller must own: every resource type, and the subject types of customer services. */
-function namespaceTypesOf(asked: readonly RelationshipUpdate[]): string[] {
+function namespaceTypesOf(asked: readonly IRelationshipUpdate[]): string[] {
   return asked.flatMap(({ relationship }) => [
     relationship.resource.type,
     ...(customerResourceTypeOf(relationship.subject.type) === undefined ? [] : [relationship.subject.type]),

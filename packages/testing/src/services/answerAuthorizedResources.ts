@@ -1,4 +1,4 @@
-import { type Consistency, lookupResources, type SubjectReference } from "@fundusstack/authz";
+import { type IConsistency, lookupResources, type ISubjectReference } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import type { ResourcesAnswerInput } from "../interfaces/ResourcesAnswerInput.ts";
@@ -78,8 +78,8 @@ async function authorizedIdsOf(
   lookup: {
     readonly resourceType: string;
     readonly permission: string;
-    readonly subject: SubjectReference;
-    readonly consistency: Consistency;
+    readonly subject: ISubjectReference;
+    readonly consistency: IConsistency;
   },
 ): Promise<IResult<string[], FakeError>> {
   const { caller } = input;

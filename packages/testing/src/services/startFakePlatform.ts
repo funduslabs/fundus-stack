@@ -4,7 +4,7 @@ import {
   schemaFragmentProblemOf,
   spiceDbPermissionNameOf,
   writeSchema,
-  type Relationship,
+  type IRelationship,
 } from "@fundusstack/authz";
 import { createUuidV7, type IResult } from "@fundusstack/core";
 import { namespaceOf, validateManifest } from "@fundusstack/manifest";
@@ -81,7 +81,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   state.issuer = `${url}/`;
 
   /** Writes relationships with `touch`; a failure fails the test. */
-  const touch = async (relationships: readonly Relationship[]): Promise<void> => {
+  const touch = async (relationships: readonly IRelationship[]): Promise<void> => {
     valueOf(await touchRelationships(state, relationships));
   };
 

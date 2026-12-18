@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import type { IEventEnvelope } from "@fundusstack/core";
 import type { FakeDeletionInput } from "./FakeDeletionInput.ts";
 import type { SpiceDbEndpoint } from "./SpiceDbEndpoint.ts";
@@ -53,7 +53,7 @@ export interface FakePlatform {
   /** Issues another proxy token of a principal, optionally for an application acting as it (`act`). */
   readonly issueAccessToken: (input: AccessTokenInput) => string;
   /** Writes relationships into SpiceDB (`touch`), e.g. product resources a scenario starts with. */
-  readonly writeRelationships: (relationships: readonly Relationship[]) => Promise<void>;
+  readonly writeRelationships: (relationships: readonly IRelationship[]) => Promise<void>;
   /** The path the product receives for a path below `/api/<slug>`: the product URL's path before it. */
   readonly productPathOf: (path: string) => string;
   /** Mints a product JWT as the proxy does (ADR G-0012 §4), e.g. to call the product directly. */

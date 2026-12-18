@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import { callSpiceDb } from "./callSpiceDb.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { SpiceDbRequestInput } from "../interfaces/SpiceDbRequestInput.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { ISpiceDbRequest } from "../interfaces/ISpiceDbRequest.ts";
 import { parseSpiceDbJson } from "../services/parseSpiceDbJson.ts";
 
 /**
@@ -13,9 +13,9 @@ import { parseSpiceDbJson } from "../services/parseSpiceDbJson.ts";
  * @returns The parsed answer, or the `SpiceDbError` of the call.
  */
 export async function postSpiceDb<TResponse>(
-  context: SpiceDbContext,
-  input: SpiceDbRequestInput,
-): Promise<IResult<TResponse, SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: ISpiceDbRequest,
+): Promise<IResult<TResponse, ISpiceDbError>> {
   const text = await callSpiceDb(context, input);
   return text.isOk ? parseSpiceDbJson<TResponse>(text.value) : text;
 }

@@ -1,4 +1,4 @@
-import type { StoredRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import type { JsonApiResource } from "@fundusstack/server";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
@@ -7,7 +7,7 @@ import { formatSubjectReference } from "./formatSubjectReference.ts";
  * alone identifies a relationship, so the id is that identifier,
  * `<resource>#<relation>@<subject>` (policy 08 § 8.7 (1)).
  */
-export function toRelationshipResource(relationship: StoredRelationship): JsonApiResource {
+export function toRelationshipResource(relationship: IRelationship): JsonApiResource {
   const resource = formatSubjectReference(relationship.resource);
   const subject = formatSubjectReference(relationship.subject);
   return {

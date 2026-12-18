@@ -1,4 +1,4 @@
-import type { RelationshipFilter, RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
 import type { IError, IResult } from "@fundusstack/core";
 import { defineOutbox } from "@fundusstack/events-server";
 import type { PlatformOutbox } from "../interfaces/PlatformOutbox.ts";
@@ -14,7 +14,7 @@ import { platformAudienceOf } from "./platformAudienceOf.ts";
  * @returns The outbox, or why its definition is invalid.
  */
 export function definePlatformOutbox(): IResult<PlatformOutbox, IError> {
-  return defineOutbox<RelationshipUpdate, RelationshipFilter>({
+  return defineOutbox<IRelationshipUpdate, IRelationshipFilter>({
     table: "platform.outbox_message",
     eventTargets: [CONSUMERS_TARGET],
     audienceOf: platformAudienceOf,

@@ -26,5 +26,5 @@ export async function hasOperatorPermission(
     subject: { type: principal.type, id: principal.id },
     consistency: authorizationConsistency,
   });
-  return result.isOk ? ok(result.value.allowed) : err(spiceDbFailure(result.error));
+  return result.isOk ? ok(result.value.isAllowed) : err(spiceDbFailure(result.error));
 }

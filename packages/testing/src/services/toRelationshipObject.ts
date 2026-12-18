@@ -1,11 +1,11 @@
-import type { StoredRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
 /**
  * A relationship as the authorisation API shows it: `resource`,
  * `relation`, `subject` as strings and `expiresAt` when it expires.
  */
-export function toRelationshipObject(relationship: StoredRelationship): Record<string, string> {
+export function toRelationshipObject(relationship: IRelationship): Record<string, string> {
   return {
     resource: formatSubjectReference(relationship.resource),
     relation: relationship.relation,

@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
  * status: an active account is a member (every permission needs it), a
  * suspended one is not. Its roles and permissions stay for a reactivation.
  */
-export function toServiceAccountMembershipUpdate(serviceAccount: ServiceAccount): RelationshipUpdate {
+export function toServiceAccountMembershipUpdate(serviceAccount: ServiceAccount): IRelationshipUpdate {
   return {
     operation: serviceAccount.status === "active" ? "touch" : "delete",
     relationship: {

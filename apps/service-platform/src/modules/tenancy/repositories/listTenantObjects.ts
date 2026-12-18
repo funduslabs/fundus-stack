@@ -1,4 +1,4 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
@@ -11,8 +11,8 @@ import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts
 export async function listTenantObjects(
   transaction: TenantTransaction,
   tables: readonly TenantDataTable[],
-): Promise<ObjectReference[]> {
-  const objects: ObjectReference[] = [];
+): Promise<IObjectReference[]> {
+  const objects: IObjectReference[] = [];
   for (const { table, objectType } of tables) {
     if (objectType === undefined) continue;
     const rows = await transaction.database.execute<{ id: string }>(

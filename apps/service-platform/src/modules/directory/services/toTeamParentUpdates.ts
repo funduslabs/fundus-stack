@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { TeamParentChangeInput } from "../interfaces/TeamParentChangeInput.ts";
 
 /**
@@ -7,9 +7,9 @@ import type { TeamParentChangeInput } from "../interfaces/TeamParentChangeInput.
  * parent's link lets assignments with subteams reach their members
  * (`team#all_members`).
  */
-export function toTeamParentUpdates(input: TeamParentChangeInput): RelationshipUpdate[] {
+export function toTeamParentUpdates(input: TeamParentChangeInput): IRelationshipUpdate[] {
   const team = { type: "team", id: input.teamId };
-  const linksTo = (parentId: string, operation: "touch" | "delete"): RelationshipUpdate[] => {
+  const linksTo = (parentId: string, operation: "touch" | "delete"): IRelationshipUpdate[] => {
     const parent = { type: "team", id: parentId };
     return [
       { operation, relationship: { resource: team, relation: "parent", subject: parent } },

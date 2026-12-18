@@ -1,5 +1,5 @@
 import type { FundusManifest } from "@fundusstack/manifest";
-import type { SpiceDbContext } from "@fundusstack/authz";
+import type { ISpiceDbContext } from "@fundusstack/authz";
 import type { FakePrincipal } from "./FakePrincipal.ts";
 import type { FakeSigner } from "./FakeSigner.ts";
 import type { WriteQueue } from "./WriteQueue.ts";
@@ -11,7 +11,7 @@ import type { ReceivedPlatformEvent } from "./ReceivedPlatformEvent.ts";
 /**
  * Everything the fake platform's handlers share.
  */
-export interface FakePlatformState extends SpiceDbContext {
+export interface FakePlatformState extends ISpiceDbContext {
   /** The product's validated manifest. */
   readonly manifest: FundusManifest;
   /** The product's namespace. */

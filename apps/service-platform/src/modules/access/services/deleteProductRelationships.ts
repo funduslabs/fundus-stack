@@ -1,7 +1,7 @@
 import {
-  type ReadRelationshipsFilter,
+  type IReadRelationshipsFilter,
   readRelationships,
-  type StoredRelationship,
+  type IRelationship,
   writeRelationships,
 } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
@@ -69,7 +69,7 @@ export async function deleteProductRelationships(
 }
 
 /** The SpiceDB filter of the query in the tenant. */
-function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): ReadRelationshipsFilter {
+function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): IReadRelationshipsFilter {
   const subject =
     query["filter[subject]"] === undefined
       ? undefined
@@ -86,9 +86,7 @@ function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): ReadRe
 }
 
 /** Deletes the relationships in writes of at most `BATCH_SIZE`, at least one, and returns the ZedToken of the last. */
-async function deleteInBatches(
-  doomed: readonly StoredRelationship[],
-): Promise<IResult<string, RequestError>> {
+async function deleteInBatches(doomed: readonly IRelationship[]): Promise<IResult<string, RequestError>> {
   let zedToken = "";
   for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
     const written = await writeRelationships(useSpiceDb(), {
@@ -106,7 +104,7 @@ async function deleteInBatches(
 function idFilterOf(
   prefix: string | undefined,
   resourceId: string | undefined,
-): Pick<ReadRelationshipsFilter, "resourceId" | "resourceIdPrefix"> {
+): Pick<IReadRelationshipsFilter, "resourceId" | "resourceIdPrefix"> {
   if (resourceId !== undefined) return { resourceId: `${prefix ?? ""}${resourceId}` };
   return prefix === undefined ? {} : { resourceIdPrefix: prefix };
 }

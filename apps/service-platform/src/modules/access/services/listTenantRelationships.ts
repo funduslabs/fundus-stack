@@ -1,4 +1,4 @@
-import type { StoredRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import { type IResult, ok } from "@fundusstack/core";
 import type { ListPage, RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -35,7 +35,7 @@ import { writableNamespacesOf } from "./writableNamespacesOf.ts";
 export async function listTenantRelationships(
   context: RequestContext,
   input: RelationshipsQueryInput,
-): Promise<IResult<ListPage<StoredRelationship>, RequestError>> {
+): Promise<IResult<ListPage<IRelationship>, RequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.read_relationships" });
   if (!permitted.isOk) return permitted;
   const namespaces = await readableNamespacesOf(context);
@@ -81,6 +81,6 @@ async function readableNamespacesOf(
 }
 
 /** The identifier of a relationship, its sort key and cursor: `resource#relation@subject`. */
-function keyOf(relationship: StoredRelationship): string {
+function keyOf(relationship: IRelationship): string {
   return `${formatSubjectReference(relationship.resource)}#${relationship.relation}@${formatSubjectReference(relationship.subject)}`;
 }

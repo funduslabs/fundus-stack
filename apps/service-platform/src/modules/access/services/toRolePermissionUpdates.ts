@@ -1,4 +1,4 @@
-import { type RelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IRelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
 import type { RolePermissionUpdatesInput } from "../interfaces/RolePermissionUpdatesInput.ts";
 
@@ -14,9 +14,9 @@ const PEOPLE_ONLY_TYPES = ["user"] as const;
  * people-only permission), and for a permission of a
  * customer service `customer_permission:<object>#role` with the role.
  */
-export function toRolePermissionUpdates(input: RolePermissionUpdatesInput): RelationshipUpdate[] {
+export function toRolePermissionUpdates(input: RolePermissionUpdatesInput): IRelationshipUpdate[] {
   const role = { type: "role", id: input.roleId };
-  return input.permissionIds.flatMap((permissionId): RelationshipUpdate[] => {
+  return input.permissionIds.flatMap((permissionId): IRelationshipUpdate[] => {
     const customerPermission = customerPermissionObjectOf({
       tenantId: input.tenantId,
       permission: permissionId,

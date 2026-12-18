@@ -1,4 +1,4 @@
-import type { DeleteRelationshipsInput } from "@fundusstack/authz";
+import type { IRelationshipDeletion } from "@fundusstack/authz";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 
@@ -8,7 +8,7 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
  */
 export async function enqueueRelationshipDelete(
   transaction: TenantTransaction,
-  input: DeleteRelationshipsInput,
+  input: IRelationshipDeletion,
 ): Promise<void> {
   await transaction.outbox.enqueueRelationshipDelete(outboxTransactionOf(transaction), {
     filter: input.filter,

@@ -1,7 +1,7 @@
 /**
  * One line of the streamed answer of `ReadRelationships`.
  */
-export interface ReadRelationshipsLine {
+export interface IReadRelationshipsLine {
   /** The relationship. */
   readonly result?: {
     /** The relationship as SpiceDB writes it. */

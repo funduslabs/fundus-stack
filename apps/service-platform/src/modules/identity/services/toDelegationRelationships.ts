@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { Delegation } from "../interfaces/Delegation.ts";
 
 /**
@@ -7,13 +7,13 @@ import type { Delegation } from "../interfaces/Delegation.ts";
  * which expires with the delegation, and the service account of every
  * receiver.
  */
-export function toDelegationRelationships(delegation: Delegation): RelationshipUpdate[] {
+export function toDelegationRelationships(delegation: Delegation): IRelationshipUpdate[] {
   const resource = { type: "delegation", id: delegation.id };
   const touch = (
     relation: string,
     subject: { type: string; id: string },
     expiresAt?: Date,
-  ): RelationshipUpdate => ({
+  ): IRelationshipUpdate => ({
     operation: "touch",
     relationship: {
       resource,

@@ -25,5 +25,5 @@ export async function hasResourcePermission(
     subject,
     consistency: authorizationConsistency,
   });
-  return result.isOk ? ok(result.value.allowed) : err(spiceDbFailure(result.error));
+  return result.isOk ? ok(result.value.isAllowed) : err(spiceDbFailure(result.error));
 }
