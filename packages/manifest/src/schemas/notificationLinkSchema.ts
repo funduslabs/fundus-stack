@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { isNormalizedPath } from "../isNormalizedPath.ts";
-import { plainPathPattern } from "../plainPathPattern.ts";
+import { isNormalizedPath } from "../services/isNormalizedPath.ts";
+import { plainPathPattern } from "../constants/plainPathPattern.ts";
 
 /**
  * Segments that are literal (anything but `{` and `}`) or a whole `{field}`

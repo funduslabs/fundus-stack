@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { localizedTextSchema } from "./schemas/localizedTextSchema.ts";
-import { notificationSchema } from "./schemas/notificationSchema.ts";
-import { oauthResourceSchema } from "./schemas/oauthResourceSchema.ts";
-import { permissionSchema } from "./schemas/permissionSchema.ts";
-import { slugSchema } from "./schemas/slugSchema.ts";
-import { versionRangeSchema } from "./schemas/versionRangeSchema.ts";
+import { localizedTextSchema } from "./localizedTextSchema.ts";
+import { notificationSchema } from "./notificationSchema.ts";
+import { oauthResourceSchema } from "./oauthResourceSchema.ts";
+import { permissionSchema } from "./permissionSchema.ts";
+import { slugSchema } from "./slugSchema.ts";
+import { versionRangeSchema } from "./versionRangeSchema.ts";
 
 /**
  * The members of a manifest, each checked on its own; unknown members are
