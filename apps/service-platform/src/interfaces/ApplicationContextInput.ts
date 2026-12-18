@@ -1,4 +1,4 @@
-import type { PlatformConfig } from "./PlatformConfig.ts";
+import type { Telemetry } from "@fundusstack/server";
 import type { OutboxConsumers } from "./OutboxConsumers.ts";
 import type { HttpOperations } from "./HttpOperations.ts";
 
@@ -10,6 +10,6 @@ export interface ApplicationContextInput {
   readonly outboxConsumers: OutboxConsumers;
   /** What the HTTP layer runs of the modules (`src/plugins/application.ts`). */
   readonly httpOperations: HttpOperations;
-  /** The `platform` section to use; read from `fundus.config.yaml` when absent. */
-  readonly config?: PlatformConfig;
+  /** The telemetry: `useTelemetry` in the service, one without export in a server command. */
+  readonly telemetry: Telemetry;
 }

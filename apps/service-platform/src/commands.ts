@@ -11,8 +11,10 @@
  * prints what it did and never a secret.
  */
 import { attempt, err, type IResult } from "@fundusstack/core";
-import { type RequestError, telemetryConfigSchema } from "@fundusstack/server";
-import { loadPlatformConfig } from "./config/loadPlatformConfig.ts";
+import { createTelemetry, type RequestError, telemetryConfigSchema } from "@fundusstack/server";
+import { SERVICE_BUILD } from "./constants/SERVICE_BUILD.ts";
+import { useLogger } from "./clients/useLogger.ts";
+import { closeClients } from "./services/closeClients.ts";
 import { createApplicationContext } from "./services/createApplicationContext.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";
 import resetOwnerAccess from "./commands/reset-owner-access.ts";
@@ -130,21 +132,17 @@ if (command === undefined) {
 
 /** Runs a command in an application context of its own, which it closes afterwards. */
 async function runCommand(command: ServerCommand): Promise<IResult<string, RequestError>> {
-  const config = loadPlatformConfig();
-  if (!config.isOk) return config;
   // Without telemetry: the Prometheus port belongs to the service running beside the command.
-  const created = createApplicationContext({
-    outboxConsumers,
-    httpOperations,
-    config: { ...config.value, telemetry: telemetryConfigSchema.parse({}) },
+  const telemetry = createTelemetry({
+    config: telemetryConfigSchema.parse({}),
+    build: SERVICE_BUILD,
+    logger: useLogger(),
   });
+  const created = createApplicationContext({ outboxConsumers, httpOperations, telemetry });
   if (!created.isOk) return created;
-  const context = created.value;
-  const ran = await attempt(() => command(context, process.argv.slice(3)));
-  await context.realtime.close();
-  context.valkey.disconnect();
-  await context.database.$client.end({ timeout: 5 });
-  await context.telemetry.shutdown();
+  const ran = await attempt(() => command(created.value, process.argv.slice(3)));
+  await closeClients();
+  await telemetry.shutdown();
   if (ran.isOk) return ran.value;
   return err({
     code: "internal",

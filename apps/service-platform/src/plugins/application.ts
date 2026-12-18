@@ -3,6 +3,8 @@ import { toHttpError } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "../services/createApplicationContext.ts";
 import { startApplication } from "../services/startApplication.ts";
+import { useTelemetry } from "../clients/useTelemetry.ts";
+import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { registryOperations } from "../modules/registry/services/registryOperations.ts";
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
@@ -112,10 +114,11 @@ const httpOperations: HttpOperations = {
  * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
  * sign-ins and notifications, the final deletion of tenants and of products' data with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
  * enabled products in the background, attaches the context to every request event and stops
- * everything on shutdown, flushing traces and metrics last.
+ * the background work on shutdown, then closes the connections of the
+ * clients (`closeClients`) and flushes traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
-  const created = createApplicationContext({ outboxConsumers, httpOperations });
+  const created = createApplicationContext({ outboxConsumers, httpOperations, telemetry: useTelemetry() });
   if (!created.isOk) throw toHttpError(created.error);
   const application = created.value;
   const running = startApplication(application, {
@@ -159,6 +162,7 @@ export default definePlugin((nitroApp) => {
     application.logger.info("service stopping");
     try {
       await running.stop();
+      await closeClients();
     } finally {
       await application.telemetry.shutdown();
     }

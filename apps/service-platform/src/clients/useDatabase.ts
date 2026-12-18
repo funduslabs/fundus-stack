@@ -1,0 +1,7 @@
+import { type IMemoized, memoize } from "@fundusstack/core";
+import { createDatabase } from "../repositories/createDatabase.ts";
+import type { PlatformDatabase } from "../interfaces/PlatformDatabase.ts";
+import { usePlatformConfig } from "./usePlatformConfig.ts";
+
+/** The connection pool of the application role; connections open on first use. */
+export const useDatabase: IMemoized<PlatformDatabase> = memoize(() => createDatabase(usePlatformConfig()));
