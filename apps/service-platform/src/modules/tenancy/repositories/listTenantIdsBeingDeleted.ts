@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
-import type { DatabaseContext } from "../../../interfaces/DatabaseContext.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
+import { useDatabase } from "../../../clients/useDatabase.ts";
 
 /**
  * The ids of the tenants whose final deletion an operator started
  * (`tenancy_tenant` has no row-level security).
  */
-export async function listTenantIdsBeingDeleted(context: DatabaseContext): Promise<string[]> {
-  const rows = await context.database
+export async function listTenantIdsBeingDeleted(): Promise<string[]> {
+  const rows = await useDatabase()
     .select({ id: tenancyTenant.id })
     .from(tenancyTenant)
     .where(eq(tenancyTenant.status, "being_deleted"));

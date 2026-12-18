@@ -4,6 +4,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 import { deleteNonPersonAssignmentRows } from "../repositories/deleteNonPersonAssignmentRows.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /** The actor of the events of what the platform takes away at its start. */
 const START_ACTOR = { type: "system" } as const;
@@ -20,7 +21,7 @@ export async function dropNonPersonAssignments(
   input: TransactionInput,
 ): Promise<void> {
   const assignments = await deleteNonPersonAssignmentRows(input.transaction, {
-    permissionIds: peopleOnlyPermissionIds(context),
+    permissionIds: peopleOnlyPermissionIds(useProductRegistry()),
   });
   for (const assignment of assignments) {
     await emitEvent(input.transaction, {

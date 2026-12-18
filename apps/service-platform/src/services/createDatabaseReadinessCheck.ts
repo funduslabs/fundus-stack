@@ -2,20 +2,22 @@ import type { ReadinessCheck } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { ok } from "@fundusstack/core";
 import { stepDoneOf } from "./stepDoneOf.ts";
-import type { ReadinessCheckContext } from "../interfaces/ReadinessCheckContext.ts";
 import { withTimeout } from "./withTimeout.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { useStartState } from "../clients/useStartState.ts";
 
 /**
  * Readiness of PostgreSQL: migrations applied and the application role
  * answers a query within the readiness timeout.
  */
-export function createDatabaseReadinessCheck(context: ReadinessCheckContext): ReadinessCheck {
+export function createDatabaseReadinessCheck(): ReadinessCheck {
   return {
     name: "postgres:connection",
     check: async () => {
-      const done = stepDoneOf(context.start.database, "migrations");
+      const done = stepDoneOf(useStartState().database, "migrations");
       if (!done.isOk) return done;
-      await withTimeout(context.database.execute(sql`select 1`), context.config.durations.readinessTimeout);
+      await withTimeout(useDatabase().execute(sql`select 1`), usePlatformConfig().durations.readinessTimeout);
       return ok(undefined);
     },
   };

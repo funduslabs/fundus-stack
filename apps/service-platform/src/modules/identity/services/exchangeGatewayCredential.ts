@@ -74,7 +74,7 @@ export async function exchangeGatewayCredential(
   if (!receiver.isOk) return receiver;
   context.identifyCaller({ sub: principal.value.id, tenantId: tenant.id });
   const signed = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant),
+    issuer: tenantIssuerOf(tenant),
     audience: body.audience,
     subject: principal.value.id,
     tenantId: tenant.id,
@@ -93,7 +93,7 @@ async function exchangeOperatorSession(
   context: RequestContext,
   body: TokenExchangeRequest,
 ): Promise<IResult<ServiceToken, RequestError>> {
-  const issuer = operatorIssuerOf(context);
+  const issuer = operatorIssuerOf();
   if (
     !servesOperators(context) ||
     issuer === undefined ||

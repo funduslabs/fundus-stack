@@ -10,7 +10,7 @@ export async function sendInvitationMail(
   context: ApplicationContext,
   input: InvitationMailInput,
 ): Promise<void> {
-  await sendMail(context, {
+  await sendMail({
     to: input.to,
     subject: `You are invited to ${input.organizationName}`,
     text: [

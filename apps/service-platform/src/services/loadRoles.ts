@@ -24,7 +24,7 @@ export async function loadRoles(
   if (catalogue !== undefined && !catalogue.isOk) return catalogue;
   return ok(
     input.rows.map((row) =>
-      toRole(context, {
+      toRole({
         row,
         permissionIds: permissions.get(row.id) ?? [],
         ...(catalogue === undefined ? {} : { catalogue: catalogue.value }),

@@ -2,15 +2,15 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../tables/platformSchema.ts";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
  * Refuses an application role that row-level security would not hold
  * (ADR G-0011 §7.4.3): a superuser, a role with `BYPASSRLS`, or the owner of
  * a table of the `platform` schema.
  */
-export async function assertApplicationRole(context: DatabaseContext): Promise<IResult<void, RequestError>> {
-  const [role] = await context.database.execute<{
+export async function assertApplicationRole(): Promise<IResult<void, RequestError>> {
+  const [role] = await useDatabase().execute<{
     readonly name: string;
     readonly superuser: boolean;
     readonly bypassRls: boolean;

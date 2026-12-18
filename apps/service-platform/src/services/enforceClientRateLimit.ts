@@ -2,6 +2,7 @@ import type { IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * Counts one API request of the client address against
@@ -13,7 +14,7 @@ export async function enforceClientRateLimit(context: RequestContext): Promise<I
   return enforceRateLimit(context, {
     policy: "client",
     key: `client:${context.clientAddress}`,
-    limit: context.config.rateLimits.requestsPerClient,
-    windowMs: context.config.durations.rateLimitWindow,
+    limit: usePlatformConfig().rateLimits.requestsPerClient,
+    windowMs: usePlatformConfig().durations.rateLimitWindow,
   });
 }

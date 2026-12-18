@@ -11,7 +11,7 @@ import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts
 export function schemaOf(products: readonly RegisteredProduct[]): string {
   const known = products.filter((product) => product.manifest !== undefined);
   return composeSchema({
-    permissions: catalogPermissions({ registry: { products: known } }),
+    permissions: catalogPermissions({ products: known }),
     products: products.map((product) => ({
       namespace: product.namespace,
       fragment: product.manifest?.schema ?? "",

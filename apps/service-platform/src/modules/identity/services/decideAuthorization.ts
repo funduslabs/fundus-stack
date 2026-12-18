@@ -60,7 +60,7 @@ export async function decideAuthorization(
   if (!usable.isOk) return usable;
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const issuer = tenantIssuerOf(context, tenant.value);
+  const issuer = tenantIssuerOf(tenant.value);
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction): Promise<IResult<DecidedAuthorization, RequestError>> => {

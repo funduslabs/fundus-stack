@@ -12,6 +12,8 @@ import { insertSigningKey } from "../repositories/insertSigningKey.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
 import { signingKeyLockKey } from "../constants/signingKeyLockKey.ts";
 import { signingKeySetOf } from "./signingKeySetOf.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * Creates the first or the next signing key when it is due and deletes
@@ -23,10 +25,10 @@ export async function rotateSigningKeys(
   context: SigningContext,
   now: number,
 ): Promise<IResult<SigningKeyRow[], RequestError>> {
-  const ring = await keyRingOf(context, installationKeyOwner);
+  const ring = await keyRingOf(installationKeyOwner);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
-  return runTransaction(context.database, async (transaction) => {
+  return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${signingKeyLockKey})`);
     const rows = await listSigningKeys(transaction);
     const set =
@@ -35,8 +37,8 @@ export async function rotateSigningKeys(
         : signingKeySetOf({
             rows,
             now,
-            rotationMs: context.config.durations.signingKeyRotation,
-            jwksMaxAgeMs: context.config.durations.jwksMaxAge,
+            rotationMs: usePlatformConfig().durations.signingKeyRotation,
+            jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
           });
     if (set !== undefined && !set.rotationDue) return ok(rows);
     const created = await createSigningKey(keyRing, new Date(now));

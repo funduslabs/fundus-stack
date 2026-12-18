@@ -30,7 +30,7 @@ async function deleteConfirmedTenants(
   context: ApplicationContext,
   input: TenantDeletionWorkerInput,
 ): Promise<"idle"> {
-  for (const tenantId of await listTenantIdsBeingDeleted(context)) {
+  for (const tenantId of await listTenantIdsBeingDeleted()) {
     const deleted = await deleteConfirmedTenant(context, {
       tenantId,
       tables: input.tables,

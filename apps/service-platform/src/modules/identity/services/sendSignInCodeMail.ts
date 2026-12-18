@@ -18,7 +18,7 @@ export function sendSignInCodeMail(context: RequestContext, input: SignInCodeMai
     "",
     `It is valid for ${minutes} minutes. If you did not try to sign in, ignore this mail.`,
   ].join("\n");
-  void attempt(() => sendMail(context, { to: input.to, subject: "Your sign-in code", text })).then((sent) => {
+  void attempt(() => sendMail({ to: input.to, subject: "Your sign-in code", text })).then((sent) => {
     if (!sent.isOk) context.logger.error("sign-in code mail failed", { error: sent.error });
   });
 }

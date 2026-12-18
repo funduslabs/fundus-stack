@@ -29,7 +29,7 @@ export async function signIdToken(
   if (!tenant.isOk) return tenant;
   const jwt = await signPlatformJwt(context, {
     claims: {
-      iss: tenantIssuerOf(context, tenant.value),
+      iss: tenantIssuerOf(tenant.value),
       sub: user.id,
       aud: grant.applicationId,
       azp: grant.applicationId,

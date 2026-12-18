@@ -42,7 +42,7 @@ export async function exchangeToken(
   if (context.tenant !== undefined && context.tenant.id !== tenantId) return err(invalidSubjectTokenError());
   const tenant = await activeTenantOf(context, tenantId);
   if (!tenant.isOk) return err(invalidSubjectTokenError());
-  const issuer = tenantIssuerOf(context, tenant.value);
+  const issuer = tenantIssuerOf(tenant.value);
   const claims = await verifyServiceJwt(context, {
     token: body.subject_token,
     audience: service.value.slug,

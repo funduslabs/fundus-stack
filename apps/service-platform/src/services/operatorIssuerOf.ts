@@ -1,4 +1,4 @@
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * The issuer of the JWT of an operator, `https://<operator-address>/`
@@ -6,7 +6,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * (`publicScheme`), like the issuer of a tenant (`tenantIssuerOf`).
  * `undefined` without an operator address.
  */
-export function operatorIssuerOf(context: Pick<RequestContext, "config">): string | undefined {
-  const { operatorAddress } = context.config;
-  return operatorAddress === undefined ? undefined : `${context.config.publicScheme}://${operatorAddress}/`;
+export function operatorIssuerOf(): string | undefined {
+  const { operatorAddress, publicScheme } = usePlatformConfig();
+  return operatorAddress === undefined ? undefined : `${publicScheme}://${operatorAddress}/`;
 }

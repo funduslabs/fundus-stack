@@ -5,6 +5,7 @@ import type { Tenant } from "../interfaces/Tenant.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * The tenant of a public operation or one of the authorisation server, the
@@ -20,7 +21,8 @@ export async function tenantOfAddress(
   options: { readonly beingDeleted: boolean },
 ): Promise<IResult<Tenant | undefined, RequestError>> {
   const host = context.url.host.toLowerCase();
-  if (isOperatorHost(context.config, host) || isInternalHost(context.config, host)) return ok(undefined);
+  if (isOperatorHost(usePlatformConfig(), host) || isInternalHost(usePlatformConfig(), host))
+    return ok(undefined);
   const tenant = await findTenantByHost(context, { host });
   const served = tenant?.status === "active" || (options.beingDeleted && tenant?.status === "being_deleted");
   if (tenant === undefined || !served) {

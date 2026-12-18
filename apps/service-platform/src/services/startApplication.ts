@@ -9,6 +9,8 @@ import type { BackgroundWorker } from "../interfaces/BackgroundWorker.ts";
 import type { RunningApplication } from "../interfaces/RunningApplication.ts";
 import type { StartInput } from "../interfaces/StartInput.ts";
 import { retryStartStep } from "./retryStartStep.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { useStartState } from "../clients/useStartState.ts";
 
 /**
  * Starts what runs beside the HTTP server: migrates the database and checks
@@ -30,11 +32,11 @@ export function startApplication(context: ApplicationContext, input: StartInput)
   let workers: BackgroundWorker[] = [];
   const database = retryStartStep(context, {
     name: "database migrations",
-    step: context.start.database,
+    step: useStartState().database,
     signal,
     run: async () => {
-      await migrateDatabase(context.config);
-      return assertApplicationRole(context);
+      await migrateDatabase(usePlatformConfig());
+      return assertApplicationRole();
     },
   }).then(() => {
     if (signal.aborted) return;
@@ -55,7 +57,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
     .then(() =>
       retryStartStep(context, {
         name: "SpiceDB schema and products",
-        step: context.start.spiceDbSchema,
+        step: useStartState().spiceDbSchema,
         signal,
         run: async () => {
           const refreshed = await input.refreshProducts(context);
@@ -86,7 +88,7 @@ async function refreshPeriodically(
   while (!options.signal.aborted) {
     // Shutdown aborts the wait; the loop then ends.
     await attempt(() =>
-      sleep(context.config.durations.manifestRefresh, undefined, { signal: options.signal }),
+      sleep(usePlatformConfig().durations.manifestRefresh, undefined, { signal: options.signal }),
     );
     if (options.signal.aborted) return;
     const refreshed = await attempt(() => options.input.refreshProducts(context));

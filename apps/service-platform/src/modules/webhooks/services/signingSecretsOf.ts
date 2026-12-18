@@ -18,7 +18,7 @@ export async function signingSecretsOf(
   context: ApplicationContext,
   subscription: WebhookSubscription,
 ): Promise<IResult<string[], RequestError>> {
-  const ring = await keyRingOf(context, subscription.tenantId);
+  const ring = await keyRingOf(subscription.tenantId);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   const associatedData = webhookSecretBindingOf(subscription.tenantId, subscription.id);

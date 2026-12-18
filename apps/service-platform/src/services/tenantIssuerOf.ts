@@ -1,5 +1,5 @@
 import type { Tenant } from "../interfaces/Tenant.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * The issuer of a tenant, `https://<tenant-host>/` (ADR G-0011 §6.2): the
@@ -10,6 +10,6 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * trusted proxies. So a tenant has one issuer wherever it is asked for: on
  * its own address, on the operator address and on the internal address.
  */
-export function tenantIssuerOf(context: Pick<RequestContext, "config">, tenant: Tenant): string {
-  return `${context.config.publicScheme}://${tenant.host}/`;
+export function tenantIssuerOf(tenant: Tenant): string {
+  return `${usePlatformConfig().publicScheme}://${tenant.host}/`;
 }

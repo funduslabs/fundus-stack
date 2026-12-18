@@ -4,7 +4,7 @@ import { oAuthErrorSchema } from "../schemas/oAuthErrorSchema.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { ApplicationContextInput } from "../interfaces/ApplicationContextInput.ts";
 import { SERVICE_BUILD } from "../constants/SERVICE_BUILD.ts";
-import { spiceDbConnectionOf } from "./spiceDbConnectionOf.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useLogger } from "../clients/useLogger.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
@@ -37,7 +37,7 @@ export function createApplicationContext(
     config,
     outbox: usePlatformOutbox(),
     database: useDatabase(),
-    spiceDb: spiceDbConnectionOf(config),
+    spiceDb: useSpiceDb(),
     start: useStartState(),
     dataKeys: useDataKeys(),
     logger: useLogger(),

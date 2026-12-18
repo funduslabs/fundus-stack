@@ -7,6 +7,7 @@ import type { TenantSortField } from "../interfaces/TenantSortField.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 import { tenantSortColumns } from "./tenantSortColumns.ts";
+import { useDatabase } from "../../../clients/useDatabase.ts";
 
 /**
  * Reads tenants matching the filters in the sort order, starting after the
@@ -27,7 +28,7 @@ export async function listTenantRows(context: DatabaseContext, input: TenantList
                 : input.cursor?.[index],
           })),
         );
-  return context.database
+  return useDatabase()
     .select(tenantColumns)
     .from(tenancyTenant)
     .where(and(...filterConditions(input), after))

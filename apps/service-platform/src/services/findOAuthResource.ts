@@ -1,6 +1,7 @@
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { OAuthResource } from "../interfaces/OAuthResource.ts";
 import type { ResourcePathInput } from "../interfaces/ResourcePathInput.ts";
+import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
 /** What a `{parameter}` segment matches: unreserved characters (RFC 3986 §2.3), no leading dot. */
 const PARAMETER_VALUE = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/u;
@@ -17,7 +18,7 @@ export function findOAuthResource(
   input: ResourcePathInput,
 ): OAuthResource | undefined {
   const segments = input.path.split("/");
-  for (const product of context.registry.products) {
+  for (const product of useProductRegistry().products) {
     for (const declared of product.manifest?.oauthResources ?? []) {
       const template = `/api/${product.slug}${declared}`.split("/");
       if (

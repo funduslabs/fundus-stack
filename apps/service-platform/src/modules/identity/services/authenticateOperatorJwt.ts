@@ -16,7 +16,7 @@ export async function authenticateOperatorJwt(
   context: RequestContext,
   input: { readonly token: string },
 ): Promise<OperatorPrincipal | undefined> {
-  const issuer = operatorIssuerOf(context);
+  const issuer = operatorIssuerOf();
   if (issuer === undefined) return undefined;
   const claims = await verifyServiceJwt(context, {
     token: input.token,

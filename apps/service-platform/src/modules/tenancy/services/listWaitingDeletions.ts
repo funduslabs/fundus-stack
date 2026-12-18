@@ -16,7 +16,7 @@ import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
  * tenant's line covers those).
  */
 export async function listWaitingDeletions(context: ApplicationContext): Promise<WaitingDeletions> {
-  const tenants = await listTenantsAwaitingDeletion(context);
+  const tenants = await listTenantsAwaitingDeletion();
   const items: DeletionReminderItem[] = [];
   for (const tenant of tenants) items.push(await tenantItemOf(context, tenant));
   const products: TenantProductDeletion[] = [];

@@ -3,6 +3,9 @@ import { sql } from "drizzle-orm";
 import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { TenantTransactionInput } from "../interfaces/TenantTransactionInput.ts";
 import { tenantIdSetting } from "../constants/tenantIdSetting.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
+import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
+import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 
 /**
  * Runs the work of one state change in a transaction of the given tenant:
@@ -16,17 +19,17 @@ export function withTenantTransaction<TResult>(
   context: DatabaseContext,
   input: TenantTransactionInput<TResult>,
 ): Promise<TResult> {
-  return context.database.transaction(async (database) => {
+  return useDatabase().transaction(async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);
     const revokedCredentialHashes: string[] = [];
     const result = await input.work({
       tenantId: input.tenantId,
       database,
-      outbox: context.outbox,
+      outbox: usePlatformOutbox(),
       revokedCredentialHashes,
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     });
-    if (revokedCredentialHashes.length > 0) await context.refuseExchanges?.(revokedCredentialHashes);
+    if (revokedCredentialHashes.length > 0) await useExchangeRefusals()(revokedCredentialHashes);
     return result;
   });
 }

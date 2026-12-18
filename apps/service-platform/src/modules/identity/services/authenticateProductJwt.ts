@@ -37,7 +37,7 @@ export async function authenticateProductJwt(
     token: input.token,
     audience: PLATFORM,
     tenantId: input.tenant.id,
-    issuer: tenantIssuerOf(context, input.tenant),
+    issuer: tenantIssuerOf(input.tenant),
     origin: context.url.origin,
   });
   if (claims === undefined) return undefined;

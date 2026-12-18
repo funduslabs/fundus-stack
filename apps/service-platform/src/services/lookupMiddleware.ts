@@ -8,6 +8,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** The header with which `service-gateway` asks for data it needs to route a request. */
 const LOOKUP_HEADER = "x-fundus-lookup";
@@ -53,7 +54,7 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
 async function lookupAddress(context: RequestContext): Promise<IResult<Response, RequestError>> {
   const host = context.url.host.toLowerCase();
-  if (isOperatorHost(context.config, host)) return ok(Response.json({ address: "operator" }));
+  if (isOperatorHost(usePlatformConfig(), host)) return ok(Response.json({ address: "operator" }));
   const tenant = await findTenantByHost(context, { host });
   const access = tenant === undefined ? undefined : ADDRESS_ACCESS[tenant.status];
   if (tenant === undefined || access === undefined) {

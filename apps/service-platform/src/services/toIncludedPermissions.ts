@@ -24,7 +24,7 @@ export async function toIncludedPermissions(
     ids.flatMap((id) => {
       const permission =
         catalogue === undefined
-          ? findCatalogPermission(context, id)
+          ? findCatalogPermission(id)
           : catalogue.value.find((candidate) => candidate.id === id);
       return permission === undefined ? [] : [toPermissionResource(context, permission)];
     }),

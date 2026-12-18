@@ -7,6 +7,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
 import type { CatalogueInput } from "../interfaces/CatalogueInput.ts";
 import { customerPermissionsOf } from "./customerPermissionsOf.ts";
+import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
 /**
  * The permission catalogue of the request's tenant: the installation's
@@ -18,7 +19,10 @@ export async function tenantCatalogPermissions(
   input: CatalogueInput,
 ): Promise<IResult<PermissionDefinition[], RequestError>> {
   if (input.transaction !== undefined) {
-    return ok([...catalogPermissions(context), ...(await customerPermissionsOf(input.transaction))]);
+    return ok([
+      ...catalogPermissions(useProductRegistry()),
+      ...(await customerPermissionsOf(input.transaction)),
+    ]);
   }
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -26,5 +30,5 @@ export async function tenantCatalogPermissions(
     tenantId: tenant.value.id,
     work: customerPermissionsOf,
   });
-  return ok([...catalogPermissions(context), ...customer]);
+  return ok([...catalogPermissions(useProductRegistry()), ...customer]);
 }

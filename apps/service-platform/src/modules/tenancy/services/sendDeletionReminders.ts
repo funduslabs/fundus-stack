@@ -40,7 +40,7 @@ async function mailOperators(context: ApplicationContext, waiting: WaitingDeleti
   ].join("\n");
   let sent = false;
   for (const to of context.config.operators) {
-    const mailed = await attempt(() => sendMail(context, { to, subject: "Waiting to be deleted", text }));
+    const mailed = await attempt(() => sendMail({ to, subject: "Waiting to be deleted", text }));
     if (mailed.isOk) sent = true;
     else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
   }

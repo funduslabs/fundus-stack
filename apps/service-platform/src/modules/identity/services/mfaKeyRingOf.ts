@@ -14,5 +14,5 @@ export function mfaKeyRingOf(
   context: RequestContext,
   realm: SignInRealm,
 ): Promise<IResult<KeyRing, RequestError>> {
-  return keyRingOf(context, realm.kind === "user" ? realm.tenant.id : installationKeyOwner);
+  return keyRingOf(realm.kind === "user" ? realm.tenant.id : installationKeyOwner);
 }

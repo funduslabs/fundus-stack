@@ -20,7 +20,7 @@ export async function createEncryptedSecret(
   input: SubscriptionSecretInput,
 ): Promise<IResult<{ secret: string; encrypted: string }, RequestError>> {
   const secret = createWebhookSecret();
-  const ring = await keyRingOf(context, input.tenantId);
+  const ring = await keyRingOf(input.tenantId);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   const encrypted = encryptSecret({

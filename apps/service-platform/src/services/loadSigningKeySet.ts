@@ -6,6 +6,9 @@ import type { SigningKeySet } from "../interfaces/SigningKeySet.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
 import { rotateSigningKeys } from "./rotateSigningKeys.ts";
 import { signingKeySetOf } from "./signingKeySetOf.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { useSigningKeyCache } from "../clients/useSigningKeyCache.ts";
 
 /** Longest time a replica uses the keys it read before it reads them again. */
 const LONGEST_CACHE_MS = 30_000;
@@ -21,10 +24,10 @@ export async function loadSigningKeySet(
   reload: "cached" | "reload" = "cached",
 ): Promise<IResult<SigningKeySet, RequestError>> {
   const now = Date.now();
-  const cache = context.signingKeyCache;
-  const lifetime = Math.min(context.config.durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
+  const cache = useSigningKeyCache();
+  const lifetime = Math.min(usePlatformConfig().durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
   if (reload === "reload" || cache.rows === undefined || now - cache.loadedAt >= lifetime) {
-    cache.rows = await listSigningKeys(context.database);
+    cache.rows = await listSigningKeys(useDatabase());
     cache.loadedAt = now;
   }
   const decide = (rows: NonNullable<typeof cache.rows>): SigningKeySet | undefined =>
@@ -33,8 +36,8 @@ export async function loadSigningKeySet(
       : signingKeySetOf({
           rows,
           now,
-          rotationMs: context.config.durations.signingKeyRotation,
-          jwksMaxAgeMs: context.config.durations.jwksMaxAge,
+          rotationMs: usePlatformConfig().durations.signingKeyRotation,
+          jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
         });
   const set = decide(cache.rows);
   if (set !== undefined && !set.rotationDue) return ok(set);

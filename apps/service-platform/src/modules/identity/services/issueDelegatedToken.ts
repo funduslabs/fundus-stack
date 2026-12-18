@@ -59,7 +59,7 @@ export async function issueDelegatedToken(
   });
   if (!delegated.isOk) return delegated;
   const jwt = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant.value),
+    issuer: tenantIssuerOf(tenant.value),
     audience: body.audience,
     subject: userId,
     tenantId,
