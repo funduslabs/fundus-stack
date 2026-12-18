@@ -330,6 +330,7 @@
         "packages/testing/src/services/startFakePlatform.ts",
         "packages/testing/src/services/startPostgres.ts",
         "packages/testing/src/services/startServiceContainer.ts",
+        "packages/testing/src/services/startOtelCollector.ts",
         "packages/testing/src/services/startServiceProcess.ts",
         "packages/testing/src/services/waitUntil.ts"
       ],
