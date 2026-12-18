@@ -1,3 +1,4 @@
+import { connect } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   deleteMail,
@@ -73,4 +74,40 @@ describe("the Mailpit helpers", () => {
   it("fails on a message Mailpit does not have", async () => {
     await expect(readMail(mailpit.endpoint, "missing")).rejects.toThrow(/404/u);
   });
+});
+
+/** The answers of an SMTP server to a dialog that names one recipient. */
+async function answersOf(port: number, recipient: string): Promise<string> {
+  const commands = [
+    "EHLO test\r\n",
+    "MAIL FROM:<noreply@fundus.test>\r\n",
+    `RCPT TO:<${recipient}>\r\n`,
+    "QUIT\r\n",
+  ];
+  return new Promise((resolve, reject) => {
+    let answers = "";
+    const socket = connect(port, "127.0.0.1");
+    socket.on("data", (data) => {
+      answers += data.toString();
+      const next = commands.shift();
+      if (next !== undefined) socket.write(next);
+    });
+    socket.on("end", () => resolve(answers));
+    socket.on("error", reject);
+  });
+}
+
+describe("startMailpit with refusesRecipients", () => {
+  it(
+    "answers every recipient with 550",
+    async () => {
+      const refusing = await startMailpit({ refusesRecipients: true });
+      try {
+        expect(await answersOf(refusing.endpoint.smtpPort, "carol@mail.test")).toMatch(/^550 /mu);
+      } finally {
+        await refusing.container.stop();
+      }
+    },
+    CONTAINER_TIMEOUT,
+  );
 });
