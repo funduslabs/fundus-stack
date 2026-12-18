@@ -1,6 +1,6 @@
 import { expect, type Page } from "playwright/test";
 
-import type { StorybookPreview } from "../interfaces/StorybookPreview.ts";
+import type { IStorybookPreview } from "../interfaces/IStorybookPreview.ts";
 
 /**
  * Gives the open story new args, as Storybook's controls do, and waits until
@@ -16,7 +16,7 @@ export async function updateStoryArgs(page: Page, args: Record<string, unknown>)
     (updatedArgs) =>
       new Promise<string>((resolve) => {
         // oxlint-disable-next-line no-underscore-dangle -- Storybook's name for its preview
-        const preview: StorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
+        const preview: IStorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
         const render = preview?.storyRenders.at(-1);
         if (preview === undefined || render === undefined) {
           resolve("no story is open");

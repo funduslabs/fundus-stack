@@ -1,6 +1,6 @@
 import { setupServer, type SetupServer } from "msw/node";
 import { afterAll, beforeAll } from "vitest";
-import type { MockApi } from "../interfaces/MockApi.ts";
+import type { IMockApi } from "../interfaces/IMockApi.ts";
 import { isApiFrame } from "./isApiFrame.ts";
 
 /**
@@ -16,7 +16,7 @@ import { isApiFrame } from "./isApiFrame.ts";
  */
 export function setupMockApi(): SetupServer {
   const server = setupServer();
-  const mockApi: MockApi = server;
+  const mockApi: IMockApi = server;
   globalThis.fundusMockApi = mockApi;
   beforeAll(() =>
     server.listen({

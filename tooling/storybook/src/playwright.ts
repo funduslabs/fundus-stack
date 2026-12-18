@@ -1,8 +1,8 @@
 export { expect } from "playwright/test";
 export { defineModuleTestConfig } from "./config/defineModuleTestConfig.ts";
 export { MODULE_TESTS } from "./constants/MODULE_TESTS.ts";
-export type { ExpectAccessibleOptions } from "./interfaces/ExpectAccessibleOptions.ts";
-export type { ModuleTestConfigOptions } from "./interfaces/ModuleTestConfigOptions.ts";
+export type { IExpectAccessibleArgs } from "./interfaces/IExpectAccessibleArgs.ts";
+export type { IDefineModuleTestConfigArgs } from "./interfaces/IDefineModuleTestConfigArgs.ts";
 export { expectAccessible } from "./services/expectAccessible.ts";
 export { openStory } from "./services/openStory.ts";
 export { storyArgCalls } from "./services/storyArgCalls.ts";

@@ -18,7 +18,7 @@ published only until no other repository uses it, then becomes private.
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `mockApiLoader`                                          | Storybook loader: answers the story's requests with `parameters.mockApi.handlers`     |
 | `uncoveredRoutes(router, paths)`                         | The pages of a router that none of the paths opens: `[]` once every route has a story |
-| `handlersOf`, `MockApiParameter`, …                      | The handlers of a story as one list; the parameter's types                            |
+| `handlersOf`, `IMockApiParameter`, …                     | The handlers of a story as one list; the parameter's types                            |
 | `mockServiceWorker()` (`./main`)                         | Vite plugin: serves MSW's worker in `storybook dev`, writes it in `storybook build`   |
 | `setupMockApi()` (`./vitest`)                            | Vitest setup: MSW's server for `mockApiLoader`; an unanswered `/api/` request fails   |
 | `defineModuleTestConfig` (`./playwright`)                | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook        |

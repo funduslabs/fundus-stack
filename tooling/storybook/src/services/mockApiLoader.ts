@@ -1,4 +1,4 @@
-import type { MockApiParameter } from "../interfaces/MockApiParameter.ts";
+import type { IMockApiParameter } from "../interfaces/IMockApiParameter.ts";
 import { handlersOf } from "./handlersOf.ts";
 import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
 
@@ -13,7 +13,7 @@ import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
 export async function mockApiLoader(context: { readonly parameters: Record<string, unknown> }): Promise<{}> {
   const api = globalThis.fundusMockApi ?? (await useMockServiceWorker());
   api.resetHandlers();
-  const handlers = handlersOf(context.parameters["mockApi"] as MockApiParameter | undefined);
+  const handlers = handlersOf(context.parameters["mockApi"] as IMockApiParameter | undefined);
   if (handlers.length > 0) api.use(...handlers);
   return {};
 }

@@ -1,7 +1,7 @@
 import type { Page } from "playwright/test";
 
-import type { StorybookMock } from "../interfaces/StorybookMock.ts";
-import type { StorybookPreview } from "../interfaces/StorybookPreview.ts";
+import type { IStorybookMock } from "../interfaces/IStorybookMock.ts";
+import type { IStorybookPreview } from "../interfaces/IStorybookPreview.ts";
 
 /**
  * The calls of the arg `name` of the open story, a mock function of `fn()`
@@ -22,10 +22,10 @@ import type { StorybookPreview } from "../interfaces/StorybookPreview.ts";
 export async function storyArgCalls(page: Page, name: string): Promise<unknown[][]> {
   return page.evaluate((argName) => {
     // oxlint-disable-next-line no-underscore-dangle -- Storybook's name for its preview
-    const preview: StorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
+    const preview: IStorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
     const render = preview?.storyRenders.at(-1);
     const arg = render === undefined ? undefined : preview?.storyStoreValue?.args.get(render.id)?.[argName];
-    const calls = (arg as Partial<StorybookMock> | undefined)?.mock?.calls;
+    const calls = (arg as Partial<IStorybookMock> | undefined)?.mock?.calls;
     if (calls === undefined)
       throw new Error(`the arg ${argName} of the open story is no fn() of storybook/test`);
     return JSON.parse(

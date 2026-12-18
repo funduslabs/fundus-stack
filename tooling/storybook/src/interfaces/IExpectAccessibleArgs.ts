@@ -1,5 +1,5 @@
 /** What `expectAccessible` checks. */
-export interface ExpectAccessibleOptions {
+export interface IExpectAccessibleArgs {
   /**
    * `"page"` (the default) for a story of a route or screen, which needs a
    * main landmark and a level-1 heading; `"component"` for a story of a

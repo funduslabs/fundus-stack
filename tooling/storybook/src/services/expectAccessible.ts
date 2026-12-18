@@ -3,7 +3,7 @@ import { expect, type Page } from "playwright/test";
 
 import { AXE_TAGS } from "../constants/AXE_TAGS.ts";
 import { PAGE_RULES } from "../constants/PAGE_RULES.ts";
-import type { ExpectAccessibleOptions } from "../interfaces/ExpectAccessibleOptions.ts";
+import type { IExpectAccessibleArgs } from "../interfaces/IExpectAccessibleArgs.ts";
 
 /**
  * Checks the page with axe-core for WCAG 2.2 AA and best practices,
@@ -13,7 +13,7 @@ import type { ExpectAccessibleOptions } from "../interfaces/ExpectAccessibleOpti
  * @param page The test's page, with a story open.
  * @param options Whether the story shows a whole page or a component.
  */
-export async function expectAccessible(page: Page, options: ExpectAccessibleOptions = {}): Promise<void> {
+export async function expectAccessible(page: Page, options: IExpectAccessibleArgs = {}): Promise<void> {
   const pageRules = options.scope === "component" ? PAGE_RULES : [];
   await page.addScriptTag({ path: createRequire(import.meta.url).resolve("axe-core/axe.min.js") });
   const violations = await page.evaluate(
