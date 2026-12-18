@@ -2,8 +2,8 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 
 import { installedVersion } from "./installedVersion.ts";
-import type { SharedEntry } from "./SharedEntry.ts";
-import type { SharedSingletonPackage } from "./SharedSingletonPackage.ts";
+import type { SharedEntry } from "../interfaces/SharedEntry.ts";
+import type { SharedSingletonPackage } from "../interfaces/SharedSingletonPackage.ts";
 
 const SHARED_SINGLETON_PACKAGES = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
 

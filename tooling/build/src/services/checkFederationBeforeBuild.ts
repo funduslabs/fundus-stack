@@ -6,7 +6,7 @@ import {
 } from "@module-federation/rsbuild-plugin";
 import type { RsbuildPluginAPI } from "@rsbuild/core";
 
-import { federationOptionViolations } from "./verify.ts";
+import { federationOptionViolations } from "./federationOptionViolations.ts";
 
 /** Plugins of Rspack or Module Federation that add containers or sharing. */
 const FEDERATION_PLUGIN = /ModuleFederation|Container|Shar(e|ed)/;

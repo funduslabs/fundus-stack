@@ -4,9 +4,9 @@ import { pluginReact } from "@rsbuild/plugin-react";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 
 import { checkModuleSlug } from "./checkModuleSlug.ts";
-import type { DevRemote } from "./DevRemote.ts";
-import { HOST_NAME } from "./HOST_NAME.ts";
-import type { HostPresetOptions } from "./HostPresetOptions.ts";
+import type { DevRemote } from "../interfaces/DevRemote.ts";
+import { HOST_NAME } from "../constants/HOST_NAME.ts";
+import type { HostPresetOptions } from "../interfaces/HostPresetOptions.ts";
 import { hostShared } from "./hostShared.ts";
 import { pluginFundusHost } from "./pluginFundusHost.ts";
 

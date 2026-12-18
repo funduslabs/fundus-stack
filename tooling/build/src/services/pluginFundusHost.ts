@@ -1,10 +1,10 @@
 import type { ModuleFederationOptions } from "@module-federation/rsbuild-plugin";
 import type { RsbuildConfig, RsbuildPlugin } from "@rsbuild/core";
 
-import type { DevRemote } from "./DevRemote.ts";
+import type { DevRemote } from "../interfaces/DevRemote.ts";
 import { devRemoteGuard } from "./devRemoteGuard.ts";
 import { devRemoteProxy } from "./devRemoteProxy.ts";
-import { checkFederationBeforeBuild } from "./federation.ts";
+import { checkFederationBeforeBuild } from "./checkFederationBeforeBuild.ts";
 import { proxyList } from "./proxyList.ts";
 
 /**
