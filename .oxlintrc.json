@@ -397,6 +397,7 @@
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
+        "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/manifest/src/**",
         "packages/mtls/src/**",
