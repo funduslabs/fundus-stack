@@ -32,6 +32,8 @@ export { removeServiceImage } from "./services/removeServiceImage.ts";
 export { runServiceCommand } from "./services/runServiceCommand.ts";
 export { startServiceContainer } from "./services/startServiceContainer.ts";
 export { networkAliasOf } from "./services/networkAliasOf.ts";
+export { findScenarioTagProblems } from "./services/findScenarioTagProblems.ts";
+export type { IScenarioTagsArgs } from "./interfaces/IScenarioTagsArgs.ts";
 export type { IBuildServiceImageArgs } from "./interfaces/IBuildServiceImageArgs.ts";
 export type { IRunServiceCommandArgs } from "./interfaces/IRunServiceCommandArgs.ts";
 export type { IServiceCommandResult } from "./interfaces/IServiceCommandResult.ts";
