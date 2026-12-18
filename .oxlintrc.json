@@ -403,6 +403,46 @@
       "rules": {
         "max-lines": "off"
       }
+    },
+    {
+      "files": ["apps/service-platform/src/**/*.ts"],
+      "rules": {
+        "fundus/no-throw": "error",
+        "fundus/catch-returns-err": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@fundusstack/core",
+                "importNames": ["FundusError", "FundusErrorCode", "FundusErrorOptions", "isFundusError"],
+                "message": "Return an IResult with a RequestError instead (07 Code style \u00a7 7.10)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/service-platform/src/commands.ts",
+        "apps/service-platform/src/commands/**",
+        "apps/service-platform/src/config/**",
+        "apps/service-platform/src/constants/**",
+        "apps/service-platform/src/repositories/**",
+        "apps/service-platform/src/services/**",
+        "apps/service-platform/src/modules/access/**",
+        "apps/service-platform/src/modules/directory/**",
+        "apps/service-platform/src/modules/identity/**",
+        "apps/service-platform/src/modules/registry/**",
+        "apps/service-platform/src/modules/tenancy/**",
+        "apps/service-platform/src/modules/webhooks/**"
+      ],
+      "rules": {
+        "fundus/no-throw": "off",
+        "fundus/catch-returns-err": "off",
+        "no-restricted-imports": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]
