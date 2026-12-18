@@ -1,16 +1,23 @@
 Feature: Version endpoint
-  `GET /version` names the running build and the API versions it serves.
+  `GET /api/platform/v1/version` names the running build and the API versions it serves.
 
   Background:
     Given the requests of the scenario go to the platform behind the gateway
 
   Scenario: The version names the build and the API versions
-    When I send GET "/version"
+    When I send GET "/api/platform/v1/version"
     Then the response status is 200
-    And the response content type is "application/json"
+    And the response content type is "application/vnd.api+json"
+    And the response has the header "ETag"
     And the response body contains:
       """
-      { "name": "service-platform", "apiVersions": ["v1"] }
+      {
+        "data": {
+          "type": "versions",
+          "id": "service-platform",
+          "attributes": { "name": "service-platform", "apiVersions": ["v1"] }
+        }
+      }
       """
     And the response has the header "X-Request-Id"
     And the response matches the documented schema

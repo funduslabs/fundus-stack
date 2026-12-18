@@ -192,9 +192,7 @@ function findProblems(paths: OpenApiDocument["paths"], components: Components): 
       problems.push(...findPermissionProblems(operation).map((problem) => `${name} ${problem}`));
       problems.push(...findCredentialProblems(path, operation).map((problem) => `${name} ${problem}`));
       if (method === "get") {
-        problems.push(
-          ...findReadProblems(path, operation, components).map((problem) => `${name} ${problem}`),
-        );
+        problems.push(...findReadProblems(operation, components).map((problem) => `${name} ${problem}`));
       }
       problems.push(
         ...findWriteProblems({ path, method, operation, read: item["get"] }, components).map(

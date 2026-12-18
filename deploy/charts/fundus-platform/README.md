@@ -556,28 +556,28 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **Every chart of a deployable**, under `service-platform:`, `service-gateway:` and `app-platform:`:
 
-| Key                                               | Default                              | Description                                                           |
-| ------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| `image.repository`                                | `ghcr.io/funduslabs/<deployable>`    | The image of the deployable                                           |
-| `image.tag`                                       | the chart's `appVersion`             | Image tag                                                             |
-| `image.digest`                                    | `""`                                 | `sha256:…`; pulls by digest when set                                  |
-| `image.pullPolicy`                                | `IfNotPresent`                       |                                                                       |
-| `imagePullSecrets`                                | `[]`                                 | Pull secret for ghcr.io while the images are private                  |
-| `replicaCount`                                    | `2`                                  | Replicas                                                              |
-| `service.type`, `service.port`                    | `ClusterIP`, `3000` (`8080` for app) |                                                                       |
-| `networkPolicy.enabled`                           | `true`                               | Who reaches the deployable (below)                                    |
-| `podDisruptionBudget.enabled`, `.maxUnavailable`  | `true`, `1`                          |                                                                       |
-| `serviceAccount.create`, `.name`, `.annotations`  | `true`, `""`, `{}`                   | No token is mounted                                                   |
-| `podAnnotations`, `podLabels`                     | `{}`                                 |                                                                       |
-| `podSecurityContext`, `securityContext`           | uid 1000, read-only root, no caps    | Restricted pod security profile                                       |
-| `resources`                                       | per deployable                       |                                                                       |
-| `startupProbe`, `livenessProbe`, `readinessProbe` | per deployable                       | `/health/live` and `/health/ready` for the services, `/` for the host |
-| `topologySpreadConstraints`                       | spread over nodes, soft              | Without `labelSelector`, the chart selects the deployable's pods      |
-| `nodeSelector`, `tolerations`, `affinity`         | `{}`, `[]`, `{}`                     |                                                                       |
-| `priorityClassName`                               | `""`                                 |                                                                       |
-| `terminationGracePeriodSeconds`                   | `30` (`60` for the gateway)          |                                                                       |
-| `extraVolumes`, `extraVolumeMounts`               | `[]`                                 | Extra volumes, e.g. Secrets as files                                  |
-| `extraEnv`, `extraEnvFrom`                        | `[]`                                 | Extra environment (the services)                                      |
+| Key                                               | Default                              | Description                                                            |
+| ------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| `image.repository`                                | `ghcr.io/funduslabs/<deployable>`    | The image of the deployable                                            |
+| `image.tag`                                       | the chart's `appVersion`             | Image tag                                                              |
+| `image.digest`                                    | `""`                                 | `sha256:…`; pulls by digest when set                                   |
+| `image.pullPolicy`                                | `IfNotPresent`                       |                                                                        |
+| `imagePullSecrets`                                | `[]`                                 | Pull secret for ghcr.io while the images are private                   |
+| `replicaCount`                                    | `2`                                  | Replicas                                                               |
+| `service.type`, `service.port`                    | `ClusterIP`, `3000` (`8080` for app) |                                                                        |
+| `networkPolicy.enabled`                           | `true`                               | Who reaches the deployable (below)                                     |
+| `podDisruptionBudget.enabled`, `.maxUnavailable`  | `true`, `1`                          |                                                                        |
+| `serviceAccount.create`, `.name`, `.annotations`  | `true`, `""`, `{}`                   | No token is mounted                                                    |
+| `podAnnotations`, `podLabels`                     | `{}`                                 |                                                                        |
+| `podSecurityContext`, `securityContext`           | uid 1000, read-only root, no caps    | Restricted pod security profile                                        |
+| `resources`                                       | per deployable                       |                                                                        |
+| `startupProbe`, `livenessProbe`, `readinessProbe` | per deployable                       | `…/health/live` and `…/health/ready` of each service, `/` for the host |
+| `topologySpreadConstraints`                       | spread over nodes, soft              | Without `labelSelector`, the chart selects the deployable's pods       |
+| `nodeSelector`, `tolerations`, `affinity`         | `{}`, `[]`, `{}`                     |                                                                        |
+| `priorityClassName`                               | `""`                                 |                                                                        |
+| `terminationGracePeriodSeconds`                   | `30` (`60` for the gateway)          |                                                                        |
+| `extraVolumes`, `extraVolumeMounts`               | `[]`                                 | Extra volumes, e.g. Secrets as files                                   |
+| `extraEnv`, `extraEnvFrom`                        | `[]`                                 | Extra environment (the services)                                       |
 
 **`service-platform:`**
 

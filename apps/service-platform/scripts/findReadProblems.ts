@@ -1,12 +1,6 @@
 /** The query parameters of the cursor pagination profile every list accepts (policy 08 § 8.9 (1)). */
 const PAGE_PARAMETERS: readonly string[] = ["page[size]", "page[after]", "page[before]"];
 
-/**
- * Paths that are not JSON:API yet: FUN-250 moves health and version. Their
- * `GET` is neither a list nor a single resource.
- */
-const NOT_YET_JSON_API: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
-
 /** An OpenAPI value that may be a reference into `components`. */
 export type MaybeReference = Readonly<Record<string, unknown>>;
 
@@ -53,8 +47,8 @@ export function readsList(operation: ReadOfOperation, components: Components): b
  * (1), a single resource must document its `ETag` (4). An operation of a
  * protocol (`x-fundus-protocol`) is neither.
  */
-export function findReadProblems(path: string, operation: ReadOfOperation, components: Components): string[] {
-  if (operation["x-fundus-protocol"] !== undefined || NOT_YET_JSON_API.has(path)) return [];
+export function findReadProblems(operation: ReadOfOperation, components: Components): string[] {
+  if (operation["x-fundus-protocol"] !== undefined) return [];
   const list = readsList(operation, components);
   if (list === undefined) return ["has no JSON:API response 200 with primary data."];
   if (list) {

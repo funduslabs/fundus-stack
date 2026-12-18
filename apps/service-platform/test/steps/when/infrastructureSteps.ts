@@ -221,7 +221,9 @@ When(
         const replica = this.replicas.at(-1);
         ok(replica !== undefined, "No replica started.");
         await sleep(REPLICA_START_WHILE_LOCKED_MS);
-        const ready = await fetch(`http://127.0.0.1:${replica.port}/health/ready`).catch(() => undefined);
+        const ready = await fetch(`http://127.0.0.1:${replica.port}/api/platform/v1/health/ready`).catch(
+          () => undefined,
+        );
         ok(ready?.ok !== true, "The replica was ready while an operator changed the products of the tenant.");
         await transaction`delete from platform.registry_enabled_product where tenant_id = ${tenantId} and product = ${product}`;
         const relationships = [

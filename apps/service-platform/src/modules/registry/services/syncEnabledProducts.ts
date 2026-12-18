@@ -45,7 +45,7 @@ const TENANT_CONCURRENCY = 6;
  * A tenant that is deleted or being deleted is left alone, so nothing of it
  * comes back.
  * It returns when each tenant's queue is applied (`awaitQueuedRelationships`,
- * which waits as long as the queue gets shorter), so `/health/ready` means
+ * which waits as long as the queue gets shorter), so `GET /api/platform/v1/health/ready` means
  * that SpiceDB is complete.
  *
  * @param context - The application context.

@@ -9,14 +9,14 @@ Feature: Traces and request metrics
   Scenario: The caller's trace is continued in a span named after the operation
     Given the requests of the scenario go to the platform behind the gateway
     And the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"
-    When I send GET "/version"
+    When I send GET "/api/platform/v1/version"
     Then the response status is 200
     And the OTLP collector receives the span "getVersion" of the response's trace with the parent "b7ad6b7169203331"
     And the OTLP collector receives the metric "http.server.request.duration" of the operation "getVersion"
 
   Scenario: A request without trace context starts a new trace
     Given the requests of the scenario go to the platform behind the gateway
-    When I send GET "/health/live"
+    When I send GET "/api/platform/v1/health/live"
     Then the OTLP collector receives the span "getLiveness" of the response's trace with the parent ""
 
   Scenario: Products get the request span as the parent of their own
@@ -32,8 +32,8 @@ Feature: Traces and request metrics
   Scenario: Requests are counted per operation on the Prometheus endpoint
     Given the requests of the scenario go to the platform behind the gateway
     And I remember the Prometheus metric "http_server_request_duration_count" with the labels "fundus_operation_id=getVersion,http_request_method=GET,http_response_status_code=200" as "before"
-    When I send GET "/version"
-    And I send GET "/version"
+    When I send GET "/api/platform/v1/version"
+    And I send GET "/api/platform/v1/version"
     Then the Prometheus metric "http_server_request_duration_count" with the labels "fundus_operation_id=getVersion,http_request_method=GET,http_response_status_code=200" grew by 2 since "before"
 
   Scenario: Server errors are counted with their error type

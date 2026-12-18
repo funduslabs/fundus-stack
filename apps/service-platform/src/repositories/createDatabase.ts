@@ -6,7 +6,7 @@ import type { PlatformDatabase } from "../interfaces/PlatformDatabase.ts";
 /**
  * Creates the connection pool of the application role. Connections open on
  * first use, so the service starts while PostgreSQL is still unreachable
- * and `/health/ready` reports it.
+ * and `GET /api/platform/v1/health/ready` reports it.
  */
 export function createDatabase(config: PlatformConfig): PlatformDatabase {
   const client = postgres(config.database.url, {

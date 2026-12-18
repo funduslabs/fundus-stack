@@ -50,7 +50,7 @@ export async function startStubPlatform(): Promise<StubPlatform> {
     void (async () => {
       const request = await readIncomingRequest(incoming);
       const ok = { status: 200, body: "{}" };
-      if (request.path.startsWith("/health/")) return answer(response, ok);
+      if (request.path.startsWith("/api/platform/v1/health/")) return answer(response, ok);
       if (request.headers["x-fundus-lookup"] === "address" && request.headers["x-fundus-admission"] === "1") {
         const isOperator = (request.headers["host"] ?? "").split(":")[0] === STUB_OPERATOR_HOST;
         const address = isOperator

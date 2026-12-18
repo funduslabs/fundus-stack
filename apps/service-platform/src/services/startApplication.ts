@@ -21,7 +21,7 @@ import { retryStartStep } from "./retryStartStep.ts";
  * steps retried until they succeed), wraps the data keys again after a master
  * key rotation, then reads the manifests again every
  * `durations.manifestRefresh`. The server answers meanwhile;
- * `/health/ready` fails until both steps are done.
+ * `GET /api/platform/v1/health/ready` fails until both steps are done.
  */
 export function startApplication(context: ApplicationContext, input: StartInput): RunningApplication {
   const controller = new AbortController();
