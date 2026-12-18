@@ -10,6 +10,7 @@ import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { attemptDelivery } from "./attemptDelivery.ts";
 import { deliverToInternalSubscriber } from "./deliverToInternalSubscriber.ts";
 import { recordAttemptResult } from "./recordAttemptResult.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Makes one attempt of a claimed delivery, to a tenant subscription or to an
@@ -40,7 +41,7 @@ export async function deliverClaimedDelivery(
     traceparent: target.delivery.event.traceparent,
     attributes: { "fundus.webhook.delivery_id": claimed.id, "fundus.event.type": target.delivery.eventType },
   };
-  return runInSpan(context.telemetry, span, (trace) =>
+  return runInSpan(useTelemetry(), span, (trace) =>
     attemptClaimedDelivery(tracedContextOf(context, trace), { claimed, target }),
   );
 }

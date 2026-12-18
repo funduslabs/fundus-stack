@@ -3,6 +3,7 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import type { InternalAttemptResultInput } from "../interfaces/InternalAttemptResultInput.ts";
 import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Records an attempt of a delivery to an internal subscriber in its tenant:
@@ -17,7 +18,7 @@ export async function recordInternalAttemptResult(
   const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;
   const succeeded = outcome.error === null;
-  const retry = !succeeded && attempts < context.config.webhooks.maxAttempts;
+  const retry = !succeeded && attempts < usePlatformConfig().webhooks.maxAttempts;
   const status = succeeded ? "succeeded" : retry ? "failed" : "dead";
   const recorded = await withTenantTransaction(context, {
     tenantId: delivery.tenantId,

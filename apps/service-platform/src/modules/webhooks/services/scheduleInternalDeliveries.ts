@@ -3,6 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Outbox consumer of every event: schedules one delivery per internal
@@ -13,7 +14,7 @@ import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts"
  * outbox.
  */
 export const scheduleInternalDeliveries: EventConsumer = async (context, event) => {
-  const subscribers = context.config.internalSubscribers.filter((subscriber) =>
+  const subscribers = usePlatformConfig().internalSubscribers.filter((subscriber) =>
     matchesEventType(subscriber.eventTypes, event.type),
   );
   if (subscribers.length === 0) return ok(undefined);

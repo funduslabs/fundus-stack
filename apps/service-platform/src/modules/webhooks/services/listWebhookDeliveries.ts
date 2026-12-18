@@ -47,7 +47,7 @@ export async function listWebhookDeliveries(
             subscriptionIds: filters["subscription"] ?? [],
             statuses: filters["status"] ?? [],
             eventTypes: filters["eventType"] ?? [],
-            createdAfter: deliveryRetentionStartOf(context),
+            createdAfter: deliveryRetentionStartOf(),
             ...request,
           }),
         valueOf: deliverySortValueOf,

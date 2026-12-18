@@ -12,6 +12,7 @@ import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts"
 import { resetSubscriptionFailures } from "../repositories/resetSubscriptionFailures.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** The actor of changes the delivery worker makes. */
 const WORKER_ACTOR = { type: "system" } as const;
@@ -50,7 +51,7 @@ async function recordAttempt(
   const subscription = await lockWebhookSubscription(transaction, { subscriptionId });
   const succeeded = outcome.error === null;
   const attempts = delivery.attempts + 1;
-  const retry = !succeeded && attempts < context.config.webhooks.maxAttempts;
+  const retry = !succeeded && attempts < usePlatformConfig().webhooks.maxAttempts;
   const recorded = await recordDeliveryAttempt(transaction, {
     deliveryId: delivery.id,
     claimToken,
@@ -75,7 +76,7 @@ async function countFailure(
 ): Promise<IResult<void, RequestError>> {
   const subscriptionId = subscription.id;
   const failures = await countSubscriptionFailure(transaction, { subscriptionId });
-  if (subscription.status !== "active" || failures < context.config.webhooks.disableAfterFailures) {
+  if (subscription.status !== "active" || failures < usePlatformConfig().webhooks.disableAfterFailures) {
     return ok(undefined);
   }
   const disabled = await updateWebhookSubscriptionRow(transaction, {

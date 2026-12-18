@@ -47,7 +47,7 @@ async function scheduleRedelivery(
 ): Promise<IResult<WebhookDelivery, RequestError>> {
   const original = await findWebhookDelivery(transaction, {
     deliveryId: input.deliveryId,
-    createdAfter: deliveryRetentionStartOf(context),
+    createdAfter: deliveryRetentionStartOf(),
   });
   if (original?.subscriptionId == null) return err(notFoundError("The webhook delivery"));
   const subscription = await lockWebhookSubscription(transaction, {

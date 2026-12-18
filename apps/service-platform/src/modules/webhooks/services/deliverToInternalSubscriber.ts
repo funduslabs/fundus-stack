@@ -4,6 +4,7 @@ import type { DeliveryToInternalSubscriberInput } from "../interfaces/DeliveryTo
 import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { postSignedDelivery } from "./postSignedDelivery.ts";
 import { recordInternalAttemptResult } from "./recordInternalAttemptResult.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Makes one attempt of a claimed delivery to an internal subscriber and
@@ -16,7 +17,7 @@ export async function deliverToInternalSubscriber(
   input: DeliveryToInternalSubscriberInput,
 ): Promise<void> {
   const { delivery, claimToken } = input;
-  const subscriber = context.config.internalSubscribers.find(
+  const subscriber = usePlatformConfig().internalSubscribers.find(
     (candidate) => candidate.name === delivery.subscriber,
   );
   if (subscriber === undefined) {

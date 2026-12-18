@@ -12,6 +12,7 @@ import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { createEncryptedSecret } from "./createEncryptedSecret.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Gives a subscription a new signing secret and emits
@@ -45,7 +46,7 @@ export async function rotateWebhookSecret(
         changes: {
           secret: secret.value.encrypted,
           previousSecret: current.secret,
-          previousSecretExpiresAt: new Date(Date.now() + context.config.durations.webhookSecretOverlap),
+          previousSecretExpiresAt: new Date(Date.now() + usePlatformConfig().durations.webhookSecretOverlap),
         },
       });
       if (!rotated.isOk) return rotated;
