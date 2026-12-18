@@ -1,5 +1,5 @@
 import { composeSchema } from "@fundusstack/authz";
-import type { FundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import { platformPermissions } from "../constants/platformPermissions.ts";
 
 /**
@@ -10,7 +10,7 @@ import { platformPermissions } from "../constants/platformPermissions.ts";
  * @param namespace - The namespace of the product's definitions.
  * @returns The schema to write.
  */
-export function fakePlatformSchemaOf(manifest: FundusManifest, namespace: string): string {
+export function fakePlatformSchemaOf(manifest: IFundusManifest, namespace: string): string {
   return composeSchema({
     permissions: [
       ...platformPermissions.map((id) => ({ id, namespace: "platform" })),

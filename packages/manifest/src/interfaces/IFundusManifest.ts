@@ -4,4 +4,4 @@ import type { manifestSchema } from "../schemas/manifestSchema.ts";
 /**
  * A product's manifest after validation, with every default applied.
  */
-export type FundusManifest = z.output<typeof manifestSchema>;
+export type IFundusManifest = z.infer<typeof manifestSchema>;

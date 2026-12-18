@@ -1,11 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   defineManifest,
-  type FundusManifest,
-  type FundusManifestInput,
+  type IFundusManifest,
+  type IFundusManifestSource,
   isNormalizedPath,
-  type LocalizedText,
-  manifestMaxBytes,
+  type ILocalizedText,
+  MANIFEST_MAX_BYTES,
   manifestSchema,
   namespaceOf,
   remoteNameOf,
@@ -14,7 +14,7 @@ import {
 } from "@fundusstack/manifest";
 
 /** A localized text with the same words in both languages. */
-function text(words: string): LocalizedText {
+function text(words: string): ILocalizedText {
   return { en: words, de: words };
 }
 
@@ -221,9 +221,9 @@ describe("validateManifest", () => {
   });
 
   it("rejects a document larger than 256 KiB", () => {
-    const schema = "x".repeat(manifestMaxBytes);
+    const schema = "x".repeat(MANIFEST_MAX_BYTES);
     expect(problemsOf({ ...minimal, schema })).toEqual([
-      `the manifest is larger than ${manifestMaxBytes} bytes.`,
+      `the manifest is larger than ${MANIFEST_MAX_BYTES} bytes.`,
     ]);
   });
 
@@ -331,7 +331,7 @@ describe("defineManifest", () => {
     const manifest = defineManifest({ ...minimal, oauthResources: ["/mcp"] });
     expect(manifest).toEqual({ ...minimal, oauthResources: ["/mcp"] });
     expectTypeOf(manifest.slug).toEqualTypeOf<"notes">();
-    expectTypeOf(manifest).toExtend<FundusManifestInput>();
+    expectTypeOf(manifest).toExtend<IFundusManifestSource>();
   });
 
   it("rejects members the schema does not know, at every depth", () => {
@@ -349,9 +349,9 @@ describe("defineManifest", () => {
   });
 
   it("types the validated manifest with every member present", () => {
-    expectTypeOf<FundusManifest["permissions"]>().toBeArray();
-    expectTypeOf<FundusManifest["notifications"][number]["event"]>().toEqualTypeOf<string>();
-    expectTypeOf<FundusManifest["name"]["de"]>().toEqualTypeOf<string>();
-    expectTypeOf<undefined>().toExtend<FundusManifestInput["oauthResources"]>();
+    expectTypeOf<IFundusManifest["permissions"]>().toBeArray();
+    expectTypeOf<IFundusManifest["notifications"][number]["event"]>().toEqualTypeOf<string>();
+    expectTypeOf<IFundusManifest["name"]["de"]>().toEqualTypeOf<string>();
+    expectTypeOf<undefined>().toExtend<IFundusManifestSource["oauthResources"]>();
   });
 });

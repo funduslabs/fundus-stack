@@ -1,4 +1,4 @@
-import type { FundusManifestInput } from "@fundusstack/manifest";
+import type { IFundusManifestSource } from "@fundusstack/manifest";
 import type { SpiceDbEndpoint } from "./SpiceDbEndpoint.ts";
 
 /**
@@ -11,7 +11,7 @@ export interface FakePlatformInput {
    * `slug`, its permissions, SpiceDB fragment, event types and
    * route rules are what the fake platform enforces.
    */
-  readonly manifest: FundusManifestInput;
+  readonly manifest: IFundusManifestSource;
   /** The product's client secret for the client credentials grant. */
   readonly clientSecret: string;
   /**

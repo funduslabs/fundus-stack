@@ -1,5 +1,5 @@
-import type { ManifestIssue } from "../interfaces/ManifestIssue.ts";
-import type { ParsedManifest } from "../interfaces/ParsedManifest.ts";
+import type { IManifestIssue } from "../interfaces/IManifestIssue.ts";
+import type { IParsedManifest } from "../interfaces/IParsedManifest.ts";
 import { placeholdersOf } from "./placeholdersOf.ts";
 
 /**
@@ -7,7 +7,7 @@ import { placeholdersOf } from "./placeholdersOf.ts";
  * valid: unique permission names, and notifications only of the product's
  * events whose templates use `{field}` placeholders alone.
  */
-export function manifestIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+export function manifestIssuesOf(manifest: IParsedManifest): IManifestIssue[] {
   const names = manifest.permissions.map((permission) => permission.name);
   return [
     ...names.flatMap((_name, index) => repeated(names, index, ["permissions", index, "name"])),
@@ -16,11 +16,15 @@ export function manifestIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
 }
 
 /** Notifications of events that are not the product's, and braces outside placeholders. */
-function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+function notificationIssuesOf(manifest: IParsedManifest): IManifestIssue[] {
   return manifest.notifications.flatMap((notification, index) => {
-    const at = (...path: (string | number)[]): (string | number)[] => ["notifications", index, ...path];
+    const at = (...path: readonly (string | number)[]): (string | number)[] => [
+      "notifications",
+      index,
+      ...path,
+    ];
     const texts = (["title", "body"] as const).flatMap((member) =>
-      Object.entries(notification[member]).flatMap(([language, text]): ManifestIssue[] =>
+      Object.entries(notification[member]).flatMap(([language, text]): IManifestIssue[] =>
         placeholdersOf(text) === undefined
           ? [{ path: at(member, language), message: "{ and } may only form {field} placeholders." }]
           : [],
@@ -36,7 +40,11 @@ function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
 }
 
 /** An issue when the value at `index` already occurred before it. */
-function repeated(values: readonly string[], index: number, path: (string | number)[]): ManifestIssue[] {
+function repeated(
+  values: readonly string[],
+  index: number,
+  path: readonly (string | number)[],
+): IManifestIssue[] {
   const value = values[index];
   return value !== undefined && values.indexOf(value) < index
     ? [{ path, message: `${value} is repeated.` }]

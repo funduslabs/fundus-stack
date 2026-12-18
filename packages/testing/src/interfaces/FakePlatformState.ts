@@ -1,4 +1,4 @@
-import type { FundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { ISpiceDbContext } from "@fundusstack/authz";
 import type { FakePrincipal } from "./FakePrincipal.ts";
 import type { FakeSigner } from "./FakeSigner.ts";
@@ -13,7 +13,7 @@ import type { ReceivedPlatformEvent } from "./ReceivedPlatformEvent.ts";
  */
 export interface FakePlatformState extends ISpiceDbContext {
   /** The product's validated manifest. */
-  readonly manifest: FundusManifest;
+  readonly manifest: IFundusManifest;
   /** The product's namespace. */
   readonly namespace: string;
   /** The product's client secret. */

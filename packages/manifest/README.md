@@ -15,9 +15,9 @@ it in its own build and tests.
 | `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                          |
 | `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                     |
 | `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                             |
-| `FundusManifest`        | Type of a validated manifest, every default applied                                                          |
-| `FundusManifestInput`   | Type of a manifest as a product writes it                                                                    |
-| `LocalizedText`, …      | Types of the parts: `ManifestPermission`, `ManifestNotification`                                             |
+| `IFundusManifest`       | Type of a validated manifest, every default applied                                                          |
+| `IFundusManifestSource` | Type of a manifest as a product writes it                                                                    |
+| `ILocalizedText`, …     | Types of the parts: `IManifestPermission`, `IManifestNotification`                                           |
 
 ## Members
 
