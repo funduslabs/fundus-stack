@@ -1,0 +1,15 @@
+import type { Meta } from "@storybook/react-vite";
+import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
+
+const meta = { ...routeMeta, title: "Routes/Customer services" } satisfies Meta;
+
+export default meta;
+
+/** The organization's customer services: `Invoices` active, `Expenses` disabled. */
+export const CustomerServices = at({ path: "/organization/customer-services", heading: "Customer services" });
+
+export const RegisterCustomerService = at({
+  path: "/organization/customer-services?action=register",
+  heading: "Customer services",
+  dialog: "Register a customer service",
+});

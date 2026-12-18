@@ -358,12 +358,7 @@
       }
     },
     {
-      "files": [
-        "apps/app-platform/src/*.test.ts",
-        "apps/app-platform/src/*.test.tsx",
-        "apps/app-platform/src/routes.stories.tsx",
-        "apps/app-platform/src/testing/**"
-      ],
+      "files": ["apps/app-platform/test/**"],
       "rules": {
         "max-lines": "off",
         "typescript/no-explicit-any": "off",

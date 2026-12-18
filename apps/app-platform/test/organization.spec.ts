@@ -1,0 +1,340 @@
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
+import type { Page, Request } from "playwright/test";
+import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+
+/**
+ * The organisation's own screens: the users with their invitations, one
+ * user with their authenticator apps and sessions, and the organisation's
+ * settings. Admins (the owner `ADMIN`) invite, deactivate, delete and
+ * reset; members (`MEMBER`) see the directory read-only.
+ */
+
+const API = "/api/platform/v1/organization";
+const BOB = "01900000-0000-7626-8f62-000000000000";
+const DAVE_INVITATION = "01900000-0010-7646-8176-650000000000";
+
+/** What a request sent: method, path with query, and its JSON body. */
+interface Sent {
+  readonly method: string;
+  readonly path: string;
+  readonly headers: Record<string, string>;
+  readonly body: unknown;
+}
+
+/** Records every request to the platform API the page sends from now on. */
+function recordRequests(page: Page): Sent[] {
+  const sent: Sent[] = [];
+  page.on("request", (request: Request) => {
+    const url = new URL(request.url());
+    if (!url.pathname.startsWith("/api/platform/v1/")) return;
+    const text = request.postData();
+    sent.push({
+      method: request.method(),
+      path: `${url.pathname}${url.search}`,
+      headers: request.headers(),
+      body: text === null || text === "" ? undefined : JSON.parse(text),
+    });
+  });
+  return sent;
+}
+
+/** The first recorded request with `method` to `path` (without query). */
+function find(sent: readonly Sent[], method: string, path: string): Sent | undefined {
+  return sent.find((request) => request.method === method && request.path.split("?")[0] === path);
+}
+
+test.describe("users", () => {
+  test("lists users and, for an admin, the invite button and pending invitations", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--users");
+    await expect(page.getByRole("link", { name: "Bob", exact: true })).toHaveAttribute(
+      "href",
+      new RegExp(`/organization/users/${BOB}$`, "u"),
+    );
+    await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite user" })).toBeVisible();
+    await expect(page.getByText("dave@kestrel.example")).toBeVisible();
+    expect(sent.find((request) => request.path.startsWith(`${API}/users?`))?.path).toContain(
+      "sort=displayName",
+    );
+    await expectSettledAccessible(page);
+  });
+
+  test("shows a member the directory read-only, without invitations", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--users-as-member");
+    await expect(page.getByRole("link", { name: "Ada", exact: true })).toHaveAttribute(
+      "href",
+      /\/organization\/users\/01900000-0000-7616-8461-000000000000$/u,
+    );
+    await expect(page.getByRole("link", { name: "Bob", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite user" })).toHaveCount(0);
+    await expect(page.getByText("Pending invitations")).toHaveCount(0);
+    expect(sent.some((request) => request.path.startsWith(`${API}/invitations`))).toBe(false);
+  });
+
+  test("says so when the platform does not show the directory", async ({ page }) => {
+    await openStory(page, "routes-users--users-hidden");
+    await expect(page.getByText("No access to users")).toBeVisible();
+  });
+
+  test("filters by search and status on the server", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--users-as-member");
+    await expect(page.getByRole("link", { name: "Bob", exact: true })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Search by name or email" }).fill("bo");
+    await page.getByRole("button", { name: "Filter" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Deactivated" }).click();
+    await page.keyboard.press("Escape");
+    await expect
+      .poll(() =>
+        sent.some(
+          (request) =>
+            decodeURIComponent(request.path).includes("filter[search]=bo") &&
+            decodeURIComponent(request.path).includes("filter[status]=deactivated"),
+        ),
+      )
+      .toBe(true);
+  });
+
+  test("invites by email with an idempotency key and shows a refusal at the field", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--invite-user-refused-once");
+    await page.getByRole("button", { name: "Invite user" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite a user" });
+    await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@kestrel.example");
+    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await expect(dialog.getByText("This address already has a pending invitation.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Invitation sent to carol@kestrel.example", { exact: true })).toBeVisible();
+    const posts = sent.filter(
+      (request) => request.method === "POST" && request.path === `${API}/invitations`,
+    );
+    expect(posts).toHaveLength(2);
+    expect(posts.map((post) => post.body)).toEqual([
+      { data: { type: "invitations", attributes: { email: "carol@kestrel.example" } } },
+      { data: { type: "invitations", attributes: { email: "carol@kestrel.example" } } },
+    ]);
+    // A new attempt is a new request, not a replay of the refused one.
+    expect(posts[0]?.headers["idempotency-key"]).toBeTruthy();
+    expect(posts[1]?.headers["idempotency-key"]).toBeTruthy();
+    expect(posts[0]?.headers["idempotency-key"]).not.toEqual(posts[1]?.headers["idempotency-key"]);
+    // The new invitation is listed with the pending ones.
+    await expect(page.getByRole("cell", { name: "carol@kestrel.example", exact: true })).toBeVisible();
+  });
+
+  test("revokes an invitation with the ETag of the invitation", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--users");
+    await page.getByRole("button", { name: "Revoke the invitation to dave@kestrel.example" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Revoke this invitation?" });
+    await confirm.getByRole("button", { name: "Revoke" }).click();
+    await expect(page.getByText("Invitation to dave@kestrel.example revoked", { exact: true })).toBeVisible();
+    // The invitation is no longer pending.
+    await expect(page.getByRole("cell", { name: "dave@kestrel.example", exact: true })).toHaveCount(0);
+    // The ETag the platform answered for the invitation: version 1 of the fixtures.
+    expect(find(sent, "GET", `${API}/invitations/${DAVE_INVITATION}`)).toBeDefined();
+    const patch = find(sent, "PATCH", `${API}/invitations/${DAVE_INVITATION}`);
+    expect(patch?.headers["if-match"]).toBe('"1"');
+    expect(patch?.body).toEqual({
+      data: { type: "invitations", id: DAVE_INVITATION, attributes: { status: "revoked" } },
+    });
+  });
+
+  test("an admin invites someone and revokes the invitation", async ({ page }) => {
+    await openStory(page, "routes-users--users");
+    await page.getByRole("button", { name: "Invite user" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite a user" });
+    await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@mail.test");
+    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await expect(page.getByText("Invitation sent to carol@mail.test", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Revoke the invitation to carol@mail.test" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Revoke this invitation?" })
+      .getByRole("button", { name: "Revoke" })
+      .click();
+    await expect(page.getByText("Invitation to carol@mail.test revoked", { exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "carol@mail.test", exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe("a user", () => {
+  test("shows the profile and credentials, and deactivates with If-Match, then reactivates", async ({
+    page,
+  }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user");
+    await expect(page.getByRole("heading", { level: 1, name: "Bob" })).toBeVisible();
+    await expect(page.getByText("Chrome on Windows")).toBeVisible();
+    await expect(page.getByText("No authenticator app set up.")).toBeVisible();
+    await expectSettledAccessible(page);
+
+    await page.getByRole("button", { name: "Deactivate" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Deactivate Bob?" });
+    await confirm.getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByText("Bob deactivated", { exact: true })).toBeVisible();
+    await expect(page.getByText("Deactivated", { exact: true }).first()).toBeVisible();
+    const patch = find(sent, "PATCH", `${API}/users/${BOB}`);
+    expect(patch?.headers["if-match"]).toBe('"1"');
+    expect(patch?.body).toEqual({ data: { type: "users", id: BOB, attributes: { status: "deactivated" } } });
+
+    await page.getByRole("button", { name: "Reactivate" }).click();
+    await expect(page.getByText("Bob reactivated", { exact: true })).toBeVisible();
+    await expect(page.getByText("Active", { exact: true }).first()).toBeVisible();
+    const patches = sent.filter((request) => request.method === "PATCH");
+    // The reactivation sends the ETag of the deactivated user.
+    expect(patches[1]?.headers["if-match"]).toBe('"2"');
+    expect(patches[1]?.body).toEqual({ data: { type: "users", id: BOB, attributes: { status: "active" } } });
+  });
+
+  test("leaves out the authenticator apps the platform refuses on one's own page", async ({ page }) => {
+    await openStory(page, "routes-user--own-user-without-authenticator-apps");
+    await expect(page.getByText("Chrome on Windows")).toBeVisible();
+    await expect(page.getByText("Authenticator apps")).toHaveCount(0);
+  });
+
+  test("signs a user out everywhere", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user");
+    await expect(page.getByText("Chrome on Windows")).toBeVisible();
+    await page.getByRole("button", { name: "Sign out everywhere" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Sign out Bob everywhere?" })
+      .getByRole("button", { name: "Sign out everywhere" })
+      .click();
+    await expect(page.getByText("Bob signed out everywhere", { exact: true })).toBeVisible();
+    await expect(page.getByText("Not signed in anywhere.")).toBeVisible();
+    expect(find(sent, "DELETE", `${API}/users/${BOB}/sessions`)).toBeDefined();
+  });
+
+  test("resets the authenticator app of a user who lost it", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user-with-authenticator-app");
+    await page.getByRole("button", { name: "Reset the authenticator app Pixel 8" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Reset the authenticator app of Amara Okafor?" })
+      .getByRole("button", { name: "Reset" })
+      .click();
+    await expect(page.getByText("Authenticator app of Amara Okafor reset", { exact: true })).toBeVisible();
+    await expect(page.getByText("No authenticator app set up.")).toBeVisible();
+    expect(
+      sent.some(
+        (request) => request.method === "POST" && /\/mfa-factors\/[\w-]+\/reset$/u.test(request.path),
+      ),
+    ).toBe(true);
+  });
+
+  test("deletes a user and goes back to the list", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user");
+    await page.getByRole("button", { name: "Delete user" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Delete Bob?" });
+    await confirm.getByRole("button", { name: "Delete user" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
+    await expect(page.getByText("Bob deleted", { exact: true })).toBeVisible();
+    expect(find(sent, "DELETE", `${API}/users/${BOB}`)?.headers["if-match"]).toBe('"1"');
+    await expect(page.getByRole("link", { name: "Bob", exact: true })).toHaveCount(0);
+  });
+
+  test("is read-only for a member and leaves out what the platform does not show", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user-as-member");
+    await expect(page.getByRole("heading", { level: 1, name: "Ada" })).toBeVisible();
+    await expect(page.getByText("Loading…")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Delete user" })).toHaveCount(0);
+    await expect(page.getByText("Sessions")).toHaveCount(0);
+    await expect(page.getByText("Authenticator apps")).toHaveCount(0);
+    // Nor are the credentials asked for, which the platform refuses a member.
+    expect(sent.some((request) => /\/users\/[\w-]+\/(mfa-factors|sessions)/u.test(request.path))).toBe(false);
+  });
+
+  test("requests nothing for an id that is not a user id", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user-with-invalid-id");
+    await expect(page.getByRole("heading", { level: 1, name: "User not found" })).toBeVisible();
+    expect(sent.some((request) => request.path.startsWith(`${API}/users/`))).toBe(false);
+  });
+
+  test("is not found when the platform does not show it", async ({ page }) => {
+    await openStory(page, "routes-user--unknown-user");
+    await expect(page.getByRole("heading", { level: 1, name: "User not found" })).toBeVisible();
+  });
+});
+
+test.describe("pages of a collection", () => {
+  test("reads the next page of the same collection and ignores a link elsewhere", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--invitations-in-pages");
+    await page.getByRole("button", { name: "Show more invitations" }).click();
+    await expect(page.getByText("sven.olsen@kestrel.example")).toBeVisible();
+    await expect(page.getByText("dave@kestrel.example")).toBeVisible();
+    const second = sent.find((request) => request.path.includes("page%5Bafter%5D=c1"));
+    // The filter and sort of the first request, not those of the link.
+    expect(second?.path.split("?")[0]).toBe(`${API}/invitations`);
+    expect(second?.path).toContain("filter%5Bstatus%5D=pending");
+    expect(second?.path).not.toContain("accepted");
+    await expect(page.getByRole("button", { name: "Show more invitations" })).toHaveCount(0);
+    expect(sent.some((request) => request.path.includes("c2"))).toBe(false);
+  });
+});
+
+test.describe("organization settings", () => {
+  test("saves name, language and MFA with If-Match", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByRole("textbox", { name: /Name/u }).fill("Kestrel Freight");
+    await page.getByRole("radio", { name: "German" }).click();
+    await page.getByRole("switch", { name: /Require an authenticator app/u }).click();
+    await expectSettledAccessible(page);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
+    const patch = find(sent, "PATCH", API);
+    expect(patch?.headers["if-match"]).toBe('"1"');
+    expect(patch?.body).toEqual({
+      data: {
+        type: "organizations",
+        id: "01900000-0001-76b6-8573-7472656c0000",
+        attributes: {
+          name: "Kestrel Freight",
+          defaultLocale: "de",
+          settings: { security: { mfaRequired: true } },
+        },
+      },
+    });
+  });
+
+  test("is read-only without platform.manage_organization", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-as-member");
+    await expect(
+      page.getByText("Only administrators of the organization can change these settings."),
+    ).toBeVisible();
+    await expect(page.getByRole("textbox", { name: /Name/u })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+    await expect(page.locator('a[href$="/organization/settings"]')).toHaveCount(0);
+  });
+
+  test("is read-only without platform.manage_organization, in German", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-as-member-in-german");
+    await expect(page.getByRole("heading", { level: 1, name: "Organisationseinstellungen" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: /Name/u })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Änderungen speichern" })).toHaveCount(0);
+  });
+});
+
+test.describe("navigation", () => {
+  test("lists the organisation's pages the user holds the permission for, inside the organisation", async ({
+    page,
+  }) => {
+    await openStory(page, "routes-users--users-as-member");
+    const main = page.getByRole("navigation", { name: "Main" });
+    await expect(main.getByRole("link", { name: "Users" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Organization settings" })).toHaveCount(0);
+
+    await openStory(page, "routes-users--users");
+    await expect(
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Organization settings" }),
+    ).toBeVisible();
+  });
+});

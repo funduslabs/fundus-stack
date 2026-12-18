@@ -17,7 +17,7 @@ async function fill(
 }
 
 test("an admin registers a customer service and opens it", async ({ page }) => {
-  await openStory(page, "routes--customer-services");
+  await openStory(page, "routes-customer-services--customer-services");
   await expect(page.getByRole("link", { name: "Invoices" })).toBeVisible();
   await expectAccessible(page);
 
@@ -34,7 +34,7 @@ test("an admin registers a customer service and opens it", async ({ page }) => {
 });
 
 test("a slug of the wrong form or one the organization has is refused at the slug", async ({ page }) => {
-  await openStory(page, "routes--register-customer-service");
+  await openStory(page, "routes-customer-services--register-customer-service");
   const dialog = page.getByRole("dialog", { name: "Register a customer service" });
   const slug = dialog.getByRole("textbox", { name: "Slug" });
 
@@ -50,7 +50,7 @@ test("a slug of the wrong form or one the organization has is refused at the slu
 });
 
 test("a URL the platform does not reach is refused at the URL", async ({ page }) => {
-  await openStory(page, "routes--register-customer-service");
+  await openStory(page, "routes-customer-services--register-customer-service");
   const dialog = page.getByRole("dialog", { name: "Register a customer service" });
 
   await fill(dialog, { slug: "x-orders", url: "http://orders.kestrel.example" });
@@ -64,14 +64,14 @@ test("a URL the platform does not reach is refused at the URL", async ({ page })
 });
 
 test("an admin sees why a product with an invalid manifest is off", async ({ page }) => {
-  await openStory(page, "routes--products");
+  await openStory(page, "routes-products--products");
   const legacy = page.locator('[data-product="legacy"]');
   await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
   await expect(legacy.getByText(/the manifest is invalid/u)).toBeVisible();
 });
 
 test("an admin disables a customer service and removes it", async ({ page }) => {
-  await openStory(page, "routes--customer-service");
+  await openStory(page, "routes-customer-service--customer-service");
   await expect(page.getByRole("heading", { level: 1, name: "Invoices" })).toBeVisible();
 
   await page.getByRole("button", { name: "Disable" }).click();
@@ -86,7 +86,7 @@ test("an admin disables a customer service and removes it", async ({ page }) => 
 });
 
 test("an admin copies and downloads the certificate authority of the organization", async ({ page }) => {
-  await openStory(page, "routes--certificate-authority");
+  await openStory(page, "routes-certificate-authority--certificate-authority");
   await expect(page.getByRole("heading", { level: 1, name: "Certificate authority" })).toBeVisible();
   await expect(page.getByText("3F:A2:9C:11", { exact: false })).toBeVisible();
   await expectAccessible(page);

@@ -9,7 +9,6 @@
     "dev": "rsbuild dev",
     "build": "rsbuild build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
     "test:modules": "playwright test",
     "storybook": "storybook dev --port 6008",
     "build-storybook": "storybook build"
@@ -38,17 +37,13 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/react-vite": "catalog:",
     "@tailwindcss/postcss": "catalog:",
-    "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "axe-core": "catalog:",
-    "jsdom": "catalog:",
     "msw": "catalog:",
     "playwright": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:"
+    "vite": "catalog:"
   }
 }

@@ -3,6 +3,7 @@ import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandler
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
+import { type Channels, storyAccess, storyAccessHandler } from "./storyAccess.ts";
 
 /** Any origin: Storybook's, jsdom's, or a static Storybook of an end-to-end run. */
 const API = "*/api/platform/v1";
@@ -370,19 +371,22 @@ function signIn(status: string, meta?: Record<string, unknown>) {
 export function platformHandlers(options: PlatformHandlersOptions = {}): RequestHandler[] {
   const persona = options.persona ?? ADMIN;
   const signedIn = options.signedOut !== true;
+  // What `POST /__story/access` changes while the console runs.
+  const access = storyAccess(persona, options.modules ?? fixtures.modules);
+  const channels: Channels = new Set();
   const organization = structuredClone(fixtures.organization) as Resource;
   const organizationVersion = { value: 1 };
   const users = new Store(copyOf(fixtures.users), "usr");
   const invitations = new Store(copyOf(fixtures.invitations), "inv");
-  const teams = new Store(copyOf(fixtures.teams), "tea");
+  const teams = new Store(copyOf(fixtures.teams), "01900000-0003-7000-8000-");
   const roles = new Store(copyOf(fixtures.roles), "rol");
   const permissions = new Store(copyOf(fixtures.permissions), "permission");
-  const serviceAccounts = new Store(copyOf(fixtures.serviceAccounts), "sac");
+  const serviceAccounts = new Store(copyOf(fixtures.serviceAccounts), "01900000-0004-7000-8001-");
   const products = copyOf(fixtures.products);
   const applications = new Store(copyOf(fixtures.applications), "app");
-  const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "whs");
+  const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "01900000-000f-7000-8001-");
   const customerServices = new Store(copyOf(fixtures.customerServices), "01900000-0013-7000-8001-");
-  const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "whd");
+  const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "01900000-000e-7000-8001-");
   const members = structuredClone(fixtures.teamMembers) as Record<string, Linkage[]>;
   const assignments: Assignment[] = structuredClone(fixtures.assignments);
   const credentials = Object.fromEntries(
@@ -410,17 +414,17 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     };
   }
   const me = () => {
-    const found = users.find(persona.userId) ?? fixtures.users[0];
+    const found = users.find(access.userId) ?? fixtures.users[0];
     if (found === undefined) throw new Error("The fixtures hold no user.");
     return {
       ...found,
       relationships: {
-        effectivePermissions: { data: persona.permissions.map((id) => ({ type: "permissions", id })) },
+        effectivePermissions: { data: access.permissions.map((id) => ({ type: "permissions", id })) },
       },
     };
   };
   const usable = (product: Resource) =>
-    product.attributes?.["enabled"] === true && persona.permissions.includes(`${product.id}.use`);
+    product.attributes?.["enabled"] === true && access.permissions.includes(`${product.id}.use`);
   const assigneesOf = (kind: Assignment["kind"], id: string): Linkage[] =>
     assignments
       .filter((assignment) => assignment.kind === kind && assignment.id === id)
@@ -430,10 +434,17 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       }));
   return [
     // The session and the screens before the console.
-    http.get(`${API}/auth/me`, () => {
+    storyAccessHandler(access, channels),
+    http.get(`${API}/auth/me`, async () => {
       if (!signedIn) return refuse(401, "unauthenticated", "Sign in first.");
+      if (access.stalled) return new Promise<never>(() => {});
+      if (access.failure !== undefined)
+        return refuse(access.failure, "story_failure", "The story fails here.");
       const data = me();
-      return document({ data }, { etag: users.etagOf(data.id) });
+      const answer = document({ data }, { etag: users.etagOf(data.id) });
+      // A slow answer holds what the platform read when it was asked.
+      if (access.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, access.delayMs));
+      return answer;
     }),
     // Only the user's own language and theme change, with `If-Match` as the platform demands.
     http.patch(`${API}/auth/me`, async ({ request }) => {
@@ -465,7 +476,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         : refuse(401, "unauthenticated", "Sign in first."),
     ),
     http.delete(`${API}/auth/sessions/current`, () => noContent()),
-    ...notificationHandlers(options),
+    ...notificationHandlers(options, channels),
     ...ownMfaHandlers(
       (credentials[persona.userId] ??= { mfa: [], sessions: [] }).mfa,
       () =>
@@ -514,7 +525,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       return list(products, request);
     }),
     http.get(`${ORGANIZATION}/modules`, ({ request }) =>
-      list(copyOf(options.modules ?? fixtures.modules), request),
+      access.modulesFailure === undefined
+        ? list(copyOf(access.modules), request)
+        : refuse(access.modulesFailure, "story_failure", "The story fails here."),
     ),
     ...collection(`${ORGANIZATION}/applications`, applications),
 
@@ -548,7 +561,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 
     // Teams, roles, permissions and who holds them.
     http.get(`${ORGANIZATION}/teams/:id/relationships/members`, ({ params }) => {
-      const linkage = members[String(params["id"])];
+      // A team created in the story has no members yet.
+      const id = String(params["id"]);
+      const linkage = members[id] ?? (teams.find(id) === undefined ? undefined : []);
       return linkage === undefined ? notFound() : document({ data: linkage, links: { next: null } });
     }),
     http.post(`${ORGANIZATION}/teams/:id/relationships/members`, async ({ request, params }) => {
@@ -585,7 +600,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       if (type !== "users" && type !== "teams" && type !== "service-accounts") return notFound();
       if (kind !== "roles" && kind !== "permissions") return notFound();
       for (const entry of ((await bodyOf(request)).data ?? []) as Linkage[]) {
-        if (kind === "permissions" && !persona.permissions.includes(entry.id)) {
+        if (kind === "permissions" && !access.permissions.includes(entry.id)) {
           return refuse(403, "permission_not_held", `You do not hold ${entry.id}.`);
         }
         const index = assignments.findIndex(

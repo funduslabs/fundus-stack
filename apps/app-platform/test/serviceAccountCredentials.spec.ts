@@ -1,4 +1,5 @@
 import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
+import type { Page, Request } from "playwright/test";
 
 /** A public EC key (P-256) as a JWK, and the private member that must not go with it. */
 const PUBLIC_KEY = {
@@ -9,10 +10,46 @@ const PUBLIC_KEY = {
 };
 const PRIVATE_MEMBER = { d: "jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE9-E9LI" };
 
+const CREDENTIALS =
+  "/api/platform/v1/organization/service-accounts/01900000-0004-7636-8900-000000000000/service-account-credentials";
+
+/** Every change (anything but `GET`) the page sends to the platform API from now on. */
+function recordChanges(page: Page): Request[] {
+  const changes: Request[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/api/") && request.method() !== "GET")
+      changes.push(request);
+  });
+  return changes;
+}
+
+/** What the query and mutation caches of the console's shared query client hold, as JSON. */
+function cachedData(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const { queryClient } = Reflect.get(window, "storyHost") as {
+      queryClient: {
+        getQueryCache(): { getAll(): { state: { data: unknown } }[] };
+        getMutationCache(): { getAll(): { state: { data: unknown } }[] };
+      };
+    };
+    return JSON.stringify([
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.state.data),
+      queryClient
+        .getMutationCache()
+        .getAll()
+        .map((mutation) => mutation.state.data),
+    ]);
+  });
+}
+
 test("an admin creates a client secret, sees it once, registers a public key and revokes both", async ({
   page,
 }) => {
-  await openStory(page, "routes--service-account");
+  const changes = recordChanges(page);
+  await openStory(page, "routes-service-account--service-account");
   await expect(page.getByRole("heading", { level: 1, name: "ci" })).toBeVisible();
   await expect(page.getByText("Client ID", { exact: true })).toBeVisible();
   const credentials = page.getByRole("table", { name: "Client credentials of ci" });
@@ -26,6 +63,8 @@ test("an admin creates a client secret, sees it once, registers a public key and
   const shown = page.getByRole("dialog", { name: "Copy the new secret" });
   await expect(shown.getByRole("textbox", { name: "Secret" })).toHaveValue("fcs_story_secret_shown_once");
   await expect(shown.getByRole("textbox", { name: "Secret" })).toBeFocused();
+  // Neither query nor mutation cache of the shared client holds the secret.
+  expect(await cachedData(page)).not.toContain("fcs_story_secret_shown_once");
   await expectAccessible(page);
   await shown.getByRole("button", { name: "Done" }).click();
   await expect(shown).toBeHidden();
@@ -53,10 +92,23 @@ test("an admin creates a client secret, sees it once, registers a public key and
   await register.getByLabel("Public key (JWK)").fill(JSON.stringify({ ...PUBLIC_KEY, ...PRIVATE_MEMBER }));
   await register.getByRole("button", { name: "Register key" }).click();
   await expect(register.getByText(/without its private members/u)).toBeVisible();
+  // Refused before it is sent: the platform never sees the private key.
+  expect(
+    changes.filter((request) => request.url().endsWith(CREDENTIALS)).map((request) => request.postDataJSON()),
+  ).toEqual([
+    { data: { type: "service-account-credentials", attributes: { kind: "secret", name: "pipeline" } } },
+  ]);
   await register.getByLabel("Public key (JWK)").fill(JSON.stringify(PUBLIC_KEY));
   await register.getByRole("button", { name: "Register key" }).click();
   await expect(register).toBeHidden();
   await expect(credentials.getByRole("row", { name: /ci-key.*Public key/u })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Secret" })).toHaveCount(0);
+  expect(changes.at(-1)?.postDataJSON()).toEqual({
+    data: {
+      type: "service-account-credentials",
+      attributes: { kind: "key", name: "ci-key", publicKey: PUBLIC_KEY },
+    },
+  });
 
   for (const name of ["pipeline", "ci-key"]) {
     await page.getByRole("button", { name: `Revoke ${name}` }).click();
@@ -69,4 +121,42 @@ test("an admin creates a client secret, sees it once, registers a public key and
   await expect(page.getByText("No client credentials")).toBeVisible();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expectAccessible(page);
+  expect(
+    changes
+      .filter((request) => request.method() === "DELETE")
+      .map((request) => new URL(request.url()).pathname.replace(`${CREDENTIALS}/`, "")),
+  ).toEqual([
+    "01900000-001d-7646-8570-6c6f79000000",
+    "01900000-001d-76e6-8577-000000000001",
+    "01900000-001d-76e6-8577-000000000002",
+  ]);
+});
+
+test("focus returns to the button that opened a dialog, or to Create secret once its row is gone", async ({
+  page,
+}) => {
+  await openStory(page, "routes-service-account--service-account");
+  const create = page.getByRole("button", { name: "Create secret" });
+  await create.focus();
+  await create.click();
+  await page.getByRole("dialog", { name: "Create secret" }).getByRole("button", { name: "Cancel" }).click();
+  await expect(create).toBeFocused();
+
+  await create.click();
+  const dialog = page.getByRole("dialog", { name: "Create secret" });
+  await dialog.getByRole("textbox", { name: "Name" }).fill("pipeline");
+  await dialog.getByRole("button", { name: "Create secret" }).click();
+  await page
+    .getByRole("dialog", { name: "Copy the new secret" })
+    .getByRole("button", { name: "Done" })
+    .click();
+  for (const name of ["deploy", "pipeline"]) {
+    await page.getByRole("button", { name: `Revoke ${name}` }).click();
+    await page
+      .getByRole("alertdialog", { name: `Revoke ${name}?` })
+      .getByRole("button", { name: "Revoke" })
+      .click();
+  }
+  await expect(page.getByText("No client credentials")).toBeVisible();
+  await expect(create).toBeFocused();
 });

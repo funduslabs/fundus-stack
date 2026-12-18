@@ -113,13 +113,16 @@ function pageOf(records: readonly NotificationRecord[], request: Request) {
  * notification, and with `{ "announce": true }` also announces it as
  * `platform.notification.created` on every open channel. Without the
  * announcement it stands for one whose event the channel lost.
- * `GET /__story/channels` answers how many channels are open.
+ * `GET /__story/channels` answers how many channels are open. `channels`
+ * holds them, for the other controls that announce events.
  */
-export function notificationHandlers(options: NotificationHandlersOptions = {}): RequestHandler[] {
+export function notificationHandlers(
+  options: NotificationHandlersOptions = {},
+  channels: Set<ReadableStreamDefaultController<Uint8Array>> = new Set(),
+): RequestHandler[] {
   const records =
     options.notifications === "seeded" || options.notifications === undefined ? seededNotifications() : [];
   const failing = options.notifications === "failing";
-  const channels = new Set<ReadableStreamDefaultController<Uint8Array>>();
   const find = (id: unknown) => records.find((record) => record.id === id);
   const etagOf = (record: NotificationRecord) => `"${record.version}"`;
   let added = 0;
