@@ -1,7 +1,7 @@
 /**
  * @file Public API of `@fundusstack/testing`: the black-box test setup of a
- * code-first Fundus service (ADR G-0013 §3): containers and the service
- * process, the service's PostgreSQL database and roles and queries as a
+ * code-first Fundus service (ADR G-0013 §3): containers, the service's image
+ * and the service process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, the API coverage gate, and the fake
  * platform a product's features run against, with its steps, a fake secret
@@ -27,6 +27,16 @@ export { startPostgres } from "./services/startPostgres.ts";
 export { startSpiceDb } from "./services/startSpiceDb.ts";
 export { startValkey } from "./services/startValkey.ts";
 export { startVault } from "./services/startVault.ts";
+export { buildServiceImage } from "./services/buildServiceImage.ts";
+export { removeServiceImage } from "./services/removeServiceImage.ts";
+export { runServiceCommand } from "./services/runServiceCommand.ts";
+export { startServiceContainer } from "./services/startServiceContainer.ts";
+export { networkAliasOf } from "./services/networkAliasOf.ts";
+export type { IBuildServiceImageArgs } from "./interfaces/IBuildServiceImageArgs.ts";
+export type { IRunServiceCommandArgs } from "./interfaces/IRunServiceCommandArgs.ts";
+export type { IServiceCommandResult } from "./interfaces/IServiceCommandResult.ts";
+export type { IServiceContainer } from "./interfaces/IServiceContainer.ts";
+export type { IStartServiceContainerArgs } from "./interfaces/IStartServiceContainerArgs.ts";
 export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
 export type { CoverageGate } from "./interfaces/CoverageGate.ts";
 export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
