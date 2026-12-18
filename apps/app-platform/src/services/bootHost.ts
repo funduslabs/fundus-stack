@@ -4,6 +4,7 @@ import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import type { IBootHostArgs } from "../interfaces/IBootHostArgs.ts";
 import { createHostI18n } from "./createHostI18n.ts";
 import { createHostRouter } from "./createHostRouter.ts";
+import { isHidden } from "./isHidden.ts";
 import { readAccountPreferences } from "./readAccountPreferences.ts";
 import { readModules } from "./readModules.ts";
 import { readSession } from "./readSession.ts";
@@ -29,7 +30,10 @@ export async function bootHost(input: IBootHostArgs): Promise<IBootedHost> {
     readModules(fetch),
   ]);
   const { events, runtime, preferences } = startRuntime(initial, account);
-  const queryClient = new QueryClient();
+  // A read the platform refused as unknown or hidden (`404`, `403`) answers the same again: show it at once.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: (failures, error) => !isHidden(error) && failures < 3 } },
+  });
   const { router } = createHostRouter({ queryClient, ...(history === undefined ? {} : { history }) });
   const session = { ...initial, language: preferences.get().language };
   const { access, modules } = startModules({ input, session, moduleList, runtime, router });
