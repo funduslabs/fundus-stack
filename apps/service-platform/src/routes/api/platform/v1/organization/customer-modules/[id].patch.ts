@@ -1,8 +1,11 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -13,7 +16,6 @@ import { updateCustomerModuleHandler } from "../../../../../../modules/registry/
 import { updateCustomerModuleHeadersSchema } from "../../../../../../modules/registry/schemas/updateCustomerModuleHeadersSchema.ts";
 import { updateCustomerModulePathSchema } from "../../../../../../modules/registry/schemas/updateCustomerModulePathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -67,13 +69,25 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, updateCustomerModulePathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, updateCustomerModuleHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: customerModulesUpdateDocumentSchema,
     });
-    return updateCustomerModuleHandler(orThrowHttpError(readRequestContext(event)), { path, headers, body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await updateCustomerModuleHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+      body: body.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

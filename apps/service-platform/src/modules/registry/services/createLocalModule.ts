@@ -1,15 +1,13 @@
-import { createUuidV7 } from "@fundusstack/core";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateLocalModuleInput } from "../interfaces/CreateLocalModuleInput.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import { insertLocalModule } from "../repositories/insertLocalModule.ts";
 import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";
+import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
 import { localModuleSlugTakenError } from "./localModuleSlugTakenError.ts";
-import { localModuleUserOf } from "./localModuleUserOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Enters a local module for the signed-in user. Needs
@@ -17,26 +15,31 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * or `127.0.0.1` with a port is `422`, a slug the user already has `409`
  * `local_module_slug_taken`. A local module is personal development state
  * and reports no event.
+ *
+ * @param context - The request context.
+ * @param input - The attributes of the new module.
+ * @returns The module as stored, or why it was refused.
  */
 export async function createLocalModule(
   context: RequestContext,
   input: CreateLocalModuleInput,
-): Promise<LocalModule> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
-  const userId = localModuleUserOf(context);
-  assertLocalModuleUrl(input.url);
-  const created = await withTenantTransaction(context, {
+): Promise<IResult<LocalModule, RequestError>> {
+  const owner = await localModuleOwnerOf(context);
+  if (!owner.isOk) return owner;
+  const url = assertLocalModuleUrl(input.url);
+  if (!url.isOk) return url;
+  const { tenantId, userId } = owner.value;
+  return runTenantTransaction(context, {
     tenantId,
-    work: (transaction) =>
-      insertLocalModule(transaction, {
+    work: async (transaction) => {
+      const created = await insertLocalModule(transaction, {
         id: createUuidV7(),
         userId,
         slug: input.slug,
         url: input.url,
         enabled: input.enabled ?? true,
-      }),
+      });
+      return created === undefined ? err(localModuleSlugTakenError()) : ok(created);
+    },
   });
-  if (created === undefined) throw localModuleSlugTakenError();
-  return created;
 }

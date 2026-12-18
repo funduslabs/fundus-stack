@@ -1,10 +1,15 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toProductResource } from "./toProductResource.ts";
 import { readProduct } from "./readProduct.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/products/{id}`: one product the caller may see, with
@@ -13,14 +18,16 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 export async function getProductHandler(
   context: RequestContext,
   input: GetProductRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const view = await readProduct(context, { product: input.path.id });
-  const administrator = orThrowHttpError(
-    await hasTenantPermission(context, { permission: "platform.manage_organization" }),
+  if (!view.isOk) return view;
+  const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
+  if (!administrator.isOk) return administrator;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toProductResource(view.value.product, view.value.enabled, administrator.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
   );
-  return createResourceResult({
-    status: 200,
-    resource: toProductResource(view.product, view.enabled, administrator),
-    fieldsets: parseFieldsets(input.query),
-  });
 }

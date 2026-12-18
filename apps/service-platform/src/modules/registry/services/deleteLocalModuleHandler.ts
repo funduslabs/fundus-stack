@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteLocalModuleRequest } from "../interfaces/DeleteLocalModuleRequest.ts";
 import { deleteLocalModule } from "./deleteLocalModule.ts";
@@ -9,10 +10,11 @@ import { deleteLocalModule } from "./deleteLocalModule.ts";
 export async function deleteLocalModuleHandler(
   context: RequestContext,
   input: DeleteLocalModuleRequest,
-): Promise<OperationResult> {
-  await deleteLocalModule(context, {
+): Promise<IResult<OperationResult, RequestError>> {
+  const deleted = await deleteLocalModule(context, {
     localModuleId: input.path.id,
     ifMatch: input.headers["if-match"],
   });
-  return { status: 204 };
+  if (!deleted.isOk) return deleted;
+  return ok({ status: 204 });
 }

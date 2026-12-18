@@ -1,22 +1,30 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { isProductUsable } from "./isProductUsable.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The products the caller may see in the overview: every product for the
  * owner and the admins (`platform.manage_organization`), so that they see
  * which ones are not enabled; for everybody else only the usable ones
  * (`isProductUsable`).
+ *
+ * @param context - The request context.
+ * @param views - Every installed product with whether it is enabled.
+ * @returns The products the caller may see, or why that could not be checked.
  */
 export async function usableProductsOf(
   context: RequestContext,
   views: readonly ProductView[],
-): Promise<ProductView[]> {
-  if (views.length === 0) return [];
-  if (orThrowHttpError(await hasTenantPermission(context, { permission: "platform.manage_organization" })))
-    return [...views];
+): Promise<IResult<ProductView[], RequestError>> {
+  if (views.length === 0) return ok([]);
+  const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
+  if (!administrator.isOk) return administrator;
+  if (administrator.value) return ok([...views]);
   const usable = await Promise.all(views.map((view) => isProductUsable(context, view)));
-  return views.filter((_view, index) => usable[index] === true);
+  const failed = usable.find((result) => !result.isOk);
+  if (failed !== undefined && !failed.isOk) return failed;
+  return ok(views.filter((_view, index) => usable[index]?.isOk === true && usable[index].value));
 }

@@ -1,3 +1,5 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 import type { StartProductPurgeInput } from "../interfaces/StartProductPurgeInput.ts";
@@ -9,22 +11,30 @@ import { productDataConflict } from "./productDataConflict.ts";
  * undone: `409` while the product is enabled, when nothing of it waits to be
  * deleted, before it has been disabled for 30 days and unless the tenant is
  * `active` (a shut tenant's services can confirm nothing).
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param input - The product, its deletion record and who starts it.
+ * @returns Nothing, or why the deletion cannot start.
  */
 export async function startProductPurge(
   transaction: TenantTransaction,
   input: StartProductPurgeInput,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const { product, actor, deletion } = input;
-  if (input.enabled) throw productDataConflict("Disable the product first.");
+  if (input.enabled) return err(productDataConflict("Disable the product first."));
   if (deletion === undefined) {
-    throw productDataConflict(
-      "No data of the product waits to be deleted; disabling the product starts the 30 days.",
+    return err(
+      productDataConflict(
+        "No data of the product waits to be deleted; disabling the product starts the 30 days.",
+      ),
     );
   }
   const allowedAt = deletion.disabledAt.getTime() + deletionPeriodMs;
   if (Date.now() < allowedAt) {
-    throw productDataConflict(`The final deletion can start on ${new Date(allowedAt).toISOString()}.`);
+    return err(productDataConflict(`The final deletion can start on ${new Date(allowedAt).toISOString()}.`));
   }
-  await input.assertDeletable(transaction);
+  const deletable = await input.assertDeletable(transaction);
+  if (!deletable.isOk) return deletable;
   await emitProductPurgeDue(transaction, { product, actor });
+  return ok(undefined);
 }

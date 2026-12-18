@@ -1,28 +1,29 @@
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { IResult } from "@fundusstack/core";
+import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListLocalModulesQuery } from "../interfaces/ListLocalModulesQuery.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import { localModuleSortValueOf } from "./localModuleSortValueOf.ts";
 import { listLocalModuleRows } from "../repositories/listLocalModuleRows.ts";
-import { localModuleUserOf } from "./localModuleUserOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
 
 /**
  * Lists the local modules of the signed-in user, never those of another
  * user, sorted and paged; by default by slug. Needs
  * `platform.develop_modules` (else `403`).
+ *
+ * @param context - The request context.
+ * @param query - The sort and page parameters.
+ * @returns The page, or why the list was refused.
  */
 export async function listLocalModules(
   context: RequestContext,
   query: ListLocalModulesQuery,
-): Promise<ListPage<LocalModule>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.develop_modules" }));
-  const userId = localModuleUserOf(context);
+): Promise<IResult<ListPage<LocalModule>, RequestError>> {
+  const owner = await localModuleOwnerOf(context);
+  if (!owner.isOk) return owner;
+  const { tenantId, userId } = owner.value;
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

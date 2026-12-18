@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
@@ -6,11 +7,14 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * the signed-in user of the request's tenant, taken from the credential
  * alone and never from the path, query or body. A service account or an
  * operator has no local modules (`403`).
+ *
+ * @param context - The request context with its principal.
+ * @returns The id of the user, or the `403`.
  */
-export function localModuleUserOf(context: RequestContext): string {
+export function localModuleUserOf(context: RequestContext): IResult<string, RequestError> {
   const principal = context.principal;
   if (principal?.type !== "user" || principal.tenantId !== context.tenant?.id) {
-    throw new FundusError("forbidden", "Only a user has local modules.", { status: 403 });
+    return err({ code: "forbidden", detail: "Only a user has local modules." });
   }
-  return principal.id;
+  return ok(principal.id);
 }

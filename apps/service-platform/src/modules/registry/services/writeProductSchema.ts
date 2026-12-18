@@ -1,4 +1,6 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
@@ -8,7 +10,7 @@ import { toProductPrincipalUpdates } from "./toProductPrincipalUpdates.ts";
 import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs
@@ -18,29 +20,31 @@ import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
  * refuses it, a product whose manifest just
  * changed is the likely cause: such products fall back, one after the
  * other, to their stored manifest and count as `incompatible` until a
- * schema is accepted. Returns the products as written.
+ * schema is accepted.
+ *
+ * @param context - The application context with SpiceDB.
+ * @param input - The products read now and the stored manifests.
+ * @returns The products as written, or a `500` with SpiceDB's error as the cause.
  */
 export async function writeProductSchema(
   context: ApplicationContext,
   input: ProductSchemaInput,
-): Promise<readonly RegisteredProduct[]> {
+): Promise<IResult<readonly RegisteredProduct[], RequestError>> {
   let products = input.products;
   const changed = products.filter(
     (product) => JSON.stringify(product.manifest) !== JSON.stringify(input.stored.get(product.slug)),
   );
   for (let fallbacks = 0; ; fallbacks += 1) {
-    try {
-      await writeChanged(context, products);
-      return products;
-    } catch (error) {
-      const next = changed[fallbacks];
-      if (next === undefined || !isSpiceDbInvalidArgument(error)) throw error;
-      context.logger.warn("SpiceDB refused the schema of a product", { product: next.slug, error });
-      const stored = input.stored.get(next.slug);
-      products = products.map((product) =>
-        product.slug === next.slug ? fallBack(product, stored) : product,
-      );
-    }
+    const written = await writeChanged(context, products);
+    if (written.isOk) return ok(products);
+    const next = changed[fallbacks];
+    if (next === undefined || !isSpiceDbInvalidArgument(written.error.cause)) return written;
+    context.logger.warn("SpiceDB refused the schema of a product", {
+      product: next.slug,
+      error: written.error.cause,
+    });
+    const stored = input.stored.get(next.slug);
+    products = products.map((product) => (product.slug === next.slug ? fallBack(product, stored) : product));
   }
 }
 
@@ -48,15 +52,20 @@ export async function writeProductSchema(
 async function writeChanged(
   context: ApplicationContext,
   products: readonly RegisteredProduct[],
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const schema = schemaOf(products);
-  if (schema === context.registry.schema) return;
-  await deleteRetiredRelationships(context);
-  await deleteNonPersonGrants(context, products);
-  unwrapSpiceDb(await writeSchema(context, schema));
+  if (schema === context.registry.schema) return ok(undefined);
+  const retired = await deleteRetiredRelationships(context);
+  if (!retired.isOk) return retired;
+  const grants = await deleteNonPersonGrants(context, products);
+  if (!grants.isOk) return grants;
+  const schemaWritten = await writeSchema(context, schema);
+  if (!schemaWritten.isOk) return err(spiceDbFailure(schemaWritten.error));
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
-  if (updates.length > 0) unwrapSpiceDb(await writeRelationships(context, { updates }));
+  const relationships = updates.length > 0 ? await writeRelationships(context, { updates }) : ok("");
+  if (!relationships.isOk) return err(spiceDbFailure(relationships.error));
   context.registry.schema = schema;
+  return ok(undefined);
 }
 
 /** The product as `incompatible` with its stored manifest, or none when none was ever stored. */

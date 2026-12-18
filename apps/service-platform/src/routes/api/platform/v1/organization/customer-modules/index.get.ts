@@ -1,5 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { customerModulesListDocumentSchema } from "../../../../../../modules/registry/schemas/customerModulesListDocumentSchema.ts";
 import { listCustomerModulesHandler } from "../../../../../../modules/registry/services/listCustomerModulesHandler.ts";
 import { listCustomerModulesQuerySchema } from "../../../../../../modules/registry/schemas/listCustomerModulesQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,7 +63,12 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listCustomerModulesQuerySchema });
-    return listCustomerModulesHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listCustomerModulesHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

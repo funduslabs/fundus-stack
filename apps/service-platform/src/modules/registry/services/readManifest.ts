@@ -1,3 +1,4 @@
+import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { manifestMaxBytes, validateManifest } from "@fundusstack/manifest";
 import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
@@ -24,32 +25,20 @@ export async function readManifest(
   context: ApplicationContext,
   product: ProductConfig,
 ): Promise<ManifestReading> {
-  let text: string | undefined;
-  try {
-    const response = await request(context, manifestUrlOf(product));
-    if (!response.ok) {
-      await response.body?.cancel();
-      return { status: "unreachable", reason: `the manifest answered ${response.status}` };
-    }
-    if (!JSON_CONTENT_TYPE_PATTERN.test(response.headers.get("content-type") ?? "")) {
-      await response.body?.cancel();
-      return { status: "unreachable", reason: "the manifest is not served as JSON" };
-    }
-    text = await readLimitedText(response, manifestMaxBytes);
-  } catch (error) {
+  const fetched = await attempt(() => fetchManifestText(context, product));
+  if (!fetched.isOk) {
+    const error = fetched.error;
     const message = error instanceof Error ? error.message : String(error);
     return { status: "unreachable", reason: `the manifest cannot be fetched: ${message}`, error };
   }
+  if (!fetched.value.isOk) return fetched.value.error;
+  const text = fetched.value.value;
   if (text === undefined) {
     return { status: "incompatible", reason: `the manifest is larger than ${manifestMaxBytes} bytes` };
   }
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return { status: "incompatible", reason: "the manifest is malformed JSON" };
-  }
-  const validated = validateManifest(body);
+  const body = attemptSync((): unknown => JSON.parse(text));
+  if (!body.isOk) return { status: "incompatible", reason: "the manifest is malformed JSON" };
+  const validated = validateManifest(body.value);
   if (!validated.isOk) {
     const problems = (validated.error.details?.["problems"] as string[] | undefined) ?? [];
     return {
@@ -60,6 +49,27 @@ export async function readManifest(
   const mismatch = manifestMismatchOf(product, validated.value, context.build.version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
   return { status: "available", manifest: validated.value };
+}
+
+/**
+ * The text of the manifest, `undefined` when it is larger than
+ * `manifestMaxBytes`, or the `unreachable` reading of an answer that is no
+ * manifest. A failed fetch rejects; `readManifest` turns that into a reading.
+ */
+async function fetchManifestText(
+  context: ApplicationContext,
+  product: ProductConfig,
+): Promise<IResult<string | undefined, ManifestReading>> {
+  const response = await request(context, manifestUrlOf(product));
+  if (!response.ok) {
+    await response.body?.cancel();
+    return err({ status: "unreachable", reason: `the manifest answered ${response.status}` });
+  }
+  if (!JSON_CONTENT_TYPE_PATTERN.test(response.headers.get("content-type") ?? "")) {
+    await response.body?.cancel();
+    return err({ status: "unreachable", reason: "the manifest is not served as JSON" });
+  }
+  return ok(await readLimitedText(response, manifestMaxBytes));
 }
 
 /** `GET` of a manifest address, without credentials and following no redirect; over mutual TLS with `platform.http.tls`. */

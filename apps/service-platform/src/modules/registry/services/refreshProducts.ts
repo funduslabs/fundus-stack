@@ -1,6 +1,9 @@
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
 import { manifestSchema, namespaceOf } from "@fundusstack/manifest";
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
+import { runTransaction } from "../../../repositories/runTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
@@ -24,11 +27,15 @@ import { writeProductSchema } from "./writeProductSchema.ts";
  * fragment breaks the rules checked now (ADR G-0011 §7.4.6), composes and
  * writes the SpiceDB schema, stores the outcome and makes it the registry
  * of this replica. Runs at start and every `durations.manifestRefresh`.
+ * A failure rolls the rows back.
+ *
+ * @param context - The application context.
+ * @returns Nothing, or why the products could not be registered.
  */
-export async function refreshProducts(context: ApplicationContext): Promise<void> {
-  await context.database.transaction(async (transaction) => {
+export function refreshProducts(context: ApplicationContext): Promise<IResult<void, RequestError>> {
+  return runTransaction(context.database, async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
-    await refreshLockedProducts(context, { database: transaction });
+    return refreshLockedProducts(context, { database: transaction });
   });
 }
 
@@ -39,7 +46,7 @@ export async function refreshProducts(context: ApplicationContext): Promise<void
 async function refreshLockedProducts(
   context: ApplicationContext,
   transaction: RegistryTransaction,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const slugs = context.config.products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);
@@ -65,7 +72,9 @@ async function refreshLockedProducts(
     });
     return { slug: config.slug, namespace: namespaceOf(config.slug), config, ...outcome };
   });
-  const products = await writeProductSchema(context, { products: read, stored });
+  const written = await writeProductSchema(context, { products: read, stored });
+  if (!written.isOk) return written;
+  const products = written.value;
   const checkedAt = new Date();
   for (const product of products) {
     await storeProduct(transaction, {
@@ -77,6 +86,7 @@ async function refreshLockedProducts(
     });
   }
   context.registry.products = products;
+  return ok(undefined);
 }
 
 /**

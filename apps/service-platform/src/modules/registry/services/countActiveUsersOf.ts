@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
@@ -13,11 +15,12 @@ import type { TenantProductInput } from "../../../interfaces/TenantProductInput.
 export async function countActiveUsersOf(
   context: ApplicationContext,
   input: TenantProductInput,
-): Promise<number> {
+): Promise<IResult<number, RequestError>> {
   const holders = await holdersOfProduct(context, input);
+  if (!holders.isOk) return holders;
   const active = await withTenantTransaction(context, {
     tenantId: input.tenantId,
-    work: (transaction) => listActiveUserIds(transaction, { userIds: holders }),
+    work: (transaction) => listActiveUserIds(transaction, { userIds: holders.value }),
   });
-  return active.length;
+  return ok(active.length);
 }

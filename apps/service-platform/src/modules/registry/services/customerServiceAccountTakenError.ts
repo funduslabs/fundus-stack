@@ -1,12 +1,13 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `409` `conflict` of a service account that belongs to another customer
  * service of the organization.
  */
-export function customerServiceAccountTakenError(): FundusError {
-  return new FundusError("conflict", "The service account belongs to another customer service.", {
-    status: 409,
-    details: { source: { pointer: "/data/relationships/serviceAccount" } },
-  });
+export function customerServiceAccountTakenError(): RequestError {
+  return {
+    code: "conflict",
+    detail: "The service account belongs to another customer service.",
+    source: { pointer: "/data/relationships/serviceAccount" },
+  };
 }

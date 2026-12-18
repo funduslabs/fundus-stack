@@ -1,4 +1,7 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
+import { internalError } from "../../../services/internalError.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
 import type { CustomerServiceChangesInput } from "../interfaces/CustomerServiceChangesInput.ts";
@@ -6,12 +9,13 @@ import { registryCustomerService } from "../../../tables/registryCustomerService
 
 /**
  * Writes changes to a customer service of the transaction's tenant and sets
- * `updated_at`. Returns the service as stored.
+ * `updated_at`. Returns the service as stored; a row that is
+ * gone is `500` `internal`, as the caller locked it before.
  */
 export async function updateCustomerServiceRow(
   transaction: TenantTransaction,
   input: CustomerServiceChangesInput,
-): Promise<CustomerService> {
+): Promise<IResult<CustomerService, RequestError>> {
   const [customerService] = await transaction.database
     .update(registryCustomerService)
     .set({ ...input.changes, updatedAt: new Date() })
@@ -22,6 +26,7 @@ export async function updateCustomerServiceRow(
       ),
     )
     .returning();
-  if (customerService === undefined) throw new Error("The customer service was not updated.");
-  return customerService;
+  return customerService === undefined
+    ? err(internalError("The customer service was not updated."))
+    : ok(customerService);
 }

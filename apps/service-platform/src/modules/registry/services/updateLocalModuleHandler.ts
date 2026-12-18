@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateLocalModuleRequest } from "../interfaces/UpdateLocalModuleRequest.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
@@ -11,11 +12,12 @@ import { updateLocalModule } from "./updateLocalModule.ts";
 export async function updateLocalModuleHandler(
   context: RequestContext,
   input: UpdateLocalModuleRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const localModule = await updateLocalModule(context, {
     localModuleId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toLocalModuleResource(localModule) });
+  if (!localModule.isOk) return localModule;
+  return ok(createResourceResult({ status: 200, resource: toLocalModuleResource(localModule.value) }));
 }

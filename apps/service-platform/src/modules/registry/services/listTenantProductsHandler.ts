@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { listTenantProducts } from "./listTenantProducts.ts";
@@ -19,15 +21,17 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 export async function listTenantProductsHandler(
   context: RequestContext,
   input: ListTenantProductsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const { tenantId } = input.path;
-  const page = await listTenantProducts(context, {
+  const listed = await listTenantProducts(context, {
     tenantId,
     query: input.query,
     countActiveUsers: (product) => countActiveUsersOf(context, product),
   });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((view) =>
@@ -37,5 +41,5 @@ export async function listTenantProductsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

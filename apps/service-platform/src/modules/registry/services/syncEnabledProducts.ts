@@ -1,3 +1,7 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
@@ -43,37 +47,52 @@ const TENANT_CONCURRENCY = 6;
  * It returns when each tenant's queue is applied (`awaitQueuedRelationships`,
  * which waits as long as the queue gets shorter), so `/health/ready` means
  * that SpiceDB is complete.
+ *
+ * @param context - The application context.
+ * @param input - The tenants and the steps of tenancy and access.
+ * @returns Nothing, or why a tenant could not be brought together.
  */
 export async function syncEnabledProducts(
   context: ApplicationContext,
   input: SyncEnabledProductsInput,
-): Promise<void> {
-  const products = context.registry.products;
-  const installed = products.map((product) => product.slug);
-  const selfHosted = context.config.operators.length === 0;
-  const found = await relationshipsOfProducts(context, products);
+): Promise<IResult<void, RequestError>> {
+  const found = await relationshipsOfProducts(context, context.registry.products);
+  if (!found.isOk) return found;
   const queue = [...input.tenantIds];
-  const worker = async (): Promise<void> => {
+  const worker = async (): Promise<IResult<void, RequestError>> => {
     for (let tenantId = queue.shift(); tenantId !== undefined; tenantId = queue.shift()) {
       await withTenantTransaction(context, {
         tenantId,
-        work: async (transaction) => {
-          if (!(await input.isTenantChangeable(transaction))) return;
-          await lockTenantProducts(transaction);
-          if (selfHosted) await enableProducts(transaction, { products: installed, actor: START_ACTOR });
-          const rows = await findEnabledProducts(transaction);
-          const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
-          const held = found.get(tenantId);
-          const disabled = installed.filter((slug) => !enabled.includes(slug) && held?.has(slug) === true);
-          await input.dropNonPersonAssignments(context, { transaction });
-          await queueServiceGrants(context, transaction);
-          await queueEnabledRelationships(transaction, { enabled, disabled });
-          await reserveQueuedRelationships(transaction);
-        },
+        work: (transaction) =>
+          syncTenant(context, transaction, { ...input, held: found.value.get(tenantId) }),
       });
-      if (!(await awaitQueuedRelationships(context, tenantId)))
-        throw new Error(`The relationships of the products of tenant ${tenantId} are not applied.`);
+      if (!(await awaitQueuedRelationships(context, tenantId))) {
+        return err(internalError(`The relationships of the products of tenant ${tenantId} are not applied.`));
+      }
     }
+    return ok(undefined);
   };
-  await Promise.all(Array.from({ length: TENANT_CONCURRENCY }, worker));
+  const synced = await Promise.all(Array.from({ length: TENANT_CONCURRENCY }, worker));
+  return synced.find((result) => !result.isOk) ?? ok(undefined);
+}
+
+/** Enables, reads and queues the products of one tenant in its transaction, unless it may not be changed. */
+async function syncTenant(
+  context: ApplicationContext,
+  transaction: TenantTransaction,
+  input: SyncEnabledProductsInput & { readonly held: ReadonlySet<string> | undefined },
+): Promise<void> {
+  if (!(await input.isTenantChangeable(transaction))) return;
+  const installed = context.registry.products.map((product) => product.slug);
+  await lockTenantProducts(transaction);
+  if (context.config.operators.length === 0) {
+    await enableProducts(transaction, { products: installed, actor: START_ACTOR });
+  }
+  const rows = await findEnabledProducts(transaction);
+  const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
+  const disabled = installed.filter((slug) => !enabled.includes(slug) && input.held?.has(slug) === true);
+  await input.dropNonPersonAssignments(context, { transaction });
+  await queueServiceGrants(context, transaction);
+  await queueEnabledRelationships(transaction, { enabled, disabled });
+  await reserveQueuedRelationships(transaction);
 }

@@ -1,20 +1,18 @@
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 
 /**
  * Removes a customer service and emits `platform.customer_service.deleted`;
@@ -23,22 +21,25 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * (`deleteCustomerServiceAccess`).
  * Needs `platform.manage_services` (else `403`); a missing service is
  * `404`, a stale `If-Match` `412`.
+ *
+ * @param context - The request context.
+ * @param input - The service, `If-Match` and the writes of access.
+ * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteCustomerService(
   context: RequestContext,
   input: DeleteCustomerServiceInput,
-): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
-  const deleted = await withTenantTransaction(context, {
-    tenantId,
+): Promise<IResult<void, RequestError>> {
+  const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
+  if (!tenantId.isOk) return tenantId;
+  const deleted = await runTenantTransaction(context, {
+    tenantId: tenantId.value,
     work: async (transaction) => {
       const current = await lockCustomerService(transaction, input);
-      if (current === undefined) return false;
-      assertIfMatch({
-        ifMatch: input.ifMatch,
-        currentEtag: computeEtag(toCustomerServiceResource(current)),
-      });
+      if (current === undefined) return err(notFoundError("The customer service"));
+      const currentEtag = computeEtag(toCustomerServiceResource(current));
+      const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+      if (!fresh.isOk) return fresh;
       await deleteCustomerServiceRow(transaction, input);
       await input.access.deleteCustomerServiceAccess(context, { transaction, slug: current.slug });
       await queuePublisherChange(transaction, { from: current.serviceAccountId, to: null });
@@ -48,9 +49,10 @@ export async function deleteCustomerService(
         data: { customerServiceId: current.id, slug: current.slug },
       });
       await reserveQueuedRelationships(transaction);
-      return true;
+      return ok(undefined);
     },
   });
-  if (!deleted) throw toHttpError(notFoundError("The customer service"));
-  await applyQueuedRelationships(context, { tenantId });
+  if (!deleted.isOk) return deleted;
+  await applyQueuedRelationships(context, { tenantId: tenantId.value });
+  return ok(undefined);
 }

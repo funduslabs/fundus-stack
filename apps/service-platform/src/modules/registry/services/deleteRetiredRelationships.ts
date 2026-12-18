@@ -1,6 +1,8 @@
-import { deleteRelationships, readSchema } from "@fundusstack/authz";
+import { deleteRelationships, type DeleteRelationshipsInput, readSchema } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
+import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 
 /**
  * SpiceDB names of platform permissions that are gone: `platform_manage_licenses`,
@@ -17,27 +19,30 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
  * that relationships still use, so this runs before the schema is written.
  * Only relations the stored schema still has are deleted: SpiceDB refuses
  * a filter on an unknown relation, and a new installation has no schema.
+ *
+ * @param context - The application context with SpiceDB.
+ * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
-export async function deleteRetiredRelationships(context: ApplicationContext): Promise<void> {
+export async function deleteRetiredRelationships(
+  context: ApplicationContext,
+): Promise<IResult<void, RequestError>> {
   const schema = await readSchema(context);
   const stored = schema.isOk ? schema.value : "";
-  for (const [, relation] of stored.matchAll(/relation (licensed_\w+):/g)) {
-    unwrapSpiceDb(
-      await deleteRelationships(context, { filter: { resourceType: "tenant", relation: relation ?? "" } }),
-    );
+  const filters: DeleteRelationshipsInput["filter"][] = [
+    ...[...stored.matchAll(/relation (licensed_\w+):/g)].map(([, relation]) => ({
+      resourceType: "tenant",
+      relation: relation ?? "",
+    })),
+    ...RETIRED_PERMISSIONS.flatMap((permission) => [
+      ...(stored.includes(`relation assigned_${permission}:`)
+        ? [{ resourceType: "tenant", relation: `assigned_${permission}` }]
+        : []),
+      ...(stored.includes(`relation ${permission}:`) ? [{ resourceType: "role", relation: permission }] : []),
+    ]),
+  ];
+  for (const filter of filters) {
+    const deleted = await deleteRelationships(context, { filter });
+    if (!deleted.isOk) return err(spiceDbFailure(deleted.error));
   }
-  for (const permission of RETIRED_PERMISSIONS) {
-    if (stored.includes(`relation assigned_${permission}:`)) {
-      unwrapSpiceDb(
-        await deleteRelationships(context, {
-          filter: { resourceType: "tenant", relation: `assigned_${permission}` },
-        }),
-      );
-    }
-    if (stored.includes(`relation ${permission}:`)) {
-      unwrapSpiceDb(
-        await deleteRelationships(context, { filter: { resourceType: "role", relation: permission } }),
-      );
-    }
-  }
+  return ok(undefined);
 }

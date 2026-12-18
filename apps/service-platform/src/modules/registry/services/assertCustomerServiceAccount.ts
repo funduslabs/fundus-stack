@@ -1,25 +1,33 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Checks that the caller may let a service account deliver the events of a
  * customer service: it needs `platform.manage_service_accounts` (else `403`),
  * and the account must be one of the organization, which its `manage` in
  * SpiceDB says (else `422`).
+ *
+ * @param context - The request context.
+ * @param input - The service account.
+ * @returns Nothing, or why the account cannot be used.
  */
 export async function assertCustomerServiceAccount(
   context: RequestContext,
   input: ServiceAccountIdInput,
-): Promise<void> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_service_accounts" }));
+): Promise<IResult<void, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
+  if (!permitted.isOk) return permitted;
   const resource = { type: "service_account", id: input.serviceAccountId };
-  if (orThrowHttpError(await hasResourcePermission(context, { resource, permission: "manage" }))) return;
-  throw new FundusError("validation_failed", "The organization has no such service account.", {
-    status: 422,
-    details: { source: { pointer: "/data/relationships/serviceAccount" } },
+  const managed = await hasResourcePermission(context, { resource, permission: "manage" });
+  if (!managed.isOk) return managed;
+  if (managed.value) return ok(undefined);
+  return err({
+    code: "validation_failed",
+    detail: "The organization has no such service account.",
+    source: { pointer: "/data/relationships/serviceAccount" },
   });
 }

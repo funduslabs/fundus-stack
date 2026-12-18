@@ -26,7 +26,7 @@ const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<IRes
       const services = await lookupCustomerServices(context);
       return services.isOk ? ok({ services: services.value }) : services;
     },
-    modules: async (context) => ok(await context.httpOperations.lookupModules(context)),
+    modules: (context) => context.httpOperations.lookupModules(context),
   };
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */

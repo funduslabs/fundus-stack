@@ -1,13 +1,16 @@
-import { FundusError } from "@fundusstack/core";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, checkIfMatch, type RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import type { TenantProductsUpdateDocument } from "../interfaces/TenantProductsUpdateDocument.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -18,6 +21,9 @@ import { productDataConflict } from "./productDataConflict.ts";
 import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
 import { readTenantProduct } from "./readTenantProduct.ts";
 import { startProductPurge } from "./startProductPurge.ts";
+
+/** The attributes of the update document. */
+type TenantProductAttributes = TenantProductsUpdateDocument["data"]["attributes"];
 
 /**
  * Enables or disables a product for a tenant (operators), in the
@@ -30,65 +36,95 @@ import { startProductPurge } from "./startProductPurge.ts";
  * deleted the product cannot be enabled again (`409`). Sending the current value changes nothing
  * and emits nothing. An unknown product is `404` (the caller checked the tenant), a stale
  * `If-Match` `412`, another `data.id` `422`.
+ *
+ * @param context - The request context.
+ * @param input - The tenant, the product, the document and tenancy's checks.
+ * @returns The product as it is now, or why the change was refused.
  */
 export async function updateTenantProduct(
   context: RequestContext,
   input: ChangeTenantProductInput,
-): Promise<TenantProductView> {
+): Promise<IResult<TenantProductView, RequestError>> {
   const { tenantId, product, countActiveUsers } = input;
-  assertDocumentId({ documentId: input.document.data.id, resourceId: product });
+  const document = checkDocumentId({ documentId: input.document.data.id, resourceId: product });
+  if (!document.isOk) return document;
   const installed = context.registry.products.find((candidate) => candidate.slug === product);
-  if (installed === undefined)
-    throw new FundusError("not_found", "The product does not exist.", { status: 404 });
-  const { enabled: wanted, dataStatus } = input.document.data.attributes;
-  const changed = await withTenantTransaction(context, {
+  if (installed === undefined) return err({ code: "not_found", detail: "The product does not exist." });
+  const changed = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<boolean> => {
-      await input.assertChangeable(transaction);
-      await lockTenantProducts(transaction);
-      const row = await findEnabledProduct(transaction, { product });
-      const deletion = await findProductDeletion(transaction, { product });
-      assertIfMatch({
-        ifMatch: input.ifMatch ?? "",
-        currentEtag: tenantProductEtagOf(tenantId, {
-          product: installed,
-          enabledAt: row?.enabledAt,
-          deletion,
-        }),
-      });
-      const beingDeleted = deletion !== undefined && deletion.purgeDueAt !== null;
-      if (wanted === true && beingDeleted) {
-        throw productDataConflict(
-          "The data of the product is being deleted; it can be enabled again once that is done.",
-          "enabled",
-        );
-      }
-      if (dataStatus === "kept" && beingDeleted) {
-        throw productDataConflict("The final deletion of the data cannot be cancelled.");
-      }
-      const actor = principalActorOf(context);
-      if (dataStatus === "being_deleted" && !beingDeleted) {
-        if (wanted === true) throw productDataConflict("The data of an enabled product is not deleted.");
-        await startProductPurge(transaction, {
-          product,
-          actor,
-          deletion,
-          enabled: row !== undefined,
-          assertDeletable: input.assertDeletable,
-        });
-      }
-      if (wanted === undefined || wanted === (row !== undefined)) return false;
-      if (wanted) {
-        await enableProducts(transaction, { products: [product], actor });
-        await queueEnabledRelationships(transaction, { enabled: [product], disabled: [] });
-      } else {
-        await disableProduct(transaction, { product, actor });
-        await queueEnabledRelationships(transaction, { enabled: [], disabled: [product] });
-      }
-      await reserveQueuedRelationships(transaction);
-      return true;
-    },
+    work: (transaction) => changeTenantProduct(context, transaction, { change: input, installed }),
   });
-  if (changed) await applyQueuedRelationships(context, { tenantId });
+  if (!changed.isOk) return changed;
+  if (changed.value) await applyQueuedRelationships(context, { tenantId });
   return readTenantProduct(context, { tenantId, product, countActiveUsers });
+}
+
+/** The change in the transaction of the tenant; whether the product was switched on or off. */
+async function changeTenantProduct(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: { readonly change: ChangeTenantProductInput; readonly installed: RegisteredProduct },
+): Promise<IResult<boolean, RequestError>> {
+  const { tenantId, product, ifMatch, document } = input.change;
+  const changeable = await input.change.assertChangeable(transaction);
+  if (!changeable.isOk) return changeable;
+  await lockTenantProducts(transaction);
+  const row = await findEnabledProduct(transaction, { product });
+  const deletion = await findProductDeletion(transaction, { product });
+  const view = { product: input.installed, enabledAt: row?.enabledAt, deletion };
+  const fresh = checkIfMatch({ ifMatch: ifMatch ?? "", currentEtag: tenantProductEtagOf(tenantId, view) });
+  if (!fresh.isOk) return fresh;
+  const attributes = document.data.attributes;
+  const allowed = checkDataStatus(attributes, deletion);
+  if (!allowed.isOk) return allowed;
+  const actor = principalActorOf(context);
+  const enabled = row !== undefined;
+  if (attributes.dataStatus === "being_deleted" && !isBeingDeleted(deletion)) {
+    const assertDeletable = input.change.assertDeletable;
+    const started = await startProductPurge(transaction, {
+      product,
+      actor,
+      deletion,
+      enabled,
+      assertDeletable,
+    });
+    if (!started.isOk) return started;
+  }
+  const wanted = attributes.enabled;
+  if (wanted === undefined || wanted === enabled) return ok(false);
+  await (wanted
+    ? enableProducts(transaction, { products: [product], actor })
+    : disableProduct(transaction, { product, actor }));
+  const switched = wanted ? { enabled: [product], disabled: [] } : { enabled: [], disabled: [product] };
+  await queueEnabledRelationships(transaction, switched);
+  await reserveQueuedRelationships(transaction);
+  return ok(true);
+}
+
+/** Whether the final deletion of the product's data has started. */
+function isBeingDeleted(deletion: ProductDeletion | undefined): boolean {
+  return deletion !== undefined && deletion.purgeDueAt !== null;
+}
+
+/** The `409` of a change of `enabled` or `dataStatus` the state of the product's data does not allow. */
+function checkDataStatus(
+  attributes: TenantProductAttributes,
+  deletion: ProductDeletion | undefined,
+): IResult<void, RequestError> {
+  const beingDeleted = isBeingDeleted(deletion);
+  if (attributes.enabled === true && beingDeleted) {
+    return err(
+      productDataConflict(
+        "The data of the product is being deleted; it can be enabled again once that is done.",
+        "enabled",
+      ),
+    );
+  }
+  if (attributes.dataStatus === "kept" && beingDeleted) {
+    return err(productDataConflict("The final deletion of the data cannot be cancelled."));
+  }
+  if (attributes.dataStatus === "being_deleted" && !beingDeleted && attributes.enabled === true) {
+    return err(productDataConflict("The data of an enabled product is not deleted."));
+  }
+  return ok(undefined);
 }

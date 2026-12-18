@@ -1,6 +1,5 @@
-import { pageRowsInMemory } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { type ListPage, pageRowsInMemory, readListPage, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -13,11 +12,15 @@ import { withActiveUsers } from "./withActiveUsers.ts";
  * whether it is enabled for the tenant and, for each enabled one, how many
  * active users hold `<slug>.use` (operators). `filter[enabled]` keeps the
  * enabled products (or, `false`, the others). The caller checked the tenant.
+ *
+ * @param context - The request context.
+ * @param input - The tenant, the query and the counter of the users.
+ * @returns The page, or why it could not be read.
  */
 export async function listTenantProducts(
   context: RequestContext,
   input: ListTenantProductsInput,
-): Promise<ListPage<TenantProductView>> {
+): Promise<IResult<ListPage<TenantProductView>, RequestError>> {
   const { tenantId, query, countActiveUsers } = input;
   const views = await tenantProductViewsOf(context, { tenantId });
   const rows = views.filter(
@@ -32,5 +35,7 @@ export async function listTenantProducts(
     readRows: async (request) => pageRowsInMemory({ rows, request, valueOf: tenantProductSortValueOf }),
     valueOf: tenantProductSortValueOf,
   });
-  return { ...page, rows: await withActiveUsers({ tenantId, views: page.rows, countActiveUsers }) };
+  if (!page.isOk) return page;
+  const counted = await withActiveUsers({ tenantId, views: page.value.rows, countActiveUsers });
+  return counted.isOk ? ok({ ...page.value, rows: counted.value }) : counted;
 }
