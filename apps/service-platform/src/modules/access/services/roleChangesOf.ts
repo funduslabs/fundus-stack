@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
 import type { RoleChangesInput } from "../interfaces/RoleChangesInput.ts";
@@ -7,21 +9,30 @@ import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
  * What an update document changes on a role: attributes that differ, and
  * the permissions `relationships.permissions` adds and removes (it
  * replaces the whole set).
+ *
+ * @param context - The request.
+ * @param input - The role, the update document and the transaction.
+ * @returns The changes, or the `422` of an unknown permission.
  */
-export async function roleChangesOf(context: RequestContext, input: RoleChangesInput): Promise<RoleChanges> {
+export async function roleChangesOf(
+  context: RequestContext,
+  input: RoleChangesInput,
+): Promise<IResult<RoleChanges, RequestError>> {
   const { role, document, transaction } = input;
   const { attributes, relationships } = document.data;
   const linkage = relationships?.permissions;
   const wanted =
     linkage === undefined
-      ? undefined
+      ? ok(undefined)
       : await catalogPermissionIdsOf(context, { transaction, entries: linkage.data });
-  return {
+  if (!wanted.isOk) return wanted;
+  const ids = wanted.value;
+  return ok({
     ...(attributes?.name === undefined || attributes.name === role.name ? {} : { name: attributes.name }),
     ...(attributes?.description === undefined || attributes.description === role.description
       ? {}
       : { description: attributes.description }),
-    added: wanted === undefined ? [] : wanted.filter((id) => !role.permissionIds.includes(id)),
-    removed: wanted === undefined ? [] : role.permissionIds.filter((id) => !wanted.includes(id)),
-  };
+    added: ids === undefined ? [] : ids.filter((id) => !role.permissionIds.includes(id)),
+    removed: ids === undefined ? [] : role.permissionIds.filter((id) => !ids.includes(id)),
+  });
 }

@@ -1,4 +1,5 @@
-import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createCollectionDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
 import { listPermissionAssignees } from "./listPermissionAssignees.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,9 +12,11 @@ import type { ListPermissionAssigneesRequest } from "../interfaces/ListPermissio
 export async function listPermissionAssigneesHandler(
   context: RequestContext,
   input: ListPermissionAssigneesRequest,
-): Promise<OperationResult> {
-  const page = await listPermissionAssignees(context, { targetId: input.path.id, query: input.query });
-  return {
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listPermissionAssignees(context, { targetId: input.path.id, query: input.query });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((assignment) => toAssigneeIdentifier(assignment)),
@@ -21,5 +24,5 @@ export async function listPermissionAssigneesHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

@@ -1,21 +1,27 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The namespaces whose relationships the request's principal may write: of
  * products, as SpiceDB holds them (`product_namespace:<namespace>#writer`),
  * and for the account of a customer service its slug (`x-invoices`, whose
  * types are `x-invoices/…`); none for a person.
+ *
+ * @param context - The request.
+ * @returns The namespaces, or why they could not be read.
  */
-export async function writableNamespacesOf(context: RequestContext): Promise<string[]> {
-  const namespaces = orThrowHttpError(
-    await lookupPermittedIds(context, {
-      resourceType: "product_namespace",
-      permission: "write",
-    }),
-  );
+export async function writableNamespacesOf(
+  context: RequestContext,
+): Promise<IResult<string[], RequestError>> {
+  const namespaces = await lookupPermittedIds(context, {
+    resourceType: "product_namespace",
+    permission: "write",
+  });
+  if (!namespaces.isOk) return namespaces;
   const slug = await ownCustomerServiceSlugOf(context);
-  return slug === undefined ? namespaces : [...namespaces, slug];
+  if (!slug.isOk) return slug;
+  return ok(slug.value === undefined ? namespaces.value : [...namespaces.value, slug.value]);
 }

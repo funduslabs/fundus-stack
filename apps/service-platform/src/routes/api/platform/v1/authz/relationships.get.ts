@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../services/readValidatedHeaders.ts";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedHeaders, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listRelationshipsHandler } from "../../../../../modules/access/services
 import { listRelationshipsHeadersSchema } from "../../../../../modules/access/schemas/listRelationshipsHeadersSchema.ts";
 import { listRelationshipsQuerySchema } from "../../../../../modules/access/schemas/listRelationshipsQuerySchema.ts";
 import { relationshipsListDocumentSchema } from "../../../../../modules/access/schemas/relationshipsListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,8 +54,17 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: relationshipsListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listRelationshipsQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, listRelationshipsHeadersSchema);
-    return listRelationshipsHandler(orThrowHttpError(readRequestContext(event)), { query, headers });
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const result = await listRelationshipsHandler(context.value, {
+      query: query.value,
+      headers: headers.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

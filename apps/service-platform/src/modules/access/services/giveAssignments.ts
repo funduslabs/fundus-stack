@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
@@ -11,18 +13,28 @@ import { storeAssignment } from "./storeAssignment.ts";
  * they confer (`403` `permission_not_held`), and each new assignment emits
  * `platform.role.assigned` or `platform.permission.assigned`. Giving one again with other
  * `meta` updates it.
+ *
+ * @param context - The request.
+ * @param input - The subject, the kind, the linkage entries and the transaction.
+ * @returns Nothing, or the refusal; the caller rolls its transaction back on it.
  */
-export async function giveAssignments(context: RequestContext, input: ChangeAssignmentsInput): Promise<void> {
+export async function giveAssignments(
+  context: RequestContext,
+  input: ChangeAssignmentsInput,
+): Promise<IResult<void, RequestError>> {
   const resolved = await resolveAssignmentTargets(context, { ...input, unknown: "refuse" });
-  await assertConferredHeld(context, resolved.conferred);
-  for (const target of resolved.targets) {
+  if (!resolved.isOk) return resolved;
+  const held = await assertConferredHeld(context, resolved.value.conferred);
+  if (!held.isOk) return held;
+  for (const target of resolved.value.targets) {
     await storeAssignment(context, {
       transaction: input.transaction,
       kind: input.kind,
       target,
       subject: input.subject,
-      ownerRoleId: resolved.ownerRoleId,
+      ownerRoleId: resolved.value.ownerRoleId,
       actor: principalActorOf(context),
     });
   }
+  return ok(undefined);
 }

@@ -1,47 +1,52 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
-  parseFieldsets,
+  type JsonApiResource,
   type OperationResult,
+  parseFieldsets,
+  parseInclude,
+  type RequestError,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { listRoles } from "./listRoles.ts";
 import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/roles`: a page of the organization's roles, with
  * their permissions when `include=permissions`.
+ *
+ * @param context - The request.
+ * @param input - The validated query.
+ * @returns The response, or why the roles cannot be read.
  */
 export async function listRolesHandler(
   context: RequestContext,
   input: ListRolesRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
-  const page = await listRoles(context, input.query);
+  if (!include.isOk) return include;
+  const listed = await listRoles(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  const included: IResult<JsonApiResource[] | undefined, RequestError> = include.value.includes("permissions")
+    ? await toIncludedPermissions(context, { permissionIds: page.rows.flatMap((role) => role.permissionIds) })
+    : ok(undefined);
+  if (!included.isOk) return included;
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((role) =>
         applySparseFieldsets({ resource: toRoleResource(context, role), fieldsets }),
       ),
       url: context.url,
-      ...(include.includes("permissions")
-        ? {
-            included: orThrowHttpError(
-              await toIncludedPermissions(context, {
-                permissionIds: page.rows.flatMap((role) => role.permissionIds),
-              }),
-            ),
-          }
-        : {}),
+      ...(included.value === undefined ? {} : { included: included.value }),
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

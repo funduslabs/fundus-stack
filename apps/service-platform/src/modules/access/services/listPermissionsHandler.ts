@@ -3,8 +3,10 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  parseInclude,
+  type RequestError,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
+import { type IResult, ok } from "@fundusstack/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "./listPermissions.ts";
 import { permissionIncludes } from "./permissionIncludes.ts";
@@ -18,11 +20,14 @@ import type { ListPermissionsRequest } from "../interfaces/ListPermissionsReques
 export async function listPermissionsHandler(
   context: RequestContext,
   input: ListPermissionsRequest,
-): Promise<OperationResult> {
-  parseInclude({ value: input.query.include, allowed: permissionIncludes });
-  const page = await listPermissions(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const include = parseInclude({ value: input.query.include, allowed: permissionIncludes });
+  if (!include.isOk) return include;
+  const listed = await listPermissions(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((permission) =>
@@ -32,5 +37,5 @@ export async function listPermissionsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

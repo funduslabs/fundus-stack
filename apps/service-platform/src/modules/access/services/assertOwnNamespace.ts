@@ -1,17 +1,20 @@
-import { toHttpError } from "@fundusstack/server";
+import { type IResult, err, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { NamespaceTypesInput } from "../interfaces/NamespaceTypesInput.ts";
 
 /**
- * Throws `403` `permission_not_held` unless every resource type is a
+ * Refuses with `403` `permission_not_held` unless every resource type is a
  * definition of one of the namespaces (`<namespace>/…`). The definitions of
  * the platform have no namespace, so they never pass.
+ *
+ * @param input - The namespaces of the caller and the resource types.
+ * @returns Nothing, or the refusal.
  */
-export function assertOwnNamespace(input: NamespaceTypesInput): void {
+export function assertOwnNamespace(input: NamespaceTypesInput): IResult<void, RequestError> {
   const foreign = input.types.find(
     (type) => !input.namespaces.some((namespace) => type.startsWith(`${namespace}/`)),
   );
-  if (foreign !== undefined) {
-    throw toHttpError(permissionNotHeldError(`You may not change or read the relationships of ${foreign}.`));
-  }
+  if (foreign === undefined) return ok(undefined);
+  return err(permissionNotHeldError(`You may not change or read the relationships of ${foreign}.`));
 }

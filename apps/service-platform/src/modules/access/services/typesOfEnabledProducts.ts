@@ -1,7 +1,8 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { enabledNamespacesOf } from "../../../services/enabledNamespacesOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Whether the authorisation API may allow a permission on a resource of
@@ -10,17 +11,22 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * the schema cannot enforce that, since a product's definitions need only
  * `& tenant->member`. A type of the platform always: the schema gates the
  * product permissions of `tenant` itself.
+ *
+ * @param context - The request.
+ * @param types - The resource types.
+ * @returns Whether each type may be allowed, in order, or why that could not be read.
  */
 export async function typesOfEnabledProducts(
   context: RequestContext,
   types: readonly string[],
-): Promise<boolean[]> {
+): Promise<IResult<boolean[], RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const namespaces = types.map((type) => (type.includes("/") ? type.slice(0, type.indexOf("/")) : undefined));
-  const enabled = orThrowHttpError(
-    await enabledNamespacesOf(context, {
-      tenantId: orThrowHttpError(requestTenantOf(context)).id,
-      namespaces: namespaces.filter((namespace) => namespace !== undefined),
-    }),
-  );
-  return namespaces.map((namespace) => namespace === undefined || enabled.has(namespace));
+  const enabled = await enabledNamespacesOf(context, {
+    tenantId: tenant.value.id,
+    namespaces: namespaces.filter((namespace) => namespace !== undefined),
+  });
+  if (!enabled.isOk) return enabled;
+  return ok(namespaces.map((namespace) => namespace === undefined || enabled.value.has(namespace)));
 }

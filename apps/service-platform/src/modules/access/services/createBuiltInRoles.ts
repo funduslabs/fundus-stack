@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -15,11 +16,15 @@ import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";
  * Creates the built-in roles `owner`, `admin` and `member` of a new
  * organization inside its creating transaction (ids in this order), writes their SpiceDB
  * relationships through the outbox and emits `platform.role.created` for each.
+ *
+ * @param context - The application.
+ * @param input - The transaction of the new tenant and the actor.
+ * @returns The ids of the roles, or `500` `internal` when one exists already; the caller rolls its transaction back on it.
  */
 export async function createBuiltInRoles(
   context: ApplicationContext,
   input: CreateBuiltInRolesInput,
-): Promise<BuiltInRoles> {
+): Promise<IResult<BuiltInRoles, RequestError>> {
   const ids: Record<string, string> = {};
   const createdAt = Date.now();
   for (const [index, definition] of builtInRoleDefinitions.entries()) {
@@ -30,7 +35,13 @@ export async function createBuiltInRoles(
       description: definition.description,
       builtIn: definition.builtIn,
     });
-    if (row === undefined) throw new Error(`The built-in role ${definition.builtIn} exists already.`);
+    if (row === undefined) {
+      return err({
+        code: "internal",
+        detail: "The request could not be completed.",
+        cause: new Error(`The built-in role ${definition.builtIn} exists already.`),
+      });
+    }
     await insertRolePermissions(input.transaction, {
       roleId: row.id,
       permissionIds: definition.permissionIds,
@@ -48,5 +59,5 @@ export async function createBuiltInRoles(
     });
     ids[definition.builtIn] = row.id;
   }
-  return { owner: ids["owner"] ?? "", admin: ids["admin"] ?? "", member: ids["member"] ?? "" };
+  return ok({ owner: ids["owner"] ?? "", admin: ids["admin"] ?? "", member: ids["member"] ?? "" });
 }

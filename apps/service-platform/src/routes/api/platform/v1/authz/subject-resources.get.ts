@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../services/readValidatedHeaders.ts";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedHeaders, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listAuthorizedResourcesHeadersSchema } from "../../../../../modules/acc
 import { listSubjectResourcesHandler } from "../../../../../modules/access/services/listSubjectResourcesHandler.ts";
 import { listSubjectResourcesQuerySchema } from "../../../../../modules/access/schemas/listSubjectResourcesQuerySchema.ts";
 import { subjectResourcesListDocumentSchema } from "../../../../../modules/access/schemas/subjectResourcesListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -75,8 +72,17 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listSubjectResourcesQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, listAuthorizedResourcesHeadersSchema);
-    return listSubjectResourcesHandler(orThrowHttpError(readRequestContext(event)), { query, headers });
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const result = await listSubjectResourcesHandler(context.value, {
+      query: query.value,
+      headers: headers.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

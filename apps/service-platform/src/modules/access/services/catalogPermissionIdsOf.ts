@@ -1,28 +1,31 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 import type { CatalogueEntriesInput } from "../interfaces/CatalogueEntriesInput.ts";
 import { validationError } from "./validationError.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The permission ids of a role's `relationships.permissions`, each a
  * permission of the tenant's catalogue (`422` with the entry's pointer),
  * without duplicates.
+ *
+ * @param context - The request.
+ * @param input - The linkage entries and the transaction.
+ * @returns The sorted ids, or the `422` of the first unknown entry.
  */
 export async function catalogPermissionIdsOf(
   context: RequestContext,
   input: CatalogueEntriesInput,
-): Promise<string[]> {
-  const known = new Set(
-    orThrowHttpError(await tenantCatalogPermissions(context, input)).map((permission) => permission.id),
-  );
-  input.entries.forEach((entry, index) => {
-    if (!known.has(entry.id)) {
-      throw validationError(
-        "The permission does not exist.",
-        `/data/relationships/permissions/data/${index}`,
-      );
-    }
-  });
-  return [...new Set(input.entries.map((entry) => entry.id))].toSorted();
+): Promise<IResult<string[], RequestError>> {
+  const catalogue = await tenantCatalogPermissions(context, input);
+  if (!catalogue.isOk) return catalogue;
+  const known = new Set(catalogue.value.map((permission) => permission.id));
+  const unknown = input.entries.findIndex((entry) => !known.has(entry.id));
+  if (unknown !== -1) {
+    return err(
+      validationError("The permission does not exist.", `/data/relationships/permissions/data/${unknown}`),
+    );
+  }
+  return ok([...new Set(input.entries.map((entry) => entry.id))].toSorted());
 }

@@ -1,33 +1,45 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type JsonApiResource,
+  type OperationResult,
+  parseFieldsets,
+  parseInclude,
+  type RequestError,
+} from "@fundusstack/server";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { readRole } from "./readRole.ts";
 import { roleIncludes } from "./roleIncludes.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/roles/{id}`: one role, with its permissions when
  * `include=permissions`.
+ *
+ * @param context - The request.
+ * @param input - The validated path and query.
+ * @returns The response, or why the role cannot be read.
  */
 export async function getRoleHandler(
   context: RequestContext,
   input: GetRoleRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
+  if (!include.isOk) return include;
   const role = await readRole(context, { roleId: input.path.id });
-  return createResourceResult({
-    status: 200,
-    resource: toRoleResource(context, role),
-    fieldsets: parseFieldsets(input.query),
-    ...(include.includes("permissions")
-      ? {
-          included: orThrowHttpError(
-            await toIncludedPermissions(context, { permissionIds: role.permissionIds }),
-          ),
-        }
-      : {}),
-  });
+  if (!role.isOk) return role;
+  const included: IResult<JsonApiResource[] | undefined, RequestError> = include.value.includes("permissions")
+    ? await toIncludedPermissions(context, { permissionIds: role.value.permissionIds })
+    : ok(undefined);
+  if (!included.isOk) return included;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toRoleResource(context, role.value),
+      fieldsets: parseFieldsets(input.query),
+      ...(included.value === undefined ? {} : { included: included.value }),
+    }),
+  );
 }

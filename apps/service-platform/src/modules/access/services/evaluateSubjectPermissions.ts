@@ -1,22 +1,28 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { EvaluateSubjectsInput } from "../interfaces/EvaluateSubjectsInput.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 import { answerChecks } from "./answerChecks.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Evaluates 1 to 500 permission checks about any subject of the tenant
  * (`answerChecks`); a check without a subject asks about the caller. It
  * needs `platform.check_access` (`403` `permission_missing`): nothing is
  * hidden, so it is not a `404`.
+ *
+ * @param context - The request.
+ * @param input - The checks and the `Fundus-Consistency` of the request.
+ * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
 export async function evaluateSubjectPermissions(
   context: RequestContext,
   input: EvaluateSubjectsInput,
-): Promise<boolean[]> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.check_access" }));
+): Promise<IResult<boolean[], RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.check_access" });
+  if (!permitted.isOk) return permitted;
   const caller = subjectOf(context);
   return answerChecks(context, {
     checks: input.request.checks.map((item) => ({

@@ -1,11 +1,10 @@
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
 import { deleteRelationshipsHandler } from "../../../../../modules/access/services/deleteRelationshipsHandler.ts";
 import { deleteRelationshipsQuerySchema } from "../../../../../modules/access/schemas/deleteRelationshipsQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -44,7 +43,12 @@ export default defineHandler({
     operationResponses({ "204": { headers: ["Fundus-ZedToken"] } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: deleteRelationshipsQuerySchema });
-    return deleteRelationshipsHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await deleteRelationshipsHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

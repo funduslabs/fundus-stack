@@ -3,7 +3,9 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
 import { listAuthorizedResourceIds } from "./listAuthorizedResourceIds.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorizedResourcesRequest.ts";
@@ -16,14 +18,16 @@ import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorize
 export async function listAuthorizedResourcesHandler(
   context: RequestContext,
   input: ListAuthorizedResourcesRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const consistency = input.headers["fundus-consistency"];
-  const page = await listAuthorizedResourceIds(context, {
+  const listed = await listAuthorizedResourceIds(context, {
     query: input.query,
     ...(consistency === undefined ? {} : { consistency }),
   });
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((id) =>
@@ -36,5 +40,5 @@ export async function listAuthorizedResourcesHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

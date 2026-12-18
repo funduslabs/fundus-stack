@@ -1,7 +1,8 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -18,34 +19,45 @@ import { insertRolePermissions } from "../repositories/insertRolePermissions.ts"
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
 import { roleNameTakenError } from "./roleNameTakenError.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a custom role with its permissions, writes its SpiceDB
  * relationships and emits `platform.role.created`. Needs `platform.manage_access` (`403`) and every permission the role contains (`403`
  * `permission_not_held`); an unknown permission is `422`, a taken name
  * `409` `role_name_taken`.
+ *
+ * @param context - The request.
+ * @param input - The request document.
+ * @returns The new role, or why it was not created.
  */
-export async function createRole(context: RequestContext, input: CreateRoleInput): Promise<Role> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_access" }));
+export async function createRole(
+  context: RequestContext,
+  input: CreateRoleInput,
+): Promise<IResult<Role, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });
+  if (!permitted.isOk) return permitted;
   const { attributes, relationships } = input.document.data;
   const permissionIds = await catalogPermissionIdsOf(context, {
     entries: relationships?.permissions?.data ?? [],
   });
-  await assertConferredHeld(context, { permissionIds, owner: false });
-  const role = await withTenantTransaction(context, {
+  if (!permissionIds.isOk) return permissionIds;
+  const held = await assertConferredHeld(context, { permissionIds: permissionIds.value, owner: false });
+  if (!held.isOk) return held;
+  const role = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<Role> => {
+    work: async (transaction): Promise<IResult<Role, RequestError>> => {
       const row = await insertRole(transaction, {
         id: createUuidV7(),
         name: attributes.name,
         description: attributes.description ?? "",
         builtIn: null,
       });
-      if (row === undefined) throw roleNameTakenError();
-      await insertRolePermissions(transaction, { roleId: row.id, permissionIds });
-      const created = toRole(context, { row, permissionIds });
+      if (row === undefined) return err(roleNameTakenError());
+      await insertRolePermissions(transaction, { roleId: row.id, permissionIds: permissionIds.value });
+      const created = toRole(context, { row, permissionIds: permissionIds.value });
       await enqueueRelationshipWrite(transaction, {
         updates: toNewRoleUpdates(created, peopleOnlyPermissionIds(context)),
       });
@@ -55,9 +67,10 @@ export async function createRole(context: RequestContext, input: CreateRoleInput
         data: { roleId: created.id },
       });
       await reserveQueuedRelationships(transaction);
-      return created;
+      return ok(created);
     },
   });
+  if (!role.isOk) return role;
   await applyQueuedRelationships(context, { tenantId });
   return role;
 }

@@ -1,8 +1,12 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `409` `built_in_role` of a change a built-in role does not allow.
+ *
+ * @param detail - What the role does not allow.
+ * @param pointer - The JSON pointer of the refused part of the document.
+ * @returns The error.
  */
-export function builtInRoleError(detail: string, pointer: string): FundusError {
-  return new FundusError("built_in_role", detail, { status: 409, details: { source: { pointer } } });
+export function builtInRoleError(detail: string, pointer: string): RequestError {
+  return { code: "built_in_role", detail, source: { pointer } };
 }

@@ -1,4 +1,6 @@
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IResult, err, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { PermissionQuestion } from "../interfaces/PermissionQuestion.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 
@@ -15,19 +17,26 @@ const ROLE_RELATIONS = new Set(["tenant", "assignee"]);
  * hold whether or not the product is enabled for the tenant; the permission
  * itself is asked on `tenant`, a resource of a customer service by its own
  * type (`x-invoices/invoice`).
+ *
+ * @param questions - The permissions asked about, with their resource types.
+ * @returns Nothing, or the refusal of the first internal one.
  */
-export function assertNoSchemaInternal(questions: readonly PermissionQuestion[]): void {
-  for (const { type, permission } of questions) {
+export function assertNoSchemaInternal(
+  questions: readonly PermissionQuestion[],
+): IResult<void, RequestError> {
+  const internal = questions.find(({ type, permission }) => {
     const name = spiceDbPermissionNameOf(permission);
-    if (
+    return (
       type === "customer_permission" ||
       type === "customer_resource" ||
       (type === "tenant" && name.startsWith("assigned_")) ||
       (type === "role" && !ROLE_RELATIONS.has(name))
-    ) {
-      throw invalidRequestError(
-        `"${permission}" of "${type}" is internal to the schema; ask for the permission on "tenant" or the resource by its type.`,
-      );
-    }
-  }
+    );
+  });
+  if (internal === undefined) return ok(undefined);
+  return err(
+    invalidRequestError(
+      `"${internal.permission}" of "${internal.type}" is internal to the schema; ask for the permission on "tenant" or the resource by its type.`,
+    ),
+  );
 }

@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { assigneeLinkageDocumentSchema } from "../../../../../../../../modules/a
 import { listRoleAssigneesHandler } from "../../../../../../../../modules/access/services/listRoleAssigneesHandler.ts";
 import { listRoleAssigneesPathSchema } from "../../../../../../../../modules/access/schemas/listRoleAssigneesPathSchema.ts";
 import { listRoleAssigneesQuerySchema } from "../../../../../../../../modules/access/schemas/listRoleAssigneesQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,8 +49,14 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: assigneeLinkageDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listRoleAssigneesPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listRoleAssigneesQuerySchema });
-    return listRoleAssigneesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listRoleAssigneesHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

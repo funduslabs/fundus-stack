@@ -1,29 +1,34 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { heldTenantPermissions } from "../../../services/heldTenantPermissions.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
- * Throws `403` `permission_not_held` unless the caller holds every
+ * Refuses with `403` `permission_not_held` unless the caller holds every
  * permission a change confers or touches, and is an owner when it gives
  * or takes the `owner` role: nobody gives more than they have. An owner
  * holds what the owner role confers, products' permissions included
  * whether or not the products are enabled now.
+ *
+ * @param context - The request.
+ * @param input - What the change confers.
+ * @returns Nothing, or the refusal.
  */
 export async function assertConferredHeld(
   context: RequestContext,
   input: ConferredPermissions,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const needed: TenantPermission[] = input.owner
     ? ["owner"]
     : [...new Set(input.permissionIds as TenantPermission[])];
-  const held = orThrowHttpError(await heldTenantPermissions(context, { permissions: needed }));
-  const missing = needed.filter((permission) => !held.has(permission));
-  if (missing.length === 0) return;
-  throw toHttpError(
+  const held = await heldTenantPermissions(context, { permissions: needed });
+  if (!held.isOk) return held;
+  const missing = needed.filter((permission) => !held.value.has(permission));
+  if (missing.length === 0) return ok(undefined);
+  return err(
     permissionNotHeldError(
       missing.includes("owner")
         ? "Only owners give or take the owner role."

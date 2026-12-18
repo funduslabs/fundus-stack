@@ -1,32 +1,37 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one role of the organization with its permissions. Needs
  * `platform.view_access` (`403`); a missing role is `404`.
+ *
+ * @param context - The request.
+ * @param input - The role.
+ * @returns The role, or why it cannot be read.
  */
-export async function readRole(context: RequestContext, input: RoleIdInput): Promise<Role> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_access" }));
-  const [role] = await withTenantTransaction(context, {
-    tenantId,
+export async function readRole(
+  context: RequestContext,
+  input: RoleIdInput,
+): Promise<IResult<Role, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });
+  if (!permitted.isOk) return permitted;
+  const roles = await runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) =>
-      orThrowHttpError(
-        await loadRoles(context, {
-          transaction,
-          rows: await findRoleRows(transaction, { roleIds: [input.roleId] }),
-        }),
-      ),
+      loadRoles(context, { transaction, rows: await findRoleRows(transaction, { roleIds: [input.roleId] }) }),
   });
-  if (role === undefined) throw toHttpError(notFoundError("The role"));
-  return role;
+  if (!roles.isOk) return roles;
+  const [role] = roles.value;
+  return role === undefined ? err(notFoundError("The role")) : ok(role);
 }
