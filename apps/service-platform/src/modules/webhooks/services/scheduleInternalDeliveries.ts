@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
@@ -16,7 +16,7 @@ export const scheduleInternalDeliveries: EventConsumer = async (context, event) 
   const subscribers = context.config.internalSubscribers.filter((subscriber) =>
     matchesEventType(subscriber.eventTypes, event.type),
   );
-  if (subscribers.length === 0) return;
+  if (subscribers.length === 0) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
@@ -25,4 +25,5 @@ export const scheduleInternalDeliveries: EventConsumer = async (context, event) 
       }
     },
   });
+  return ok(undefined);
 };

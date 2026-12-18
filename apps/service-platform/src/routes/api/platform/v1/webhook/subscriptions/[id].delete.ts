@@ -1,6 +1,9 @@
-import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import {
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -9,7 +12,6 @@ import { deleteWebhookSubscriptionHandler } from "../../../../../../modules/webh
 import { deleteWebhookSubscriptionHeadersSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionHeadersSchema.ts";
 import { deleteWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/deleteWebhookSubscriptionPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -45,8 +47,18 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, deleteWebhookSubscriptionPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, deleteWebhookSubscriptionHeadersSchema);
-    return deleteWebhookSubscriptionHandler(orThrowHttpError(readRequestContext(event)), { path, headers });
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await deleteWebhookSubscriptionHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

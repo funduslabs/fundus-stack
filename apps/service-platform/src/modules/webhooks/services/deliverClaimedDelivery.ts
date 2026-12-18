@@ -1,4 +1,5 @@
-import { runInSpan } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { runInSpan, type RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
@@ -18,24 +19,28 @@ import { recordAttemptResult } from "./recordAttemptResult.ts";
  * attempt and is `dead`; one that is done, gone or claimed again by another
  * replica (its lease ran out) needs nothing. The attempt runs in a span of
  * its own that continues the trace of the event.
+ *
+ * @param context - The application, in the span of the round.
+ * @param claimed - The claimed delivery.
+ * @returns Nothing, or why the attempt could not be made or recorded.
  */
 export async function deliverClaimedDelivery(
   context: ApplicationContext,
   claimed: ClaimedDelivery,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const target = await withTenantTransaction(context, {
     tenantId: claimed.tenantId,
     work: (transaction) => findDeliveryTarget(transaction, { deliveryId: claimed.id }),
   });
-  if (target === undefined || target.delivery.nextAttemptAt === null) return;
-  if (target.delivery.claimToken !== claimed.claimToken) return;
+  if (target === undefined || target.delivery.nextAttemptAt === null) return ok(undefined);
+  if (target.delivery.claimToken !== claimed.claimToken) return ok(undefined);
   const span = {
     name: "webhook.delivery",
     kind: "producer" as const,
     traceparent: target.delivery.event.traceparent,
     attributes: { "fundus.webhook.delivery_id": claimed.id, "fundus.event.type": target.delivery.eventType },
   };
-  await runInSpan(context.telemetry, span, (trace) =>
+  return runInSpan(context.telemetry, span, (trace) =>
     attemptClaimedDelivery(tracedContextOf(context, trace), { claimed, target }),
   );
 }
@@ -44,23 +49,28 @@ export async function deliverClaimedDelivery(
 async function attemptClaimedDelivery(
   context: ApplicationContext,
   input: ClaimedDeliveryAttempt,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const { claimed, target } = input;
   if (target.delivery.subscriber !== null) {
     await deliverToInternalSubscriber(context, { delivery: target.delivery, claimToken: claimed.claimToken });
-    return;
+    return ok(undefined);
   }
   if (target.subscription?.status !== "active") {
     await markDisabledDeliveryDead(context, claimed);
-    return;
+    return ok(undefined);
   }
   const subscriptionTarget = { ...target, subscription: target.subscription };
   const outcome = await attemptDelivery(context, subscriptionTarget);
-  if (outcome === undefined) {
+  if (!outcome.isOk) return outcome;
+  if (outcome.value === undefined) {
     await markDisabledDeliveryDead(context, claimed);
-    return;
+    return ok(undefined);
   }
-  await recordAttemptResult(context, { target: subscriptionTarget, claimToken: claimed.claimToken, outcome });
+  return recordAttemptResult(context, {
+    target: subscriptionTarget,
+    claimToken: claimed.claimToken,
+    outcome: outcome.value,
+  });
 }
 
 /** Ends a claimed delivery whose subscription is disabled without an attempt. */

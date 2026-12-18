@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
@@ -22,14 +22,14 @@ import { isProductEnabled } from "../../../services/isProductEnabled.ts";
  * outbox nor other endpoints.
  */
 export const scheduleWebhookDeliveries: EventConsumer = async (context, event) => {
-  if (isOperatorEvent(event)) return;
+  if (isOperatorEvent(event)) return ok(undefined);
   const producer = serviceOfEventType(event.type);
   if (
     producer !== platformSlug &&
     !isCustomerServiceSlug(producer) &&
     !(await isProductEnabled(context, { tenantId: event.tenantId, product: producer }))
   ) {
-    return;
+    return ok(undefined);
   }
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
@@ -45,4 +45,5 @@ export const scheduleWebhookDeliveries: EventConsumer = async (context, event) =
       }
     },
   });
+  return ok(undefined);
 };

@@ -1,25 +1,30 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The plain secrets a delivery is signed with: the current one, and the
  * one replaced by the last rotation while it still signs.
+ *
+ * @param context - The application.
+ * @param subscription - The subscription of the delivery.
+ * @returns The plain secrets, or why one could not be decrypted.
  */
 export async function signingSecretsOf(
   context: ApplicationContext,
   subscription: WebhookSubscription,
-): Promise<string[]> {
+): Promise<IResult<string[], RequestError>> {
   const keyRing = await context.dataKeys.keyRingOf(subscription.tenantId);
   const associatedData = webhookSecretBindingOf(subscription.tenantId, subscription.id);
-  const secrets = [
-    orThrowHttpError(decryptSecret({ keyRing, ciphertext: subscription.secret, associatedData })),
-  ];
+  const current = decryptSecret({ keyRing, ciphertext: subscription.secret, associatedData });
+  if (!current.isOk) return current;
   const { previousSecret, previousSecretExpiresAt } = subscription;
-  if (previousSecret !== null && previousSecretExpiresAt !== null && previousSecretExpiresAt > new Date()) {
-    secrets.push(orThrowHttpError(decryptSecret({ keyRing, ciphertext: previousSecret, associatedData })));
+  if (previousSecret === null || previousSecretExpiresAt === null || previousSecretExpiresAt <= new Date()) {
+    return ok([current.value]);
   }
-  return secrets;
+  const previous = decryptSecret({ keyRing, ciphertext: previousSecret, associatedData });
+  return previous.isOk ? ok([current.value, previous.value]) : previous;
 }

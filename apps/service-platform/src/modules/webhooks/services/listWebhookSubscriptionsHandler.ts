@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { listWebhookSubscriptions } from "./listWebhookSubscriptions.ts";
@@ -11,14 +13,20 @@ import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookS
 
 /**
  * `GET /webhook/subscriptions`: a page of the organization's subscriptions.
+ *
+ * @param context - The request.
+ * @param input - The validated request.
+ * @returns The `200`, or why it was refused.
  */
 export async function listWebhookSubscriptionsHandler(
   context: RequestContext,
   input: ListWebhookSubscriptionsRequest,
-): Promise<OperationResult> {
-  const page = await listWebhookSubscriptions(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listWebhookSubscriptions(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((subscription) =>
@@ -28,5 +36,5 @@ export async function listWebhookSubscriptionsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

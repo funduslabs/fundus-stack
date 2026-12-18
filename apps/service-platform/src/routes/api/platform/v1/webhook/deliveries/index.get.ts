@@ -1,5 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { listWebhookDeliveriesHandler } from "../../../../../../modules/webhooks/services/listWebhookDeliveriesHandler.ts";
 import { listWebhookDeliveriesQuerySchema } from "../../../../../../modules/webhooks/schemas/listWebhookDeliveriesQuerySchema.ts";
 import { webhookDeliveriesListDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookDeliveriesListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -85,6 +83,11 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listWebhookDeliveriesQuerySchema });
-    return listWebhookDeliveriesHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await listWebhookDeliveriesHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

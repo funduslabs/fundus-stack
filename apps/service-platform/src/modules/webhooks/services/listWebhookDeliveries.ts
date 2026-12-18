@@ -1,19 +1,16 @@
-import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { parseFilters, toHttpError } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
-import { readListPage } from "../../../services/readListPage.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import { parseFilters, parseInclude, readListPage, type RequestError } from "@fundusstack/server";
 import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryPage } from "../interfaces/DeliveryPage.ts";
 import { deliverySortValueOf } from "./deliverySortValueOf.ts";
 import { listWebhookDeliveryRows } from "../repositories/listWebhookDeliveryRows.ts";
-import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the kept deliveries of the organization (`durations.webhookRetention`),
@@ -21,17 +18,24 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * default newest first; `include=subscription` adds their subscriptions.
  * Needs
  * `platform.manage_webhooks` (`403`).
+ *
+ * @param context - The request.
+ * @param query - The query of the request.
+ * @returns The page and its included subscriptions, or why it was refused.
  */
 export async function listWebhookDeliveries(
   context: RequestContext,
   query: ListWebhookDeliveriesQuery,
-): Promise<DeliveryPage> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+): Promise<IResult<DeliveryPage, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });
-  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
+  if (!include.isOk) return include;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  if (!permitted.isOk) return permitted;
   const filters = parseFilters(query);
-  return withTenantTransaction(context, {
-    tenantId,
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) => {
       const page = await readListPage({
         query,
@@ -48,10 +52,11 @@ export async function listWebhookDeliveries(
           }),
         valueOf: deliverySortValueOf,
       });
-      const included = include.includes("subscription")
-        ? await includedSubscriptionsOf(context, { transaction, deliveries: page.rows })
+      if (!page.isOk) return page;
+      const included = include.value.includes("subscription")
+        ? await includedSubscriptionsOf(context, { transaction, deliveries: page.value.rows })
         : [];
-      return { page, included };
+      return ok({ page: page.value, included });
     },
   });
 }

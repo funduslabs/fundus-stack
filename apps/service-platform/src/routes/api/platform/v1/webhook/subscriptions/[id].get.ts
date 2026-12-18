@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { getWebhookSubscriptionHandler } from "../../../../../../modules/webhook
 import { getWebhookSubscriptionPathSchema } from "../../../../../../modules/webhooks/schemas/getWebhookSubscriptionPathSchema.ts";
 import { getWebhookSubscriptionQuerySchema } from "../../../../../../modules/webhooks/schemas/getWebhookSubscriptionQuerySchema.ts";
 import { webhookSubscriptionsDocumentSchema } from "../../../../../../modules/webhooks/schemas/webhookSubscriptionsDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -54,7 +51,16 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const path = await readValidatedPath(event, getWebhookSubscriptionPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: getWebhookSubscriptionQuerySchema });
-    return getWebhookSubscriptionHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const result = await getWebhookSubscriptionHandler(context.value, {
+      path: path.value,
+      query: query.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

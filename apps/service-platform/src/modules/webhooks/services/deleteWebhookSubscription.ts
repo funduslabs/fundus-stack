@@ -1,47 +1,44 @@
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import { notFoundError } from "../../../errors/notFoundError.ts";
-import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteWebhookSubscriptionInput } from "../interfaces/DeleteWebhookSubscriptionInput.ts";
-import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { deleteWebhookSubscriptionRow } from "../repositories/deleteWebhookSubscriptionRow.ts";
-import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
-import { canManageWebhooks } from "./canManageWebhooks.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { lockCurrentSubscription } from "./lockCurrentSubscription.ts";
 
 /**
  * Deletes a subscription with its delivery log and emits
  * `platform.webhook_subscription.deleted`. Needs
  * `platform.manage_webhooks` (`403`); a missing subscription is `404`, a stale `If-Match` `412`.
+ *
+ * @param context - The request.
+ * @param input - The subscription and `If-Match`.
+ * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteWebhookSubscription(
   context: RequestContext,
   input: DeleteWebhookSubscriptionInput,
-): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
-  const deleted = await withTenantTransaction(context, {
-    tenantId,
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  if (!permitted.isOk) return permitted;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) => {
-      const current = await lockWebhookSubscription(transaction, input);
-      if (current === undefined) return false;
-      assertIfMatch({
-        ifMatch: input.ifMatch,
-        currentEtag: computeEtag(toWebhookSubscriptionResource(context, current)),
-      });
+      const current = await lockCurrentSubscription(context, transaction, input);
+      if (!current.isOk) return current;
       await deleteWebhookSubscriptionRow(transaction, input);
       await emitEvent(transaction, {
         type: "platform.webhook_subscription.deleted",
         actor: principalActorOf(context),
-        data: { webhookSubscriptionId: current.id },
+        data: { webhookSubscriptionId: current.value.id },
       });
-      return true;
+      return ok(undefined);
     },
   });
-  if (!deleted) throw toHttpError(notFoundError("The webhook subscription"));
 }

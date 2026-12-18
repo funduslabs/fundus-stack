@@ -1,45 +1,48 @@
-import { toHttpError } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { parseInclude, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeliveryResult } from "../interfaces/DeliveryResult.ts";
 import type { ReadDeliveryInput } from "../interfaces/ReadDeliveryInput.ts";
 import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";
-import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Reads one kept delivery of the organization, with its subscription when
  * `include=subscription`. Needs
  * `platform.manage_webhooks` (`403`); a missing or purged delivery is `404`.
+ *
+ * @param context - The request.
+ * @param input - The delivery and `include`.
+ * @returns The delivery and its included subscription, or why it was refused.
  */
 export async function readWebhookDelivery(
   context: RequestContext,
   input: ReadDeliveryInput,
-): Promise<DeliveryResult> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+): Promise<IResult<DeliveryResult, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: input.include, allowed: deliveryIncludes });
-  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
-  const result = await withTenantTransaction(context, {
-    tenantId,
+  if (!include.isOk) return include;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  if (!permitted.isOk) return permitted;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) => {
       const delivery = await findWebhookDelivery(transaction, {
         deliveryId: input.deliveryId,
         createdAfter: deliveryRetentionStartOf(context),
       });
-      if (delivery === undefined) return undefined;
-      const included = include.includes("subscription")
+      if (delivery === undefined) return err(notFoundError("The webhook delivery"));
+      const included = include.value.includes("subscription")
         ? await includedSubscriptionsOf(context, { transaction, deliveries: [delivery] })
         : [];
-      return { delivery, included };
+      return ok({ delivery, included });
     },
   });
-  if (result === undefined) throw toHttpError(notFoundError("The webhook delivery"));
-  return result;
 }
