@@ -1,3 +1,4 @@
-export { type HostPresetOptions, defineHostConfig } from "./host.ts";
-export { HOST_NAME } from "./names.ts";
-export type { SharedSingletonPackage } from "./shared.ts";
+export type { HostPresetOptions } from "./HostPresetOptions.ts";
+export { defineHostConfig } from "./defineHostConfig.ts";
+export { HOST_NAME } from "./HOST_NAME.ts";
+export type { SharedSingletonPackage } from "./SharedSingletonPackage.ts";
