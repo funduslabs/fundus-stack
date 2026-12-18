@@ -402,7 +402,8 @@
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
         "packages/static-server/src/**",
-        "tooling/build/src/**"
+        "tooling/build/src/**",
+        "tooling/storybook/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
