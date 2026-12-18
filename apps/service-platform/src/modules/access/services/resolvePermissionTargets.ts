@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
@@ -26,7 +26,7 @@ export async function resolvePermissionTargets(
   context: RequestContext,
   input: ResolveTargetsInput,
   entries: readonly AssignmentTarget[],
-): Promise<IResult<ConferringTargets, RequestError>> {
+): Promise<IResult<ConferringTargets, IRequestError>> {
   const catalogue = await tenantCatalogPermissions(context, { transaction: input.transaction });
   if (!catalogue.isOk) return catalogue;
   const known = new Map(catalogue.value.map((permission) => [permission.id, permission]));
@@ -48,7 +48,7 @@ function refusalOf(
   input: ResolveTargetsInput,
   entry: AssignmentTarget,
   permission: PermissionDefinition | undefined,
-): RequestError | undefined {
+): IRequestError | undefined {
   if (input.unknown !== "refuse") return undefined;
   if (permission === undefined) return validationError("The permission does not exist.", entry.pointer);
   if (permission.isPeopleOnly === true && input.subject.type !== "user") {

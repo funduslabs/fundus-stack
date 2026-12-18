@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import type { NewPendingAuthorization } from "../interfaces/NewPendingAuthorization.ts";
@@ -12,7 +12,7 @@ import { oauthAuthorization } from "../tables/oauthAuthorization.ts";
 export async function insertPendingAuthorization(
   transaction: TenantTransaction,
   input: NewPendingAuthorization,
-): Promise<IResult<PendingAuthorization, RequestError>> {
+): Promise<IResult<PendingAuthorization, IRequestError>> {
   const [authorization] = await transaction.database
     .insert(oauthAuthorization)
     .values({ tenantId: transaction.tenantId, ...input })

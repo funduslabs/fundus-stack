@@ -1,4 +1,4 @@
-import type { ReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { ok } from "@fundusstack/core";
 import { stepDoneOf } from "./stepDoneOf.ts";
@@ -11,7 +11,7 @@ import { useStartState } from "../clients/useStartState.ts";
  * Readiness of PostgreSQL: migrations applied and the application role
  * answers a query within the readiness timeout.
  */
-export function createDatabaseReadinessCheck(): ReadinessCheck {
+export function createDatabaseReadinessCheck(): IReadinessCheck {
   return {
     name: "postgres:connection",
     check: async () => {

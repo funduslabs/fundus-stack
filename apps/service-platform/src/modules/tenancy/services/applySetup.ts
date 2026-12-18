@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { findSetupTenant } from "../repositories/findSetupTenant.ts";
 import { applySetupAddress } from "./applySetupAddress.ts";
@@ -20,7 +20,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function applySetup(
   context: WorkContext,
   input: ApplySetupInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { setup } = usePlatformConfig();
   if (setup === undefined) return ok(undefined);
   const existing = await findSetupTenant();

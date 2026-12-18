@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `built_in_role` of a change a built-in role does not allow.
@@ -7,6 +7,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param pointer - The JSON pointer of the refused part of the document.
  * @returns The error.
  */
-export function builtInRoleError(detail: string, pointer: string): RequestError {
+export function builtInRoleError(detail: string, pointer: string): IRequestError {
   return { code: "built_in_role", detail, source: { pointer } };
 }

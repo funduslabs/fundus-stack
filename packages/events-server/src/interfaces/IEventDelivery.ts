@@ -1,5 +1,5 @@
 import type { IEventEnvelope } from "@fundusstack/core";
-import type { TraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server";
 
 /**
  * One delivery of an event to an event target.
@@ -16,5 +16,5 @@ export interface IEventDelivery {
    * `traceparent`: calls the target makes inside the installation send it as
    * `traceparent` (`formatTraceparent` of `@fundusstack/server`).
    */
-  readonly trace: TraceContext;
+  readonly trace: ITraceContext;
 }

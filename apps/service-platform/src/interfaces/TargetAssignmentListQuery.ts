@@ -1,4 +1,4 @@
-import type { SortField } from "@fundusstack/server";
+import type { ISortField } from "@fundusstack/server";
 import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
  */
 export interface TargetAssignmentListQuery extends TargetAssignmentsInput {
   /** Sort fields in reading order. */
-  readonly sort: readonly SortField[];
+  readonly sort: readonly ISortField[];
   /** Cursor values, when reading after one. */
   readonly cursor?: readonly string[];
   /** How many rows to read at most. */

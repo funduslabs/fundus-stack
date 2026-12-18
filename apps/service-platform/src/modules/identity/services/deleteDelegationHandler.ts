@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteDelegationRequest } from "../interfaces/DeleteDelegationRequest.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -15,7 +15,7 @@ import { deleteDelegation } from "./deleteDelegation.ts";
 export async function deleteDelegationHandler(
   context: RequestContext,
   input: DeleteDelegationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const revoked = await deleteDelegation(context, {

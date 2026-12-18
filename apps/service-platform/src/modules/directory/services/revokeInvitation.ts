@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -27,7 +27,7 @@ import { invitationNotPendingError } from "./invitationNotPendingError.ts";
 export async function revokeInvitation(
   context: RequestContext,
   input: UpdateInvitationInput,
-): Promise<IResult<Invitation, RequestError>> {
+): Promise<IResult<Invitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: input.invitationId });

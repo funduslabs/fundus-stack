@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `conflict` of a change that needs a pending invitation.
@@ -6,6 +6,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param status - The invitation's status.
  * @returns The error.
  */
-export function invitationNotPendingError(status: string): RequestError {
+export function invitationNotPendingError(status: string): IRequestError {
   return { code: "conflict", detail: `The invitation is ${status}.` };
 }

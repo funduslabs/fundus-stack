@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -27,7 +27,7 @@ import { holderExists } from "./holderExists.ts";
 export async function changeHolderAssignments(
   context: RequestContext,
   input: ChangeHolderAssignmentsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });
@@ -54,7 +54,7 @@ async function applyChange(
   context: RequestContext,
   transaction: TenantTransaction,
   input: ChangeHolderAssignmentsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const change = {
     transaction,
     subject: input.holder,

@@ -1,4 +1,4 @@
-import type { PageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server";
 import type { AssignmentKind } from "../../../interfaces/AssignmentKind.ts";
 import type { AssignmentHolder } from "./AssignmentHolder.ts";
 
@@ -11,5 +11,5 @@ export interface HolderAssignmentsInput {
   /** Roles or permissions. */
   readonly kind: AssignmentKind;
   /** The validated query (`page[…]`). */
-  readonly query: PageQuery;
+  readonly query: IPageQuery;
 }

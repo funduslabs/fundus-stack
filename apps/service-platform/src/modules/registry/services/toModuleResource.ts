@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { TenantModule } from "../interfaces/TenantModule.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { TenantModule } from "../interfaces/TenantModule.ts";
  * address of the module's server is not part of it; the browser loads the
  * module only through the module proxy.
  */
-export function toModuleResource(module: TenantModule, position: number): JsonApiResource {
+export function toModuleResource(module: TenantModule, position: number): IJsonApiResource {
   return {
     type: "modules",
     id: module.slug,

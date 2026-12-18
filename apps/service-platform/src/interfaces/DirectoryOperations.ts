@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "./WorkContext.ts";
 import type { InvitationMailInput } from "./InvitationMailInput.ts";
 import type { InvitedUser } from "./InvitedUser.ts";
@@ -16,20 +16,20 @@ import type { ReissueOwnerInvitationInput } from "./ReissueOwnerInvitationInput.
  */
 export interface DirectoryOperations {
   /** Invites a user in the caller's transaction. */
-  readonly inviteUser: (input: InviteUserInput) => Promise<IResult<InvitedUser, RequestError>>;
+  readonly inviteUser: (input: InviteUserInput) => Promise<IResult<InvitedUser, IRequestError>>;
   /** Gives an open invitation of the address a new link, if there is one. */
   readonly reissueOpenInvitation: (
     input: ReissueOpenInvitationInput,
-  ) => Promise<IResult<InvitedUser | undefined, RequestError>>;
+  ) => Promise<IResult<InvitedUser | undefined, IRequestError>>;
   /** Gives the open invitation of a tenant's owner a new link, if there is one. */
   readonly reissueOwnerInvitation: (
     input: ReissueOwnerInvitationInput,
-  ) => Promise<IResult<InvitedUser | undefined, RequestError>>;
+  ) => Promise<IResult<InvitedUser | undefined, IRequestError>>;
   /** Mails an invitation. */
   readonly sendInvitationMail: (input: InvitationMailInput) => Promise<void>;
   /** Suspends the service accounts a deactivated user owns. */
   readonly suspendServiceAccountsOfOwner: (
     context: WorkContext,
     input: OwnedServiceAccountsInput,
-  ) => Promise<IResult<void, RequestError>>;
+  ) => Promise<IResult<void, IRequestError>>;
 }

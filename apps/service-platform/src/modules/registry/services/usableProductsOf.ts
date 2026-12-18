@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
@@ -18,7 +18,7 @@ import { isProductUsable } from "./isProductUsable.ts";
 export async function usableProductsOf(
   context: RequestContext,
   views: readonly ProductView[],
-): Promise<IResult<ProductView[], RequestError>> {
+): Promise<IResult<ProductView[], IRequestError>> {
   if (views.length === 0) return ok([]);
   const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
   if (!administrator.isOk) return administrator;

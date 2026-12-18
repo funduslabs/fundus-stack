@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -31,7 +31,7 @@ import { serviceAccountNameTakenError } from "./serviceAccountNameTakenError.ts"
 export async function applyServiceAccountUpdate(
   context: RequestContext,
   input: ApplyServiceAccountUpdateInput,
-): Promise<IResult<ServiceAccount, RequestError>> {
+): Promise<IResult<ServiceAccount, IRequestError>> {
   const { transaction } = input;
   const loaded = await loadManageableServiceAccount(context, input);
   if (!loaded.isOk) return loaded;

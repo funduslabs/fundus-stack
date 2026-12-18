@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createCollectionDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
 import { listRoleAssignees } from "./listRoleAssignees.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -12,7 +12,7 @@ import type { ListRoleAssigneesRequest } from "../interfaces/ListRoleAssigneesRe
 export async function listRoleAssigneesHandler(
   context: RequestContext,
   input: ListRoleAssigneesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listRoleAssignees(context, { targetId: input.path.id, query: input.query });
   if (!listed.isOk) return listed;
   const page = listed.value;

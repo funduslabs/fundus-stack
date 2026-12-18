@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function readCustomerModule(
   context: RequestContext,
   input: CustomerModuleIdInput,
-): Promise<IResult<CustomerModule, RequestError>> {
+): Promise<IResult<CustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
   const customerModule = await withTenantTransaction(context, {

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { updateUserPreferences } from "./updateUserPreferences.ts";
 import type { User } from "../../../interfaces/User.ts";
@@ -21,7 +21,7 @@ import { notMeError } from "./notMeError.ts";
 export async function updateMe(
   context: RequestContext,
   input: UpdateMeRequest,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const principal = context.principal;
   if (principal?.type !== "user") return err(notMeError());
   const document = checkDocumentId({ documentId: input.body.data.id, resourceId: principal.id });

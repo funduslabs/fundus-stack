@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import { hashToken } from "../../../services/hashToken.ts";
@@ -24,7 +24,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 export async function checkMfaCode(
   context: RequestContext,
   input: CheckMfaCodeInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   if (input.code !== undefined) return checkAuthenticatorCode(context, { ...input, code: input.code });
   if (input.recoveryCode === undefined) return ok(false);
   const recoveryCodeId = await findUnusedRecoveryCode(input.transaction, {
@@ -40,7 +40,7 @@ export async function checkMfaCode(
 async function checkAuthenticatorCode(
   _context: RequestContext,
   input: CheckMfaCodeInput & { readonly code: string },
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   for (const factor of factors) {
     const secret = decryptSecret({

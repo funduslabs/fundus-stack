@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { endCurrentSession } from "./endCurrentSession.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { DeleteCurrentSessionRequest } from "../interfaces/DeleteCurrentSes
 export async function deleteCurrentSessionHandler(
   context: RequestContext,
   input: DeleteCurrentSessionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const realm = await endCurrentSession(context, { ifMatch: input.headers["if-match"] });
   if (!realm.isOk) return realm;
   return ok({

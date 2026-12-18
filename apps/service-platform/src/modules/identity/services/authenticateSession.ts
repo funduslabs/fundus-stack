@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
@@ -22,10 +22,10 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export function authenticateSession(
   context: RequestContext,
   input: AuthenticateSessionInput,
-): Promise<IResult<Principal | undefined, RequestError>> {
+): Promise<IResult<Principal | undefined, IRequestError>> {
   return runRealmTransaction(context, {
     realm: input.realm,
-    work: async (transaction): Promise<IResult<Principal | undefined, RequestError>> => {
+    work: async (transaction): Promise<IResult<Principal | undefined, IRequestError>> => {
       const at = new Date();
       const session = await findActiveSessionByTokenHash(transaction, {
         tokenHash: hashToken(input.token),

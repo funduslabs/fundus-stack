@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 
 /** The resource type of each kind of subject. */
@@ -9,7 +9,7 @@ const RESOURCE_TYPES = { user: "users", team: "teams", service_account: "service
  * user, team or service account, with `assignedAt` and, for teams,
  * `includeSubteams`.
  */
-export function toAssigneeIdentifier(assignment: Assignment): JsonApiResource {
+export function toAssigneeIdentifier(assignment: Assignment): IJsonApiResource {
   return {
     type: RESOURCE_TYPES[assignment.subjectType],
     id: assignment.subjectId,

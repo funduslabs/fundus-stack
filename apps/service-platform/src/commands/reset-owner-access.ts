@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
@@ -27,7 +27,7 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
 export default async function resetOwnerAccess(
   context: WorkContext,
   args: readonly string[],
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const [address, slug, ...rest] = args;
   const email = z.email().safeParse(address);
   if (!email.success || rest.length > 0) return refused(USAGE);
@@ -67,7 +67,7 @@ export default async function resetOwnerAccess(
 }
 
 /** The tenant with the slug, or the tenant of `platform.setup` without one. */
-async function tenantOf(slug: string | undefined): Promise<IResult<Tenant, RequestError>> {
+async function tenantOf(slug: string | undefined): Promise<IResult<Tenant, IRequestError>> {
   if (slug === undefined) {
     const tenant = await findSetupTenant();
     if (tenant === undefined)
@@ -80,6 +80,6 @@ async function tenantOf(slug: string | undefined): Promise<IResult<Tenant, Reque
 }
 
 /** The failure of the command, with the reason it prints. */
-function refused(detail: string): IResult<never, RequestError> {
+function refused(detail: string): IResult<never, IRequestError> {
   return err({ code: "invalid_request", detail });
 }

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { ListPage, RequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
@@ -24,7 +24,7 @@ import { pageByIdentifier } from "./pageByIdentifier.ts";
 export async function pageAuthorizedResourceIds(
   context: RequestContext,
   input: SubjectResourcesInput,
-): Promise<IResult<ListPage<string>, RequestError>> {
+): Promise<IResult<IListPage<string>, IRequestError>> {
   const { query, subject } = input;
   const internal = assertNoSchemaInternal([
     { type: query["filter[type]"], permission: query["filter[permission]"] },

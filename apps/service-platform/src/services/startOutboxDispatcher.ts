@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IPollingWorker } from "@fundusstack/events-server";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../interfaces/WorkContext.ts";
 import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
 import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
@@ -15,7 +15,7 @@ import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
 export function startOutboxDispatcher(
   context: WorkContext,
   consumers: OutboxConsumers,
-): IResult<IPollingWorker, RequestError> {
+): IResult<IPollingWorker, IRequestError> {
   const dispatcher = outboxDispatcherOf(context, consumers);
   return dispatcher.isOk ? ok(dispatcher.value.start()) : dispatcher;
 }

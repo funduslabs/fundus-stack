@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -21,7 +21,7 @@ import { confirmTenantDeletion } from "./confirmTenantDeletion.ts";
 export async function confirmDeletion(
   context: RequestContext,
   eventType: DeletionEventType,
-): Promise<IResult<DeletionConfirmationResult, RequestError>> {
+): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
   const service = confirmingServiceOf(context);
   if (!service.isOk) return service;
   const tenant = requestTenantOf(context);

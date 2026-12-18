@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import type { InsertInvitationInput } from "../interfaces/InsertInvitationInput.ts";
@@ -12,7 +12,7 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 export async function insertInvitation(
   transaction: TenantTransaction,
   input: InsertInvitationInput,
-): Promise<IResult<Invitation, RequestError>> {
+): Promise<IResult<Invitation, IRequestError>> {
   const [invitation] = await transaction.database
     .insert(directoryInvitation)
     .values({ tenantId: transaction.tenantId, ...input })

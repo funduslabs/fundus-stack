@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { suspendedAnswer } from "../../../addressing/suspendedAnswer.ts";
 import { lookupModules } from "../../../services/lookupModules.ts";
@@ -15,7 +15,7 @@ import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useModuleFileCache } from "../clients/useModuleFileCache.ts";
 
 /** The answer for every module and file a tenant does not have, and on every address but a tenant's. */
-const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module file." } as const;
+const NOT_FOUND: IRequestError = { code: "not_found", detail: "No such module file." } as const;
 
 /**
  * The module proxy (note "Module federation", Module proxy): serves a file
@@ -35,7 +35,7 @@ const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module fil
  * @param args - The application, the event and the request.
  * @returns The answer, or why there is none.
  */
-export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResult<Response, RequestError>> {
+export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResult<Response, IRequestError>> {
   const { fields } = args;
   const method = fields.request.method;
   const file = moduleFileOf({ method, path: args.event.url.pathname, rawPath: args.rawPath });

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
 /**
@@ -10,7 +10,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * @param context - The context of the request.
  * @returns The id of the user, or `403` `forbidden` for any other caller.
  */
-export function ownUserIdOf(context: RequestContext): IResult<string, RequestError> {
+export function ownUserIdOf(context: RequestContext): IResult<string, IRequestError> {
   const principal = context.principal;
   if (principal?.type !== "user" || principal.tenantId !== context.tenant?.id) {
     return err({ code: "forbidden", detail: "Only a user can do this for itself." });

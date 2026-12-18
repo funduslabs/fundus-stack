@@ -1,5 +1,5 @@
 import { isErrorCode } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `RequestError` of what a library threw or rejected with, for the
@@ -11,7 +11,7 @@ import type { RequestError } from "@fundusstack/server";
  * @param thrown - What was thrown or rejected with.
  * @returns The error.
  */
-export function requestErrorOf(thrown: unknown): RequestError {
+export function requestErrorOf(thrown: unknown): IRequestError {
   if (thrown instanceof Error && "code" in thrown && isErrorCode(thrown.code)) {
     return { code: thrown.code, detail: thrown.message, cause: thrown };
   }

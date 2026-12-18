@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 
@@ -16,7 +16,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 export async function admitCustomerService(
   caller: RequestContext,
   input: { readonly slug: string; readonly path: string },
-): Promise<IResult<Response, RequestError>> {
+): Promise<IResult<Response, IRequestError>> {
   const services = await lookupCustomerServices(caller);
   if (!services.isOk) return services;
   const service = services.value.find((candidate) => candidate.slug === input.slug);

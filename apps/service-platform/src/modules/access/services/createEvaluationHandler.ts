@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { evaluatePermissions } from "./evaluatePermissions.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateEvaluationRequest } from "../interfaces/CreateEvaluationRequest.ts";
@@ -11,7 +11,7 @@ import type { CreateEvaluationRequest } from "../interfaces/CreateEvaluationRequ
 export async function createEvaluationHandler(
   context: RequestContext,
   input: CreateEvaluationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluatePermissions(context, {
     request: input.body.data.attributes,

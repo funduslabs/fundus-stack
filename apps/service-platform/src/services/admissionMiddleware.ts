@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type RequestError, toHttpError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { resourceMetadataChallengeOf } from "./resourceMetadataChallengeOf.ts";
 import { isProductEnabled } from "./isProductEnabled.ts";
@@ -74,7 +74,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
 async function admit(
   context: OperationsContext,
   input: { readonly slug: string; readonly rest: string },
-): Promise<IResult<Response, RequestError>> {
+): Promise<IResult<Response, IRequestError>> {
   const { slug } = input;
   const route = slug.startsWith("x-") ? null : ROUTE_PATH.exec(context.url.pathname);
   const caller = await callerOf(context, route === null ? slug : `${slug}/${route[1] ?? ""}`);
@@ -123,7 +123,7 @@ async function callerOf(
   context: OperationsContext,
   receiver: string,
 ): Promise<
-  IResult<OperationsContext & { readonly tenant: Tenant; readonly principal: Principal }, RequestError>
+  IResult<OperationsContext & { readonly tenant: Tenant; readonly principal: Principal }, IRequestError>
 > {
   const token = readBearerToken(context.request);
   const claimed = token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: false });
@@ -143,7 +143,7 @@ async function callerOf(
  * tenant of the host, as the client finds it there (RFC 9728, an answer of
  * the authorisation server).
  */
-async function unauthenticated(context: OperationsContext): Promise<RequestError> {
+async function unauthenticated(context: OperationsContext): Promise<IRequestError> {
   const found = await attempt(() => tenantOfAddress(context, { beingDeleted: false }));
   const tenant = found.isOk && found.value.isOk ? found.value.value : undefined;
   const challenge =

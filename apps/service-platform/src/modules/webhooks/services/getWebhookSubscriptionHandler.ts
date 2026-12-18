@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { readWebhookSubscription } from "./readWebhookSubscription.ts";
@@ -20,7 +20,7 @@ import type { GetWebhookSubscriptionRequest } from "../interfaces/GetWebhookSubs
 export async function getWebhookSubscriptionHandler(
   context: RequestContext,
   input: GetWebhookSubscriptionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const subscription = await readWebhookSubscription(context, { subscriptionId: input.path.id });
   if (!subscription.isOk) return subscription;
   return ok(

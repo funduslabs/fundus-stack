@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { redeliverWebhookDelivery } from "./redeliverWebhookDelivery.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { RedeliverWebhookDeliveryRequest } from "../interfaces/RedeliverWeb
 export async function redeliverWebhookDeliveryHandler(
   context: RequestContext,
   input: RedeliverWebhookDeliveryRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const delivery = await redeliverWebhookDelivery(context, { deliveryId: input.path.id });
   if (!delivery.isOk) return delivery;
   return ok(

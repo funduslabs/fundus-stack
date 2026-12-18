@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -19,7 +19,7 @@ import { listConsentRows } from "../repositories/listConsentRows.ts";
 export async function readAuthorizedApplications(
   context: RequestContext,
   input: UserIdInput,
-): Promise<IResult<AuthorizedApplication[], RequestError>> {
+): Promise<IResult<AuthorizedApplication[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const rows = await withTenantTransaction(context, {

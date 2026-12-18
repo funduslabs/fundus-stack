@@ -1,7 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import type { Agent } from "node:https";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { formatTraceparent, type RequestError } from "@fundusstack/server";
+import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sendRequest } from "../../../forwarding/sendRequest.ts";
 import type { IFetchModuleFileArgs } from "../interfaces/IFetchModuleFileArgs.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
@@ -26,7 +26,7 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
  */
 export async function fetchModuleFile(
   args: IFetchModuleFileArgs,
-): Promise<IResult<IncomingMessage, RequestError>> {
+): Promise<IResult<IncomingMessage, IRequestError>> {
   const { fields, module } = args;
   const agent = await agentOf(args);
   if (!agent.isOk) return agent;
@@ -66,7 +66,7 @@ export async function fetchModuleFile(
 }
 
 /** The agent of a customer module's server: the tenant's client certificate behind the address guard. */
-async function agentOf(args: IFetchModuleFileArgs): Promise<IResult<Agent | undefined, RequestError>> {
+async function agentOf(args: IFetchModuleFileArgs): Promise<IResult<Agent | undefined, IRequestError>> {
   if (args.module.source === "installation") return ok(undefined);
   const agent = await attempt(() =>
     useTenantTransport().agentFor({

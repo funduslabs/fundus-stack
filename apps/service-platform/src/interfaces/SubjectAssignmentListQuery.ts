@@ -1,4 +1,4 @@
-import type { SortField } from "@fundusstack/server";
+import type { ISortField } from "@fundusstack/server";
 import type { SubjectAssignmentsInput } from "./SubjectAssignmentsInput.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { SubjectAssignmentsInput } from "./SubjectAssignmentsInput.ts";
  */
 export interface SubjectAssignmentListQuery extends Omit<SubjectAssignmentsInput, "transaction"> {
   /** Sort fields in reading order. */
-  readonly sort: readonly SortField[];
+  readonly sort: readonly ISortField[];
   /** Cursor values, when reading after one. */
   readonly cursor?: readonly string[];
   /** How many rows to read at most. */

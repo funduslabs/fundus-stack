@@ -1,6 +1,6 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -37,7 +37,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export async function enrollMfaSignIn(
   context: RequestContext,
   input: EnrollMfaInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -76,7 +76,7 @@ async function dropPendingFactor(step: RealmTransactionStep, signIn: SignIn): Pr
 async function addPendingFactor(
   step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: { readonly signIn: SignIn; readonly name: string; readonly secret: string },
-): Promise<IResult<SignIn, RequestError>> {
+): Promise<IResult<SignIn, IRequestError>> {
   const subjectId = input.signIn.subjectId ?? "";
   const id = createUuidV7();
   const secret = encryptSecret({

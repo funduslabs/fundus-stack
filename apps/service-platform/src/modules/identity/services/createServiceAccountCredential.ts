@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
@@ -37,7 +37,7 @@ const SECRET_PREFIX = "fcs_";
 export async function createServiceAccountCredential(
   context: RequestContext,
   input: CreateCredentialInput,
-): Promise<IResult<CreatedCredential, RequestError>> {
+): Promise<IResult<CreatedCredential, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { serviceAccountId } = input;
@@ -72,7 +72,7 @@ async function insertNewCredential(
   context: RequestContext,
   transaction: TenantTransaction,
   input: CreateCredentialInput,
-): Promise<IResult<CreatedCredential, RequestError>> {
+): Promise<IResult<CreatedCredential, IRequestError>> {
   const { serviceAccountId } = input;
   const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;
   const credential = await insertCredential(transaction, {

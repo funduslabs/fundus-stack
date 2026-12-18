@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetOrganizationRequest } from "../interfaces/GetOrganizationRequest.ts";
@@ -21,7 +21,7 @@ import { readOrganization } from "./readOrganization.ts";
 export async function getOrganizationHandler(
   context: RequestContext,
   input: GetOrganizationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const organization = await readOrganization(context);
   if (!organization.isOk) return organization;
   return ok(

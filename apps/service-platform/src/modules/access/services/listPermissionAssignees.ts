@@ -1,5 +1,5 @@
 import { err, type IResult } from "@fundusstack/core";
-import type { ListPage, RequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -22,14 +22,14 @@ import { readAssigneePage } from "./readAssigneePage.ts";
 export async function listPermissionAssignees(
   context: RequestContext,
   input: ListAssigneesInput,
-): Promise<IResult<ListPage<Assignment>, RequestError>> {
+): Promise<IResult<IListPage<Assignment>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<ListPage<Assignment>, RequestError>> => {
+    work: async (transaction): Promise<IResult<IListPage<Assignment>, IRequestError>> => {
       const permission = await findTenantPermission(context, { transaction, permissionId: input.targetId });
       if (!permission.isOk) return permission;
       if (permission.value === undefined) return err(notFoundError("The permission"));

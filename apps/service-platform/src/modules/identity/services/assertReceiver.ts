@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { type RequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -23,7 +23,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
 export async function assertReceiver(
   context: RequestContext,
   input: ReceiverInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { service, tenantId, audience } = input;
   // The platform and the way out of the gateway belong to the installation: no tenant enables them.
   const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;

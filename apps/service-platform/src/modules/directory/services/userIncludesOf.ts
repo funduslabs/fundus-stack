@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -23,7 +23,7 @@ import { includeVisibilityOf } from "./includeVisibilityOf.ts";
 export async function userIncludesOf(
   context: RequestContext,
   input: UserIncludesInput,
-): Promise<IResult<UserIncludes, RequestError>> {
+): Promise<IResult<UserIncludes, IRequestError>> {
   if (input.include.length === 0 || input.users.length === 0)
     return ok({ relationships: new Map(), included: [] });
   const visibility = await includeVisibilityOf(context, input.include);

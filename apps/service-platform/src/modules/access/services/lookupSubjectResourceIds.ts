@@ -1,6 +1,6 @@
 import { lookupResources } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SubjectLookupInput } from "../interfaces/SubjectLookupInput.ts";
@@ -25,7 +25,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 export async function lookupSubjectResourceIds(
   context: RequestContext,
   input: SubjectLookupInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   const { query, subject, consistency } = input;
   const inTenant = await subjectsInTenant(context, { subjects: [subject], consistency });
   if (!inTenant.isOk) return inTenant;

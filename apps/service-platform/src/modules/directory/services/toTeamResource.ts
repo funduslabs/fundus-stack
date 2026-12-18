@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Team } from "../interfaces/Team.ts";
 
@@ -6,7 +6,7 @@ import type { Team } from "../interfaces/Team.ts";
  * Turns a team into its `teams` resource, with the linkage of its parent
  * and links to its members.
  */
-export function toTeamResource(_context: RequestContext, team: Team): JsonApiResource {
+export function toTeamResource(_context: RequestContext, team: Team): IJsonApiResource {
   const self = `/api/platform/v1/organization/teams/${team.id}`;
   return {
     type: "teams",

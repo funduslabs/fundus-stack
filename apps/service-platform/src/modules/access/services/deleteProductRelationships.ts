@@ -5,7 +5,7 @@ import {
   writeRelationships,
 } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -43,7 +43,7 @@ const BATCH_SIZE = 1000;
 export async function deleteProductRelationships(
   context: RequestContext,
   input: ProductRelationshipFilterInput,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
   if (!permitted.isOk) return permitted;
   const namespaces = await writableNamespacesOf(context);
@@ -86,7 +86,7 @@ function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): IReadR
 }
 
 /** Deletes the relationships in writes of at most `BATCH_SIZE`, at least one, and returns the ZedToken of the last. */
-async function deleteInBatches(doomed: readonly IRelationship[]): Promise<IResult<string, RequestError>> {
+async function deleteInBatches(doomed: readonly IRelationship[]): Promise<IResult<string, IRequestError>> {
   let zedToken = "";
   for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
     const written = await writeRelationships(useSpiceDb(), {

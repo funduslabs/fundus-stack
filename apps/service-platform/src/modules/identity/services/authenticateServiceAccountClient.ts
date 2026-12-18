@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -38,7 +38,7 @@ interface CredentialMatchInput {
 export async function authenticateServiceAccountClient(
   context: RequestContext,
   input: ServiceAccountClientInput,
-): Promise<IResult<ServiceAccountCredential, RequestError>> {
+): Promise<IResult<ServiceAccountCredential, IRequestError>> {
   const { account } = input;
   const presented = readClientAuthentication(context, input.body);
   if (!presented.isOk) return presented;

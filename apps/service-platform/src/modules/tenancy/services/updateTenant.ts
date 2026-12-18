@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -37,7 +37,7 @@ import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
 export async function updateTenant(
   context: RequestContext,
   input: ChangeTenantInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const sameId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.tenantId });
   if (!sameId.isOk) return sameId;
   const allowed = assertOperatorAttributes(input.document.data.attributes);
@@ -53,7 +53,7 @@ async function changeTenant(
   context: RequestContext,
   transaction: TenantTransaction,
   input: ChangeTenantInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const current = await lockTenant(transaction);
   if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   const view = current.status === "being_deleted" ? await viewOfDeleted({ transaction, current }) : current;

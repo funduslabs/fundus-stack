@@ -1,6 +1,6 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
@@ -31,7 +31,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 export async function writeProductSchema(
   context: WorkContext,
   input: ProductSchemaInput,
-): Promise<IResult<readonly RegisteredProduct[], RequestError>> {
+): Promise<IResult<readonly RegisteredProduct[], IRequestError>> {
   let products = input.products;
   const changed = products.filter(
     (product) => JSON.stringify(product.manifest) !== JSON.stringify(input.stored.get(product.slug)),
@@ -51,7 +51,7 @@ export async function writeProductSchema(
 }
 
 /** Writes schema, principals and namespace writers unless the schema is the one written last. */
-async function writeChanged(products: readonly RegisteredProduct[]): Promise<IResult<void, RequestError>> {
+async function writeChanged(products: readonly RegisteredProduct[]): Promise<IResult<void, IRequestError>> {
   const schema = schemaOf(products);
   if (schema === useProductRegistry().schema) return ok(undefined);
   const retired = await deleteRetiredRelationships();

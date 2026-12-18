@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { User } from "../../../interfaces/User.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,5 +16,5 @@ export interface AcceptInvitationInput {
   readonly acceptInvitationToken: (
     context: RequestContext,
     input: { readonly transaction: TenantTransaction; readonly token: string; readonly displayName: string },
-  ) => Promise<IResult<User | undefined, RequestError>>;
+  ) => Promise<IResult<User | undefined, IRequestError>>;
 }

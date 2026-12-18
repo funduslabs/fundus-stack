@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 
@@ -9,7 +9,7 @@ import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 export function toWebhookSubscriptionResource(
   _context: RequestContext,
   subscription: WebhookSubscription,
-): JsonApiResource {
+): IJsonApiResource {
   return {
     type: "webhook-subscriptions",
     id: subscription.id,

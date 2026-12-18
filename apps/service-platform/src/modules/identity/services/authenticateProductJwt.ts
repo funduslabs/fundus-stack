@@ -1,5 +1,5 @@
 import { isUuid } from "@fundusstack/core";
-import type { PlatformJwtClaims } from "@fundusstack/server";
+import type { IPlatformJwtClaims } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
@@ -68,7 +68,7 @@ export async function authenticateProductJwt(
  * `undefined` for another service.
  */
 function callerCredentialOf(
-  claims: PlatformJwtClaims,
+  claims: IPlatformJwtClaims,
 ): ExchangedJwtCredential | ProductJwtCredential | undefined {
   if (claims.act === undefined) return { type: "exchangedJwt", tokenId: claims.jti };
   const service = claims.act.sub;

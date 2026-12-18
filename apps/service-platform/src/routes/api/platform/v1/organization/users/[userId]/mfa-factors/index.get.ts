@@ -1,4 +1,4 @@
-import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
+import { JSON_API_MEDIA_TYPE, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -49,7 +49,7 @@ export default defineHandler({
       operationId: "listUserMfaFactors",
       security: [["sessionCookie"]],
     }),
-    operationResponses({ "200": { contentType: jsonApiMediaType, schema: mfaFactorsListDocumentSchema } }),
+    operationResponses({ "200": { contentType: JSON_API_MEDIA_TYPE, schema: mfaFactorsListDocumentSchema } }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);

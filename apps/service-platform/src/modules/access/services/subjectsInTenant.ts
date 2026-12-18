@@ -1,6 +1,6 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";
@@ -23,7 +23,7 @@ const BATCH_SIZE = 100;
 export async function subjectsInTenant(
   context: RequestContext,
   input: SubjectsInput,
-): Promise<IResult<boolean[], RequestError>> {
+): Promise<IResult<boolean[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

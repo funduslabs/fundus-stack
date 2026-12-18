@@ -4,7 +4,7 @@
  * the gateway exchanges.
  */
 import { After, Given } from "@cucumber/cucumber";
-import { sessionCookieNames } from "@fundusstack/server";
+import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import { findFreePort } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -41,7 +41,7 @@ Given(
   "I remember the session of {string} in {string} as {string}",
   function (this: PlatformWorld, alias: string, tenant: string, name: string) {
     const { host } = requireTenant(this, tenant);
-    const session = requirePrincipal(this, alias).client.cookies.get(host)?.get(sessionCookieNames.user);
+    const session = requirePrincipal(this, alias).client.cookies.get(host)?.get(SESSION_COOKIE_NAMES.user);
     ok(session !== undefined, `"${alias}" has no session in "${tenant}".`);
     this.values.set(name, session);
   },
@@ -51,7 +51,7 @@ Given(
   "{string} carries the gateway's JWT for the session of {string} in {string}",
   async function (this: PlatformWorld, alias: string, owner: string, tenant: string) {
     const { host } = requireTenant(this, tenant);
-    const session = requirePrincipal(this, owner).client.cookies.get(host)?.get(sessionCookieNames.user);
+    const session = requirePrincipal(this, owner).client.cookies.get(host)?.get(SESSION_COOKIE_NAMES.user);
     ok(session !== undefined, `"${owner}" has no session in "${tenant}".`);
     const { certificates, platform } = this.environment;
     const answer = await sendHttpsRequest({

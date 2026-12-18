@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
@@ -29,7 +29,7 @@ const INSTALLATION = "installation";
 export async function authenticateService(
   context: RequestContext,
   input: ServiceAuthenticationInput,
-): Promise<IResult<RegisteredProduct, RequestError>> {
+): Promise<IResult<RegisteredProduct, IRequestError>> {
   const read = readClientAuthentication(context, input.body);
   if (!read.isOk) return read;
   const presented = read.value;

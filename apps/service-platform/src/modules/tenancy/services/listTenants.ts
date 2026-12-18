@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
@@ -18,7 +18,7 @@ import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
 export async function listTenants(
   context: RequestContext,
   query: ListTenantsInput,
-): Promise<IResult<ListPage<Tenant>, RequestError>> {
+): Promise<IResult<IListPage<Tenant>, IRequestError>> {
   const filters = parseFilters(query);
   const page = await readListPage({
     query,

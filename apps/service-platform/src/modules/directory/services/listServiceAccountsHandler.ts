@@ -4,8 +4,8 @@ import {
   parseInclude,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { listServiceAccounts } from "./listServiceAccounts.ts";
@@ -21,7 +21,7 @@ import type { ListServiceAccountsRequest } from "../interfaces/ListServiceAccoun
 export async function listServiceAccountsHandler(
   context: RequestContext,
   input: ListServiceAccountsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: serviceAccountIncludes });
   if (!include.isOk) return include;
   const page = await listServiceAccounts(context, input.query);

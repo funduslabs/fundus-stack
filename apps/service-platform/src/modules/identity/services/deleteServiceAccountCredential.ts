@@ -1,5 +1,5 @@
 import { err, type IResult } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -27,7 +27,7 @@ import { toCredentialResource } from "./toCredentialResource.ts";
 export async function deleteServiceAccountCredential(
   context: RequestContext,
   input: RevokeCredentialInput & IfMatchCondition,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

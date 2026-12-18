@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { deleteUserSession } from "./deleteUserSession.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -17,7 +17,7 @@ import type { DeleteUserSessionRequest } from "../interfaces/DeleteUserSessionRe
 export async function deleteUserSessionHandler(
   context: RequestContext,
   input: DeleteUserSessionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteUserSession(context, {
     userId: input.path.userId,
     sessionId: input.path.id,

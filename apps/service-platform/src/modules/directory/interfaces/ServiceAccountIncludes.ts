@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 
 /**
  * What `include` adds to a document of service accounts.
@@ -7,5 +7,5 @@ export interface ServiceAccountIncludes {
   /** The linkage of each account's requested relationships, by account id. */
   readonly relationships: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
   /** The related resources, once each. */
-  readonly included: readonly JsonApiResource[];
+  readonly included: readonly IJsonApiResource[];
 }

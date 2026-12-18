@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { readCookie, type OperationResult, type RequestError } from "@fundusstack/server";
+import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { verifyMfaSignIn } from "./verifyMfaSignIn.ts";
@@ -17,7 +17,7 @@ import type { VerifyMfaSignInRequest } from "../interfaces/VerifyMfaSignInReques
 export async function verifyMfaSignInHandler(
   context: RequestContext,
   input: VerifyMfaSignInRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const { code, recoveryCode } = input.body.data.attributes;
   const outcome = await verifyMfaSignIn(context, {
     signInId: input.path.id,

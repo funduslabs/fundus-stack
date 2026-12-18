@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import type { NewSession } from "../interfaces/NewSession.ts";
@@ -12,7 +12,7 @@ import { identitySession } from "../tables/identitySession.ts";
 export async function insertSession(
   transaction: TenantTransaction,
   input: NewSession,
-): Promise<IResult<Session, RequestError>> {
+): Promise<IResult<Session, IRequestError>> {
   const [session] = await transaction.database
     .insert(identitySession)
     .values({ ...input, tenantId: transaction.tenantId })

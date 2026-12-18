@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -20,7 +20,7 @@ import { lockTenant } from "../repositories/lockTenant.ts";
 export async function confirmProductDeletion(
   transaction: TenantTransaction,
   service: string,
-): Promise<IResult<DeletionConfirmationResult, RequestError>> {
+): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   await lockTenantProducts(transaction);

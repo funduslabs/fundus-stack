@@ -1,12 +1,12 @@
 import type { IErrorCode } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * An OAuth error of the token endpoint (RFC 6749 §5.2): `400` with the
  * error code, or `401` `invalid_client` with `WWW-Authenticate`. Both are
  * `Cache-Control: no-store`.
  */
-export function oauthError(code: IErrorCode, description: string): RequestError {
+export function oauthError(code: IErrorCode, description: string): IRequestError {
   const unauthorized = code === "invalid_client";
   return {
     code,

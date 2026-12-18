@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Role } from "../../../interfaces/Role.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
@@ -25,7 +25,7 @@ export async function resolveRoleTargets(
   context: RequestContext,
   input: ResolveTargetsInput,
   entries: readonly AssignmentTarget[],
-): Promise<IResult<ConferringTargets, RequestError>> {
+): Promise<IResult<ConferringTargets, IRequestError>> {
   const rows = await findRoleRows(input.transaction, { roleIds: entries.map((entry) => entry.id) });
   const loaded = await loadRoles(context, { transaction: input.transaction, rows });
   if (!loaded.isOk) return loaded;
@@ -50,7 +50,7 @@ function refusalOf(
   input: ResolveTargetsInput,
   entry: AssignmentTarget,
   role: Role | undefined,
-): RequestError | undefined {
+): IRequestError | undefined {
   if (role?.builtIn === "member")
     return builtInRoleError("Every active user holds the member role.", entry.pointer);
   if (role === undefined && input.unknown === "refuse")

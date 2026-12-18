@@ -1,4 +1,4 @@
-import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
+import { JSON_API_MEDIA_TYPE, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -48,7 +48,7 @@ export default defineHandler({
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
     }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: sessionsDocumentSchema, headers: ["ETag"] },
+      "200": { contentType: JSON_API_MEDIA_TYPE, schema: sessionsDocumentSchema, headers: ["ETag"] },
     }),
   ],
   handler: async (event) => {

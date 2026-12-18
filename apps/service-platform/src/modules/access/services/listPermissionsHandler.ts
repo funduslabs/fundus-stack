@@ -2,9 +2,9 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
+  type IOperationResult,
   parseInclude,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
@@ -20,7 +20,7 @@ import type { ListPermissionsRequest } from "../interfaces/ListPermissionsReques
 export async function listPermissionsHandler(
   context: RequestContext,
   input: ListPermissionsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: permissionIncludes });
   if (!include.isOk) return include;
   const listed = await listPermissions(context, input.query);

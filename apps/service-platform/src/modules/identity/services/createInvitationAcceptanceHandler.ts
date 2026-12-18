@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSignInResult } from "./toSignInResult.ts";
 import { acceptInvitation } from "./acceptInvitation.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { CreateInvitationAcceptanceRequest } from "../interfaces/CreateInvi
 export async function createInvitationAcceptanceHandler(
   context: RequestContext,
   input: CreateInvitationAcceptanceRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await acceptInvitation(context, {
     token: input.body.data.attributes.token,
     displayName: input.body.data.attributes.displayName,

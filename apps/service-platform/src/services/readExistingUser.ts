@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../errors/notFoundError.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import { findUserById } from "../repositories/findUserById.ts";
 export async function readExistingUser(
   context: RequestContext,
   input: UserIdInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const user = await withTenantTransaction(context, {

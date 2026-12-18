@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -14,7 +14,7 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 export async function updateServiceAccountRow(
   transaction: TenantTransaction,
   input: UpdateServiceAccountRowInput,
-): Promise<IResult<ServiceAccount, RequestError>> {
+): Promise<IResult<ServiceAccount, IRequestError>> {
   const [serviceAccount] = await transaction.database
     .update(directoryServiceAccount)
     .set({ ...input.changes, updatedAt: new Date() })

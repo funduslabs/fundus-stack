@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
@@ -10,7 +10,7 @@ import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf
 export function toServiceAccountResource(
   _context: RequestContext,
   serviceAccount: ServiceAccount,
-): JsonApiResource {
+): IJsonApiResource {
   const self = `/api/platform/v1/organization/service-accounts/${serviceAccount.id}`;
   return {
     type: "service-accounts",

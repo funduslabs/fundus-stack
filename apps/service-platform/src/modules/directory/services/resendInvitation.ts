@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -30,7 +30,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function resendInvitation(
   context: RequestContext,
   input: InvitationIdInput,
-): Promise<IResult<Invitation, RequestError>> {
+): Promise<IResult<Invitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });

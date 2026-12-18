@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "../../../services/internalError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CompleteSignInInput } from "../interfaces/CompleteSignInInput.ts";
@@ -18,7 +18,7 @@ import { createSession } from "./createSession.ts";
 export async function completeSignIn(
   context: RequestContext,
   input: CompleteSignInInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const subjectId = input.signIn.subjectId;
   if (subjectId === null) return err(internalError(`Sign-in ${input.signIn.id} has no subject to sign in.`));
   const issuedSession = await createSession(context, {

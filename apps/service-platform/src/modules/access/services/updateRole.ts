@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
@@ -23,7 +23,7 @@ import { changeRole } from "./changeRole.ts";
 export async function updateRole(
   context: RequestContext,
   input: UpdateRoleInput,
-): Promise<IResult<Role, RequestError>> {
+): Promise<IResult<Role, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

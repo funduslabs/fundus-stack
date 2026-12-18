@@ -1,4 +1,4 @@
-import type { ClientAddressInput } from "../interfaces/ClientAddressInput.ts";
+import type { IProxiedRequest } from "../interfaces/IProxiedRequest.ts";
 import { isTrustedProxy } from "./isTrustedProxy.ts";
 import { socketAddressOf } from "./socketAddressOf.ts";
 
@@ -10,7 +10,7 @@ import { socketAddressOf } from "./socketAddressOf.ts";
  * service, so only it knows the scheme the client used. The header of any
  * other peer is ignored.
  */
-export function readRequestUrl(input: ClientAddressInput): URL {
+export function readRequestUrl(input: IProxiedRequest): URL {
   const url = new URL(input.request.url);
   const forwarded = input.request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim().toLowerCase();
   const isTrusted = isTrustedProxy(socketAddressOf(input.request), input.trustedProxies);

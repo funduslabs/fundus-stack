@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { resetUserMfaFactor } from "./resetUserMfaFactor.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { ResetUserMfaFactorRequest } from "../interfaces/ResetUserMfaFactor
 export async function resetUserMfaFactorHandler(
   context: RequestContext,
   input: ResetUserMfaFactorRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await resetUserMfaFactor(context, { userId: input.path.userId, factorId: input.path.id });
   if (!user.isOk) return user;
   return ok(createResourceResult({ status: 200, resource: toUserResource(context, user.value) }));

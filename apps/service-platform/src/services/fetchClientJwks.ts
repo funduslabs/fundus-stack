@@ -1,5 +1,5 @@
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import { createWayOutFetch, type RequestError } from "@fundusstack/server";
+import { createWayOutFetch, type IRequestError } from "@fundusstack/server";
 import { clientJwksSchema } from "../schemas/clientJwksSchema.ts";
 import type { ClientJwks } from "../interfaces/ClientJwks.ts";
 import type { FetchClientJwksInput } from "../interfaces/FetchClientJwksInput.ts";
@@ -25,7 +25,7 @@ const MAX_BYTES = 65_536;
  */
 export async function fetchClientJwks(
   input: FetchClientJwksInput,
-): Promise<IResult<ClientJwks, RequestError>> {
+): Promise<IResult<ClientJwks, IRequestError>> {
   const jwt = await signWayOutJwt(input.tenant);
   if (!jwt.isOk) return failure("No JWT for the way out.", jwt.error);
   const send = createWayOutFetch({
@@ -36,7 +36,7 @@ export async function fetchClientJwks(
   const answer = await send(input.url, {
     headers: { accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    refusePrivateNetworks: !input.allowPrivateNetworks,
+    shouldRefusePrivateNetworks: !input.allowPrivateNetworks,
   });
   if (!answer.isOk) return failure("The jwks_uri cannot be reached.", answer.error);
   const body = await readLimited(answer.value);
@@ -48,7 +48,7 @@ export async function fetchClientJwks(
 }
 
 /** The body of a `200` answer of at most `MAX_BYTES`. */
-async function readLimited(response: Response): Promise<IResult<string, RequestError>> {
+async function readLimited(response: Response): Promise<IResult<string, IRequestError>> {
   if (response.status !== 200) {
     await attempt(async () => response.body?.cancel());
     return failure(`The jwks_uri answered ${response.status}.`);
@@ -71,6 +71,6 @@ async function readLimited(response: Response): Promise<IResult<string, RequestE
 }
 
 /** Why the keys cannot be used: `500` `internal`, which a client authentication turns into `invalid_client`. */
-function failure(detail: string, cause?: unknown): IResult<never, RequestError> {
+function failure(detail: string, cause?: unknown): IResult<never, IRequestError> {
   return err({ code: "internal", detail, cause });
 }

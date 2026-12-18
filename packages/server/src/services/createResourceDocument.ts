@@ -1,11 +1,11 @@
-import type { ResourceDocument } from "../interfaces/ResourceDocument.ts";
-import type { ResourceDocumentInput } from "../interfaces/ResourceDocumentInput.ts";
+import type { IResourceDocument } from "../interfaces/IResourceDocument.ts";
+import type { ICreateResourceDocumentArgs } from "../interfaces/ICreateResourceDocumentArgs.ts";
 
 /**
  * Creates a JSON:API document for one resource. `included` and `meta` are
  * left out when empty.
  */
-export function createResourceDocument(input: ResourceDocumentInput): ResourceDocument {
+export function createResourceDocument(input: ICreateResourceDocumentArgs): IResourceDocument {
   return {
     data: input.resource,
     ...(input.included && input.included.length > 0 ? { included: input.included } : {}),

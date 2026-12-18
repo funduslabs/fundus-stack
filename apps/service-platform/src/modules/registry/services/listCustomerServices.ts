@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
@@ -19,7 +19,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function listCustomerServices(
   context: RequestContext,
   query: ListCustomerServicesQuery,
-): Promise<IResult<ListPage<CustomerService>, RequestError>> {
+): Promise<IResult<IListPage<CustomerService>, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const statuses = parseFilters(query)["status"] ?? [];

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { RequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server";
 import { z } from "zod";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
@@ -39,7 +39,7 @@ export function createAddressBook(input: {
   const entries = new Map<string, Entry>();
   const lifetimeMs = input.config.durations.tenantCache;
 
-  const lookUp = async (fields: RequestFields): Promise<Address | undefined> => {
+  const lookUp = async (fields: IRequestFields): Promise<Address | undefined> => {
     const answer = await forwardRequest({
       fields,
       durations: input.config.durations,

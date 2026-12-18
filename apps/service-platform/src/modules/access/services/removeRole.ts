@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -29,7 +29,7 @@ import { lockManageableRole } from "./lockManageableRole.ts";
 export async function removeRole(
   context: RequestContext,
   input: RoleDeletionInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { transaction, deletion } = input;
   const locked = await lockManageableRole(context, { transaction, roleId: deletion.roleId });
   if (!locked.isOk) return locked;

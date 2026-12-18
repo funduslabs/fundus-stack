@@ -3,10 +3,10 @@ import {
   createErrorHandler,
   createErrorMiddleware,
   createRequestFieldsMiddleware,
-  type RequestError,
+  type IRequestError,
   readRequestFields,
   toHttpError,
-  type ServerApplication,
+  type IServerApplication,
   WAY_OUT_HEADERS,
 } from "@fundusstack/server";
 import { H3, type H3Event } from "nitro/h3";
@@ -28,7 +28,7 @@ import { useServerApplication } from "../../../clients/useServerApplication.ts";
  * @returns The application.
  */
 export function createWayOutApp(input: { readonly guards: IWayOutGuards }): H3 {
-  const applicationOf = (): ServerApplication => useServerApplication();
+  const applicationOf = (): IServerApplication => useServerApplication();
   const handleError = createErrorHandler({ applicationOf });
   const app = new H3();
   app.use(createRequestFieldsMiddleware({ applicationOf }));
@@ -57,7 +57,7 @@ async function handleCall(input: {
   readonly guards: IWayOutGuards;
   readonly request: Request;
   readonly url: URL | undefined;
-}): Promise<{ readonly answer: IResult<Response, RequestError>; readonly tenantId?: string }> {
+}): Promise<{ readonly answer: IResult<Response, IRequestError>; readonly tenantId?: string }> {
   const caller = await authenticateWayOutCall(input);
   if (!caller.isOk) return { answer: caller };
   const { tenantId } = caller.value;
@@ -70,7 +70,7 @@ async function handleCall(input: {
 }
 
 /** The `500` of a call the gateway failed at. */
-function failed(cause: unknown): RequestError {
+function failed(cause: unknown): IRequestError {
   return wayOutError({ code: "internal", detail: "The call failed.", cause });
 }
 
@@ -81,7 +81,7 @@ function targetOf(headers: Headers): URL | undefined {
 }
 
 /** The error of a request without a URL to call. */
-function invalidTarget(): RequestError {
+function invalidTarget(): IRequestError {
   return wayOutError({
     code: "invalid_request",
     detail: `${WAY_OUT_HEADERS.url} must hold an http: or https: URL.`,

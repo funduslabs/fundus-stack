@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";
@@ -12,7 +12,7 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 export async function insertMfaFactor(
   transaction: TenantTransaction,
   input: NewMfaFactor,
-): Promise<IResult<MfaFactor, RequestError>> {
+): Promise<IResult<MfaFactor, IRequestError>> {
   const [factor] = await transaction.database
     .insert(identityMfaFactor)
     .values({ ...input, tenantId: transaction.tenantId })

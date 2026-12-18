@@ -1,15 +1,15 @@
 import { createRequestFields } from "./createRequestFields.ts";
-import { jsonApiMediaType } from "../constants/jsonApiMediaType.ts";
-import type { ErrorFormat } from "../interfaces/ErrorFormat.ts";
+import { JSON_API_MEDIA_TYPE } from "../constants/JSON_API_MEDIA_TYPE.ts";
+import type { IErrorFormat } from "../interfaces/IErrorFormat.ts";
 import { writeErrorResponse } from "./writeErrorResponse.ts";
 import { setRequestHeaders } from "./setRequestHeaders.ts";
 import { findRequestState } from "./findRequestState.ts";
-import type { ErrorHandler } from "../interfaces/ErrorHandler.ts";
-import type { ErrorHandlerInput } from "../interfaces/ErrorHandlerInput.ts";
+import type { IErrorHandler } from "../interfaces/IErrorHandler.ts";
+import type { IErrorHandlerSettings } from "../interfaces/IErrorHandlerSettings.ts";
 import { responseErrorOf } from "../errors/responseErrorOf.ts";
 
 /** The error format of a route that declares none. */
-const JSON_API_ERRORS: ErrorFormat = { kind: "jsonApi", contentType: jsonApiMediaType } as const;
+const JSON_API_ERRORS: IErrorFormat = { kind: "jsonApi", contentType: JSON_API_MEDIA_TYPE } as const;
 
 /**
  * Creates the service's Nitro `errorHandler`: every error of a route, a
@@ -18,7 +18,7 @@ const JSON_API_ERRORS: ErrorFormat = { kind: "jsonApi", contentType: jsonApiMedi
  * document by default, OAuth error, HTML page), with `X-Request-Id` and
  * `traceresponse`. Server errors are logged with their cause.
  */
-export function createErrorHandler(input: ErrorHandlerInput): ErrorHandler {
+export function createErrorHandler(input: IErrorHandlerSettings): IErrorHandler {
   return (error, event) => {
     const application = input.applicationOf(event);
     if (application === undefined) return undefined;

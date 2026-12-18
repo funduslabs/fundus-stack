@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -19,7 +19,7 @@ import { applicationsTenantOf } from "./applicationsTenantOf.ts";
 export async function readApplication(
   context: RequestContext,
   input: ApplicationIdInput,
-): Promise<IResult<Application, RequestError>> {
+): Promise<IResult<Application, IRequestError>> {
   const tenant = await applicationsTenantOf(context);
   if (!tenant.isOk) return tenant;
   const application = await withTenantTransaction(context, {

@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -60,7 +60,7 @@ export default defineHandler({
     }),
     idempotency(),
     operationResponses({
-      "201": { contentType: jsonApiMediaType, schema: teamsDocumentSchema, headers: ["ETag"] },
+      "201": { contentType: JSON_API_MEDIA_TYPE, schema: teamsDocumentSchema, headers: ["ETag"] },
     }),
   ],
   handler: async (event) => {
@@ -71,7 +71,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, createTeamHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: teamsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

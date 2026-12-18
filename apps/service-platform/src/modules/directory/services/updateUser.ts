@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
@@ -22,7 +22,7 @@ import { applyUserUpdate } from "./applyUserUpdate.ts";
 export async function updateUser(
   context: RequestContext,
   input: UpdateUserInput,
-): Promise<IResult<User, RequestError>> {
+): Promise<IResult<User, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: input.userId });

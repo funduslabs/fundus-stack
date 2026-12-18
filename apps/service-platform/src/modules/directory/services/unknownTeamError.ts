@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `422` of a team in `relationships.teams` that does not exist.
@@ -6,7 +6,7 @@ import type { RequestError } from "@fundusstack/server";
  * @param index - The position of the team in the linkage.
  * @returns The error.
  */
-export function unknownTeamError(index: number): RequestError {
+export function unknownTeamError(index: number): IRequestError {
   return {
     code: "validation_failed",
     detail: "The team does not exist.",

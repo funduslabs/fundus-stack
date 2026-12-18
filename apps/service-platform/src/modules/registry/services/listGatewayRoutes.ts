@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -22,7 +22,7 @@ import { routingServiceOf } from "./routingServiceOf.ts";
 export async function listGatewayRoutes(
   context: RequestContext,
   query: ListGatewayRoutesQuery,
-): Promise<IResult<ListPage<GatewayRoute>, RequestError>> {
+): Promise<IResult<IListPage<GatewayRoute>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const service = routingServiceOf(context);

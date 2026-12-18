@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
@@ -17,7 +17,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
 export async function activeTenantOf(
   tenantId: string,
   options: { readonly beingDeleted?: boolean } = {},
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const tenant = await findTenantById({ tenantId });
   const confirming = options.beingDeleted === true && tenant?.status === "being_deleted";
   if (tenant === undefined || (tenant.status !== "active" && !confirming)) {

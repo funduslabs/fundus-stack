@@ -1,11 +1,11 @@
 import type { SpanContext } from "@opentelemetry/api";
-import type { Traceparent } from "../interfaces/Traceparent.ts";
+import type { ITraceparent } from "../interfaces/ITraceparent.ts";
 
 /**
  * The span context of a caller's or publisher's `traceparent`, as the
  * parent or link of a span this service starts.
  */
-export function remoteSpanContextOf(parent: Traceparent): SpanContext {
+export function remoteSpanContextOf(parent: ITraceparent): SpanContext {
   return {
     traceId: parent.traceId,
     spanId: parent.parentSpanId,

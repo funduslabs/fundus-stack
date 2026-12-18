@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -37,7 +37,7 @@ const ACCESS_TOKEN_PREFIX = "fcat_";
 export async function issueServiceAccountToken(
   context: RequestContext,
   input: IssueServiceAccountTokenInput,
-): Promise<IResult<ServiceAccountAccessToken, RequestError>> {
+): Promise<IResult<ServiceAccountAccessToken, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { body, account } = input;
@@ -72,7 +72,7 @@ export async function issueServiceAccountToken(
 async function receiverOf(
   context: RequestContext,
   args: { readonly tenant: Tenant; readonly input: IssueServiceAccountTokenInput },
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const { tenant, input } = args;
   if (input.body.resource !== undefined && input.body.resource !== `urn:fundus:tenant:${tenant.id}`) {
     return err(oauthError("invalid_target", "resource names another tenant than the host."));

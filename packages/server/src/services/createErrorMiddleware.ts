@@ -1,6 +1,6 @@
 import { type Middleware, onError } from "h3";
 import { createErrorHandler } from "./createErrorHandler.ts";
-import type { ErrorHandlerInput } from "../interfaces/ErrorHandlerInput.ts";
+import type { IErrorHandlerSettings } from "../interfaces/IErrorHandlerSettings.ts";
 
 /**
  * Creates the Nitro middleware that answers every error of the routes and
@@ -12,6 +12,6 @@ import type { ErrorHandlerInput } from "../interfaces/ErrorHandlerInput.ts";
  * @param input - How to find the application of a request.
  * @returns The middleware.
  */
-export function createErrorMiddleware(input: ErrorHandlerInput): Middleware {
+export function createErrorMiddleware(input: IErrorHandlerSettings): Middleware {
   return onError(createErrorHandler(input));
 }

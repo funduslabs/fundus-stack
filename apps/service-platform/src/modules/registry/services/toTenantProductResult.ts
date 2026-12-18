@@ -1,4 +1,4 @@
-import { applySparseFieldsets, createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { applySparseFieldsets, createResourceDocument, type IOperationResult } from "@fundusstack/server";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
 import { tenantProductEtagOf } from "./tenantProductEtagOf.ts";
 import { toTenantProductResource } from "./toTenantProductResource.ts";
@@ -12,7 +12,7 @@ export function toTenantProductResult(input: {
   readonly tenantId: string;
   readonly view: TenantProductView;
   readonly fieldsets?: Parameters<typeof applySparseFieldsets>[0]["fieldsets"];
-}): OperationResult {
+}): IOperationResult {
   const resource = toTenantProductResource(input.tenantId, input.view);
   return {
     status: input.status,

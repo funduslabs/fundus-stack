@@ -1,5 +1,5 @@
 import { isSpiceDbInvalidArgument, type ISpiceDbError } from "@fundusstack/authz";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 
@@ -12,7 +12,7 @@ import { invalidRequestError } from "./invalidRequestError.ts";
  * @param error - The error of the call.
  * @returns The error.
  */
-export function spiceDbQuestionError(error: ISpiceDbError): RequestError {
+export function spiceDbQuestionError(error: ISpiceDbError): IRequestError {
   if (isSpiceDbInvalidArgument(error)) {
     return invalidRequestError("The schema has no such resource type, permission or relation.");
   }

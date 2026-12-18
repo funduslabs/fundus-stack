@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { userinfoOf } from "./userinfoOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 
@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  */
 export async function getUserinfoHandler(
   context: RequestContext,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const claims = await userinfoOf(context);
   if (!claims.isOk) return claims;
   return ok({ status: 200, document: claims.value, headers: { "cache-control": "no-store" } });

@@ -2,11 +2,11 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
-  type JsonApiResource,
-  type OperationResult,
+  type IJsonApiResource,
+  type IOperationResult,
   parseFieldsets,
   parseInclude,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
@@ -26,14 +26,16 @@ import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
 export async function listRolesHandler(
   context: RequestContext,
   input: ListRolesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   if (!include.isOk) return include;
   const listed = await listRoles(context, input.query);
   if (!listed.isOk) return listed;
   const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  const included: IResult<JsonApiResource[] | undefined, RequestError> = include.value.includes("permissions")
+  const included: IResult<IJsonApiResource[] | undefined, IRequestError> = include.value.includes(
+    "permissions",
+  )
     ? await toIncludedPermissions(context, { permissionIds: page.rows.flatMap((role) => role.permissionIds) })
     : ok(undefined);
   if (!included.isOk) return included;

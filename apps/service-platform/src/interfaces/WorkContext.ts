@@ -1,5 +1,5 @@
 import type { ILogger } from "@fundusstack/core";
-import type { TraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server";
 
 /**
  * What a piece of work runs with besides the shared objects of `clients/`:
@@ -15,5 +15,5 @@ export interface WorkContext {
    * the handling of an event or a delivery attempt (`tracedContextOf`);
    * absent at start and in a server command.
    */
-  readonly trace?: TraceContext;
+  readonly trace?: ITraceContext;
 }

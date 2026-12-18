@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { readCookie, type OperationResult, type RequestError } from "@fundusstack/server";
+import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { verifyEmailCodeSignIn } from "./verifyEmailCodeSignIn.ts";
@@ -17,7 +17,7 @@ import type { VerifyEmailCodeSignInRequest } from "../interfaces/VerifyEmailCode
 export async function verifyEmailCodeSignInHandler(
   context: RequestContext,
   input: VerifyEmailCodeSignInRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await verifyEmailCodeSignIn(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),

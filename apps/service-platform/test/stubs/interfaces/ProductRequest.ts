@@ -1,4 +1,4 @@
-import type { PlatformJwtVerification } from "@fundusstack/server";
+import type { IPlatformJwtVerification } from "@fundusstack/server";
 
 /**
  * A request the stub product received.
@@ -15,5 +15,5 @@ export interface ProductRequest {
   /** The bearer token as received, which the product may forward to the platform. */
   readonly bearer?: string;
   /** The check of the bearer token; absent without `Authorization: Bearer`. */
-  readonly token?: PlatformJwtVerification;
+  readonly token?: IPlatformJwtVerification;
 }

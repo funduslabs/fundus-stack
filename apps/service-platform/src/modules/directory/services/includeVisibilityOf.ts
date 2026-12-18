@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { IncludeVisibility } from "../interfaces/IncludeVisibility.ts";
@@ -16,7 +16,7 @@ import type { IncludeVisibility } from "../interfaces/IncludeVisibility.ts";
 export async function includeVisibilityOf(
   context: RequestContext,
   include: readonly string[],
-): Promise<IResult<IncludeVisibility, RequestError>> {
+): Promise<IResult<IncludeVisibility, IRequestError>> {
   const access = await hasTenantPermission(context, { permission: "platform.view_access" });
   if (!access.isOk) return access;
   const directory = await hasTenantPermission(context, { permission: "platform.view_directory" });

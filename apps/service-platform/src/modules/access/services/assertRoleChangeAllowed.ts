@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RolesUpdateDocument } from "../interfaces/RolesUpdateDocument.ts";
 import type { Role } from "../../../interfaces/Role.ts";
 import type { RoleChanges } from "../interfaces/RoleChanges.ts";
@@ -18,7 +18,7 @@ export function assertRoleChangeAllowed(
   role: Role,
   document: RolesUpdateDocument,
   changes: RoleChanges,
-): IResult<void, RequestError> {
+): IResult<void, IRequestError> {
   const { attributes, relationships } = document.data;
   if (role.builtIn === "owner" && (attributes !== undefined || relationships !== undefined)) {
     return err(builtInRoleError("The owner role holds every permission and cannot be changed.", "/data"));

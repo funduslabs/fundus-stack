@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toProductResource } from "./toProductResource.ts";
 import { listProducts } from "./listProducts.ts";
@@ -19,7 +19,7 @@ import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
 export async function listProductsHandler(
   context: RequestContext,
   input: ListProductsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listProducts(context, input.query);
   if (!listed.isOk) return listed;
   const page = listed.value;

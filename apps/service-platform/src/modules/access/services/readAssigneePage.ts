@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AssigneePageInput } from "../interfaces/AssigneePageInput.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
@@ -17,7 +17,7 @@ import { listTargetAssignmentRows } from "../../../repositories/listTargetAssign
 export async function readAssigneePage(
   _context: RequestContext,
   input: AssigneePageInput,
-): Promise<IResult<ListPage<Assignment>, RequestError>> {
+): Promise<IResult<IListPage<Assignment>, IRequestError>> {
   return readListPage({
     query: input.query,
     sortable: [],

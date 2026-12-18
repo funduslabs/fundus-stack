@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -11,7 +11,7 @@ import type { TenantProductView } from "../interfaces/TenantProductView.ts";
  * for a disabled one whose data is not deleted yet, when it was disabled and
  * how far the final deletion is.
  */
-export function toTenantProductResource(tenantId: string, view: TenantProductView): JsonApiResource {
+export function toTenantProductResource(tenantId: string, view: TenantProductView): IJsonApiResource {
   const { product } = view;
   const manifest = product.manifest;
   return {

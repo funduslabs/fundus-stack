@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -28,7 +28,7 @@ import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
 export async function updateWebhookSubscription(
   context: RequestContext,
   input: UpdateWebhookSubscriptionInput,
-): Promise<IResult<WebhookSubscription, RequestError>> {
+): Promise<IResult<WebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { id, attributes } = input.document.data;
@@ -47,7 +47,7 @@ async function changeSubscription(
   context: RequestContext,
   transaction: TenantTransaction,
   input: UpdateWebhookSubscriptionInput,
-): Promise<IResult<WebhookSubscription, RequestError>> {
+): Promise<IResult<WebhookSubscription, IRequestError>> {
   const current = await lockCurrentSubscription(context, transaction, input);
   if (!current.isOk) return current;
   const plan = subscriptionChangesOf(current.value, input.document.data.attributes);

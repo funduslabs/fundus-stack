@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type RequestError, toHttpError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
@@ -22,7 +22,7 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * its user) and the member of the answer that holds it.
  */
 const LOOKUPS: Readonly<
-  Record<string, (context: OperationsContext) => Promise<IResult<object, RequestError>>>
+  Record<string, (context: OperationsContext) => Promise<IResult<object, IRequestError>>>
 > = {
   "customer-services": async (context) => {
     const services = await lookupCustomerServices(context);
@@ -53,7 +53,7 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
 } as const;
 
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
-async function lookupAddress(context: OperationsContext): Promise<IResult<Response, RequestError>> {
+async function lookupAddress(context: OperationsContext): Promise<IResult<Response, IRequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host)) return ok(Response.json({ address: "operator" }));
   const tenant = await findTenantByHost({ host });
@@ -68,7 +68,7 @@ async function lookupAddress(context: OperationsContext): Promise<IResult<Respon
 async function lookupWayOutCaller(
   context: OperationsContext,
   request: Request,
-): Promise<IResult<Response, RequestError>> {
+): Promise<IResult<Response, IRequestError>> {
   const token = readBearerToken(request);
   const caller =
     token === undefined ? undefined : await context.httpOperations.authenticateWayOutCaller(context, token);
@@ -120,7 +120,7 @@ export const lookupMiddleware: Middleware = async (event, next) => {
 };
 
 /** The answer to the lookup `kind`. */
-async function answerLookup(event: H3Event, kind: string): Promise<IResult<Response, RequestError>> {
+async function answerLookup(event: H3Event, kind: string): Promise<IResult<Response, IRequestError>> {
   if (event.req.method !== "GET") {
     return err({
       code: "method_not_allowed",

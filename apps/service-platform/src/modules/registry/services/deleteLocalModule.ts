@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -21,7 +21,7 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
 export async function deleteLocalModule(
   context: RequestContext,
   input: DeleteLocalModuleInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;
   const { tenantId, userId } = owner.value;

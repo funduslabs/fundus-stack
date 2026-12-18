@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, readCookie, type RequestError, sessionCookieNames } from "@fundusstack/server";
+import { readBearerToken, readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { OperationsContext } from "../interfaces/OperationsContext.ts";
 
@@ -33,7 +33,7 @@ export async function authenticateCredential(
   context: OperationsContext,
   schemes: ReadonlySet<string>,
   audience = "platform",
-): Promise<IResult<Principal | undefined, RequestError>> {
+): Promise<IResult<Principal | undefined, IRequestError>> {
   const userSession = await authenticateUserSession(context, schemes);
   if (!userSession.isOk) return userSession;
   const principal = userSession.value ?? (await authenticateBearer(context, schemes, audience));
@@ -54,8 +54,8 @@ function identified(context: OperationsContext, principal: Principal): Principal
 async function authenticateUserSession(
   context: OperationsContext,
   schemes: ReadonlySet<string>,
-): Promise<IResult<Principal | undefined, RequestError>> {
-  const token = readCookie(context.request, sessionCookieNames.user);
+): Promise<IResult<Principal | undefined, IRequestError>> {
+  const token = readCookie(context.request, SESSION_COOKIE_NAMES.user);
   if (!schemes.has("sessionCookie") || context.tenant === undefined || token === undefined) {
     return ok(undefined);
   }
@@ -101,8 +101,8 @@ async function authenticateBearer(
 async function authenticateOperatorSession(
   context: OperationsContext,
   schemes: ReadonlySet<string>,
-): Promise<IResult<Principal | undefined, RequestError>> {
-  const token = readCookie(context.request, sessionCookieNames.operator);
+): Promise<IResult<Principal | undefined, IRequestError>> {
+  const token = readCookie(context.request, SESSION_COOKIE_NAMES.operator);
   if (
     !schemes.has("operatorSession") ||
     !context.httpOperations.servesOperators(context) ||

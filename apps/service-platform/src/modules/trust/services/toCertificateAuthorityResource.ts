@@ -1,12 +1,12 @@
 import { X509Certificate } from "node:crypto";
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 
 /**
  * Turns the certificate of a tenant's authority into its
  * `certificate-authorities` resource: the PEM, its subject, its SHA-256
  * fingerprint and how long it is valid. The private key is no part of it.
  */
-export function toCertificateAuthorityResource(tenantId: string, certificate: string): JsonApiResource {
+export function toCertificateAuthorityResource(tenantId: string, certificate: string): IJsonApiResource {
   const parsed = new X509Certificate(certificate);
   return {
     type: "certificate-authorities",

@@ -1,6 +1,6 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { EnabledNamespacesInput } from "../interfaces/EnabledNamespacesInput.ts";
 import { toEnabledRelationship } from "./toEnabledRelationship.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -16,7 +16,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  */
 export async function enabledNamespacesOf(
   input: EnabledNamespacesInput,
-): Promise<IResult<ReadonlySet<string>, RequestError>> {
+): Promise<IResult<ReadonlySet<string>, IRequestError>> {
   const installed = useProductRegistry().products.filter((product) =>
     input.namespaces.includes(product.namespace),
   );

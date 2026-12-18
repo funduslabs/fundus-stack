@@ -13,37 +13,37 @@ service answers the same way (request ids, error formats,
 context of the event from the service (`applicationOf`).
 
 The sections below list the functions. The types next to them are the
-application context (`ServerApplication`, `HttpApplication`, `ServerSettings`,
-`BuildInfo`, `ReadinessCheck`, `RequestFields`, `TraceContext`), the
-idempotency store (`IdempotencyStore`, `IdempotencyRecord`), outbound connections
-(`AddressGuard`, `AddressGuardInput`, `CheckedAgentInput`, `ProtectedAddressGuard`,
-`ProtectedAddressGuardInput`), telemetry
-(`Telemetry`, `TelemetryConfig`), the platform JWT (`PlatformCaller`,
-`PlatformJwtClaims`, `PlatformJwtVerifier`), the JSON:API documents
-(`ResourceDocument`, `CollectionDocument`, `ErrorDocument`, `ListQuery`,
-`ListPage`, `CursorPage`, …) and the inputs of each function.
+application context (`IServerApplication`, `IHttpApplication`, `IServerSettings`,
+`IBuildInfo`, `IReadinessCheck`, `IRequestFields`, `ITraceContext`), the
+idempotency store (`IIdempotencyStore`, `IIdempotencyRecord`), outbound connections
+(`IAddressGuard`, `ICreateAddressGuardArgs`, `ICreateAgentArgs`, `IProtectedAddressGuard`,
+`ICreateProtectedAddressGuardArgs`), telemetry
+(`ITelemetry`, `ITelemetryConfig`), the platform JWT (`IPlatformCaller`,
+`IPlatformJwtClaims`, `IPlatformJwtVerifier`), the JSON:API documents
+(`IResourceDocument`, `ICollectionDocument`, `IErrorDocument`, `IListQuery`,
+`IListPage`, `ICursorPage`, …) and the inputs of each function.
 
 ## Application context
 
 A service creates its application context once at start (in its Nitro
-plugin) and extends `ServerApplication`:
+plugin) and extends `IServerApplication`:
 
-| Field              | Purpose                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `logger`           | The service logger; every request gets a child with `requestId`, `traceId` and `spanId`                                     |
-| `build`            | `BuildInfo` reported by `/version`                                                                                          |
-| `readinessChecks`  | `ReadinessCheck`s run by `/health/ready`                                                                                    |
-| `idempotencyStore` | `IdempotencyStore` shared by every replica (`createValkeyIdempotencyStore`; `createMemoryIdempotencyStore` for one)         |
-| `server`           | `ServerSettings`: `validateResponses`, `trustedProxies`, `oauthErrors` (the OAuth codes)                                    |
-| `telemetry`        | `Telemetry` of `createTelemetry`: request spans and metrics (optional; without it requests are neither traced nor measured) |
+| Field              | Purpose                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `logger`           | The service logger; every request gets a child with `requestId`, `traceId` and `spanId`                                      |
+| `build`            | `IBuildInfo` reported by `/version`                                                                                          |
+| `readinessChecks`  | `IReadinessCheck`s run by `/health/ready`                                                                                    |
+| `idempotencyStore` | `IIdempotencyStore` shared by every replica (`createValkeyIdempotencyStore`; `createMemoryIdempotencyStore` for one)         |
+| `server`           | `IServerSettings`: `shouldValidateResponses`, `trustedProxies`, `oauthErrors` (the OAuth codes)                              |
+| `telemetry`        | `ITelemetry` of `createTelemetry`: request spans and metrics (optional; without it requests are neither traced nor measured) |
 
-`HttpApplication` is the part the middlewares read (logger, idempotency
+`IHttpApplication` is the part the middlewares read (logger, idempotency
 store, `server`).
 
 ## Errors
 
 Every function of this package that can fail returns an `IResult` of `@fundusstack/core` (07 Code style § 7.10);
-none throws. Its error is a `RequestError`: an `IError` (`code` of the registry, `detail`, `source`, `cause`) with
+none throws. Its error is a `IRequestError`: an `IError` (`code` of the registry, `detail`, `source`, `cause`) with
 what a response needs beyond one error object (`errors`, one error object each; `headers`; `log`, fields of the log
 entry of a server error). The response has the status of `ERROR_CODES[code]`.
 
@@ -65,7 +65,7 @@ The error handler also answers a thrown `Error` with a registry code, `status` a
 | `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address and URL; `X-Request-Id` and `traceresponse` on the response |
 | `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                        |
 | `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors     |
-| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `RequestError`                                    |
+| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `IRequestError`                                   |
 | `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them     |
 
 ```ts
@@ -87,29 +87,29 @@ proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
 | Export                 | Order | Purpose                                                                                                                                                                           |
 | ---------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the error log, the error handler and idempotency                                                         |
+| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `IErrorFormat` for the error log, the error handler and idempotency                                                        |
 | `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
-| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                             |
+| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `IOperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                            |
 
 `describeOperation` is a middleware. `runIdempotentRequest(event, next, input)` and `respondToOperation(event, next,
 input)` return an `IResult`, so a route runs them in a middleware of its own that throws the failure with
 `toHttpError` (see the example under product authentication). `respondToOperation` comes after `Idempotency-Key`, so the stored
-response is the written one. With `server.validateResponses` on (tests), a
+response is the written one. With `server.shouldValidateResponses` on (tests), a
 result with an undocumented status or a body that does not match its
-`ResponseDefinition` is a `500` `invalid_response` that names the problem
+`IResponseDefinition` is a `500` `invalid_response` that names the problem
 in the log.
 
 ## Log entries
 
 Behind a trusted proxy (`server.trustedProxies`: addresses, or networks in CIDR notation such as `10.0.0.0/8`), the client address is the last address of `X-Forwarded-For` that is
-not a trusted proxy, and the scheme of `RequestFields.url` is that of `X-Forwarded-Proto` (`http` or `https`): the
+not a trusted proxy, and the scheme of `IRequestFields.url` is that of `X-Forwarded-Proto` (`http` or `https`): the
 proxy, such as `service-gateway` over mutual TLS, knows the scheme the client used. Both headers of any other peer are
 ignored.
 
 The error handler logs every server error (`5xx` but `501`) once, as `request failed` with `code`, `operationId`
 and `error` (the `name`, `code` and stack trace of the cause); client errors are not logged. A function that throws
-does not log. `RequestFields.logger` carries `requestId`, `traceId` and `spanId` and, once whatever authenticates
-the request calls `RequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
+does not log. `IRequestFields.logger` carries `requestId`, `traceId` and `spanId` and, once whatever authenticates
+the request calls `IRequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
 fields see them too. `authenticateProductRequest` calls it.
 
 ## Input readers
@@ -123,7 +123,7 @@ fields see them too. `authenticateProductRequest` calls it.
 
 The readers take zod schemas, which coerce strings themselves
 (`z.coerce.number()`, `z.stringbool()`), and return an `IResult`. A handler returns an
-`OperationResult` (`createResourceResult`, …).
+`IOperationResult` (`createResourceResult`, …).
 
 ```ts
 export default defineHandler({
@@ -175,7 +175,7 @@ runs every request in a server span:
 
 - the span continues the caller's W3C `traceparent` (the platform proxy's
   span) or starts a new trace, and keeps the caller's sampling decision;
-- its ids are the request's `TraceContext`, so the log lines (`traceId`),
+- its ids are the request's `ITraceContext`, so the log lines (`traceId`),
   `traceresponse` and `formatTraceparent` for outgoing calls all name it;
 - it is named after the `operationId` of `describeOperation` (the method
   when no route matched) and carries `http.request.method`, `url.scheme`,
@@ -198,7 +198,7 @@ Work outside a request runs in a span of its own with `runInSpan`
 or other message, a delivery. With `traceparent`, such as the one an event
 carries, the span continues that trace as its child and links to it
 (§ 10.7 (3)); without, it starts a new one. The work gets the span's
-`TraceContext` to log and to send as `traceparent` (`formatTraceparent`)
+`ITraceContext` to log and to send as `traceparent` (`formatTraceparent`)
 with the calls it makes inside the installation; a rejection or a failed
 `IResult` marks the span failed. A service that receives an event links
 its handling the same way:
@@ -274,11 +274,11 @@ server-side request forgery with `createAddressGuard`:
 | Export                        | Purpose                                                                                                                                                                                                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `alwaysForbiddenNetworks`     | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), the metadata services outside link-local (`fd20:ce::254`, `100.100.100.200`, `192.0.0.192`, `168.63.129.16`), loopback, `0.0.0.0/8`, `::` |
-| `createAddressGuard`          | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests; `invalid_config` for an entry that is no address or network                                                               |
+| `createAddressGuard`          | `IAddressGuard` refusing those and the product's `forbidden` addresses or networks; `isLoopbackAllowed` for development and tests; `invalid_config` for an entry that is no address or network                                                          |
 | `resolveHostAddresses`        | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                                                                                                                                        |
-| `createProtectedAddressGuard` | `ProtectedAddressGuard`: `current(signal?)` is an `AddressGuard` that also refuses `protectedHosts`, resolved at start and periodically                                                                                                                 |
+| `createProtectedAddressGuard` | `IProtectedAddressGuard`: `current(signal?)` is an `IAddressGuard` that also refuses `protectedHosts`, resolved at start and periodically                                                                                                               |
 
-`AddressGuard` has `isForbidden(address)`, `checkHostAllowed(hostname)`
+`IAddressGuard` has `isForbidden(address)`, `checkHostAllowed(hostname)`
 (IP literals), `lookup` (for `net.connect`: forbidden addresses are removed
 before the connection picks one) and `createAgent({ protocol, ...agentOptions })`,
 an `http.Agent` or `https.Agent` whose every connection is checked on the
@@ -286,7 +286,7 @@ exact address dialled, so DNS rebinding between a check and the connection
 is not possible. `guardAgent(agent)` does the same to an agent made
 elsewhere, such as one that presents a client certificate; pass it before
 its first request. A refused connection fails with an `Error` with the code
-`outbound_address_forbidden` (`502`); `current(signal?)` of a `ProtectedAddressGuard` is an `IResult`, with
+`outbound_address_forbidden` (`502`); `current(signal?)` of a `IProtectedAddressGuard` is an `IResult`, with
 `outbound_guard_unavailable` before the protected hosts are first resolved. IPv4 written as IPv6 (`::ffff:…`,
 `::ffff:0:a.b.c.d`, `::a.b.c.d`, `64:ff9b::…` and the installation's own `nat64Prefixes`, as
 `/96` networks) is checked as IPv4. Private networks are not refused: a
@@ -300,7 +300,7 @@ get the last complete snapshot, a host that fails to resolve keeps its last
 known addresses, and a change yields a new guard. Before every protected
 host has been resolved once, `current` waits (abortable with `signal`) and
 then fails with `outbound_guard_unavailable` (`503`) rather than letting a
-request out unchecked. With `allowLoopback`, protected addresses on
+request out unchecked. With `isLoopbackAllowed`, protected addresses on
 loopback are allowed too.
 
 ```ts
@@ -317,7 +317,7 @@ loopback, cloud metadata addresses and the installation's own networks,
 presents the tenant's client certificate when the server asks for one, and
 writes an access log with the host of the call. Other private addresses are
 reached unless the installation blocks them, or the call sets
-`refusePrivateNetworks` (for a URL someone without an account entered; the
+`shouldRefusePrivateNetworks` (for a URL someone without an account entered; the
 gateway then also presents no client certificate).
 
 ```ts
@@ -334,11 +334,11 @@ const answer = await send("https://mcp.customer.example/mcp", {
 });
 ```
 
-| Export              | Purpose                                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, refusePrivateNetworks })` to the target's `Response`, or why there is none (`IError`) |
-| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                  |
-| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway |
+| Export              | Purpose                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, shouldRefusePrivateNetworks })` to the target's `Response`, or why there is none (`IError`) |
+| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                        |
+| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway       |
 
 Headers, credentials included, reach the target unchanged, and request and
 answer are streamed. No redirect is followed: it is returned as the answer
@@ -351,13 +351,13 @@ is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
 
 ## Idempotency stores
 
-| Export                         | Purpose                                                                                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createValkeyIdempotencyStore` | `IdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt`; `invalid_config` for a `service` that is no slug |
-| `createMemoryIdempotencyStore` | `IdempotencyStore` in the memory of one process                                                                                                             |
+| Export                         | Purpose                                                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createValkeyIdempotencyStore` | `IIdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt`; `invalid_config` for a `service` that is no slug |
+| `createMemoryIdempotencyStore` | `IIdempotencyStore` in the memory of one process                                                                                                             |
 
 `createValkeyIdempotencyStore({ valkey, service })` takes any client with
-the `IdempotencyValkey` commands (`set`, `get`, `del`), such as an
+the `IIdempotencyValkey` commands (`set`, `get`, `del`), such as an
 `iovalkey` or `ioredis` client, so this package does not depend on a
 driver. Keys are `fundus:idempotency:<service>:<key>`: `service` (e.g. the
 product slug) keeps the records of services that share one Valkey apart.
@@ -368,11 +368,11 @@ A product accepts only the JWT the platform mints for every forwarded
 request, an RFC 9068 access token, and takes the tenant and the principal
 only from it.
 
-| Export                       | Purpose                                                                                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPlatformJwtVerifier`  | Creates a `PlatformJwtVerifier` for the configured platform (`PlatformJwtVerifierInput`); never throws, returns `valid`, `invalid` or `unavailable` |
-| `authenticateProductRequest` | `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; else sets and returns the `PlatformCaller`       |
-| `readPlatformCaller`         | The `PlatformCaller` of the request: `sub`, `tenantId`, `act`, `clientId`                                                                           |
+| Export                       | Purpose                                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPlatformJwtVerifier`  | Creates a `IPlatformJwtVerifier` for the configured platform (`ICreatePlatformJwtVerifierArgs`); never throws, returns `valid`, `invalid` or `unavailable` |
+| `authenticateProductRequest` | `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; else sets and returns the `IPlatformCaller`             |
+| `readPlatformCaller`         | The `IPlatformCaller` of the request: `sub`, `tenantId`, `act`, `clientId`                                                                                 |
 
 What the verifier checks:
 

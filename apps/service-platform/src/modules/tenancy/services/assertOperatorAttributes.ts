@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantsUpdateDocument } from "../interfaces/TenantsUpdateDocument.ts";
 
 /** Attributes of a tenant that stay with the tenant's admins (`PATCH /organization`). */
@@ -15,7 +15,7 @@ const TENANT_ADMIN_ATTRIBUTES = ["defaultLocale", "settings"] as const;
  */
 export function assertOperatorAttributes(
   attributes: TenantsUpdateDocument["data"]["attributes"],
-): IResult<void, RequestError> {
+): IResult<void, IRequestError> {
   const refused = TENANT_ADMIN_ATTRIBUTES.find((name) => attributes[name] !== undefined);
   if (refused === undefined) return ok(undefined);
   return err({

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Agent } from "node:https";
 import { FundusError, type ILogger } from "@fundusstack/core";
 import { createClientAgent, createRenewingCertificate, type IRenewingCertificate } from "@fundusstack/mtls";
-import type { AddressGuard, ProtectedAddressGuard } from "@fundusstack/server";
+import type { IAddressGuard, IProtectedAddressGuard } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { InternalTransport } from "./interfaces/InternalTransport.ts";
 import type { TenantTransport } from "./interfaces/TenantTransport.ts";
@@ -32,12 +32,12 @@ export function createTenantTransport(input: {
   readonly transport: InternalTransport;
   readonly logger: ILogger;
   /** The address guard of the way out; absent without `gateway.wayOut`. */
-  readonly guard?: ProtectedAddressGuard;
+  readonly guard?: IProtectedAddressGuard;
 }): TenantTransport {
   const certificates = new Map<string, IRenewingCertificate>();
   const pools = new Map<
     string,
-    { readonly version: number; readonly guard: AddressGuard; readonly agent: Agent }
+    { readonly version: number; readonly guard: IAddressGuard; readonly agent: Agent }
   >();
   const retired = new Set<Agent>();
   const certificateOf = (tenantId: string): IRenewingCertificate => {

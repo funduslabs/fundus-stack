@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { writeProductRelationships } from "./writeProductRelationships.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateRelationshipUpdateRequest } from "../interfaces/CreateRelationshipUpdateRequest.ts";
@@ -12,7 +12,7 @@ import type { CreateRelationshipUpdateRequest } from "../interfaces/CreateRelati
 export async function createRelationshipUpdateHandler(
   context: RequestContext,
   input: CreateRelationshipUpdateRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const zedToken = await writeProductRelationships(context, { batch: input.body.data.attributes });
   if (!zedToken.isOk) return zedToken;
   return ok({

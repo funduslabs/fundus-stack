@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "../../../services/findCatalogPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -17,7 +17,7 @@ import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 export async function assertProductsEnabled(
   context: RequestContext,
   permissionIds: readonly string[],
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const products = new Set(permissionIds.flatMap((id) => findCatalogPermission(id)?.product ?? []));

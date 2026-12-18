@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ResolveTeamMembersInput } from "../interfaces/ResolveTeamMembersInput.ts";
 import type { TeamMemberReference } from "../interfaces/TeamMemberReference.ts";
@@ -19,7 +19,7 @@ import { findUserIds } from "../repositories/findUserIds.ts";
 export async function resolveNewTeamMembers(
   _context: RequestContext,
   input: ResolveTeamMembersInput,
-): Promise<IResult<TeamMemberReference[], RequestError>> {
+): Promise<IResult<TeamMemberReference[], IRequestError>> {
   const identifiers = input.document.data ?? [];
   const references = identifiers.map((identifier) => toTeamMemberReference(identifier));
   const idsOf = (memberType: TeamMemberReference["memberType"]): string[] =>

@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -32,7 +32,7 @@ import { parentIdOf } from "./parentIdOf.ts";
 export async function createTeam(
   context: RequestContext,
   input: CreateTeamInput,
-): Promise<IResult<Team, RequestError>> {
+): Promise<IResult<Team, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_teams" });
@@ -65,7 +65,7 @@ async function storeTeam(
   context: RequestContext,
   transaction: TenantTransaction,
   newTeam: NewTeam,
-): Promise<IResult<Team, RequestError>> {
+): Promise<IResult<Team, IRequestError>> {
   const team = await insertTeam(transaction, newTeam);
   if (team === undefined) return err(externalIdTakenError("team"));
   await enqueueRelationshipWrite(transaction, {

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RateLimitInput } from "../interfaces/RateLimitInput.ts";
 import { useRateLimitStore } from "../clients/useRateLimitStore.ts";
 
@@ -8,7 +8,7 @@ import { useRateLimitStore } from "../clients/useRateLimitStore.ts";
  * `Retry-After`, `RateLimit` and `RateLimit-Policy` once the window is used
  * up (ADR G-0012 §10).
  */
-export async function enforceRateLimit(input: RateLimitInput): Promise<IResult<void, RequestError>> {
+export async function enforceRateLimit(input: RateLimitInput): Promise<IResult<void, IRequestError>> {
   const now = Date.now();
   const counted = await useRateLimitStore().increment({ key: input.key, windowMs: input.windowMs, now });
   if (!counted.isOk) return counted;

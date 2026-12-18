@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { ISignServiceJwtArgs } from "../interfaces/ISignServiceJwtArgs.ts";
 import type { SignedJwt } from "../interfaces/SignedJwt.ts";
 import { SERVICE_JWT_SECONDS } from "../constants/SERVICE_JWT_SECONDS.ts";
@@ -12,7 +12,7 @@ import { signPlatformJwt } from "./signPlatformJwt.ts";
  * @param args - The claims of the token.
  * @returns The signed token, its `jti` and the id of its key.
  */
-export async function signServiceJwt(args: ISignServiceJwtArgs): Promise<IResult<SignedJwt, RequestError>> {
+export async function signServiceJwt(args: ISignServiceJwtArgs): Promise<IResult<SignedJwt, IRequestError>> {
   return signPlatformJwt({
     claims: {
       iss: args.issuer,

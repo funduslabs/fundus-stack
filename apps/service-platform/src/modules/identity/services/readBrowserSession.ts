@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { readCookie, type RequestError, sessionCookieNames } from "@fundusstack/server";
+import { readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { authenticateSession } from "../services/authenticateSession.ts";
 import type { BrowserSession } from "../interfaces/BrowserSession.ts";
@@ -14,8 +14,8 @@ import type { BrowserSession } from "../interfaces/BrowserSession.ts";
  */
 export async function readBrowserSession(
   context: RequestContext,
-): Promise<IResult<BrowserSession | undefined, RequestError>> {
-  const token = readCookie(context.request, sessionCookieNames.user);
+): Promise<IResult<BrowserSession | undefined, IRequestError>> {
+  const token = readCookie(context.request, SESSION_COOKIE_NAMES.user);
   const tenant = context.tenant;
   if (token === undefined || tenant === undefined) return ok(undefined);
   const authenticated = await authenticateSession(context, { realm: { kind: "user", tenant }, token });

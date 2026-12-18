@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
 import { confirmDeletionRow } from "../repositories/confirmDeletionRow.ts";
@@ -19,7 +19,7 @@ import { internalError } from "../../../services/internalError.ts";
 export async function confirmTenantDeletion(
   transaction: TenantTransaction,
   service: string,
-): Promise<IResult<DeletionConfirmationResult, RequestError>> {
+): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   if (tenant.status !== "being_deleted") {

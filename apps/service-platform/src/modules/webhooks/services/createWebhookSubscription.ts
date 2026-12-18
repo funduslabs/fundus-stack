@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -24,7 +24,7 @@ import { createEncryptedSecret } from "./createEncryptedSecret.ts";
 export async function createWebhookSubscription(
   context: RequestContext,
   input: CreateWebhookSubscriptionInput,
-): Promise<IResult<CreatedWebhookSubscription, RequestError>> {
+): Promise<IResult<CreatedWebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

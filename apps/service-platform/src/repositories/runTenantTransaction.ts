@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { formatTraceparent, type RequestError } from "@fundusstack/server";
+import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { TenantTransactionWork } from "../interfaces/TenantTransactionWork.ts";
@@ -23,10 +23,10 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * @param input - The tenant and the work.
  * @returns The value of the work, or why it failed.
  */
-export function runTenantTransaction<TValue, TError extends RequestError>(
+export function runTenantTransaction<TValue, TError extends IRequestError>(
   context: DatabaseContext,
   input: TenantTransactionWork<TValue, TError>,
-): Promise<IResult<TValue, TError | RequestError>> {
+): Promise<IResult<TValue, TError | IRequestError>> {
   return runTransaction(useDatabase(), async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);
     const revokedCredentialHashes: string[] = [];

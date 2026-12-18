@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -40,7 +40,7 @@ import { removeMemberships } from "./removeMemberships.ts";
 export async function deleteUser(
   context: RequestContext,
   input: DeleteUserInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
@@ -74,7 +74,7 @@ async function eraseUser(
   context: RequestContext,
   transaction: TenantTransaction,
   erasure: { readonly user: User; readonly input: DeleteUserInput },
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const { user, input } = erasure;
   const subject = { type: "user" as const, id: user.id };
   const removed = await input.access.removeSubjectAssignments(context, { transaction, subject });

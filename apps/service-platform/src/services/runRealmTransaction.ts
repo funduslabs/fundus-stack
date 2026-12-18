@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { RealmTransactionWork } from "../interfaces/RealmTransactionWork.ts";
@@ -13,9 +13,9 @@ import { partitionOf } from "./partitionOf.ts";
  * @param input - The realm and the work.
  * @returns The value of the work, or why it failed.
  */
-export function runRealmTransaction<TValue, TError extends RequestError>(
+export function runRealmTransaction<TValue, TError extends IRequestError>(
   context: RequestContext,
   input: RealmTransactionWork<TValue, TError>,
-): Promise<IResult<TValue, TError | RequestError>> {
+): Promise<IResult<TValue, TError | IRequestError>> {
   return runTenantTransaction(context, { tenantId: partitionOf(input.realm), work: input.work });
 }

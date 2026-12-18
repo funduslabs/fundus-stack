@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toClientRegistrationResponse } from "./toClientRegistrationResponse.ts";
 import { registerApplication } from "./registerApplication.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { RegisterClientRequest } from "../interfaces/RegisterClientRequest.
 export async function registerClientHandler(
   context: RequestContext,
   input: RegisterClientRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const registered = await registerApplication(context, input.body);
   if (!registered.isOk) return registered;
   return ok({

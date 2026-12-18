@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { listTenantProducts } from "./listTenantProducts.ts";
@@ -21,7 +21,7 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 export async function listTenantProductsHandler(
   context: RequestContext,
   input: ListTenantProductsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const { tenantId } = input.path;
   const listed = await listTenantProducts(context, {
     tenantId,

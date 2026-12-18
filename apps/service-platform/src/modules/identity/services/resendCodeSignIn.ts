@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { hashCode } from "../../../services/hashCode.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function resendCodeSignIn(
   context: RequestContext,
   input: SignInRequestInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const code = createEmailCode();
@@ -46,7 +46,7 @@ export async function resendCodeSignIn(
 async function renewCode(
   transaction: TenantTransaction,
   input: SignInRequestInput & { readonly codeHash: string },
-): Promise<IResult<SignIn, RequestError>> {
+): Promise<IResult<SignIn, IRequestError>> {
   const { durations } = usePlatformConfig();
   const current = await loadSignIn(transaction, input);
   if (!current.isOk) return current;

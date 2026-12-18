@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /** `/_modules/<slug>/<path>`. */
 const MODULE_FILE = /^\/_modules\/([a-z][a-z0-9-]*)\/(.+)$/u;
@@ -17,7 +17,7 @@ export function moduleFileOf(input: {
   readonly method: string;
   readonly path: string;
   readonly rawPath: string;
-}): IResult<{ readonly slug: string; readonly path: string }, RequestError> {
+}): IResult<{ readonly slug: string; readonly path: string }, IRequestError> {
   if (!isNormalizedPath(input.rawPath)) {
     return err({ code: "invalid_request", detail: "The path is not in normalized form." });
   }

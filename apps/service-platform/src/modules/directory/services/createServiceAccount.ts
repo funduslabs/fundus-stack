@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -34,7 +34,7 @@ import { serviceAccountNameTakenError } from "./serviceAccountNameTakenError.ts"
 export async function createServiceAccount(
   context: RequestContext,
   input: CreateServiceAccountInput,
-): Promise<IResult<ServiceAccount, RequestError>> {
+): Promise<IResult<ServiceAccount, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
@@ -53,7 +53,7 @@ async function storeServiceAccount(
   context: RequestContext,
   transaction: TenantTransaction,
   input: CreateServiceAccountInput,
-): Promise<IResult<ServiceAccount, RequestError>> {
+): Promise<IResult<ServiceAccount, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const owner = relationships.owner.data;
   if (!(await isActiveOwner(context, { transaction, owner }))) {

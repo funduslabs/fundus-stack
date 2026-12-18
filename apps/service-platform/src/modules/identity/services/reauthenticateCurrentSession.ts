@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { MfaCodeInput } from "../interfaces/MfaCodeInput.ts";
@@ -32,7 +32,7 @@ import { wrongCodeError } from "./wrongCodeError.ts";
 export async function reauthenticateCurrentSession(
   context: RequestContext,
   input: MfaCodeInput,
-): Promise<IResult<Session, RequestError>> {
+): Promise<IResult<Session, IRequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -52,7 +52,7 @@ async function confirmInTransaction(
   context: RequestContext,
   step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: MfaCodeInput,
-): Promise<IResult<ReauthenticationOutcome, RequestError>> {
+): Promise<IResult<ReauthenticationOutcome, IRequestError>> {
   const { transaction, realm } = step;
   const session = await loadCurrentSession(context, transaction);
   if (!session.isOk) return session;

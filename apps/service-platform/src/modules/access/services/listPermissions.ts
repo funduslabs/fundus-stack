@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import {
-  type ListPage,
+  type IListPage,
   pageRowsInMemory,
   parseFilters,
   readListPage,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -28,7 +28,7 @@ import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts
 export async function listPermissions(
   context: RequestContext,
   query: ListPermissionsInput,
-): Promise<IResult<ListPage<PermissionDefinition>, RequestError>> {
+): Promise<IResult<IListPage<PermissionDefinition>, IRequestError>> {
   const filters = parseFilters(query);
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;

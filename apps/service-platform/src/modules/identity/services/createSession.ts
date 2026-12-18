@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -24,7 +24,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function createSession(
   context: RequestContext,
   input: CreateSessionInput,
-): Promise<IResult<IssuedSession, RequestError>> {
+): Promise<IResult<IssuedSession, IRequestError>> {
   const token = createOpaqueToken();
   const now = new Date();
   const inserted = await insertSession(input.transaction, {

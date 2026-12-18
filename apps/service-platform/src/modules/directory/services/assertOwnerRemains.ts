@@ -1,6 +1,6 @@
 import { lookupSubjects } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";
@@ -24,7 +24,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 export async function assertOwnerRemains(
   context: RequestContext,
   input: TransactionInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const assignments = await listOwnerAssignments(context, input);
   if (!assignments.isOk) return assignments;
   const userIds = new Set<string>();
@@ -38,7 +38,7 @@ export async function assertOwnerRemains(
 }
 
 /** The users an owner assignment makes owners: its user, or the members of its team. */
-async function ownersOf(assignment: Assignment): Promise<IResult<string[], RequestError>> {
+async function ownersOf(assignment: Assignment): Promise<IResult<string[], IRequestError>> {
   if (assignment.subjectType === "user") return ok([assignment.subjectId]);
   if (assignment.subjectType !== "team") return ok([]);
   const members = await lookupSubjects(useSpiceDb(), {

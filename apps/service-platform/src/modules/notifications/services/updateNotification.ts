@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -19,7 +19,7 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function updateNotification(
   context: RequestContext,
   input: UpdateNotificationRequest,
-): Promise<IResult<{ notification: Notification; reader: NotificationReader }, RequestError>> {
+): Promise<IResult<{ notification: Notification; reader: NotificationReader }, IRequestError>> {
   const notificationId = input.path.id;
   const { id, attributes } = input.body.data;
   const document = checkDocumentId({ documentId: id, resourceId: notificationId });

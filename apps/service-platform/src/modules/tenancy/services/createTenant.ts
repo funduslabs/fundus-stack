@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -31,13 +31,13 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function createTenant(
   context: RequestContext,
   input: CreateTenantInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<TenantWithOwner | undefined, RequestError>> =>
+    work: async (transaction): Promise<IResult<TenantWithOwner | undefined, IRequestError>> =>
       insertTenantWithOwner({
         directory: input.directory,
         access: input.access,
@@ -74,7 +74,7 @@ export async function createTenant(
  * The address of the new tenant: the `host` the operator entered, or the
  * slug completed with `baseDomain`. The operator address belongs to no tenant.
  */
-function hostOf(input: CreateTenantInput): IResult<string, RequestError> {
+function hostOf(input: CreateTenantInput): IResult<string, IRequestError> {
   const { baseDomain, operatorAddress } = usePlatformConfig();
   const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
   if (host === undefined) {
@@ -96,7 +96,7 @@ function hostOf(input: CreateTenantInput): IResult<string, RequestError> {
 async function takenError(input: {
   readonly slug: string;
   readonly host: string;
-}): Promise<IResult<never, RequestError>> {
+}): Promise<IResult<never, IRequestError>> {
   if ((await findTenantBySlug(input.slug)) === undefined) return err(hostTaken(input.host));
   return err({
     code: "slug_taken",
@@ -111,7 +111,7 @@ function hostnameOf(address: string): string {
 }
 
 /** The `409` for an address another tenant or the operators use. */
-function hostTaken(host: string): RequestError {
+function hostTaken(host: string): IRequestError {
   return {
     code: "host_taken",
     detail: `The address ${host} is taken.`,

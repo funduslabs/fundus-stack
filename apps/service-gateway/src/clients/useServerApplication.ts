@@ -1,5 +1,5 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
-import { createMemoryIdempotencyStore, type ServerApplication } from "@fundusstack/server";
+import { createMemoryIdempotencyStore, type IServerApplication } from "@fundusstack/server";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
 import { createAppPlatformReadinessCheck } from "../forwarding/createAppPlatformReadinessCheck.ts";
 import { serviceBuild } from "../services/serviceBuild.ts";
@@ -14,7 +14,7 @@ import { useTelemetry } from "./useTelemetry.ts";
  * `app-platform`, an `Idempotency-Key` store in memory, the settings and
  * the telemetry.
  */
-export const useServerApplication: IMemoized<ServerApplication> = memoize(() => {
+export const useServerApplication: IMemoized<IServerApplication> = memoize(() => {
   const config = useGatewayConfig();
   const transport = useInternalTransport();
   return {
@@ -25,7 +25,7 @@ export const useServerApplication: IMemoized<ServerApplication> = memoize(() => 
       createAppPlatformReadinessCheck(config, transport),
     ],
     idempotencyStore: createMemoryIdempotencyStore(),
-    server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
+    server: { shouldValidateResponses: false, trustedProxies: config.http.trustedProxies },
     telemetry: useTelemetry(),
   };
 });

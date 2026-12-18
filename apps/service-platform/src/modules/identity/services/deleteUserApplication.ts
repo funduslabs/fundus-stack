@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
@@ -28,7 +28,7 @@ import { readUserApplication } from "./readUserApplication.ts";
 export async function deleteUserApplication(
   context: RequestContext,
   input: UserApplicationInput & IfMatchCondition,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
   if (!user.isOk) return user;
   const ifMatch = await checkUserApplicationIfMatch(context, input);
@@ -55,7 +55,7 @@ export async function deleteUserApplication(
 async function checkUserApplicationIfMatch(
   context: RequestContext,
   input: UserApplicationInput & IfMatchCondition,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   if (input.ifMatch === undefined) return ok(undefined);
   const authorized = await readUserApplication(context, input);
   if (!authorized.isOk) return authorized;

@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `422` `validation_failed` of one entry of the request document.
@@ -7,6 +7,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param pointer - The JSON pointer of the entry.
  * @returns The error.
  */
-export function validationError(detail: string, pointer: string): RequestError {
+export function validationError(detail: string, pointer: string): IRequestError {
   return { code: "validation_failed", detail, source: { pointer } };
 }

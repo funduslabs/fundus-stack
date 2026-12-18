@@ -1,5 +1,5 @@
 import type { IRelationship } from "@fundusstack/authz";
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
 /**
@@ -7,7 +7,7 @@ import { formatSubjectReference } from "./formatSubjectReference.ts";
  * alone identifies a relationship, so the id is that identifier,
  * `<resource>#<relation>@<subject>` (policy 08 § 8.7 (1)).
  */
-export function toRelationshipResource(relationship: IRelationship): JsonApiResource {
+export function toRelationshipResource(relationship: IRelationship): IJsonApiResource {
   const resource = formatSubjectReference(relationship.resource);
   const subject = formatSubjectReference(relationship.subject);
   return {

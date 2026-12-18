@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { SignIn } from "../interfaces/SignIn.ts";
 import { effectiveStatusOf } from "./effectiveStatusOf.ts";
 
@@ -14,7 +14,7 @@ import { effectiveStatusOf } from "./effectiveStatusOf.ts";
 export function assertSignInStatus(
   signIn: SignIn,
   allowed: readonly SignIn["status"][],
-): IResult<void, RequestError> {
+): IResult<void, IRequestError> {
   const status = effectiveStatusOf(signIn, new Date());
   if (allowed.includes(status)) return ok(undefined);
   return err({

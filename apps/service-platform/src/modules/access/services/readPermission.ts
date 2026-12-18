@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -19,7 +19,7 @@ import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
 export async function readPermission(
   context: RequestContext,
   input: PermissionIdInput,
-): Promise<IResult<PermissionDefinition, RequestError>> {
+): Promise<IResult<PermissionDefinition, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const permission = await findTenantPermission(context, { permissionId: input.permissionId });

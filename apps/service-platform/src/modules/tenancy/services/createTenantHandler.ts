@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { createTenant } from "./createTenant.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import type { CreateTenantRequest } from "../interfaces/CreateTenantRequest.ts";
 export async function createTenantHandler(
   context: RequestContext,
   input: CreateTenantRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await createTenant(context, {
     ...input.body.data.attributes,
     directory: input.directory,

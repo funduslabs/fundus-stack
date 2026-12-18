@@ -2,8 +2,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import { listAuthorizedResourceIds } from "./listAuthorizedResourceIds.ts";
@@ -18,7 +18,7 @@ import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorize
 export async function listAuthorizedResourcesHandler(
   context: RequestContext,
   input: ListAuthorizedResourcesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const listed = await listAuthorizedResourceIds(context, {
     query: input.query,

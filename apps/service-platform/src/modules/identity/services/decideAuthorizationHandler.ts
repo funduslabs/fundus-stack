@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAuthorizationResource } from "./toAuthorizationResource.ts";
 import { decideAuthorization } from "./decideAuthorization.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { DecideAuthorizationRequest } from "../interfaces/DecideAuthorizati
 export async function decideAuthorizationHandler(
   context: RequestContext,
   input: DecideAuthorizationRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const decided = await decideAuthorization(context, {
     authorizationId: input.path.id,
     approved: input.body.data.attributes.approved,

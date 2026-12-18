@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 
 /**
  * What `include` adds to a document of users.
@@ -7,5 +7,5 @@ export interface UserIncludes {
   /** The linkage of each user's requested relationships, by user id. */
   readonly relationships: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
   /** The related resources, once each. */
-  readonly included: readonly JsonApiResource[];
+  readonly included: readonly IJsonApiResource[];
 }

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -18,7 +18,7 @@ import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.
 export async function assertCustomerServiceAccount(
   context: RequestContext,
   input: ServiceAccountIdInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
   if (!permitted.isOk) return permitted;
   const resource = { type: "service_account", id: input.serviceAccountId };

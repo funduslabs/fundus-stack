@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { addTeamMembers } from "./addTeamMembers.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AddTeamMembersRequest } from "../interfaces/AddTeamMembersRequest.ts";
@@ -10,7 +10,7 @@ import type { AddTeamMembersRequest } from "../interfaces/AddTeamMembersRequest.
 export async function addTeamMembersHandler(
   context: RequestContext,
   input: AddTeamMembersRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await addTeamMembers(context, {
     access: input.access,
     teamId: input.path.id,

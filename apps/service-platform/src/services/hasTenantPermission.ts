@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import type { TenantPermissionInput } from "../interfaces/TenantPermissionInput.ts";
@@ -12,7 +12,7 @@ import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 export async function hasTenantPermission(
   context: RequestContext,
   input: TenantPermissionInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const tenant = context.tenant;
   if (tenant === undefined) return ok(false);
   return hasResourcePermission(context, {

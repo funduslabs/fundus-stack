@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { decodeCursor } from "./decodeCursor.ts";
-import type { CursorPage } from "../interfaces/CursorPage.ts";
-import type { PageQuery } from "../interfaces/PageQuery.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { ICursorPage } from "../interfaces/ICursorPage.ts";
+import type { IPageQuery } from "../interfaces/IPageQuery.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -10,7 +10,7 @@ const DEFAULT_PAGE_SIZE = 50;
  * Reads the cursor pagination parameters of a validated list query.
  * `page[after]` and `page[before]` together are a `400`.
  */
-export function parsePageParameters(query: PageQuery): IResult<CursorPage, RequestError> {
+export function parsePageParameters(query: IPageQuery): IResult<ICursorPage, IRequestError> {
   const after = query["page[after]"];
   const before = query["page[before]"];
   if (after !== undefined && before !== undefined) {

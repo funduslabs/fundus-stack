@@ -524,7 +524,7 @@ The template for a new operation is
    `@fundusstack/server`, take `readRequestContext(event)`, call the
    module's handler function (`(context, input: <Operation>Request)`, the
    input type in the module's `interfaces/`) and return its
-   `OperationResult`.
+   `IOperationResult`.
 
 A new event type, published by an operation or without a request, also goes
 into the root `x-fundus-events` of `openapi/components.json`.

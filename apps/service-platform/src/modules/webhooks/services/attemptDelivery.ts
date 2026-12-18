@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
@@ -22,7 +22,7 @@ import { signingSecretsOf } from "./signingSecretsOf.ts";
 export async function attemptDelivery(
   context: WorkContext,
   target: SubscriptionDeliveryTarget,
-): Promise<IResult<AttemptOutcome | undefined, RequestError>> {
+): Promise<IResult<AttemptOutcome | undefined, IRequestError>> {
   const secrets = await signingSecretsOf(target.subscription);
   if (!secrets.isOk) return secrets;
   const status = await withTenantTransaction(context, {

@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { readWebhookDelivery } from "./readWebhookDelivery.ts";
@@ -21,7 +21,7 @@ import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDelivery
 export async function getWebhookDeliveryHandler(
   context: RequestContext,
   input: GetWebhookDeliveryRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const read = await readWebhookDelivery(context, {
     deliveryId: input.path.id,
     include: input.query.include,

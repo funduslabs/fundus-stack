@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { productOfEventType } from "../../../services/productOfEventType.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -18,7 +18,7 @@ import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInpu
 export async function assertEnabledEventTypes(
   context: WorkContext,
   input: EnabledEventTypesInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const eventTypes = input.eventTypes ?? [];
   for (const [index, eventType] of eventTypes.entries()) {
     const product = productOfEventType(eventType);

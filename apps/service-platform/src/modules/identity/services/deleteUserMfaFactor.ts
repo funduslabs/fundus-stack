@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
@@ -31,7 +31,7 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 export async function deleteUserMfaFactor(
   context: RequestContext,
   input: UserFactorInput & IfMatchCondition,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {
@@ -69,7 +69,7 @@ async function assertActiveFactorRemovable(
   context: RequestContext,
   transaction: TenantTransaction,
   input: { readonly tenant: Tenant; readonly userId: string },
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;
   const user = await findUserById(transaction, { userId: input.userId });

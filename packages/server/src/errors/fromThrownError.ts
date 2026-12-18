@@ -1,6 +1,6 @@
 import { ERROR_CODES, isErrorCode } from "@fundusstack/core";
-import type { ErrorDetails } from "../interfaces/ErrorDetails.ts";
-import type { ResponseError } from "../interfaces/ResponseError.ts";
+import type { IErrorDetails } from "../interfaces/IErrorDetails.ts";
+import type { IResponseError } from "../interfaces/IResponseError.ts";
 
 /**
  * The response error of a thrown `Error` with a code of the registry, its
@@ -10,10 +10,10 @@ import type { ResponseError } from "../interfaces/ResponseError.ts";
  * @param value - What was thrown.
  * @returns The error, or `undefined` for any other value.
  */
-export function fromThrownError(value: unknown): ResponseError | undefined {
+export function fromThrownError(value: unknown): IResponseError | undefined {
   if (!(value instanceof Error) || !("code" in value) || !isErrorCode(value.code)) return undefined;
   const status = "status" in value && typeof value.status === "number" ? value.status : undefined;
-  const details: ErrorDetails =
+  const details: IErrorDetails =
     "details" in value && typeof value.details === "object" && value.details !== null ? value.details : {};
   return {
     code: value.code,

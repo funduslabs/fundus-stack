@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 export async function writeRoleChanges(
   context: RequestContext,
   input: RoleChangesWrite,
-): Promise<IResult<Role, RequestError>> {
+): Promise<IResult<Role, IRequestError>> {
   const { transaction, role, changes } = input;
   const row = await updateRoleRow(transaction, { roleId: role.id, ...changes });
   if (row === undefined) return err(notFoundError("The role"));

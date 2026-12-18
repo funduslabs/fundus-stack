@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `404` of a resource that does not exist, or that belongs to another
@@ -6,6 +6,6 @@ import type { RequestError } from "@fundusstack/server";
  * permission check on a resource of the caller's tenant is `403`
  * (`permissionMissingError`).
  */
-export function notFoundError(description: string): RequestError {
+export function notFoundError(description: string): IRequestError {
   return { code: "not_found", detail: `${description} does not exist.` };
 }

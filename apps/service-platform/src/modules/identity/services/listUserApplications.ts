@@ -4,8 +4,8 @@ import {
   parseFilters,
   parseInclude,
   readListPage,
-  type ListPage,
-  type RequestError,
+  type IListPage,
+  type IRequestError,
 } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
 export async function listUserApplications(
   context: RequestContext,
   input: ListUserApplicationsInput,
-): Promise<IResult<ListPage<AuthorizedApplication>, RequestError>> {
+): Promise<IResult<IListPage<AuthorizedApplication>, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   if (!include.isOk) return include;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });

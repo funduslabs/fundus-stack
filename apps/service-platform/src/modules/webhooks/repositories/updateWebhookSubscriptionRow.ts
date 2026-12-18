@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "../../../services/internalError.ts";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -14,7 +14,7 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 export async function updateWebhookSubscriptionRow(
   transaction: TenantTransaction,
   input: SubscriptionChangesInput,
-): Promise<IResult<WebhookSubscription, RequestError>> {
+): Promise<IResult<WebhookSubscription, IRequestError>> {
   const [subscription] = await transaction.database
     .update(webhooksSubscription)
     .set({ ...input.changes, updatedAt: new Date() })

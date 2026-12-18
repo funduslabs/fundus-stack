@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { verifyUserMfaFactor } from "./verifyUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -17,7 +17,7 @@ import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFact
 export async function verifyUserMfaFactorHandler(
   context: RequestContext,
   input: VerifyUserMfaFactorRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const activated = await verifyUserMfaFactor(context, {

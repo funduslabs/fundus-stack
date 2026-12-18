@@ -1,5 +1,5 @@
 import { readSchema } from "@fundusstack/authz";
-import type { ReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server";
 import { err, ok } from "@fundusstack/core";
 import { stepDoneOf } from "./stepDoneOf.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
@@ -10,7 +10,7 @@ import { useStartState } from "../clients/useStartState.ts";
  * Readiness of SpiceDB: the base schema was written and SpiceDB serves it
  * within the readiness timeout.
  */
-export function createSpiceDbReadinessCheck(): ReadinessCheck {
+export function createSpiceDbReadinessCheck(): IReadinessCheck {
   return {
     name: "spicedb:connection",
     check: async () => {

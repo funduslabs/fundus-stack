@@ -1,5 +1,5 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
-import type { ServerApplication } from "@fundusstack/server";
+import type { IServerApplication } from "@fundusstack/server";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { oAuthErrorSchema } from "../schemas/oAuthErrorSchema.ts";
 import { useIdempotencyStore } from "./useIdempotencyStore.ts";
@@ -13,7 +13,7 @@ import { useTelemetry } from "./useTelemetry.ts";
  * logger, the build, the readiness checks, the `Idempotency-Key` records,
  * the settings of `platform.http` and the telemetry.
  */
-export const useServerApplication: IMemoized<ServerApplication> = memoize(() => {
+export const useServerApplication: IMemoized<IServerApplication> = memoize(() => {
   const { http } = usePlatformConfig();
   return {
     logger: useLogger(),
@@ -21,7 +21,7 @@ export const useServerApplication: IMemoized<ServerApplication> = memoize(() => 
     readinessChecks: useReadinessChecks(),
     idempotencyStore: useIdempotencyStore(),
     server: {
-      validateResponses: http.validateResponses,
+      shouldValidateResponses: http.validateResponses,
       trustedProxies: http.trustedProxies,
       oauthErrors: { codes: oAuthErrorSchema.shape.error.options },
     },

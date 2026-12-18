@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -21,7 +21,7 @@ import { listWebhookSubscriptionRows } from "../repositories/listWebhookSubscrip
 export async function listWebhookSubscriptions(
   context: RequestContext,
   query: ListWebhookSubscriptionsQuery,
-): Promise<IResult<ListPage<WebhookSubscription>, RequestError>> {
+): Promise<IResult<IListPage<WebhookSubscription>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });

@@ -1,6 +1,6 @@
 import { ERROR_CODES } from "@fundusstack/core";
 import { createError, type HTTPError } from "h3";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**
  * Turns the error of a failed `IResult` into the error that a file route or
@@ -11,6 +11,6 @@ import type { RequestError } from "../interfaces/RequestError.ts";
  * @param error - Why the request fails.
  * @returns The `HTTPError` to throw.
  */
-export function toHttpError(error: RequestError): HTTPError {
+export function toHttpError(error: IRequestError): HTTPError {
   return createError({ status: ERROR_CODES[error.code].status, message: error.detail, data: error });
 }

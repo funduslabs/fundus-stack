@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetGatewayRouteRequest } from "../interfaces/GetGatewayRouteRequest.ts";
@@ -16,7 +16,7 @@ import { readGatewayRoute } from "./readGatewayRoute.ts";
 export async function getGatewayRouteHandler(
   context: RequestContext,
   input: GetGatewayRouteRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const gatewayRoute = await readGatewayRoute(context, { gatewayRouteId: input.path.id });
   if (!gatewayRoute.isOk) return gatewayRoute;
   return ok(

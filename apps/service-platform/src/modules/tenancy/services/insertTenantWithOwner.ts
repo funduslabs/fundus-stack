@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import type { InsertTenantWithOwnerInput } from "../interfaces/InsertTenantWithOwnerInput.ts";
@@ -18,7 +18,7 @@ import { insertTenant } from "../repositories/insertTenant.ts";
  */
 export async function insertTenantWithOwner(
   input: InsertTenantWithOwnerInput,
-): Promise<IResult<TenantWithOwner | undefined, RequestError>> {
+): Promise<IResult<TenantWithOwner | undefined, IRequestError>> {
   const { transaction, actor } = input;
   const tenant = await insertTenant(transaction, input.tenant);
   if (tenant === undefined) return ok(undefined);

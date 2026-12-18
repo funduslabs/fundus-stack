@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { HOST_HEADERS } from "../constants/HOST_HEADERS.ts";
 import { NONCE_PLACEHOLDER } from "../constants/NONCE_PLACEHOLDER.ts";
 import type { IServeHostPageArgs } from "../interfaces/IServeHostPageArgs.ts";
@@ -28,7 +28,7 @@ const PASSED_HEADERS = ["content-type", "content-length", "cache-control", "etag
  * @returns The answer; `not_found` for a file the build does not have,
  *   `bad_gateway` for any other answer but `200` and `304`.
  */
-export async function serveHostPage(args: IServeHostPageArgs): Promise<IResult<Response, RequestError>> {
+export async function serveHostPage(args: IServeHostPageArgs): Promise<IResult<Response, IRequestError>> {
   const answer = await fetchHostFile(args);
   if (!answer.isOk) return answer;
   const upstream = answer.value;

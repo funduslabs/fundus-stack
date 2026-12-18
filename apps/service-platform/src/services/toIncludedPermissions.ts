@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { JsonApiResource, RequestError } from "@fundusstack/server";
+import type { IJsonApiResource, IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "./findCatalogPermission.ts";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import { toPermissionResource } from "./toPermissionResource.ts";
 export async function toIncludedPermissions(
   context: RequestContext,
   input: IncludedPermissionsInput,
-): Promise<IResult<JsonApiResource[], RequestError>> {
+): Promise<IResult<IJsonApiResource[], IRequestError>> {
   const ids = [...new Set(input.permissionIds)];
   const ofCustomers = ids.some((id) => isCustomerServiceSlug(id.slice(0, Math.max(0, id.indexOf(".")))));
   const catalogue = ofCustomers ? await tenantCatalogPermissions(context, input) : undefined;

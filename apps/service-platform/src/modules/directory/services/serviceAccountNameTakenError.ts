@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `name_taken` of a name another service account of the
@@ -6,7 +6,7 @@ import type { RequestError } from "@fundusstack/server";
  *
  * @returns The error.
  */
-export function serviceAccountNameTakenError(): RequestError {
+export function serviceAccountNameTakenError(): IRequestError {
   return {
     code: "name_taken",
     detail: "Another service account of the organization has this name.",

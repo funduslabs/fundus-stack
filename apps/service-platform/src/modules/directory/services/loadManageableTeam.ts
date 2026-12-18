@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -18,7 +18,7 @@ import { lockTeam } from "../repositories/lockTeam.ts";
 export async function loadManageableTeam(
   context: RequestContext,
   input: TeamInTransactionInput,
-): Promise<IResult<Team, RequestError>> {
+): Promise<IResult<Team, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_teams" });
   if (!permitted.isOk) return permitted;
   const team = await lockTeam(input.transaction, { teamId: input.teamId });

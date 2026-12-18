@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -22,7 +22,7 @@ import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
 export async function listServiceAccounts(
   context: RequestContext,
   query: ListServiceAccountsInput,
-): Promise<IResult<ListPage<ServiceAccount>, RequestError>> {
+): Promise<IResult<IListPage<ServiceAccount>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const visibleIds = await lookupPermittedIds(context, {

@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 
@@ -10,7 +10,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 export function toPermissionResource(
   _context: RequestContext,
   permission: PermissionDefinition,
-): JsonApiResource {
+): IJsonApiResource {
   const self = `/api/platform/v1/organization/permissions/${permission.id}`;
   return {
     type: "permissions",

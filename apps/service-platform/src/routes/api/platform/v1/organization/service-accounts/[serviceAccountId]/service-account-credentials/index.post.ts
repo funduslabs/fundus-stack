@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -87,7 +87,7 @@ export default defineHandler({
     idempotency(),
     operationResponses({
       "201": {
-        contentType: jsonApiMediaType,
+        contentType: JSON_API_MEDIA_TYPE,
         schema: createServiceAccountCredentialResponse201Schema,
         headers: ["ETag"],
       },
@@ -103,7 +103,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, createServiceAccountCredentialHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: serviceAccountCredentialsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

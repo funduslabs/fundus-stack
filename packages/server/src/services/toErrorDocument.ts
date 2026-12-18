@@ -1,20 +1,20 @@
 import { STATUS_CODES } from "node:http";
-import type { ErrorDetail } from "../interfaces/ErrorDetail.ts";
-import type { ErrorDocument } from "../interfaces/ErrorDocument.ts";
-import type { ErrorObject } from "../interfaces/ErrorObject.ts";
-import type { ResponseError } from "../interfaces/ResponseError.ts";
+import type { IErrorDetail } from "../interfaces/IErrorDetail.ts";
+import type { IErrorDocument } from "../interfaces/IErrorDocument.ts";
+import type { IErrorObject } from "../interfaces/IErrorObject.ts";
+import type { IResponseError } from "../interfaces/IResponseError.ts";
 
 /**
  * Turns a response error into a JSON:API error document: one error object per
  * problem with `status`, `code`, `title` (the reason phrase), `detail`,
  * `source` and the trace id in `meta`.
  */
-export function toErrorDocument(error: ResponseError, traceId: string): ErrorDocument {
-  const problems: readonly ErrorDetail[] = error.errors ?? [
+export function toErrorDocument(error: IResponseError, traceId: string): IErrorDocument {
+  const problems: readonly IErrorDetail[] = error.errors ?? [
     { detail: error.detail, ...(error.source ? { source: error.source } : {}) },
   ];
   return {
-    errors: problems.map((problem): ErrorObject => ({
+    errors: problems.map((problem): IErrorObject => ({
       status: String(error.status),
       code: problem.code ?? error.code,
       title: STATUS_CODES[error.status] ?? "Error",

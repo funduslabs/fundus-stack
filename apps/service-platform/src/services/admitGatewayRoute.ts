@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { GatewayRouteAudience } from "../interfaces/GatewayRouteAudience.ts";
 import { lookupGatewayRoute } from "./lookupGatewayRoute.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 export async function admitGatewayRoute(
   caller: RequestContext,
   input: { readonly route: GatewayRouteAudience; readonly path: string },
-): Promise<IResult<Response, RequestError>> {
+): Promise<IResult<Response, IRequestError>> {
   const route = await lookupGatewayRoute(caller, input.route);
   if (!route.isOk) return route;
   if (route.value === undefined || caller.tenant === undefined) {

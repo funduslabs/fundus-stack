@@ -1,4 +1,4 @@
-import type { ReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server";
 import type { RealtimeHub } from "../interfaces/RealtimeHub.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useRealtimeHub } from "../clients/useRealtimeHub.ts";
@@ -6,7 +6,7 @@ import { useRealtimeHub } from "../clients/useRealtimeHub.ts";
 /**
  * Readiness of Valkey: it answers a `PING` within the readiness timeout.
  */
-export function createValkeyReadinessCheck(): ReadinessCheck {
+export function createValkeyReadinessCheck(): IReadinessCheck {
   return {
     name: "valkey:connection",
     check: () => withTimeout(useRealtimeHub(), usePlatformConfig().durations.readinessTimeout),

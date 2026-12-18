@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -25,11 +25,11 @@ const SYSTEM_ACTOR = { type: "system" } as const;
 export function markTenantReady(
   context: WorkContext,
   input: MarkTenantReadyInput,
-): Promise<IResult<boolean, RequestError>> {
+): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, waitForRelationships } = input;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<boolean, RequestError>> => {
+    work: async (transaction): Promise<IResult<boolean, IRequestError>> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
       if (current.status !== "setting_up") return ok(true);

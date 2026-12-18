@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import { parseFilters, readListPage, type ListPage, type RequestError } from "@fundusstack/server";
+import { parseFilters, readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import { applicationsTenantOf } from "./applicationsTenantOf.ts";
 export async function listApplications(
   context: RequestContext,
   query: ListApplicationsQuery,
-): Promise<IResult<ListPage<Application>, RequestError>> {
+): Promise<IResult<IListPage<Application>, IRequestError>> {
   const tenant = await applicationsTenantOf(context);
   if (!tenant.isOk) return tenant;
   const statuses = parseFilters(query)["status"] ?? [];

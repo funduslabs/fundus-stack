@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { resetOwnerAccessTenant } from "./resetOwnerAccessTenant.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { ResetOwnerAccessTenantRequest } from "../interfaces/ResetOwnerAcce
 export async function resetOwnerAccessTenantHandler(
   context: RequestContext,
   input: ResetOwnerAccessTenantRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await resetOwnerAccessTenant(context, {
     directory: input.directory,
     tenantId: input.path.id,

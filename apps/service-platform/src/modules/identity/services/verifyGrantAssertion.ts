@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, isUuid, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
@@ -31,7 +31,7 @@ const MAX_LIFETIME_SECONDS = 300;
 export async function verifyGrantAssertion(
   context: RequestContext,
   input: GrantAssertionInput,
-): Promise<IResult<GrantAssertionSubject, RequestError>> {
+): Promise<IResult<GrantAssertionSubject, IRequestError>> {
   const verified = await verifiedClaimsOf(context, input);
   if (!verified.isOk) return verified;
   const claims = verified.value;
@@ -54,7 +54,7 @@ export async function verifyGrantAssertion(
 async function verifiedClaimsOf(
   context: RequestContext,
   input: GrantAssertionInput,
-): Promise<IResult<JWTPayload, RequestError>> {
+): Promise<IResult<JWTPayload, IRequestError>> {
   const jwks = input.service.config.jwks;
   if (jwks === undefined) return err(refused());
   const verified = await attempt(() =>
@@ -78,6 +78,6 @@ function tenantOf(context: RequestContext, claims: JWTPayload): string | undefin
 }
 
 /** The one answer to every assertion that is not accepted. */
-function refused(): RequestError {
+function refused(): IRequestError {
   return oauthError("invalid_grant", "The assertion is not valid for this service.");
 }

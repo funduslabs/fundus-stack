@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { SubjectInTransactionInput } from "../../../interfaces/SubjectInTransactionInput.ts";
@@ -18,7 +18,7 @@ import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 export async function removeSubjectAssignments(
   context: RequestContext,
   input: SubjectInTransactionInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const assignments = await deleteSubjectAssignmentRows(input.transaction, input.subject);
   if (assignments.length === 0) return ok(undefined);
   const ownerRoleId = await ownerRoleIdOf(context, input);

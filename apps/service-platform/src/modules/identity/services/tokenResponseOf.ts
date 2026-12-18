@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TokenResponseInput } from "../interfaces/TokenResponseInput.ts";
@@ -17,7 +17,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function tokenResponseOf(
   context: RequestContext,
   input: TokenResponseInput,
-): Promise<IResult<UserTokenResponse, RequestError>> {
+): Promise<IResult<UserTokenResponse, IRequestError>> {
   const { grant, tokens } = input;
   const response: UserTokenResponse = {
     access_token: tokens.accessToken,

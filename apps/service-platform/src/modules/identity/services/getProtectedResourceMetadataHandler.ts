@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { protectedResourceMetadataOf } from "./protectedResourceMetadataOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetProtectedResourceMetadataRequest } from "../interfaces/GetProtectedResourceMetadataRequest.ts";
@@ -16,7 +16,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function getProtectedResourceMetadataHandler(
   context: RequestContext,
   input: GetProtectedResourceMetadataRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const metadata = protectedResourceMetadataOf(context, { path: `/${input.path.resourcePath}` });
   if (!metadata.isOk) return metadata;
   return ok({

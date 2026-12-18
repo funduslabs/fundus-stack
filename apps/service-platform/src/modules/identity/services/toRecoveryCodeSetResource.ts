@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
@@ -10,7 +10,7 @@ import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 export function toRecoveryCodeSetResource(
   _context: RequestContext,
   input: UserFactorInput & { readonly set: RecoveryCodeSet },
-): JsonApiResource {
+): IJsonApiResource {
   return {
     type: "recovery-code-sets",
     id: input.set.factorId,

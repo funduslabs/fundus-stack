@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { H3Event } from "h3";
 import { z } from "zod";
 import { createValidationError } from "../errors/createValidationError.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**
  * Reads the documented request headers of a file route; the schema's keys
@@ -17,7 +17,7 @@ import type { RequestError } from "../interfaces/RequestError.ts";
 export function readValidatedHeaders<TOutput>(
   event: H3Event,
   schema: z.ZodType<TOutput>,
-): IResult<TOutput, RequestError> {
+): IResult<TOutput, IRequestError> {
   const values = Object.fromEntries(event.req.headers);
   if (requiresIfMatch(schema) && values["if-match"] === undefined) {
     return err({

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListServiceAccountCredentialsRequest } from "../interfaces/ListServiceAccountCredentialsRequest.ts";
 import { credentialListResult } from "./credentialListResult.ts";
@@ -16,7 +16,7 @@ import { listServiceAccountCredentials } from "./listServiceAccountCredentials.t
 export async function listServiceAccountCredentialsHandler(
   context: RequestContext,
   input: ListServiceAccountCredentialsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listServiceAccountCredentials(context, {
     serviceAccountId: input.path.serviceAccountId,
     query: input.query,

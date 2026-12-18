@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -27,7 +27,7 @@ import { organizationChangesOf } from "./organizationChangesOf.ts";
 export async function updateOrganization(
   context: RequestContext,
   input: UpdateOrganizationInput,
-): Promise<IResult<Tenant, RequestError>> {
+): Promise<IResult<Tenant, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -37,7 +37,7 @@ export async function updateOrganization(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<Tenant, RequestError>> => {
+    work: async (transaction): Promise<IResult<Tenant, IRequestError>> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return err(internalError(`Tenant ${tenantId} vanished during the update.`));
       const matches = checkIfMatch({

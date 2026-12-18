@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -23,7 +23,7 @@ import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow
 export function suspendServiceAccountsOfOwner(
   context: WorkContext,
   input: OwnedServiceAccountsInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
     work: async (transaction) => {

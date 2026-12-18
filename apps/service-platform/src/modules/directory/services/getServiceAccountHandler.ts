@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { readServiceAccount } from "./readServiceAccount.ts";
@@ -20,7 +20,7 @@ import type { GetServiceAccountRequest } from "../interfaces/GetServiceAccountRe
 export async function getServiceAccountHandler(
   context: RequestContext,
   input: GetServiceAccountRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const serviceAccount = await readServiceAccount(context, { serviceAccountId: input.path.id });
   if (!serviceAccount.isOk) return serviceAccount;
   const includes = await serviceAccountIncludesOf(context, {

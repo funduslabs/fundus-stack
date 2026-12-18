@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `400` `invalid_request` of a question SpiceDB cannot answer: an
@@ -7,6 +7,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param detail - What SpiceDB cannot answer.
  * @returns The error.
  */
-export function invalidRequestError(detail: string): RequestError {
+export function invalidRequestError(detail: string): IRequestError {
   return { code: "invalid_request", detail };
 }

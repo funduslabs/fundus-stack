@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -22,7 +22,7 @@ export async function lockCurrentSubscription(
   context: RequestContext,
   transaction: TenantTransaction,
   input: CurrentSubscriptionInput,
-): Promise<IResult<WebhookSubscription, RequestError>> {
+): Promise<IResult<WebhookSubscription, IRequestError>> {
   const current = await lockWebhookSubscription(transaction, input);
   if (current === undefined) return err(notFoundError("The webhook subscription"));
   const fresh = checkIfMatch({

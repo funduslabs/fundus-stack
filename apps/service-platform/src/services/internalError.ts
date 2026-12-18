@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `500` `internal` of a state the service never expects, such as an
@@ -8,6 +8,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param reason - What went wrong, for the log.
  * @returns The error.
  */
-export function internalError(reason: string): RequestError {
+export function internalError(reason: string): IRequestError {
   return { code: "internal", detail: "The request could not be completed.", cause: new Error(reason) };
 }

@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "../interfaces/RequestError.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**
  * Decodes a cursor made by `encodeCursor`. A cursor that was not made by the
  * service is a `400` `invalid_request` for the named parameter.
  */
-export function decodeCursor(cursor: string, parameter: string): IResult<readonly unknown[], RequestError> {
+export function decodeCursor(cursor: string, parameter: string): IResult<readonly unknown[], IRequestError> {
   const values = parseCursor(cursor);
   if (values.isOk && Array.isArray(values.value) && values.value.length > 0) return ok(values.value);
   return err({

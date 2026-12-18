@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import { toSessionAttributes } from "./toSessionAttributes.ts";
@@ -7,7 +7,7 @@ import { toSessionAttributes } from "./toSessionAttributes.ts";
  * Turns a session of a user into its `sessions` resource, as listed under
  * the user; `links.self` is where it is revoked.
  */
-export function toUserSessionResource(context: RequestContext, session: Session): JsonApiResource {
+export function toUserSessionResource(context: RequestContext, session: Session): IJsonApiResource {
   return {
     type: "sessions",
     id: session.id,

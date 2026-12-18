@@ -1,6 +1,6 @@
 import { deleteRelationships, type IRelationshipDeletion, readSchema } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -22,7 +22,7 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
  *
  * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
-export async function deleteRetiredRelationships(): Promise<IResult<void, RequestError>> {
+export async function deleteRetiredRelationships(): Promise<IResult<void, IRequestError>> {
   const schema = await readSchema(useSpiceDb());
   const stored = schema.isOk ? schema.value : "";
   const filters: IRelationshipDeletion["filter"][] = [

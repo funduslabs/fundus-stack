@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
@@ -18,7 +18,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export async function readSignIn(
   context: RequestContext,
   input: SignInRequestInput,
-): Promise<IResult<SignInOutcome, RequestError>> {
+): Promise<IResult<SignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const signIn = await runRealmTransaction(context, {

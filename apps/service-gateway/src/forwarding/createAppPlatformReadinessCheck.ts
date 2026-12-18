@@ -1,4 +1,4 @@
-import type { ReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
@@ -14,7 +14,7 @@ import type { InternalTransport } from "../transport/interfaces/InternalTranspor
 export function createAppPlatformReadinessCheck(
   config: GatewayConfig,
   transport: InternalTransport,
-): ReadinessCheck {
+): IReadinessCheck {
   return {
     name: "app-platform:connection",
     check: async () => {

@@ -1,5 +1,5 @@
 import { err, type IResult } from "@fundusstack/core";
-import type { ListPage, RequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -23,7 +23,7 @@ import { holderFound } from "./holderFound.ts";
 export async function readHolderAssignments(
   context: RequestContext,
   input: HolderAssignmentsInput,
-): Promise<IResult<ListPage<Assignment>, RequestError>> {
+): Promise<IResult<IListPage<Assignment>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { holder } = input;

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "./findCatalogPermission.ts";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
@@ -15,7 +15,7 @@ import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 export async function findTenantPermission(
   context: RequestContext,
   input: CataloguePermissionInput,
-): Promise<IResult<PermissionDefinition | undefined, RequestError>> {
+): Promise<IResult<PermissionDefinition | undefined, IRequestError>> {
   const slug = input.permissionId.slice(0, Math.max(0, input.permissionId.indexOf(".")));
   if (!isCustomerServiceSlug(slug)) return ok(findCatalogPermission(input.permissionId));
   const catalogue = await tenantCatalogPermissions(context, input);

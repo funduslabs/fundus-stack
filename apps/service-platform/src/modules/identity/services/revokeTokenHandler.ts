@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { revokeOAuthToken } from "./revokeOAuthToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RevokeTokenRequest } from "../interfaces/RevokeTokenRequest.ts";
@@ -14,7 +14,7 @@ import type { RevokeTokenRequest } from "../interfaces/RevokeTokenRequest.ts";
 export async function revokeTokenHandler(
   context: RequestContext,
   input: RevokeTokenRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await revokeOAuthToken(context, { body: input.body });
   if (!revoked.isOk) return revoked;
   return ok({ status: 200, headers: { "cache-control": "no-store" } });

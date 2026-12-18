@@ -1,7 +1,7 @@
 import {
   createPlatformJwtVerifier,
-  type PlatformJwtVerification,
-  type PlatformJwtVerifier,
+  type IPlatformJwtVerification,
+  type IPlatformJwtVerifier,
 } from "@fundusstack/server";
 import { testBaseHost } from "../support/testBaseHost.ts";
 import { fetchServiceJson } from "./fetchServiceJson.ts";
@@ -15,7 +15,7 @@ const TEST_JWKS_MAX_AGE_MS = 1_000;
 const TEST_JWKS_REFRESH_INTERVAL_MS = 200;
 
 /** The verifier of each product slug, created on its first request and kept, as a product does. */
-const verifiers = new Map<string, PlatformJwtVerifier>();
+const verifiers = new Map<string, IPlatformJwtVerifier>();
 
 /**
  * Verifies a platform JWT the way a product does, with
@@ -24,7 +24,7 @@ const verifiers = new Map<string, PlatformJwtVerifier>();
  * test's `jwksMaxAge`, the issuer must be the one of the tenant `tenantId`
  * names and `aud` the product slug.
  */
-export function verifyPlatformJwt(input: PlatformJwtInput): Promise<PlatformJwtVerification> {
+export function verifyPlatformJwt(input: PlatformJwtInput): Promise<IPlatformJwtVerification> {
   let verifier = verifiers.get(input.product);
   if (verifier === undefined) {
     verifier = createPlatformJwtVerifier({

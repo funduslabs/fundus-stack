@@ -19,5 +19,5 @@ export interface IWayOutRequestInit {
    * tenant: for a URL that someone without an account entered, such as the
    * `jwks_uri` of an open client registration. Default `false`.
    */
-  readonly refusePrivateNetworks?: boolean;
+  readonly shouldRefusePrivateNetworks?: boolean;
 }

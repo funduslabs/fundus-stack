@@ -1,4 +1,4 @@
-import { type IdempotentRequestInput, runIdempotentRequest, toHttpError } from "@fundusstack/server";
+import { type IRunIdempotentRequestArgs, runIdempotentRequest, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { useIdempotencyStore } from "../clients/useIdempotencyStore.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -15,7 +15,7 @@ const SETTINGS = {
  * The middleware of `runIdempotentRequest` with the given settings, scoped
  * to the caller of the request; a failure is answered with `toHttpError`.
  */
-function idempotencyMiddleware(settings: Omit<IdempotentRequestInput, "scopeOf">): Middleware {
+function idempotencyMiddleware(settings: Omit<IRunIdempotentRequestArgs, "scopeOf">): Middleware {
   return async (event, next) => {
     const context = readRequestContext(event);
     if (!context.isOk) return toHttpError(context.error);

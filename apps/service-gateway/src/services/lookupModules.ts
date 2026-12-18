@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";
 import { presentedCredentialsOf } from "../exchange/presentedCredentialsOf.ts";
 import { callerOfToken } from "../forwarding/callerOfToken.ts";
@@ -24,13 +24,13 @@ const WITHHELD: readonly string[] = [
 ] as const;
 
 /** The answer to a request without a session that authenticates somebody. */
-const UNAUTHENTICATED: RequestError = {
+const UNAUTHENTICATED: IRequestError = {
   code: "unauthenticated",
   detail: "A valid session is required.",
 } as const;
 
 /** The answer when the platform answers the lookup with anything but the modules. */
-const NO_MODULES: RequestError = {
+const NO_MODULES: IRequestError = {
   code: "bad_gateway",
   detail: "service-platform sent no modules.",
 } as const;
@@ -47,7 +47,9 @@ const NO_MODULES: RequestError = {
  * @returns The lookup, `unauthenticated` without a valid session, or
  *   `bad_gateway` when the platform fails.
  */
-export async function lookupModules(args: ILookupModulesArgs): Promise<IResult<IModuleLookup, RequestError>> {
+export async function lookupModules(
+  args: ILookupModulesArgs,
+): Promise<IResult<IModuleLookup, IRequestError>> {
   const session = presentedCredentialsOf(args.fields.request, "platform").find(
     (credential) => credential.kind === "session",
   );

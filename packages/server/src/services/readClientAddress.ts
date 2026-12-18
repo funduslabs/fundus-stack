@@ -1,4 +1,4 @@
-import type { ClientAddressInput } from "../interfaces/ClientAddressInput.ts";
+import type { IProxiedRequest } from "../interfaces/IProxiedRequest.ts";
 import { isTrustedProxy } from "./isTrustedProxy.ts";
 import { normalizeAddress } from "./normalizeAddress.ts";
 import { socketAddressOf } from "./socketAddressOf.ts";
@@ -9,7 +9,7 @@ import { socketAddressOf } from "./socketAddressOf.ts";
  * networks in CIDR notation), the last
  * address in `X-Forwarded-For` that is not a trusted proxy.
  */
-export function readClientAddress(input: ClientAddressInput): string {
+export function readClientAddress(input: IProxiedRequest): string {
   const socket = socketAddressOf(input.request);
   const forwarded = input.request.headers.get("x-forwarded-for");
   if (forwarded === null || !isTrustedProxy(socket, input.trustedProxies)) return socket;

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import { invalidTokenError } from "../../../errors/invalidTokenError.ts";
  * @param context - The request.
  * @returns The claims, or `401` `invalid_token`.
  */
-export async function userinfoOf(context: RequestContext): Promise<IResult<UserinfoClaims, RequestError>> {
+export async function userinfoOf(context: RequestContext): Promise<IResult<UserinfoClaims, IRequestError>> {
   const principal = context.principal;
   if (
     principal?.type !== "user" ||

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInFailureInput } from "../interfaces/SignInFailureInput.ts";
@@ -15,7 +15,7 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 export async function recordSignInFailure(
   _context: RequestContext,
   input: SignInFailureInput,
-): Promise<IResult<VerificationResult, RequestError>> {
+): Promise<IResult<VerificationResult, IRequestError>> {
   const attemptsRemaining = Math.max(0, input.signIn.attemptsRemaining - 1);
   const updated = await updateSignIn(input.transaction, {
     signInId: input.signIn.id,

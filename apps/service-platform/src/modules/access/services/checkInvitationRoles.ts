@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,7 +20,7 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
 export async function checkInvitationRoles(
   context: RequestContext,
   input: InvitationRolesInput,
-): Promise<IResult<string[], RequestError>> {
+): Promise<IResult<string[], IRequestError>> {
   if (input.entries.length === 0) return ok([]);
   const managesAccess = await hasTenantPermission(context, { permission: "platform.manage_access" });
   if (!managesAccess.isOk) return managesAccess;

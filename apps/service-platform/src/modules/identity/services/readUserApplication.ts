@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -19,7 +19,7 @@ import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
 export async function readUserApplication(
   context: RequestContext,
   input: UserApplicationInput,
-): Promise<IResult<AuthorizedApplication, RequestError>> {
+): Promise<IResult<AuthorizedApplication, IRequestError>> {
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
   if (!user.isOk) return user;
   const rows = await readAuthorizedApplications(context, { userId: input.userId });

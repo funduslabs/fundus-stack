@@ -1,5 +1,5 @@
 import type { IError, IResult, ILogger } from "@fundusstack/core";
-import { createProtectedAddressGuard, type ProtectedAddressGuard } from "@fundusstack/server";
+import { createProtectedAddressGuard, type IProtectedAddressGuard } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import { ALWAYS_BLOCKED_NETWORKS } from "./ALWAYS_BLOCKED_NETWORKS.ts";
 import { PRIVATE_NETWORKS } from "./PRIVATE_NETWORKS.ts";
@@ -19,7 +19,7 @@ export function createWayOutGuard(input: {
   readonly config: GatewayConfig;
   readonly wayOut: NonNullable<GatewayConfig["wayOut"]>;
   readonly logger: ILogger;
-}): IResult<ProtectedAddressGuard, IError<"invalid_config">> {
+}): IResult<IProtectedAddressGuard, IError<"invalid_config">> {
   const { config, wayOut, logger } = input;
   const own = [config.platformUrl, ...(config.valkey === undefined ? [] : [config.valkey.url])];
   return createProtectedAddressGuard({

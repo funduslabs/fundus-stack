@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The error page of the authorization endpoint (`400` `invalid_request`,
@@ -9,6 +9,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param description - What is wrong with the request.
  * @returns The error.
  */
-export function authorizePageError(description: string): RequestError {
+export function authorizePageError(description: string): IRequestError {
   return { code: "invalid_request", detail: description };
 }

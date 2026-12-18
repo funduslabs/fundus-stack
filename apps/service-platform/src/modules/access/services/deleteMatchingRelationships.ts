@@ -1,6 +1,6 @@
 import { readRelationships } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { MatchingDeletionInput } from "../interfaces/MatchingDeletionInput.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
@@ -15,7 +15,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  */
 export async function deleteMatchingRelationships(
   input: MatchingDeletionInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const relationships = await readRelationships(useSpiceDb(), {
     filter: input.filter,
     consistency: { kind: "full" },

@@ -1,5 +1,5 @@
 import { err, ok, type IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -13,7 +13,7 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function readNotification(
   context: RequestContext,
   input: { readonly notificationId: string },
-): Promise<IResult<{ notification: Notification; reader: NotificationReader }, RequestError>> {
+): Promise<IResult<{ notification: Notification; reader: NotificationReader }, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

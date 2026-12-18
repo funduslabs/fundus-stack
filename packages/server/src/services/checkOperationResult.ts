@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "../interfaces/RequestError.ts";
-import type { ResultCheckInput } from "../interfaces/ResultCheckInput.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
+import type { ICheckOperationResultArgs } from "../interfaces/ICheckOperationResultArgs.ts";
 
 /**
  * Checks a handler result against the documented responses: the status
@@ -8,9 +8,9 @@ import type { ResultCheckInput } from "../interfaces/ResultCheckInput.ts";
  * checked). A mismatch is a `500` `invalid_response` that names the
  * problem in `log`, for the one log entry of the error handler.
  * Runs only when the server setting
- * `validateResponses` is on (the test configuration).
+ * `shouldValidateResponses` is on (the test configuration).
  */
-export function checkOperationResult(input: ResultCheckInput): IResult<void, RequestError> {
+export function checkOperationResult(input: ICheckOperationResultArgs): IResult<void, IRequestError> {
   const { result } = input;
   const definition = input.responses[String(result.status)];
   if (definition === undefined) {

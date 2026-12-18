@@ -2,8 +2,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -15,7 +15,7 @@ import { listNotifications } from "./listNotifications.ts";
 export async function listNotificationsHandler(
   context: RequestContext,
   input: ListNotificationsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listNotifications(context, input.query);
   if (!listed.isOk) return listed;
   const { page, reader } = listed.value;

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { customerServiceAccountTakenError } from "./customerServiceAccountTakenError.ts";
@@ -17,7 +17,7 @@ import { customerServiceAccountTakenError } from "./customerServiceAccountTakenE
 export async function claimCustomerServiceAccount(
   transaction: TenantTransaction,
   serviceAccountId: string | null | undefined,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   if (serviceAccountId === null || serviceAccountId === undefined) return ok(undefined);
   const owner = await findCustomerServiceOfAccount(transaction, { serviceAccountId });
   return owner === undefined ? ok(undefined) : err(customerServiceAccountTakenError());

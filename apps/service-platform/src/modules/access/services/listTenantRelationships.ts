@@ -1,6 +1,6 @@
 import type { IRelationship } from "@fundusstack/authz";
 import { type IResult, ok } from "@fundusstack/core";
-import type { ListPage, RequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -35,7 +35,7 @@ import { writableNamespacesOf } from "./writableNamespacesOf.ts";
 export async function listTenantRelationships(
   context: RequestContext,
   input: RelationshipsQueryInput,
-): Promise<IResult<ListPage<IRelationship>, RequestError>> {
+): Promise<IResult<IListPage<IRelationship>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.read_relationships" });
   if (!permitted.isOk) return permitted;
   const namespaces = await readableNamespacesOf(context);
@@ -74,7 +74,7 @@ export async function listTenantRelationships(
 /** The namespaces the caller may read: every one (`undefined`) with `platform.view_access`, else those it may write. */
 async function readableNamespacesOf(
   context: RequestContext,
-): Promise<IResult<string[] | undefined, RequestError>> {
+): Promise<IResult<string[] | undefined, IRequestError>> {
   const viewsAccess = await hasTenantPermission(context, { permission: "platform.view_access" });
   if (!viewsAccess.isOk) return viewsAccess;
   return viewsAccess.value ? ok(undefined) : writableNamespacesOf(context);

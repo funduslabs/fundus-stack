@@ -2,8 +2,8 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import { toRelationshipResource } from "./toRelationshipResource.ts";
@@ -17,7 +17,7 @@ import type { ListRelationshipsRequest } from "../interfaces/ListRelationshipsRe
 export async function listRelationshipsHandler(
   context: RequestContext,
   input: ListRelationshipsRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const listed = await listTenantRelationships(context, {
     query: input.query,

@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -109,7 +109,11 @@ export default defineHandler({
     }),
     idempotency({ replay: "conflict" }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: verifyMfaSignInResponse200Schema, headers: ["ETag"] },
+      "200": {
+        contentType: JSON_API_MEDIA_TYPE,
+        schema: verifyMfaSignInResponse200Schema,
+        headers: ["ETag"],
+      },
     }),
   ],
   handler: async (event) => {
@@ -122,7 +126,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, verifyMfaSignInHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: verifyMfaSignInRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

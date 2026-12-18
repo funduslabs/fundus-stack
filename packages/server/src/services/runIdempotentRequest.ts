@@ -3,8 +3,8 @@ import { type H3Event, onError, toResponse } from "h3";
 import { fingerprintRequest } from "./fingerprintRequest.ts";
 import { readIdempotencyKeyHeader } from "./readIdempotencyKeyHeader.ts";
 import { runIdempotently } from "./runIdempotently.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
-import type { IdempotentRequestInput } from "../interfaces/IdempotentRequestInput.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
+import type { IRunIdempotentRequestArgs } from "../interfaces/IRunIdempotentRequestArgs.ts";
 import { findRequestState } from "./findRequestState.ts";
 
 /**
@@ -25,8 +25,8 @@ import { findRequestState } from "./findRequestState.ts";
 export async function runIdempotentRequest(
   event: H3Event,
   next: () => unknown,
-  input: IdempotentRequestInput,
-): Promise<IResult<unknown, RequestError>> {
+  input: IRunIdempotentRequestArgs,
+): Promise<IResult<unknown, IRequestError>> {
   const key = readIdempotencyKeyHeader(event.req);
   if (key === undefined) return ok(await next());
   const state = findRequestState(event);

@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { SignIn } from "../interfaces/SignIn.ts";
 
 /**
@@ -10,7 +10,7 @@ import type { SignIn } from "../interfaces/SignIn.ts";
  * @param at - Now.
  * @returns Nothing, or the `429`.
  */
-export function assertResendAvailable(signIn: SignIn, at: Date): IResult<void, RequestError> {
+export function assertResendAvailable(signIn: SignIn, at: Date): IResult<void, IRequestError> {
   const availableAt = signIn.resendsRemaining > 0 ? signIn.resendAvailableAt : null;
   if (availableAt !== null && availableAt.getTime() <= at.getTime()) return ok(undefined);
   const until = availableAt ?? signIn.expiresAt;

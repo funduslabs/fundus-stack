@@ -3,8 +3,8 @@ import {
   applySparseFieldsets,
   createResourceDocument,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { requestedIncludes } from "./requestedIncludes.ts";
 import { singleUserIncludes } from "./singleUserIncludes.ts";
@@ -21,7 +21,7 @@ import type { GetMeRequest } from "../interfaces/GetMeRequest.ts";
 export async function getMeHandler(
   context: RequestContext,
   input: GetMeRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await readMe(context);
   if (!user.isOk) return user;
   const includes = await userIncludesOf(context, {

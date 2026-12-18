@@ -13,9 +13,9 @@ import {
   createRequestFieldsMiddleware,
   createTelemetry,
   describeOperation,
-  type HttpApplication,
-  type Telemetry,
-  type TelemetryConfig,
+  type IHttpApplication,
+  type ITelemetry,
+  type ITelemetryConfig,
   telemetryConfigSchema,
 } from "@fundusstack/server";
 
@@ -74,19 +74,19 @@ function startCollector(): StubCollector {
 }
 
 /** An h3 app wired like a Nitro service with telemetry. */
-function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readonly entries: ILogEntry[] } {
+function createApp(telemetry: ITelemetry | undefined): { readonly app: H3; readonly entries: ILogEntry[] } {
   const entries: ILogEntry[] = [];
-  const application: HttpApplication = {
+  const application: IHttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
       level: "debug",
       sink: (entry) => entries.push(entry),
     }),
     idempotencyStore: createMemoryIdempotencyStore(),
-    server: { validateResponses: true, trustedProxies: [] },
+    server: { shouldValidateResponses: true, trustedProxies: [] },
     ...(telemetry === undefined ? {} : { telemetry }),
   };
-  const applicationOf = (): HttpApplication => application;
+  const applicationOf = (): IHttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(createErrorMiddleware({ applicationOf }));
@@ -121,7 +121,7 @@ function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readon
   return { app, entries };
 }
 
-function startTelemetry(config: TelemetryConfig): Telemetry {
+function startTelemetry(config: ITelemetryConfig): ITelemetry {
   const telemetry = createTelemetry({
     config,
     build: { name: "demo", version: "1.2.3" },
@@ -135,7 +135,7 @@ function startTelemetry(config: TelemetryConfig): Telemetry {
   return telemetry;
 }
 
-async function readMetrics(telemetry: Telemetry): Promise<string> {
+async function readMetrics(telemetry: ITelemetry): Promise<string> {
   const url = await telemetry.prometheusUrl;
   if (url === undefined) throw new Error("The Prometheus endpoint does not listen.");
   return (await fetch(url)).text();

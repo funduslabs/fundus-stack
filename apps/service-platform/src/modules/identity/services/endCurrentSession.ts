@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
@@ -24,7 +24,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 export async function endCurrentSession(
   context: RequestContext,
   input: IfMatchCondition,
-): Promise<IResult<SignInRealm, RequestError>> {
+): Promise<IResult<SignInRealm, IRequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
   const ended = await runRealmTransaction(context, {

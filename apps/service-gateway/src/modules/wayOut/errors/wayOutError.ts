@@ -1,5 +1,5 @@
 import type { IErrorCode } from "@fundusstack/core";
-import { type RequestError, WAY_OUT_HEADERS } from "@fundusstack/server";
+import { type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server";
 
 /**
  * An answer of the way out itself: the error with the header that tells the
@@ -13,6 +13,6 @@ export function wayOutError(input: {
   readonly code: IErrorCode;
   readonly detail: string;
   readonly cause?: unknown;
-}): RequestError {
+}): IRequestError {
   return { ...input, headers: { [WAY_OUT_HEADERS.error]: input.code } };
 }

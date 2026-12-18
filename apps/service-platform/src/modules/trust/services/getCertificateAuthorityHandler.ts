@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -18,7 +18,7 @@ import { readTenantAuthority } from "./readTenantAuthority.ts";
 export async function getCertificateAuthorityHandler(
   context: RequestContext,
   input: GetCertificateAuthorityRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const certificate = await readTenantAuthority(context);

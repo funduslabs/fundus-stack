@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createCollectionDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssignedIdentifier } from "../../../services/toAssignedIdentifier.ts";
 import { readHolderAssignments } from "./readHolderAssignments.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,7 +11,7 @@ import type { ListUserRolesRequest } from "../interfaces/ListUserRolesRequest.ts
 export async function listUserRolesHandler(
   context: RequestContext,
   input: ListUserRolesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await readHolderAssignments(context, {
     holder: { type: "user", id: input.path.id },
     kind: "role",

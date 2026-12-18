@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
 import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
@@ -26,7 +26,7 @@ import { validationError } from "./validationError.ts";
 export async function resolveAssignmentTargets(
   context: RequestContext,
   input: ResolveTargetsInput,
-): Promise<IResult<ResolvedTargets, RequestError>> {
+): Promise<IResult<ResolvedTargets, IRequestError>> {
   const entries = input.entries.map((entry, index): AssignmentTarget => ({
     id: entry.id,
     includeSubteams: entry.meta?.includeSubteams ?? false,

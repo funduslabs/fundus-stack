@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedQuery,
   readValidatedRequestBody,
@@ -75,7 +75,7 @@ export default defineHandler({
     idempotency(),
     operationResponses({
       "201": {
-        contentType: jsonApiMediaType,
+        contentType: JSON_API_MEDIA_TYPE,
         schema: createWebhookSubscriptionResponse201Schema,
         headers: ["ETag"],
       },
@@ -87,7 +87,7 @@ export default defineHandler({
     const headers = readValidatedHeaders(event, createWebhookSubscriptionHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
-      contentType: jsonApiMediaType,
+      contentType: JSON_API_MEDIA_TYPE,
       schema: webhookSubscriptionsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);

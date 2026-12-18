@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteServiceAccount } from "./deleteServiceAccount.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteServiceAccountRequest } from "../interfaces/DeleteServiceAccountRequest.ts";
@@ -10,7 +10,7 @@ import type { DeleteServiceAccountRequest } from "../interfaces/DeleteServiceAcc
 export async function deleteServiceAccountHandler(
   context: RequestContext,
   input: DeleteServiceAccountRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await deleteServiceAccount(context, {
     access: input.access,
     serviceAccountId: input.path.id,

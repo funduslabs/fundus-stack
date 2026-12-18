@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { issueTokens } from "./issueTokens.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TokenRequest } from "../interfaces/TokenRequest.ts";
@@ -15,7 +15,7 @@ import type { TokenRequest } from "../interfaces/TokenRequest.ts";
 export async function tokenHandler(
   context: RequestContext,
   input: TokenRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tokens = await issueTokens(context, input.body, input.peerName);
   if (!tokens.isOk) return tokens;
   return ok({ status: 200, document: tokens.value, headers: { "cache-control": "no-store" } });

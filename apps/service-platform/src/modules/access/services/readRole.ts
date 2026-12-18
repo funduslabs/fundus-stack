@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -21,7 +21,7 @@ import { loadRoles } from "../../../services/loadRoles.ts";
 export async function readRole(
   context: RequestContext,
   input: RoleIdInput,
-): Promise<IResult<Role, RequestError>> {
+): Promise<IResult<Role, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });

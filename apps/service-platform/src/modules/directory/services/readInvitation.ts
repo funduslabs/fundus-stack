@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -20,7 +20,7 @@ import { findInvitationById } from "../repositories/findInvitationById.ts";
 export async function readInvitation(
   context: RequestContext,
   input: InvitationIdInput,
-): Promise<IResult<Invitation, RequestError>> {
+): Promise<IResult<Invitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });

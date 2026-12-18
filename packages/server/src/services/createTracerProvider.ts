@@ -5,7 +5,7 @@ import {
   TraceIdRatioBasedSampler,
   TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import type { ProviderInput } from "../interfaces/ProviderInput.ts";
+import type { ICreateTracerProviderArgs } from "../interfaces/ICreateTracerProviderArgs.ts";
 import { otlpSignalUrl } from "./otlpSignalUrl.ts";
 
 /**
@@ -14,7 +14,7 @@ import { otlpSignalUrl } from "./otlpSignalUrl.ts";
  * exported in batches over OTLP when configured; otherwise they only set
  * the trace ids of the request and are dropped when they end.
  */
-export function createTracerProvider(input: ProviderInput): TracerProvider {
+export function createTracerProvider(input: ICreateTracerProviderArgs): TracerProvider {
   const spanProcessors =
     input.otlp === undefined
       ? []

@@ -1,6 +1,6 @@
 import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { TenantRelationshipWriteInput } from "../interfaces/TenantRelationshipWriteInput.ts";
@@ -26,7 +26,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 export async function writeTenantRelationships(
   context: RequestContext,
   input: TenantRelationshipWriteInput,
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const { updates, joining, tenantId } = input;
   for (const key of joining) {
     const resource = toObjectReference(key);

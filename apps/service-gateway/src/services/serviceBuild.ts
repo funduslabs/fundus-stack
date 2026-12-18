@@ -1,4 +1,4 @@
-import type { BuildInfo } from "@fundusstack/server";
+import type { IBuildInfo } from "@fundusstack/server";
 import packageJson from "../../package.json" with { type: "json" };
 
 /**
@@ -6,6 +6,6 @@ import packageJson from "../../package.json" with { type: "json" };
  *
  * @returns The build of the gateway.
  */
-export function serviceBuild(): BuildInfo {
+export function serviceBuild(): IBuildInfo {
   return { name: "service-gateway", version: packageJson.version, apiVersions: [] };
 }

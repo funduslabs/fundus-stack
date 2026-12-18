@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -29,7 +29,7 @@ import { userChangesOf } from "./userChangesOf.ts";
 export async function applyUserUpdate(
   context: RequestContext,
   input: ApplyUserUpdateInput,
-): Promise<IResult<UserUpdate, RequestError>> {
+): Promise<IResult<UserUpdate, IRequestError>> {
   const { transaction } = input;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;

@@ -1,5 +1,5 @@
 import {
-  jsonApiMediaType,
+  JSON_API_MEDIA_TYPE,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -66,7 +66,7 @@ export default defineHandler({
     idempotency(),
     operationResponses({
       "200": {
-        contentType: jsonApiMediaType,
+        contentType: JSON_API_MEDIA_TYPE,
         schema: rotateSecretWebhookSubscriptionResponse200Schema,
         headers: ["ETag"],
       },

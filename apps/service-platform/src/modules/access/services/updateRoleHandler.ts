@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { updateRole } from "./updateRole.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,7 +11,7 @@ import type { UpdateRoleRequest } from "../interfaces/UpdateRoleRequest.ts";
 export async function updateRoleHandler(
   context: RequestContext,
   input: UpdateRoleRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const role = await updateRole(context, {
     roleId: input.path.id,
     document: input.body,

@@ -1,5 +1,5 @@
 import { type Attributes, SpanStatusCode } from "@opentelemetry/api";
-import type { RequestOutcome } from "../interfaces/RequestOutcome.ts";
+import type { IRequestOutcome } from "../interfaces/IRequestOutcome.ts";
 
 /**
  * Ends the span of a request and records its duration. Span and histogram
@@ -7,7 +7,7 @@ import type { RequestOutcome } from "../interfaces/RequestOutcome.ts";
  * route matched, and `error.type` (the status) for server errors. The span
  * is named after the operation, or after the method when no route matched.
  */
-export function endRequestSpan(outcome: RequestOutcome): void {
+export function endRequestSpan(outcome: IRequestOutcome): void {
   const { span, method, startedAt } = outcome.requestSpan;
   const attributes: Attributes = {
     "http.request.method": method,

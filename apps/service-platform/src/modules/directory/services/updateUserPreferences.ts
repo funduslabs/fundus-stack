@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateUserPreferencesInput } from "../interfaces/UpdateUserPreferencesInput.ts";
 import type { User } from "../../../interfaces/User.ts";
@@ -23,7 +23,7 @@ import { emitUserChangeEvents } from "./emitUserChangeEvents.ts";
 export async function updateUserPreferences(
   context: RequestContext,
   input: UpdateUserPreferencesInput,
-): Promise<IResult<User | undefined, RequestError>> {
+): Promise<IResult<User | undefined, IRequestError>> {
   const { transaction } = input;
   const user = await lockUser(transaction, { userId: input.userId });
   if (user === undefined || user.deletedAt !== null) return ok(undefined);

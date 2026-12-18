@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateLocalModuleRequest } from "../interfaces/CreateLocalModuleRequest.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
@@ -11,7 +11,7 @@ import { createLocalModule } from "./createLocalModule.ts";
 export async function createLocalModuleHandler(
   context: RequestContext,
   input: CreateLocalModuleRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const created = await createLocalModule(context, input.body.data.attributes);
   if (!created.isOk) return created;
   return ok(createResourceResult({ status: 201, resource: toLocalModuleResource(created.value) }));

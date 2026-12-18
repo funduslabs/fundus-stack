@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
-  type OperationResult,
+  type IOperationResult,
   parseFieldsets,
-  type RequestError,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { readTenant } from "./readTenant.ts";
@@ -21,7 +21,7 @@ import type { GetTenantRequest } from "../interfaces/GetTenantRequest.ts";
 export async function getTenantHandler(
   context: RequestContext,
   input: GetTenantRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await readTenant(context, { tenantId: input.path.id });
   if (!tenant.isOk) return tenant;
   return ok(

@@ -1,8 +1,8 @@
 import type { CryptoKey } from "jose";
 import { importSigningKeys } from "./importSigningKeys.ts";
-import type { JwksCache } from "../interfaces/JwksCache.ts";
-import type { JwksCacheInput } from "../interfaces/JwksCacheInput.ts";
-import type { JwksKeyLookup } from "../interfaces/JwksKeyLookup.ts";
+import type { IJwksCache } from "../interfaces/IJwksCache.ts";
+import type { ICreateJwksCacheArgs } from "../interfaces/ICreateJwksCacheArgs.ts";
+import type { IJwksKeyLookup } from "../interfaces/IJwksKeyLookup.ts";
 
 /** How long a lookup on expired keys waits after a failed read before it reads again, in milliseconds. */
 const EXPIRED_RETRY_MS = 1_000;
@@ -17,7 +17,7 @@ const EXPIRED_RETRY_MS = 1_000;
  * (`unavailable`), so a product never trusts keys the platform may have
  * retired.
  */
-export function createJwksCache(input: JwksCacheInput): JwksCache {
+export function createJwksCache(input: ICreateJwksCacheArgs): IJwksCache {
   let keys = new Map<string, CryptoKey>();
   let readAt = Number.NEGATIVE_INFINITY;
   let attemptedAt = Number.NEGATIVE_INFINITY;
@@ -60,7 +60,7 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
     reading !== undefined || Date.now() - attemptedAt >= input.refreshIntervalMs;
 
   return {
-    keyOf: async (keyId): Promise<JwksKeyLookup> => {
+    keyOf: async (keyId): Promise<IJwksKeyLookup> => {
       if (isStale() && mayReadExpired()) await read();
       if (isStale()) return { status: "unavailable", cause: failure };
       if (!keys.has(keyId) && mayReadUnknown()) {

@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -25,7 +25,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 export async function createCustomerModule(
   context: RequestContext,
   input: CreateCustomerModuleInput,
-): Promise<IResult<CustomerModule, RequestError>> {
+): Promise<IResult<CustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
   const url = assertCustomerModuleUrl(input.url);

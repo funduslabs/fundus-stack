@@ -2,11 +2,11 @@ import { attempt } from "@fundusstack/core";
 import { decodeProtectedHeader, jwtVerify } from "jose";
 import { createJwksCache } from "./createJwksCache.ts";
 import { fetchJsonDocument } from "./fetchJsonDocument.ts";
-import type { JwksCache } from "../interfaces/JwksCache.ts";
-import type { PlatformJwtVerification } from "../interfaces/PlatformJwtVerification.ts";
-import type { PlatformJwtVerifier } from "../interfaces/PlatformJwtVerifier.ts";
-import type { PlatformJwtVerifierInput } from "../interfaces/PlatformJwtVerifierInput.ts";
-import { platformJwksPath } from "../constants/platformJwksPath.ts";
+import type { IJwksCache } from "../interfaces/IJwksCache.ts";
+import type { IPlatformJwtVerification } from "../interfaces/IPlatformJwtVerification.ts";
+import type { IPlatformJwtVerifier } from "../interfaces/IPlatformJwtVerifier.ts";
+import type { ICreatePlatformJwtVerifierArgs } from "../interfaces/ICreatePlatformJwtVerifierArgs.ts";
+import { PLATFORM_JWKS_PATH } from "../constants/PLATFORM_JWKS_PATH.ts";
 import { platformJwtClaimsSchema } from "../schemas/platformJwtClaimsSchema.ts";
 
 /** Default of `jwksMaxAgeMs`: the platform's default `durations.jwksMaxAge`. */
@@ -31,15 +31,15 @@ const CLOCK_TOLERANCE_SECONDS = 5;
  * a listed key, and the token current and issued for at most 60 seconds,
  * with `sub`, `client_id`, `jti` and `iat`. Never throws.
  */
-export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): PlatformJwtVerifier {
+export function createPlatformJwtVerifier(input: ICreatePlatformJwtVerifierArgs): IPlatformJwtVerifier {
   const { fetchJson } = input;
   const jwks = createJwksCache({
-    url: new URL(platformJwksPath, input.platformUrl),
+    url: new URL(PLATFORM_JWKS_PATH, input.platformUrl),
     fetchJson: fetchJson === undefined ? fetchJsonDocument : (url) => attempt(() => fetchJson(url)),
     maxAgeMs: input.jwksMaxAgeMs ?? DEFAULT_JWKS_MAX_AGE_MS,
     refreshIntervalMs: input.jwksRefreshIntervalMs ?? DEFAULT_JWKS_REFRESH_INTERVAL_MS,
   });
-  return async (token): Promise<PlatformJwtVerification> => {
+  return async (token): Promise<IPlatformJwtVerification> => {
     const verification = await attempt(() => verify(token, input, jwks));
     if (verification.isOk) return verification.value;
     const { error } = verification;
@@ -50,9 +50,9 @@ export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): Plat
 /** Verifies a platform JWT; `jose` throws for a malformed token or a bad signature. */
 async function verify(
   token: string,
-  input: PlatformJwtVerifierInput,
-  jwks: JwksCache,
-): Promise<PlatformJwtVerification> {
+  input: ICreatePlatformJwtVerifierArgs,
+  jwks: IJwksCache,
+): Promise<IPlatformJwtVerification> {
   const header = decodeProtectedHeader(token);
   if (header.alg !== "RS256") return { status: "invalid", reason: "the token is not signed with RS256" };
   if (header.kid === undefined) return { status: "invalid", reason: "the token has no kid" };
@@ -86,7 +86,7 @@ async function verify(
  * without a tenant, or `unavailable` when the lookup failed.
  */
 async function issuerOf(
-  issuers: PlatformJwtVerifierInput["issuers"],
+  issuers: ICreatePlatformJwtVerifierArgs["issuers"],
   tenantId: string | undefined,
 ): Promise<
   | { readonly status: "found"; readonly issuer: string | undefined }

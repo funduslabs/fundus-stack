@@ -1,7 +1,7 @@
-import type { ListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server";
 
 /** Which rows of a user's notifications to read. */
-export interface NotificationListQuery extends ListRowsRequest {
+export interface NotificationListQuery extends IListRowsRequest {
   /** The receiver. */
   readonly userId: string;
   /** Only read or only unread ones; both when absent. */

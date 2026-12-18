@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import {
   createResourceResult,
   parseFieldsets,
-  type OperationResult,
-  type RequestError,
+  type IOperationResult,
+  type IRequestError,
 } from "@fundusstack/server";
 import { toCredentialResource } from "./toCredentialResource.ts";
 import { readServiceAccountCredential } from "./readServiceAccountCredential.ts";
@@ -20,7 +20,7 @@ import type { GetServiceAccountCredentialRequest } from "../interfaces/GetServic
 export async function getServiceAccountCredentialHandler(
   context: RequestContext,
   input: GetServiceAccountCredentialRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const found = await readServiceAccountCredential(context, {
     serviceAccountId: input.path.serviceAccountId,
     credentialId: input.path.id,

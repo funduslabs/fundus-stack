@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { OperationResult, RequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteUserRolesRequest } from "../interfaces/DeleteUserRolesRequest.ts";
@@ -10,7 +10,7 @@ import type { DeleteUserRolesRequest } from "../interfaces/DeleteUserRolesReques
 export async function deleteUserRolesHandler(
   context: RequestContext,
   input: DeleteUserRolesRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await changeHolderAssignments(context, {
     access: input.access,
     holder: { type: "user", id: input.path.id },

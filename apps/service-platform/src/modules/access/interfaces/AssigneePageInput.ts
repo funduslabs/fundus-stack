@@ -1,4 +1,4 @@
-import type { PageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server";
 import type { TargetAssignmentsInput } from "../../../interfaces/TargetAssignmentsInput.ts";
 import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
 
@@ -8,5 +8,5 @@ import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
  */
 export interface AssigneePageInput extends TargetAssignmentsInput, TransactionInput {
   /** The validated query (`page[…]`). */
-  readonly query: PageQuery;
+  readonly query: IPageQuery;
 }

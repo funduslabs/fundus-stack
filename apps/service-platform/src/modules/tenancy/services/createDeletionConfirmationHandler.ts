@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
@@ -19,7 +19,7 @@ import { confirmDeletion } from "./confirmDeletion.ts";
 export async function createDeletionConfirmationHandler(
   context: RequestContext,
   eventType: DeletionEventType,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const result = await confirmDeletion(context, eventType);
   if (!result.isOk) return result;
   return ok({

@@ -11,7 +11,7 @@
  * prints what it did and never a secret.
  */
 import { attempt, err, type IResult } from "@fundusstack/core";
-import { type RequestError } from "@fundusstack/server";
+import { type IRequestError } from "@fundusstack/server";
 import { useLogger } from "./clients/useLogger.ts";
 import { closeClients } from "./services/closeClients.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";
@@ -51,7 +51,7 @@ async function runCommandLine(args: readonly string[]): Promise<void> {
 async function runCommand(
   command: ServerCommand,
   args: readonly string[],
-): Promise<IResult<string, RequestError>> {
+): Promise<IResult<string, IRequestError>> {
   const ran = await attempt(() => command({ logger: useLogger() }, args));
   await closeClients();
   if (ran.isOk) return ran.value;

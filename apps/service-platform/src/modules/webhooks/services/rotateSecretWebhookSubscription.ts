@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function rotateSecretWebhookSubscription(
   context: RequestContext,
   input: SubscriptionIdInput,
-): Promise<IResult<RotatedWebhookSecret, RequestError>> {
+): Promise<IResult<RotatedWebhookSecret, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

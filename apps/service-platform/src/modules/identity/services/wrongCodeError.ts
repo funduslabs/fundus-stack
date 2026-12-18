@@ -1,4 +1,4 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `422` of a wrong, expired or used code, naming the member that held it.
@@ -6,6 +6,6 @@ import type { RequestError } from "@fundusstack/server";
  * @param pointer - The member of the request body that held the code.
  * @returns The error.
  */
-export function wrongCodeError(pointer: string): RequestError {
+export function wrongCodeError(pointer: string): IRequestError {
   return { code: "validation_failed", detail: "The code is not valid.", source: { pointer } };
 }

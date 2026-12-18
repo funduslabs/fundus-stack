@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "./regenerateUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -17,7 +17,7 @@ import type { RegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/Rege
 export async function regenerateRecoveryCodesMfaFactorHandler(
   context: RequestContext,
   input: RegenerateRecoveryCodesMfaFactorRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;
   const target = { userId: userId.value, factorId: input.path.id };

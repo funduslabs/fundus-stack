@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { rotateSecretWebhookSubscription } from "./rotateSecretWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import type { RotateSecretWebhookSubscriptionRequest } from "../interfaces/Rotat
 export async function rotateSecretWebhookSubscriptionHandler(
   context: RequestContext,
   input: RotateSecretWebhookSubscriptionRequest,
-): Promise<IResult<OperationResult, RequestError>> {
+): Promise<IResult<IOperationResult, IRequestError>> {
   const rotated = await rotateSecretWebhookSubscription(context, { subscriptionId: input.path.id });
   if (!rotated.isOk) return rotated;
   return ok(

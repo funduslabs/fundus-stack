@@ -9,7 +9,7 @@ import {
   handleDeletionEvent,
   type PlatformClient,
 } from "@fundusstack/platform-sdk";
-import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
+import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server";
 import postgres, { type TransactionSql } from "postgres";
 import { enqueueSampleEvent } from "./enqueueSampleEvent.ts";
 import { isSignedDelivery } from "./isSignedDelivery.ts";
@@ -151,7 +151,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   const answer = async (
     request: SampleRequest,
     jwt: string,
-    claims: PlatformJwtClaims & { readonly tenantId: string },
+    claims: IPlatformJwtClaims & { readonly tenantId: string },
   ): Promise<SampleAnswer> => {
     const { route } = request;
     const actor = actorOf(claims);
@@ -231,7 +231,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
 
   /** One notebook of the caller's tenant, loaded with the tenant filter. */
   const readNotebook = async (
-    claims: PlatformJwtClaims & { readonly tenantId: string },
+    claims: IPlatformJwtClaims & { readonly tenantId: string },
     id: string,
   ): Promise<SampleAnswer> => {
     const [row] = await inTenant(
@@ -245,7 +245,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
 
   /** Deletes a notebook of the caller's tenant and writes `notes.notebook.deleted` with it. */
   const deleteNotebook = async (
-    claims: PlatformJwtClaims & { readonly tenantId: string },
+    claims: IPlatformJwtClaims & { readonly tenantId: string },
     id: string,
   ): Promise<SampleAnswer> => {
     const deleted = await inTenant(claims.tenantId, async (transaction) => {
@@ -325,7 +325,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
  * The caller as the actor of an event and as a SpiceDB subject. A service
  * account calling for itself is its own OAuth client (`client_id` is `sub`).
  */
-function actorOf(claims: PlatformJwtClaims): {
+function actorOf(claims: IPlatformJwtClaims): {
   readonly type: "user" | "service_account";
   readonly id: string;
 } {

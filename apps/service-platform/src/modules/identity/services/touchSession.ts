@@ -1,5 +1,5 @@
 import { ok, type IResult } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { TouchSessionInput } from "../interfaces/TouchSessionInput.ts";
@@ -14,7 +14,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 export async function touchSession(
   context: RequestContext,
   input: TouchSessionInput,
-): Promise<IResult<Session, RequestError>> {
+): Promise<IResult<Session, IRequestError>> {
   const sinceLastActivity = input.at.getTime() - input.session.lastActiveAt.getTime();
   if (sinceLastActivity < usePlatformConfig().durations.sessionActivity) return ok(input.session);
   return updateSession(input.transaction, {

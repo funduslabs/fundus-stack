@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { type ListPage, pageRowsInMemory, readListPage, type RequestError } from "@fundusstack/server";
+import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -20,7 +20,7 @@ import { withActiveUsers } from "./withActiveUsers.ts";
 export async function listTenantProducts(
   context: RequestContext,
   input: ListTenantProductsInput,
-): Promise<IResult<ListPage<TenantProductView>, RequestError>> {
+): Promise<IResult<IListPage<TenantProductView>, IRequestError>> {
   const { tenantId, query, countActiveUsers } = input;
   const views = await tenantProductViewsOf(context, { tenantId });
   const rows = views.filter(

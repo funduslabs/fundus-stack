@@ -1,14 +1,14 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { acceptsMediaType } from "./acceptsMediaType.ts";
-import type { RequestError } from "../interfaces/RequestError.ts";
-import type { AcceptCheckInput } from "../interfaces/AcceptCheckInput.ts";
+import type { IRequestError } from "../interfaces/IRequestError.ts";
+import type { ICheckAcceptableArgs } from "../interfaces/ICheckAcceptableArgs.ts";
 
 /**
  * Fails with `406` `not_acceptable` when the `Accept` header rules out the media
  * type of the operation's successful response. Operations whose successful
  * responses have no body accept every `Accept` header.
  */
-export function checkAcceptable(input: AcceptCheckInput): IResult<void, RequestError> {
+export function checkAcceptable(input: ICheckAcceptableArgs): IResult<void, IRequestError> {
   const success = Object.entries(input.responses).find(
     ([status, response]) => status.startsWith("2") && response.contentType,
   );

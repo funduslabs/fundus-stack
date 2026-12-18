@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -35,7 +35,7 @@ type SetupCreation = TenantWithOwner | "created" | "occupied" | "deleted";
 export async function createSetupTenant(
   context: WorkContext,
   input: CreateSetupTenantInput,
-): Promise<IResult<void, RequestError>> {
+): Promise<IResult<void, IRequestError>> {
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
     tenantId,
@@ -71,7 +71,7 @@ export async function createSetupTenant(
 async function createOnce(
   transaction: TenantTransaction,
   input: CreateSetupTenantInput & { readonly tenantId: string },
-): Promise<IResult<SetupCreation, RequestError>> {
+): Promise<IResult<SetupCreation, IRequestError>> {
   const { setup } = input;
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${setupLockKey})`);
   const state = await readSetupState(transaction);

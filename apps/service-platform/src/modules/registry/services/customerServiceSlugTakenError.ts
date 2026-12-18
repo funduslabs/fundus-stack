@@ -1,10 +1,10 @@
-import type { RequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `customer_service_slug_taken` of a slug another customer
  * service of the organization has.
  */
-export function customerServiceSlugTakenError(): RequestError {
+export function customerServiceSlugTakenError(): IRequestError {
   return {
     code: "customer_service_slug_taken",
     detail: "Another customer service of the organization has this slug.",
