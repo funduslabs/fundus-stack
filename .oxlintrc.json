@@ -401,7 +401,8 @@
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
-        "packages/static-server/src/**"
+        "packages/static-server/src/**",
+        "tooling/build/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
