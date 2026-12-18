@@ -24,8 +24,10 @@ export async function updateNotification(
   const { id, attributes } = input.body.data;
   const document = checkDocumentId({ documentId: id, resourceId: notificationId });
   if (!document.isOk) return document;
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: tenant.value.id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
       if (!reader.isOk) return reader;

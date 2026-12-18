@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { openEventStream } from "./openEventStream.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { StreamEventsRequest } from "../interfaces/StreamEventsRequest.ts";
@@ -10,12 +11,10 @@ import type { StreamEventsRequest } from "../interfaces/StreamEventsRequest.ts";
 export async function streamEventsHandler(
   context: RequestContext,
   input: StreamEventsRequest,
-): Promise<OperationResult> {
-  return {
-    status: 200,
-    stream: await openEventStream(context, {
-      types: input.query.types,
-      isCredentialOpen: input.isCredentialOpen,
-    }),
-  };
+): Promise<IResult<OperationResult, RequestError>> {
+  const stream = await openEventStream(context, {
+    types: input.query.types,
+    isCredentialOpen: input.isCredentialOpen,
+  });
+  return stream.isOk ? ok({ status: 200, stream: stream.value }) : stream;
 }

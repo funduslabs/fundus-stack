@@ -14,8 +14,10 @@ export async function readNotification(
   context: RequestContext,
   input: { readonly notificationId: string },
 ): Promise<IResult<{ notification: Notification; reader: NotificationReader }, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: tenant.value.id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
       if (!reader.isOk) return reader;

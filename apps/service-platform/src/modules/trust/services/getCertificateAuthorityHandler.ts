@@ -19,12 +19,14 @@ export async function getCertificateAuthorityHandler(
   context: RequestContext,
   input: GetCertificateAuthorityRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const certificate = await readTenantAuthority(context);
   if (!certificate.isOk) return certificate;
   return ok(
     createResourceResult({
       status: 200,
-      resource: toCertificateAuthorityResource(requestTenantOf(context).id, certificate.value),
+      resource: toCertificateAuthorityResource(tenant.value.id, certificate.value),
       fieldsets: parseFieldsets(input.query),
     }),
   );

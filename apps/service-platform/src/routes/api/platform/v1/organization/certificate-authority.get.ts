@@ -1,5 +1,4 @@
-import { jsonApiMediaType, toHttpError } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -53,8 +52,11 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: getCertificateAuthorityQuerySchema });
-    const result = await getCertificateAuthorityHandler(readRequestContext(event), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await getCertificateAuthorityHandler(context.value, { query: query.value });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

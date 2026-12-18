@@ -16,8 +16,11 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
  * certificate is public, whoever configures such a server needs it.
  */
 export async function readTenantAuthority(context: RequestContext): Promise<IResult<string, RequestError>> {
-  const tenantId = requestTenantOf(context).id;
-  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
+  if (!permitted.isOk) return permitted;
   const stored = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findTenantAuthority(transaction),
