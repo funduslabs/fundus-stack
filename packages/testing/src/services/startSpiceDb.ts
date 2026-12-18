@@ -3,9 +3,13 @@ import type { SpiceDbEndpoint } from "../interfaces/SpiceDbEndpoint.ts";
 import type { StartedContainer } from "../interfaces/StartedContainer.ts";
 import { containerImages } from "../constants/containerImages.ts";
 import type { ContainerImageInput } from "../interfaces/ContainerImageInput.ts";
+import { onNetwork } from "./onNetwork.ts";
 
 /** Port of SpiceDB's HTTP API inside the container. */
 const HTTP_PORT = 8443;
+
+/** Name of SpiceDB on the run's network. */
+const NETWORK_NAME = "spicedb";
 
 /** Preshared key of the test SpiceDB. */
 const PRESHARED_KEY = "fundus-test-key";
@@ -17,7 +21,11 @@ const PRESHARED_KEY = "fundus-test-key";
 export async function startSpiceDb(
   input: ContainerImageInput = {},
 ): Promise<StartedContainer<SpiceDbEndpoint>> {
-  const container = await new GenericContainer(input.image ?? containerImages.spiceDb)
+  const container = await onNetwork(
+    new GenericContainer(input.image ?? containerImages.spiceDb),
+    input.network,
+    NETWORK_NAME,
+  )
     .withCommand([
       "serve",
       "--grpc-preshared-key",
@@ -36,6 +44,7 @@ export async function startSpiceDb(
     endpoint: {
       url: `http://${container.getHost()}:${container.getMappedPort(HTTP_PORT)}`,
       presharedKey: PRESHARED_KEY,
+      ...(input.network === undefined ? {} : { networkUrl: `http://${NETWORK_NAME}:${HTTP_PORT}` }),
     },
   };
 }

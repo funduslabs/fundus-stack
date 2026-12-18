@@ -5,9 +5,13 @@ import type { StartedContainer } from "../interfaces/StartedContainer.ts";
 import { createServiceDatabase } from "./createServiceDatabase.ts";
 import { postgresUrl } from "./postgresUrl.ts";
 import { containerImages } from "../constants/containerImages.ts";
+import { onNetwork } from "./onNetwork.ts";
 
 /** Port PostgreSQL listens on inside the container. */
 const POSTGRES_PORT = 5432;
+
+/** Name of PostgreSQL on the run's network. */
+const NETWORK_NAME = "postgres";
 
 /** The superuser of the test PostgreSQL. */
 const SUPERUSER = { user: "postgres", password: "postgres" } as const;
@@ -19,11 +23,21 @@ const SUPERUSER = { user: "postgres", password: "postgres" } as const;
  * `createServiceDatabase` on the endpoint's `url`.
  */
 export async function startPostgres(input: PostgresInput): Promise<StartedContainer<PostgresEndpoint>> {
-  const container = await new GenericContainer(input.image ?? containerImages.postgres)
+  const container = await onNetwork(
+    new GenericContainer(input.image ?? containerImages.postgres),
+    input.network,
+    NETWORK_NAME,
+  )
     .withEnvironment({ POSTGRES_USER: SUPERUSER.user, POSTGRES_PASSWORD: SUPERUSER.password })
     .withExposedPorts(POSTGRES_PORT)
     .withTmpFs({ "/var/lib/postgresql": "rw" })
-    .withWaitStrategy(Wait.forLogMessage(/database system is ready to accept connections/, 2))
+    // The published port can open later than the log line, e.g. behind a VM's port forwarding.
+    .withWaitStrategy(
+      Wait.forAll([
+        Wait.forLogMessage(/database system is ready to accept connections/, 2),
+        Wait.forListeningPorts(),
+      ]),
+    )
     .start();
   const host = container.getHost();
   const port = container.getMappedPort(POSTGRES_PORT);
@@ -34,6 +48,12 @@ export async function startPostgres(input: PostgresInput): Promise<StartedContai
     await container.stop().catch(() => undefined);
     throw error;
   });
-  const endpoint = { host, port, superuser: SUPERUSER, ...created };
+  const endpoint = {
+    host,
+    port,
+    superuser: SUPERUSER,
+    ...created,
+    ...(input.network === undefined ? {} : { network: { host: NETWORK_NAME, port: POSTGRES_PORT } }),
+  };
   return { container, endpoint: { ...endpoint, url: postgresUrl({ endpoint, role: SUPERUSER }) } };
 }

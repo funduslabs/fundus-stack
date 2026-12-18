@@ -19,6 +19,8 @@ export interface PostgresEndpoint {
   readonly owner: PostgresRole;
   /** Application role: no owner of the tables, no `BYPASSRLS`. */
   readonly application: PostgresRole;
+  /** Host and port on the run's network, when PostgreSQL was started on one. */
+  readonly network?: { readonly host: string; readonly port: number };
   /** Superuser connection URL of the service's database. */
   readonly url: string;
 }
