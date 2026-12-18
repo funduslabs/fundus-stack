@@ -1,5 +1,11 @@
 # @fundusstack/config
 
+## 0.4.0
+
+### Minor Changes
+
+- 247031e: Breaking: names and types follow 07 Code style § 7.6 and § 7.7. `LoadFundusConfigInput` is now `ILoadFundusConfigArgs`, and its properties are `readonly`.
+
 ## 0.3.7
 
 ### Patch Changes

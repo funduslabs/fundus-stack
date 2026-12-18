@@ -1,5 +1,13 @@
 # @fundusstack/events-server
 
+## 0.8.12
+
+### Patch Changes
+
+- Updated dependencies [b078b43]
+  - @fundusstack/platform-sdk@0.24.0
+  - @fundusstack/server@0.18.2
+
 ## 0.8.11
 
 ### Patch Changes
