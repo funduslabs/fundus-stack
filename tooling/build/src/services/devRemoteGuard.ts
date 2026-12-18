@@ -1,5 +1,5 @@
-import type { DevRemote } from "./DevRemote.ts";
-import type { ServerSetup } from "./ServerSetup.ts";
+import type { DevRemote } from "../interfaces/DevRemote.ts";
+import type { ServerSetup } from "../interfaces/ServerSetup.ts";
 
 /** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */
 const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
