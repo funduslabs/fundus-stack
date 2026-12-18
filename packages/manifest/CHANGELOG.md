@@ -1,5 +1,11 @@
 # @fundusstack/manifest
 
+## 0.9.1
+
+### Patch Changes
+
+- a6ef331: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `schemas/`, `services/`). The public API is unchanged.
+
 ## 0.9.0
 
 ### Minor Changes
