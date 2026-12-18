@@ -4,6 +4,7 @@ import { request as httpsRequest, type Agent } from "node:https";
 import { inspect } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  IDLE_CONNECTION_TIMEOUT_MS,
   createCertificateAuthority,
   createMtlsAgent,
   createMtlsFetch,
@@ -195,6 +196,37 @@ describe("mutual TLS", () => {
     expect((await get(url, client?.current())).body).toBe("true");
     expect((await get(url, undefined)).body).toBe("false");
     expect(isAuthorizedPeer({})).toBe(false);
+  });
+
+  it("closes a kept connection before the server does, whatever the server announces", async () => {
+    const internal = await authorityNamed("Internal");
+    const serverFiles = await writeTlsFiles({
+      authority: internal,
+      trusted: internal,
+      commonName: "server",
+      usages: ["server"],
+    });
+    const { server, url } = await startServer(identityOf(serverFiles), false);
+    closers.push(() => server.close());
+    // A server that keeps connections much longer, as Node.js does by default (5 s).
+    server.keepAliveTimeout = 60_000;
+    server.removeAllListeners("request");
+    server.on("request", (request, response) => response.end(String(request.socket.remotePort)));
+    const client = createMtlsAgent(
+      identityOf(
+        await writeTlsFiles({
+          authority: internal,
+          trusted: internal,
+          commonName: "client",
+          usages: ["client"],
+        }),
+      ),
+    );
+    closers.push(() => client?.close());
+    const first = (await get(url, client?.current())).body;
+    expect((await get(url, client?.current())).body).toBe(first);
+    await new Promise((resolve) => setTimeout(resolve, IDLE_CONNECTION_TIMEOUT_MS + 200));
+    expect((await get(url, client?.current())).body).not.toBe(first);
   });
 
   it("rotates the certificates of server and client during running traffic without losing a request", async () => {

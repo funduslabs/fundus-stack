@@ -1,3 +1,4 @@
+export { IDLE_CONNECTION_TIMEOUT_MS } from "./constants/IDLE_CONNECTION_TIMEOUT_MS.ts";
 export { createCertificateAuthority } from "./services/createCertificateAuthority.ts";
 export { createCertificateRequest } from "./services/createCertificateRequest.ts";
 export { createClientAgent } from "./services/createClientAgent.ts";
