@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
 import type { StubPlatform } from "../../stubs/interfaces/StubPlatform.ts";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
-import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
+import type { WebhookDelivery } from "./WebhookDelivery.ts";
 import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
 import type { CommandResult } from "./CommandResult.ts";
 import type { EventStream } from "./EventStream.ts";

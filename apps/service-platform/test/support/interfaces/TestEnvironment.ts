@@ -1,9 +1,8 @@
 import type { IMtlsFetch } from "@fundusstack/mtls";
-import type { IServiceContainer } from "@fundusstack/testing";
+import type { IOtelCollector, IServiceContainer } from "@fundusstack/testing";
 import type { StartedNetwork } from "testcontainers";
-import type { OtlpCollector } from "../../stubs/interfaces/OtlpCollector.ts";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
-import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
+import type { WebhookReceiver } from "./WebhookReceiver.ts";
 import type { InternalCertificates } from "./InternalCertificates.ts";
 import type { StartedContainers } from "./StartedContainers.ts";
 import type { TestIdentity } from "./TestIdentity.ts";
@@ -34,8 +33,10 @@ export interface TestEnvironment extends StartedContainers {
   readonly plainHostServer: { readonly url: string; readonly stop: () => Promise<void> };
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
-  /** The stub OTLP collector the service exports traces and metrics to. */
-  readonly otlpCollector: OtlpCollector;
+  /** The OpenTelemetry Collector the services export their traces and metrics to. */
+  readonly otlpCollector: IOtelCollector;
+  /** The collector's OTLP/HTTP receiver on the run's network, as the services' configurations name it. */
+  readonly otlpEndpoint: string;
   /** URL of the service's Prometheus endpoint, on a port of its own. */
   readonly metricsUrl: string;
   /** URL of the gateway's Prometheus endpoint, on a port of its own. */

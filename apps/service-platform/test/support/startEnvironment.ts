@@ -1,14 +1,13 @@
 import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
-import { findFreePort, saveOpenApiDocument } from "@fundusstack/testing";
+import { findFreePort, saveOpenApiDocument, startOtelCollector } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { Network } from "testcontainers";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startOtlpCollector } from "../stubs/startOtlpCollector.ts";
 import { startHostServer } from "../stubs/startHostServer.ts";
 import { startStubProduct } from "../stubs/startStubProduct.ts";
-import { startWebhookReceiver } from "../stubs/startWebhookReceiver.ts";
+import { startWebhookReceiver } from "./containers/startWebhookReceiver.ts";
 import { startContainers } from "./containers/startContainers.ts";
 import { buildSampleRemote } from "./modules/buildSampleRemote.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
@@ -58,10 +57,11 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const [containers, moduleDirectory, webhookReceiver, otlpCollector, certificates] = await Promise.all([
     startContainers(network),
     buildSampleRemote(runDirectory),
-    startWebhookReceiver(),
-    startOtlpCollector(),
+    startWebhookReceiver(network),
+    startOtelCollector({ network }),
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
+  const otlpEndpoint = otlpCollector.networkUrl ?? otlpCollector.url;
   const hostServer = await startHostServer({
     directory: hostDirectory(),
     tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
@@ -76,7 +76,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     wayOutUrl,
     stubProduct,
     servicePort,
-    telemetry: { prometheusPort, otlpEndpoint: otlpCollector.url },
+    telemetry: { prometheusPort, otlpEndpoint },
     directory: runDirectory,
     setting: { path: ["platform", "http", "tls"], value: tls.platform },
   });
@@ -99,7 +99,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     trustedNetworks,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort }),
-    telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint: otlpCollector.url },
+    telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint },
     runDirectory,
     network,
   });
@@ -135,6 +135,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     plainHostServer,
     webhookReceiver,
     otlpCollector,
+    otlpEndpoint,
     metricsUrl: `http://127.0.0.1:${prometheusPort}/metrics`,
     gatewayMetricsUrl: `http://127.0.0.1:${gatewayPrometheusPort}/metrics`,
     configFile,
