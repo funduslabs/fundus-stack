@@ -119,7 +119,6 @@ describe("postWebhook", () => {
         url: "http://127.0.0.1:8400/hook",
         headers: { "content-type": "application/json", "webhook-id": "01900000-000c-7310-8000-000000000000" },
         body: '{"a":1}',
-        allowedPrivateAddresses: ["127.0.0.1"],
         timeoutMs: 2000,
       });
       expect(status).toEqual({ isOk: true, value: 204 });
@@ -128,21 +127,6 @@ describe("postWebhook", () => {
     } finally {
       close(endpoint);
     }
-  });
-
-  it("refuses an endpoint at a forbidden address", async () => {
-    await expect(
-      postWebhook({
-        url: "http://10.1.2.3/hook",
-        headers: {},
-        body: "{}",
-        allowedPrivateAddresses: [],
-        timeoutMs: 100,
-      }),
-    ).resolves.toMatchObject({
-      isOk: false,
-      error: { message: "The endpoint address 10.1.2.3 is not allowed." },
-    });
   });
 
   it("opens a new connection for every delivery", async () => {
@@ -156,19 +140,12 @@ describe("postWebhook", () => {
     await once(server, "listening");
     const { port } = server.address() as AddressInfo;
     try {
-      const post = (configuredByOperator: boolean) =>
-        postWebhook({
-          url: `http://127.0.0.1:${port}/hook`,
-          headers: {},
-          body: "{}",
-          allowedPrivateAddresses: ["127.0.0.1"],
-          configuredByOperator,
-          timeoutMs: 2000,
-        });
-      await post(true);
+      const post = () =>
+        postWebhook({ url: `http://127.0.0.1:${port}/hook`, headers: {}, body: "{}", timeoutMs: 2000 });
+      await post();
       // Let the first socket go back to a keep-alive pool, where a pooled sender would reuse it.
       await new Promise((resolve) => setTimeout(resolve, 50));
-      await post(false);
+      await post();
       expect(connections).toBe(2);
     } finally {
       server.close();
@@ -185,8 +162,6 @@ describe("postWebhook", () => {
         url: "http://127.0.0.1:8401/hook",
         headers: {},
         body: "{}",
-        allowedPrivateAddresses: [],
-        configuredByOperator: true,
         timeoutMs: 2000,
       });
       expect(status).toEqual({ isOk: true, value: 202 });

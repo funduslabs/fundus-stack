@@ -20,7 +20,7 @@ this package owns the statements, the order of the steps and the protocol.
 | `createWebhookSecret`        | `whsec_<base64>` signing secret                                                                                                                                                                      |
 | `signWebhook`                | `webhook-signature` `v1,<base64 HMAC-SHA256>` of `<id>.<timestamp>.<body>`                                                                                                                           |
 | `verifyWebhookSignature`     | The receiving side: id, timestamp within the tolerance and one matching `v1` signature                                                                                                               |
-| `postWebhook`                | Posts a delivery without following redirects, with a timeout, refusing forbidden addresses at connect; the status, or the error, as an `IResult`                                                     |
+| `postWebhook`                | Posts a delivery to a subscriber the operator configured, without following redirects, with a timeout; the status, or the error, as an `IResult`. Tenants' endpoints go through the way out          |
 | `isForbiddenAddress`         | Private, loopback, link-local and reserved addresses (server-side request forgery), unless allowed                                                                                                   |
 | Types                        | `Outbox`, `OutboxDispatcher`, `OutboxMessage`, `ClaimedMessage`, `EventTarget`, `RelationshipTarget`, `PollingWorker`, `WebhookRequest`, payloads, inputs and results                                |
 
@@ -212,10 +212,12 @@ service has no event target of its own for webhooks. A service that reacts to
 events of others is an internal subscriber in the configuration of the
 installation (`platform.internalSubscribers`).
 
-`postWebhook` checks addresses only for endpoints a tenant chose. A
-subscriber the operator lists in `fundus.config.yaml` (the platform's
-deliveries to an internal subscriber) is posted with
-`configuredByOperator: true` and may resolve to a private address.
+`postWebhook` posts only to a subscriber the operator lists in
+`fundus.config.yaml` (the platform's deliveries to an internal subscriber)
+and checks no address. An endpoint a tenant entered leaves through the way
+out of `service-gateway` instead (policy § 9.5 (6), `createWayOutFetch` of
+`@fundusstack/server`), which refuses the networks of the installation on
+the address it connects to.
 
 ## Receiving webhooks in a product
 
