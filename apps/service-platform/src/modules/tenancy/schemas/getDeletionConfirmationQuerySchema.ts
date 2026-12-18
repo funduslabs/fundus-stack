@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `getDeletionConfirmation` (GET /deletion-confirmations/{eventType}).
+ * Query parameters of `getDeletionConfirmation` (GET /deletion-confirmations/{id}).
  */
 export const getDeletionConfirmationQuerySchema = z.object({
   "fields[deletion-confirmations]": z.string().optional(),

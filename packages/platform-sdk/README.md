@@ -162,7 +162,7 @@ const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUse
 | `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)                                         |
 | `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`                                                 |
 | `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }`                                |
-| `deletionConfirmations.get`, `.confirm`  | `GET /deletion-confirmations/{eventType}`, `POST /deletion-confirmations` (see Deletion)                                       |
+| `deletionConfirmations.get`, `.confirm`  | `GET /deletion-confirmations/{id}`, `POST /deletion-confirmations` (see Deletion)                                              |
 
 Reads take `consistency`: `{ kind: "full" }` or
 `{ kind: "atLeastAsFresh", zedToken }`, sent as `Fundus-Consistency`.
@@ -312,14 +312,14 @@ without it lists are empty and single resources `not_found`.
 
 | Call                                                    | Operation                                                                              |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `webhookSubscriptions.list`, `.page`                    | `GET /webhook/subscriptions`, oldest first                                             |
-| `webhookSubscriptions.get(id)`                          | `GET /webhook/subscriptions/{id}`, with its `etag`                                     |
-| `webhookSubscriptions.create(input)`                    | `POST /webhook/subscriptions`; `{ subscription, secret }`, the secret shown only now   |
-| `webhookSubscriptions.update(id, { etag, ...changes })` | `PATCH /webhook/subscriptions/{id}` with `If-Match`; `status` disables or enables      |
-| `webhookSubscriptions.rotateSecret(id)`                 | `POST /webhook/subscriptions/{id}/rotate-secret`; `{ subscription, secret }`           |
-| `webhookSubscriptions.delete(id, { etag })`             | `DELETE /webhook/subscriptions/{id}` with `If-Match`, with its delivery log            |
-| `webhookDeliveries.list`, `.page`, `.get`               | `GET /webhook/deliveries`, `/deliveries/{id}`, newest first, kept 30 days by default   |
-| `webhookDeliveries.redeliver(id, { idempotencyKey })`   | `POST /webhook/deliveries/{id}/redeliver`; `409` `subscription_disabled` when disabled |
+| `webhookSubscriptions.list`, `.page`                    | `GET /webhook-subscriptions`, oldest first                                             |
+| `webhookSubscriptions.get(id)`                          | `GET /webhook-subscriptions/{id}`, with its `etag`                                     |
+| `webhookSubscriptions.create(input)`                    | `POST /webhook-subscriptions`; `{ subscription, secret }`, the secret shown only now   |
+| `webhookSubscriptions.update(id, { etag, ...changes })` | `PATCH /webhook-subscriptions/{id}` with `If-Match`; `status` disables or enables      |
+| `webhookSubscriptions.rotateSecret(id)`                 | `POST /webhook-subscriptions/{id}/rotate-secret`; `{ subscription, secret }`           |
+| `webhookSubscriptions.delete(id, { etag })`             | `DELETE /webhook-subscriptions/{id}` with `If-Match`, with its delivery log            |
+| `webhookDeliveries.list`, `.page`, `.get`               | `GET /webhook-deliveries`, `/deliveries/{id}`, newest first, kept 30 days by default   |
+| `webhookDeliveries.redeliver(id, { idempotencyKey })`   | `POST /webhook-deliveries/{id}/redeliver`; `409` `subscription_disabled` when disabled |
 
 Subscriptions read on their own (`get`, `update`, `create`, `rotateSecret`)
 carry the `etag` that the next `update` or `delete` needs; a change in

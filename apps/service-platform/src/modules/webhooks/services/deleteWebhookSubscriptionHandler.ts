@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebhookSubscriptionRequest.ts";
 
 /**
- * `DELETE /webhook/subscriptions/{id}`: deletes a subscription and its
+ * `DELETE /webhook-subscriptions/{id}`: deletes a subscription and its
  * delivery log.
  *
  * @param context - The request.

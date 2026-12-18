@@ -21,7 +21,7 @@ export async function acceptInvitationThroughApi(
     client,
     method: "POST",
     host: tenant.host,
-    path: "/api/platform/v1/auth/invitations/accept",
+    path: "/api/platform/v1/auth/invitation-acceptances",
     body: {
       data: { type: "invitation-acceptances", attributes: { token, displayName: input.displayName } },
     },

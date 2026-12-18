@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `listWebhookSubscriptions` (GET /webhook/subscriptions).
+ * Query parameters of `listWebhookSubscriptions` (GET /webhook-subscriptions).
  */
 export const listWebhookSubscriptionsQuerySchema = z.object({
   /**

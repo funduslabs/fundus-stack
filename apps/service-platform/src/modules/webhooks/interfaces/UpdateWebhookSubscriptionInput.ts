@@ -1,7 +1,7 @@
 import type { WebhookSubscriptionsUpdateDocument } from "./WebhookSubscriptionsUpdateDocument.ts";
 
 /**
- * What `PATCH /webhook/subscriptions/{id}` asks for.
+ * What `PATCH /webhook-subscriptions/{id}` asks for.
  */
 export interface UpdateWebhookSubscriptionInput {
   /** Id of the subscription in the path. */

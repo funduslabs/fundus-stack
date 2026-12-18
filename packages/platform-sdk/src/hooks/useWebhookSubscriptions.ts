@@ -6,7 +6,7 @@ import type { WebhookSubscriptionFilter } from "../interfaces/WebhookSubscriptio
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
- * The webhook subscriptions of the organisation, page by page (`GET /webhook/subscriptions`).
+ * The webhook subscriptions of the organisation, page by page (`GET /webhook-subscriptions`).
  *
  * @param input The filter, sort and page size of the list.
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.

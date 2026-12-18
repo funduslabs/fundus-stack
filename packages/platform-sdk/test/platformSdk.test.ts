@@ -2409,7 +2409,7 @@ describe("modules", () => {
 
 describe("webhooks", () => {
   it("creates a subscription and returns its secret and etag", async () => {
-    platform.answer(`${WEBHOOKS}/subscriptions`, () => ({
+    platform.answer(`${WEBHOOKS}-subscriptions`, () => ({
       status: 201,
       headers: { etag: '"v1"' },
       body: {
@@ -2437,7 +2437,7 @@ describe("webhooks", () => {
       },
       secret: "whsec_abc",
     });
-    const [sent] = requestsTo(`${WEBHOOKS}/subscriptions`);
+    const [sent] = requestsTo(`${WEBHOOKS}-subscriptions`);
     expect(sent?.method).toBe("POST");
     expect(sent?.headers["content-type"]).toBe("application/vnd.api+json");
     // Never keyed: the platform would keep the secret to replay the answer.
@@ -2451,7 +2451,7 @@ describe("webhooks", () => {
   });
 
   it("changes and deletes a subscription with If-Match", async () => {
-    platform.answer(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`, (request) =>
+    platform.answer(`${WEBHOOKS}-subscriptions/01900000-000f-7310-8000-000000000000`, (request) =>
       request.method === "DELETE"
         ? { status: 204 }
         : {
@@ -2475,7 +2475,7 @@ describe("webhooks", () => {
     await client.webhookSubscriptions.delete("01900000-000f-7310-8000-000000000000", { etag: '"v2"' });
 
     expect(updated).toEqual({ id: "01900000-000f-7310-8000-000000000000", status: "disabled", etag: '"v2"' });
-    const [patch, remove] = requestsTo(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`);
+    const [patch, remove] = requestsTo(`${WEBHOOKS}-subscriptions/01900000-000f-7310-8000-000000000000`);
     expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
     expect(JSON.parse(patch?.body ?? "")).toEqual({
       data: {
@@ -2497,7 +2497,7 @@ describe("webhooks", () => {
       },
     };
     platform.answer(
-      `${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000/rotate-secret`,
+      `${WEBHOOKS}-subscriptions/01900000-000f-7310-8000-000000000000/rotate-secret`,
       () => answer,
     );
     const client = bearerClient();
@@ -2518,7 +2518,7 @@ describe("webhooks", () => {
       code: "internal",
       status: 502,
     });
-    platform.answer(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`, () => ({
+    platform.answer(`${WEBHOOKS}-subscriptions/01900000-000f-7310-8000-000000000000`, () => ({
       status: 200,
       body: {
         data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
@@ -2530,7 +2530,7 @@ describe("webhooks", () => {
   });
 
   it("lists the deliveries of a subscription with their subscription and redelivers one", async () => {
-    platform.answer(`${WEBHOOKS}/deliveries`, () => ({
+    platform.answer(`${WEBHOOKS}-deliveries`, () => ({
       status: 200,
       body: {
         data: [
@@ -2542,7 +2542,7 @@ describe("webhooks", () => {
         ],
       },
     }));
-    platform.answer(`${WEBHOOKS}/deliveries/01900000-000e-7320-8000-000000000000/redeliver`, () => ({
+    platform.answer(`${WEBHOOKS}-deliveries/01900000-000e-7320-8000-000000000000/redeliver`, () => ({
       status: 201,
       headers: { etag: '"d3"' },
       body: {
@@ -2577,16 +2577,16 @@ describe("webhooks", () => {
       subscriptionId: "01900000-000f-7310-8000-000000000000",
       redeliveryOf: "01900000-000e-7320-8000-000000000000",
     });
-    expect(requestsTo(`${WEBHOOKS}/deliveries`)[0]?.url.searchParams.get("filter[subscription]")).toBe(
+    expect(requestsTo(`${WEBHOOKS}-deliveries`)[0]?.url.searchParams.get("filter[subscription]")).toBe(
       "01900000-000f-7310-8000-000000000000",
     );
     expect(
-      requestsTo(`${WEBHOOKS}/deliveries/01900000-000e-7320-8000-000000000000/redeliver`)[0]?.method,
+      requestsTo(`${WEBHOOKS}-deliveries/01900000-000e-7320-8000-000000000000/redeliver`)[0]?.method,
     ).toBe("POST");
   });
 
   it("maps a refused redelivery to FundusError and refuses ids that are none", async () => {
-    platform.answer(`${WEBHOOKS}/deliveries/01900000-000e-7310-8000-000000000000/redeliver`, () => ({
+    platform.answer(`${WEBHOOKS}-deliveries/01900000-000e-7310-8000-000000000000/redeliver`, () => ({
       status: 409,
       body: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
     }));
@@ -2601,7 +2601,7 @@ describe("webhooks", () => {
     expect((await rejectionOf(client.webhookSubscriptions.delete("../x", { etag: '"v"' }))).code).toBe(
       "bad_request",
     );
-    expect(requestsTo(`${WEBHOOKS}/subscriptions/../x`)).toHaveLength(0);
+    expect(requestsTo(`${WEBHOOKS}-subscriptions/../x`)).toHaveLength(0);
   });
 });
 

@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateWebhookSubscriptionRequest } from "../interfaces/CreateWebhookSubscriptionRequest.ts";
 
 /**
- * `POST /webhook/subscriptions`: subscribes an endpoint; the signing secret
+ * `POST /webhook-subscriptions`: subscribes an endpoint; the signing secret
  * is returned once, in `meta.secret`.
  *
  * @param context - The request.

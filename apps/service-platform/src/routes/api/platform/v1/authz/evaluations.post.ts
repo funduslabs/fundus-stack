@@ -9,15 +9,15 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../services/readRequestContext.ts";
-import { evaluateHandler } from "../../../../../modules/access/services/evaluateHandler.ts";
-import { evaluateHeadersSchema } from "../../../../../modules/access/schemas/evaluateHeadersSchema.ts";
+import { createEvaluationHandler } from "../../../../../modules/access/services/createEvaluationHandler.ts";
+import { createEvaluationHeadersSchema } from "../../../../../modules/access/schemas/createEvaluationHeadersSchema.ts";
 import { evaluationsCreateDocumentSchema } from "../../../../../modules/access/schemas/evaluationsCreateDocumentSchema.ts";
 import { evaluationsDocumentSchema } from "../../../../../modules/access/schemas/evaluationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "evaluate",
+    operationId: "createEvaluation",
     tags: ["authz"],
     summary: "Evaluate permissions of the caller",
     description:
@@ -51,7 +51,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "evaluate",
+      operationId: "createEvaluation",
       security: [["productJwt"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: evaluationsDocumentSchema } }),
@@ -61,14 +61,14 @@ export default defineHandler({
     if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, evaluateHeadersSchema);
+    const headers = readValidatedHeaders(event, createEvaluationHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: evaluationsCreateDocumentSchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await evaluateHandler(context.value, { headers: headers.value, body: body.value });
+    const result = await createEvaluationHandler(context.value, { headers: headers.value, body: body.value });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

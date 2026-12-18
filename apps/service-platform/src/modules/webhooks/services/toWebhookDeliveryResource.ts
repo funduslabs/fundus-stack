@@ -36,6 +36,6 @@ export function toWebhookDeliveryResource(
           delivery.redeliveryOf === null ? null : { type: "webhook-deliveries", id: delivery.redeliveryOf },
       },
     },
-    links: { self: `/api/platform/v1/webhook/deliveries/${delivery.id}` },
+    links: { self: `/api/platform/v1/webhook-deliveries/${delivery.id}` },
   };
 }

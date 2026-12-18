@@ -12,7 +12,7 @@ Feature: Update, disable or enable a webhook subscription
     And the outbox of tenant "acme" is worked off
     And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.*" as "watcher"
     And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "platform.user.*" as "hook"
-    And "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    And "alice" sends GET "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner changes the endpoint and the event types
@@ -21,7 +21,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "{webhookReceiver}/moved", "description": "SIEM", "eventTypes": ["platform.team.*"] } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/url" is "{webhookReceiver}/moved"
     And the response value "/data/attributes/description" is "SIEM"
@@ -39,7 +39,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/disabledReason" is "manual"
@@ -53,7 +53,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "active" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
     And the response value "/data/attributes/disabledReason" is "null"
@@ -69,10 +69,10 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     Given the webhook receiver answers the held requests at "/hook" with 503
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={hook}&filter[eventType]=platform.user.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={hook}&filter[eventType]=platform.user.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
     Then the response lists 1 resource
     And the response value "/data/0/attributes/attempts" is "1"
 
@@ -82,7 +82,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["platform.user.*"] } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response header "ETag" is "{etag}"
     And the webhook receiver receives no delivery of "platform.webhook_subscription.updated"
@@ -93,7 +93,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "http://169.254.169.254/latest/meta-data" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/url"
@@ -105,7 +105,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["*", "user."] } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
@@ -115,7 +115,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook.created"] } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/eventTypes/0"
@@ -126,7 +126,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{watcher}", "attributes": { "description": "x" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 422
     And the error source pointer is "/data/id"
 
@@ -136,7 +136,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "description": "x" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 412
     And the response is the error "precondition_failed"
     And the response matches the documented schema
@@ -146,7 +146,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "description": "x" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 428
     And the response is the error "precondition_required"
     And the response matches the documented schema
@@ -157,7 +157,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "01900000-000f-7756-8e6b-6e6f776e0000", "attributes": { "description": "x" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
@@ -169,7 +169,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
       """
-    When "bob" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "bob" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
 
@@ -179,7 +179,7 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
       """
-    When I send PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When I send PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 
@@ -190,6 +190,6 @@ Feature: Update, disable or enable a webhook subscription
       """
       { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 429
     And the response is the error "rate_limited"

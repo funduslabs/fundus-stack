@@ -7,7 +7,7 @@ import type { IWebhookStatus } from "../interfaces/IWebhookStatus.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
- * Enables or disables a subscription with `If-Match` (`PATCH /webhook/subscriptions/{id}`)
+ * Enables or disables a subscription with `If-Match` (`PATCH /webhook-subscriptions/{id}`)
  * and says so in a toast.
  *
  * @param subscription The subscription as read.

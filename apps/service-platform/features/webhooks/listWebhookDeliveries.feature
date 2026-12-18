@@ -13,7 +13,7 @@ Feature: List webhook deliveries
     And the webhook receiver receives a delivery of "platform.team.created" at "/second"
 
   Scenario: An owner lists the deliveries, newest first, with their subscriptions
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={first}&include=subscription" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={first}&include=subscription" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     Then the response status is 200
     And the response lists 3 resources
     And the response value "/data/0/attributes/eventType" is "platform.team.created"
@@ -28,42 +28,42 @@ Feature: List webhook deliveries
     And the response matches the documented schema
 
   Scenario: Filters by event type and status, oldest first
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[eventType]=platform.team.created&sort=createdAt" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[eventType]=platform.team.created&sort=createdAt" to tenant "acme"
     Then the response status is 200
     And the response lists 2 resources
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[status]=dead" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[status]=dead" to tenant "acme"
     Then the response lists 0 resources
 
   Scenario: Deliveries past the retention are gone
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response lists 4 resources
     And I remember the response value "/data/0/id" as "delivery"
     When 9 seconds pass
-    And "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    And "alice" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response status is 200
     And the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries/{delivery}" to tenant "acme"
     Then the response status is 404
 
   Scenario: A member without the permission is refused
     Given the organization "acme" has the member "bob"
-    When "bob" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
 
   Scenario: An unknown include is a bad request
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?include=event" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?include=event" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
   Scenario: Without a session nobody lists
-    When I send GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    When I send GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response status is 429
     And the response is the error "rate_limited"

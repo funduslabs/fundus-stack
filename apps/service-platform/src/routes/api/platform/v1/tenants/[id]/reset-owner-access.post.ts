@@ -12,17 +12,17 @@ import { operationMiddleware } from "../../../../../../services/operationMiddlew
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { resetUserCredentials } from "../../../../../../modules/identity/services/resetUserCredentials.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
-import { resetTenantOwnerAccessHandler } from "../../../../../../modules/tenancy/services/resetTenantOwnerAccessHandler.ts";
-import { resetTenantOwnerAccessHeadersSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessHeadersSchema.ts";
-import { resetTenantOwnerAccessPathSchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessPathSchema.ts";
-import { resetTenantOwnerAccessRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetTenantOwnerAccessRequestBodySchema.ts";
+import { resetOwnerAccessTenantHandler } from "../../../../../../modules/tenancy/services/resetOwnerAccessTenantHandler.ts";
+import { resetOwnerAccessTenantHeadersSchema } from "../../../../../../modules/tenancy/schemas/resetOwnerAccessTenantHeadersSchema.ts";
+import { resetOwnerAccessTenantPathSchema } from "../../../../../../modules/tenancy/schemas/resetOwnerAccessTenantPathSchema.ts";
+import { resetOwnerAccessTenantRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetOwnerAccessTenantRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "resetTenantOwnerAccess",
+    operationId: "resetOwnerAccessTenant",
     tags: ["operator"],
     summary: "Break-glass: reset a tenant owner's access",
     description:
@@ -86,7 +86,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "resetTenantOwnerAccess",
+      operationId: "resetOwnerAccessTenant",
       security: [["productJwt"]],
       permission: "operator",
     }),
@@ -98,18 +98,18 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, resetTenantOwnerAccessPathSchema);
+    const path = await readValidatedPath(event, resetOwnerAccessTenantPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, resetTenantOwnerAccessHeadersSchema);
+    const headers = readValidatedHeaders(event, resetOwnerAccessTenantHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
-      schema: resetTenantOwnerAccessRequestBodySchema,
+      schema: resetOwnerAccessTenantRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await resetTenantOwnerAccessHandler(context.value, {
+    const result = await resetOwnerAccessTenantHandler(context.value, {
       directory: directoryOperations,
       path: path.value,
       headers: headers.value,

@@ -11,7 +11,7 @@ import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource
 import { readDeletionConfirmation } from "./readDeletionConfirmation.ts";
 
 /**
- * `GET /deletion-confirmations/{eventType}`: whether the platform waits for
+ * `GET /deletion-confirmations/{id}`: whether the platform waits for
  * the calling service to delete data of its tenant.
  *
  * @param context - The request context.
@@ -22,7 +22,7 @@ export async function getDeletionConfirmationHandler(
   context: RequestContext,
   input: GetDeletionConfirmationRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
-  const { eventType } = input.path;
+  const { id: eventType } = input.path;
   const confirmation = await readDeletionConfirmation(context, eventType);
   if (!confirmation.isOk) return confirmation;
   return ok(

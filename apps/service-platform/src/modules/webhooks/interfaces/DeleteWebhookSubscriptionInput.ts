@@ -1,5 +1,5 @@
 /**
- * What `DELETE /webhook/subscriptions/{id}` asks for.
+ * What `DELETE /webhook-subscriptions/{id}` asks for.
  */
 export interface DeleteWebhookSubscriptionInput {
   /** Id of the subscription in the path. */

@@ -482,7 +482,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       }),
     ),
     http.post(`${API}/auth/sign-ins/:id/verify-mfa`, () => signIn("completed")),
-    http.post(`${API}/auth/invitations/accept`, () => signIn("completed")),
+    http.post(`${API}/auth/invitation-acceptances`, () => signIn("completed")),
     http.get(`${API}/auth/authorizations/:id`, ({ params }) =>
       params["id"] === fixtures.authorization.id ? document({ data: fixtures.authorization }) : notFound(),
     ),
@@ -698,7 +698,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     }),
 
     // Webhooks.
-    http.post(`${API}/webhook/subscriptions/:id/rotate-secret`, ({ params }) => {
+    http.post(`${API}/webhook-subscriptions/:id/rotate-secret`, ({ params }) => {
       const found = subscriptions.find(String(params["id"]));
       if (found === undefined) return notFound();
       subscriptions.update(found, {});
@@ -707,7 +707,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         { etag: subscriptions.etagOf(found.id) },
       );
     }),
-    ...collection(`${API}/webhook/subscriptions`, subscriptions, ({ data }) => ({
+    ...collection(`${API}/webhook-subscriptions`, subscriptions, ({ data }) => ({
       resource: {
         type: "webhook-subscriptions",
         attributes: {
@@ -720,7 +720,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       },
       meta: { secret: "whsec_story_shown_once" },
     })),
-    http.post(`${API}/webhook/deliveries/:id/redeliver`, ({ params }) => {
+    http.post(`${API}/webhook-deliveries/:id/redeliver`, ({ params }) => {
       const original = deliveries.find(String(params["id"]));
       if (original === undefined) return notFound();
       const redelivery = deliveries.add({
@@ -739,6 +739,6 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       });
       return document({ data: redelivery }, { status: 201, etag: deliveries.etagOf(redelivery.id) });
     }),
-    ...collection(`${API}/webhook/deliveries`, deliveries),
+    ...collection(`${API}/webhook-deliveries`, deliveries),
   ];
 }

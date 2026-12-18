@@ -73,7 +73,7 @@ Feature: Access tokens act as their service account everywhere
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.webhook_subscription.*"] } } }
       """
-    When "robot" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "robot" sends POST "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response status is 201
     And the webhook receiver receives a delivery of "platform.webhook_subscription.created" whose "/actor/id" is "{robot.id}"
 

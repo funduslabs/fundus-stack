@@ -8,13 +8,13 @@ import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 
 /** The deletions the calling service confirms (`/deletion-confirmations`). */
 export function createDeletionConfirmationsResource(api: PlatformApi): DeletionConfirmationsResource {
-  const operation = "GET /deletion-confirmations/{eventType}";
+  const operation = "GET /deletion-confirmations/{id}";
   return {
     get: async (eventType, options) => {
       const read = await readResource<DeletionConfirmation>(
         () =>
-          api.GET("/api/platform/v1/deletion-confirmations/{eventType}", {
-            params: { path: { eventType } },
+          api.GET("/api/platform/v1/deletion-confirmations/{id}", {
+            params: { path: { id: eventType } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),

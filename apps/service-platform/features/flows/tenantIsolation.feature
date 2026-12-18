@@ -23,7 +23,7 @@ Feature: Organizations stay apart
     And the organization "globex" has the service account "garyBot"
     And the product "notes" is enabled for the organization "globex"
     And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "platform.webhook_subscription.created" as "garyHook"
-    And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "platform.webhook_subscription.created"
+    And "gary" sends GET "/api/platform/v1/webhook-deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "platform.webhook_subscription.created"
     And I remember the response value "/data/0/id" as "garyDelivery"
     And the request body is:
       """
@@ -73,8 +73,8 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/service-accounts/{garyBot.id}              |
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/roles |
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions |
-      | /api/platform/v1/webhook/subscriptions/{garyHook}                        |
-      | /api/platform/v1/webhook/deliveries/{garyDelivery}                       |
+      | /api/platform/v1/webhook-subscriptions/{garyHook}                        |
+      | /api/platform/v1/webhook-deliveries/{garyDelivery}                       |
       | /api/platform/v1/organization/customer-services/{garyService}            |
       | /api/platform/v1/organization/customer-modules/{garyModule}              |
 
@@ -95,7 +95,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/invitations/{garyInvitation} | { "data": { "type": "invitations", "id": "{garyInvitation}", "attributes": { "status": "revoked" } } } |
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
-      | /api/platform/v1/webhook/subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
+      | /api/platform/v1/webhook-subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-services/{garyService} | { "data": { "type": "customer-services", "id": "{garyService}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-modules/{garyModule} | { "data": { "type": "customer-modules", "id": "{garyModule}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/auth/local-modules/{garyLocalModule} | { "data": { "type": "local-modules", "id": "{garyLocalModule}", "attributes": { "enabled": false } } } |
@@ -119,12 +119,12 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}          |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/service-account-credentials/{garyBot.credentialId} |
-      | DELETE | /api/platform/v1/webhook/subscriptions/{garyHook}                     |
+      | DELETE | /api/platform/v1/webhook-subscriptions/{garyHook}                     |
       | DELETE | /api/platform/v1/organization/customer-services/{garyService}         |
       | DELETE | /api/platform/v1/organization/customer-modules/{garyModule}           |
       | DELETE | /api/platform/v1/auth/local-modules/{garyLocalModule}                 |
-      | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
-      | POST   | /api/platform/v1/webhook/deliveries/{garyDelivery}/redeliver          |
+      | POST   | /api/platform/v1/webhook-subscriptions/{garyHook}/rotate-secret       |
+      | POST   | /api/platform/v1/webhook-deliveries/{garyDelivery}/redeliver          |
 
   Scenario: New recovery codes for an app of another organization are not found
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/regenerate-recovery-codes" to tenant "acme"
@@ -259,9 +259,9 @@ Feature: Organizations stay apart
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/service-accounts" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-subscriptions" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response lists 0 resources

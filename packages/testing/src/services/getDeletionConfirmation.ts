@@ -7,7 +7,7 @@ import { deletionConfirmationResource } from "./deletionConfirmationResource.ts"
 import { sendJson } from "./sendJson.ts";
 
 /**
- * `GET /api/platform/v1/deletion-confirmations/{eventType}`: the confirmation
+ * `GET /api/platform/v1/deletion-confirmations/{id}`: the confirmation
  * the fake platform waits for, or has, from the product in the organisation;
  * `404` when no such deletion runs.
  */

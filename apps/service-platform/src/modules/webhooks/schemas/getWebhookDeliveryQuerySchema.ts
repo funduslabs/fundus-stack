@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `getWebhookDelivery` (GET /webhook/deliveries/{id}).
+ * Query parameters of `getWebhookDelivery` (GET /webhook-deliveries/{id}).
  */
 export const getWebhookDeliveryQuerySchema = z.object({
   /**

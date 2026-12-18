@@ -66,7 +66,7 @@ const LOCAL_MODULE = { type: "local-modules", id: "01900000-0008-7310-8000-00000
 
 /** The JSON:API answer of the platform to one request. */
 function answerTo(url: URL): unknown {
-  if (url.pathname === "/api/platform/v1/webhook/subscriptions")
+  if (url.pathname === "/api/platform/v1/webhook-subscriptions")
     return {
       data: [
         {
@@ -76,7 +76,7 @@ function answerTo(url: URL): unknown {
         },
       ],
     };
-  if (url.pathname === "/api/platform/v1/webhook/subscriptions/01900000-000f-7310-8000-000000000000")
+  if (url.pathname === "/api/platform/v1/webhook-subscriptions/01900000-000f-7310-8000-000000000000")
     return {
       data: {
         type: "webhook-subscriptions",
@@ -84,7 +84,7 @@ function answerTo(url: URL): unknown {
         attributes: { status: "active" },
       },
     };
-  if (url.pathname === "/api/platform/v1/webhook/deliveries") {
+  if (url.pathname === "/api/platform/v1/webhook-deliveries") {
     return {
       data: [
         {

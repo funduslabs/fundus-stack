@@ -23,6 +23,6 @@ Feature: Webhook deliveries to tenants leave through the way out of the gateway
 
   Scenario: The gateway refuses a delivery whose host name resolves to loopback
     Given "alice" subscribed "http://localhost:{targetPort}/named" of tenant "acme" to "platform.webhook_subscription.created" as "named"
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={named}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
+    When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={named}" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
     Then the response value "/data/0/attributes/responseStatus" is "null"
     And the customer's server received no request

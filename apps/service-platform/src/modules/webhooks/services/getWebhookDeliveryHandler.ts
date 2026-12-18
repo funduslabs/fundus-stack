@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDeliveryRequest.ts";
 
 /**
- * `GET /webhook/deliveries/{id}`: one delivery, with its subscription when
+ * `GET /webhook-deliveries/{id}`: one delivery, with its subscription when
  * `include=subscription`.
  *
  * @param context - The request.

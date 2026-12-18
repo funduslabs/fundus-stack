@@ -33,7 +33,7 @@ Feature: Enrol an authenticator app during sign-in
       """
       { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
-    And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
+    And I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "acme"
     And I remember the response value "/data/id" as "bobSignIn"
     And the request body is:
       """

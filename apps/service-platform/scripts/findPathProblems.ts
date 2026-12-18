@@ -12,37 +12,6 @@ const PARAMETER_PATTERN = /^\{([^}]+)\}$/u;
 /** The rest of an `operationId` after its verb: `<Resource>` (policy 08 § 8.5 (1)). */
 const RESOURCE_PATTERN = /^[A-Z][A-Za-z0-9]*$/u;
 
-/**
- * Operations not renamed yet, by `METHOD path`: FUN-250 renames them in its
- * part E, which removes these entries. An entry whose operation no longer exists fails the
- * export (`findStaleExceptions`).
- */
-const NOT_YET_RENAMED: ReadonlySet<string> = new Set([
-  // Part E: the rest.
-  "GET /api/platform/v1/deletion-confirmations/{eventType}",
-  "GET /api/platform/v1/webhook/deliveries",
-  "GET /api/platform/v1/webhook/deliveries/{id}",
-  "GET /api/platform/v1/webhook/subscriptions",
-  "GET /api/platform/v1/webhook/subscriptions/{id}",
-  "PATCH /api/platform/v1/webhook/subscriptions/{id}",
-  "POST /api/platform/v1/auth/invitations/accept",
-  "POST /api/platform/v1/authz/evaluations",
-  "POST /api/platform/v1/events",
-  "POST /api/platform/v1/tenants/{id}/resend-owner-invitation",
-  "POST /api/platform/v1/tenants/{id}/reset-owner-access",
-  "POST /api/platform/v1/webhook/subscriptions/{id}/rotate-secret",
-]);
-
-/** The entries of `NOT_YET_RENAMED` whose operation is not in the document. */
-export function findStaleExceptions(operations: ReadonlySet<string>): string[] {
-  return [...NOT_YET_RENAMED]
-    .filter((operation) => !operations.has(operation))
-    .map(
-      (operation) =>
-        `${operation} is listed as not renamed yet but no longer exists; remove it from NOT_YET_RENAMED.`,
-    );
-}
-
 /** The parts of an operation that its path and name are checked against. */
 export interface PathOfOperation {
   /** The `operationId`. */
@@ -51,6 +20,8 @@ export interface PathOfOperation {
   "x-fundus-protocol"?: string;
   /** The responses by status, inline or by reference. */
   responses?: Readonly<Record<string, MaybeReference>>;
+  /** The request body, inline or by reference. */
+  requestBody?: MaybeReference;
 }
 
 /** One operation of the document. */
@@ -83,7 +54,22 @@ function singularCamelOf(segment: string): string {
 /** The resource types of the primary data of the operation's successful response. */
 function typesOf(operation: PathOfOperation, components: Components): string[] {
   const response = resolve(operation.responses?.["200"] ?? operation.responses?.["201"], components);
-  const content = response?.["content"] as Readonly<Record<string, MaybeReference>> | undefined;
+  return typesOfBody(response, components);
+}
+
+/**
+ * The resource types a creation adds to its collection: those of its
+ * request body, which may differ from the resource it answers with (an
+ * invitation acceptance answers with a sign-in).
+ */
+function createdTypesOf(operation: PathOfOperation, components: Components): string[] {
+  const sent = typesOfBody(resolve(operation.requestBody, components), components);
+  return sent.length > 0 ? sent : typesOf(operation, components);
+}
+
+/** The resource types of the primary data of a request or response body. */
+function typesOfBody(body: MaybeReference | undefined, components: Components): string[] {
+  const content = body?.["content"] as Readonly<Record<string, MaybeReference>> | undefined;
   const schema = resolve(content?.["application/vnd.api+json"]?.["schema"], components);
   const properties = schema?.["properties"] as Readonly<Record<string, unknown>> | undefined;
   let data = resolve(properties?.["data"], components);
@@ -146,7 +132,6 @@ function shapeOf(input: PathInput, segments: readonly string[], components: Comp
 export function findPathProblems(input: PathInput, components: Components): string[] {
   const { path, operation } = input;
   if (path.startsWith("/.well-known/")) return [];
-  if (NOT_YET_RENAMED.has(`${input.method.toUpperCase()} ${path}`)) return [];
   if (!path.startsWith(PREFIX)) return [`does not start with ${PREFIX} (policy 08 § 8.2 (1)).`];
   if (operation["x-fundus-protocol"] !== undefined) return [];
   const segments = path.slice(PREFIX.length).split("/");
@@ -175,7 +160,9 @@ export function findPathProblems(input: PathInput, components: Components): stri
         `names the parameter after ${collection} {${name}}, not {${expected}} (policy 08 § 8.6 (4)).`,
       );
   });
-  const types = [...new Set(typesOf(operation, components))];
+  const types = [
+    ...new Set(shape === "create" ? createdTypesOf(operation, components) : typesOf(operation, components)),
+  ];
   const collection = shape === "command" || tail.length === 0 ? segments[lastParameter - 1] : tail.at(-1);
   const addressesCollection =
     tail.length === 0 || isSubCollection || (lastParameter < 0 && (shape === "list" || shape === "create"));

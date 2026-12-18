@@ -190,7 +190,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/auth/invitations/accept": {
+  "/api/platform/v1/auth/invitation-acceptances": {
     parameters: {
       query?: never;
       header?: never;
@@ -203,7 +203,7 @@ export interface paths {
      * Accept an invitation and sign in
      * @description The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA. A retry with the same `Idempotency-Key` is `409`: the answer sets a session cookie and is not kept.
      */
-    post: operations["acceptInvitation"];
+    post: operations["createInvitationAcceptance"];
     delete?: never;
     options?: never;
     head?: never;
@@ -844,7 +844,7 @@ export interface paths {
      * Evaluate permissions of the caller
      * @description Evaluates the 1 to 500 checks of one `evaluations` resource for the caller itself, the `sub` of its token, and returns one result per check, in order; nothing is stored, so the answer is `200`. A check names no subject (`400`); ask about another subject with `POST /authz/subject-evaluations`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`.
      */
-    post: operations["evaluate"];
+    post: operations["createEvaluation"];
     delete?: never;
     options?: never;
     head?: never;
@@ -975,7 +975,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/deletion-confirmations/{eventType}": {
+  "/api/platform/v1/deletion-confirmations/{id}": {
     parameters: {
       query?: never;
       header?: never;
@@ -1012,7 +1012,7 @@ export interface paths {
      * Deliver an event of the calling service
      * @description How services hand their events to the platform, from their outbox: a service of the installation with the JWT of its service account for the event's tenant (client credentials grant, `aud: platform`), a customer service with the access token of its service account (the one its registration names). The tenant and the producing service come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the producing service (422); the body holds no other member than the ones of the envelope, and no `id`: the platform assigns it. The `Idempotency-Key` is the id of the service's outbox entry, per tenant and producing service, and is kept until the tenant is deleted: the same key with the same content returns 200 and is not processed again; with other content it is a 409 `conflict`. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
      */
-    post: operations["publishEvent"];
+    post: operations["createEvent"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2107,7 +2107,7 @@ export interface paths {
      * Send the owner's invitation again
      * @description Mails the owner invitation of the tenant again, with a new link and a new expiry; the old link stops working. A tenant whose owner accepted the invitation is 409: reset the owner's access instead.
      */
-    post: operations["resendTenantOwnerInvitation"];
+    post: operations["resendOwnerInvitationTenant"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2127,7 +2127,7 @@ export interface paths {
      * Break-glass: reset a tenant owner's access
      * @description For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. A user with the address who is no active owner is 409 `not_owner`. The event carries the `reason` and is also delivered to the tenant's webhooks.
      */
-    post: operations["resetTenantOwnerAccess"];
+    post: operations["resetOwnerAccessTenant"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2200,7 +2200,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/webhook/deliveries": {
+  "/api/platform/v1/webhook-deliveries": {
     parameters: {
       query?: never;
       header?: never;
@@ -2220,7 +2220,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/webhook/deliveries/{id}": {
+  "/api/platform/v1/webhook-deliveries/{id}": {
     parameters: {
       query?: never;
       header?: never;
@@ -2237,7 +2237,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/webhook/deliveries/{id}/redeliver": {
+  "/api/platform/v1/webhook-deliveries/{id}/redeliver": {
     parameters: {
       query?: never;
       header?: never;
@@ -2250,14 +2250,14 @@ export interface paths {
      * Deliver the event again
      * @description Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403).
      */
-    post: operations["redeliverWebhook"];
+    post: operations["redeliverWebhookDelivery"];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/webhook/subscriptions": {
+  "/api/platform/v1/webhook-subscriptions": {
     parameters: {
       query?: never;
       header?: never;
@@ -2281,7 +2281,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/webhook/subscriptions/{id}": {
+  "/api/platform/v1/webhook-subscriptions/{id}": {
     parameters: {
       query?: never;
       header?: never;
@@ -2306,7 +2306,7 @@ export interface paths {
     patch: operations["updateWebhookSubscription"];
     trace?: never;
   };
-  "/api/platform/v1/webhook/subscriptions/{id}/rotate-secret": {
+  "/api/platform/v1/webhook-subscriptions/{id}/rotate-secret": {
     parameters: {
       query?: never;
       header?: never;
@@ -2319,7 +2319,7 @@ export interface paths {
      * Rotate the signing secret
      * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Needs `platform.manage_webhooks` (403).
      */
-    post: operations["rotateWebhookSecret"];
+    post: operations["rotateSecretWebhookSubscription"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5274,7 +5274,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  acceptInvitation: {
+  createInvitationAcceptance: {
     parameters: {
       query?: never;
       header?: {
@@ -6373,7 +6373,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  evaluate: {
+  createEvaluation: {
     parameters: {
       query?: never;
       header?: {
@@ -6654,7 +6654,7 @@ export interface operations {
       };
       header?: never;
       path: {
-        eventType: "platform.tenant.purge_due" | "platform.product.purge_due";
+        id: "platform.tenant.purge_due" | "platform.product.purge_due";
       };
       cookie?: never;
     };
@@ -6710,7 +6710,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  publishEvent: {
+  createEvent: {
     parameters: {
       query?: never;
       header: {
@@ -9664,7 +9664,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  resendTenantOwnerInvitation: {
+  resendOwnerInvitationTenant: {
     parameters: {
       query?: never;
       header?: {
@@ -9694,7 +9694,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  resetTenantOwnerAccess: {
+  resetOwnerAccessTenant: {
     parameters: {
       query?: never;
       header?: {
@@ -9962,7 +9962,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  redeliverWebhook: {
+  redeliverWebhookDelivery: {
     parameters: {
       query?: never;
       header?: {
@@ -10151,7 +10151,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  rotateWebhookSecret: {
+  rotateSecretWebhookSubscription: {
     parameters: {
       query?: never;
       header?: {

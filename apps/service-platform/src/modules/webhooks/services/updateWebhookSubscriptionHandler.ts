@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateWebhookSubscriptionRequest } from "../interfaces/UpdateWebhookSubscriptionRequest.ts";
 
 /**
- * `PATCH /webhook/subscriptions/{id}`: changes, disables or enables a
+ * `PATCH /webhook-subscriptions/{id}`: changes, disables or enables a
  * subscription.
  *
  * @param context - The request.
