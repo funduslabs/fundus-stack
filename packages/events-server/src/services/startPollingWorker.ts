@@ -1,0 +1,39 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import { attempt } from "@fundusstack/core";
+import { runInSpan } from "@fundusstack/server";
+import type { PollingWorker } from "../interfaces/PollingWorker.ts";
+import type { PollingWorkerInput } from "../interfaces/PollingWorkerInput.ts";
+
+/**
+ * Starts a background loop: runs rounds until one is idle, then runs
+ * `whenIdle` and waits `intervalMs`. Every round and every `whenIdle` runs
+ * in a span of its own, the root of a new trace (policy § 10.7 (4)). A failed round is logged and counts as
+ * idle. Every replica runs its own loop; the rounds claim their work, so
+ * replicas do not work on the same item.
+ */
+export function startPollingWorker(input: PollingWorkerInput): PollingWorker {
+  const controller = new AbortController();
+  const loop = runLoop(input, controller.signal);
+  return {
+    stop: async () => {
+      controller.abort();
+      await loop;
+    },
+  };
+}
+
+/** The loop; ends when the signal aborts. */
+async function runLoop(input: PollingWorkerInput, signal: AbortSignal): Promise<void> {
+  while (!signal.aborted) {
+    const outcome = await attempt(() =>
+      runInSpan(input.telemetry, { name: `${input.name} round` }, input.runRound),
+    );
+    if (!outcome.isOk)
+      input.logger.warn("background round failed", { worker: input.name, error: outcome.error });
+    if (outcome.isOk && outcome.value === "more") continue;
+    const { whenIdle } = input;
+    if (whenIdle !== undefined) await runInSpan(input.telemetry, { name: `${input.name} idle` }, whenIdle);
+    // The sleep rejects when the worker stops, which ends the loop.
+    await attempt(() => sleep(input.intervalMs, undefined, { signal }));
+  }
+}
