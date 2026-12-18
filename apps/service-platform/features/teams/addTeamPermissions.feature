@@ -27,6 +27,18 @@ Feature: Give permissions to a team
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 201
 
+  Scenario: A product's use given to a team without subteams lets its members use the product
+    Given the product "notes" is enabled for the organization "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 204
+    And SpiceDB has the relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
+    When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    Then the response lists the resource "notes"
+
   Scenario: A permission the caller does not hold cannot be given
     Given the product "notes" is enabled for the organization "acme"
     And the request body is:
@@ -37,6 +49,7 @@ Feature: Give permissions to a team
     Then the response status is 403
     And the response is the error "permission_not_held"
     And the response matches the documented schema
+    And SpiceDB has no relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
 
   Scenario: Only permissions of the catalogue can be given
     Given the request body is:

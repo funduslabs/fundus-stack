@@ -91,7 +91,7 @@ Feature: Verify the emailed code
     When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
     Then the response value "/data/attributes/attemptsRemaining" is "4"
 
-  Scenario: An address without an account never signs in
+  Scenario: An address without an account never signs in, and looks like one that has an account
     Given an organization "acme" with the owner "alice"
     And I started a sign-in of "nobody" to tenant "acme"
     And the request body is:
@@ -100,6 +100,10 @@ Feature: Verify the emailed code
       """
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
     Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/code"
+    When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
+    Then the response value "/data/attributes/attemptsRemaining" is "4"
 
   Scenario: Without attempts left the sign-in fails
     Given an organization "acme" with the owner "alice"
