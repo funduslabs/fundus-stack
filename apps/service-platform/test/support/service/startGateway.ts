@@ -1,9 +1,10 @@
-import { type ServiceProcess, startServiceProcess } from "@fundusstack/testing";
+import { findFreePort, type ServiceProcess, startServiceProcess } from "@fundusstack/testing";
 import { stringify } from "yaml";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { internalDirectoryOf } from "./internalDirectoryOf.ts";
+import { testWayOut } from "../wayOut/testWayOut.ts";
 
 /** Absolute path of `apps/service-gateway`, the working directory of the gateway process. */
 const gatewayDirectory = fileURLToPath(new URL("../../../../service-gateway/", import.meta.url));
@@ -31,14 +32,14 @@ export const EVENT_STREAM_IDLE_TIMEOUT_MS = 5000;
  * the scenarios goes through it, as it does in an installation. Its idle
  * limit for streams is short so that it can be tested by waiting.
  */
-export function startGateway(input: {
+export async function startGateway(input: {
   readonly port: number;
   readonly platformPort: number;
   /** The address of the platform; `http://127.0.0.1:<platformPort>` when absent. */
   readonly platformUrl?: string;
   /** The address of the run's image of `app-platform`, which serves the host page. */
   readonly appPlatformUrl: string;
-  /** The `wayOut` section of the gateway; without it there is no way out. */
+  /** The `wayOut` section of the gateway; one on a free port when absent. */
   readonly wayOut?: Readonly<Record<string, unknown>>;
   /** Further environment variables of the process. */
   readonly environment?: Readonly<Record<string, string>>;
@@ -57,6 +58,7 @@ export function startGateway(input: {
   readonly name?: string;
 }): Promise<ServiceProcess> {
   const name = input.name ?? "gateway";
+  const wayOut = input.wayOut ?? testWayOut({ port: await findFreePort() });
   const configFile = join(input.runDirectory, `${name}.yaml`);
   writeFileSync(
     configFile,
@@ -66,7 +68,7 @@ export function startGateway(input: {
         platformUrl: input.platformUrl ?? `http://127.0.0.1:${input.platformPort}`,
         appPlatformUrl: input.appPlatformUrl,
         ...(input.tls === undefined ? {} : { tls: input.tls }),
-        ...(input.wayOut === undefined ? {} : { wayOut: input.wayOut }),
+        wayOut,
         valkey: { url: input.valkeyUrl },
         http: { trustedProxies: ["127.0.0.1", "::1"] },
         durations: {

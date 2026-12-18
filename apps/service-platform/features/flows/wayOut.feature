@@ -48,6 +48,18 @@ Feature: Services call URLs that tenants entered through the way out of the gate
       | http://192.0.2.1/                          |
     And the customer's server received no request
 
+  Scenario: A call that refuses private networks reaches no private address and presents no certificate
+    The platform asks for this for the `jwks_uri` of an open client
+    registration, which someone without an account entered.
+
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    When the service calls GET "{target}/" through the way out, refusing private networks
+    Then the response status is 502
+    And the response is the error "outbound_address_forbidden"
+    And the response header "x-fundus-way-out-error" is "outbound_address_forbidden"
+    And the customer's server received no request
+
   Scenario: A redirect is the answer and is not followed
     Given the service "notes" holds a JWT for "gateway" of "acme"
     And a server of a customer at a private address

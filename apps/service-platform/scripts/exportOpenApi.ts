@@ -105,6 +105,7 @@ function writeConfig(directory: string): string {
       spiceDb: { url: `http://${UNREACHABLE}`, presharedKey: "${env:EXPORT_SPICEDB_KEY}" },
       keyManagement: { type: "file", active: "export", keys: { export: masterKeyFile } },
       valkey: { url: `redis://${UNREACHABLE}` },
+      wayOut: { url: `http://${UNREACHABLE}` },
     },
   };
   // JSON is YAML.

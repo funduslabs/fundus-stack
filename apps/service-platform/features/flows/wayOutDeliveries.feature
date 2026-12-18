@@ -1,6 +1,6 @@
 @replica
 Feature: Webhook deliveries to tenants leave through the way out of the gateway
-  With `platform.wayOut` the platform connects to no URL a tenant entered:
+  The platform connects to no URL a tenant entered:
   the delivery goes through `service-gateway`, which decides what it may
   reach. A private address of the customer's network is then accepted, and
   loopback is refused, by its address when the subscription is made and by
@@ -8,7 +8,7 @@ Feature: Webhook deliveries to tenants leave through the way out of the gateway
 
   Background:
     Given an empty database
-    And the self-hosted installation with a way out starts with the setup section:
+    And the self-hosted installation starts with the setup section:
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                                   |
       | owner        | alice                                       |

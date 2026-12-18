@@ -61,6 +61,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const tls = internalTlsOf(runDirectory);
   const configFile = writeTestConfig({
     ...containers,
+    wayOutUrl: `https://localhost:${wayOutPort}`,
     stubProduct,
     servicePort,
     telemetry: { prometheusPort, otlpEndpoint: otlpCollector.url },

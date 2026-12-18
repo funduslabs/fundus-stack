@@ -32,12 +32,14 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     { length: input.replicas },
     (_value, index) => `setup-${world.scenarioId}-${start}-${index + 1}`,
   );
-  const wayOutPort = input.hasWayOut === true ? await findFreePort() : undefined;
+  const wayOutPort = await findFreePort();
+  const wayOutUrl = `https://localhost:${wayOutPort}`;
   const tls = internalTlsOf(environment.runDirectory);
   const replicas = await Promise.all(
     names.map(async (name) => {
       const configFile = writeTestConfig({
         ...environment,
+        wayOutUrl,
         servicePort: environment.service.port,
         operatorSetup: "no-operators",
         ...(world.database === undefined ? {} : { database: world.database }),
@@ -54,9 +56,6 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
               ownerEmail: input.ownerEmail,
             },
           },
-          ...(wayOutPort === undefined
-            ? []
-            : [{ path: ["platform", "wayOut"], value: { url: `https://localhost:${wayOutPort}` } }]),
           ...(input.smtpPort === undefined
             ? []
             : [{ path: ["platform", "mail", "smtp", "port"], value: input.smtpPort }]),
@@ -85,7 +84,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     platformUrl: `https://localhost:${platformPort}`,
     tls: tls.gateway,
     // All addresses: its certificate is for `localhost`, whichever address that is.
-    ...(wayOutPort === undefined ? {} : { wayOut: testWayOut({ port: wayOutPort }) }),
+    wayOut: testWayOut({ port: wayOutPort }),
     valkeyUrl: environment.valkey.url,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
@@ -94,5 +93,5 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   world.replicas.push(gateway);
   await waitForReadiness(gateway.port);
   world.environment = { ...environment, service: gateway };
-  if (wayOutPort !== undefined) world.wayOut = { url: `https://localhost:${wayOutPort}` };
+  world.wayOut = { url: wayOutUrl };
 }

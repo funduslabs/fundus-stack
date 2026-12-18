@@ -164,32 +164,61 @@ Given(
   },
 );
 
+Given(
+  "the service runs with the setting {string} off",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, path: string) {
+    // Its addresses are those of the shared service, so the tenants of the scenario are found there.
+    await startReplicaBehindGateway(this, {
+      name: `off-${this.scenarioId}`,
+      config: { settings: [{ path: path.split("."), value: false }] },
+      readyTimeoutMs: 120_000,
+    });
+  },
+);
+
 When(
   "the service is started with the setting {string} set to {string}",
   { timeout: 60_000 },
   async function (this: PlatformWorld, path: string, value: string) {
-    const { environment } = this;
-    const name = `setting-${this.scenarioId}`;
-    try {
-      await startReplica(this, {
-        name,
-        port: await findFreePort(),
-        configFile: writeTestConfig({
-          ...environment,
-          servicePort: environment.service.port,
-          ...(this.database === undefined ? {} : { database: this.database }),
-          directory: environment.runDirectory,
-          fileName: `${name}.yaml`,
-          setting: { path: path.split("."), value },
-        }),
-        runDirectory: environment.runDirectory,
-        v8CoverageDirectory: environment.v8CoverageDirectory,
-      });
-    } catch (error) {
-      this.startFailure = error instanceof Error ? error.message : String(error);
-    }
+    await startWithSetting(this, { path: path.split("."), value });
   },
 );
+
+When(
+  "the service is started without the setting {string}",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, path: string) {
+    await startWithSetting(this, { path: path.split("."), value: undefined });
+  },
+);
+
+/** Starts a replica with one setting changed, or left out with `undefined`, and remembers why it did not start. */
+async function startWithSetting(
+  world: PlatformWorld,
+  setting: { readonly path: readonly string[]; readonly value: unknown },
+): Promise<void> {
+  const { environment } = world;
+  const name = `setting-${world.scenarioId}`;
+  try {
+    await startReplica(world, {
+      name,
+      port: await findFreePort(),
+      configFile: writeTestConfig({
+        ...environment,
+        servicePort: environment.service.port,
+        ...(world.database === undefined ? {} : { database: world.database }),
+        directory: environment.runDirectory,
+        fileName: `${name}.yaml`,
+        setting,
+      }),
+      runDirectory: environment.runDirectory,
+      v8CoverageDirectory: environment.v8CoverageDirectory,
+    });
+  } catch (error) {
+    world.startFailure = error instanceof Error ? error.message : String(error);
+  }
+}
 
 When(
   "a replica starts without the operator {string}",

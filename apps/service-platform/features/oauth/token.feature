@@ -655,3 +655,28 @@ Feature: Tokens from the token endpoint
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
+
+  @replica
+  Scenario: Without oauth.jwksUri.allowPrivateNetworks a key URL at a private address is neither fetched nor registered
+    Anyone may register a client, so by default the way out reaches no
+    private network for a `jwks_uri` (policy § 9.5 (6)). The tests allow it;
+    the key server runs on a private address of this machine.
+
+    Given the application "app" is registered in "acme" with a URL of its public key
+    And the service runs with the setting "platform.oauth.jwksUri.allowPrivateNetworks" off
+    And I remember a client assertion of "app" for tenant "acme" as "assertion"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+    Given the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "client_name": "Bad", "redirect_uris": ["https://app.example.com/callback"], "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "https://10.0.0.1/jwks" }
+      """
+    When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_client_metadata"

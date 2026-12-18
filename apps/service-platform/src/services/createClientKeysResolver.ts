@@ -2,6 +2,7 @@ import { attempt } from "@fundusstack/core";
 import { createLocalJWKSet, errors, type JWTVerifyGetKey } from "jose";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { fetchClientJwks } from "./fetchClientJwks.ts";
+import { requestTenantOf } from "./requestTenantOf.ts";
 import type { CachedClientJwks } from "../interfaces/CachedClientJwks.ts";
 import type { ClientJwks } from "../interfaces/ClientJwks.ts";
 import type { ClientKeySource } from "../interfaces/ClientKeySource.ts";
@@ -52,13 +53,17 @@ async function cachedKeysOf(context: RequestContext, url: string): Promise<Cache
 }
 
 /**
- * Fetches the keys of a URL and caches them, dropping the oldest entry when
- * full. Keys that cannot be fetched are logged and count as none, so the
- * assertion is refused.
+ * Fetches the keys of a URL through the way out for the tenant of the
+ * request and caches them, dropping the oldest entry when full. Keys that
+ * cannot be fetched are logged and count as none, so the assertion is
+ * refused.
  */
 async function refetch(context: RequestContext, url: string): Promise<CachedClientJwks> {
-  const { allowedPrivateAddresses } = usePlatformConfig().oauth.jwksUri;
-  const fetched = await fetchClientJwks({ url, allowedPrivateAddresses });
+  const tenant = requestTenantOf(context);
+  const { allowPrivateNetworks } = usePlatformConfig().oauth.jwksUri;
+  const fetched = tenant.isOk
+    ? await fetchClientJwks({ url, tenant: tenant.value, allowPrivateNetworks })
+    : tenant;
   if (!fetched.isOk) {
     context.logger.warn("keys of a client not fetched", { error: fetched.error });
     return { jwks: { keys: [] }, fetchedAt: 0 };

@@ -3,13 +3,16 @@ import { closeServer } from "./closeServer.ts";
 import type { WebhookDelivery } from "./interfaces/WebhookDelivery.ts";
 import type { WebhookReceiver } from "./interfaces/WebhookReceiver.ts";
 import { listen } from "./listen.ts";
+import { privateAddressOfHost } from "../support/wayOut/privateAddressOfHost.ts";
 import { readIncomingRequest } from "./readIncomingRequest.ts";
 
 /** Status the receiver answers with until `respondWith` changes it. */
 const DEFAULT_STATUS = 204;
 
 /**
- * Starts the webhook receiver: an HTTP server on 127.0.0.1 that records
+ * Starts the webhook receiver: an HTTP server on a private address of this
+ * machine, which the way out of the gateway reaches as it reaches a
+ * customer's network (it never reaches loopback), that records
  * every request as a delivery and answers with the configured status (one
  * set for its path, else the general one), or, at a held path, once the
  * held requests are answered.
@@ -37,7 +40,7 @@ export async function startWebhookReceiver(): Promise<WebhookReceiver> {
     if (held === undefined) response.writeHead(statusByPath.get(received.path) ?? status).end();
     else held.push(response);
   });
-  const url = await listen(server);
+  const url = await listen(server, privateAddressOfHost());
   return {
     url,
     deliveries: () => recorded,

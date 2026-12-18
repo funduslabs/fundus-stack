@@ -43,14 +43,6 @@ When(
 );
 
 When(
-  "the self-hosted installation with a way out starts with the setup section:",
-  { timeout: START_TIMEOUT_MS },
-  async function (this: PlatformWorld, table: DataTable) {
-    await startInstallation(this, { replicas: 1, hasWayOut: true, ...setupOf(this, table) });
-  },
-);
-
-When(
   "{int} replicas of the self-hosted installation start with the setup section:",
   { timeout: START_TIMEOUT_MS },
   async function (this: PlatformWorld, replicas: number, table: DataTable) {

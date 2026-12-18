@@ -12,34 +12,51 @@ import { callThroughWayOut } from "../../support/wayOut/callThroughWayOut.ts";
 When(
   "the service calls {word} {string} through the way out",
   async function (this: PlatformWorld, method: string, url: string) {
-    const headers = Object.fromEntries(
-      Object.entries(this.pendingRequest.headers).map(([name, value]) => [
-        name,
-        interpolate(value, this.values),
-      ]),
-    );
-    const { body } = this.pendingRequest;
-    const path = interpolate(url, this.values);
-    const { raw } = await callThroughWayOut(this, path, {
-      method,
-      headers,
-      ...(body === undefined ? {} : { body: interpolate(body, this.values) }),
-    });
-    ok(raw, "The way out gave no answer.");
-    const text = await raw.text();
-    this.exchanges.push({
-      request: { method, host: "way-out", path, headers },
-      response: {
-        status: raw.status,
-        headers: Object.fromEntries(raw.headers),
-        cookies: [],
-        text,
-        ...(/json/u.test(raw.headers.get("content-type") ?? "") ? { json: JSON.parse(text) as unknown } : {}),
-      },
-    });
-    this.pendingRequest = { headers: {} };
+    await callAndRecord(this, { method, url, refusePrivateNetworks: false });
   },
 );
+
+When(
+  "the service calls {word} {string} through the way out, refusing private networks",
+  async function (this: PlatformWorld, method: string, url: string) {
+    await callAndRecord(this, { method, url, refusePrivateNetworks: true });
+  },
+);
+
+/** Calls a URL through the way out with the pending request and records the exchange. */
+async function callAndRecord(
+  world: PlatformWorld,
+  input: { readonly method: string; readonly url: string; readonly refusePrivateNetworks: boolean },
+): Promise<void> {
+  const { method } = input;
+  const headers = Object.fromEntries(
+    Object.entries(world.pendingRequest.headers).map(([name, value]) => [
+      name,
+      interpolate(value, world.values),
+    ]),
+  );
+  const { body } = world.pendingRequest;
+  const path = interpolate(input.url, world.values);
+  const { raw } = await callThroughWayOut(world, path, {
+    method,
+    headers,
+    refusePrivateNetworks: input.refusePrivateNetworks,
+    ...(body === undefined ? {} : { body: interpolate(body, world.values) }),
+  });
+  ok(raw, "The way out gave no answer.");
+  const text = await raw.text();
+  world.exchanges.push({
+    request: { method, host: "way-out", path, headers },
+    response: {
+      status: raw.status,
+      headers: Object.fromEntries(raw.headers),
+      cookies: [],
+      text,
+      ...(/json/u.test(raw.headers.get("content-type") ?? "") ? { json: JSON.parse(text) as unknown } : {}),
+    },
+  });
+  world.pendingRequest = { headers: {} };
+}
 
 /** Sends one request to the public port and waits for the status of its answer. */
 function sendToPublicPort(
