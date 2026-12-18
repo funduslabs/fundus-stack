@@ -1,5 +1,13 @@
 # @fundusstack/pseudonymization
 
+## 0.5.9
+
+### Patch Changes
+
+- 88b6131: Breaking for `@fundusstack/approvals`: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface and type is named `I<Name>` (`IApprovalRequest`, `IApprovalPolicy`, …), the arguments of each function are `I<Function>Args` (`ICreateApprovalRequestArgs`, …), the arguments shared by `approveApprovalRequest` and `rejectApprovalRequest` are `IApprovalRequestDecision`, and `ApprovalDecision.byRequester` is `isByRequester`. `pseudonymization` follows the renames.
+- Updated dependencies [88b6131]
+  - @fundusstack/approvals@0.5.0
+
 ## 0.5.8
 
 ### Patch Changes
