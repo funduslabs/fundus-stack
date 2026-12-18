@@ -284,7 +284,7 @@
         "x-fundus-permission": "self"
       }
     },
-    "/api/platform/v1/auth/authorizations/{id}/decision": {
+    "/api/platform/v1/auth/authorizations/{id}/decide": {
       "post": {
         "tags": ["auth"],
         "parameters": [
@@ -541,7 +541,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "revokeDelegation",
+        "operationId": "deleteDelegation",
         "summary": "Stop a service from acting for you",
         "description": "Deletes the delegation and its SpiceDB relationships before it answers, so the `jwt-bearer` grant refuses the service at once. A JWT it got before stays valid until its `exp`, at most 60 seconds. Another user's delegation is 404.",
         "servers": [
@@ -1414,7 +1414,7 @@
         "x-fundus-permission": "self"
       }
     },
-    "/api/platform/v1/auth/mfa-factors/{id}/codes": {
+    "/api/platform/v1/auth/mfa-factors/{id}/recovery-codes": {
       "get": {
         "tags": ["mfa"],
         "parameters": [
@@ -1474,7 +1474,9 @@
         ],
         "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self"
-      },
+      }
+    },
+    "/api/platform/v1/auth/mfa-factors/{id}/regenerate-recovery-codes": {
       "post": {
         "tags": ["mfa"],
         "parameters": [
@@ -1522,7 +1524,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "regenerateUserMfaRecoveryCodes",
+        "operationId": "regenerateRecoveryCodesMfaFactor",
         "summary": "Generate new recovery codes for an authenticator app",
         "description": "Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.",
         "servers": [
@@ -2016,7 +2018,7 @@
         },
         "operationId": "authorize",
         "summary": "Start an authorization (code flow with PKCE)",
-        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the product is enabled for the organization and the\n   user holds `<slug>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decision`, so this operation emits\nno event.\n",
+        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the product is enabled for the organization and the\n   user holds `<slug>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decide`, so this operation emits\nno event.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2887,7 +2889,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "enrollSignInMfa",
+        "operationId": "enrollMfaSignIn",
         "summary": "Enrol an authenticator app during sign-in",
         "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
@@ -2990,7 +2992,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "resendSignInCode",
+        "operationId": "resendCodeSignIn",
         "summary": "Send a new email code",
         "description": "Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the operator address.",
         "servers": [
@@ -3058,7 +3060,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "verifySignInEmailCode",
+        "operationId": "verifyEmailCodeSignIn",
         "summary": "Verify the code from the email",
         "description": "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `platform.sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
@@ -3175,7 +3177,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "verifySignInMfa",
+        "operationId": "verifyMfaSignIn",
         "summary": "Verify an authenticator code or a recovery code",
         "description": "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [

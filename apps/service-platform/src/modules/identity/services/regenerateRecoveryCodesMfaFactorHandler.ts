@@ -1,0 +1,33 @@
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
+import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
+import { regenerateUserRecoveryCodes } from "./regenerateUserRecoveryCodes.ts";
+import { ownUserIdOf } from "./ownUserIdOf.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { RegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/RegenerateRecoveryCodesMfaFactorRequest.ts";
+
+/**
+ * `POST /auth/mfa-factors/{id}/regenerate-recovery-codes`: replaces the app's
+ * recovery codes; the new ones are in `meta.secret`, once.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated request.
+ * @returns The answer, or why the codes were not replaced.
+ */
+export async function regenerateRecoveryCodesMfaFactorHandler(
+  context: RequestContext,
+  input: RegenerateRecoveryCodesMfaFactorRequest,
+): Promise<IResult<OperationResult, RequestError>> {
+  const userId = ownUserIdOf(context);
+  if (!userId.isOk) return userId;
+  const target = { userId: userId.value, factorId: input.path.id };
+  const regenerated = await regenerateUserRecoveryCodes(context, target);
+  if (!regenerated.isOk) return regenerated;
+  return ok({
+    status: 201,
+    document: createResourceDocument({
+      resource: toRecoveryCodeSetResource(context, { ...target, set: regenerated.value.set }),
+      meta: { secret: regenerated.value.recoveryCodes },
+    }),
+  });
+}

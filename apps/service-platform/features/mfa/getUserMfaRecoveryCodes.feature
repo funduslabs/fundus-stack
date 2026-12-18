@@ -7,7 +7,7 @@ Feature: Count the unused recovery codes of an authenticator app
     And I remember the response value "/data/0/id" as "factor"
 
   Scenario: A user counts its recovery codes
-    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/codes" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/remaining" is "10"
     And the response value "/data/relationships/mfaFactor/data/id" is "{factor}"
@@ -21,20 +21,20 @@ Feature: Count the unused recovery codes of an authenticator app
       """
     And "alice" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/id" as "pending"
-    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{pending}/codes" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{pending}/recovery-codes" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 
   Scenario: Another user's recovery codes are not found
     Given the organization "acme" has the member "bob"
-    When "bob" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/codes" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is counted
-    When I send GET "/api/platform/v1/auth/mfa-factors/{factor}/codes" to tenant "acme"
+    When I send GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 401
 
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/codes" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/mfa-factors/{factor}/recovery-codes" to tenant "acme"
     Then the response status is 429

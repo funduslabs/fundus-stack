@@ -11,16 +11,16 @@ import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { verifySignInMfaHandler } from "../../../../../../../modules/identity/services/verifySignInMfaHandler.ts";
-import { verifySignInMfaHeadersSchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaHeadersSchema.ts";
-import { verifySignInMfaPathSchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaPathSchema.ts";
-import { verifySignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInMfaRequestBodySchema.ts";
-import { verifySignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/verifySignInMfaResponse200Schema.ts";
+import { verifyMfaSignInHandler } from "../../../../../../../modules/identity/services/verifyMfaSignInHandler.ts";
+import { verifyMfaSignInHeadersSchema } from "../../../../../../../modules/identity/schemas/verifyMfaSignInHeadersSchema.ts";
+import { verifyMfaSignInPathSchema } from "../../../../../../../modules/identity/schemas/verifyMfaSignInPathSchema.ts";
+import { verifyMfaSignInRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifyMfaSignInRequestBodySchema.ts";
+import { verifyMfaSignInResponse200Schema } from "../../../../../../../modules/identity/schemas/verifyMfaSignInResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "verifySignInMfa",
+    operationId: "verifyMfaSignIn",
     tags: ["auth"],
     summary: "Verify an authenticator code or a recovery code",
     description:
@@ -104,29 +104,29 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "verifySignInMfa",
+      operationId: "verifyMfaSignIn",
       security: [],
     }),
     idempotency({ replay: "conflict" }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: verifySignInMfaResponse200Schema, headers: ["ETag"] },
+      "200": { contentType: jsonApiMediaType, schema: verifyMfaSignInResponse200Schema, headers: ["ETag"] },
     }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, verifySignInMfaPathSchema);
+    const path = await readValidatedPath(event, verifyMfaSignInPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, verifySignInMfaHeadersSchema);
+    const headers = readValidatedHeaders(event, verifyMfaSignInHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
-      schema: verifySignInMfaRequestBodySchema,
+      schema: verifyMfaSignInRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await verifySignInMfaHandler(context.value, {
+    const result = await verifyMfaSignInHandler(context.value, {
       path: path.value,
       headers: headers.value,
       body: body.value,

@@ -81,7 +81,7 @@ Feature: Access tokens act as their service account everywhere
     Given the organization "acme" has the service account "robot"
     When "robot" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
-    When "robot" sends GET "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
+    When "robot" sends GET "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/recovery-codes" to tenant "acme"
     Then the response status is 401
     When "robot" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 401

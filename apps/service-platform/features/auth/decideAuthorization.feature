@@ -20,7 +20,7 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "approved"
     And the response redirects to "http://127.0.0.1:7777/callback"
@@ -31,7 +31,7 @@ Feature: Approve or deny a pending authorization
     And the webhook receiver receives a delivery of "platform.authorized_application.created" whose "/data/applicationId" is "{Claude.clientId}"
 
   Scenario: Consenting to more claims updates the authorisation
-    Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.updated"
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20profile&nonce=n" to tenant "acme"
     And I remember the redirect parameter "authorization" as "second"
@@ -39,7 +39,7 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{second}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{second}/decide" to tenant "acme"
     Then the response status is 200
     And the webhook receiver receives a delivery of "platform.authorized_application.updated" whose "/data/claims" is "[\"openid\",\"profile\"]"
 
@@ -48,7 +48,7 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": false } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "denied"
     And the redirect parameter "error" is "access_denied"
@@ -61,17 +61,17 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
     And the redirect parameter "error" is "unauthorized_client"
 
   Scenario: A decision is final
-    Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And the request body is:
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": false } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 409
     And the response is the error "conflict"
 
@@ -80,7 +80,7 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": {} } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 400
 
   Scenario: Another session cannot decide
@@ -89,14 +89,14 @@ Feature: Approve or deny a pending authorization
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session
-    When I send POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When I send POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 401
 
   Scenario: Too many requests are limited
     Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 429

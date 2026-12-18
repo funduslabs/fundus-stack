@@ -5,7 +5,7 @@ import { sendJsonApi } from "../services/sendJsonApi.ts";
 import { withStepUp } from "../services/withStepUp.ts";
 import { useStepUp } from "./useStepUp.ts";
 
-/** The answer of `POST /auth/mfa-factors/{id}/codes`. */
+/** The answer of `POST /auth/mfa-factors/{id}/regenerate-recovery-codes`. */
 interface ICodesDocument {
   /** The new codes, shown once. */
   readonly meta?: { readonly secret?: readonly string[] };
@@ -13,7 +13,7 @@ interface ICodesDocument {
 
 /**
  * Creates new recovery codes for an active authenticator app, which
- * invalidates its old ones (`POST /auth/mfa-factors/{id}/codes`); always
+ * invalidates its old ones (`POST /auth/mfa-factors/{id}/regenerate-recovery-codes`); always
  * asks for a new proof of identity unless the session was just confirmed.
  *
  * @returns The mutation, which returns the codes, or `undefined` when the user cancelled.
@@ -30,7 +30,7 @@ export function useRenewRecoveryCodes(): UseMutationResult<
       withStepUp(stepUp, async () => {
         const document = await sendJsonApi<ICodesDocument>(fetch, {
           method: "POST",
-          path: `/auth/mfa-factors/${encodeURIComponent(id)}/codes`,
+          path: `/auth/mfa-factors/${encodeURIComponent(id)}/regenerate-recovery-codes`,
         });
         return document?.meta?.secret ?? [];
       }),

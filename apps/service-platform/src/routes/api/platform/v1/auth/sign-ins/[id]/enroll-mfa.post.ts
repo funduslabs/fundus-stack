@@ -11,16 +11,16 @@ import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { enrollSignInMfaHandler } from "../../../../../../../modules/identity/services/enrollSignInMfaHandler.ts";
-import { enrollSignInMfaHeadersSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaHeadersSchema.ts";
-import { enrollSignInMfaPathSchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaPathSchema.ts";
-import { enrollSignInMfaRequestBodySchema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaRequestBodySchema.ts";
-import { enrollSignInMfaResponse200Schema } from "../../../../../../../modules/identity/schemas/enrollSignInMfaResponse200Schema.ts";
+import { enrollMfaSignInHandler } from "../../../../../../../modules/identity/services/enrollMfaSignInHandler.ts";
+import { enrollMfaSignInHeadersSchema } from "../../../../../../../modules/identity/schemas/enrollMfaSignInHeadersSchema.ts";
+import { enrollMfaSignInPathSchema } from "../../../../../../../modules/identity/schemas/enrollMfaSignInPathSchema.ts";
+import { enrollMfaSignInRequestBodySchema } from "../../../../../../../modules/identity/schemas/enrollMfaSignInRequestBodySchema.ts";
+import { enrollMfaSignInResponse200Schema } from "../../../../../../../modules/identity/schemas/enrollMfaSignInResponse200Schema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "enrollSignInMfa",
+    operationId: "enrollMfaSignIn",
     tags: ["auth"],
     summary: "Enrol an authenticator app during sign-in",
     description:
@@ -100,29 +100,29 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "enrollSignInMfa",
+      operationId: "enrollMfaSignIn",
       security: [],
     }),
     idempotency({ replay: "conflict" }),
     operationResponses({
-      "200": { contentType: jsonApiMediaType, schema: enrollSignInMfaResponse200Schema, headers: ["ETag"] },
+      "200": { contentType: jsonApiMediaType, schema: enrollMfaSignInResponse200Schema, headers: ["ETag"] },
     }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, enrollSignInMfaPathSchema);
+    const path = await readValidatedPath(event, enrollMfaSignInPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, enrollSignInMfaHeadersSchema);
+    const headers = readValidatedHeaders(event, enrollMfaSignInHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
-      schema: enrollSignInMfaRequestBodySchema,
+      schema: enrollMfaSignInRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await enrollSignInMfaHandler(context.value, {
+    const result = await enrollMfaSignInHandler(context.value, {
       path: path.value,
       headers: headers.value,
       body: body.value,

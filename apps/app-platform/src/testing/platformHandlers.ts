@@ -299,7 +299,7 @@ function ownMfaHandlers(factors: Resource[], isMfaRequired: () => boolean): Requ
       factor.attributes = { ...factor.attributes, status: "active" };
       return document({ data: factor, meta: { secret: RECOVERY_CODES } });
     }),
-    http.post(`${API}/auth/mfa-factors/:id/codes`, ({ params }) => {
+    http.post(`${API}/auth/mfa-factors/:id/regenerate-recovery-codes`, ({ params }) => {
       const factor = find(params["id"]);
       if (factor === undefined) return notFound();
       if (needsConfirmation()) return unconfirmed();
@@ -486,7 +486,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.get(`${API}/auth/authorizations/:id`, ({ params }) =>
       params["id"] === fixtures.authorization.id ? document({ data: fixtures.authorization }) : notFound(),
     ),
-    http.post(`${API}/auth/authorizations/:id/decision`, async ({ request, params }) => {
+    http.post(`${API}/auth/authorizations/:id/decide`, async ({ request, params }) => {
       if (params["id"] !== fixtures.authorization.id) return notFound();
       const approved = (await bodyOf(request)).data?.attributes?.approved === true;
       const callback = new URL(fixtures.authorization.attributes.redirectUri ?? "");

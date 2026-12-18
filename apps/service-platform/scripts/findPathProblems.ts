@@ -14,19 +14,11 @@ const RESOURCE_PATTERN = /^[A-Z][A-Za-z0-9]*$/u;
 
 /**
  * Operations not renamed yet, by `METHOD path`: FUN-250 renames them in its
- * parts C (`auth/*`), D (`organization/*`) and E (the rest), and each part
- * removes its entries. An entry whose operation no longer exists fails the
+ * parts D (`organization/*`) and E (the rest), and each part removes its
+ * entries. An entry whose operation no longer exists fails the
  * export (`findStaleExceptions`).
  */
 const NOT_YET_RENAMED: ReadonlySet<string> = new Set([
-  // Part C: auth/*.
-  "DELETE /api/platform/v1/auth/delegations/{id}",
-  "POST /api/platform/v1/auth/authorizations/{id}/decision",
-  "POST /api/platform/v1/auth/mfa-factors/{id}/codes",
-  "POST /api/platform/v1/auth/sign-ins/{id}/enroll-mfa",
-  "POST /api/platform/v1/auth/sign-ins/{id}/resend-code",
-  "POST /api/platform/v1/auth/sign-ins/{id}/verify-email-code",
-  "POST /api/platform/v1/auth/sign-ins/{id}/verify-mfa",
   // Part D: organization/*.
   "DELETE /api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}",
   "DELETE /api/platform/v1/organization/service-accounts/{id}/relationships/permissions",
