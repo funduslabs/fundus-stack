@@ -3,7 +3,8 @@ import type { KeyRing } from "../interfaces/KeyRing.ts";
 import type { KeyManagementError } from "./interfaces/KeyManagementError.ts";
 import type { DataKeys } from "./interfaces/DataKeys.ts";
 import type { DataKeysInput } from "./interfaces/DataKeysInput.ts";
-import { insertDataKey, loadKeyRing } from "./loadKeyRing.ts";
+import { insertDataKey } from "./insertDataKey.ts";
+import { loadKeyRing } from "./loadKeyRing.ts";
 import { rewrapDataKeys } from "./rewrapDataKeys.ts";
 
 /**
