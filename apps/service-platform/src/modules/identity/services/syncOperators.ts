@@ -36,7 +36,7 @@ import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelations
  * another replica queued and that are not applied yet are waited for before
  * SpiceDB is read, so a replica never queues them a second time. It returns
  * when the queue is applied (`awaitQueuedRelationships`, which waits as long
- * as the queue gets shorter), so `/health/ready` means that every configured
+ * as the queue gets shorter), so `GET /api/platform/v1/health/ready` means that every configured
  * operator holds the permission `operator` and no other does. The id of an
  * operator is derived from its address (`operatorIdOf`), so SpiceDB holds no
  * address.

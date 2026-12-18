@@ -12,12 +12,6 @@ const PROTOCOLS: ReadonlySet<string> = new Set([
   "fundus-openapi",
 ]);
 
-/**
- * Paths that are not JSON:API yet and implement no protocol: FUN-250 moves
- * health and version.
- */
-const NOT_YET_JSON_API: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
-
 /** The parts of an operation that say which format it speaks. */
 export interface FormatOfOperation {
   /** The protocol the operation implements instead of JSON:API. */
@@ -47,7 +41,6 @@ export function findProtocolProblems(path: string, operation: FormatOfOperation)
   if (protocol !== undefined) {
     return PROTOCOLS.has(protocol) ? [] : [`has the unknown x-fundus-protocol ${protocol}.`];
   }
-  const needed =
-    path.startsWith("/.well-known/") || (!NOT_YET_JSON_API.has(path) && leavesJsonApi(operation));
+  const needed = path.startsWith("/.well-known/") || leavesJsonApi(operation);
   return needed ? ["has no x-fundus-protocol."] : [];
 }

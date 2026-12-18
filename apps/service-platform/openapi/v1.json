@@ -4429,6 +4429,209 @@
         "x-fundus-events": ["platform.gateway_route.updated"]
       }
     },
+    "/api/platform/v1/health/live": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The process is live.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "health-checks"
+                        },
+                        "id": {
+                          "type": "string",
+                          "const": "live"
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["status"],
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "const": "pass"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getLiveness",
+        "summary": "Liveness of the process",
+        "description": "Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          },
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address, where probes call it.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public"
+      }
+    },
+    "/api/platform/v1/health/ready": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every readiness check passes.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "health-checks"
+                        },
+                        "id": {
+                          "type": "string",
+                          "const": "ready"
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["status", "checks"],
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "const": "pass"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "At least one readiness check fails (`code`: `unavailable`).",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["errors", "meta"],
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/Error"
+                          },
+                          {
+                            "type": "object",
+                            "required": ["meta"],
+                            "properties": {
+                              "meta": {
+                                "type": "object",
+                                "required": ["check"],
+                                "properties": {
+                                  "check": {
+                                    "type": "string",
+                                    "description": "Name of the failing check."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": ["checks"],
+                      "properties": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getReadiness",
+        "summary": "Readiness of the service",
+        "description": "Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          },
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address, where probes call it.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public"
+      }
+    },
     "/api/platform/v1/organization": {
       "get": {
         "tags": ["organization"],
@@ -11109,6 +11312,95 @@
         ]
       }
     },
+    "/api/platform/v1/version": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "versions"
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "The name of the build.",
+                          "examples": ["service-platform"]
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["name", "version", "apiVersions"],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "examples": ["service-platform"]
+                            },
+                            "version": {
+                              "type": "string",
+                              "examples": ["1.4.0"]
+                            },
+                            "apiVersions": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "examples": [["v1"]]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getVersion",
+        "summary": "Name and version of the running build",
+        "description": "The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          },
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public"
+      }
+    },
     "/api/platform/v1/webhook/deliveries": {
       "get": {
         "tags": ["webhooks"],
@@ -11793,241 +12085,6 @@
         ],
         "x-fundus-permission": "platform.manage_webhooks",
         "x-fundus-events": ["platform.webhook_subscription.secret_rotated"]
-      }
-    },
-    "/health/live": {
-      "get": {
-        "tags": ["system"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The process is live.",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/NoStore"
-              }
-            },
-            "content": {
-              "application/health+json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["status"],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "const": "pass"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "operationId": "getLiveness",
-        "summary": "Liveness of the process",
-        "description": "Health check (draft-inadarei-api-health-check) for liveness probes: `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          },
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address and the internal service address, where probes call it.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "security": [],
-        "x-fundus-permission": "public"
-      }
-    },
-    "/health/ready": {
-      "get": {
-        "tags": ["system"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Every readiness check passes.",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/NoStore"
-              }
-            },
-            "content": {
-              "application/health+json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["status", "checks"],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "const": "pass"
-                    },
-                    "checks": {
-                      "type": "object",
-                      "description": "One entry per readiness check, by its name (`postgres:connection`).",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "required": ["status"],
-                          "properties": {
-                            "status": {
-                              "type": "string",
-                              "enum": ["pass", "fail"]
-                            },
-                            "output": {
-                              "type": "string",
-                              "description": "Why the check failed."
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "At least one readiness check fails.",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/NoStore"
-              }
-            },
-            "content": {
-              "application/health+json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["status", "checks"],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "const": "fail"
-                    },
-                    "checks": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "required": ["status"],
-                          "properties": {
-                            "status": {
-                              "type": "string",
-                              "enum": ["pass", "fail"]
-                            },
-                            "output": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "operationId": "getReadiness",
-        "summary": "Readiness of the service",
-        "description": "Health check (draft-inadarei-api-health-check) for readiness probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps) and reports each under `checks`. `pass` with 200 when all pass, `fail` with 503 and the failing checks' `output` otherwise. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          },
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address and the internal service address, where probes call it.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "security": [],
-        "x-fundus-permission": "public"
-      }
-    },
-    "/version": {
-      "get": {
-        "tags": ["system"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/NoStore"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["name", "version", "apiVersions"],
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "examples": ["service-platform"]
-                    },
-                    "version": {
-                      "type": "string",
-                      "examples": ["1.4.0"]
-                    },
-                    "apiVersions": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "examples": [["v1"]]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "operationId": "getVersion",
-        "summary": "Name and version of the running build",
-        "description": "Name and version of the running build and the major versions of the API it serves. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          },
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address and the internal service address.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "security": [],
-        "x-fundus-permission": "public"
       }
     }
   },

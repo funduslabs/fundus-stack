@@ -25,15 +25,15 @@ Feature: The gateway and the platform connect over mutual TLS
     And the response is the error "bad_gateway"
 
   Scenario: The platform answers only clients with a certificate of the internal authority
-    When a client with "no certificate" sends GET "/version" straight to the platform
+    When a client with "no certificate" sends GET "/api/platform/v1/version" straight to the platform
     Then the response status is 403
     And the response is the error "forbidden"
-    When a client with "a certificate of another authority" sends GET "/version" straight to the platform
+    When a client with "a certificate of another authority" sends GET "/api/platform/v1/version" straight to the platform
     Then the response status is 403
     And the response is the error "forbidden"
-    When a client with "the certificate of the gateway" sends GET "/version" straight to the platform
+    When a client with "the certificate of the gateway" sends GET "/api/platform/v1/version" straight to the platform
     Then the response status is 200
-    When a client with "no certificate" sends GET "/health/live" straight to the platform
+    When a client with "no certificate" sends GET "/api/platform/v1/health/live" straight to the platform
     Then the response status is 200
-    When a client sends GET "/health/ready" over plain HTTP straight to the platform
+    When a client sends GET "/api/platform/v1/health/ready" over plain HTTP straight to the platform
     Then the platform gives no answer over plain HTTP

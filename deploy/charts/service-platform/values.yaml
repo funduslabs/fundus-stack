@@ -150,23 +150,24 @@ resources:
     memory: 512Mi
 
 # The platform is ready once migrated, the manifests read and the SpiceDB
-# schema written (/health/ready); /health/live checks only the process.
+# schema written (/api/platform/v1/health/ready); /api/platform/v1/health/live
+# checks only the process.
 startupProbe:
   httpGet:
-    path: /health/live
+    path: /api/platform/v1/health/live
     port: http
   periodSeconds: 2
   failureThreshold: 30
 livenessProbe:
   httpGet:
-    path: /health/live
+    path: /api/platform/v1/health/live
     port: http
   periodSeconds: 10
   timeoutSeconds: 3
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /health/ready
+    path: /api/platform/v1/health/ready
     port: http
   periodSeconds: 5
   timeoutSeconds: 3

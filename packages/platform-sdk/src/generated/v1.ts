@@ -1055,6 +1055,46 @@ export interface paths {
     patch: operations["updateGatewayRoute"];
     trace?: never;
   };
+  "/api/platform/v1/health/live": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Liveness of the process
+     * @description Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     */
+    get: operations["getLiveness"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/health/ready": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Readiness of the service
+     * @description Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     */
+    get: operations["getReadiness"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/organization": {
     parameters: {
       query?: never;
@@ -2124,6 +2164,26 @@ export interface paths {
     patch: operations["updateTenantProduct"];
     trace?: never;
   };
+  "/api/platform/v1/version": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Name and version of the running build
+     * @description The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     */
+    get: operations["getVersion"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/webhook/deliveries": {
     parameters: {
       query?: never;
@@ -2244,66 +2304,6 @@ export interface paths {
      * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Needs `platform.manage_webhooks` (403).
      */
     post: operations["rotateWebhookSecret"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/health/live": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Liveness of the process
-     * @description Health check (draft-inadarei-api-health-check) for liveness probes: `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
-     */
-    get: operations["getLiveness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/health/ready": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Readiness of the service
-     * @description Health check (draft-inadarei-api-health-check) for readiness probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps) and reports each under `checks`. `pass` with 200 when all pass, `fail` with 503 and the failing checks' `output` otherwise. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
-     */
-    get: operations["getReadiness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/version": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Name and version of the running build
-     * @description Name and version of the running build and the major versions of the API it serves. Served at the host root on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
-     */
-    get: operations["getVersion"];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6900,6 +6900,90 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getLiveness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The process is live. */
+      200: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": {
+            data: {
+              /** @constant */
+              type: "health-checks";
+              /** @constant */
+              id: "live";
+              attributes: {
+                /** @constant */
+                status: "pass";
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+  getReadiness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Every readiness check passes. */
+      200: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": {
+            data: {
+              /** @constant */
+              type: "health-checks";
+              /** @constant */
+              id: "ready";
+              attributes: {
+                /** @constant */
+                status: "pass";
+              };
+            };
+          };
+        };
+      };
+      /** @description At least one readiness check fails (`code`: `unavailable`). */
+      503: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": {
+            errors: (components["schemas"]["Error"] & {
+              meta: {
+                /** @description Name of the failing check. */
+                check: string;
+              };
+            })[];
+            meta: Record<string, unknown>;
+          };
+        };
+      };
+    };
+  };
   getOrganization: {
     parameters: {
       query?: {
@@ -9746,6 +9830,50 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": {
+            data: {
+              /** @constant */
+              type: "versions";
+              /**
+               * @description The name of the build.
+               * @example service-platform
+               */
+              id: string;
+              attributes: {
+                /** @example service-platform */
+                name: string;
+                /** @example 1.4.0 */
+                version: string;
+                /**
+                 * @example [
+                 *       "v1"
+                 *     ]
+                 */
+                apiVersions: string[];
+              };
+            };
+          };
+        };
+      };
+    };
+  };
   listWebhookDeliveries: {
     parameters: {
       query?: {
@@ -10037,115 +10165,6 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getLiveness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The process is live. */
-      200: {
-        headers: {
-          "Cache-Control": components["headers"]["NoStore"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/health+json": {
-            /** @constant */
-            status: "pass";
-          };
-        };
-      };
-    };
-  };
-  getReadiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Every readiness check passes. */
-      200: {
-        headers: {
-          "Cache-Control": components["headers"]["NoStore"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/health+json": {
-            /** @constant */
-            status: "pass";
-            /** @description One entry per readiness check, by its name (`postgres:connection`). */
-            checks: {
-              [key: string]: {
-                /** @enum {string} */
-                status: "pass" | "fail";
-                /** @description Why the check failed. */
-                output?: string;
-              }[];
-            };
-          };
-        };
-      };
-      /** @description At least one readiness check fails. */
-      503: {
-        headers: {
-          "Cache-Control": components["headers"]["NoStore"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/health+json": {
-            /** @constant */
-            status: "fail";
-            checks: {
-              [key: string]: {
-                /** @enum {string} */
-                status: "pass" | "fail";
-                output?: string;
-              }[];
-            };
-          };
-        };
-      };
-    };
-  };
-  getVersion: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          "Cache-Control": components["headers"]["NoStore"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @example service-platform */
-            name: string;
-            /** @example 1.4.0 */
-            version: string;
-            /**
-             * @example [
-             *       "v1"
-             *     ]
-             */
-            apiVersions: string[];
-          };
-        };
-      };
     };
   };
 }

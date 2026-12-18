@@ -6,7 +6,7 @@ import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
 /**
  * Runs a start step until it succeeds, waiting `durations.startRetry`
  * between attempts, so the service comes up once PostgreSQL or SpiceDB is
- * reachable. Each failure is logged and shown by `/health/ready`.
+ * reachable. Each failure is logged and shown by `GET /api/platform/v1/health/ready`.
  */
 export async function retryStartStep(context: ApplicationContext, input: RetryStepInput): Promise<void> {
   while (!input.signal.aborted) {

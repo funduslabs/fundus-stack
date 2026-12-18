@@ -10,5 +10,5 @@ Feature: OpenAPI document of the API
     And the response header "Cache-Control" is "no-store"
     And the response value "/openapi" is "3.1.0"
     And the response value "/paths/~1.well-known~1fundus-openapi~1v1/get/x-fundus-protocol" is "fundus-openapi"
-    And the response value "/paths/~1version/get/x-fundus-permission" is "public"
+    And the response value "/paths/~1api~1platform~1v1~1version/get/x-fundus-permission" is "public"
     And the response matches the documented schema

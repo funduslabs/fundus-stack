@@ -56,7 +56,7 @@ https.createServer(options, handler);
 const agent = createMtlsAgent(identity.value);
 https.request(url, { agent: agent?.current(), servername: url.hostname });
 const internal = createMtlsFetch(identity.value);
-await internal?.fetch("https://platform:3000/health/ready");
+await internal?.fetch("https://platform:3000/api/platform/v1/health/ready");
 ```
 
 - **No fallback to plain HTTP.** A client of this package refuses an `http:`

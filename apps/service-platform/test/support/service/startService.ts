@@ -20,6 +20,7 @@ export function startService(input: PlatformProcessInput): Promise<ServiceProces
       NODE_EXTRA_CA_CERTS: join(internalDirectoryOf(input.runDirectory), "ca.crt"),
     },
     runDirectory: input.runDirectory,
+    livenessPath: "/api/platform/v1/health/live",
     v8CoverageDirectory: input.v8CoverageDirectory,
     ...(input.name === undefined ? {} : { name: input.name }),
     ...(input.isTls === true ? { isTls: true } : {}),

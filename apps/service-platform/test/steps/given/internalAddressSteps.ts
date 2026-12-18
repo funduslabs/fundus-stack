@@ -49,7 +49,7 @@ Given(
       async () => {
         const answer = await sendTlsRequest({
           port,
-          path: "/health/ready",
+          path: "/api/platform/v1/health/ready",
           authorityFile: certificates.authorityFile,
         }).catch(() => undefined);
         return answer?.response.status === 200 ? true : undefined;
