@@ -2,7 +2,7 @@ import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import type { TenantRelationshipsInput } from "../interfaces/TenantRelationshipsInput.ts";
-import { definitionsOf } from "../mappers/definitionsOf.ts";
+import { fragmentDefinitionsOf } from "../mappers/fragmentDefinitionsOf.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import { checkOwnNamespace } from "./checkOwnNamespace.ts";
 import { checkQueryPattern } from "./checkQueryPattern.ts";
@@ -39,7 +39,7 @@ export async function readTenantRelationships(
       : parseSubjectReference(subjectText, { parameter: "filter[subject]" });
   if (!subject.isOk) return subject;
   const types =
-    resourceType === null ? definitionsOf(state.manifest.schema, state.namespace) : [resourceType];
+    resourceType === null ? fragmentDefinitionsOf(state.manifest.schema, state.namespace) : [resourceType];
   const read: StoredRelationship[] = [];
   for (const type of types) {
     const found = await readRelationships(state, {
