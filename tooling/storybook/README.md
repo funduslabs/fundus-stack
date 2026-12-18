@@ -80,7 +80,7 @@ export const Unavailable: Story = {
 };
 ```
 
-Keep an app's handlers in its `src/testing/` and build them from fixtures
+Keep an app's handlers in its `test/fixtures/` and build them from fixtures
 with the service's rules, so stories, tests and end-to-end runs share one
 fake. A handler module may hold state (a created server shows in the
 list); create it per story where a story changes data.
@@ -117,7 +117,7 @@ export default defineModuleTestConfig({ port: 6108 });
 import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
 
 test("the sign-in page sends a code", async ({ page }) => {
-  await openStory(page, "routes--sign-in");
+  await openStory(page, "routes-sign-in--sign-in");
   await page.getByLabel("Email").fill("ada@kestrel.example");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
