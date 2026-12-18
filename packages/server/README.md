@@ -235,9 +235,16 @@ logged; the service keeps running without the endpoint
 ## Health and version
 
 `handleLiveness`, `handleReadiness` (`{ readinessChecks }`) and
-`handleVersion` (`{ build }`) answer `/health/live`, `/health/ready` and
-`/version` as file routes of the service (`application/health+json`,
-`Cache-Control: no-store`).
+`handleVersion` (`{ build }`) answer `GET /api/<slug>/v<N>/health/live`,
+`…/health/ready` and `…/version` (policy 08 § 8.2 (3)) as file routes of
+the service, as JSON:API documents with `Cache-Control: no-store` and the
+`ETag` of the resource:
+
+| Handler           | `200`                                                                    | Otherwise                                                                      |
+| ----------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `handleLiveness`  | `health-checks` `live`, `status: "pass"`                                 |                                                                                |
+| `handleReadiness` | `health-checks` `ready`, `status: "pass"` and every check under `checks` | `503`: one error `unavailable` per failing check, every check in `meta.checks` |
+| `handleVersion`   | `versions` named by the build: `name`, `version`, `apiVersions`          |                                                                                |
 
 ## JSON:API and HTTP helpers
 

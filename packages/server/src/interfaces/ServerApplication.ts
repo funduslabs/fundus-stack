@@ -12,9 +12,9 @@ import type { Telemetry } from "./Telemetry.ts";
 export interface ServerApplication {
   /** The service logger; requests use a child with their ids. */
   readonly logger: Logger;
-  /** Name and version reported by `/version`. */
+  /** Name and version reported by `GET /api/<slug>/v<N>/version`. */
   readonly build: BuildInfo;
-  /** Checks that `/health/ready` runs; all must pass. */
+  /** Checks that `GET /api/<slug>/v<N>/health/ready` runs; all must pass. */
   readonly readinessChecks: readonly ReadinessCheck[];
   /** Stored responses of requests with an `Idempotency-Key`. */
   readonly idempotencyStore: IdempotencyStore;

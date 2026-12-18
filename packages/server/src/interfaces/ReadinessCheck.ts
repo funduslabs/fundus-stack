@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 
 /**
- * One dependency `/health/ready` checks, such as the database.
+ * One dependency `GET /api/<slug>/v<N>/health/ready` checks, such as the database.
  */
 export interface ReadinessCheck {
   /** Name shown in the health document, e.g. `postgres:connection`. */

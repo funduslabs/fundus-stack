@@ -1,15 +1,15 @@
 import type { ServerApplication } from "../../../interfaces/ServerApplication.ts";
-import { createJsonResponse } from "../../../services/createJsonResponse.ts";
+import { createSystemResponse } from "./createSystemResponse.ts";
 
 /**
- * `GET /version`: name and version of the running build and the API
- * versions it serves.
+ * `GET /api/<slug>/v<N>/version`: name and version of the running build
+ * and the API versions it serves, as the JSON:API resource `versions`
+ * whose `id` is the name of the build.
  */
 export async function handleVersion(context: Pick<ServerApplication, "build">): Promise<Response> {
-  return createJsonResponse({
+  const { name, version, apiVersions } = context.build;
+  return createSystemResponse({
     status: 200,
-    body: context.build,
-    contentType: "application/json",
-    headers: { "cache-control": "no-store" },
+    body: { data: { type: "versions", id: name, attributes: { name, version, apiVersions } } },
   });
 }
