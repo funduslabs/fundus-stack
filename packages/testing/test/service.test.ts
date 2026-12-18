@@ -63,6 +63,36 @@ describe("startServiceProcess", () => {
     await expect(startServiceProcess(await serviceInput(directory))).rejects.toThrow(/no database/);
   });
 
+  it("ends the service when the process that started it is killed", { timeout: 20_000 }, async () => {
+    const directory = serviceDirectory(SERVICE);
+    const starter = join(directory, "starter.ts");
+    writeFileSync(
+      starter,
+      `import { startServiceProcess } from ${JSON.stringify(join(import.meta.dirname, "../src/service/startServiceProcess.ts"))};
+const service = await startServiceProcess(${JSON.stringify(await serviceInput(directory))});
+console.log(service.port);
+setInterval(() => {}, 1000);
+`,
+    );
+    const parent = spawn(process.execPath, [starter], { stdio: ["ignore", "pipe", "inherit"] });
+    const [port] = (await once(parent.stdout, "data")) as [Buffer];
+    expect((await fetch(`http://127.0.0.1:${port.toString().trim()}/`)).status).toBe(200);
+    parent.kill("SIGKILL");
+    await expect
+      .poll(
+        () =>
+          fetch(`http://127.0.0.1:${port.toString().trim()}/`).then(
+            () => "live",
+            () => "gone",
+          ),
+        {
+          timeout: 10_000,
+          interval: 200,
+        },
+      )
+      .toBe("gone");
+  });
+
   it("asks for a build when the entry is missing", async () => {
     const input = await serviceInput(mkdtempSync(join(tmpdir(), "fundus-testing-service-")));
     await expect(startServiceProcess(input)).rejects.toThrow("is missing; run pnpm build first");
