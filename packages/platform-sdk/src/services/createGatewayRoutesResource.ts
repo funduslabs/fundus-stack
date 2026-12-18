@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { answerOf } from "./answerOf.ts";
 import { listOperations } from "./listOperations.ts";
@@ -26,13 +26,13 @@ const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+js
  */
 export function createGatewayRoutesResource(api: PlatformApi): GatewayRoutesResource {
   const operation = "GET /gateway-routes";
-  const toGatewayRoute = (value: unknown, of: string): IResult<GatewayRoute, ApiError> =>
+  const toGatewayRoute = (value: unknown, of: string): IResult<GatewayRoute, IApiError> =>
     toResource<GatewayRoute>(value, { operation: of, type: TYPE });
   /** The route of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedGatewayRoute, ApiError> => {
+  ): IResult<VersionedGatewayRoute, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const route = toGatewayRoute(answer.data, of);
     return route.isOk ? ok({ ...route.value, etag: answer.etag }) : route;

@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { FundusError, type IResult } from "@fundusstack/core";
 
 /**
@@ -9,7 +9,7 @@ import { FundusError, type IResult } from "@fundusstack/core";
  * @param result The result of a call of the client.
  * @returns The value.
  */
-export function valueOrThrow<TValue>(result: IResult<TValue, ApiError>): TValue {
+export function valueOrThrow<TValue>(result: IResult<TValue, IApiError>): TValue {
   if (result.isOk) return result.value;
   const { code, detail, status, errors, retryAfter, cause } = result.error;
   throw new FundusError(code, detail, {

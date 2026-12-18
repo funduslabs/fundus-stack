@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
 import { badRequest } from "../errors/badRequest.ts";
 
 /**
@@ -14,7 +14,7 @@ import { badRequest } from "../errors/badRequest.ts";
  * @param filter - The typed filter of a list.
  * @returns The query parameters, or `bad_request` (`400`) for a refused filter.
  */
-export function filterQuery(filter: object | undefined): IResult<Record<string, string>, ApiError> {
+export function filterQuery(filter: object | undefined): IResult<Record<string, string>, IApiError> {
   const query: Record<string, string> = {};
   for (const [name, value] of Object.entries(filter ?? {}) as [string, unknown][]) {
     const parameter = filterParameter(name, value);
@@ -25,7 +25,7 @@ export function filterQuery(filter: object | undefined): IResult<Record<string, 
 }
 
 /** The value of one `filter[name]` parameter; `undefined` for a filter that is not set. */
-function filterParameter(name: string, value: unknown): IResult<string | undefined, ApiError> {
+function filterParameter(name: string, value: unknown): IResult<string | undefined, IApiError> {
   if (!/^[A-Za-z]+$/u.test(name)) return err(badRequest(`There is no filter ${name}.`));
   if (value === undefined) return ok(undefined);
   if (typeof value === "string") {

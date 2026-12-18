@@ -1,9 +1,9 @@
 import { type IResult } from "@fundusstack/core";
 import {
-  type ApiError,
+  type IApiError,
   jsonApiAccept,
   listQuery,
-  type RequestOptions,
+  type IRequestSettings,
   signalOption,
 } from "@fundusstack/api-client";
 import { listOperations } from "./listOperations.ts";
@@ -27,9 +27,9 @@ export function createRolesResource(api: PlatformApi): RolesResource {
   /** One page of the direct assignees of a role. */
   const assigneesPage = async (
     id: string,
-    input: (PageSizeInput & RequestOptions) | undefined,
+    input: (PageSizeInput & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<Assignee>, ApiError>> => {
+  ): Promise<IResult<PlatformPage<Assignee>, IApiError>> => {
     const checkedId = requireId(id, "role");
     if (!checkedId.isOk) return checkedId;
     const query = listQuery(input, after);

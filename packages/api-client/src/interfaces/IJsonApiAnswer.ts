@@ -1,5 +1,5 @@
 /** What an `openapi-fetch` request resolves to, read without the generated body types. */
-export interface JsonApiAnswer {
+export interface IJsonApiAnswer {
   /** The body of a success answer. */
   readonly data?: unknown;
   /** The body of an error answer. */

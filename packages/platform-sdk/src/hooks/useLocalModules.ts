@@ -1,7 +1,7 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { LocalModule } from "../interfaces/LocalModule.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { SortedListInput } from "@fundusstack/api-client";
+import type { ISortedListSelection } from "@fundusstack/api-client";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -11,7 +11,7 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useLocalModules(
-  input?: SortedListInput<object>,
+  input?: ISortedListSelection<object>,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<LocalModule>, string | undefined>> {
   return usePlatformList({
     key: ["localModules", "list"],

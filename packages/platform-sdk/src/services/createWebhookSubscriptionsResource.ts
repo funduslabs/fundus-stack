@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { answerOf } from "./answerOf.ts";
 import { listOperations } from "./listOperations.ts";
@@ -31,7 +31,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedWebhookSubscription, ApiError> => {
+  ): IResult<VersionedWebhookSubscription, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const subscription = toResource<WebhookSubscription>(answer.data, { operation: of, type: TYPE });
     return subscription.isOk ? ok({ ...subscription.value, etag: answer.etag }) : subscription;
@@ -40,7 +40,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
   const toSecret = (
     answer: { readonly data: unknown; readonly meta: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<WebhookSecret, ApiError> => {
+  ): IResult<WebhookSecret, IApiError> => {
     const { meta } = answer;
     if (typeof meta !== "object" || meta === null || !("secret" in meta) || typeof meta.secret !== "string") {
       return err(malformedAnswer(of));

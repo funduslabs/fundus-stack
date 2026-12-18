@@ -1,6 +1,6 @@
 import { attempt, isErrorCode } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { FetchFunction } from "../interfaces/FetchFunction.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IFetchFunction } from "../interfaces/IFetchFunction.ts";
 import { toErrorResponse } from "./toErrorResponse.ts";
 
 /**
@@ -18,8 +18,8 @@ import { toErrorResponse } from "./toErrorResponse.ts";
  */
 export function reachService(
   service: string,
-  fetchFunction: FetchFunction = (request) => fetch(request),
-): FetchFunction {
+  fetchFunction: IFetchFunction = (request) => fetch(request),
+): IFetchFunction {
   return async (request) => {
     const answer = await attempt(() => fetchFunction(new Request(request, { redirect: "error" })));
     if (answer.isOk) return answer.value;
@@ -28,7 +28,7 @@ export function reachService(
 }
 
 /** The error of a request that could not be sent. */
-function failureOf(service: string, request: Request, error: unknown): ApiError {
+function failureOf(service: string, request: Request, error: unknown): IApiError {
   if (request.signal.aborted) {
     return {
       code: "client_closed_request",
@@ -57,7 +57,7 @@ function failureOf(service: string, request: Request, error: unknown): ApiError 
 }
 
 /** Whether an error carries a code of the registry and an HTTP status, like `FundusError`. */
-function isCodedError(error: unknown): error is Error & { code: ApiError["code"]; status: number } {
+function isCodedError(error: unknown): error is Error & { code: IApiError["code"]; status: number } {
   return (
     error instanceof Error &&
     "code" in error &&
@@ -75,7 +75,7 @@ function isCodedError(error: unknown): error is Error & { code: ApiError["code"]
  * error of the platform's `fetch` keeps in its `details`, as `FundusError`
  * does for an error answer; none for anything else.
  */
-function detailsOf(error: Error): Pick<ApiError, "errors" | "retryAfter"> {
+function detailsOf(error: Error): Pick<IApiError, "errors" | "retryAfter"> {
   const details = "details" in error ? error.details : undefined;
   if (typeof details !== "object" || details === null) return { errors: [] };
   const objects = "errors" in details && Array.isArray(details.errors) ? details.errors : [];
@@ -87,7 +87,7 @@ function detailsOf(error: Error): Pick<ApiError, "errors" | "retryAfter"> {
 }
 
 /** The members of an error object that an `ApiError` keeps. */
-function errorObjectOf(entry: object): ApiError["errors"][number] {
+function errorObjectOf(entry: object): IApiError["errors"][number] {
   const code = "code" in entry && typeof entry.code === "string" ? { code: entry.code } : {};
   const detail = "detail" in entry && typeof entry.detail === "string" ? { detail: entry.detail } : {};
   const source =

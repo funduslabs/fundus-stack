@@ -1,10 +1,10 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import type { TeamMember } from "../interfaces/TeamMember.ts";
 
 /** A resource identifier of `GET /teams/{id}/relationships/members` as a `TeamMember`. */
-export function toTeamMember(value: unknown): IResult<TeamMember, ApiError> {
+export function toTeamMember(value: unknown): IResult<TeamMember, IApiError> {
   if (
     typeof value !== "object" ||
     value === null ||

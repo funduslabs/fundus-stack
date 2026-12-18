@@ -1,4 +1,4 @@
-import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
+import type { IApiError, IJsonApiAnswer } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
@@ -8,9 +8,9 @@ import type { VersionedServiceAccount } from "../interfaces/VersionedServiceAcco
 
 /** Sends a request answered with one service account and returns it with the answer's `ETag`. */
 export async function readServiceAccount(
-  request: () => Promise<JsonApiAnswer>,
+  request: () => Promise<IJsonApiAnswer>,
   operation: string,
-): Promise<IResult<VersionedServiceAccount, ApiError>> {
+): Promise<IResult<VersionedServiceAccount, IApiError>> {
   const answered = await answerOf(request());
   if (!answered.isOk) return answered;
   const { data, error, response } = answered.value;

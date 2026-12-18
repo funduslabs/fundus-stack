@@ -1,13 +1,13 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { SortedListInput } from "../interfaces/SortedListInput.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { ISortedListSelection } from "../interfaces/ISortedListSelection.ts";
 import { filterQuery } from "./filterQuery.ts";
 
 /** The query of one page of a list: `filter[…]`, `sort`, `page[size]` and `page[after]`. */
 export function listQuery(
-  input: SortedListInput<object> | undefined,
+  input: ISortedListSelection<object> | undefined,
   after: string | undefined,
-): IResult<Record<string, string | number>, ApiError> {
+): IResult<Record<string, string | number>, IApiError> {
   const filter = filterQuery(input?.filter);
   if (!filter.isOk) return filter;
   return ok({

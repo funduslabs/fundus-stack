@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { ListOperations } from "../interfaces/ListOperations.ts";
-import type { ResourcePage } from "../interfaces/ResourcePage.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IListOperations } from "../interfaces/IListOperations.ts";
+import type { IResourcePage } from "../interfaces/IResourcePage.ts";
 import { readPages } from "./readPages.ts";
 
 /**
@@ -17,8 +17,8 @@ export function listOperations<TInput, TItem>(
     input: TInput | undefined,
     after: string | undefined,
     signal: AbortSignal | undefined,
-  ) => Promise<IResult<ResourcePage<TItem>, ApiError>>,
-): ListOperations<TInput, TItem> {
+  ) => Promise<IResult<IResourcePage<TItem>, IApiError>>,
+): IListOperations<TInput, TItem> {
   return {
     list: (input) => readPages(service, (after) => readPage(input, after, undefined)),
     page: (input) => readPage(input, input?.after, input?.signal),

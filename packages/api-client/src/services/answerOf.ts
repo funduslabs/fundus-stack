@@ -1,5 +1,5 @@
 import { attempt, err, type IResult } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
 
 /**
  * Awaits an `openapi-fetch` request.
@@ -12,7 +12,7 @@ import type { ApiError } from "../interfaces/ApiError.ts";
 export async function answerOf<TAnswer>(
   service: string,
   request: Promise<TAnswer>,
-): Promise<IResult<TAnswer, ApiError>> {
+): Promise<IResult<TAnswer, IApiError>> {
   const answer = await attempt(() => request);
   if (answer.isOk) return answer;
   const { error } = answer;

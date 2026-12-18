@@ -2,7 +2,7 @@ import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query
 import type { CustomerService } from "../interfaces/CustomerService.ts";
 import type { CustomerServiceFilter } from "../interfaces/CustomerServiceFilter.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { SortedListInput } from "@fundusstack/api-client";
+import type { ISortedListSelection } from "@fundusstack/api-client";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,7 +12,7 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useCustomerServices(
-  input?: SortedListInput<CustomerServiceFilter>,
+  input?: ISortedListSelection<CustomerServiceFilter>,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<CustomerService>, string | undefined>> {
   return usePlatformList({
     key: ["customerServices", "list"],

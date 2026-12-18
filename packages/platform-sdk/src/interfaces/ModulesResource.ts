@@ -1,4 +1,4 @@
-import type { ListOperations, SortedListInput } from "@fundusstack/api-client";
+import type { IListOperations, ISortedListSelection } from "@fundusstack/api-client";
 import type { Module } from "./Module.ts";
 
 /**
@@ -8,4 +8,4 @@ import type { Module } from "./Module.ts";
  * registration. Where an extension point takes one plugin, the first module
  * wins. Needs `platform.view_directory`.
  */
-export type ModulesResource = ListOperations<SortedListInput<object>, Module>;
+export type ModulesResource = IListOperations<ISortedListSelection<object>, Module>;

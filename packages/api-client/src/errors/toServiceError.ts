@@ -1,6 +1,6 @@
 import { type IErrorCode, isErrorCode } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { ErrorObject } from "../interfaces/ErrorObject.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IErrorObject } from "../interfaces/IErrorObject.ts";
 import { readRetryAfter } from "../services/readRetryAfter.ts";
 
 /** The code of an error answer without an error document, by its status. */
@@ -23,7 +23,7 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
  * @param body - Its parsed body.
  * @returns The error.
  */
-export function toServiceError(service: string, response: Response, body: unknown): ApiError {
+export function toServiceError(service: string, response: Response, body: unknown): IApiError {
   const errors = readErrorObjects(body);
   const first = errors[0];
   const code = isErrorCode(first?.code) ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
@@ -45,10 +45,10 @@ export function toServiceError(service: string, response: Response, body: unknow
 }
 
 /** The error objects of an error document; none for any other body. */
-function readErrorObjects(body: unknown): readonly ErrorObject[] {
+function readErrorObjects(body: unknown): readonly IErrorObject[] {
   if (typeof body !== "object" || body === null || !("errors" in body) || !Array.isArray(body.errors))
     return [];
-  return body.errors.filter((error): error is ErrorObject => typeof error === "object" && error !== null);
+  return body.errors.filter((error): error is IErrorObject => typeof error === "object" && error !== null);
 }
 
 /** A non-empty string, or `undefined`. */

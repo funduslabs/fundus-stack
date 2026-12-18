@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { ApiError } from "../interfaces/ApiError.ts";
-import type { ResourcePage } from "../interfaces/ResourcePage.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
+import type { IResourcePage } from "../interfaces/IResourcePage.ts";
 
 /**
  * Iterates over every item of a list, page by page.
@@ -12,8 +12,8 @@ import type { ResourcePage } from "../interfaces/ResourcePage.ts";
  */
 export async function* readPages<TItem>(
   service: string,
-  readPage: (after: string | undefined) => Promise<IResult<ResourcePage<TItem>, ApiError>>,
-): AsyncGenerator<IResult<TItem, ApiError>> {
+  readPage: (after: string | undefined) => Promise<IResult<IResourcePage<TItem>, IApiError>>,
+): AsyncGenerator<IResult<TItem, IApiError>> {
   const seen = new Set<string>();
   let after: string | undefined;
   do {

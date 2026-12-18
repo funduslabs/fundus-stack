@@ -12,16 +12,16 @@
  * `@fundusstack/platform-sdk/react`.
  */
 export {
-  type ApiError,
-  type ApiErrorObject,
-  type FetchFunction,
-  type ListInput,
-  type ListOperations,
-  type ModuleFetchTransport,
+  type IApiError,
+  type IApiErrorObject,
+  type IFetchFunction,
+  type IListSelection,
+  type IListOperations,
+  type IModuleFetchTransport,
   moduleFetch,
-  type PageCursor,
-  type RequestOptions,
-  type SortedListInput,
+  type IPageCursor,
+  type IRequestSettings,
+  type ISortedListSelection,
 } from "@fundusstack/api-client";
 export { createPlatformClient } from "./services/createPlatformClient.ts";
 export { handleDeletionEvent } from "./services/handleDeletionEvent.ts";

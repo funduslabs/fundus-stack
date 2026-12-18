@@ -1,4 +1,4 @@
-import type { ApiError } from "../interfaces/ApiError.ts";
+import type { IApiError } from "../interfaces/IApiError.ts";
 
 /**
  * The answer a transport gives in place of a request it could not send: a
@@ -10,7 +10,7 @@ import type { ApiError } from "../interfaces/ApiError.ts";
  * @param error - Why the request was not sent.
  * @returns The answer.
  */
-export function toErrorResponse(error: ApiError): Response {
+export function toErrorResponse(error: IApiError): Response {
   const [own, ...others] = error.errors;
   const first = { status: String(error.status), code: error.code, detail: error.detail };
   // An error object of the error's own code is the error itself, with the member it points at.

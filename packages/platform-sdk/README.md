@@ -4,7 +4,7 @@ The client of the Fundus platform API for products:
 hand-written and domain-shaped, on types that
 `scripts/generateOpenApiTypes.ts` generates from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Every method returns an `IResult` whose
-error is an `ApiError` of `@fundusstack/api-client` (re-exported here); `list`
+error is an `IApiError` of `@fundusstack/api-client` (re-exported here); `list`
 yields one result per item. Nothing throws. The
 JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
@@ -15,7 +15,7 @@ is [`@fundusstack/api-client`](../api-client/README.md); the types and
 | `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
 | `createServiceCredentials`            | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
 | `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
-| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`        |
+| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `IModuleFetchTransport`       |
 | `paths`, `components`, `operations`   | The generated OpenAPI types                                                               |
 | `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                          |
 | `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                   |
@@ -379,7 +379,7 @@ the platform waits for nothing any more.
 
 ## Errors
 
-A JSON:API error document becomes an `ApiError` with the `code` and `detail`
+A JSON:API error document becomes an `IApiError` with the `code` and `detail`
 of its first error and the HTTP status; `errors` holds every error object in
 the shape `@fundusstack/server` writes, `retryAfter` the seconds of
 `Retry-After`. An invalid id or filter is `bad_request` before anything is

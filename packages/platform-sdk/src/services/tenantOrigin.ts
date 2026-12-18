@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 
@@ -10,7 +10,7 @@ import { platformError } from "../errors/platformError.ts";
  * addresses of tenants. Anything else is refused, so a token never leaves the
  * platform.
  */
-export function tenantOrigin(platformUrl: string, issuer: string): IResult<string, ApiError> {
+export function tenantOrigin(platformUrl: string, issuer: string): IResult<string, IApiError> {
   const platform = new URL(platformUrl);
   const tenant = URL.canParse(issuer) ? new URL(issuer) : undefined;
   const label = tenant?.host.endsWith(`.${platform.host}`)

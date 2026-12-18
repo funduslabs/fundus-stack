@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { DeliverableEvent } from "./DeliverableEvent.ts";
 import type { PublishedEvent } from "./PublishedEvent.ts";
@@ -17,5 +17,5 @@ export interface EventsResource {
   readonly publish: (
     event: DeliverableEvent,
     options?: PublishEventOptions,
-  ) => Promise<IResult<PublishedEvent, ApiError>>;
+  ) => Promise<IResult<PublishedEvent, IApiError>>;
 }

@@ -1,4 +1,4 @@
-import type { FetchFunction } from "@fundusstack/api-client";
+import type { IFetchFunction } from "@fundusstack/api-client";
 import type { ServiceClientAuthentication } from "./ServiceClientAuthentication.ts";
 
 /** How a service gets its JWTs (`createServiceCredentials`). */
@@ -25,5 +25,5 @@ export interface ServiceCredentialsInput {
    */
   readonly renewBeforeExpiry?: number;
   /** `fetch` to use instead of the global one. */
-  readonly fetch?: FetchFunction;
+  readonly fetch?: IFetchFunction;
 }

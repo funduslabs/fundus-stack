@@ -4,18 +4,18 @@ The JSON:API client core every Fundus SDK builds its resources on:
 `@fundusstack/platform-sdk` and the product SDKs (`@fundusstack/mcp-gateway-sdk`, …).
 Each SDK sends its requests with `openapi-fetch` on the types generated from
 its service's OpenAPI document; this package reads the answers. Every
-failure is an `ApiError` value in an `IResult` of `@fundusstack/core`; nothing throws.
+failure is an `IApiError` value in an `IResult` of `@fundusstack/core`; nothing throws.
 
-| Export                | Purpose                                                                                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createJsonApiClient` | `createJsonApiClient({ service: "gateway" })` → the parts below, every error naming the service                                                                               |
-| `filterQuery`         | `filter[…]` parameters: lists joined as "any of", `null` as `null`; ambiguous values refused                                                                                  |
-| `listQuery`           | Query of one page: `filter[…]`, `sort`, `page[size]`, `page[after]`                                                                                                           |
-| `jsonApiAccept`       | `accept: application/vnd.api+json` for a JSON:API read                                                                                                                        |
-| `signalOption`        | The `signal` option of an `openapi-fetch` request, none without a signal                                                                                                      |
-| `readRetryAfter`      | `Retry-After` of an answer in seconds as `{ retryAfter }`                                                                                                                     |
-| `moduleFetch`         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`                                                                                              |
-| `FetchFunction`, …    | `JsonApiAnswer`, `ListInput`, `SortedListInput`, `ListOperations`, `PageCursor`, `RequestOptions`, `ResourcePage`, `ResourceReading`, `ModuleFetchTransport`, `JsonApiClient` |
+| Export                | Purpose                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createJsonApiClient` | `createJsonApiClient({ service: "gateway" })` → the parts below, every error naming the service                                                                                                  |
+| `filterQuery`         | `filter[…]` parameters: lists joined as "any of", `null` as `null`; ambiguous values refused                                                                                                     |
+| `listQuery`           | Query of one page: `filter[…]`, `sort`, `page[size]`, `page[after]`                                                                                                                              |
+| `jsonApiAccept`       | `accept: application/vnd.api+json` for a JSON:API read                                                                                                                                           |
+| `signalOption`        | The `signal` option of an `openapi-fetch` request, none without a signal                                                                                                                         |
+| `readRetryAfter`      | `Retry-After` of an answer in seconds as `{ retryAfter }`                                                                                                                                        |
+| `moduleFetch`         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`                                                                                                                 |
+| `IFetchFunction`, …   | `IJsonApiAnswer`, `IListSelection`, `ISortedListSelection`, `IListOperations`, `IPageCursor`, `IRequestSettings`, `IResourcePage`, `IResourceReading`, `IModuleFetchTransport`, `IJsonApiClient` |
 
 ## The client core
 
@@ -53,8 +53,8 @@ const servers = {
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `reach`            | Wraps `fetch`: redirects refused; a request it cannot send is answered with an error document (`toErrorResponse`): `unavailable` (`503`), `client_closed_request` (`499`) once aborted, or the code and status of a coded error of the `fetch` |
 | `answerOf`         | Awaits an `openapi-fetch` request; a body that is not JSON → `internal` (`502`)                                                                                                                                                                |
-| `toError`          | Error answer → `ApiError` (see [Errors](#errors))                                                                                                                                                                                              |
-| `readResource`     | One resource, checked by `ResourceReading` (`operation`, `type`), as its attributes and `id`, flat                                                                                                                                             |
+| `toError`          | Error answer → `IApiError` (see [Errors](#errors))                                                                                                                                                                                             |
+| `readResource`     | One resource, checked by `IResourceReading` (`operation`, `type`), as its attributes and `id`, flat                                                                                                                                            |
 | `readDocument`     | `data` of a JSON:API document, read with the SDK's own `toItem`                                                                                                                                                                                |
 | `readResourcePage` | One page of a list: each item of `data` read with `toItem`, the `page[after]` cursor of `links.next`                                                                                                                                           |
 | `readPages`        | Async iterator over every item, page by page; a repeated cursor → `internal` (`502`)                                                                                                                                                           |
@@ -68,7 +68,7 @@ differ per service and per transport.
 
 ## Errors
 
-An `ApiError` has the `code` and `detail` of the first error object of a
+An `IApiError` has the `code` and `detail` of the first error object of a
 JSON:API error document and the HTTP `status`; `errors` holds every error
 object in the shape `@fundusstack/server` writes, `retryAfter` the seconds of
 `Retry-After`, `cause` what caused it (never shown to people). Every reader

@@ -1,4 +1,4 @@
-import { type ApiError, jsonApiAccept } from "@fundusstack/api-client";
+import { type IApiError, jsonApiAccept } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import { consistencyHeader } from "./consistencyHeader.ts";
@@ -173,7 +173,7 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
 }
 
 /** A `relationships` resource as the relationship it describes; its id repeats its attributes. */
-function toRelationship(value: unknown): IResult<Relationship, ApiError> {
+function toRelationship(value: unknown): IResult<Relationship, IApiError> {
   const resource = toResource<Relationship & { id: string }>(value, {
     operation: LIST_RELATIONSHIPS,
     type: "relationships",

@@ -8,8 +8,8 @@ import { readPages } from "./readPages.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { toServiceError } from "../errors/toServiceError.ts";
-import type { JsonApiClient } from "../interfaces/JsonApiClient.ts";
-import type { JsonApiClientInput } from "../interfaces/JsonApiClientInput.ts";
+import type { IJsonApiClient } from "../interfaces/IJsonApiClient.ts";
+import type { ICreateJsonApiClientArgs } from "../interfaces/ICreateJsonApiClientArgs.ts";
 
 /**
  * The JSON:API client core of one service's SDK, every error naming the
@@ -19,7 +19,7 @@ import type { JsonApiClientInput } from "../interfaces/JsonApiClientInput.ts";
  * @param input - The name of the service.
  * @returns The client core.
  */
-export function createJsonApiClient(input: JsonApiClientInput): JsonApiClient {
+export function createJsonApiClient(input: ICreateJsonApiClientArgs): IJsonApiClient {
   const service =
     typeof input.service === "string" && input.service.trim() !== "" ? input.service : "service";
   return {

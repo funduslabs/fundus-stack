@@ -1,4 +1,4 @@
-import type { ModuleFetchTransport } from "@fundusstack/api-client";
+import type { IModuleFetchTransport } from "@fundusstack/api-client";
 import type { PlatformTransport } from "./PlatformTransport.ts";
 
 /**
@@ -7,4 +7,4 @@ import type { PlatformTransport } from "./PlatformTransport.ts";
  * (`serviceCredentials.forTenant`, `serviceCredentials.exchange`) or `usePlatform().fetch` in the browser
  * (`moduleFetch`).
  */
-export type ClientTransport = PlatformTransport | ModuleFetchTransport;
+export type ClientTransport = PlatformTransport | IModuleFetchTransport;

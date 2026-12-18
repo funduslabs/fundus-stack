@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import type { TokenClaims } from "../interfaces/TokenClaims.ts";
@@ -8,7 +8,7 @@ import type { TokenClaims } from "../interfaces/TokenClaims.ts";
  * verifying it: the token comes from the platform (or was verified by the
  * product when it received it), and the platform verifies it on every call.
  */
-export function readTokenClaims(token: string): IResult<TokenClaims, ApiError> {
+export function readTokenClaims(token: string): IResult<TokenClaims, IApiError> {
   const payload = token.split(".")[1];
   const claims = payload === undefined ? undefined : parsePayload(payload);
   if (typeof claims?.iss !== "string" || typeof claims.tenantId !== "string") {

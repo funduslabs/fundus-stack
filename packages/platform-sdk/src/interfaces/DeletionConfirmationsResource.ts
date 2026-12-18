@@ -1,4 +1,4 @@
-import type { ApiError, RequestOptions } from "@fundusstack/api-client";
+import type { IApiError, IRequestSettings } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { DeletionConfirmation } from "./DeletionConfirmation.ts";
 import type { DeletionEventType } from "./DeletionEventType.ts";
@@ -14,14 +14,14 @@ export interface DeletionConfirmationsResource {
    */
   readonly get: (
     eventType: DeletionEventType,
-    options?: RequestOptions,
-  ) => Promise<IResult<DeletionConfirmation, ApiError>>;
+    options?: IRequestSettings,
+  ) => Promise<IResult<DeletionConfirmation, IApiError>>;
   /**
    * `POST /deletion-confirmations`: the service has deleted its data. Sending
    * it again changes nothing; `409` when no such deletion runs.
    */
   readonly confirm: (
     eventType: DeletionEventType,
-    options?: RequestOptions,
-  ) => Promise<IResult<void, ApiError>>;
+    options?: IRequestSettings,
+  ) => Promise<IResult<void, IApiError>>;
 }

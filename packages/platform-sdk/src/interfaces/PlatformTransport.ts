@@ -1,4 +1,4 @@
-import type { ApiError } from "@fundusstack/api-client";
+import type { IApiError } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
 import type { PlatformCredential } from "./PlatformCredential.ts";
 
@@ -11,7 +11,7 @@ import type { PlatformCredential } from "./PlatformCredential.ts";
  */
 export interface PlatformTransport {
   /** The credential for the next request. */
-  readonly credential: () => Promise<IResult<PlatformCredential, ApiError>>;
+  readonly credential: () => Promise<IResult<PlatformCredential, IApiError>>;
   /**
    * Drops a credential the platform answered `401` to, so the next
    * `credential()` gets a new one; the request is then sent once more.
