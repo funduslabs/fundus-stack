@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { catalogPermissions } from "./catalogPermissions.ts";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
@@ -14,13 +16,15 @@ import { customerPermissionsOf } from "./customerPermissionsOf.ts";
 export async function tenantCatalogPermissions(
   context: RequestContext,
   input: CatalogueInput,
-): Promise<PermissionDefinition[]> {
-  const customer =
-    input.transaction === undefined
-      ? await withTenantTransaction(context, {
-          tenantId: requestTenantOf(context).id,
-          work: customerPermissionsOf,
-        })
-      : await customerPermissionsOf(input.transaction);
-  return [...catalogPermissions(context), ...customer];
+): Promise<IResult<PermissionDefinition[], RequestError>> {
+  if (input.transaction !== undefined) {
+    return ok([...catalogPermissions(context), ...(await customerPermissionsOf(input.transaction))]);
+  }
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const customer = await withTenantTransaction(context, {
+    tenantId: tenant.value.id,
+    work: customerPermissionsOf,
+  });
+  return ok([...catalogPermissions(context), ...customer]);
 }

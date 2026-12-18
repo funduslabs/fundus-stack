@@ -1,13 +1,15 @@
 import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
-import { ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { platformOutbox } from "../constants/platformOutbox.ts";
-import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
+import { internalError } from "./internalError.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
@@ -16,7 +18,7 @@ import { tracedContextOf } from "./tracedContextOf.ts";
  * continues the trace of the span that published the event, relationship changes straight to
  * SpiceDB. Settings from `outbox` and `durations` of the configuration.
  */
-export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatcher {
+export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxDispatcher, RequestError> {
   const { config } = context;
   const dispatcher = createOutboxDispatcher({
     outbox: platformOutbox,
@@ -35,12 +37,12 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       },
       relationships: {
         write: async ({ updates }) => {
-          unwrapSpiceDb(await writeRelationships(context, { updates }));
-          return ok(undefined);
+          const written = await writeRelationships(context, { updates });
+          return written.isOk ? ok(undefined) : err(spiceDbFailure(written.error));
         },
         delete: async ({ filter }) => {
-          unwrapSpiceDb(await deleteRelationships(context, { filter }));
-          return ok(undefined);
+          const deleted = await deleteRelationships(context, { filter });
+          return deleted.isOk ? ok(undefined) : err(spiceDbFailure(deleted.error));
         },
       },
     },
@@ -53,7 +55,5 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
     pollMs: config.durations.outboxPoll,
     retentionMs: config.durations.outboxRetention,
   });
-  // A bridge until service-platform handles results (FUN-268): every target is given, so this does not fail.
-  if (!dispatcher.isOk) throw new Error(dispatcher.error.detail);
-  return dispatcher.value;
+  return dispatcher.isOk ? dispatcher : err(internalError(dispatcher.error.detail));
 }

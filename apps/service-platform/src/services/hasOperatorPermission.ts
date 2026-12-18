@@ -1,8 +1,10 @@
 import { checkPermission } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import { installationObject } from "../constants/installationObject.ts";
-import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
 
 /**
  * Whether the request's principal holds the permission `operator` on the
@@ -12,16 +14,16 @@ import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
  * no user and no service account holds it; the code compares no kind of
  * principal (policy 09 § 9.8 (3)).
  */
-export async function hasOperatorPermission(context: RequestContext): Promise<boolean> {
+export async function hasOperatorPermission(
+  context: RequestContext,
+): Promise<IResult<boolean, RequestError>> {
   const principal = context.principal;
-  if (principal === undefined) return false;
-  const result = unwrapSpiceDb(
-    await checkPermission(context, {
-      resource: installationObject,
-      permission: "operator",
-      subject: { type: principal.type, id: principal.id },
-      consistency: authorizationConsistency,
-    }),
-  );
-  return result.allowed;
+  if (principal === undefined) return ok(false);
+  const result = await checkPermission(context, {
+    resource: installationObject,
+    permission: "operator",
+    subject: { type: principal.type, id: principal.id },
+    consistency: authorizationConsistency,
+  });
+  return result.isOk ? ok(result.value.allowed) : err(spiceDbFailure(result.error));
 }

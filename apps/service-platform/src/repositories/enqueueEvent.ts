@@ -1,6 +1,8 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import { err, type EventEnvelope, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
+import { internalError } from "../services/internalError.ts";
 import { platformOutbox } from "../constants/platformOutbox.ts";
 
 /**
@@ -9,8 +11,11 @@ import { platformOutbox } from "../constants/platformOutbox.ts";
  * like the platform's own events. The message gets its own id; the
  * event keeps the product's.
  */
-export async function enqueueEvent(transaction: TenantTransaction, event: EventEnvelope): Promise<void> {
+export async function enqueueEvent(
+  transaction: TenantTransaction,
+  event: EventEnvelope,
+): Promise<IResult<void, RequestError>> {
   const queued = await platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
-  // A bridge until service-platform handles results (FUN-268): the event of another tenant throws, as before.
-  if (!queued.isOk) throw new Error(queued.error.detail);
+  if (!queued.isOk) return err(internalError(queued.error.detail));
+  return ok(undefined);
 }

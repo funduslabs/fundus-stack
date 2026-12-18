@@ -1,8 +1,10 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
 import type { EffectivePermissionsInput } from "../interfaces/EffectivePermissionsInput.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 
@@ -15,17 +17,19 @@ import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 export async function effectivePermissionIdsOf(
   context: RequestContext,
   input: EffectivePermissionsInput,
-): Promise<string[]> {
-  const tenantId = requestTenantOf(context).id;
+): Promise<IResult<string[], RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const catalogue = await tenantCatalogPermissions(context, input);
-  const result = unwrapSpiceDb(
-    await checkBulkPermissions(context, {
-      checks: catalogue.map((permission) => ({
-        ...tenantPermissionCheckOf({ tenantId, permission: permission.id }),
-        subject: input.subject,
-      })),
-      consistency: { kind: "full" },
-    }),
-  );
-  return catalogue.flatMap((permission, index) => (result.allowed[index] === true ? [permission.id] : []));
+  if (!catalogue.isOk) return catalogue;
+  const result = await checkBulkPermissions(context, {
+    checks: catalogue.value.map((permission) => ({
+      ...tenantPermissionCheckOf({ tenantId: tenant.value.id, permission: permission.id }),
+      subject: input.subject,
+    })),
+    consistency: { kind: "full" },
+  });
+  if (!result.isOk) return err(spiceDbFailure(result.error));
+  const { allowed } = result.value;
+  return ok(catalogue.value.flatMap((permission, index) => (allowed[index] === true ? [permission.id] : [])));
 }

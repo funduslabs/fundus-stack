@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { attempt } from "@fundusstack/core";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
 
@@ -9,16 +10,24 @@ import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
  */
 export async function retryStartStep(context: ApplicationContext, input: RetryStepInput): Promise<void> {
   while (!input.signal.aborted) {
-    try {
-      await input.run();
+    const ran = await attempt(() => input.run());
+    const error = ran.isOk ? (ran.value.isOk ? undefined : ran.value.error) : ran.error;
+    if (error === undefined) {
       input.step.done = true;
       delete input.step.lastError;
       context.logger.info("start step done", { step: input.name });
       return;
-    } catch (error) {
-      input.step.lastError = error instanceof Error ? error.message : String(error);
-      context.logger.warn("start step failed; retrying", { step: input.name, error });
-      await sleep(context.config.durations.startRetry, undefined, { signal: input.signal }).catch(() => {});
     }
+    input.step.lastError = messageOf(error);
+    context.logger.warn("start step failed; retrying", { step: input.name, error });
+    // Shutdown aborts the wait; the loop then ends.
+    await attempt(() => sleep(context.config.durations.startRetry, undefined, { signal: input.signal }));
   }
+}
+
+/** What the readiness probe shows of a failure: the message of an error, the detail of a `RequestError`. */
+function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "object" && error !== null && "detail" in error) return String(error.detail);
+  return String(error);
 }

@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
@@ -13,11 +15,12 @@ import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServi
  */
 export async function lookupCustomerServices(
   context: RequestContext,
-): Promise<readonly CustomerServiceLookupEntry[]> {
-  const tenantId = requestTenantOf(context).id;
+): Promise<IResult<readonly CustomerServiceLookupEntry[], RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const rows = await withTenantTransaction(context, {
-    tenantId,
+    tenantId: tenant.value.id,
     work: (transaction) => listAllCustomerServiceRows(transaction),
   });
-  return rows.map(toCustomerServiceLookupEntry);
+  return ok(rows.map(toCustomerServiceLookupEntry));
 }

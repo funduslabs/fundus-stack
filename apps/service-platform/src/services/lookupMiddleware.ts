@@ -1,6 +1,6 @@
-import { FundusError } from "@fundusstack/core";
-import { readBearerToken } from "@fundusstack/server";
-import type { Middleware } from "nitro/h3";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { readBearerToken, type RequestError, toHttpError } from "@fundusstack/server";
+import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
@@ -20,10 +20,14 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * what the gateway needs of the request's tenant (and, for the modules, of
  * its user) and the member of the answer that holds it.
  */
-const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<object>>> = {
-  "customer-services": async (context) => ({ services: await lookupCustomerServices(context) }),
-  modules: (context) => context.httpOperations.lookupModules(context),
-};
+const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<IResult<object, RequestError>>>> =
+  {
+    "customer-services": async (context) => {
+      const services = await lookupCustomerServices(context);
+      return services.isOk ? ok({ services: services.value }) : services;
+    },
+    modules: async (context) => ok(await context.httpOperations.lookupModules(context)),
+  };
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
 const WAY_OUT_LOOKUP = "way-out";
@@ -47,28 +51,28 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
 };
 
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
-async function lookupAddress(context: RequestContext): Promise<Response> {
+async function lookupAddress(context: RequestContext): Promise<IResult<Response, RequestError>> {
   const host = context.url.host.toLowerCase();
-  if (isOperatorHost(context.config, host)) return Response.json({ address: "operator" });
+  if (isOperatorHost(context.config, host)) return ok(Response.json({ address: "operator" }));
   const tenant = await findTenantByHost(context, { host });
   const access = tenant === undefined ? undefined : ADDRESS_ACCESS[tenant.status];
   if (tenant === undefined || access === undefined) {
-    throw new FundusError("not_found", `${context.url.hostname} is no address of this installation.`, {
-      status: 404,
-    });
+    return err({ code: "not_found", detail: `${context.url.hostname} is no address of this installation.` });
   }
-  return Response.json({ address: "tenant", tenantId: tenant.id, isSuspended: access === "suspended" });
+  return ok(Response.json({ address: "tenant", tenantId: tenant.id, isSuspended: access === "suspended" }));
 }
 
 /** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
-async function lookupWayOutCaller(context: RequestContext, request: Request): Promise<Response> {
+async function lookupWayOutCaller(
+  context: RequestContext,
+  request: Request,
+): Promise<IResult<Response, RequestError>> {
   const token = readBearerToken(request);
   const caller =
     token === undefined ? undefined : await context.httpOperations.authenticateWayOutCaller(context, token);
-  if (caller === undefined) {
-    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
-  }
-  return Response.json(caller);
+  if (caller === undefined)
+    return err({ code: "unauthenticated", detail: "A valid credential is required." });
+  return ok(Response.json(caller));
 }
 
 /**
@@ -109,23 +113,31 @@ async function lookupWayOutCaller(context: RequestContext, request: Request): Pr
 export const lookupMiddleware: Middleware = async (event, next) => {
   const kind = event.req.headers.get(LOOKUP_HEADER);
   if (kind === null) return next();
+  const answer = await answerLookup(event, kind);
+  return answer.isOk ? answer.value : toHttpError(answer.error);
+};
+
+/** The answer to the lookup `kind`. */
+async function answerLookup(event: H3Event, kind: string): Promise<IResult<Response, RequestError>> {
   if (event.req.method !== "GET") {
-    throw new FundusError("method_not_allowed", `${event.req.method} is not allowed here.`, {
-      status: 405,
-      details: { headers: { allow: "GET" } },
+    return err({
+      code: "method_not_allowed",
+      detail: `${event.req.method} is not allowed here.`,
+      headers: { allow: "GET" },
     });
   }
   const context = readRequestContext(event);
+  if (!context.isOk) return context;
   const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
-  if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context, event.req);
-  if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context);
+  if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context.value, event.req);
+  if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context.value);
   const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
-  if (lookup === undefined) {
-    throw new FundusError("invalid_request", `${kind} is not a lookup.`, { status: 400 });
-  }
-  const { tenant, principal } = await authenticateJwtCaller(context, { beingDeleted: false });
-  if (tenant === undefined) {
-    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
-  }
-  return Response.json(await lookup({ ...context, tenant, principal }));
-};
+  if (lookup === undefined) return err({ code: "invalid_request", detail: `${kind} is not a lookup.` });
+  const caller = await authenticateJwtCaller(context.value, { beingDeleted: false });
+  if (!caller.isOk) return caller;
+  const { tenant, principal } = caller.value;
+  if (tenant === undefined)
+    return err({ code: "unauthenticated", detail: "A valid credential is required." });
+  const found = await lookup({ ...context.value, tenant, principal });
+  return found.isOk ? ok(Response.json(found.value)) : found;
+}

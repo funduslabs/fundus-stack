@@ -1,9 +1,11 @@
 import { lookupResources } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import type { PermittedResourcesInput } from "../interfaces/PermittedResourcesInput.ts";
 import { subjectOf } from "./subjectOf.ts";
-import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
 
 /**
  * The ids of the resources of a type the request's principal may use with
@@ -14,15 +16,14 @@ import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 export async function lookupPermittedIds(
   context: RequestContext,
   input: PermittedResourcesInput,
-): Promise<string[]> {
+): Promise<IResult<string[], RequestError>> {
   const subject = subjectOf(context);
-  if (subject === undefined) return [];
-  return unwrapSpiceDb(
-    await lookupResources(context, {
-      resourceType: input.resourceType,
-      permission: input.permission,
-      subject,
-      consistency: authorizationConsistency,
-    }),
-  );
+  if (subject === undefined) return ok([]);
+  const ids = await lookupResources(context, {
+    resourceType: input.resourceType,
+    permission: input.permission,
+    subject,
+    consistency: authorizationConsistency,
+  });
+  return ids.isOk ? ids : err(spiceDbFailure(ids.error));
 }

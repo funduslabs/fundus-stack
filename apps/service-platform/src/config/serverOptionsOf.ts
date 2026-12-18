@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { loadPlatformConfig } from "./loadPlatformConfig.ts";
 import { serverTlsOptionsOf } from "./serverTlsOptionsOf.ts";
 
@@ -9,7 +11,10 @@ import { serverTlsOptionsOf } from "./serverTlsOptionsOf.ts";
  *
  * @returns The options.
  */
-export function serverOptionsOf(): { readonly node?: object } {
-  const tls = serverTlsOptionsOf(loadPlatformConfig());
-  return tls === undefined ? {} : { node: { ...tls, ca: [...tls.ca] } };
+export function serverOptionsOf(): IResult<{ readonly node?: object }, RequestError> {
+  const config = loadPlatformConfig();
+  if (!config.isOk) return config;
+  const tls = serverTlsOptionsOf(config.value);
+  if (!tls.isOk) return tls;
+  return ok(tls.value === undefined ? {} : { node: { ...tls.value, ca: [...tls.value.ca] } });
 }

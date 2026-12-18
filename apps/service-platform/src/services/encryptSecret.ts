@@ -1,7 +1,8 @@
+import type { IResult } from "@fundusstack/core";
 import { type EncryptSecretInput, encryptSecret as encryptSecretResult } from "@fundusstack/secrets";
-import { orThrow } from "./orThrow.ts";
+import type { RequestError } from "@fundusstack/server";
 
-/** `encryptSecret` of `@fundusstack/secrets`, throwing its error. */
-export function encryptSecret(input: EncryptSecretInput): string {
-  return orThrow(encryptSecretResult(input));
+/** `encryptSecret` of `@fundusstack/secrets`, its error as the error of a request (same code). */
+export function encryptSecret(input: EncryptSecretInput): IResult<string, RequestError> {
+  return encryptSecretResult(input);
 }

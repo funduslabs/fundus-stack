@@ -4,18 +4,23 @@ import { readApplicationContext } from "./readApplicationContext.ts";
 import { idempotencyScopeOf } from "./idempotencyScopeOf.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 
-/** What both `Idempotency-Key` middlewares of the platform's routes share. */
+/** What both `Idempotency-Key` middlewares of the platform's routes share, but the scope of the caller. */
 const SETTINGS = {
-  scopeOf: (event: H3Event) => idempotencyScopeOf(readRequestContext(event)),
   retentionOf: (event: H3Event) => readApplicationContext(event).config.durations.idempotencyKey,
   storeOf: (event: H3Event) => readApplicationContext(event).idempotencyStore,
 };
 
-/** The middleware of `runIdempotentRequest` with the given settings; a failure is thrown with `toHttpError`. */
-function idempotencyMiddleware(settings: IdempotentRequestInput): Middleware {
+/**
+ * The middleware of `runIdempotentRequest` with the given settings, scoped
+ * to the caller of the request; a failure is answered with `toHttpError`.
+ */
+function idempotencyMiddleware(settings: Omit<IdempotentRequestInput, "scopeOf">): Middleware {
   return async (event, next) => {
-    const result = await runIdempotentRequest(event, next, settings);
-    if (!result.isOk) throw toHttpError(result.error);
+    const context = readRequestContext(event);
+    if (!context.isOk) return toHttpError(context.error);
+    const scope = idempotencyScopeOf(context.value);
+    const result = await runIdempotentRequest(event, next, { ...settings, scopeOf: () => scope });
+    if (!result.isOk) return toHttpError(result.error);
     return result.value;
   };
 }

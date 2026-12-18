@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RateLimitCount } from "./RateLimitCount.ts";
 import type { RateLimitIncrement } from "./RateLimitIncrement.ts";
 
@@ -6,5 +8,5 @@ import type { RateLimitIncrement } from "./RateLimitIncrement.ts";
  */
 export interface RateLimitStore {
   /** Counts one request of a key and returns the count of its window. */
-  readonly increment: (input: RateLimitIncrement) => Promise<RateLimitCount>;
+  readonly increment: (input: RateLimitIncrement) => Promise<IResult<RateLimitCount, RequestError>>;
 }

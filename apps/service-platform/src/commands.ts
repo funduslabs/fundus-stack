@@ -10,7 +10,8 @@
  * changes something emits an event, which records that it ran. A command
  * prints what it did and never a secret.
  */
-import { telemetryConfigSchema } from "@fundusstack/server";
+import { attempt, err, type IResult } from "@fundusstack/core";
+import { type RequestError, telemetryConfigSchema } from "@fundusstack/server";
 import { loadPlatformConfig } from "./config/loadPlatformConfig.ts";
 import { createApplicationContext } from "./services/createApplicationContext.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";
@@ -119,21 +120,34 @@ if (command === undefined) {
   process.stderr.write(`Unknown command "${name}". Commands: ${[...commands.keys()].join(", ")}\n`);
   process.exitCode = 1;
 } else {
+  const outcome = await runCommand(command);
+  if (outcome.isOk) process.stdout.write(`${outcome.value}\n`);
+  else {
+    process.stderr.write(`${outcome.error.detail}\n`);
+    process.exitCode = 1;
+  }
+}
+
+/** Runs a command in an application context of its own, which it closes afterwards. */
+async function runCommand(command: ServerCommand): Promise<IResult<string, RequestError>> {
+  const config = loadPlatformConfig();
+  if (!config.isOk) return config;
   // Without telemetry: the Prometheus port belongs to the service running beside the command.
-  const context = createApplicationContext({
+  const created = createApplicationContext({
     outboxConsumers,
     httpOperations,
-    config: { ...loadPlatformConfig(), telemetry: telemetryConfigSchema.parse({}) },
+    config: { ...config.value, telemetry: telemetryConfigSchema.parse({}) },
   });
-  try {
-    process.stdout.write(`${await command(context, process.argv.slice(3))}\n`);
-  } catch (error) {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-    process.exitCode = 1;
-  } finally {
-    await context.realtime.close();
-    context.valkey.disconnect();
-    await context.database.$client.end({ timeout: 5 });
-    await context.telemetry.shutdown();
-  }
+  if (!created.isOk) return created;
+  const context = created.value;
+  const ran = await attempt(() => command(context, process.argv.slice(3)));
+  await context.realtime.close();
+  context.valkey.disconnect();
+  await context.database.$client.end({ timeout: 5 });
+  await context.telemetry.shutdown();
+  if (ran.isOk) return ran.value;
+  return err({
+    code: "internal",
+    detail: ran.error instanceof Error ? ran.error.message : String(ran.error),
+  });
 }

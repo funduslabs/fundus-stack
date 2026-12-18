@@ -1,4 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
+import { err, type IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -11,11 +12,14 @@ import { readExistingUser } from "./readExistingUser.ts";
  * the path, as `readExistingUser` finds it (`404`), and the permission of the
  * principal on it (`403`).
  */
-export async function readPermittedUser(context: RequestContext, input: UserPermissionInput): Promise<User> {
+export async function readPermittedUser(
+  context: RequestContext,
+  input: UserPermissionInput,
+): Promise<IResult<User, RequestError>> {
   const user = await readExistingUser(context, { userId: input.userId });
-  const resource = { type: "user", id: user.id };
-  if (!(await hasResourcePermission(context, { resource, permission: input.permission }))) {
-    throw toHttpError(permissionMissingError());
-  }
-  return user;
+  if (!user.isOk) return user;
+  const resource = { type: "user", id: user.value.id };
+  const permitted = await hasResourcePermission(context, { resource, permission: input.permission });
+  if (!permitted.isOk) return permitted;
+  return permitted.value ? user : err(permissionMissingError());
 }

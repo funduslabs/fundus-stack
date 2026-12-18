@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "./assertTenantPermission.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
@@ -12,7 +14,8 @@ import { lockServiceAccount } from "../repositories/lockServiceAccount.ts";
 export async function loadManageableServiceAccount(
   context: RequestContext,
   input: ServiceAccountInTransactionInput,
-): Promise<ServiceAccount | undefined> {
-  await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
-  return lockServiceAccount(input.transaction, input);
+): Promise<IResult<ServiceAccount | undefined, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
+  if (!permitted.isOk) return permitted;
+  return ok(await lockServiceAccount(input.transaction, input));
 }

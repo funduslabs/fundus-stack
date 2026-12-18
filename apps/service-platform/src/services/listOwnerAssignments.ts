@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
@@ -11,10 +13,14 @@ import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 export async function listOwnerAssignments(
   context: RequestContext,
   input: TransactionInput,
-): Promise<Assignment[]> {
-  return listTargetAssignmentRows(input.transaction, {
-    kind: "role",
-    targetId: await ownerRoleIdOf(context, input),
-    sort: [{ field: "id", direction: "ascending" }],
-  });
+): Promise<IResult<Assignment[], RequestError>> {
+  const ownerRoleId = await ownerRoleIdOf(context, input);
+  if (!ownerRoleId.isOk) return ownerRoleId;
+  return ok(
+    await listTargetAssignmentRows(input.transaction, {
+      kind: "role",
+      targetId: ownerRoleId.value,
+      sort: [{ field: "id", direction: "ascending" }],
+    }),
+  );
 }

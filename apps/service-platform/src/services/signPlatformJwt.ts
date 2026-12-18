@@ -1,5 +1,6 @@
-import { createUuidV7 } from "@fundusstack/core";
-import { type CryptoKey, importJWK, SignJWT } from "jose";
+import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";
 import { installationKeyOwner } from "@fundusstack/secrets";
 import { decryptSecret } from "./decryptSecret.ts";
 import type { SignedJwt } from "../interfaces/SignedJwt.ts";
@@ -13,8 +14,15 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
  * and sets `jti`, `iat` and `exp`.
  */
-export async function signPlatformJwt(context: SigningContext, input: SignJwtInput): Promise<SignedJwt> {
-  const { signing } = await loadSigningKeySet(context);
+export async function signPlatformJwt(
+  context: SigningContext,
+  input: SignJwtInput,
+): Promise<IResult<SignedJwt, RequestError>> {
+  const set = await loadSigningKeySet(context);
+  if (!set.isOk) return set;
+  const { signing } = set.value;
+  const privateKey = await privateKeyOf(context, signing);
+  if (!privateKey.isOk) return privateKey;
   const id = createUuidV7();
   const issuedAt = Math.floor(Date.now() / 1000);
   const token = await new SignJWT(input.claims)
@@ -22,22 +30,27 @@ export async function signPlatformJwt(context: SigningContext, input: SignJwtInp
     .setJti(id)
     .setIssuedAt(issuedAt)
     .setExpirationTime(issuedAt + input.lifetimeSeconds)
-    .sign(await privateKeyOf(context, signing));
-  return { token, id, keyId: signing.id };
+    .sign(privateKey.value);
+  return ok({ token, id, keyId: signing.id });
 }
 
 /** The imported private key of a row, decrypted once per replica. */
-async function privateKeyOf(context: SigningContext, row: SigningKeyRow): Promise<CryptoKey> {
+async function privateKeyOf(
+  context: SigningContext,
+  row: SigningKeyRow,
+): Promise<IResult<CryptoKey, RequestError>> {
   const cached = context.signingKeyCache.privateKeys.get(row.id);
-  if (cached !== undefined) return cached;
-  const jwk = JSON.parse(
-    decryptSecret({
-      keyRing: await context.dataKeys.keyRingOf(installationKeyOwner),
-      ciphertext: row.privateJwk,
-      associatedData: signingKeyBindingOf(row.id),
-    }),
-  );
-  const key = (await importJWK(jwk, "RS256")) as CryptoKey;
+  if (cached !== undefined) return ok(cached);
+  const decrypted = decryptSecret({
+    keyRing: await context.dataKeys.keyRingOf(installationKeyOwner),
+    ciphertext: row.privateJwk,
+    associatedData: signingKeyBindingOf(row.id),
+  });
+  if (!decrypted.isOk) return decrypted;
+  const jwk = attemptSync<JWK>(() => JSON.parse(decrypted.value));
+  if (!jwk.isOk)
+    return err({ code: "internal", detail: "The request could not be completed.", cause: jwk.error });
+  const key = (await importJWK(jwk.value, "RS256")) as CryptoKey;
   context.signingKeyCache.privateKeys.set(row.id, key);
-  return key;
+  return ok(key);
 }

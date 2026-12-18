@@ -1,5 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import { invalidTokenError } from "../errors/invalidTokenError.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -19,15 +19,15 @@ import { authenticateCredential } from "./authenticateCredential.ts";
 export async function authenticateRequest(
   context: RequestContext,
   security: readonly (readonly string[])[],
-): Promise<Principal | undefined> {
-  if (security.length === 0) return undefined;
+): Promise<IResult<Principal | undefined, RequestError>> {
+  if (security.length === 0) return ok(undefined);
   const schemes = new Set(security.flat());
   const principal = await authenticateCredential(context, schemes);
   if (principal === undefined && schemes.size === 1 && schemes.has("oauthAccessToken")) {
-    throw toHttpError(invalidTokenError("A valid OAuth access token is required."));
+    return err(invalidTokenError("A valid OAuth access token is required."));
   }
   if (principal === undefined) {
-    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
+    return err({ code: "unauthenticated", detail: "A valid credential is required." });
   }
-  return principal;
+  return ok(principal);
 }

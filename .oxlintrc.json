@@ -439,12 +439,11 @@
     },
     {
       "files": [
-        "apps/service-platform/src/commands.ts",
-        "apps/service-platform/src/commands/**",
-        "apps/service-platform/src/config/**",
-        "apps/service-platform/src/constants/**",
-        "apps/service-platform/src/repositories/**",
-        "apps/service-platform/src/services/**",
+        "apps/service-platform/src/constants/platformOutbox.ts",
+        "apps/service-platform/src/services/assertStepDone.ts",
+        "apps/service-platform/src/services/orThrow.ts",
+        "apps/service-platform/src/services/orThrowHttpError.ts",
+        "apps/service-platform/src/services/unwrapSpiceDb.ts",
         "apps/service-platform/src/modules/access/**",
         "apps/service-platform/src/modules/directory/**",
         "apps/service-platform/src/modules/identity/**",

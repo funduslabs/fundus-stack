@@ -1,4 +1,4 @@
-import { isUuid } from "@fundusstack/core";
+import { attemptSync, isUuid } from "@fundusstack/core";
 import { decodeJwt } from "jose";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
@@ -18,12 +18,9 @@ export async function tenantOfJwt(
   input: { readonly token: string; readonly beingDeleted: boolean },
 ): Promise<Tenant | "none" | undefined> {
   if (!JWT_PATTERN.test(input.token)) return undefined;
-  let tenantId: unknown;
-  try {
-    tenantId = decodeJwt(input.token).tenantId;
-  } catch {
-    return undefined;
-  }
+  const claims = attemptSync(() => decodeJwt(input.token));
+  if (!claims.isOk) return undefined;
+  const { tenantId } = claims.value;
   if (tenantId === undefined) return "none";
   if (typeof tenantId !== "string" || !isUuid(tenantId)) return undefined;
   const tenant = await findTenantById(context, { tenantId });

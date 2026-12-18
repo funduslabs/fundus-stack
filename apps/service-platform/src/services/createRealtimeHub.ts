@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import { attempt, type EventEnvelope } from "@fundusstack/core";
 import { createValkeyConnection } from "./createValkeyConnection.ts";
 import type { RealtimeHub } from "../interfaces/RealtimeHub.ts";
 import type { RealtimeHubInput } from "../interfaces/RealtimeHubInput.ts";
@@ -28,14 +28,14 @@ export function createRealtimeHub(input: RealtimeHubInput): RealtimeHub {
     for (const listener of tenantListeners) listener(event);
   });
   const subscribe = (): Promise<void> => {
-    subscription ??= subscriber.psubscribe(`${realtimeChannelPrefix}*`).then(
-      () => undefined,
-      (error: unknown) => {
-        subscription = undefined;
-        throw error;
-      },
-    );
-    return subscription;
+    if (subscription !== undefined) return subscription;
+    const subscribing = subscriber.psubscribe(`${realtimeChannelPrefix}*`).then(() => undefined);
+    subscription = subscribing;
+    // A failed subscription is tried again by the next listener; this one gets the rejection.
+    void attempt(() => subscribing).then((subscribed) => {
+      if (!subscribed.isOk && subscription === subscribing) subscription = undefined;
+    });
+    return subscribing;
   };
   return {
     publish: async (event) => {

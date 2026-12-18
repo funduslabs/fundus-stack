@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
@@ -20,7 +21,11 @@ export function rateLimit(input: { readonly exemptsGateway: boolean }): Middlewa
       input.exemptsGateway &&
       event.req.headers.get("x-fundus-admission") === "1" &&
       peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME;
-    if (!isGateway) await enforceClientRateLimit(readRequestContext(event));
+    if (isGateway) return next();
+    const context = readRequestContext(event);
+    if (!context.isOk) return toHttpError(context.error);
+    const counted = await enforceClientRateLimit(context.value);
+    if (!counted.isOk) return toHttpError(counted.error);
     return next();
   };
 }

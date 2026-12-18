@@ -2,7 +2,9 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, type LookupAddress } from "node:dns";
 import { isIP, type LookupFunction } from "node:net";
+import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { isForbiddenAddress } from "@fundusstack/events-server";
+import type { RequestError } from "@fundusstack/server";
 import { clientJwksSchema } from "../schemas/clientJwksSchema.ts";
 import type { ClientJwks } from "../interfaces/ClientJwks.ts";
 import type { FetchClientJwksInput } from "../interfaces/FetchClientJwksInput.ts";
@@ -19,38 +21,63 @@ const MAX_BYTES = 65_536;
  * redirects are not followed, and time and size are limited.
  *
  * @param input - The URL and the addresses allowed although private.
- * @returns The keys. Fails when they cannot be fetched.
+ * @returns The keys, or why they cannot be fetched.
  */
-export async function fetchClientJwks(input: FetchClientJwksInput): Promise<ClientJwks> {
+export async function fetchClientJwks(
+  input: FetchClientJwksInput,
+): Promise<IResult<ClientJwks, RequestError>> {
   const url = new URL(input.url);
   const allowed = input.allowedPrivateAddresses;
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
   if (isIP(host) !== 0 && isForbiddenAddress({ address: host, allowed })) {
-    throw new Error("The address of the jwks_uri is not allowed.");
+    return failure("The address of the jwks_uri is not allowed.");
   }
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
-  const response = await new Promise<IncomingMessage>((resolve, reject) => {
-    const options = { agent: false, lookup: guardedLookup(allowed), signal: AbortSignal.timeout(TIMEOUT_MS) };
-    send(url, options, resolve).on("error", reject).end();
-  });
-  return clientJwksSchema.parse(JSON.parse(await readLimited(response)));
+  const response = await attempt(
+    () =>
+      new Promise<IncomingMessage>((resolve, reject) => {
+        const options = {
+          agent: false,
+          lookup: guardedLookup(allowed),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        };
+        send(url, options, resolve).on("error", reject).end();
+      }),
+  );
+  if (!response.isOk) return failure("The jwks_uri cannot be reached.", response.error);
+  const body = await readLimited(response.value);
+  if (!body.isOk) return body;
+  const parsed = attemptSync<unknown>(() => JSON.parse(body.value));
+  const jwks = parsed.isOk ? clientJwksSchema.safeParse(parsed.value) : undefined;
+  if (jwks?.success !== true) return failure("The jwks_uri answered no key set.", jwks?.error);
+  return ok(jwks.data);
 }
 
 /** The body of a `200` answer of at most `MAX_BYTES`. */
-async function readLimited(response: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = [];
-  let size = 0;
+async function readLimited(response: IncomingMessage): Promise<IResult<string, RequestError>> {
   if (response.statusCode !== 200) {
     response.destroy();
-    throw new Error(`The jwks_uri answered ${response.statusCode}.`);
+    return failure(`The jwks_uri answered ${response.statusCode}.`);
   }
-  for await (const chunk of response) {
-    const buffer = Buffer.from(chunk);
-    size += buffer.length;
-    if (size > MAX_BYTES) throw new Error("The jwks_uri answered too much.");
-    chunks.push(buffer);
-  }
-  return Buffer.concat(chunks).toString("utf8");
+  const chunks: Buffer[] = [];
+  let size = 0;
+  const read = await attempt(async () => {
+    for await (const chunk of response) {
+      const buffer = Buffer.from(chunk);
+      size += buffer.length;
+      if (size > MAX_BYTES) return response.destroy();
+      chunks.push(buffer);
+    }
+    return undefined;
+  });
+  if (!read.isOk) return failure("The jwks_uri answer cannot be read.", read.error);
+  if (size > MAX_BYTES) return failure("The jwks_uri answered too much.");
+  return ok(Buffer.concat(chunks).toString("utf8"));
+}
+
+/** Why the keys cannot be used: `500` `internal`, which a client authentication turns into `invalid_client`. */
+function failure(detail: string, cause?: unknown): IResult<never, RequestError> {
+  return err({ code: "internal", detail, cause });
 }
 
 /** A DNS lookup that fails when any address of the host is forbidden. */

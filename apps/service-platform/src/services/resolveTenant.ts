@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 import { readRequestContext } from "./readRequestContext.ts";
@@ -26,8 +27,11 @@ export function resolveTenant(options: {
       state.tenantFromJwt = { beingDeleted };
       return next();
     }
-    const tenant = await tenantOfAddress(readRequestContext(event), { beingDeleted });
-    if (tenant !== undefined) state.tenant = tenant;
+    const context = readRequestContext(event);
+    if (!context.isOk) return toHttpError(context.error);
+    const tenant = await tenantOfAddress(context.value, { beingDeleted });
+    if (!tenant.isOk) return toHttpError(tenant.error);
+    if (tenant.value !== undefined) state.tenant = tenant.value;
     return next();
   };
 }

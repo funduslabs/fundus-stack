@@ -1,3 +1,5 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
@@ -7,13 +9,18 @@ import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 /**
  * The command `send-owner-invitation`: sends the invitation of the owner of
  * the tenant of `platform.setup` again, with a new link to the address the
- * tenant has now. Returns what it did; throws with the reason when it cannot:
+ * tenant has now. Returns what it did, or the reason when it cannot:
  * no such tenant, the owner accepted the invitation, or the mail failed.
  */
-export default async function sendOwnerInvitation(context: ApplicationContext): Promise<string> {
+export default async function sendOwnerInvitation(
+  context: ApplicationContext,
+): Promise<IResult<string, RequestError>> {
   const tenant = await findSetupTenant(context);
   if (tenant === undefined) {
-    throw new Error("platform.setup has created no tenant. Operators send an invitation again with the API.");
+    return err({
+      code: "invalid_request",
+      detail: "platform.setup has created no tenant. Operators send an invitation again with the API.",
+    });
   }
   const invited = await reissueOwnerInvitationOfTenant(context, {
     directory: directoryOperations,
@@ -21,7 +28,10 @@ export default async function sendOwnerInvitation(context: ApplicationContext): 
     actor: { type: "system" },
   });
   if (invited === undefined) {
-    throw new Error(`${tenant.name} has no open owner invitation: its owner accepted it.`);
+    return err({
+      code: "invalid_request",
+      detail: `${tenant.name} has no open owner invitation: its owner accepted it.`,
+    });
   }
   await sendInvitationMail(context, {
     to: invited.invitation.email,
@@ -29,5 +39,5 @@ export default async function sendOwnerInvitation(context: ApplicationContext): 
     host: tenant.host,
     token: invited.token,
   });
-  return `Sent the owner invitation of ${tenant.name} to ${invited.invitation.email}.`;
+  return ok(`Sent the owner invitation of ${tenant.name} to ${invited.invitation.email}.`);
 }
