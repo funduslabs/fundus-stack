@@ -1,8 +1,8 @@
 import { ok } from "@fundusstack/core";
 import { formatTraceparent } from "@fundusstack/server";
 import type { DeliverableEvent } from "@fundusstack/platform-sdk";
-import type { EventTarget } from "../../../interfaces/EventTarget.ts";
-import type { PlatformTargetInput } from "../interfaces/PlatformTargetInput.ts";
+import type { IEventTarget } from "../../../interfaces/IEventTarget.ts";
+import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
 import { platformClientOf } from "./platformClientOf.ts";
 
 /**
@@ -15,7 +15,7 @@ import { platformClientOf } from "./platformClientOf.ts";
  * and an event the platform never accepts (`data` not an object, actor type
  * `service`, refused by the SDK) fail until the message is `dead`.
  */
-export function platformEventTarget(input: PlatformTargetInput): EventTarget {
+export function platformEventTarget(input: IPlatformTarget): IEventTarget {
   return async ({ event, messageId, trace }) => {
     const published = await platformClientOf(input, event.tenantId, formatTraceparent(trace)).events.publish(
       event as DeliverableEvent,

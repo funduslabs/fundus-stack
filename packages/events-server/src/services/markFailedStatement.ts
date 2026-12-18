@@ -1,5 +1,5 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
-import type { FailureInput } from "../interfaces/FailureInput.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
+import type { IMarkFailedStatementArgs } from "../interfaces/IMarkFailedStatementArgs.ts";
 
 /** Longest error text kept with a message. */
 const MAX_ERROR_LENGTH = 2000;
@@ -9,7 +9,7 @@ const MAX_ERROR_LENGTH = 2000;
  * `dead` after the last attempt; like `markProcessedStatement` only while
  * the claim is the latest.
  */
-export function markFailedStatement(table: string, input: FailureInput): OutboxStatement {
+export function markFailedStatement(table: string, input: IMarkFailedStatementArgs): IOutboxStatement {
   return {
     text: `update ${table}
 set status = $3, available_at = now() + $4::double precision * interval '1 millisecond',
@@ -18,7 +18,7 @@ where tenant_id = $1 and id = $2 and attempts = $6::integer and status = 'pendin
     values: [
       input.tenantId,
       input.id,
-      input.dead ? "dead" : "pending",
+      input.isDead ? "dead" : "pending",
       input.delayMs,
       input.error.slice(0, MAX_ERROR_LENGTH),
       input.attempts,

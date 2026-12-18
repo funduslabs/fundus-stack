@@ -1,5 +1,5 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
-import type { ClaimReference } from "../interfaces/ClaimReference.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
+import type { IClaimReference } from "../interfaces/IClaimReference.ts";
 
 /**
  * Confirms right before a delivery that the claim is still the latest and
@@ -7,7 +7,11 @@ import type { ClaimReference } from "../interfaces/ClaimReference.ts";
  * then; without it the replica must not deliver, since another one may
  * already have claimed the message again.
  */
-export function renewClaimStatement(table: string, claim: ClaimReference, leaseMs: number): OutboxStatement {
+export function renewClaimStatement(
+  table: string,
+  claim: IClaimReference,
+  leaseMs: number,
+): IOutboxStatement {
   return {
     text: `update ${table}
 set locked_until = now() + $4::double precision * interval '1 millisecond'

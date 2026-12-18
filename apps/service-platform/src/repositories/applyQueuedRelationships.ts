@@ -1,4 +1,4 @@
-import type { QueuedRelationshipsOutcome, TenantOutboxInput } from "@fundusstack/events-server";
+import type { IQueuedRelationshipsOutcome, IApplyQueuedRelationshipsArgs } from "@fundusstack/events-server";
 import type { WorkContext } from "../interfaces/WorkContext.ts";
 import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
 
@@ -15,13 +15,13 @@ import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
  */
 export function applyQueuedRelationships(
   context: WorkContext,
-  input: TenantOutboxInput,
-): Promise<QueuedRelationshipsOutcome> {
+  input: IApplyQueuedRelationshipsArgs,
+): Promise<IQueuedRelationshipsOutcome> {
   // Only relationship changes are applied here; the events stay for the dispatcher of the service.
   const dispatcher = outboxDispatcherOf(context, { events: [] });
   if (!dispatcher.isOk) {
     context.logger.error("outbox dispatcher not created", { error: dispatcher.error });
-    return Promise.resolve({ applied: false });
+    return Promise.resolve({ isApplied: false });
   }
   return dispatcher.value.applyQueuedRelationships(input);
 }

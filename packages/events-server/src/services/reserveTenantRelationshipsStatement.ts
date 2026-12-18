@@ -1,4 +1,4 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
 
 /**
  * Reserves the relationship writes and deletes of one tenant that no
@@ -12,7 +12,7 @@ export function reserveTenantRelationshipsStatement(
   table: string,
   tenantId: string,
   reservationMs: number,
-): OutboxStatement {
+): IOutboxStatement {
   return {
     text: `update ${table}
 set locked_until = now() + $2::double precision * interval '1 millisecond'

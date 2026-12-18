@@ -22,7 +22,7 @@ this package owns the statements, the order of the steps and the protocol.
 | `verifyWebhookSignature`     | The receiving side: id, timestamp within the tolerance and one matching `v1` signature                                                                                                               |
 | `postWebhook`                | Posts a delivery to a subscriber the operator configured, without following redirects, with a timeout; the status, or the error, as an `IResult`. Tenants' endpoints go through the way out          |
 | `isForbiddenAddress`         | Private, loopback, link-local and reserved addresses (server-side request forgery), unless allowed                                                                                                   |
-| Types                        | `Outbox`, `OutboxDispatcher`, `OutboxMessage`, `ClaimedMessage`, `EventTarget`, `RelationshipTarget`, `PollingWorker`, `WebhookRequest`, payloads, inputs and results                                |
+| Types                        | `IOutbox`, `IOutboxDispatcher`, `IOutboxMessage`, `IClaimedMessage`, `IEventTarget`, `IRelationshipTarget`, `IPollingWorker`, `IWebhookRequest`, payloads, inputs and results                        |
 
 Event and relationship targets return a `Promise` of an `IResult`: a failed result, or a rejection of the service's own
 code, makes the dispatcher retry the message with backoff. `enqueueEvent` fails with `invalid_request` for an event of

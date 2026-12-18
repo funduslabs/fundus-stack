@@ -14,7 +14,7 @@ import { withTenantTransaction } from "../repositories/withTenantTransaction.ts"
 export async function awaitQueuedRelationships(context: WorkContext, tenantId: string): Promise<boolean> {
   let open = Number.POSITIVE_INFINITY;
   for (;;) {
-    if ((await applyQueuedRelationships(context, { tenantId })).applied) return true;
+    if ((await applyQueuedRelationships(context, { tenantId })).isApplied) return true;
     const left = await withTenantTransaction(context, { tenantId, work: countOpenRelationships });
     if (left >= open) return false;
     open = left;

@@ -1,8 +1,8 @@
 import { ok } from "@fundusstack/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
-import type { RelationshipTarget } from "../../../interfaces/RelationshipTarget.ts";
-import type { PlatformRelationshipTargetInput } from "../interfaces/PlatformRelationshipTargetInput.ts";
-import type { WrittenZedToken } from "../interfaces/WrittenZedToken.ts";
+import type { IRelationshipTarget } from "../../../interfaces/IRelationshipTarget.ts";
+import type { IPlatformRelationshipTargetArgs } from "../interfaces/IPlatformRelationshipTargetArgs.ts";
+import type { IWrittenZedToken } from "../interfaces/IWrittenZedToken.ts";
 import { platformClientOf } from "./platformClientOf.ts";
 
 /**
@@ -13,8 +13,8 @@ import { platformClientOf } from "./platformClientOf.ts";
  * to `onZedToken`, so the product stores it with its resource (§7.4.9).
  */
 export function platformRelationshipTarget(
-  input: PlatformRelationshipTargetInput,
-): RelationshipTarget<RelationshipUpdate, DeleteRelationshipsInput> {
+  input: IPlatformRelationshipTargetArgs,
+): IRelationshipTarget<RelationshipUpdate, DeleteRelationshipsInput> {
   return {
     write: async (delivery) => {
       const written = await platformClientOf(input, delivery.tenantId).authz.updateRelationships({
@@ -37,7 +37,7 @@ export function platformRelationshipTarget(
 }
 
 /** Tenant, message and resource of a delivery. */
-function zedTokenContextOf(delivery: Omit<WrittenZedToken, "zedToken">): Omit<WrittenZedToken, "zedToken"> {
+function zedTokenContextOf(delivery: Omit<IWrittenZedToken, "zedToken">): Omit<IWrittenZedToken, "zedToken"> {
   return {
     tenantId: delivery.tenantId,
     messageId: delivery.messageId,

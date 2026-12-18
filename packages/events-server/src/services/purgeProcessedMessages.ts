@@ -1,5 +1,5 @@
 import { PURGE_BATCH } from "../constants/PURGE_BATCH.ts";
-import type { OutboxExecute } from "../interfaces/OutboxExecute.ts";
+import type { IOutboxExecute } from "../interfaces/IOutboxExecute.ts";
 import { purgeProcessedStatement } from "./purgeProcessedStatement.ts";
 
 /**
@@ -11,7 +11,7 @@ import { purgeProcessedStatement } from "./purgeProcessedStatement.ts";
  * @returns How many messages were deleted.
  */
 export async function purgeProcessedMessages(
-  execute: OutboxExecute,
+  execute: IOutboxExecute,
   table: string,
   retentionMs: number,
 ): Promise<number> {

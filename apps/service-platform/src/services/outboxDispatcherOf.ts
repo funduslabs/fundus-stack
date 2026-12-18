@@ -1,7 +1,7 @@
 import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/events-server";
+import { createOutboxDispatcher, type IOutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
 import type { WorkContext } from "../interfaces/WorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
@@ -25,7 +25,7 @@ import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
 export function outboxDispatcherOf(
   context: WorkContext,
   consumers: OutboxConsumers,
-): IResult<OutboxDispatcher, RequestError> {
+): IResult<IOutboxDispatcher, RequestError> {
   const config = usePlatformConfig();
   const dispatcher = createOutboxDispatcher({
     outbox: usePlatformOutbox(),

@@ -5,9 +5,9 @@ import { startPollingWorker } from "./startPollingWorker.ts";
 import { applyQueuedTenantRelationships } from "./applyQueuedTenantRelationships.ts";
 import { deliverOutboxMessage } from "./deliverOutboxMessage.ts";
 import { dispatchOutboxMessage } from "./dispatchOutboxMessage.ts";
-import type { OutboxDispatcher } from "../interfaces/OutboxDispatcher.ts";
-import type { OutboxDispatcherInput } from "../interfaces/OutboxDispatcherInput.ts";
-import type { OutboxMessage } from "../interfaces/OutboxMessage.ts";
+import type { IOutboxDispatcher } from "../interfaces/IOutboxDispatcher.ts";
+import type { ICreateOutboxDispatcherArgs } from "../interfaces/ICreateOutboxDispatcherArgs.ts";
+import type { IOutboxMessage } from "../interfaces/IOutboxMessage.ts";
 import { OUTBOX_DISPATCHER_DEFAULTS } from "../constants/OUTBOX_DISPATCHER_DEFAULTS.ts";
 import { PURGE_INTERVAL_MS } from "../constants/PURGE_INTERVAL_MS.ts";
 import { purgeProcessedMessages } from "./purgeProcessedMessages.ts";
@@ -29,8 +29,8 @@ import { renewClaimStatement } from "./renewClaimStatement.ts";
  * the outbox needs a target here.
  */
 export function createOutboxDispatcher<TUpdate, TFilter>(
-  input: OutboxDispatcherInput<TUpdate, TFilter>,
-): IResult<OutboxDispatcher, IError<"invalid_config">> {
+  input: ICreateOutboxDispatcherArgs<TUpdate, TFilter>,
+): IResult<IOutboxDispatcher, IError<"invalid_config">> {
   const { outbox, execute, targets, logger } = input;
   const settings = {
     batchSize: input.batchSize ?? OUTBOX_DISPATCHER_DEFAULTS.batchSize,
@@ -44,15 +44,13 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   if (missing.length > 0)
     return err({ code: "invalid_config", detail: `No event target for ${missing.join(", ")}.` });
   const table = outbox.table;
-  type Message = OutboxMessage<TUpdate, TFilter>;
-
   /**
    * Delivers one message by its kind, in a span of its own: an event's
    * continues the event's `traceparent` and links to it, any other is a
    * child of the round that claimed it.
    */
   const process = (
-    message: Message,
+    message: IOutboxMessage<TUpdate, TFilter>,
     roundTraceparent: string | undefined,
   ): Promise<IResult<void, unknown>> => {
     const { payload } = message;
@@ -69,7 +67,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   };
 
   /** Whether the claim is still this replica's; extends its lease (`renewClaimStatement`). */
-  const holdsClaim = async (message: Message): Promise<boolean> => {
+  const holdsClaim = async (message: IOutboxMessage<TUpdate, TFilter>): Promise<boolean> => {
     const renewed = await attempt(() => execute(renewClaimStatement(table, message, settings.leaseMs)));
     if (renewed.isOk) return renewed.value.length > 0;
     logger.warn("outbox claim not renewed", { messageId: message.id, error: renewed.error });
@@ -81,14 +79,17 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
    * ran out meanwhile (then another replica owns it). Never throws; tells
    * whether it was delivered.
    */
-  const dispatch = async (message: Message, roundTraceparent?: string): Promise<boolean> => {
+  const dispatch = async (
+    message: IOutboxMessage<TUpdate, TFilter>,
+    roundTraceparent?: string,
+  ): Promise<boolean> => {
     if (!(await holdsClaim(message))) return false;
-    let delivered = false;
+    let isDelivered = false;
     await dispatchOutboxMessage(
       {
         process: async (claimed) => {
           const processed = await process(claimed, roundTraceparent);
-          delivered = processed.isOk;
+          isDelivered = processed.isOk;
           return processed;
         },
         markProcessed: async (claimed) => {
@@ -100,7 +101,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
               tenantId: claimed.tenantId,
               id: claimed.id,
               attempts: claimed.attempts,
-              dead: claimed.attempts >= settings.maxAttempts,
+              isDead: claimed.attempts >= settings.maxAttempts,
               delayMs: exponentialBackoff({ baseMs: settings.retryMs, attempts: claimed.attempts }),
               error,
             }),
@@ -111,12 +112,12 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
       },
       message,
     );
-    return delivered;
+    return isDelivered;
   };
 
   /** Claims one batch and delivers it; messages without a trace of their own continue the round's. */
   const dispatchBatch = async (roundTraceparent?: string): Promise<number> => {
-    const messages = await execute<Message>(
+    const messages = await execute<IOutboxMessage<TUpdate, TFilter>>(
       claimMessagesStatement(table, { leaseMs: settings.leaseMs, limit: settings.batchSize }),
     );
     for (const message of messages) await dispatch(message, roundTraceparent);
@@ -147,7 +148,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
       );
       if (applied.isOk) return applied.value;
       logger.warn("queued relationships not applied", { tenantId, error: applied.error });
-      return { applied: false };
+      return { isApplied: false };
     },
     start: () =>
       startPollingWorker({

@@ -15,15 +15,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createOutboxDispatcher as createOutboxDispatcherResult,
   defineOutbox as defineOutboxResult,
-  type EventDelivery,
-  type EventTarget,
-  type OutboxDispatcherInput,
-  type OutboxExecute,
-  type OutboxTransaction,
+  type IEventDelivery,
+  type IEventTarget,
+  type ICreateOutboxDispatcherArgs,
+  type IOutboxExecute,
+  type IOutboxTransaction,
   outboxTableSql as outboxTableSqlResult,
   platformEventTarget,
   platformRelationshipTarget,
-  type WrittenZedToken,
+  type IWrittenZedToken,
 } from "@fundusstack/events-server";
 
 /** The value of a result; fails the test on an error. */
@@ -38,7 +38,7 @@ const defineOutbox = <TUpdate = RelationshipUpdate, TFilter = DeleteRelationship
 ) => valueOf(defineOutboxResult<TUpdate, TFilter>(...input));
 
 /** `createOutboxDispatcher` of a valid input. */
-const createOutboxDispatcher = <TUpdate, TFilter>(input: OutboxDispatcherInput<TUpdate, TFilter>) =>
+const createOutboxDispatcher = <TUpdate, TFilter>(input: ICreateOutboxDispatcherArgs<TUpdate, TFilter>) =>
   valueOf(createOutboxDispatcherResult(input));
 
 /** `outboxTableSql` of a valid table. */
@@ -74,7 +74,7 @@ beforeEach(async () => {
 });
 
 /** Runs outbox statements on a connection or an open transaction of `postgres`. */
-function executorOf(connection: Sql | postgres.TransactionSql): OutboxExecute {
+function executorOf(connection: Sql | postgres.TransactionSql): IOutboxExecute {
   return async <TRow>(statement: { text: string; values: readonly (string | number)[] }) =>
     (await connection.unsafe(statement.text, [...statement.values])) as unknown as readonly TRow[];
 }
@@ -82,7 +82,7 @@ function executorOf(connection: Sql | postgres.TransactionSql): OutboxExecute {
 /** Runs work in a tenant transaction, as a product's service does, in the span of `traceparent` when given. */
 function inTenantTransaction<TResult>(
   tenantId: string,
-  work: (transaction: OutboxTransaction) => Promise<TResult>,
+  work: (transaction: IOutboxTransaction) => Promise<TResult>,
   traceparent?: string,
 ): Promise<TResult> {
   return sql.begin((transaction) =>
@@ -123,8 +123,8 @@ function recordingLogger(): { logger: ReturnType<typeof createLogger>; entries: 
 }
 
 /** An event target that records what it delivers. */
-function recordingTarget(): { target: EventTarget; delivered: EventDelivery[] } {
-  const delivered: EventDelivery[] = [];
+function recordingTarget(): { target: IEventTarget; delivered: IEventDelivery[] } {
+  const delivered: IEventDelivery[] = [];
   return {
     target: async (delivery) => {
       delivered.push(delivery);
@@ -136,8 +136,8 @@ function recordingTarget(): { target: EventTarget; delivered: EventDelivery[] } 
 
 /** A dispatcher of the table on the superuser connection, without waits between retries. */
 function dispatcherOf<TUpdate, TFilter>(
-  input: Omit<OutboxDispatcherInput<TUpdate, TFilter>, "execute" | "logger" | "retryMs"> &
-    Partial<Pick<OutboxDispatcherInput<TUpdate, TFilter>, "logger" | "retryMs">>,
+  input: Omit<ICreateOutboxDispatcherArgs<TUpdate, TFilter>, "execute" | "logger" | "retryMs"> &
+    Partial<Pick<ICreateOutboxDispatcherArgs<TUpdate, TFilter>, "logger" | "retryMs">>,
 ): ReturnType<typeof createOutboxDispatcher> {
   return createOutboxDispatcher({
     execute: executorOf(sql),
@@ -317,7 +317,7 @@ describe("createOutboxDispatcher", () => {
       { claimed: deferred(), released: deferred() },
     ];
     const blockingTarget =
-      (holder: (typeof holders)[number]): EventTarget =>
+      (holder: (typeof holders)[number]): IEventTarget =>
       async () => {
         holder.claimed.resolve();
         await holder.released.promise;
@@ -405,14 +405,14 @@ describe("createOutboxDispatcher", () => {
     await failing.dispatchBatch();
 
     expect(await working.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [revoke] })).toEqual({
-      applied: false,
+      isApplied: false,
     });
     const grant = await inTenantTransaction(TENANT_A, (transaction) =>
       outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] }),
     );
     expect(await working.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [grant ?? ""] })).toEqual(
       {
-        applied: true,
+        isApplied: true,
       },
     );
   });
@@ -449,14 +449,14 @@ describe("createOutboxDispatcher", () => {
       outbox.enqueueRelationshipDelete(transaction, { filter: "revoke" }),
     );
 
-    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: false });
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: false });
     expect(await dispatcher.dispatchBatch()).toBe(0);
     failGrant = false;
     await sleep(350);
     while ((await dispatcher.dispatchBatch()) > 0);
 
     expect(calls).toEqual(["write grant failed", "write grant", "delete revoke"]);
-    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: true });
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: true });
   });
 
   it("leaves reserved relationship changes to the caller that applies them after the commit", async () => {
@@ -479,7 +479,7 @@ describe("createOutboxDispatcher", () => {
     ]);
     expect(
       await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [grant ?? ""] }),
-    ).toEqual({ applied: true });
+    ).toEqual({ isApplied: true });
     expect((await storedMessages()).map((message) => [message.status, message.attempts])).toEqual([
       ["processed", 1],
       ["processed", 1],
@@ -806,7 +806,7 @@ describe("delivery to the platform and to subscribers", () => {
             body: { data: { type: "relationship-updates", id: "01900000-001b-7310-8000-000000000000" } },
           }
         : { status: 204, headers: { "fundus-zedtoken": "zed_delete" } };
-    const written: WrittenZedToken[] = [];
+    const written: IWrittenZedToken[] = [];
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const dispatcher = dispatcherOf({
       outbox,
@@ -899,7 +899,7 @@ describe("delivery to the platform and to subscribers", () => {
       outbox.enqueueRelationshipDelete(transaction, { filter: { resourceType: "product/server" } }),
     );
 
-    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: false });
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: false });
 
     expect(requests.filter((request) => request.path !== "/api/platform/v1/auth/oauth/token")).toEqual([]);
     expect((await storedMessages())[0]).toMatchObject({ status: "dead" });
@@ -907,7 +907,7 @@ describe("delivery to the platform and to subscribers", () => {
 });
 
 /** String relationship targets that all fail or all succeed, with an event target. */
-function relationshipTargets(fail: boolean): OutboxDispatcherInput<string, string>["targets"] {
+function relationshipTargets(fail: boolean): ICreateOutboxDispatcherArgs<string, string>["targets"] {
   const apply = async (): Promise<IResult<void, Error>> =>
     fail ? { isOk: false, error: new Error("refused") } : ok(undefined);
   return { events: { platform: async () => ok(undefined) }, relationships: { write: apply, delete: apply } };

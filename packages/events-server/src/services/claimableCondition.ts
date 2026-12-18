@@ -8,9 +8,9 @@
  * SpiceDB in the order they were queued and a retried grant never
  * overtakes a later revoke.
  */
-export function claimableCondition(table: string, input: { readonly reserved?: boolean } = {}): string {
+export function claimableCondition(table: string, input: { readonly isReserved?: boolean } = {}): string {
   const unheld =
-    input.reserved === true
+    input.isReserved === true
       ? "(candidate.locked_until is null or candidate.locked_until < now() or candidate.attempts = 0)"
       : "(candidate.locked_until is null or candidate.locked_until < now())";
   return `candidate.status = 'pending' and candidate.available_at <= now()

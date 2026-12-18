@@ -1,4 +1,4 @@
-import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
+import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
 
 /**
  * Takes a transaction-scoped advisory lock on the relationship queue of
@@ -7,7 +7,7 @@ import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
  * `position` order is their commit order and the dispatcher never sees a
  * younger change while an older one is still uncommitted.
  */
-export function lockTenantRelationshipsStatement(table: string, tenantId: string): OutboxStatement {
+export function lockTenantRelationshipsStatement(table: string, tenantId: string): IOutboxStatement {
   return {
     text: `select pg_advisory_xact_lock(hashtext($1), hashtext($2))`,
     values: [table, tenantId],
