@@ -1,5 +1,11 @@
 # @fundusstack/approvals
 
+## 0.4.6
+
+### Patch Changes
+
+- 53e202e: The source files lie in the folders of 07 Code style § 7.2 (`errors/`, `services/`). The public API is unchanged.
+
 ## 0.4.5
 
 ### Patch Changes
