@@ -1,23 +1,21 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { withNotificationPurgeTransaction } from "../../../repositories/withNotificationPurgeTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
-import { listTenantIds } from "../../../repositories/listTenantIds.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
- * Starts this replica's worker that deletes notifications older than
- * `durations.notificationRetention`, tenant by tenant under row-level
- * security, then waits `durations.notificationPurge`. Every replica runs
- * one; deleting the same row twice does no harm.
+ * Starts this replica's worker that deletes the notifications of every
+ * tenant older than `durations.notificationRetention`, then waits
+ * `durations.notificationPurge`. Every replica runs one; deleting the same
+ * row twice does no harm.
  */
 export function startNotificationPurgeWorker(context: WorkContext): BackgroundWorker {
   return startPollingWorker({
-    runRound: async (trace) => {
-      await purgeExpired(tracedContextOf(context, trace));
+    runRound: async () => {
+      await purgeExpired();
       return "idle";
     },
     intervalMs: usePlatformConfig().durations.notificationPurge,
@@ -27,13 +25,10 @@ export function startNotificationPurgeWorker(context: WorkContext): BackgroundWo
   });
 }
 
-/** One transaction per tenant, so no transaction reaches the rows of two. */
-async function purgeExpired(context: WorkContext): Promise<void> {
+/** One transaction for all tenants, so a round takes no longer with more tenants. */
+async function purgeExpired(): Promise<void> {
   const createdBefore = new Date(Date.now() - usePlatformConfig().durations.notificationRetention);
-  for (const tenantId of await listTenantIds()) {
-    await withTenantTransaction(context, {
-      tenantId,
-      work: (transaction) => deleteExpiredNotifications(transaction, { createdBefore }),
-    });
-  }
+  await withNotificationPurgeTransaction((database) =>
+    deleteExpiredNotifications(database, { createdBefore }),
+  );
 }

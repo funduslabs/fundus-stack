@@ -267,6 +267,13 @@
       "when": 1797600000012,
       "tag": "0037_gateway_route",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797600000013,
+      "tag": "0038_notification_purge_policies",
+      "breakpoints": true
     }
   ]
 }
