@@ -1,5 +1,11 @@
 # @fundusstack/build
 
+## 0.1.46
+
+### Patch Changes
+
+- 84de60a: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `interfaces/`, `services/`). The public API is unchanged.
+
 ## 0.1.45
 
 ### Patch Changes
