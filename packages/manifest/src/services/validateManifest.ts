@@ -1,7 +1,7 @@
 import { err, FundusError, ok, type IResult } from "@fundusstack/core";
-import type { FundusManifest } from "./interfaces/FundusManifest.ts";
-import { manifestMaxBytes } from "./manifestMaxBytes.ts";
-import { manifestSchema } from "./manifestSchema.ts";
+import type { FundusManifest } from "../interfaces/FundusManifest.ts";
+import { manifestMaxBytes } from "../constants/manifestMaxBytes.ts";
+import { manifestSchema } from "../schemas/manifestSchema.ts";
 
 /**
  * Validates a value, typically the parsed body of `fundus-manifest`,

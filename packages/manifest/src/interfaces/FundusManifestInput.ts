@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { manifestObjectSchema } from "../manifestObjectSchema.ts";
+import type { manifestObjectSchema } from "../schemas/manifestObjectSchema.ts";
 
 /**
  * A product's manifest as the product writes it: members with a default

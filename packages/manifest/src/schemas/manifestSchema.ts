@@ -1,4 +1,4 @@
-import { manifestIssuesOf } from "./manifestIssuesOf.ts";
+import { manifestIssuesOf } from "../services/manifestIssuesOf.ts";
 import { manifestObjectSchema } from "./manifestObjectSchema.ts";
 
 /**

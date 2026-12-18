@@ -1,5 +1,5 @@
-import type { ManifestIssue } from "./interfaces/ManifestIssue.ts";
-import type { ParsedManifest } from "./interfaces/ParsedManifest.ts";
+import type { ManifestIssue } from "../interfaces/ManifestIssue.ts";
+import type { ParsedManifest } from "../interfaces/ParsedManifest.ts";
 import { placeholdersOf } from "./placeholdersOf.ts";
 
 /**

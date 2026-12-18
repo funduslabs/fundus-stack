@@ -1,5 +1,5 @@
-import type { ExactManifest } from "./interfaces/ExactManifest.ts";
-import type { FundusManifestInput } from "./interfaces/FundusManifestInput.ts";
+import type { ExactManifest } from "../interfaces/ExactManifest.ts";
+import type { FundusManifestInput } from "../interfaces/FundusManifestInput.ts";
 
 /**
  * Declares a product's manifest, typically in `<slug>-contracts`, with
