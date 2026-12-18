@@ -8,7 +8,7 @@ import { sendHeadersAtOnce } from "./sendHeadersAtOnce.ts";
 import { sendRequest } from "./sendRequest.ts";
 
 /** Request headers the gateway does not pass on: hop-by-hop and those it sets itself. */
-const DROPPED_REQUEST_HEADERS: ReadonlySet<string> = new Set([
+const DROPPED_REQUEST_HEADERS: readonly string[] = [
   "connection",
   "keep-alive",
   "proxy-authorization",
@@ -22,17 +22,17 @@ const DROPPED_REQUEST_HEADERS: ReadonlySet<string> = new Set([
   "tracestate",
   "x-request-id",
   "x-forwarded-for",
-]);
+] as const;
 
 /** Response headers the gateway does not pass back: hop-by-hop and what it sets itself. */
-const DROPPED_RESPONSE_HEADERS: ReadonlySet<string> = new Set([
+const DROPPED_RESPONSE_HEADERS: readonly string[] = [
   "connection",
   "keep-alive",
   "transfer-encoding",
   "upgrade",
   "x-request-id",
   "traceresponse",
-]);
+] as const;
 
 /**
  * Forwards the request to a service: the same method, host, query and body,
@@ -57,7 +57,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   const { fields } = input;
   const headers: Record<string, string> = {};
   fields.request.headers.forEach((value, name) => {
-    if (!DROPPED_REQUEST_HEADERS.has(name) && input.withhold?.has(name) !== true) headers[name] = value;
+    if (!DROPPED_REQUEST_HEADERS.includes(name) && input.withhold?.has(name) !== true) headers[name] = value;
   });
   headers["traceparent"] = formatTraceparent(fields.trace);
   headers["x-request-id"] = fields.requestId;
@@ -108,7 +108,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   }
   const answer = new Headers();
   for (const [name, values] of Object.entries(upstream.headersDistinct)) {
-    if (DROPPED_RESPONSE_HEADERS.has(name)) continue;
+    if (DROPPED_RESPONSE_HEADERS.includes(name)) continue;
     for (const value of values ?? []) answer.append(name, value);
   }
   answer.set("via", "1.1 fundus-gateway");

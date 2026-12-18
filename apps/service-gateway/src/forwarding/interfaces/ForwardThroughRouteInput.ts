@@ -1,9 +1,7 @@
 import type { RequestFields } from "@fundusstack/server";
-import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 
 /** What `forwardThroughRoute` needs. */
 export interface ForwardThroughRouteInput {
-  readonly application: ApplicationContext;
   /** The request of the client. */
   readonly fields: RequestFields;
   /** Slug of the service that registered the route. */

@@ -379,6 +379,12 @@
       }
     },
     {
+      "files": ["apps/service-gateway/src/**/*.ts"],
+      "rules": {
+        "fundus/module-state": "error"
+      }
+    },
+    {
       "files": ["apps/service-platform/src/**/*.ts"],
       "rules": {
         "fundus/file-layout": "error",

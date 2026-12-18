@@ -4,6 +4,9 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { formatTraceparent, type RequestError } from "@fundusstack/server";
 import { sendRequest } from "../../../forwarding/sendRequest.ts";
 import type { IFetchModuleFileArgs } from "../interfaces/IFetchModuleFileArgs.ts";
+import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
+import { useTenantTransport } from "../../../clients/useTenantTransport.ts";
 
 /** Request headers of the browser passed on for a file that is revalidated: conditional requests only. */
 const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
@@ -24,7 +27,7 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
 export async function fetchModuleFile(
   args: IFetchModuleFileArgs,
 ): Promise<IResult<IncomingMessage, RequestError>> {
-  const { application, fields, module } = args;
+  const { fields, module } = args;
   const agent = await agentOf(args);
   if (!agent.isOk) return agent;
   const headers: Record<string, string> = {
@@ -36,10 +39,10 @@ export async function fetchModuleFile(
     if (value !== null) headers[name] = value;
   }
   const stalled = new AbortController();
-  const timer = setTimeout(() => stalled.abort(), application.config.durations.forwardTimeout);
+  const timer = setTimeout(() => stalled.abort(), useGatewayConfig().durations.forwardTimeout);
   const upstream = await attempt(() =>
     sendRequest({
-      transport: application.transport,
+      transport: useInternalTransport(),
       ...(agent.value === undefined ? {} : { agent: agent.value }),
       base: new URL(module.url),
       path: `/${args.path}`,
@@ -66,7 +69,7 @@ export async function fetchModuleFile(
 async function agentOf(args: IFetchModuleFileArgs): Promise<IResult<Agent | undefined, RequestError>> {
   if (args.module.source === "installation") return ok(undefined);
   const agent = await attempt(() =>
-    args.application.tenantTransport.agentFor({
+    useTenantTransport().agentFor({
       tenantId: args.tenantId,
       signal: args.fields.request.signal,
     }),

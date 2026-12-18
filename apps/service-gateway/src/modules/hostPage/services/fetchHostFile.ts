@@ -1,6 +1,8 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { formatTraceparent, type RequestError } from "@fundusstack/server";
 import type { IServeHostPageArgs } from "../interfaces/IServeHostPageArgs.ts";
+import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
 
 /** Request headers of the browser passed on: conditional requests only. */
 const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
@@ -27,10 +29,10 @@ export async function fetchHostFile(args: IServeHostPageArgs): Promise<IResult<R
     const value = fields.request.headers.get(name);
     if (value !== null) headers.set(name, value);
   }
-  const timeout = AbortSignal.timeout(args.application.config.durations.forwardTimeout);
+  const timeout = AbortSignal.timeout(useGatewayConfig().durations.forwardTimeout);
   const base = args.appPlatformUrl.replace(/\/+$/u, "");
   const answer = await attempt(() =>
-    args.application.transport.fetch(`${base}${args.rawPath}`, {
+    useInternalTransport().fetch(`${base}${args.rawPath}`, {
       // HEAD too: the page is answered with the length it has after its nonce is set.
       method: "GET",
       headers,

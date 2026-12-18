@@ -7,13 +7,14 @@ import {
   type RequestError,
   readRequestFields,
   toHttpError,
+  type ServerApplication,
   WAY_OUT_HEADERS,
 } from "@fundusstack/server";
 import { H3, type H3Event } from "nitro/h3";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { wayOutError } from "../errors/wayOutError.ts";
 import { authenticateWayOutCall } from "./authenticateWayOutCall.ts";
 import { callTarget } from "./callTarget.ts";
+import { useServerApplication } from "../../../clients/useServerApplication.ts";
 
 /**
  * The HTTP application of the way out, apart from the public one: every
@@ -21,14 +22,11 @@ import { callTarget } from "./callTarget.ts";
  * method, headers and body. It writes the one access log entry of each call,
  * with the host instead of the path (policy § 10.4 (1)).
  *
- * @param input - The application and the address guard.
+ * @param input - The address guard.
  * @returns The application.
  */
-export function createWayOutApp(input: {
-  readonly application: ApplicationContext;
-  readonly guard: ProtectedAddressGuard;
-}): H3 {
-  const applicationOf = (): ApplicationContext => input.application;
+export function createWayOutApp(input: { readonly guard: ProtectedAddressGuard }): H3 {
+  const applicationOf = (): ServerApplication => useServerApplication();
   const handleError = createErrorHandler({ applicationOf });
   const app = new H3();
   app.use(createRequestFieldsMiddleware({ applicationOf }));
@@ -54,7 +52,6 @@ export function createWayOutApp(input: {
 
 /** Authenticates the service and makes its call: the answer, and the tenant once it is known. */
 async function handleCall(input: {
-  readonly application: ApplicationContext;
   readonly guard: ProtectedAddressGuard;
   readonly request: Request;
   readonly url: URL | undefined;

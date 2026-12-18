@@ -10,9 +10,12 @@ import { answerOfModuleFile } from "./answerOfModuleFile.ts";
 import { contentTypeOfModuleFile } from "./contentTypeOfModuleFile.ts";
 import { fetchModuleFile } from "./fetchModuleFile.ts";
 import { moduleFileOf } from "./moduleFileOf.ts";
+import { useAddressBook } from "../../../clients/useAddressBook.ts";
+import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
+import { useModuleFileCache } from "../clients/useModuleFileCache.ts";
 
 /** The answer for every module and file a tenant does not have, and on every address but a tenant's. */
-const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module file." };
+const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module file." } as const;
 
 /**
  * The module proxy (note "Module federation", Module proxy): serves a file
@@ -33,11 +36,11 @@ const NOT_FOUND: RequestError = { code: "not_found", detail: "No such module fil
  * @returns The answer, or why there is none.
  */
 export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResult<Response, RequestError>> {
-  const { application, fields } = args;
+  const { fields } = args;
   const method = fields.request.method;
   const file = moduleFileOf({ method, path: args.event.url.pathname, rawPath: args.rawPath });
   if (!file.isOk) return file;
-  const address = await application.addressBook.addressOf(fields);
+  const address = await useAddressBook().addressOf(fields);
   if (address?.address !== "tenant") return err(NOT_FOUND);
   recordAccessTarget(args.event, { tenantId: address.tenantId });
   if (address.isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname }));
@@ -49,7 +52,7 @@ export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResu
   if (module === undefined || contentType === undefined) return err(NOT_FOUND);
   const key = { tenantId, slug: module.slug, path: file.value.path };
   const isHashed = HASHED_FILE_NAME.test(file.value.path);
-  const cached = isHashed ? await application.moduleFileCache.read(key) : undefined;
+  const cached = isHashed ? await useModuleFileCache().read(key) : undefined;
   if (cached !== undefined) return ok(answerOfCachedFile(cached, { method, contentType }));
   const upstream = await fetchModuleFile({
     ...args,
@@ -65,7 +68,7 @@ export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResu
     method,
     contentType,
     key,
-    cache: isHashed ? application.moduleFileCache : undefined,
-    idleTimeoutMs: application.config.durations.forwardIdleTimeout,
+    cache: isHashed ? useModuleFileCache() : undefined,
+    idleTimeoutMs: useGatewayConfig().durations.forwardIdleTimeout,
   });
 }

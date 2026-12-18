@@ -6,22 +6,24 @@ import { WAY_OUT_HEADERS } from "@fundusstack/server";
  * the trace context and request id, which would tell the target about the
  * installation (policy § 10.7).
  */
-const HELD_BACK: ReadonlySet<string> = new Set([
-  "connection",
-  "keep-alive",
-  "proxy-authorization",
-  "proxy-connection",
-  "te",
-  "trailer",
-  "transfer-encoding",
-  "upgrade",
-  "expect",
-  "host",
-  "traceparent",
-  "tracestate",
-  "x-request-id",
-  WAY_OUT_HEADERS.url,
-]);
+function heldBack(): readonly string[] {
+  return [
+    "connection",
+    "keep-alive",
+    "proxy-authorization",
+    "proxy-connection",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
+    "expect",
+    "host",
+    "traceparent",
+    "tracestate",
+    "x-request-id",
+    WAY_OUT_HEADERS.url,
+  ];
+}
 
 /**
  * The headers of the call to the target: those of the service unchanged,
@@ -35,7 +37,7 @@ const HELD_BACK: ReadonlySet<string> = new Set([
 export function outboundHeadersOf(headers: Headers, hasBody: boolean): Record<string, string> {
   const named = (headers.get("connection") ?? "").toLowerCase().split(",");
   const perConnection = new Set(named.map((name) => name.trim()));
-  const passed = [...headers].filter(([name]) => !HELD_BACK.has(name) && !perConnection.has(name));
+  const passed = [...headers].filter(([name]) => !heldBack().includes(name) && !perConnection.has(name));
   const outbound: Record<string, string> = { ...Object.fromEntries(passed), connection: "close" };
   if (!hasBody && outbound["content-length"] !== "0") delete outbound["content-length"];
   if (hasBody && outbound["content-length"] === undefined) outbound["transfer-encoding"] = "chunked";

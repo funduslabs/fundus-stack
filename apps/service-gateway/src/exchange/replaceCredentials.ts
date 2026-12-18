@@ -5,12 +5,10 @@ import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
 import type { PlatformForwarding } from "./interfaces/PlatformForwarding.ts";
 import { presentedCredentialsOf } from "./presentedCredentialsOf.ts";
 import { hasSessionCookie, withoutSessionCookies } from "./sessionCookies.ts";
+import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
 
 /** `Authorization: Bearer` with a compact JWT, the one credential of a client that is passed on. */
 const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
-
-/** The request goes to the platform as it came. */
-const UNCHANGED: PlatformForwarding = { forward: true, headers: {}, withhold: new Set() };
 
 /**
  * The credentials of a request to an operation of the platform (policy
@@ -29,12 +27,12 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
   const { request } = input.fields;
   const cookie = request.headers.get("cookie");
   const authorization = request.headers.get("authorization");
-  if (!hasSessionCookie(cookie) && authorization === null) return UNCHANGED;
-  const credential = await input.application.platformOperations.credentialOf({
+  if (!hasSessionCookie(cookie) && authorization === null) return unchanged();
+  const credential = await usePlatformOperations().credentialOf({
     method: request.method,
     path: input.rawPath,
   });
-  if (credential === "forwarded" || credential === "unchanged") return UNCHANGED;
+  if (credential === "forwarded" || credential === "unchanged") return unchanged();
   const otherCookies = withoutSessionCookies(cookie);
   const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
   const withhold = new Set(["cookie"]);
@@ -64,4 +62,9 @@ export async function replaceCredentials(input: ExchangeInput): Promise<Platform
     credentialHash,
     ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
   };
+}
+
+/** The request goes to the platform as it came. */
+function unchanged(): PlatformForwarding {
+  return { forward: true, headers: {}, withhold: new Set() };
 }

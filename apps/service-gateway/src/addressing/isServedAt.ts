@@ -1,6 +1,6 @@
 import { isNormalizedPath } from "@fundusstack/manifest";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { Address } from "./interfaces/Address.ts";
+import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
 
 /**
  * Whether the address serves the request: the operator address only the
@@ -9,7 +9,6 @@ import type { Address } from "./interfaces/Address.ts";
  * operator address serves.
  */
 export async function isServedAt(input: {
-  readonly application: ApplicationContext;
   readonly address: Address;
   readonly method: string;
   readonly rawPath: string;
@@ -19,7 +18,7 @@ export async function isServedAt(input: {
   const isOperator = address.address === "operator";
   if (input.isProductCall) return !isOperator;
   if (isOperator && !isNormalizedPath(input.rawPath)) return false;
-  const operation = await input.application.platformOperations.operationOf({
+  const operation = await usePlatformOperations().operationOf({
     method: input.method,
     path: input.rawPath,
   });
