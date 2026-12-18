@@ -17,7 +17,7 @@ const checksSchema = {
       },
     },
   },
-};
+} as const;
 
 defineRouteMeta({
   openAPI: {
