@@ -1,5 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedQuery } from "../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../services/operationResponses.ts";
@@ -7,7 +6,6 @@ import { readRequestContext } from "../../../../services/readRequestContext.ts";
 import { getOrganizationHandler } from "../../../../modules/tenancy/services/getOrganizationHandler.ts";
 import { getOrganizationQuerySchema } from "../../../../modules/tenancy/schemas/getOrganizationQuerySchema.ts";
 import { organizationsDocumentSchema } from "../../../../modules/tenancy/schemas/organizationsDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -46,7 +44,12 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: getOrganizationQuerySchema });
-    return getOrganizationHandler(orThrowHttpError(readRequestContext(event)), { query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await getOrganizationHandler(context.value, { query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

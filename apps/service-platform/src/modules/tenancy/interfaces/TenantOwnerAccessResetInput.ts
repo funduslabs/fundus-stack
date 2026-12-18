@@ -1,5 +1,6 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
-import type { Actor } from "@fundusstack/core";
+import type { Actor, IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
@@ -24,7 +25,7 @@ export interface TenantOwnerAccessResetInput {
       readonly reason: string;
       readonly actor: Actor;
     },
-  ) => Promise<string[]>;
+  ) => Promise<IResult<string[], RequestError>>;
   /** The steps of directory, passed in by the route, command or plugin. */
   readonly directory: DirectoryOperations;
 }

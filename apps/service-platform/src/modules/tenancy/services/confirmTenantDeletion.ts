@@ -1,28 +1,34 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
 import { confirmDeletionRow } from "../repositories/confirmDeletionRow.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
+import { internalError } from "../../../services/internalError.ts";
 
 /**
  * Records in the transaction of the tenant that a service has deleted its
  * data: only while the tenant is being deleted (`409` `conflict`), so nothing
  * can be confirmed ahead of the final deletion.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param service - The slug of the confirming service.
+ * @returns What the confirmation did, or why it is refused.
  */
 export async function confirmTenantDeletion(
   transaction: TenantTransaction,
   service: string,
-): Promise<DeletionConfirmationResult> {
+): Promise<IResult<DeletionConfirmationResult, RequestError>> {
   const tenant = await lockTenant(transaction);
-  if (tenant === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
+  if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   if (tenant.status !== "being_deleted") {
-    throw new FundusError("conflict", "The tenant is not being deleted.", { status: 409 });
+    return err({ code: "conflict", detail: "The tenant is not being deleted." });
   }
   const recorded = await confirmDeletionRow(transaction, service);
-  if (recorded !== undefined) return { kind: "recorded", confirmation: recorded };
+  if (recorded !== undefined) return ok({ kind: "recorded", confirmation: recorded });
   const rows = await listDeletionConfirmations(transaction);
   const earlier = rows.find((row) => row.service === service);
-  if (earlier === undefined) throw new Error(`The confirmation of ${service} is missing.`);
-  return { kind: "repeated", confirmation: earlier };
+  if (earlier === undefined) return err(internalError(`The confirmation of ${service} is missing.`));
+  return ok({ kind: "repeated", confirmation: earlier });
 }

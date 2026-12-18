@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { attempt, err, type IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { readTenant } from "../services/readTenant.ts";
@@ -14,36 +15,40 @@ import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant
  * invitation can be sent again. An unknown tenant is `404`; a tenant whose
  * owner accepted the invitation is `409`, and its owner's access is reset
  * with `resetTenantOwnerAccess` instead.
+ *
+ * @param context - The request context.
+ * @param input - The tenant and the steps of directory.
+ * @returns The tenant, or why the invitation could not be sent again.
  */
 export async function resendTenantOwnerInvitation(
   context: RequestContext,
   input: ResendOwnerInvitationInput,
-): Promise<Tenant> {
+): Promise<IResult<Tenant, RequestError>> {
   const tenant = await readTenant(context, input);
+  if (!tenant.isOk) return tenant;
+  const { id, name, host } = tenant.value;
   const invited = await reissueOwnerInvitationOfTenant(context, {
     directory: input.directory,
-    tenantId: tenant.id,
+    tenantId: id,
     actor: principalActorOf(context),
   });
-  if (invited === undefined) {
-    throw new FundusError(
-      "conflict",
-      "The tenant has no open owner invitation: its owner accepted it. Reset the owner's access instead.",
-      { status: 409 },
-    );
-  }
-  await input.directory
-    .sendInvitationMail(context, {
-      to: invited.invitation.email,
-      organizationName: tenant.name,
-      host: tenant.host,
-      token: invited.token,
-    })
-    .catch((error: unknown) => {
-      context.logger.error("owner invitation mail failed", {
-        tenantId: tenant.id,
-        error,
-      });
+  if (!invited.isOk) return invited;
+  if (invited.value === undefined) {
+    return err({
+      code: "conflict",
+      detail:
+        "The tenant has no open owner invitation: its owner accepted it. Reset the owner's access instead.",
     });
+  }
+  const { invitation, token } = invited.value;
+  const sent = await attempt(() =>
+    input.directory.sendInvitationMail(context, {
+      to: invitation.email,
+      organizationName: name,
+      host,
+      token,
+    }),
+  );
+  if (!sent.isOk) context.logger.error("owner invitation mail failed", { tenantId: id, error: sent.error });
   return tenant;
 }

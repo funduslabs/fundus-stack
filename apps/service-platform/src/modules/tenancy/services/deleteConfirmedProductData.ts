@@ -1,8 +1,12 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
+import { internalError } from "../../../services/internalError.ts";
 import { purgeDueRepeatMs } from "../../../constants/purgeDueRepeatMs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";
@@ -24,42 +28,54 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * in its outbox. Then the tenant's permissions and relationships of the
  * product go, its gateway routes, and the record of the deletion, in one transaction that holds
  * the tenant, so one replica does it. While the confirmation is missing it
- * emits `platform.product.purge_due` again every 24 hours. Returns whether it
- * deleted. Every step can be repeated after a failure.
+ * emits `platform.product.purge_due` again every 24 hours. Every step can be
+ * repeated after a failure.
+ *
+ * @param context - The application context.
+ * @param input - The tenant, the product and the writes of access.
+ * @returns Whether it deleted, or why it failed.
  */
-export async function deleteConfirmedProductData(
+export function deleteConfirmedProductData(
   context: ApplicationContext,
   input: DeleteConfirmedProductDataInput,
-): Promise<boolean> {
-  const { tenantId, product } = input;
-  return withTenantTransaction(context, {
-    tenantId,
-    work: async (transaction) => {
-      // The lock order of an operator's change of the product: the tenant, then its products.
-      const status = await lockTenantStatus(transaction);
-      // A tenant being deleted loses everything; a mark can still be cancelled.
-      if (status !== "active" && status !== "suspended") return false;
-      await lockTenantProducts(transaction);
-      const deletion = await findProductDeletion(transaction, { product });
-      if (deletion === undefined || deletion.purgeDueAt === null) return false;
-      if (Date.now() < deletion.disabledAt.getTime() + deletionPeriodMs) return false;
-      if ((await findEnabledProduct(transaction, { product })) !== undefined) return false;
-      if (deletion.confirmedAt === null) {
-        if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + purgeDueRepeatMs) {
-          await emitProductPurgeDue(transaction, { product, actor: SYSTEM_ACTOR });
-        }
-        return false;
-      }
-      const installed = findRegisteredProduct(context, product);
-      // Without its manifest the platform cannot tell what the product's definitions are.
-      if (installed?.manifest === undefined) {
-        throw new Error(`The manifest of the product ${product} is unknown.`);
-      }
-      if (await hasOpenRelationships(transaction)) return false;
-      await input.access.deleteProductAccess(context, { transaction, product: installed });
-      await deleteGatewayRoutesOfService(transaction, { service: product });
-      await deleteProductDeletion(transaction, { product });
-      return true;
-    },
+): Promise<IResult<boolean, RequestError>> {
+  return runTenantTransaction(context, {
+    tenantId: input.tenantId,
+    work: (transaction) => deleteIfConfirmed(context, transaction, input),
   });
+}
+
+/** In the transaction that holds the tenant: deletes when everything holds, and tells whether it did. */
+async function deleteIfConfirmed(
+  context: ApplicationContext,
+  transaction: TenantTransaction,
+  input: DeleteConfirmedProductDataInput,
+): Promise<IResult<boolean, RequestError>> {
+  const { product } = input;
+  // The lock order of an operator's change of the product: the tenant, then its products.
+  const status = await lockTenantStatus(transaction);
+  // A tenant being deleted loses everything; a mark can still be cancelled.
+  if (status !== "active" && status !== "suspended") return ok(false);
+  await lockTenantProducts(transaction);
+  const deletion = await findProductDeletion(transaction, { product });
+  if (deletion === undefined || deletion.purgeDueAt === null) return ok(false);
+  if (Date.now() < deletion.disabledAt.getTime() + deletionPeriodMs) return ok(false);
+  if ((await findEnabledProduct(transaction, { product })) !== undefined) return ok(false);
+  if (deletion.confirmedAt === null) {
+    if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + purgeDueRepeatMs) {
+      await emitProductPurgeDue(transaction, { product, actor: SYSTEM_ACTOR });
+    }
+    return ok(false);
+  }
+  const installed = findRegisteredProduct(context, product);
+  // Without its manifest the platform cannot tell what the product's definitions are.
+  if (installed?.manifest === undefined) {
+    return err(internalError(`The manifest of the product ${product} is unknown.`));
+  }
+  if (await hasOpenRelationships(transaction)) return ok(false);
+  const access = await input.access.deleteProductAccess(context, { transaction, product: installed });
+  if (!access.isOk) return access;
+  await deleteGatewayRoutesOfService(transaction, { service: product });
+  await deleteProductDeletion(transaction, { product });
+  return ok(true);
 }

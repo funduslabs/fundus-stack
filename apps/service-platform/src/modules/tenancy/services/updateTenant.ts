@@ -1,8 +1,6 @@
-import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -31,50 +29,63 @@ import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
  * that is still `setting_up` and gets a new `status` `409`, a status it cannot
  * reach now `409` (`assertStatusChange`), a stale `If-Match`
  * `412`, another `data.id` or an attribute of the tenant's admins `422`.
+ *
+ * @param context - The request context.
+ * @param input - The tenant, the update document and `If-Match`.
+ * @returns The tenant as operators see it now, or why the change is refused.
  */
-export async function updateTenant(context: RequestContext, input: ChangeTenantInput): Promise<Tenant> {
-  assertDocumentId({ documentId: input.document.data.id, resourceId: input.tenantId });
-  assertOperatorAttributes(input.document.data.attributes);
-  const tenant = await withTenantTransaction(context, {
+export async function updateTenant(
+  context: RequestContext,
+  input: ChangeTenantInput,
+): Promise<IResult<Tenant, RequestError>> {
+  const sameId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.tenantId });
+  if (!sameId.isOk) return sameId;
+  const allowed = assertOperatorAttributes(input.document.data.attributes);
+  if (!allowed.isOk) return allowed;
+  return runTenantTransaction(context, {
     tenantId: input.tenantId,
-    work: async (transaction): Promise<Tenant | "setting_up" | undefined> => {
-      const current = await lockTenant(transaction);
-      if (current === undefined) return undefined;
-      const view =
-        current.status === "being_deleted" ? await viewOfDeleted(context, { transaction, current }) : current;
-      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(view)) });
-      const changes = tenantChangesOf(current, input.document.data.attributes);
-      const changed = Object.keys(changes);
-      if (changed.length === 0) return view;
-      if (current.status === "setting_up" && changes.status !== undefined) return "setting_up";
-      assertStatusChange(current, changes);
-      const updated = await updateTenantRow(transaction, {
-        tenantId: current.id,
-        changes: { ...changes, ...deletionChangesOf(current, changes) },
-      });
-      const actor = principalActorOf(context);
-      await emitEvent(transaction, {
-        type: "platform.tenant.updated",
-        actor,
-        data: { tenantId: updated.id, changed, status: updated.status },
-      });
-      if (changes.status !== "being_deleted") return updated;
-      await startTenantPurge(context, transaction, { actor });
-      return viewOfDeleted(context, { transaction, current: updated });
-    },
+    work: (transaction) => changeTenant(context, transaction, input),
   });
-  if (tenant === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
-  if (tenant === "setting_up") {
-    throw new FundusError(
-      "conflict",
-      "The tenant is still being set up; suspend or reactivate it afterwards.",
-      {
-        status: 409,
-        details: { source: { pointer: "/data/attributes/status" } },
-      },
-    );
+}
+
+/** In the transaction of the tenant: checks and applies the change, and emits its events. */
+async function changeTenant(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: ChangeTenantInput,
+): Promise<IResult<Tenant, RequestError>> {
+  const current = await lockTenant(transaction);
+  if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
+  const view =
+    current.status === "being_deleted" ? await viewOfDeleted(context, { transaction, current }) : current;
+  const matches = checkIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(view)) });
+  if (!matches.isOk) return matches;
+  const changes = tenantChangesOf(current, input.document.data.attributes);
+  const changed = Object.keys(changes);
+  if (changed.length === 0) return ok(view);
+  if (current.status === "setting_up" && changes.status !== undefined) {
+    return err({
+      code: "conflict",
+      detail: "The tenant is still being set up; suspend or reactivate it afterwards.",
+      source: { pointer: "/data/attributes/status" },
+    });
   }
-  return tenant;
+  const possible = assertStatusChange(current, changes);
+  if (!possible.isOk) return possible;
+  const updated = await updateTenantRow(transaction, {
+    tenantId: current.id,
+    changes: { ...changes, ...deletionChangesOf(current, changes) },
+  });
+  if (!updated.isOk) return updated;
+  const actor = principalActorOf(context);
+  await emitEvent(transaction, {
+    type: "platform.tenant.updated",
+    actor,
+    data: { tenantId: updated.value.id, changed, status: updated.value.status },
+  });
+  if (changes.status !== "being_deleted") return updated;
+  await startTenantPurge(context, transaction, { actor });
+  return ok(await viewOfDeleted(context, { transaction, current: updated.value }));
 }
 
 /** A tenant that is being deleted with the services that have not confirmed yet, as its resource shows it. */

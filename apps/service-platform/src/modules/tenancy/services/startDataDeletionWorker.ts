@@ -35,13 +35,14 @@ async function runDeletionRound(
 ): Promise<"idle"> {
   for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
     if (purgeDueAt === null) continue;
-    try {
-      if (await deleteConfirmedProductData(context, { tenantId, product, access: input.access })) {
-        context.logger.info("product data deleted", { tenantId, product });
-      }
-    } catch (error) {
-      context.logger.warn("the deletion of a product's data failed", { tenantId, product, error });
-    }
+    const deleted = await deleteConfirmedProductData(context, { tenantId, product, access: input.access });
+    if (!deleted.isOk) {
+      context.logger.warn("the deletion of a product's data failed", {
+        tenantId,
+        product,
+        error: deleted.error,
+      });
+    } else if (deleted.value) context.logger.info("product data deleted", { tenantId, product });
   }
   await sendDeletionReminders(context);
   return "idle";

@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
@@ -10,7 +8,6 @@ import { tenantProductPathSchema } from "../../../../../../../modules/registry/s
 import { tenantProductsDocumentSchema } from "../../../../../../../modules/registry/schemas/tenantProductsDocumentSchema.ts";
 import { getTenantProductHandler } from "../../../../../../../modules/registry/services/getTenantProductHandler.ts";
 import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";
-import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,10 +60,16 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, tenantProductPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: getTenantProductQuerySchema });
-    const context = orThrowHttpError(readRequestContext(event));
-    await readTenant(context, { tenantId: path.tenantId });
-    return getTenantProductHandler(context, { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const tenant = await readTenant(context.value, { tenantId: path.value.tenantId });
+    if (!tenant.isOk) throw toHttpError(tenant.error);
+    const result = await getTenantProductHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

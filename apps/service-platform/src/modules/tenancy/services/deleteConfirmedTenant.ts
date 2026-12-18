@@ -1,4 +1,6 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { hasPendingMessages } from "../../../repositories/hasPendingMessages.ts";
@@ -24,31 +26,37 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * table with a `tenant_id`. Then its SpiceDB relationships go, then its rows,
  * among them its data keys, then the tenant itself, in one transaction that
  * holds the tenant, so one replica deletes it. While services are missing it
- * emits `platform.tenant.purge_due` again every 24 hours. Returns whether it
- * deleted the tenant. Every step can be repeated after a failure.
+ * emits `platform.tenant.purge_due` again every 24 hours. Every step can be
+ * repeated after a failure.
+ *
+ * @param context - The application context.
+ * @param input - The tenant, the tables of its data and the writes of access.
+ * @returns Whether it deleted the tenant, or why it failed.
  */
-export async function deleteConfirmedTenant(
+export function deleteConfirmedTenant(
   context: ApplicationContext,
   input: DeleteConfirmedTenantInput,
-): Promise<boolean> {
+): Promise<IResult<boolean, RequestError>> {
   const { tenantId, tables } = input;
-  return withTenantTransaction(context, {
+  return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction) => {
+    work: async (transaction): Promise<IResult<boolean, RequestError>> => {
       const tenant = await claimTenantBeingDeleted(transaction);
-      if (tenant === undefined || !isPeriodOver(tenant)) return false;
+      if (tenant === undefined || !isPeriodOver(tenant)) return ok(false);
       if ((await unconfirmedServicesOf(context, transaction)).length > 0) {
         await repeatPurgeDue(context, { transaction, tenant });
-        return false;
+        return ok(false);
       }
-      if (await hasPendingMessages(transaction)) return false;
-      await assertDeletionCoversSchema(transaction, tables);
-      await input.access.deleteTenantRelationships(context, {
+      if (await hasPendingMessages(transaction)) return ok(false);
+      const covered = await assertDeletionCoversSchema(transaction, tables);
+      if (!covered.isOk) return covered;
+      const relationships = await input.access.deleteTenantRelationships(context, {
         tenantId,
         objects: await listTenantObjects(transaction, tables),
       });
+      if (!relationships.isOk) return relationships;
       await deleteTenantRows(transaction, tables);
-      return true;
+      return ok(true);
     },
   });
 }

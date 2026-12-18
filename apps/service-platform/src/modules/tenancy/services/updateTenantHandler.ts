@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { updateTenant } from "./updateTenant.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -6,15 +7,20 @@ import type { UpdateTenantRequest } from "../interfaces/UpdateTenantRequest.ts";
 
 /**
  * `PATCH /tenants/{id}`: renames, suspends or reactivates a tenant (operators).
+ *
+ * @param context - The request context.
+ * @param input - The path, headers and body of the request.
+ * @returns The response, or why the change is refused.
  */
 export async function updateTenantHandler(
   context: RequestContext,
   input: UpdateTenantRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const tenant = await updateTenant(context, {
     tenantId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toTenantResource(tenant) });
+  if (!tenant.isOk) return tenant;
+  return ok(createResourceResult({ status: 200, resource: toTenantResource(tenant.value) }));
 }

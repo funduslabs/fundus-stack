@@ -61,11 +61,13 @@ export function startApplication(context: ApplicationContext, input: StartInput)
         step: context.start.spiceDbSchema,
         signal,
         run: async () => {
-          await input.refreshProducts(context);
-          await input.applySetup(context);
-          await input.syncEnabledProducts(context);
-          await input.syncOperators(context);
-          return ok(undefined);
+          const refreshed = await input.refreshProducts(context);
+          if (!refreshed.isOk) return refreshed;
+          const setup = await input.applySetup(context);
+          if (!setup.isOk) return setup;
+          const synced = await input.syncEnabledProducts(context);
+          if (!synced.isOk) return synced;
+          return input.syncOperators(context);
         },
       }),
     )
@@ -94,6 +96,11 @@ async function refreshPeriodically(
     );
     if (options.signal.aborted) return;
     const refreshed = await attempt(() => options.input.refreshProducts(context));
-    if (!refreshed.isOk) context.logger.warn("refreshing the products failed", { error: refreshed.error });
+    const error = refreshed.isOk
+      ? refreshed.value.isOk
+        ? undefined
+        : refreshed.value.error
+      : refreshed.error;
+    if (error !== undefined) context.logger.warn("refreshing the products failed", { error });
   }
 }

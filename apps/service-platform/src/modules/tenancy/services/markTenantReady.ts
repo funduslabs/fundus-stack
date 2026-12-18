@@ -1,5 +1,6 @@
-import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
@@ -15,29 +16,32 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * once. A tenant that is not `setting_up` any more, suspended by an
  * operator for example, stays as it is. With `waitForRelationships` the
  * tenant also stays as it is while its outbox holds relationship changes;
- * the result tells whether the tenant is set up.
+ * the result tells whether the tenant is set up. An unknown tenant is `404`.
+ *
+ * @param context - The application context.
+ * @param input - The tenant and whether to wait for its relationships.
+ * @returns Whether the tenant is set up, or why it could not be marked.
  */
-export async function markTenantReady(
+export function markTenantReady(
   context: ApplicationContext,
   input: MarkTenantReadyInput,
-): Promise<boolean> {
+): Promise<IResult<boolean, RequestError>> {
   const { tenantId, waitForRelationships } = input;
-  const known = await withTenantTransaction(context, {
+  return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction) => {
+    work: async (transaction): Promise<IResult<boolean, RequestError>> => {
       const current = await lockTenant(transaction);
-      if (current === undefined) return undefined;
-      if (current.status !== "setting_up") return true;
-      if (waitForRelationships && (await hasOpenRelationships(transaction))) return false;
-      await updateTenantRow(transaction, { tenantId, changes: { status: "active" } });
+      if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
+      if (current.status !== "setting_up") return ok(true);
+      if (waitForRelationships && (await hasOpenRelationships(transaction))) return ok(false);
+      const updated = await updateTenantRow(transaction, { tenantId, changes: { status: "active" } });
+      if (!updated.isOk) return updated;
       await emitEvent(transaction, {
         type: "platform.tenant.ready",
         actor: SYSTEM_ACTOR,
         data: { tenantId },
       });
-      return true;
+      return ok(true);
     },
   });
-  if (known === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
-  return known;
 }

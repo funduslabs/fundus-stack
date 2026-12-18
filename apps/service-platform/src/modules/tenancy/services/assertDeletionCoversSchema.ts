@@ -1,16 +1,24 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 
 /**
- * Throws unless every table of the schema with a column `tenant_id` is one of
- * the tables the deletion deletes, so a tenant is never deleted half.
+ * Fails (`500` `internal`) unless every table of the schema with a column
+ * `tenant_id` is one of the tables the deletion deletes, so a tenant is
+ * never deleted half.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param tables - The tables the deletion deletes.
+ * @returns Nothing, or why the deletion must not run.
  */
 export async function assertDeletionCoversSchema(
   transaction: TenantTransaction,
   tables: readonly TenantDataTable[],
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   // From the catalogue: `information_schema` hides a table the role has no rights on.
   const rows = await transaction.database.execute<{ name: string }>(
     sql`select c.relname as name from pg_catalog.pg_attribute a
@@ -21,7 +29,8 @@ export async function assertDeletionCoversSchema(
   );
   const covered = new Set(tables.map((entry) => entry.table));
   const missing = [...rows].map((row) => row.name).filter((name) => !covered.has(name));
-  if (missing.length > 0) {
-    throw new Error(`The deletion of a tenant does not cover the tables ${missing.toSorted().join(", ")}.`);
-  }
+  if (missing.length === 0) return ok(undefined);
+  return err(
+    internalError(`The deletion of a tenant does not cover the tables ${missing.toSorted().join(", ")}.`),
+  );
 }

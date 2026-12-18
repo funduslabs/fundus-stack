@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { sendMail } from "../../../services/sendMail.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
@@ -39,12 +40,9 @@ async function mailOperators(context: ApplicationContext, waiting: WaitingDeleti
   ].join("\n");
   let sent = false;
   for (const to of context.config.operators) {
-    try {
-      await sendMail(context, { to, subject: "Waiting to be deleted", text });
-      sent = true;
-    } catch (error) {
-      context.logger.warn("deletion reminder mail failed", { error });
-    }
+    const mailed = await attempt(() => sendMail(context, { to, subject: "Waiting to be deleted", text }));
+    if (mailed.isOk) sent = true;
+    else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
   }
   return sent;
 }

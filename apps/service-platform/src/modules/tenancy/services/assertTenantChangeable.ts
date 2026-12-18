@@ -1,18 +1,23 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**
  * Locks the transaction's tenant against the start of its final deletion and
- * throws unless operators may still write its data: `404` when it does not
+ * fails unless operators may still write its data: `404` when it does not
  * exist, `409` `conflict` while it is being deleted.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @returns Nothing, or why the tenant cannot be changed.
  */
-export async function assertTenantChangeable(transaction: TenantTransaction): Promise<void> {
+export async function assertTenantChangeable(
+  transaction: TenantTransaction,
+): Promise<IResult<void, RequestError>> {
   const tenant = await lockTenant(transaction);
-  if (tenant === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
+  if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   if (tenant.status === "being_deleted") {
-    throw new FundusError("conflict", "The tenant is being deleted; it can no longer be changed.", {
-      status: 409,
-    });
+    return err({ code: "conflict", detail: "The tenant is being deleted; it can no longer be changed." });
   }
+  return ok(undefined);
 }
