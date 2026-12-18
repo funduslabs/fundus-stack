@@ -15,7 +15,7 @@ import {
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
 import { Alert, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
 import { useState } from "react";
-import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
+import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
 
 /** The sample module's own texts, in every language. */
@@ -154,6 +154,18 @@ const stale = defineModule({
   ],
 });
 
+/** A module whose pages break the route tree: two pages at one address. */
+const duplicate = defineModule({
+  slug: "x-duplicate",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformRoutes, {
+      load: async () => mockRoutes([...mcpGatewayPages.slice(0, 1), ...mcpGatewayPages.slice(0, 1)]),
+    }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -172,6 +184,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_a/module": async () => ({ default: bannerModule("x-banner-a", "Banner of Banner A") }),
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_stale/module": async () => ({ default: stale }),
+  "fundus_x_duplicate/module": async () => ({ default: duplicate }),
 };
 
 /**
@@ -180,12 +193,15 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
  * point `notes.notebooks.banner`), the mock products `mcp-gateway` and
  * `connector`, and for the module tests `x-late` (arrives after 4 s),
  * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
- * `x-banner-b` (both want the one banner) and `x-stale` (a file of its old
- * version is gone). Any other remote fails to load, as an unreachable one
+ * `x-banner-b` (both want the one banner), `x-stale` (a file of its old
+ * version is gone) and `x-duplicate` (two pages at one address). The remotes
+ * the host registers are kept on the page (`storyRemotes`). Any other remote fails to load, as an unreachable one
  * would; a story lists the modules it loads (`platformHandlers`).
  */
 export const sampleFederation: IFederationRuntime = {
-  registerRemotes: () => {},
+  registerRemotes: (remotes) => {
+    Reflect.set(window, "storyRemotes", [...(Reflect.get(window, "storyRemotes") ?? []), ...remotes]);
+  },
   loadRemote: async <T,>(id: string) => {
     const load = exposed[id];
     if (load === undefined) throw new Error(`${id} cannot be loaded`);

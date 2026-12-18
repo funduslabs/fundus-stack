@@ -271,6 +271,23 @@ export const credentials: Record<
       },
     ],
   },
+  // Amara Okafor, the first of the directory: an authenticator app an admin can reset.
+  [testId(0, 0)]: {
+    mfa: [
+      {
+        type: "mfa-factors",
+        id: testId(0x12, 0),
+        attributes: {
+          kind: "totp",
+          name: "Pixel 8",
+          status: "active",
+          lastUsedAt: UPDATED,
+          createdAt: CREATED,
+        },
+      },
+    ],
+    sessions: [],
+  },
 };
 
 export const teams: Schema<"Teams">[] = [

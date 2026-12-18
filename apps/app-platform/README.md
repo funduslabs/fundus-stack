@@ -393,20 +393,18 @@ each domain in `src/modules/<domain>/`.
 | `src/locales/`    | The host's English and German texts                                                                                            |
 | `src/modules/`    | Host domains named after the modules of `service-platform`                                                                     |
 | `src/routes/`     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
-| `src/testing/`    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
 The oxlint rules of policy 07 § 7.16 (3) are errors for every file in `src/`,
 and `fundus/no-module-import` keeps domains from importing each other and
-shared folders from importing a domain (§ 7.8 (4), (5)). Only the tests, the
-route stories and `src/testing/` are exempt, until `FUN-209` moves them out of
-`src/`. The page template `index.html` lies next to `rsbuild.config.ts`,
+shared folders from importing a domain (§ 7.8 (4), (5)), the route stories
+next to the routes included. The tests and their fixtures are in `test/`, outside
+`src/` (policy 06 § 6.2 (1), § 6.4). The page template `index.html` lies next to `rsbuild.config.ts`,
 outside `src/`, since § 7.3 (1) allows no HTML file there.
 
 ## Development
 
 ```bash
 pnpm build                                   # dist/, in both images
-pnpm test                                    # loading rules, layout, i18n, plugins, screens, stories, axe
 pnpm test:modules                            # (from the root) builds Storybook, runs test/*.spec.ts in Chromium
 pnpm storybook                               # every route as a story on http://localhost:6008
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
@@ -416,52 +414,51 @@ FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 running platform (`FUNDUS_PLATFORM_URL`, default `http://localhost:3000`, the
 compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of modules (the
 preset of `@fundusstack/build` strips cookies and credentials, as the
-platform does). The end-to-end features in `apps/service-platform`
-(`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
-the real service and the sample module `notes`; `features/flows/signInScreens.feature`
-drives the sign-in, consent and invitation screens in Chromium (Playwright).
+platform does). The host has no Vitest tests: its behaviour is tested by the
+module tests below. The service tests of `apps/service-platform` check how the
+service serves the host page (`features/flows/hostPage.feature`,
+`hostPageLocalModules.feature`) and, in `features/flows/moduleHost.feature`,
+that the built host loads the sample module `notes` through the module proxy.
 
 ## Storybook
 
-Every route of the host is a story in `src/routes.stories.tsx` (with
-the MSW loader and helpers of `@fundusstack/module-sdk`): the console boots as
-`startHost` boots it (`bootHost`, `HostConsole`), at the story's
-`parameters.route.path` in a memory history, so a page can be changed
-without the platform or a sign-in. The screens before the console and the
-startup error are stories too.
+Every route of the host has its stories in the `*.stories.tsx` next to the
+file that defines it (`src/routes/usersRoute.stories.tsx`, and for the screens
+before the console `src/modules/identity/components/SignInPage.stories.tsx`
+and its neighbours), titled `Routes/<route>`. Every story boots the console as
+`startHost` boots it (`bootHost`, `HostConsole`, `watchHostAccess`), at the
+story's `parameters.route.path` in a memory history, so a page can be changed
+without the platform or a sign-in. `test/fixtures/routeStories.tsx` holds what
+the stories share (`routeMeta`, `at`). The startup error is a story of the
+root route.
 
 - **Data.** MSW answers the platform API with `platformHandlers()` of
-  `src/testing/platformHandlers.ts`, in memory from
-  `src/testing/platformFixtures.ts` (shapes of the OpenAPI document of
+  `test/fixtures/platformHandlers.ts`, in memory from
+  `test/fixtures/platformFixtures.ts` (shapes of the OpenAPI document of
   `service-platform`): the owner `ADMIN` or a `MEMBER`, the directory,
   teams, roles, service accounts, products, the modules of the tenant,
   applications, webhooks, sign-in and consent. Writes change the lists of
-  their story. No remote is loaded: `sampleFederation` of
-  `src/testing/sampleModules.tsx` serves module configurations from
+  their story. A story that needs other answers puts its own handlers in
+  front of them. No remote is loaded: `sampleFederation` of
+  `test/fixtures/sampleModules.tsx` serves module configurations from
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
   `mcp-gateway` and `connector`; `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).
-- **One story per route.** `src/stories.test.tsx` renders each story,
-  waits for `parameters.route.heading` and the page's reads, and runs axe;
-  it fails for a route of the router without a story (`uncoveredRoutes`). A
-  new route in `routes/` needs a story there.
+- **Controls of the stories.** Module tests change the platform while a
+  story runs: `POST /__story/notifications` adds a notification,
+  `POST /__story/access` changes the session's permissions, user, modules or
+  failures and announces an access event (`test/fixtures/storyAccess.ts`).
 - **Module tests.** `test/*.spec.ts` are Playwright tests against the
   built Storybook (`storybook-static/`, with MSW's worker), set up by
   `playwright.config.ts` with `@fundusstack/module-sdk/playwright`: a test
-  opens a story with `openStory(page, "routes--sign-in")`, drives the page
-  and checks it with `expectAccessible` (axe, colour contrast included).
-  The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`,
-  `test/users.spec.ts` (the signed-in shell's top bar and the users' page),
-  `test/serviceAccountCredentials.spec.ts` (creating and revoking client
-  credentials), `test/notifications.spec.ts` (one that arrives on the
-  realtime channel, one whose announcement was lost and shows when the page
-  becomes visible again, paging, marking as read, opening its page, the
-  empty and error states; the stories' `POST /__story/notifications` adds
-  one) and `test/modules.spec.ts` (a module that never answers,
-  one that arrives after 3 s, a defective one, an unavailable one opened by
-  its address, two plugins for an extension point that takes one, and a
-  missing file after an update; in each case the host and the other
-  modules work) are the first; the tests of `src/*.test.tsx` move there.
+  opens a story with `openStory(page, "routes-users--users")`, drives the
+  page, checks the requests it sends and checks it with `expectAccessible`
+  or `test/support/expectSettledAccessible.ts` (axe, colour contrast
+  included). The root's `pnpm test:modules` builds Storybook first.
+- **One story per route.** `test/stories.spec.ts` opens every story, waits
+  for `parameters.route.heading` and the page's reads, and runs axe; it fails
+  for a route of the router that no story opens (`uncoveredRoutes`) and for a
+  route file in `src/routes/` without a `*.stories.tsx` next to it.

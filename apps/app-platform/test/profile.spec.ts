@@ -1,26 +1,8 @@
-import type { Page } from "playwright/test";
-import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
-
-/** Checks the page once dialogs, the product switcher and theme colours finished moving; axe measures still frames. */
-async function expectSettledAccessible(page: Page): Promise<void> {
-  // Looping animations (spinners, pulses) never finish; only those that end are waited for. One that is
-  // cancelled (a dialog replaced, a transition interrupted) rejects `finished` but has stopped too, and may
-  // have been replaced by another: wait until none is left.
-  await page.evaluate(async () => {
-    const moving = () =>
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-        .filter((animation) => animation.playState === "running");
-    for (let animations = moving(); animations.length > 0; animations = moving()) {
-      await Promise.allSettled(animations.map((animation) => animation.finished));
-    }
-  });
-  await expectAccessible(page);
-}
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
+import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 test("a member sets up an authenticator app voluntarily and saves its recovery codes", async ({ page }) => {
-  await openStory(page, "routes--profile-as-member");
+  await openStory(page, "routes-profile--profile-as-member");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   await expect(page.getByText("No authenticator app yet.", { exact: false })).toBeVisible();
   await expectSettledAccessible(page);
@@ -56,7 +38,7 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
 });
 
 test("leaving the setup before the first code removes the app that is not confirmed", async ({ page }) => {
-  await openStory(page, "routes--profile-as-member");
+  await openStory(page, "routes-profile--profile-as-member");
   await page.getByRole("button", { name: "Add authenticator app" }).click();
   const dialog = page.getByRole("dialog", { name: "Add an authenticator app" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Tablet");
@@ -69,7 +51,7 @@ test("leaving the setup before the first code removes the app that is not confir
 });
 
 test("new recovery codes ask for a new proof of identity and are shown once", async ({ page }) => {
-  await openStory(page, "routes--profile");
+  await openStory(page, "routes-profile--profile");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   await page.getByRole("button", { name: "New recovery codes for Work phone" }).click();
   await page
@@ -98,7 +80,7 @@ test("new recovery codes ask for a new proof of identity and are shown once", as
 test("a new language and theme apply at once, to the console and the modules, without a reload", async ({
   page,
 }) => {
-  await openStory(page, "routes--profile");
+  await openStory(page, "routes-profile--profile");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   const frame = page.locator("html");
   // A reload would lose this.
@@ -125,7 +107,7 @@ test("a language and theme chosen in one browser apply after signing in on anoth
   browser,
   baseURL,
 }) => {
-  await openStory(page, "routes--profile");
+  await openStory(page, "routes-profile--profile");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   const saves: { ifMatch: string | null; body: unknown }[] = [];
   page.on("request", (request) => {
@@ -150,7 +132,7 @@ test("a language and theme chosen in one browser apply after signing in on anoth
   // Another browser keeps nothing; its console starts with what the account holds.
   const other = await browser.newContext(baseURL === undefined ? {} : { baseURL });
   const otherPage = await other.newPage();
-  await openStory(otherPage, "routes--profile-from-account");
+  await openStory(otherPage, "routes-profile--profile-from-account");
   await expect(otherPage.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
   await expect(otherPage.locator("html")).toHaveAttribute("lang", "de");
   await expect(otherPage.locator("html")).toHaveAttribute("data-theme", "dark");
