@@ -1,5 +1,11 @@
 # @fundusstack/server
 
+## 0.17.1
+
+### Patch Changes
+
+- 58e9556: The source files lie in the folders of 07 Code style § 7.2 (`modules/cookies/`, `modules/egress/`, `modules/exchange/`, `modules/streams/`, `modules/system/`; the shared HTTP, JSON:API, telemetry and validation code in `constants/`, `errors/`, `interfaces/`, `schemas/`, `services/`). The public API is unchanged.
+
 ## 0.17.0
 
 ### Minor Changes
