@@ -1,4 +1,5 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
 import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
@@ -10,16 +11,21 @@ import { confirmDeletion } from "./confirmDeletion.ts";
  * `platform.product.purge_due`; `201` the first time, `200` for a repetition.
  * The body only names what is confirmed; who confirms comes from the
  * credential.
+ *
+ * @param context - The request context.
+ * @param eventType - The event whose deletion the service confirms.
+ * @returns The response, or why the confirmation is refused.
  */
 export async function createDeletionConfirmationHandler(
   context: RequestContext,
   eventType: DeletionEventType,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const result = await confirmDeletion(context, eventType);
-  return {
-    status: result.kind === "recorded" ? 201 : 200,
+  if (!result.isOk) return result;
+  return ok({
+    status: result.value.kind === "recorded" ? 201 : 200,
     document: createResourceDocument({
-      resource: toDeletionConfirmationResource(eventType, result.confirmation),
+      resource: toDeletionConfirmationResource(eventType, result.value.confirmation),
     }),
-  };
+  });
 }

@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../services/readValidatedHeaders.ts";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
@@ -12,7 +15,6 @@ import { createDeletionConfirmationHeadersSchema } from "../../../../../modules/
 import { deletionConfirmationsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsCreateDocumentSchema.ts";
 import { deletionConfirmationsDocumentSchema } from "../../../../../modules/tenancy/schemas/deletionConfirmationsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -80,15 +82,22 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
-    readValidatedHeaders(event, createDeletionConfirmationHeadersSchema);
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
+    const headers = readValidatedHeaders(event, createDeletionConfirmationHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: deletionConfirmationsCreateDocumentSchema,
     });
-    return createDeletionConfirmationHandler(
-      orThrowHttpError(readRequestContext(event)),
-      body.data.attributes.eventType,
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await createDeletionConfirmationHandler(
+      context.value,
+      body.value.data.attributes.eventType,
     );
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

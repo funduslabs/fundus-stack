@@ -31,13 +31,14 @@ async function deleteConfirmedTenants(
   input: TenantDeletionWorkerInput,
 ): Promise<"idle"> {
   for (const tenantId of await listTenantIdsBeingDeleted(context)) {
-    try {
-      if (await deleteConfirmedTenant(context, { tenantId, tables: input.tables, access: input.access })) {
-        context.logger.info("tenant deleted", { tenantId });
-      }
-    } catch (error) {
-      context.logger.warn("the deletion of a tenant failed", { tenantId, error });
-    }
+    const deleted = await deleteConfirmedTenant(context, {
+      tenantId,
+      tables: input.tables,
+      access: input.access,
+    });
+    if (!deleted.isOk)
+      context.logger.warn("the deletion of a tenant failed", { tenantId, error: deleted.error });
+    else if (deleted.value) context.logger.info("tenant deleted", { tenantId });
   }
   return "idle";
 }

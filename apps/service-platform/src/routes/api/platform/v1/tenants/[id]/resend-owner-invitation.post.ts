@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -13,7 +16,6 @@ import { resendTenantOwnerInvitationPathSchema } from "../../../../../../modules
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
 import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -63,13 +65,20 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, resendTenantOwnerInvitationPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, resendTenantOwnerInvitationHeadersSchema);
-    return resendTenantOwnerInvitationHandler(orThrowHttpError(readRequestContext(event)), {
-      path,
-      headers,
+    if (!headers.isOk) throw toHttpError(headers.error);
+    const result = await resendTenantOwnerInvitationHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
       directory: directoryOperations,
     });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

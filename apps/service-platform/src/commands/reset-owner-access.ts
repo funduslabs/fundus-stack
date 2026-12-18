@@ -34,13 +34,15 @@ export default async function resetOwnerAccess(
   const found = await tenantOf(context, slug);
   if (!found.isOk) return found;
   const tenant = found.value;
-  const reset = await resetOwnerAccessOfTenant(context, {
+  const result = await resetOwnerAccessOfTenant(context, {
     tenant,
     email: email.data,
     actor: { type: "system" },
     resetUserCredentials,
     directory: directoryOperations,
   });
+  if (!result.isOk) return result;
+  const reset = result.value;
   if (reset.kind === "reset") {
     return ok(
       `Reset the access of ${email.data} to ${tenant.name}: deleted ${reset.deletedFactorIds.length} ` +

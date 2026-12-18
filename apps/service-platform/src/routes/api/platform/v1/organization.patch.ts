@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../services/readValidatedHeaders.ts";
-import { readValidatedQuery } from "../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../services/operationResponses.ts";
@@ -11,7 +14,6 @@ import { organizationsUpdateDocumentSchema } from "../../../../modules/tenancy/s
 import { updateOrganizationHandler } from "../../../../modules/tenancy/services/updateOrganizationHandler.ts";
 import { updateOrganizationHeadersSchema } from "../../../../modules/tenancy/schemas/updateOrganizationHeadersSchema.ts";
 import { emptyQuerySchema } from "../../../../schemas/emptyQuerySchema.ts";
-import { orThrowHttpError } from "../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -61,12 +63,22 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, updateOrganizationHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: organizationsUpdateDocumentSchema,
     });
-    return updateOrganizationHandler(orThrowHttpError(readRequestContext(event)), { headers, body });
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await updateOrganizationHandler(context.value, {
+      headers: headers.value,
+      body: body.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

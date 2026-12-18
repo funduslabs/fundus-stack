@@ -1,4 +1,10 @@
-import { createResourceResult, type OperationResult, parseFieldsets } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type OperationResult,
+  parseFieldsets,
+  type RequestError,
+} from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetOrganizationRequest } from "../interfaces/GetOrganizationRequest.ts";
 import { toOrganizationResource } from "./toOrganizationResource.ts";
@@ -7,14 +13,22 @@ import { readOrganization } from "./readOrganization.ts";
 /**
  * `GET /organization`: the organization of the host, for its members. Used
  * by the route file `routes/api/platform/v1/organization.get.ts`.
+ *
+ * @param context - The request context.
+ * @param input - The query of the request.
+ * @returns The response, or why the caller may not see the organization.
  */
 export async function getOrganizationHandler(
   context: RequestContext,
   input: GetOrganizationRequest,
-): Promise<OperationResult> {
-  return createResourceResult({
-    status: 200,
-    resource: toOrganizationResource(await readOrganization(context)),
-    fieldsets: parseFieldsets(input.query),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const organization = await readOrganization(context);
+  if (!organization.isOk) return organization;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toOrganizationResource(organization.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

@@ -1,8 +1,11 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedHeaders } from "../../../../../../../services/readValidatedHeaders.ts";
-import { readValidatedPath } from "../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
@@ -16,7 +19,6 @@ import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.
 import { assertTenantActive } from "../../../../../../../modules/tenancy/services/assertTenantActive.ts";
 import { assertTenantChangeable } from "../../../../../../../modules/tenancy/services/assertTenantChangeable.ts";
 import { readTenant } from "../../../../../../../modules/tenancy/services/readTenant.ts";
-import { orThrowHttpError } from "../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -84,21 +86,29 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, tenantProductPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const headers = readValidatedHeaders(event, updateTenantProductHeadersSchema);
+    if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: tenantProductsUpdateDocumentSchema,
     });
-    const context = orThrowHttpError(readRequestContext(event));
-    await readTenant(context, { tenantId: path.tenantId });
-    return updateTenantProductHandler(context, {
-      path,
-      headers,
-      body,
+    if (!body.isOk) throw toHttpError(body.error);
+    const tenant = await readTenant(context.value, { tenantId: path.value.tenantId });
+    if (!tenant.isOk) throw toHttpError(tenant.error);
+    const result = await updateTenantProductHandler(context.value, {
+      path: path.value,
+      headers: headers.value,
+      body: body.value,
       assertChangeable: assertTenantChangeable,
       assertDeletable: assertTenantActive,
     });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

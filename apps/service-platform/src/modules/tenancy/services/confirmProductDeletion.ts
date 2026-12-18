@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -11,25 +12,29 @@ import { lockTenant } from "../repositories/lockTenant.ts";
  * data its product held for it: only while the final deletion of that
  * product's data runs (`409` `conflict`), so nothing can be confirmed ahead
  * of it, and not while the tenant itself is being deleted.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param service - The slug of the confirming service.
+ * @returns What the confirmation did, or why it is refused.
  */
 export async function confirmProductDeletion(
   transaction: TenantTransaction,
   service: string,
-): Promise<DeletionConfirmationResult> {
+): Promise<IResult<DeletionConfirmationResult, RequestError>> {
   const tenant = await lockTenant(transaction);
-  if (tenant === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
+  if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   await lockTenantProducts(transaction);
   const deletion = await findProductDeletion(transaction, { product: service });
   if (tenant.status === "being_deleted" || deletion === undefined || deletion.purgeDueAt === null) {
-    throw new FundusError("conflict", "The data of the product is not being deleted.", { status: 409 });
+    return err({ code: "conflict", detail: "The data of the product is not being deleted." });
   }
   if (deletion.confirmedAt !== null) {
-    return {
+    return ok({
       kind: "repeated",
       confirmation: { id: deletion.id, service, confirmedAt: deletion.confirmedAt },
-    };
+    });
   }
   const confirmedAt = new Date();
   await updateProductDeletion(transaction, { product: service, changes: { confirmedAt } });
-  return { kind: "recorded", confirmation: { id: deletion.id, service, confirmedAt } };
+  return ok({ kind: "recorded", confirmation: { id: deletion.id, service, confirmedAt } });
 }

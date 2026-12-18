@@ -27,17 +27,19 @@ export default async function sendOwnerInvitation(
     tenantId: tenant.id,
     actor: { type: "system" },
   });
-  if (invited === undefined) {
+  if (!invited.isOk) return invited;
+  if (invited.value === undefined) {
     return err({
       code: "invalid_request",
       detail: `${tenant.name} has no open owner invitation: its owner accepted it.`,
     });
   }
+  const { invitation, token } = invited.value;
   await sendInvitationMail(context, {
-    to: invited.invitation.email,
+    to: invitation.email,
     organizationName: tenant.name,
     host: tenant.host,
-    token: invited.token,
+    token,
   });
-  return ok(`Sent the owner invitation of ${tenant.name} to ${invited.invitation.email}.`);
+  return ok(`Sent the owner invitation of ${tenant.name} to ${invitation.email}.`);
 }

@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantsUpdateDocument } from "../interfaces/TenantsUpdateDocument.ts";
 
 /** Attributes of a tenant that stay with the tenant's admins (`PATCH /organization`). */
@@ -8,12 +9,18 @@ const TENANT_ADMIN_ATTRIBUTES = ["defaultLocale", "settings"] as const;
  * Refuses attributes of an operator's tenant change that belong to the
  * tenant's admins (`422` with `source.pointer`): operators change `name`
  * and `status` only.
+ *
+ * @param attributes - The attributes of the update document.
+ * @returns Nothing, or the `422` of the first refused attribute.
  */
-export function assertOperatorAttributes(attributes: TenantsUpdateDocument["data"]["attributes"]): void {
+export function assertOperatorAttributes(
+  attributes: TenantsUpdateDocument["data"]["attributes"],
+): IResult<void, RequestError> {
   const refused = TENANT_ADMIN_ATTRIBUTES.find((name) => attributes[name] !== undefined);
-  if (refused === undefined) return;
-  throw new FundusError("validation_failed", `${refused} is changed by the organization's admins.`, {
-    status: 422,
-    details: { source: { pointer: `/data/attributes/${refused}` } },
+  if (refused === undefined) return ok(undefined);
+  return err({
+    code: "validation_failed",
+    detail: `${refused} is changed by the organization's admins.`,
+    source: { pointer: `/data/attributes/${refused}` },
   });
 }

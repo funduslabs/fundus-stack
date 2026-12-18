@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { listTenants } from "./listTenants.ts";
@@ -11,14 +13,20 @@ import type { ListTenantsRequest } from "../interfaces/ListTenantsRequest.ts";
 
 /**
  * `GET /tenants`: a page of tenants (operators).
+ *
+ * @param context - The request context.
+ * @param input - The query of the request.
+ * @returns The response, or why the query is invalid.
  */
 export async function listTenantsHandler(
   context: RequestContext,
   input: ListTenantsRequest,
-): Promise<OperationResult> {
-  const page = await listTenants(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listTenants(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((tenant) =>
@@ -28,5 +36,5 @@ export async function listTenantsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }
