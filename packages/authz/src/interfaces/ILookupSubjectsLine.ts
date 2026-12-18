@@ -1,7 +1,7 @@
 /**
  * One line of SpiceDB's streamed `LookupSubjects` answer.
  */
-export interface LookupSubjectsLine {
+export interface ILookupSubjectsLine {
   /** A subject that has the permission. */
   readonly result?: {
     readonly subject?: { readonly subjectObjectId: string; readonly permissionship?: string };

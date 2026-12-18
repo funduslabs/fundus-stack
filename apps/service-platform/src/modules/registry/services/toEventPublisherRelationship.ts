@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import type { TenantServiceAccountInput } from "../interfaces/TenantServiceAccountInput.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { TenantServiceAccountInput } from "../interfaces/TenantServiceAccou
  * `platform_publish_events`: for the service account of a customer service.
  * Services of the installation have the permission through `tenant#service`.
  */
-export function toEventPublisherRelationship(input: TenantServiceAccountInput): Relationship {
+export function toEventPublisherRelationship(input: TenantServiceAccountInput): IRelationship {
   return {
     resource: { type: "tenant", id: input.tenantId },
     relation: "event_publisher",

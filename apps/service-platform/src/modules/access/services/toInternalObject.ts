@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/authz";
 import type { TenantObjectInput } from "../interfaces/TenantObjectInput.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
@@ -9,7 +9,7 @@ import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
  * `customer_resource:T/x-invoices/invoice/42`, so the same slug in two
  * tenants never names the same object; every other object stays as it is.
  */
-export function toInternalObject(input: TenantObjectInput): SubjectReference {
+export function toInternalObject(input: TenantObjectInput): ISubjectReference {
   const { object } = input;
   const type = customerResourceTypeOf(object.type);
   if (type === undefined) return object;

@@ -1,15 +1,15 @@
-import type { Consistency, ObjectReference, SpiceDbContext } from "@fundusstack/authz";
+import type { IConsistency, IObjectReference, ISpiceDbContext } from "@fundusstack/authz";
 
 /**
  * Input of `objectsInTenant`.
  */
 export interface TenantObjectsInput {
   /** Where SpiceDB is. */
-  readonly state: SpiceDbContext;
+  readonly state: ISpiceDbContext;
   /** The tenant. */
   readonly tenantId: string;
   /** The objects to check. */
-  readonly objects: readonly ObjectReference[];
+  readonly objects: readonly IObjectReference[];
   /** How fresh the answer must be. */
-  readonly consistency: Consistency;
+  readonly consistency: IConsistency;
 }

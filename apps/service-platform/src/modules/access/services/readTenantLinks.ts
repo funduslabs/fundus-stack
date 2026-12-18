@@ -1,4 +1,4 @@
-import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
+import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
@@ -25,7 +25,7 @@ const SHARED_DEFINITIONS: readonly string[] = [
  */
 export async function readTenantLinks(input: TenantLinksInput): Promise<IResult<TenantLinks, RequestError>> {
   const { tenantId, types } = input;
-  const links: StoredRelationship[] = [];
+  const links: IRelationship[] = [];
   const owned = new Set([`tenant:${tenantId}`]);
   const foreign = new Set<string>();
   for (const type of types.filter((name) => !SHARED_DEFINITIONS.includes(name))) {

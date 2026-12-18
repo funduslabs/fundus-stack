@@ -1,4 +1,4 @@
-import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
+import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import type { TenantRelationshipsInput } from "../interfaces/TenantRelationshipsInput.ts";
@@ -17,7 +17,7 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  */
 export async function readTenantRelationships(
   input: TenantRelationshipsInput,
-): Promise<IResult<StoredRelationship[], FakeError>> {
+): Promise<IResult<IRelationship[], FakeError>> {
   const { state, query } = input;
   const pattern = checkQueryPattern(query, {
     name: "filter[resourceType]",
@@ -40,7 +40,7 @@ export async function readTenantRelationships(
   if (!subject.isOk) return subject;
   const types =
     resourceType === null ? fragmentDefinitionsOf(state.manifest.schema, state.namespace) : [resourceType];
-  const read: StoredRelationship[] = [];
+  const read: IRelationship[] = [];
   for (const type of types) {
     const found = await readRelationships(state, {
       filter: {

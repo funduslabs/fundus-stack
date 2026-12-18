@@ -1,7 +1,7 @@
 /**
  * One call of SpiceDB's HTTP API.
  */
-export interface SpiceDbRequestInput {
+export interface ISpiceDbRequest {
   /** Path of the endpoint, e.g. `/v1/permissions/check`. */
   readonly path: string;
   /** JSON body of the request. */

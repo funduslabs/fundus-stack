@@ -3,7 +3,7 @@
  * for membership and tenant changes, `atLeastAsFresh` with the ZedToken
  * stored with a resource, `minimizeLatency` otherwise.
  */
-export type Consistency =
+export type IConsistency =
   | { readonly kind: "minimizeLatency" }
   | { readonly kind: "full" }
   | { readonly kind: "atLeastAsFresh"; readonly zedToken: string };

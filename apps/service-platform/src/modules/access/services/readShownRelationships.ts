@@ -1,4 +1,4 @@
-import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
+import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
@@ -19,7 +19,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  */
 export async function readShownRelationships(
   input: ShownRelationshipsInput,
-): Promise<IResult<StoredRelationship[], RequestError>> {
+): Promise<IResult<IRelationship[], RequestError>> {
   const { tenantId, ...matching } = input;
   const read = await readMatchingRelationships(matching);
   if (!read.isOk) return read;

@@ -68,7 +68,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<IResult<void,
     consistency: { kind: "full" },
   });
   if (!allowed.isOk) return err(spiceDbFailure(allowed.error));
-  if (!allowed.value.allowed) {
+  if (!allowed.value.isAllowed) {
     return err({ code: "permission_missing", detail: `Calling this needs the permission ${permission}.` });
   }
   if (state.productUrl === undefined) {

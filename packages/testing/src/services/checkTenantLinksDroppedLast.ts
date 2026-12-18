@@ -1,4 +1,4 @@
-import { readRelationships, type Relationship, type SpiceDbContext } from "@fundusstack/authz";
+import { readRelationships, type IRelationship, type ISpiceDbContext } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import { formatRelationship } from "./formatRelationship.ts";
@@ -12,8 +12,8 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * than the platform today, which allows it.
  */
 export async function checkTenantLinksDroppedLast(
-  state: SpiceDbContext,
-  deleted: readonly Relationship[],
+  state: ISpiceDbContext,
+  deleted: readonly IRelationship[],
 ): Promise<IResult<void, FakeError>> {
   const gone = new Set(deleted.map((relationship) => formatRelationship(relationship)));
   const unlinked = deleted.filter((relationship) => relationship.relation === "tenant");

@@ -1,8 +1,8 @@
 import {
   writeRelationships,
-  type Relationship,
-  type SpiceDbContext,
-  type SpiceDbError,
+  type IRelationship,
+  type ISpiceDbContext,
+  type ISpiceDbError,
 } from "@fundusstack/authz";
 import { type IResult, ok } from "@fundusstack/core";
 import { WRITE_BATCH_SIZE } from "../constants/WRITE_BATCH_SIZE.ts";
@@ -15,9 +15,9 @@ import { WRITE_BATCH_SIZE } from "../constants/WRITE_BATCH_SIZE.ts";
  * @returns The first failure of a batch, if any.
  */
 export async function touchRelationships(
-  context: SpiceDbContext,
-  relationships: readonly Relationship[],
-): Promise<IResult<void, SpiceDbError>> {
+  context: ISpiceDbContext,
+  relationships: readonly IRelationship[],
+): Promise<IResult<void, ISpiceDbError>> {
   for (let start = 0; start < relationships.length; start += WRITE_BATCH_SIZE) {
     const written = await writeRelationships(context, {
       updates: relationships

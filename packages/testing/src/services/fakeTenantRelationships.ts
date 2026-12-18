@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
  * organisation in the base schema: `tenant#member`, its own `tenant` and
  * `self`.
  */
-export function fakeTenantRelationships(principal: FakePrincipal): Relationship[] {
+export function fakeTenantRelationships(principal: FakePrincipal): IRelationship[] {
   const subject = { type: principal.type, id: principal.id };
   const tenant = { type: "tenant", id: principal.tenantId };
   return [

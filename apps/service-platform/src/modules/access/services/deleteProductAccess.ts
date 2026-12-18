@@ -1,4 +1,4 @@
-import { readSchema, spiceDbPermissionNameOf, type StoredRelationship } from "@fundusstack/authz";
+import { readSchema, spiceDbPermissionNameOf, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
@@ -79,7 +79,7 @@ async function permissionNamesOf(input: ProductAccessInput): Promise<Set<string>
 }
 
 /** Whether a relationship of a product's definition goes with the tenant: not a `tenant` link, and of an object of the tenant. */
-function isOfTenant(tenantLinks: TenantLinks, { resource, relation, subject }: StoredRelationship): boolean {
+function isOfTenant(tenantLinks: TenantLinks, { resource, relation, subject }: IRelationship): boolean {
   if (relation === "tenant" && subject.type === "tenant") return false;
   const key = `${resource.type}:${resource.id}`;
   return (

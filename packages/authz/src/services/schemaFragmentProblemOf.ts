@@ -1,4 +1,4 @@
-import type { SchemaFragment } from "../interfaces/SchemaFragment.ts";
+import type { ISchemaFragment } from "../interfaces/ISchemaFragment.ts";
 
 /** `/* … *\/` and `// …` comments of a schema text. */
 const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu;
@@ -42,7 +42,7 @@ const UNREADABLE = "its SpiceDB schema cannot be read";
  * braces and anything else it does not read make the fragment unreadable;
  * `;` between blocks is allowed. An empty fragment follows the rules.
  */
-export function schemaFragmentProblemOf(input: SchemaFragment): string | undefined {
+export function schemaFragmentProblemOf(input: ISchemaFragment): string | undefined {
   const text = input.fragment.replaceAll("\r\n", "\n");
   if (text.includes("\r")) return UNREADABLE;
   let rest = text.replaceAll(COMMENT_PATTERN, " ").replace(/^[\s;]+/u, "");

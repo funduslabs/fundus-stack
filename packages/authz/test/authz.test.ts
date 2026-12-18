@@ -10,14 +10,14 @@ import {
   lookupSubjects,
   readRelationships,
   readSchema,
-  type SpiceDbContext,
+  type ISpiceDbContext,
   spiceDbPermissionNameOf,
   writeRelationships,
   writeSchema,
 } from "@fundusstack/authz";
 
 const SPICEDB_URL = "http://spicedb.test:8443";
-const context: SpiceDbContext = { spiceDb: { url: SPICEDB_URL, presharedKey: "key" } };
+const context: ISpiceDbContext = { spiceDb: { url: SPICEDB_URL, presharedKey: "key" } };
 
 /** A request the fake SpiceDB received. */
 interface SentRequest {
@@ -65,7 +65,7 @@ describe("checkPermission", () => {
       subject: { type: "team", id: "tem_1", relation: "member" },
       consistency: { kind: "full" },
     });
-    expect(result).toEqual({ isOk: true, value: { allowed: true, checkedAt: "zed1" } });
+    expect(result).toEqual({ isOk: true, value: { isAllowed: true, checkedAt: "zed1" } });
     expect(sent[0]?.url).toBe(`${SPICEDB_URL}/v1/permissions/check`);
     expect(sent[0]?.authorization).toBe("Bearer key");
     expect(sent[0]?.body).toEqual({
@@ -86,7 +86,7 @@ describe("checkPermission", () => {
       permission: "manage_users",
       subject: { type: "user", id: "usr_1" },
     });
-    expect(result).toMatchObject({ isOk: true, value: { allowed: false } });
+    expect(result).toMatchObject({ isOk: true, value: { isAllowed: false } });
   });
 });
 

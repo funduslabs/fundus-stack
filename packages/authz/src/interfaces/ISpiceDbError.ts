@@ -4,7 +4,7 @@
  * or permission), or no status when SpiceDB could not be reached or its
  * answer could not be read.
  */
-export interface SpiceDbError {
+export interface ISpiceDbError {
   /** HTTP status of SpiceDB's answer; `undefined` when there was none. */
   readonly spiceDbStatus: number | undefined;
   /** What failed, for logs. */

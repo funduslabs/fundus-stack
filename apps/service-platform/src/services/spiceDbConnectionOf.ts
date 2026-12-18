@@ -1,4 +1,4 @@
-import type { SpiceDbConnection } from "@fundusstack/authz";
+import type { ISpiceDbConnection } from "@fundusstack/authz";
 import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
 
 /**
@@ -7,6 +7,6 @@ import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
  * @param config - The platform configuration.
  * @returns The address and the preshared key of SpiceDB.
  */
-export function spiceDbConnectionOf(config: PlatformConfig): SpiceDbConnection {
+export function spiceDbConnectionOf(config: PlatformConfig): ISpiceDbConnection {
   return { url: config.spiceDb.url, presharedKey: config.spiceDb.presharedKey };
 }

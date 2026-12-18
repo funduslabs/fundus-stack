@@ -1,4 +1,4 @@
-import type { Consistency, SubjectReference } from "@fundusstack/authz";
+import type { IConsistency, ISubjectReference } from "@fundusstack/authz";
 import type { ListAuthorizedResourcesQuery } from "./ListAuthorizedResourcesQuery.ts";
 
 /**
@@ -8,7 +8,7 @@ export interface SubjectLookupInput {
   /** The validated query, with the resource type and the permission. */
   readonly query: ListAuthorizedResourcesQuery;
   /** Whom the lookup is about. */
-  readonly subject: SubjectReference;
+  readonly subject: ISubjectReference;
   /** Freshness of the reads. */
-  readonly consistency: Consistency;
+  readonly consistency: IConsistency;
 }

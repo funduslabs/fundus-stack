@@ -1,11 +1,11 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/authz";
 
 /**
  * Names a permission of the request's principal on one resource.
  */
 export interface ResourcePermissionInput {
   /** The resource, e.g. `{ type: "user", id }`. */
-  readonly resource: ObjectReference;
+  readonly resource: IObjectReference;
   /** A permission of its SpiceDB definition, e.g. `manage`. */
   readonly permission: string;
 }

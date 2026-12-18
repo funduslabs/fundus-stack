@@ -451,6 +451,7 @@
     {
       "files": [
         "packages/approvals/src/**",
+        "packages/authz/src/**",
         "packages/config/src/**",
         "packages/core/src/**",
         "packages/mtls/src/**",

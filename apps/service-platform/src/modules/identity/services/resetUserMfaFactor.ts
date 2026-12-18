@@ -90,7 +90,7 @@ async function assertMayResetOwner(
     consistency: { kind: "full" },
   });
   if (!target.isOk) return err(spiceDbFailure(target.error));
-  if (!target.value.allowed) return ok(undefined);
+  if (!target.value.isAllowed) return ok(undefined);
   const owner = await hasTenantPermission(context, { permission: "owner" });
   if (!owner.isOk) return owner;
   if (owner.value) return ok(undefined);

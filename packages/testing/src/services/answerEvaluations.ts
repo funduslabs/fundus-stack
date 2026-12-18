@@ -1,4 +1,4 @@
-import { checkBulkPermissions, type PermissionCheck } from "@fundusstack/authz";
+import { checkBulkPermissions, type IPermissionCheck } from "@fundusstack/authz";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { EvaluationsAnswerInput } from "../interfaces/EvaluationsAnswerInput.ts";
 import type { FakeError } from "../interfaces/FakeError.ts";
@@ -70,12 +70,12 @@ export async function answerEvaluations(input: EvaluationsAnswerInput): Promise<
 }
 
 /** The checks of the document; `400` when they are not 1 to 500 valid checks. */
-function checksOf(input: EvaluationsAnswerInput, items: unknown): IResult<PermissionCheck[], FakeError> {
+function checksOf(input: EvaluationsAnswerInput, items: unknown): IResult<IPermissionCheck[], FakeError> {
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
     return err(invalid("/data/attributes/checks", `checks must hold 1 to ${MAX_CHECKS} checks.`));
   }
   const aboutSubjects = input.type === "subject-evaluations";
-  const checks: PermissionCheck[] = [];
+  const checks: IPermissionCheck[] = [];
   for (const [index, item] of items.entries()) {
     const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
     const pointer = `/data/attributes/checks/${index}`;

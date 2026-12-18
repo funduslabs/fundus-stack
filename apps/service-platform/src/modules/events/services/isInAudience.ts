@@ -1,4 +1,4 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/authz";
 import type { IEventAudience } from "@fundusstack/core";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -26,7 +26,7 @@ export async function isInAudience(context: RequestContext, entry: IEventAudienc
 }
 
 /** Splits `<type>:<id>` at its first colon. */
-function resourceOf(reference: string): ObjectReference | undefined {
+function resourceOf(reference: string): IObjectReference | undefined {
   const colon = reference.indexOf(":");
   if (colon <= 0) return undefined;
   return { type: reference.slice(0, colon), id: reference.slice(colon + 1) };

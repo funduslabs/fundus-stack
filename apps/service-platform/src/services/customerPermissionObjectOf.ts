@@ -1,4 +1,4 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/authz";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
 import type { TenantPermissionCheckInput } from "../interfaces/TenantPermissionCheckInput.ts";
 
@@ -9,7 +9,7 @@ import type { TenantPermissionCheckInput } from "../interfaces/TenantPermissionC
  * tenants never names the same object. `undefined` for every other
  * permission, which is one of the `tenant` definition.
  */
-export function customerPermissionObjectOf(input: TenantPermissionCheckInput): ObjectReference | undefined {
+export function customerPermissionObjectOf(input: TenantPermissionCheckInput): IObjectReference | undefined {
   const separator = input.permission.indexOf(".");
   const slug = input.permission.slice(0, separator);
   if (separator < 0 || !isCustomerServiceSlug(slug)) return undefined;

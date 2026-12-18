@@ -1,4 +1,4 @@
-import { writeRelationships, type StoredRelationship } from "@fundusstack/authz";
+import { writeRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
@@ -14,7 +14,7 @@ const BATCH_SIZE = 1000;
  * @returns Nothing, or `500` `internal` when a write fails (`spiceDbFailure`); the writes before it stay.
  */
 export async function deleteRelationshipBatches(
-  relationships: readonly StoredRelationship[],
+  relationships: readonly IRelationship[],
 ): Promise<IResult<void, RequestError>> {
   for (let start = 0; start < relationships.length; start += BATCH_SIZE) {
     const written = await writeRelationships(useSpiceDb(), {

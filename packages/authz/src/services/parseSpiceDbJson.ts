@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 
 /**
  * Parses one JSON value of an answer of SpiceDB.
@@ -7,7 +7,7 @@ import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
  * @param text - The JSON text.
  * @returns The parsed value, or a `SpiceDbError` when it is no JSON.
  */
-export function parseSpiceDbJson<TValue>(text: string): IResult<TValue, SpiceDbError> {
+export function parseSpiceDbJson<TValue>(text: string): IResult<TValue, ISpiceDbError> {
   try {
     return ok(JSON.parse(text) as TValue);
   } catch (error) {

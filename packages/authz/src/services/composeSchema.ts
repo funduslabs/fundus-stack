@@ -1,7 +1,7 @@
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
 import { assignedRelationOf } from "./assignedRelationOf.ts";
 import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
-import type { SchemaInput } from "../interfaces/SchemaInput.ts";
+import type { IComposeSchemaArgs } from "../interfaces/IComposeSchemaArgs.ts";
 import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 import { tenantPermissionOf } from "./tenantPermissionOf.ts";
@@ -50,7 +50,7 @@ import { tenantPermissionOf } from "./tenantPermissionOf.ts";
  * it, and it holds only while the user and the service are members of the
  * tenant, only for the receivers it names.
  */
-export function composeSchema(input: SchemaInput): string {
+export function composeSchema(input: IComposeSchemaArgs): string {
   const permissionNames = input.permissions.map((permission) => spiceDbPermissionNameOf(permission.id));
   const namespaces = [...new Set(input.products.map((product) => product.namespace))];
   const base = `use expiration

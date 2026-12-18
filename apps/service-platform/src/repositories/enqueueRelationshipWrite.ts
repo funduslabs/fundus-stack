@@ -1,4 +1,4 @@
-import type { WriteRelationshipsInput } from "@fundusstack/authz";
+import type { IRelationshipWrite } from "@fundusstack/authz";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 
@@ -10,7 +10,7 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
  */
 export async function enqueueRelationshipWrite(
   transaction: TenantTransaction,
-  input: WriteRelationshipsInput,
+  input: IRelationshipWrite,
 ): Promise<void> {
   await transaction.outbox.enqueueRelationshipWrite(outboxTransactionOf(transaction), {
     updates: input.updates,

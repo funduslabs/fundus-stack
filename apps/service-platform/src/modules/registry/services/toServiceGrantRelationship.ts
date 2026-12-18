@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
 
 /**
@@ -8,7 +8,7 @@ import type { TenantProductInput } from "../../../interfaces/TenantProductInput.
  * it in every tenant, enabled or not, so a service can still delete its
  * relationships and hand over its events after it was disabled.
  */
-export function toServiceGrantRelationship(input: TenantProductInput): Relationship {
+export function toServiceGrantRelationship(input: TenantProductInput): IRelationship {
   return {
     resource: { type: "tenant", id: input.tenantId },
     relation: "service",

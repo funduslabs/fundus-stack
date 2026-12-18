@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { ReadRelationshipsInput } from "../interfaces/ReadRelationshipsInput.ts";
-import type { ReadRelationshipsLine } from "../interfaces/ReadRelationshipsLine.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { StoredRelationship } from "../interfaces/StoredRelationship.ts";
+import type { IReadRelationshipsArgs } from "../interfaces/IReadRelationshipsArgs.ts";
+import type { IReadRelationshipsLine } from "../interfaces/IReadRelationshipsLine.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { IRelationship } from "../interfaces/IRelationship.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 import { streamSpiceDb } from "./streamSpiceDb.ts";
 import { toApiConsistency } from "../services/toApiConsistency.ts";
 
@@ -16,12 +16,12 @@ import { toApiConsistency } from "../services/toApiConsistency.ts";
  * @returns The relationships, or the `SpiceDbError` of the call.
  */
 export async function readRelationships(
-  context: SpiceDbContext,
-  input: ReadRelationshipsInput,
-): Promise<IResult<StoredRelationship[], SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: IReadRelationshipsArgs,
+): Promise<IResult<IRelationship[], ISpiceDbError>> {
   const { filter } = input;
   const subject = filter.subject;
-  const results = await streamSpiceDb<NonNullable<ReadRelationshipsLine["result"]>>(context, {
+  const results = await streamSpiceDb<NonNullable<IReadRelationshipsLine["result"]>>(context, {
     path: "/v1/relationships/read",
     body: {
       consistency: toApiConsistency(input.consistency),
@@ -48,7 +48,7 @@ export async function readRelationships(
   });
   if (!results.isOk) return results;
   return ok(
-    results.value.map(({ relationship }): StoredRelationship => {
+    results.value.map(({ relationship }): IRelationship => {
       const relation = relationship.subject.optionalRelation;
       return {
         resource: { type: relationship.resource.objectType, id: relationship.resource.objectId },

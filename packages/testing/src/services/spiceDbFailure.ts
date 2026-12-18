@@ -1,4 +1,4 @@
-import type { SpiceDbError } from "@fundusstack/authz";
+import type { ISpiceDbError } from "@fundusstack/authz";
 import type { FakeError } from "../interfaces/FakeError.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { FakeError } from "../interfaces/FakeError.ts";
  * caller's `400` `invalid_request`, as on the platform; anything else is
  * `500` `internal`.
  */
-export function spiceDbFailure(error: SpiceDbError): FakeError {
+export function spiceDbFailure(error: ISpiceDbError): FakeError {
   if (error.spiceDbStatus === 400) return { code: "invalid_request", detail: error.detail, cause: error };
   return { code: "internal", detail: error.detail, cause: error };
 }

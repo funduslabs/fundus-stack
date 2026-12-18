@@ -1,17 +1,17 @@
-import type { Consistency } from "./Consistency.ts";
-import type { SubjectReference } from "./SubjectReference.ts";
+import type { IConsistency } from "./IConsistency.ts";
+import type { ISubjectReference } from "./ISubjectReference.ts";
 
 /**
  * Input of `lookupResources`: which resources of a type may the subject use
  * with the permission?
  */
-export interface LookupResourcesInput {
+export interface ILookupResourcesArgs {
   /** Object type of the resources, e.g. `team`. */
   readonly resourceType: string;
   /** The permission, e.g. `view`. */
   readonly permission: string;
   /** Who asks. */
-  readonly subject: SubjectReference;
+  readonly subject: ISubjectReference;
   /** Freshness of the answer; `minimizeLatency` when absent. */
-  readonly consistency?: Consistency;
+  readonly consistency?: IConsistency;
 }

@@ -1,11 +1,11 @@
-import type { ReadRelationshipsFilter, StoredRelationship } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter, IRelationship } from "@fundusstack/authz";
 
 /**
  * Relationships to read and delete for good: those of a filter that a predicate keeps.
  */
 export interface MatchingDeletionInput {
   /** The SpiceDB filter of the read. */
-  readonly filter: ReadRelationshipsFilter;
+  readonly filter: IReadRelationshipsFilter;
   /** Whether to delete a relationship the filter matched. */
-  readonly isDoomed: (relationship: StoredRelationship) => boolean;
+  readonly isDoomed: (relationship: IRelationship) => boolean;
 }

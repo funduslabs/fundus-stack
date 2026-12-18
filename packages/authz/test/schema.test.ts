@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { composeSchema, schemaFragmentProblemOf, type SchemaPermission } from "@fundusstack/authz";
+import { composeSchema, schemaFragmentProblemOf, type ISchemaPermission } from "@fundusstack/authz";
 
 /** The platform permissions the base schema refers to, and one of a product. */
-const permissions: SchemaPermission[] = [
+const permissions: ISchemaPermission[] = [
   { id: "platform.view_directory", namespace: "platform" },
   { id: "platform.manage_users", namespace: "platform" },
   { id: "platform.manage_service_accounts", namespace: "platform" },

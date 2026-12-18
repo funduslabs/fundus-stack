@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 
 /**
@@ -12,9 +12,9 @@ import { postSpiceDb } from "./postSpiceDb.ts";
  * @returns Nothing, or the `SpiceDbError` of the call.
  */
 export async function writeSchema(
-  context: SpiceDbContext,
+  context: ISpiceDbContext,
   schema: string,
-): Promise<IResult<void, SpiceDbError>> {
+): Promise<IResult<void, ISpiceDbError>> {
   const response = await postSpiceDb<unknown>(context, { path: "/v1/schema/write", body: { schema } });
   return response.isOk ? ok(undefined) : response;
 }

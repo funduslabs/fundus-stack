@@ -1,4 +1,4 @@
-import { deleteRelationships, type DeleteRelationshipsInput, readSchema } from "@fundusstack/authz";
+import { deleteRelationships, type IRelationshipDeletion, readSchema } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
@@ -25,7 +25,7 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
 export async function deleteRetiredRelationships(): Promise<IResult<void, RequestError>> {
   const schema = await readSchema(useSpiceDb());
   const stored = schema.isOk ? schema.value : "";
-  const filters: DeleteRelationshipsInput["filter"][] = [
+  const filters: IRelationshipDeletion["filter"][] = [
     ...[...stored.matchAll(/relation (licensed_\w+):/g)].map(([, relation]) => ({
       resourceType: "tenant",
       relation: relation ?? "",

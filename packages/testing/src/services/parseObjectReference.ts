@@ -1,4 +1,4 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { ErrorSource } from "../interfaces/ErrorSource.ts";
 import type { FakeError } from "../interfaces/FakeError.ts";
@@ -14,7 +14,7 @@ const OBJECT_PATTERN = /^([a-z0-9_/]+):([A-Za-z0-9_|=+-]+)$/u;
 export function parseObjectReference(
   text: unknown,
   source: ErrorSource,
-): IResult<ObjectReference, FakeError> {
+): IResult<IObjectReference, FakeError> {
   const match = typeof text === "string" ? OBJECT_PATTERN.exec(text) : null;
   if (match?.[1] === undefined || match[2] === undefined) {
     return err({ code: "invalid_request", detail: `${String(text)} is not <type>:<id>.`, source });

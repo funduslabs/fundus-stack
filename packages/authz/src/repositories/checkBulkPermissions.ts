@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { BulkCheckPair } from "../interfaces/BulkCheckPair.ts";
+import type { IBulkCheckPair } from "../interfaces/IBulkCheckPair.ts";
 import { hasPermission } from "../services/hasPermission.ts";
-import type { CheckBulkPermissionsInput } from "../interfaces/CheckBulkPermissionsInput.ts";
-import type { CheckBulkPermissionsResult } from "../interfaces/CheckBulkPermissionsResult.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
+import type { ICheckBulkPermissionsArgs } from "../interfaces/ICheckBulkPermissionsArgs.ts";
+import type { ICheckBulkPermissionsResult } from "../interfaces/ICheckBulkPermissionsResult.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { IZedTokenResponse } from "../interfaces/IZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 import { toApiCheck } from "../services/toApiCheck.ts";
 import { toApiConsistency } from "../services/toApiConsistency.ts";
@@ -20,13 +20,13 @@ import { toApiConsistency } from "../services/toApiConsistency.ts";
  * @returns Whether each check is allowed and the ZedToken, or the `SpiceDbError`.
  */
 export async function checkBulkPermissions(
-  context: SpiceDbContext,
-  input: CheckBulkPermissionsInput,
-): Promise<IResult<CheckBulkPermissionsResult, SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: ICheckBulkPermissionsArgs,
+): Promise<IResult<ICheckBulkPermissionsResult, ISpiceDbError>> {
   if (input.checks.length === 0) return ok({ allowed: [], checkedAt: "" });
   const response = await postSpiceDb<{
-    readonly checkedAt: ZedTokenResponse;
-    readonly pairs: readonly BulkCheckPair[];
+    readonly checkedAt: IZedTokenResponse;
+    readonly pairs: readonly IBulkCheckPair[];
   }>(context, {
     path: "/v1/permissions/checkbulk",
     body: { consistency: toApiConsistency(input.consistency), items: input.checks.map(toApiCheck) },
@@ -35,9 +35,9 @@ export async function checkBulkPermissions(
   const failed = response.value.pairs.find((pair) => pair.error !== undefined)?.error;
   if (failed !== undefined) {
     // gRPC INVALID_ARGUMENT (3) and FAILED_PRECONDITION (9): the question itself is invalid.
-    const invalid = failed.code === 3 || failed.code === 9;
+    const isInvalid = failed.code === 3 || failed.code === 9;
     return err({
-      spiceDbStatus: invalid ? 400 : 500,
+      spiceDbStatus: isInvalid ? 400 : 500,
       detail: `SpiceDB bulk check failed: ${failed.message ?? ""}`,
     });
   }

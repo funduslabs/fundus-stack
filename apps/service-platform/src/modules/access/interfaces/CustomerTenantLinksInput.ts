@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 
 /**
  * A batch of relationship updates in a tenant, in SpiceDB's form.
@@ -7,5 +7,5 @@ export interface CustomerTenantLinksInput {
   /** The tenant of the request. */
   readonly tenantId: string;
   /** The updates. */
-  readonly updates: readonly RelationshipUpdate[];
+  readonly updates: readonly IRelationshipUpdate[];
 }

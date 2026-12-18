@@ -1,4 +1,4 @@
-import { writeRelationships, type SpiceDbContext, type SpiceDbError } from "@fundusstack/authz";
+import { writeRelationships, type ISpiceDbContext, type ISpiceDbError } from "@fundusstack/authz";
 import type { IResult } from "@fundusstack/core";
 import type { ProductEnabledInput } from "../interfaces/ProductEnabledInput.ts";
 
@@ -12,9 +12,9 @@ import type { ProductEnabledInput } from "../interfaces/ProductEnabledInput.ts";
  * @returns The outcome of the write.
  */
 export function writeProductEnabled(
-  context: SpiceDbContext,
+  context: ISpiceDbContext,
   input: ProductEnabledInput,
-): Promise<IResult<string, SpiceDbError>> {
+): Promise<IResult<string, ISpiceDbError>> {
   const tenant = { type: "tenant", id: input.tenantId };
   const service = { type: "service_account", id: input.slug };
   const relationships = [

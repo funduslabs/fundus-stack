@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import { err, ok, type IResult } from "@fundusstack/core";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
@@ -10,13 +10,13 @@ import { TIMESTAMP_PATTERN } from "../constants/TIMESTAMP_PATTERN.ts";
 import { invalidRelationshipUpdate } from "../errors/invalidRelationshipUpdate.ts";
 
 /** The updates of the body; `400` when they are not 1 to 1000 valid updates. */
-export function toRelationshipUpdates(value: unknown): IResult<RelationshipUpdate[], FakeError> {
+export function toRelationshipUpdates(value: unknown): IResult<IRelationshipUpdate[], FakeError> {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
     return err(
       invalidRelationshipUpdate("/data/attributes/updates", `updates must hold 1 to ${MAX_UPDATES} updates.`),
     );
   }
-  const updates: RelationshipUpdate[] = [];
+  const updates: IRelationshipUpdate[] = [];
   for (const [index, item] of value.entries()) {
     const update = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
     const relationship = (
@@ -61,7 +61,7 @@ export function toRelationshipUpdates(value: unknown): IResult<RelationshipUpdat
     });
     if (!subject.isOk) return subject;
     updates.push({
-      operation: operation as RelationshipUpdate["operation"],
+      operation: operation as IRelationshipUpdate["operation"],
       relationship: { resource: resource.value, relation, subject: subject.value },
     });
   }

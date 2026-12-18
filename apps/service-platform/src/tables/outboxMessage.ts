@@ -1,5 +1,5 @@
 import { uuidColumn } from "./uuidColumn.ts";
-import type { RelationshipFilter, RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
 import type { OutboxPayload } from "@fundusstack/events-server";
 import { sql } from "drizzle-orm";
 import { bigint, index, integer, jsonb, pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
@@ -23,7 +23,7 @@ export const outboxMessage = platformSchema
       /** Id of the message. */
       id: uuidColumn("id").notNull(),
       /** What the message carries: an event or SpiceDB relationship changes. */
-      payload: jsonb("payload").$type<OutboxPayload<RelationshipUpdate, RelationshipFilter>>().notNull(),
+      payload: jsonb("payload").$type<OutboxPayload<IRelationshipUpdate, IRelationshipFilter>>().notNull(),
       /** `pending` until worked off, then `processed`, or `dead` after the last failed attempt. */
       status: text("status", { enum: ["pending", "processed", "dead"] })
         .notNull()

@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { User } from "../../../interfaces/User.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { User } from "../../../interfaces/User.ts";
  * is a member (every permission needs it), a deactivated one is not.
  * Ownership stays, so a reactivated owner is an owner again.
  */
-export function toMembershipUpdate(user: User): RelationshipUpdate {
+export function toMembershipUpdate(user: User): IRelationshipUpdate {
   return {
     operation: user.status === "active" ? "touch" : "delete",
     relationship: {

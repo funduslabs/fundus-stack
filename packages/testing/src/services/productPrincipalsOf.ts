@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/authz";
 
 /**
  * Every user and service account is a principal of the product, reached while
@@ -7,7 +7,7 @@ import type { Relationship } from "@fundusstack/authz";
  * @param slug - The slug of the product.
  * @returns The wildcard relationships of its principals.
  */
-export function productPrincipalsOf(slug: string): Relationship[] {
+export function productPrincipalsOf(slug: string): IRelationship[] {
   return ["user", "service_account"].map((type) => ({
     resource: { type: "product", id: slug },
     relation: "principal",

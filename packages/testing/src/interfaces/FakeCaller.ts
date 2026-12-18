@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/authz";
 
 /**
  * Who calls the fake platform's API, from a verified bearer JWT (policy
@@ -11,5 +11,5 @@ export interface FakeCaller {
   /** The tenant of the token. */
   readonly tenantId: string;
   /** The principal of an exchanged JWT. */
-  readonly subject?: SubjectReference;
+  readonly subject?: ISubjectReference;
 }

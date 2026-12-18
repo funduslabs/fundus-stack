@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { LookupSubjectsInput } from "../interfaces/LookupSubjectsInput.ts";
-import type { LookupSubjectsLine } from "../interfaces/LookupSubjectsLine.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ILookupSubjectsArgs } from "../interfaces/ILookupSubjectsArgs.ts";
+import type { ILookupSubjectsLine } from "../interfaces/ILookupSubjectsLine.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 import { streamSpiceDb } from "./streamSpiceDb.ts";
 import { toApiConsistency } from "../services/toApiConsistency.ts";
 import { toApiObject } from "../services/toApiObject.ts";
@@ -17,10 +17,10 @@ import { toApiObject } from "../services/toApiObject.ts";
  * @returns The ids, or the `SpiceDbError` of the call.
  */
 export async function lookupSubjects(
-  context: SpiceDbContext,
-  input: LookupSubjectsInput,
-): Promise<IResult<string[], SpiceDbError>> {
-  const results = await streamSpiceDb<NonNullable<LookupSubjectsLine["result"]>>(context, {
+  context: ISpiceDbContext,
+  input: ILookupSubjectsArgs,
+): Promise<IResult<string[], ISpiceDbError>> {
+  const results = await streamSpiceDb<NonNullable<ILookupSubjectsLine["result"]>>(context, {
     path: "/v1/permissions/subjects",
     body: {
       consistency: toApiConsistency(input.consistency),

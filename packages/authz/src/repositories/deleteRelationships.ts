@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { DeleteRelationshipsInput } from "../interfaces/DeleteRelationshipsInput.ts";
-import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
-import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
+import type { IRelationshipDeletion } from "../interfaces/IRelationshipDeletion.ts";
+import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
+import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
+import type { IZedTokenResponse } from "../interfaces/IZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
 
 /**
@@ -15,12 +15,12 @@ import { postSpiceDb } from "./postSpiceDb.ts";
  * @returns The ZedToken of the delete, or the `SpiceDbError` of the call.
  */
 export async function deleteRelationships(
-  context: SpiceDbContext,
-  input: DeleteRelationshipsInput,
-): Promise<IResult<string, SpiceDbError>> {
+  context: ISpiceDbContext,
+  input: IRelationshipDeletion,
+): Promise<IResult<string, ISpiceDbError>> {
   const { filter } = input;
   const subject = filter.subject;
-  const response = await postSpiceDb<{ readonly deletedAt: ZedTokenResponse }>(context, {
+  const response = await postSpiceDb<{ readonly deletedAt: IZedTokenResponse }>(context, {
     path: "/v1/relationships/delete",
     body: {
       relationshipFilter: {

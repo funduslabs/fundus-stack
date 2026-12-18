@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/authz";
 import type { User } from "../../../interfaces/User.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { User } from "../../../interfaces/User.ts";
  * always see itself) and membership of the tenant. Its roles follow as
  * assignments (access module).
  */
-export function toNewUserRelationships(user: User): RelationshipUpdate[] {
+export function toNewUserRelationships(user: User): IRelationshipUpdate[] {
   const userObject = { type: "user", id: user.id };
   const tenantObject = { type: "tenant", id: user.tenantId };
   return [

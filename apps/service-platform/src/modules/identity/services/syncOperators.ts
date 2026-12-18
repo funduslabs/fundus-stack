@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import { readRelationships, type RelationshipUpdate } from "@fundusstack/authz";
+import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
@@ -85,7 +85,7 @@ async function queueOperatorChanges(
   const held = new Set(stored.value.map((relationship) => relationship.subject.id));
   const added = [...configured].filter((id) => !held.has(id));
   const removed = [...held].filter((id) => !configured.has(id));
-  const updates = added.map((id): RelationshipUpdate => ({
+  const updates = added.map((id): IRelationshipUpdate => ({
     operation: "touch",
     relationship: { resource: installationObject, relation: "member", subject: { type: "operator", id } },
   }));

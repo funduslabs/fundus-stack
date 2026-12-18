@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/authz";
 import type { AuthorizedResourcesInput } from "./AuthorizedResourcesInput.ts";
 
 /**
@@ -6,5 +6,5 @@ import type { AuthorizedResourcesInput } from "./AuthorizedResourcesInput.ts";
  */
 export interface SubjectResourcesInput extends AuthorizedResourcesInput {
   /** Whom the list is about, `undefined` for a caller without a subject. */
-  readonly subject: SubjectReference | undefined;
+  readonly subject: ISubjectReference | undefined;
 }
