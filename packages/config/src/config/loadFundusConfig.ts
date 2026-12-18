@@ -1,6 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { z } from "zod";
-import type { LoadFundusConfigInput } from "../interfaces/LoadFundusConfigInput.ts";
+import type { ILoadFundusConfigArgs } from "../interfaces/ILoadFundusConfigArgs.ts";
 import { parseYaml } from "../services/parseYaml.ts";
 import { readTextFile } from "../services/readTextFile.ts";
 import { resolveReferences } from "../services/resolveReferences.ts";
@@ -15,8 +15,8 @@ import { resolveReferences } from "../services/resolveReferences.ts";
  *   lists every problem.
  */
 export function loadFundusConfig<TSchema extends z.ZodType>(
-  input: LoadFundusConfigInput<TSchema>,
-): IResult<z.output<TSchema>, IError<"invalid_config">> {
+  input: ILoadFundusConfigArgs<TSchema>,
+): IResult<z.infer<TSchema>, IError<"invalid_config">> {
   const environment = input.environment ?? process.env;
   const path = input.path ?? environment["FUNDUS_CONFIG"] ?? "fundus.config.yaml";
   const document = readDocument(path);
@@ -25,7 +25,7 @@ export function loadFundusConfig<TSchema extends z.ZodType>(
   const section = resolveReferences({
     value: document.value[input.section] ?? {},
     environment,
-    problems,
+    addProblem: (problem) => problems.push(problem),
     location: input.section,
   });
   const result = input.schema.safeParse(section);

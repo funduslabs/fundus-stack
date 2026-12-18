@@ -8,7 +8,7 @@ in the file, only referenced.
 | `loadFundusConfig`      | `loadFundusConfig({ schema, section, path?, environment? })`; an `IResult` with an `invalid_config` error |
 | `durationSchema`        | zod schema for durations such as `500ms`, `30s`, `10m`, `8h`, `30d`, `1h30m`; parses to milliseconds      |
 | `parseDuration`         | The same conversion as a function; `undefined` for anything that is not a duration                        |
-| `LoadFundusConfigInput` | The input type of `loadFundusConfig`                                                                      |
+| `ILoadFundusConfigArgs` | The arguments of `loadFundusConfig`                                                                       |
 
 The file is `FUNDUS_CONFIG`, or `fundus.config.yaml` in the working
 directory. A string that is exactly `${env:NAME}` or `${file:/path}` is
