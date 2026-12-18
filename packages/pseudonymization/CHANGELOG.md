@@ -1,5 +1,16 @@
 # @fundusstack/pseudonymization
 
+## 0.5.8
+
+### Patch Changes
+
+- af86488: Use the renamed types of `@fundusstack/core` (`IEventEnvelope`, `IActor`, `ILogger` and the others of 07 Code style § 7.6). No change in behaviour.
+- Updated dependencies [af86488]
+- Updated dependencies [af86488]
+  - @fundusstack/approvals@0.4.8
+  - @fundusstack/core@0.10.0
+  - @fundusstack/secrets@0.8.7
+
 ## 0.5.7
 
 ### Patch Changes

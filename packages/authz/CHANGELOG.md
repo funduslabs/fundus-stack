@@ -1,5 +1,12 @@
 # @fundusstack/authz
 
+## 0.9.3
+
+### Patch Changes
+
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+
 ## 0.9.2
 
 ### Patch Changes

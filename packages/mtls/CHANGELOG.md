@@ -1,5 +1,13 @@
 # @fundusstack/mtls
 
+## 0.3.8
+
+### Patch Changes
+
+- Updated dependencies [af86488]
+  - @fundusstack/core@0.10.0
+  - @fundusstack/config@0.4.1
+
 ## 0.3.7
 
 ### Patch Changes
