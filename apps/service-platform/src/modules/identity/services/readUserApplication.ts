@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -17,6 +18,6 @@ export async function readUserApplication(
   await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
   const rows = await readAuthorizedApplications(context, { userId: input.userId });
   const found = rows.find((row) => row.application.id === input.applicationId);
-  if (found === undefined) throw notFoundError("The authorized application");
+  if (found === undefined) throw toHttpError(notFoundError("The authorized application"));
   return found;
 }

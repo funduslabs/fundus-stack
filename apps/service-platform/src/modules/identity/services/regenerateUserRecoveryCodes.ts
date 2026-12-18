@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -25,7 +26,7 @@ export async function regenerateUserRecoveryCodes(
     realm,
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
-      if (factor === undefined) throw notFoundError("The authenticator app");
+      if (factor === undefined) throw toHttpError(notFoundError("The authenticator app"));
       if (factor.status !== "active") {
         throw new FundusError("conflict", "Only an active authenticator app has recovery codes.", {
           status: 409,

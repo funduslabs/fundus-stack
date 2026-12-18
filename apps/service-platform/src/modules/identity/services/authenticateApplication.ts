@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import type { Application } from "../interfaces/Application.ts";
@@ -13,6 +14,7 @@ export async function authenticateApplication(
   input: ClientRequest,
 ): Promise<Application> {
   const application = await authenticateClient(context, input);
-  if (application.status !== "active") throw oauthError("unauthorized_client", "The application is blocked.");
+  if (application.status !== "active")
+    throw toHttpError(oauthError("unauthorized_client", "The application is blocked."));
   return application;
 }

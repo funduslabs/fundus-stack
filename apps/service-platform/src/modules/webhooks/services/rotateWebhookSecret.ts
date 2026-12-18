@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createWebhookSecret } from "@fundusstack/events-server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -26,7 +27,7 @@ export async function rotateWebhookSecret(
   input: SubscriptionIdInput,
 ): Promise<RotatedWebhookSecret> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const secret = createWebhookSecret();
   const keyRing = await context.dataKeys.keyRingOf(tenantId);
   const subscription = await withTenantTransaction(context, {
@@ -54,6 +55,6 @@ export async function rotateWebhookSecret(
       return rotated;
     },
   });
-  if (subscription === undefined) throw notFoundError("The webhook subscription");
+  if (subscription === undefined) throw toHttpError(notFoundError("The webhook subscription"));
   return { subscription, secret };
 }

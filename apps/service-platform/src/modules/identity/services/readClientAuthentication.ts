@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
@@ -67,5 +68,5 @@ function subjectOf(assertion: string): string | undefined {
 
 /** The one answer to every failed client authentication. */
 function refused(): Error {
-  return oauthError("invalid_client", "Client authentication failed.");
+  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
 }

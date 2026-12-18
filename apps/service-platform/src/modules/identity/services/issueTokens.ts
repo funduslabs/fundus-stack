@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError, isUuid } from "@fundusstack/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
@@ -108,8 +109,7 @@ async function refuseApplication(
   const clientId = readClientAuthentication(context, body)?.clientId ?? "";
   if (!isUuid(clientId)) return;
   await authenticateApplication(context, { body, endpoint: "token" });
-  throw oauthError(
-    "unauthorized_client",
-    `${body.grant_type} is reserved for the services of the installation.`,
+  throw toHttpError(
+    oauthError("unauthorized_client", `${body.grant_type} is reserved for the services of the installation.`),
   );
 }

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -23,6 +24,6 @@ export async function readRole(context: RequestContext, input: RoleIdInput): Pro
         rows: await findRoleRows(transaction, { roleIds: [input.roleId] }),
       }),
   });
-  if (role === undefined) throw notFoundError("The role");
+  if (role === undefined) throw toHttpError(notFoundError("The role"));
   return role;
 }

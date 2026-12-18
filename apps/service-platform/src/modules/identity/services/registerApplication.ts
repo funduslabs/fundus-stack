@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createUuidV7 } from "@fundusstack/core";
 import type { ClientRegistrationRequest } from "../interfaces/ClientRegistrationRequest.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
@@ -31,19 +32,21 @@ export async function registerApplication(
 ): Promise<RegisteredApplication> {
   for (const uri of request.redirect_uris) {
     const problem = redirectUriProblemOf(uri);
-    if (problem !== undefined) throw oauthError("invalid_redirect_uri", problem);
+    if (problem !== undefined) throw toHttpError(oauthError("invalid_redirect_uri", problem));
   }
   const grantTypes = request.grant_types ?? DEFAULT_GRANT_TYPES;
   if (request.logo_uri !== undefined && !request.logo_uri.startsWith("https://")) {
-    throw oauthError("invalid_client_metadata", "logo_uri must be an https URL.");
+    throw toHttpError(oauthError("invalid_client_metadata", "logo_uri must be an https URL."));
   }
   if (!grantTypes.includes("authorization_code")) {
-    throw oauthError("invalid_client_metadata", "grant_types must contain authorization_code.");
+    throw toHttpError(oauthError("invalid_client_metadata", "grant_types must contain authorization_code."));
   }
   if (claimsOfScope(request.scope) === undefined) {
-    throw oauthError(
-      "invalid_client_metadata",
-      "scope may only contain openid, profile, email and offline_access.",
+    throw toHttpError(
+      oauthError(
+        "invalid_client_metadata",
+        "scope may only contain openid, profile, email and offline_access.",
+      ),
     );
   }
   const method = request.token_endpoint_auth_method ?? "none";
@@ -51,7 +54,7 @@ export async function registerApplication(
   const problem = usesKeys
     ? clientKeysProblemOf({ request, rules: context.config.oauth.jwksUri })
     : undefined;
-  if (problem !== undefined) throw oauthError("invalid_client_metadata", problem);
+  if (problem !== undefined) throw toHttpError(oauthError("invalid_client_metadata", problem));
   const secret = method !== "client_secret_basic" ? undefined : `fcs_${createOpaqueToken()}`;
   const application = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,

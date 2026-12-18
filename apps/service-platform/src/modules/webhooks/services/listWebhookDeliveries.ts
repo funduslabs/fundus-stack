@@ -1,5 +1,5 @@
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { parseFilters } from "@fundusstack/server";
+import { parseFilters, toHttpError } from "@fundusstack/server";
 import { parseInclude } from "../../../services/parseInclude.ts";
 import { readListPage } from "../../../services/readListPage.ts";
 import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
@@ -27,7 +27,7 @@ export async function listWebhookDeliveries(
 ): Promise<DeliveryPage> {
   const tenantId = requestTenantOf(context).id;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const filters = parseFilters(query);
   return withTenantTransaction(context, {
     tenantId,

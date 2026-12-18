@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -26,7 +27,7 @@ export async function changeHolderAssignments(
     tenantId,
     work: async (transaction) => {
       if (!(await holderExists(context, { transaction, holder: input.holder }))) {
-        throw notFoundError(holderDescription(input.holder));
+        throw toHttpError(notFoundError(holderDescription(input.holder)));
       }
       const change = {
         transaction,

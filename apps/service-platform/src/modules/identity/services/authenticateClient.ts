@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -65,5 +66,5 @@ async function verifyAssertion(context: RequestContext, input: AssertionAuthenti
 
 /** The one answer to every failed client authentication. */
 function refused(): Error {
-  return oauthError("invalid_client", "Client authentication failed.");
+  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
 }

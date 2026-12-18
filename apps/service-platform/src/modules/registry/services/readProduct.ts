@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -18,6 +19,6 @@ export async function readProduct(context: RequestContext, input: ProductSlugInp
   const view = (await usableProductsOf(context, views)).find(
     (candidate) => candidate.product.slug === input.product,
   );
-  if (view === undefined) throw notFoundError("The product");
+  if (view === undefined) throw toHttpError(notFoundError("The product"));
   return view;
 }

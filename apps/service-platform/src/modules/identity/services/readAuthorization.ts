@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -30,6 +31,6 @@ export async function readAuthorization(
       return application === undefined ? undefined : { authorization, application };
     },
   });
-  if (view === undefined) throw notFoundError("The authorization");
+  if (view === undefined) throw toHttpError(notFoundError("The authorization"));
   return view;
 }

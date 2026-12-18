@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -66,6 +66,6 @@ export async function updateGatewayRoute(
       return { kind: "done", gatewayRoute };
     },
   });
-  if (change.kind === "not_found") throw notFoundError("The gateway route");
+  if (change.kind === "not_found") throw toHttpError(notFoundError("The gateway route"));
   return change.gatewayRoute;
 }

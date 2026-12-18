@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
@@ -23,7 +23,7 @@ export async function deleteWebhookSubscription(
   input: DeleteWebhookSubscriptionInput,
 ): Promise<void> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const deleted = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
@@ -42,5 +42,5 @@ export async function deleteWebhookSubscription(
       return true;
     },
   });
-  if (!deleted) throw notFoundError("The webhook subscription");
+  if (!deleted) throw toHttpError(notFoundError("The webhook subscription"));
 }

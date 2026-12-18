@@ -1,5 +1,5 @@
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { parseFilters } from "@fundusstack/server";
+import { parseFilters, toHttpError } from "@fundusstack/server";
 import { readListPage } from "../../../services/readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
@@ -20,7 +20,7 @@ export async function listApplications(
   context: RequestContext,
   query: ListApplicationsQuery,
 ): Promise<ListPage<Application>> {
-  if (!(await canManageApplications(context))) throw permissionMissingError();
+  if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
   const statuses = parseFilters(query)["status"] ?? [];
   const search = query["filter[search]"];
   return withTenantTransaction(context, {

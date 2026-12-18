@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
@@ -50,5 +51,5 @@ export async function authenticateService(
 
 /** The one answer to every failed client authentication. */
 function refused(): Error {
-  return oauthError("invalid_client", "Client authentication failed.");
+  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
 }

@@ -26,7 +26,10 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       events: {
         [CONSUMERS_TARGET]: async ({ event, trace }) => {
           const traced = tracedContextOf(context, trace);
-          for (const consume of context.outboxConsumers.events) await consume(traced, event);
+          for (const consume of context.outboxConsumers.events) {
+            const consumed = await consume(traced, event);
+            if (consumed !== undefined && !consumed.isOk) return consumed;
+          }
           return ok(undefined);
         },
       },

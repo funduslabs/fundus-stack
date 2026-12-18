@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -18,6 +19,6 @@ export async function readInvitation(context: RequestContext, input: InvitationI
     tenantId,
     work: (transaction) => findInvitationById(transaction, input),
   });
-  if (invitation === undefined) throw notFoundError("The invitation");
+  if (invitation === undefined) throw toHttpError(notFoundError("The invitation"));
   return invitation;
 }

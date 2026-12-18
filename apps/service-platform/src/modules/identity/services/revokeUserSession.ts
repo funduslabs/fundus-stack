@@ -13,7 +13,7 @@ import { updateSession } from "../repositories/updateSession.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
@@ -36,7 +36,7 @@ export async function revokeUserSession(
     work: async (transaction) => {
       const session = await findSession(transaction, { sessionId: input.sessionId });
       if (session === undefined || !isOpenSessionOf(session, input.userId))
-        throw notFoundError("The session");
+        throw toHttpError(notFoundError("The session"));
       if (input.ifMatch !== undefined) {
         assertIfMatch({
           ifMatch: input.ifMatch,

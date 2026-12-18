@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { isUuid } from "@fundusstack/core";
 import { decodeJwt } from "jose";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -74,5 +75,5 @@ function unverifiedTenantOf(token: string): string | undefined {
 
 /** The one answer to every `subject_token` that is not accepted. */
 function refusedSubject(): Error {
-  return oauthError("invalid_grant", "The subject_token is not valid for this service.");
+  return toHttpError(oauthError("invalid_grant", "The subject_token is not valid for this service."));
 }

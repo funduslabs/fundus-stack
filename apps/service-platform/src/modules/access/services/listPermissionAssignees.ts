@@ -1,4 +1,4 @@
-import type { ListPage } from "@fundusstack/server";
+import { toHttpError, type ListPage } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -26,7 +26,7 @@ export async function listPermissionAssignees(
       if (
         (await findTenantPermission(context, { transaction, permissionId: input.targetId })) === undefined
       ) {
-        throw notFoundError("The permission");
+        throw toHttpError(notFoundError("The permission"));
       }
       return readAssigneePage(context, {
         transaction,

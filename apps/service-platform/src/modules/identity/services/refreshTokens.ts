@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -74,6 +75,6 @@ export async function refreshTokens(
       return { kind: "issued", grant, user, tokens, nonce: null };
     },
   });
-  if (exchange.kind === "refused") throw oauthError(exchange.error, exchange.description);
+  if (exchange.kind === "refused") throw toHttpError(oauthError(exchange.error, exchange.description));
   return tokenResponseOf(context, exchange);
 }

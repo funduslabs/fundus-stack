@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -14,6 +15,7 @@ export async function readUserMfaFactor(context: RequestContext, input: UserFact
     tenantId: requestTenantOf(context).id,
     work: (transaction) => findMfaFactor(transaction, { factorId: input.factorId }),
   });
-  if (factor === undefined || factor.subjectId !== input.userId) throw notFoundError("The authenticator app");
+  if (factor === undefined || factor.subjectId !== input.userId)
+    throw toHttpError(notFoundError("The authenticator app"));
   return factor;
 }

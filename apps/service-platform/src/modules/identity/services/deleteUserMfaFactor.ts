@@ -13,7 +13,7 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
 
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
@@ -33,7 +33,7 @@ export async function deleteUserMfaFactor(
     realm: userRealmOf(context),
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
-      if (factor === undefined) throw notFoundError("The authenticator app");
+      if (factor === undefined) throw toHttpError(notFoundError("The authenticator app"));
       if (input.ifMatch !== undefined) {
         assertIfMatch({
           ifMatch: input.ifMatch,

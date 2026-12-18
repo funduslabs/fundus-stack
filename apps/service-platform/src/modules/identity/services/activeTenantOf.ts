@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
@@ -22,7 +23,7 @@ export async function activeTenantOf(
   const tenant = await findTenantById(context, { tenantId });
   const confirming = options.beingDeleted === true && tenant?.status === "being_deleted";
   if (tenant === undefined || (tenant.status !== "active" && !confirming)) {
-    throw oauthError("invalid_target", "this product is not enabled for the tenant");
+    throw toHttpError(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   return tenant;
 }

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -17,11 +18,11 @@ export async function readWebhookSubscription(
   input: SubscriptionIdInput,
 ): Promise<WebhookSubscription> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findWebhookSubscription(transaction, input),
   });
-  if (subscription === undefined) throw notFoundError("The webhook subscription");
+  if (subscription === undefined) throw toHttpError(notFoundError("The webhook subscription"));
   return subscription;
 }

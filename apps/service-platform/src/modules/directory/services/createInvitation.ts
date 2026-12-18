@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
@@ -35,7 +36,7 @@ export async function createInvitation(
   const email = attributes.email.toLowerCase();
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
   if (teams.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_teams" }))) {
-    throw permissionNotHeldError("Inviting into teams needs platform.manage_teams.");
+    throw toHttpError(permissionNotHeldError("Inviting into teams needs platform.manage_teams."));
   }
   const change = await withTenantTransaction(context, {
     tenantId,

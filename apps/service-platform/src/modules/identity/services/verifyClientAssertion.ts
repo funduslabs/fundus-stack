@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
@@ -60,5 +61,5 @@ async function verifiedClaimsOf(
 
 /** The one answer to every failed client authentication. */
 function refused(): Error {
-  return oauthError("invalid_client", "Client authentication failed.");
+  return toHttpError(oauthError("invalid_client", "Client authentication failed."));
 }

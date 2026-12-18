@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createUuidV7 } from "@fundusstack/core";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
@@ -38,10 +39,10 @@ export async function createUser(context: RequestContext, input: CreateUserInput
   const roles = relationships?.roles?.data ?? [];
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
   if (roles.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
-    throw permissionNotHeldError("Creating a user with roles needs platform.manage_access.");
+    throw toHttpError(permissionNotHeldError("Creating a user with roles needs platform.manage_access."));
   }
   if (teams.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_teams" }))) {
-    throw permissionNotHeldError("Creating a user in teams needs platform.manage_teams.");
+    throw toHttpError(permissionNotHeldError("Creating a user in teams needs platform.manage_teams."));
   }
   const creation = await withTenantTransaction(context, {
     tenantId: tenant.id,

@@ -8,7 +8,7 @@ import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.
 import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
@@ -31,9 +31,9 @@ export async function revokeServiceAccountCredential(
         transaction,
         serviceAccountId: input.serviceAccountId,
       });
-      if (serviceAccount === undefined) throw notFoundError("The credential");
+      if (serviceAccount === undefined) throw toHttpError(notFoundError("The credential"));
       const credential = await lockOpenCredential(transaction, input);
-      if (credential === undefined) throw notFoundError("The credential");
+      if (credential === undefined) throw toHttpError(notFoundError("The credential"));
       if (input.ifMatch !== undefined) {
         assertIfMatch({
           ifMatch: input.ifMatch,

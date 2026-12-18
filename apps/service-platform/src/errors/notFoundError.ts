@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `404` of a resource that does not exist, or that belongs to another
@@ -6,6 +6,6 @@ import { FundusError } from "@fundusstack/core";
  * permission check on a resource of the caller's tenant is `403`
  * (`permissionMissingError`).
  */
-export function notFoundError(description: string): FundusError {
-  return new FundusError("not_found", `${description} does not exist.`, { status: 404 });
+export function notFoundError(description: string): RequestError {
+  return { code: "not_found", detail: `${description} does not exist.` };
 }

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { parseInclude } from "../../../services/parseInclude.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
@@ -23,7 +24,7 @@ export async function readWebhookDelivery(
 ): Promise<DeliveryResult> {
   const tenantId = requestTenantOf(context).id;
   const include = parseInclude({ value: input.include, allowed: deliveryIncludes });
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const result = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
@@ -38,6 +39,6 @@ export async function readWebhookDelivery(
       return { delivery, included };
     },
   });
-  if (result === undefined) throw notFoundError("The webhook delivery");
+  if (result === undefined) throw toHttpError(notFoundError("The webhook delivery"));
   return result;
 }

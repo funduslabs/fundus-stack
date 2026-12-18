@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../errors/notFoundError.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -16,6 +17,6 @@ export async function readExistingUser(context: RequestContext, input: UserIdInp
     tenantId,
     work: (transaction) => findUserById(transaction, input),
   });
-  if (user === undefined || user.deletedAt !== null) throw notFoundError("The user");
+  if (user === undefined || user.deletedAt !== null) throw toHttpError(notFoundError("The user"));
   return user;
 }

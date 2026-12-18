@@ -1,5 +1,5 @@
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { parseFilters } from "@fundusstack/server";
+import { parseFilters, toHttpError } from "@fundusstack/server";
 import { readListPage } from "../../../services/readListPage.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
@@ -21,7 +21,7 @@ export async function listWebhookSubscriptions(
   query: ListWebhookSubscriptionsQuery,
 ): Promise<ListPage<WebhookSubscription>> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
     tenantId,

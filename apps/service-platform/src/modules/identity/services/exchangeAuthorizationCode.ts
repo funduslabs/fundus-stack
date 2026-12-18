@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -75,6 +76,6 @@ export async function exchangeAuthorizationCode(
       return { kind: "issued", grant, user, tokens, nonce: code.nonce };
     },
   });
-  if (exchange.kind === "refused") throw oauthError(exchange.error, exchange.description);
+  if (exchange.kind === "refused") throw toHttpError(oauthError(exchange.error, exchange.description));
   return tokenResponseOf(context, exchange);
 }

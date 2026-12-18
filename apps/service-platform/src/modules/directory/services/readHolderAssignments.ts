@@ -1,4 +1,4 @@
-import type { ListPage } from "@fundusstack/server";
+import { toHttpError, type ListPage } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -26,7 +26,8 @@ export async function readHolderAssignments(
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      if (!(await holderFound(context, { transaction, holder }))) throw notFoundError(description);
+      if (!(await holderFound(context, { transaction, holder })))
+        throw toHttpError(notFoundError(description));
       return readSubjectAssignmentPage(context, {
         transaction,
         subject: holder,

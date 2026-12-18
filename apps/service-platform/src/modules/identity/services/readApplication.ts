@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -16,11 +17,11 @@ export async function readApplication(
   context: RequestContext,
   input: ApplicationIdInput,
 ): Promise<Application> {
-  if (!(await canManageApplications(context))) throw permissionMissingError();
+  if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
   const application = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: (transaction) => findApplication(transaction, input),
   });
-  if (application === undefined) throw notFoundError("The application");
+  if (application === undefined) throw toHttpError(notFoundError("The application"));
   return application;
 }

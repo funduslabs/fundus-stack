@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -27,7 +28,9 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
 export async function revokeOAuthToken(context: RequestContext, input: RevokeTokenInput): Promise<void> {
   const application = await authenticateClient(context, { body: input.body, endpoint: "revoke" });
   if (JWT_PATTERN.test(input.body.token)) {
-    throw oauthError("unsupported_token_type", "Product credentials cannot be revoked; they expire.");
+    throw toHttpError(
+      oauthError("unsupported_token_type", "Product credentials cannot be revoked; they expire."),
+    );
   }
   await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,

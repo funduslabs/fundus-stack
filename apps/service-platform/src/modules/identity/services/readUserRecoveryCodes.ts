@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
@@ -23,6 +24,6 @@ export async function readUserRecoveryCodes(
       return factor === undefined ? undefined : readRecoveryCodeSet(transaction, { factorId: factor.id });
     },
   });
-  if (set === undefined) throw notFoundError("The recovery codes");
+  if (set === undefined) throw toHttpError(notFoundError("The recovery codes"));
   return set;
 }

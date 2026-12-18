@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -34,7 +34,7 @@ export async function updateWebhookSubscription(
   const tenantId = requestTenantOf(context).id;
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.subscriptionId });
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   assertWebhookTarget(context, attributes);
   await assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });
   const change = await withTenantTransaction(context, {
@@ -68,6 +68,6 @@ export async function updateWebhookSubscription(
       return { kind: "done", subscription };
     },
   });
-  if (change.kind === "not_found") throw notFoundError("The webhook subscription");
+  if (change.kind === "not_found") throw toHttpError(notFoundError("The webhook subscription"));
   return change.subscription;
 }
