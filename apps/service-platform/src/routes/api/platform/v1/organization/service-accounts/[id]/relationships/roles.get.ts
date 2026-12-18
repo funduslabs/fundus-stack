@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listServiceAccountRolesHandler } from "../../../../../../../../modules/
 import { listServiceAccountRolesPathSchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountRolesPathSchema.ts";
 import { listServiceAccountRolesQuerySchema } from "../../../../../../../../modules/directory/schemas/listServiceAccountRolesQuerySchema.ts";
 import { roleLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -52,8 +49,17 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listServiceAccountRolesPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listServiceAccountRolesQuerySchema });
-    return listServiceAccountRolesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listServiceAccountRolesHandler(context.value, {
+      path: path.value,
+      query: query.value,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

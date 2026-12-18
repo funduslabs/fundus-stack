@@ -1,5 +1,11 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type OperationResult,
+  parseFieldsets,
+  parseInclude,
+  type RequestError,
+} from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { readInvitation } from "./readInvitation.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -12,11 +18,16 @@ import type { GetInvitationRequest } from "../interfaces/GetInvitationRequest.ts
 export async function getInvitationHandler(
   context: RequestContext,
   input: GetInvitationRequest,
-): Promise<OperationResult> {
-  parseInclude({ value: input.query.include, allowed: ["invitedBy", "user"] });
-  return createResourceResult({
-    status: 200,
-    resource: toInvitationResource(context, await readInvitation(context, { invitationId: input.path.id })),
-    fieldsets: parseFieldsets(input.query),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const include = parseInclude({ value: input.query.include, allowed: ["invitedBy", "user"] });
+  if (!include.isOk) return include;
+  const invitation = await readInvitation(context, { invitationId: input.path.id });
+  if (!invitation.isOk) return invitation;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toInvitationResource(context, invitation.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

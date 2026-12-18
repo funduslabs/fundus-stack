@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type OperationResult,
+  parseFieldsets,
+  type RequestError,
+} from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { readServiceAccount } from "./readServiceAccount.ts";
 import { requestedIncludes } from "./requestedIncludes.ts";
@@ -14,18 +20,22 @@ import type { GetServiceAccountRequest } from "../interfaces/GetServiceAccountRe
 export async function getServiceAccountHandler(
   context: RequestContext,
   input: GetServiceAccountRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const serviceAccount = await readServiceAccount(context, { serviceAccountId: input.path.id });
+  if (!serviceAccount.isOk) return serviceAccount;
   const includes = await serviceAccountIncludesOf(context, {
-    serviceAccounts: [serviceAccount],
+    serviceAccounts: [serviceAccount.value],
     include: requestedIncludes(input.query.include, singleServiceAccountIncludes),
   });
-  const relationships = includes.relationships.get(serviceAccount.id);
-  return createResourceResult({
-    status: 200,
-    resource: toServiceAccountResource(context, serviceAccount),
-    fieldsets: parseFieldsets(input.query),
-    ...(relationships === undefined ? {} : { includedRelationships: relationships }),
-    included: includes.included,
-  });
+  if (!includes.isOk) return includes;
+  const relationships = includes.value.relationships.get(serviceAccount.value.id);
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toServiceAccountResource(context, serviceAccount.value),
+      fieldsets: parseFieldsets(input.query),
+      ...(relationships === undefined ? {} : { includedRelationships: relationships }),
+      included: includes.value.included,
+    }),
+  );
 }

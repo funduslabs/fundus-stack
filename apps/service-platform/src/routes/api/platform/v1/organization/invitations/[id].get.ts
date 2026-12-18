@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { getInvitationHandler } from "../../../../../../modules/directory/servic
 import { getInvitationPathSchema } from "../../../../../../modules/directory/schemas/getInvitationPathSchema.ts";
 import { getInvitationQuerySchema } from "../../../../../../modules/directory/schemas/getInvitationQuerySchema.ts";
 import { invitationsDocumentSchema } from "../../../../../../modules/directory/schemas/invitationsDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -57,8 +54,14 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, getInvitationPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: getInvitationQuerySchema });
-    return getInvitationHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await getInvitationHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

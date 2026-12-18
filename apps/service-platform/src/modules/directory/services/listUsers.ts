@@ -1,8 +1,7 @@
-import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserIdsWithRoles } from "../../../repositories/findUserIdsWithRoles.ts";
@@ -11,30 +10,35 @@ import type { User } from "../../../interfaces/User.ts";
 import { userSortValueOf } from "./userSortValueOf.ts";
 import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the users of the organization the principal may see (SpiceDB
  * `LookupResources` on `user#view`, then SQL with the filters;
  * `filter[role]` keeps users holding one of the roles directly), sorted
  * and paged like every list; by default oldest first.
+ *
+ * @param context - The context of the request.
+ * @param query - The validated query.
+ * @returns The page, or why it cannot be read.
  */
-export async function listUsers(context: RequestContext, query: ListUsersInput): Promise<ListPage<User>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+export async function listUsers(
+  context: RequestContext,
+  query: ListUsersInput,
+): Promise<IResult<ListPage<User>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);
-  const visibleIds = orThrowHttpError(
-    await lookupPermittedIds(context, { resourceType: "user", permission: "view" }),
-  );
-  return withTenantTransaction(context, {
-    tenantId,
+  const visibleIds = await lookupPermittedIds(context, { resourceType: "user", permission: "view" });
+  if (!visibleIds.isOk) return visibleIds;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: async (transaction) => {
+      const roleIds = filters["role"];
       const holders =
-        filters["role"] === undefined
-          ? undefined
-          : new Set(await findUserIdsWithRoles(transaction, { roleIds: filters["role"] }));
+        roleIds === undefined ? undefined : new Set(await findUserIdsWithRoles(transaction, { roleIds }));
       const userFilters = userFiltersOf(
         filters,
-        holders === undefined ? visibleIds : visibleIds.filter((id) => holders.has(id)),
+        holders === undefined ? visibleIds.value : visibleIds.value.filter((id) => holders.has(id)),
       );
       return readListPage({
         query,

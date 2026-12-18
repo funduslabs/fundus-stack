@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { listTeams } from "./listTeams.ts";
@@ -15,18 +17,19 @@ import type { ListTeamsRequest } from "../interfaces/ListTeamsRequest.ts";
 export async function listTeamsHandler(
   context: RequestContext,
   input: ListTeamsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const page = await listTeams(context, input.query);
+  if (!page.isOk) return page;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((team) =>
+      resources: page.value.rows.map((team) =>
         applySparseFieldsets({ resource: toTeamResource(context, team), fieldsets }),
       ),
       url: context.url,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      ...(page.value.nextCursor === undefined ? {} : { nextCursor: page.value.nextCursor }),
+      ...(page.value.previousCursor === undefined ? {} : { previousCursor: page.value.previousCursor }),
     }),
-  };
+  });
 }

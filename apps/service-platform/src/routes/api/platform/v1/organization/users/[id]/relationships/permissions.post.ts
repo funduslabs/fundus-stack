@@ -1,7 +1,10 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
-import { readValidatedRequestBody } from "../../../../../../../../services/readValidatedRequestBody.ts";
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+  toHttpError,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -11,7 +14,6 @@ import { addUserPermissionsPathSchema } from "../../../../../../../../modules/di
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
 import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,16 +55,23 @@ export default defineHandler({
     operationResponses({ "204": {} }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, addUserPermissionsPathSchema);
-    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!path.isOk) throw toHttpError(path.error);
+    const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
+    if (!query.isOk) throw toHttpError(query.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: permissionLinkageDocumentSchema,
     });
-    return addUserPermissionsHandler(orThrowHttpError(readRequestContext(event)), {
-      path,
-      body,
+    if (!body.isOk) throw toHttpError(body.error);
+    const result = await addUserPermissionsHandler(context.value, {
+      path: path.value,
+      body: body.value,
       access: accessOperations,
     });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

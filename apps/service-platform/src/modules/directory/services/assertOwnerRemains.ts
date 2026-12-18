@@ -1,39 +1,53 @@
 import { lookupSubjects } from "@fundusstack/authz";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { Assignment } from "../../../interfaces/Assignment.ts";
 import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";
+import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
-import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { lastOwnerError } from "./lastOwnerError.ts";
 
 /**
- * Throws `409` `last_owner` unless the organization still has an active
- * owner after a change inside the transaction: a user given `owner`
+ * Refuses with `409` `last_owner` unless the organization still has an
+ * active owner after a change inside the transaction: a user given `owner`
  * directly, or a member of a team given it (with its subteams where the
  * assignment says so). Team members are read from SpiceDB with full
  * consistency, statuses from the database.
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction of the change.
+ * @returns Nothing, or the `409` when no active owner remains.
  */
-export async function assertOwnerRemains(context: RequestContext, input: TransactionInput): Promise<void> {
-  const assignments = orThrowHttpError(await listOwnerAssignments(context, input));
+export async function assertOwnerRemains(
+  context: RequestContext,
+  input: TransactionInput,
+): Promise<IResult<void, RequestError>> {
+  const assignments = await listOwnerAssignments(context, input);
+  if (!assignments.isOk) return assignments;
   const userIds = new Set<string>();
-  for (const assignment of assignments) {
-    if (assignment.subjectType === "user") userIds.add(assignment.subjectId);
-    if (assignment.subjectType !== "team") continue;
-    const members = unwrapSpiceDb(
-      await lookupSubjects(context, {
-        resource: { type: "team", id: assignment.subjectId },
-        permission: assignment.includeSubteams ? "all_members" : "member",
-        subjectType: "user",
-        consistency: { kind: "full" },
-      }),
-    );
-    for (const member of members) userIds.add(member);
+  for (const assignment of assignments.value) {
+    const owners = await ownersOf(context, assignment);
+    if (!owners.isOk) return owners;
+    for (const owner of owners.value) userIds.add(owner);
   }
   const active = await listActiveUserIds(input.transaction, { userIds: [...userIds] });
-  if (active.length > 0) return;
-  throw new FundusError("last_owner", "The organization must keep an active owner.", {
-    status: 409,
-    details: { source: { pointer: "/data" } },
+  return active.length > 0 ? ok(undefined) : err(lastOwnerError("/data"));
+}
+
+/** The users an owner assignment makes owners: its user, or the members of its team. */
+async function ownersOf(
+  context: RequestContext,
+  assignment: Assignment,
+): Promise<IResult<string[], RequestError>> {
+  if (assignment.subjectType === "user") return ok([assignment.subjectId]);
+  if (assignment.subjectType !== "team") return ok([]);
+  const members = await lookupSubjects(context, {
+    resource: { type: "team", id: assignment.subjectId },
+    permission: assignment.includeSubteams ? "all_members" : "member",
+    subjectType: "user",
+    consistency: { kind: "full" },
   });
+  return members.isOk ? ok(members.value) : err(spiceDbFailure(members.error));
 }

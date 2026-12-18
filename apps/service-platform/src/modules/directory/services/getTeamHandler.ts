@@ -1,5 +1,11 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type OperationResult,
+  parseFieldsets,
+  parseInclude,
+  type RequestError,
+} from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { readTeam } from "./readTeam.ts";
 import { teamIncludes } from "./teamIncludes.ts";
@@ -13,11 +19,16 @@ import type { GetTeamRequest } from "../interfaces/GetTeamRequest.ts";
 export async function getTeamHandler(
   context: RequestContext,
   input: GetTeamRequest,
-): Promise<OperationResult> {
-  parseInclude({ value: input.query.include, allowed: teamIncludes });
-  return createResourceResult({
-    status: 200,
-    resource: toTeamResource(context, await readTeam(context, { teamId: input.path.id })),
-    fieldsets: parseFieldsets(input.query),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const include = parseInclude({ value: input.query.include, allowed: teamIncludes });
+  if (!include.isOk) return include;
+  const team = await readTeam(context, { teamId: input.path.id });
+  if (!team.isOk) return team;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toTeamResource(context, team.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

@@ -1,65 +1,56 @@
-import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ApplyTeamUpdateInput } from "../interfaces/ApplyTeamUpdateInput.ts";
-import type { TeamChange } from "../interfaces/TeamChange.ts";
+import type { Team } from "../interfaces/Team.ts";
 import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { toTeamResource } from "./toTeamResource.ts";
-import { findTeamByExternalId } from "../repositories/findTeamByExternalId.ts";
 import { updateTeamRow } from "../repositories/updateTeamRow.ts";
-import { checkTeamParent } from "./checkTeamParent.ts";
+import { checkTeamUpdate } from "./checkTeamUpdate.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
-import { lockedTeamFieldOf } from "./lockedTeamFieldOf.ts";
-import { parentIdOf } from "./parentIdOf.ts";
-import { teamChangesOf } from "./teamChangesOf.ts";
 
 /**
  * The steps of a team change inside its transaction: load, lock and check
- * the team (`team#manage`, `If-Match`), refuse what the rules forbid, store
- * the change, emit `platform.team.updated` and queue the move to a new parent,
- * reserved for the caller (`reserveQueuedRelationships`).
+ * the team (`platform.manage_teams`, `404`, `If-Match`), refuse what the
+ * rules forbid (`checkTeamUpdate`), store the change, emit
+ * `platform.team.updated` and queue the move to a new parent, reserved for
+ * the caller (`reserveQueuedRelationships`).
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the team, the document and `If-Match`.
+ * @returns The team as stored, or why the change is refused.
  */
 export async function applyTeamUpdate(
   context: RequestContext,
   input: ApplyTeamUpdateInput,
-): Promise<TeamChange> {
+): Promise<IResult<Team, RequestError>> {
   const { transaction } = input;
   const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
-  if (team === undefined) return { kind: "not_found" };
-  assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTeamResource(context, team)) });
-  const { attributes, relationships } = input.document.data;
-  const changes = teamChangesOf(team, attributes, parentIdOf(relationships?.parent));
-  const locked = lockedTeamFieldOf(team, changes);
-  if (locked !== undefined) return { kind: "managed_externally", field: locked };
-  if (typeof changes.externalId === "string") {
-    const holder = await findTeamByExternalId(transaction, { externalId: changes.externalId });
-    if (holder !== undefined) return { kind: "external_id_taken" };
-  }
-  if (changes.parentId !== undefined) {
-    const refusal = await checkTeamParent(context, {
-      transaction,
-      teamId: team.id,
-      parentId: changes.parentId,
-    });
-    if (refusal !== undefined) return refusal;
-  }
-  if (Object.keys(changes).length === 0) return { kind: "done", team };
-  const updated = await updateTeamRow(transaction, { teamId: team.id, changes });
-  const changed = Object.keys(changes).map((name) => (name === "parentId" ? "parent" : name));
+  if (!team.isOk) return team;
+  const currentEtag = computeEtag(toTeamResource(context, team.value));
+  const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+  if (!fresh.isOk) return fresh;
+  const changes = await checkTeamUpdate(context, { transaction, team: team.value, document: input.document });
+  if (!changes.isOk) return changes;
+  if (Object.keys(changes.value).length === 0) return team;
+  const updated = await updateTeamRow(transaction, { teamId: team.value.id, changes: changes.value });
+  if (!updated.isOk) return updated;
+  const changed = Object.keys(changes.value).map((name) => (name === "parentId" ? "parent" : name));
   await emitEvent(transaction, {
     type: "platform.team.updated",
     actor: principalActorOf(context),
-    data: { teamId: team.id, changed },
+    data: { teamId: team.value.id, changed },
   });
-  if (changes.parentId !== undefined) {
+  const parentId = changes.value.parentId;
+  if (parentId !== undefined) {
     await enqueueRelationshipWrite(transaction, {
-      updates: toTeamParentUpdates({ teamId: team.id, from: team.parentId, to: changes.parentId }),
+      updates: toTeamParentUpdates({ teamId: team.value.id, from: team.value.parentId, to: parentId }),
     });
     await reserveQueuedRelationships(transaction);
   }
-  return { kind: "done", team: updated };
+  return ok(updated.value);
 }

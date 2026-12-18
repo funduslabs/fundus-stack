@@ -1,5 +1,5 @@
-import { readListPage } from "./readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import { type ListPage, readListPage, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";
 import { assignedSortValueOf } from "./assignedSortValueOf.ts";
@@ -9,11 +9,15 @@ import { listSubjectAssignmentPageRows } from "../repositories/listSubjectAssign
 /**
  * Reads one page of the roles or permissions given directly to a subject,
  * in the order of their id; the caller has checked that it may see them.
+ *
+ * @param _context - The context of the request.
+ * @param input - The transaction, the subject, the kind and the query.
+ * @returns The page, or the `400` of an invalid page parameter.
  */
 export async function readSubjectAssignmentPage(
   _context: RequestContext,
   input: SubjectAssignmentPageInput,
-): Promise<ListPage<Assignment>> {
+): Promise<IResult<ListPage<Assignment>, RequestError>> {
   return readListPage({
     query: input.query,
     sortable: [],

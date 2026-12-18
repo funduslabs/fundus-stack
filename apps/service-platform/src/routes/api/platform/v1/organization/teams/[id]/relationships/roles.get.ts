@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listTeamRolesHandler } from "../../../../../../../../modules/directory/
 import { listTeamRolesPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamRolesPathSchema.ts";
 import { listTeamRolesQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamRolesQuerySchema.ts";
 import { roleLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -51,8 +48,14 @@ export default defineHandler({
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: roleLinkageListDocumentSchema } }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listTeamRolesPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listTeamRolesQuerySchema });
-    return listTeamRolesHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listTeamRolesHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

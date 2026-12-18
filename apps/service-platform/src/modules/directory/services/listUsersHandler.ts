@@ -1,10 +1,12 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
+  parseInclude,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { listUsers } from "./listUsers.ts";
 import { userIncludes } from "./userIncludes.ts";
@@ -19,29 +21,34 @@ import type { ListUsersRequest } from "../interfaces/ListUsersRequest.ts";
 export async function listUsersHandler(
   context: RequestContext,
   input: ListUsersRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: userIncludes });
+  if (!include.isOk) return include;
   const page = await listUsers(context, input.query);
-  const includes = await userIncludesOf(context, { users: page.rows, include });
+  if (!page.isOk) return page;
+  const { rows, nextCursor, previousCursor } = page.value;
+  const includes = await userIncludesOf(context, { users: rows, include: include.value });
+  if (!includes.isOk) return includes;
+  const { relationships, included } = includes.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((user) => {
+      resources: rows.map((user) => {
         const resource = toUserResource(context, user);
-        const relationships = includes.relationships.get(user.id);
+        const linkage = relationships.get(user.id);
         return applySparseFieldsets({
           resource:
-            relationships === undefined
+            linkage === undefined
               ? resource
-              : { ...resource, relationships: { ...resource.relationships, ...relationships } },
+              : { ...resource, relationships: { ...resource.relationships, ...linkage } },
           fieldsets,
         });
       }),
       url: context.url,
-      included: includes.included,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      included,
+      ...(nextCursor === undefined ? {} : { nextCursor }),
+      ...(previousCursor === undefined ? {} : { previousCursor }),
     }),
-  };
+  });
 }

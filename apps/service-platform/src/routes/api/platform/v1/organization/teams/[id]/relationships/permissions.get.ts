@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { listTeamPermissionsHandler } from "../../../../../../../../modules/dire
 import { listTeamPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamPermissionsPathSchema.ts";
 import { listTeamPermissionsQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamPermissionsQuerySchema.ts";
 import { permissionLinkageListDocumentSchema } from "../../../../../../../../schemas/permissionLinkageListDocumentSchema.ts";
-import { orThrowHttpError } from "../../../../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -55,8 +52,14 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, listTeamPermissionsPathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listTeamPermissionsQuerySchema });
-    return listTeamPermissionsHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await listTeamPermissionsHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

@@ -1,7 +1,9 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -9,62 +11,81 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreateTeamInput } from "../interfaces/CreateTeamInput.ts";
+import type { NewTeam } from "../interfaces/NewTeam.ts";
 import type { Team } from "../interfaces/Team.ts";
-import type { TeamChange } from "../interfaces/TeamChange.ts";
 import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { insertTeam } from "../repositories/insertTeam.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";
+import { externalIdTakenError } from "./externalIdTakenError.ts";
 import { parentIdOf } from "./parentIdOf.ts";
-import { teamRefusalError } from "./teamRefusalError.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Creates a team, a subteam when the document names a parent, writes its
  * SpiceDB relationships (`team#tenant`, `team#parent`) and emits
  * `platform.team.created`. Needs `platform.manage_teams` (`403`); an unknown
  * parent is `422`, a taken `externalId` `409`.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated document.
+ * @returns The new team, or why it was not created.
  */
-export async function createTeam(context: RequestContext, input: CreateTeamInput): Promise<Team> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_teams" }));
-  const { attributes, relationships } = input.document.data;
-  const parentId = parentIdOf(relationships?.parent) ?? null;
-  const change = await withTenantTransaction(context, {
+export async function createTeam(
+  context: RequestContext,
+  input: CreateTeamInput,
+): Promise<IResult<Team, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_teams" });
+  if (!permitted.isOk) return permitted;
+  const parent = parentIdOf(input.document.data.relationships?.parent);
+  if (!parent.isOk) return parent;
+  const tenantId = tenant.value.id;
+  const { attributes } = input.document.data;
+  const newTeam = {
+    id: createUuidV7(),
+    name: attributes.name,
+    description: attributes.description ?? "",
+    externalId: attributes.externalId ?? null,
+    parentId: parent.value ?? null,
+  };
+  const team = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<TeamChange> => {
-      const refusal = await checkTeamParent(context, { transaction, parentId });
-      if (refusal !== undefined) return refusal;
-      const team = await insertTeam(transaction, {
-        id: createUuidV7(),
-        name: attributes.name,
-        description: attributes.description ?? "",
-        externalId: attributes.externalId ?? null,
-        parentId,
-      });
-      if (team === undefined) return { kind: "external_id_taken" };
-      await enqueueRelationshipWrite(transaction, {
-        updates: [
-          {
-            operation: "touch",
-            relationship: {
-              resource: { type: "team", id: team.id },
-              relation: "tenant",
-              subject: { type: "tenant", id: tenantId },
-            },
-          },
-          ...toTeamParentUpdates({ teamId: team.id, from: null, to: parentId }),
-        ],
-      });
-      await emitEvent(transaction, {
-        type: "platform.team.created",
-        actor: principalActorOf(context),
-        data: { teamId: team.id },
-      });
-      await reserveQueuedRelationships(transaction);
-      return { kind: "done", team };
+    work: async (transaction) => {
+      const checked = await checkTeamParent(context, { transaction, parentId: newTeam.parentId });
+      if (!checked.isOk) return checked;
+      return storeTeam(context, transaction, newTeam);
     },
   });
-  if (change.kind !== "done") throw teamRefusalError(change);
-  await applyQueuedRelationships(context, { tenantId });
-  return change.team;
+  if (team.isOk) await applyQueuedRelationships(context, { tenantId });
+  return team;
+}
+
+/** Inserts the team, queues its relationships and emits `platform.team.created`. */
+async function storeTeam(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  newTeam: NewTeam,
+): Promise<IResult<Team, RequestError>> {
+  const team = await insertTeam(transaction, newTeam);
+  if (team === undefined) return err(externalIdTakenError("team"));
+  await enqueueRelationshipWrite(transaction, {
+    updates: [
+      {
+        operation: "touch",
+        relationship: {
+          resource: { type: "team", id: team.id },
+          relation: "tenant",
+          subject: { type: "tenant", id: transaction.tenantId },
+        },
+      },
+      ...toTeamParentUpdates({ teamId: team.id, from: null, to: team.parentId }),
+    ],
+  });
+  await emitEvent(transaction, {
+    type: "platform.team.created",
+    actor: principalActorOf(context),
+    data: { teamId: team.id },
+  });
+  await reserveQueuedRelationships(transaction);
+  return ok(team);
 }

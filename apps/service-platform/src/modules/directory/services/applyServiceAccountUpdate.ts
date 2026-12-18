@@ -1,53 +1,63 @@
-import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
+import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
+import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";
-import type { ServiceAccountChange } from "../interfaces/ServiceAccountChange.ts";
 import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { findServiceAccountByName } from "../repositories/findServiceAccountByName.ts";
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";
 import { emitServiceAccountChangeEvents } from "./emitServiceAccountChangeEvents.ts";
 import { expiryOf } from "./expiryOf.ts";
+import { expiryPassedError } from "./expiryPassedError.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import { serviceAccountChangesOf } from "./serviceAccountChangesOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { serviceAccountNameTakenError } from "./serviceAccountNameTakenError.ts";
 
 /**
  * The steps of a service account change inside its transaction: load,
- * lock and check the account (`service_account#manage`, `If-Match`),
+ * lock and check the account (`service_account#manage`, `404`, `If-Match`),
  * refuse a taken name or a passed expiry, store the change, emit its
  * events and queue the membership change of a new status, reserved for the
  * caller (`reserveQueuedRelationships`).
+ *
+ * @param context - The context of the request.
+ * @param input - The transaction, the service account, the document and `If-Match`.
+ * @returns The service account as stored, or why the change is refused.
  */
 export async function applyServiceAccountUpdate(
   context: RequestContext,
   input: ApplyServiceAccountUpdateInput,
-): Promise<ServiceAccountChange> {
+): Promise<IResult<ServiceAccount, RequestError>> {
   const { transaction } = input;
-  const serviceAccount = orThrowHttpError(await loadManageableServiceAccount(context, input));
-  if (serviceAccount === undefined) return { kind: "not_found" };
-  assertIfMatch({
-    ifMatch: input.ifMatch,
-    currentEtag: computeEtag(toServiceAccountResource(context, serviceAccount)),
-  });
+  const loaded = await loadManageableServiceAccount(context, input);
+  if (!loaded.isOk) return loaded;
+  const serviceAccount = loaded.value;
+  if (serviceAccount === undefined) return err(notFoundError("The service account"));
+  const currentEtag = computeEtag(toServiceAccountResource(context, serviceAccount));
+  const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+  if (!fresh.isOk) return fresh;
   const { attributes } = input.document.data;
-  if (expiryOf(attributes.expiresAt) === "passed") return { kind: "expiry_passed" };
+  if (expiryOf(attributes.expiresAt) === "passed") return err(expiryPassedError());
   const changes = serviceAccountChangesOf(serviceAccount, attributes);
   if (changes.name !== undefined && (await findServiceAccountByName(transaction, { name: changes.name }))) {
-    return { kind: "name_taken" };
+    return err(serviceAccountNameTakenError());
   }
-  if (Object.keys(changes).length === 0) return { kind: "done", serviceAccount };
+  if (Object.keys(changes).length === 0) return ok(serviceAccount);
   const updated = await updateServiceAccountRow(transaction, {
     serviceAccountId: serviceAccount.id,
     changes,
   });
-  await emitServiceAccountChangeEvents(context, { transaction, serviceAccount: updated, changes });
+  if (!updated.isOk) return updated;
+  await emitServiceAccountChangeEvents(context, { transaction, serviceAccount: updated.value, changes });
   if (changes.status !== undefined) {
-    await enqueueRelationshipWrite(transaction, { updates: [toServiceAccountMembershipUpdate(updated)] });
+    await enqueueRelationshipWrite(transaction, {
+      updates: [toServiceAccountMembershipUpdate(updated.value)],
+    });
     await reserveQueuedRelationships(transaction);
   }
-  return { kind: "done", serviceAccount: updated };
+  return ok(updated.value);
 }

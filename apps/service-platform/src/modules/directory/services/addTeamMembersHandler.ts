@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { addTeamMembers } from "./addTeamMembers.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { AddTeamMembersRequest } from "../interfaces/AddTeamMembersRequest.ts";
@@ -9,11 +10,11 @@ import type { AddTeamMembersRequest } from "../interfaces/AddTeamMembersRequest.
 export async function addTeamMembersHandler(
   context: RequestContext,
   input: AddTeamMembersRequest,
-): Promise<OperationResult> {
-  await addTeamMembers(context, {
+): Promise<IResult<OperationResult, RequestError>> {
+  const done = await addTeamMembers(context, {
     access: input.access,
     teamId: input.path.id,
     document: input.body,
   });
-  return { status: 204 };
+  return done.isOk ? ok({ status: 204 }) : done;
 }

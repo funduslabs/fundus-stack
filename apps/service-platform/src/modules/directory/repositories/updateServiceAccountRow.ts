@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import type { UpdateServiceAccountRowInput } from "../interfaces/UpdateServiceAccountRowInput.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
@@ -11,7 +14,7 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 export async function updateServiceAccountRow(
   transaction: TenantTransaction,
   input: UpdateServiceAccountRowInput,
-): Promise<ServiceAccount> {
+): Promise<IResult<ServiceAccount, RequestError>> {
   const [serviceAccount] = await transaction.database
     .update(directoryServiceAccount)
     .set({ ...input.changes, updatedAt: new Date() })
@@ -23,7 +26,7 @@ export async function updateServiceAccountRow(
     )
     .returning();
   if (serviceAccount === undefined) {
-    throw new Error(`Service account ${input.serviceAccountId} was not found for the update.`);
+    return err(internalError(`Service account ${input.serviceAccountId} was not found for the update.`));
   }
-  return serviceAccount;
+  return ok(serviceAccount);
 }

@@ -1,10 +1,12 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
+  parseInclude,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { listServiceAccounts } from "./listServiceAccounts.ts";
 import { serviceAccountIncludes } from "./serviceAccountIncludes.ts";
@@ -19,29 +21,34 @@ import type { ListServiceAccountsRequest } from "../interfaces/ListServiceAccoun
 export async function listServiceAccountsHandler(
   context: RequestContext,
   input: ListServiceAccountsRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: serviceAccountIncludes });
+  if (!include.isOk) return include;
   const page = await listServiceAccounts(context, input.query);
-  const includes = await serviceAccountIncludesOf(context, { serviceAccounts: page.rows, include });
+  if (!page.isOk) return page;
+  const { rows, nextCursor, previousCursor } = page.value;
+  const includes = await serviceAccountIncludesOf(context, { serviceAccounts: rows, include: include.value });
+  if (!includes.isOk) return includes;
+  const { relationships, included } = includes.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((serviceAccount) => {
+      resources: rows.map((serviceAccount) => {
         const resource = toServiceAccountResource(context, serviceAccount);
-        const relationships = includes.relationships.get(serviceAccount.id);
+        const linkage = relationships.get(serviceAccount.id);
         return applySparseFieldsets({
           resource:
-            relationships === undefined
+            linkage === undefined
               ? resource
-              : { ...resource, relationships: { ...resource.relationships, ...relationships } },
+              : { ...resource, relationships: { ...resource.relationships, ...linkage } },
           fieldsets,
         });
       }),
       url: context.url,
-      included: includes.included,
-      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
-      ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
+      included,
+      ...(nextCursor === undefined ? {} : { nextCursor }),
+      ...(previousCursor === undefined ? {} : { previousCursor }),
     }),
-  };
+  });
 }

@@ -1,32 +1,42 @@
-import { parseFilters } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import {
+  type ListPage,
+  parseFilters,
+  parseInclude,
+  readListPage,
+  type RequestError,
+} from "@fundusstack/server";
 import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import { invitationSortValueOf } from "./invitationSortValueOf.ts";
 import { listInvitationRows } from "../repositories/listInvitationRows.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the invitations of the organization, newest first by default, for
  * principals with `platform.manage_users`; for anyone else the list is
  * empty. `include=invitedBy` is accepted; included users follow later.
+ *
+ * @param context - The context of the request.
+ * @param query - The validated query.
+ * @returns The page, or why it cannot be read.
  */
 export async function listInvitations(
   context: RequestContext,
   query: ListInvitationsQuery,
-): Promise<ListPage<Invitation>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  parseInclude({ value: query.include, allowed: ["invitedBy"] });
+): Promise<IResult<ListPage<Invitation>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const include = parseInclude({ value: query.include, allowed: ["invitedBy"] });
+  if (!include.isOk) return include;
   const filters = parseFilters(query);
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
-  return withTenantTransaction(context, {
-    tenantId,
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
+  if (!permitted.isOk) return permitted;
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: (transaction) =>
       readListPage({
         query,

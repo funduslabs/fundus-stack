@@ -1,8 +1,7 @@
-import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListServiceAccountsInput } from "../interfaces/ListServiceAccountsInput.ts";
@@ -10,26 +9,30 @@ import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
 import { serviceAccountSortValueOf } from "./serviceAccountSortValueOf.ts";
 import { listServiceAccountRows } from "../repositories/listServiceAccountRows.ts";
 import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the service accounts of the organization the principal may see
  * (SpiceDB `LookupResources` on `service_account#view`, then SQL with the
  * filters), sorted and paged like every list; by default oldest first.
+ *
+ * @param context - The context of the request.
+ * @param query - The validated query.
+ * @returns The page, or why it cannot be read.
  */
 export async function listServiceAccounts(
   context: RequestContext,
   query: ListServiceAccountsInput,
-): Promise<ListPage<ServiceAccount>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  const filters = serviceAccountFiltersOf(
-    parseFilters(query),
-    orThrowHttpError(
-      await lookupPermittedIds(context, { resourceType: "service_account", permission: "view" }),
-    ),
-  );
-  return withTenantTransaction(context, {
-    tenantId,
+): Promise<IResult<ListPage<ServiceAccount>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const visibleIds = await lookupPermittedIds(context, {
+    resourceType: "service_account",
+    permission: "view",
+  });
+  if (!visibleIds.isOk) return visibleIds;
+  const filters = serviceAccountFiltersOf(parseFilters(query), visibleIds.value);
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: (transaction) =>
       readListPage({
         query,

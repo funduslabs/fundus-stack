@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  type OperationResult,
+  parseFieldsets,
+  type RequestError,
+} from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { requestedIncludes } from "./requestedIncludes.ts";
@@ -6,7 +12,6 @@ import { singleUserIncludes } from "./singleUserIncludes.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserRequest } from "../interfaces/GetUserRequest.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * `GET /organization/users/{id}`: one user, with its teams, roles,
@@ -15,20 +20,22 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 export async function getUserHandler(
   context: RequestContext,
   input: GetUserRequest,
-): Promise<OperationResult> {
-  const user = orThrowHttpError(
-    await readPermittedUser(context, { userId: input.path.id, permission: "view" }),
-  );
+): Promise<IResult<OperationResult, RequestError>> {
+  const user = await readPermittedUser(context, { userId: input.path.id, permission: "view" });
+  if (!user.isOk) return user;
   const includes = await userIncludesOf(context, {
-    users: [user],
+    users: [user.value],
     include: requestedIncludes(input.query.include, singleUserIncludes),
   });
-  const relationships = includes.relationships.get(user.id);
-  return createResourceResult({
-    status: 200,
-    resource: toUserResource(context, user),
-    fieldsets: parseFieldsets(input.query),
-    ...(relationships === undefined ? {} : { includedRelationships: relationships }),
-    included: includes.included,
-  });
+  if (!includes.isOk) return includes;
+  const relationships = includes.value.relationships.get(user.value.id);
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toUserResource(context, user.value),
+      fieldsets: parseFieldsets(input.query),
+      ...(relationships === undefined ? {} : { includedRelationships: relationships }),
+      included: includes.value.included,
+    }),
+  );
 }

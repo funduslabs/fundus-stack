@@ -1,23 +1,29 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
-import { withRealmTransaction } from "../../../services/withRealmTransaction.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { notMeError } from "./notMeError.ts";
 
 /**
  * Reads the user behind the request's credential. A principal that is no
  * user of the tenant is `404`.
+ *
+ * @param context - The context of the request.
+ * @returns The user, or why there is none.
  */
-export async function readMe(context: RequestContext): Promise<User> {
+export async function readMe(context: RequestContext): Promise<IResult<User, RequestError>> {
   const principal = context.principal;
-  if (principal?.type !== "user")
-    throw new FundusError("not_found", "The caller is no user.", { status: 404 });
-  const user = await withRealmTransaction(context, {
-    realm: orThrowHttpError(realmOfPrincipal(context)),
-    work: (transaction) => findUserById(transaction, { userId: principal.id }),
+  if (principal?.type !== "user") return err(notMeError());
+  const realm = realmOfPrincipal(context);
+  if (!realm.isOk) return realm;
+  return runRealmTransaction(context, {
+    realm: realm.value,
+    work: async (transaction) => {
+      const user = await findUserById(transaction, { userId: principal.id });
+      return user === undefined ? err(notMeError()) : ok(user);
+    },
   });
-  if (user === undefined) throw new FundusError("not_found", "The caller is no user.", { status: 404 });
-  return user;
 }

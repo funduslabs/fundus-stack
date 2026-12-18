@@ -1,8 +1,10 @@
-import { computeEtag } from "@fundusstack/server";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { notFoundError } from "../../../errors/notFoundError.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -11,15 +13,14 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
-import type { UserDeletion } from "../interfaces/UserDeletion.ts";
+import type { User } from "../../../interfaces/User.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { pseudonymiseInvitationRows } from "../repositories/pseudonymiseInvitationRows.ts";
 import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
+import { lastOwnerError } from "./lastOwnerError.ts";
 import { removeMemberships } from "./removeMemberships.ts";
-import { userDeletionError } from "./userDeletionError.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row and
@@ -31,43 +32,72 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * on that event. Needs `platform.manage_users` (`403`) and the current
  * `ETag` in `If-Match` (`412`). A user its connector maintains, and the last
  * active owner, are `409`.
+ *
+ * @param context - The context of the request.
+ * @param input - The user, `If-Match`, the eraser of sign-in data and the writes of access.
+ * @returns Nothing, or why the user was not deleted.
  */
-export async function deleteUser(context: RequestContext, input: DeleteUserInput): Promise<void> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  const subject = { type: "user" as const, id: input.userId };
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_users" }));
-  const deletion = await withTenantTransaction(context, {
+export async function deleteUser(
+  context: RequestContext,
+  input: DeleteUserInput,
+): Promise<IResult<void, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
+  if (!permitted.isOk) return permitted;
+  const tenantId = tenant.value.id;
+  const deleted = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<UserDeletion> => {
+    work: async (transaction) => {
       const user = await lockUser(transaction, input);
-      if (user === undefined || user.deletedAt !== null) return { kind: "not_found" };
-      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });
-      if (user.managedBy !== null) return { kind: "managed_externally" };
-      if (await isLastActiveOwner(context, { transaction, user })) return { kind: "last_owner" };
-      await input.access.removeSubjectAssignments(context, { transaction, subject });
-      await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
-      await pseudonymiseUserRow(transaction, input);
-      const formerUser = { userId: user.id, email: user.email };
-      await pseudonymiseInvitationRows(transaction, formerUser);
-      await input.eraseSignInData(transaction, formerUser);
-      await enqueueRelationshipWrite(transaction, {
-        updates: [
-          {
-            operation: "delete",
-            relationship: { resource: { type: "tenant", id: tenantId }, relation: "member", subject },
-          },
-        ],
+      if (user === undefined || user.deletedAt !== null) return err(notFoundError("The user"));
+      const fresh = checkIfMatch({
+        ifMatch: input.ifMatch,
+        currentEtag: computeEtag(toUserResource(context, user)),
       });
-      await enqueueRelationshipDelete(transaction, { filter: { resourceType: "user", resourceId: user.id } });
-      await emitEvent(transaction, {
-        type: "platform.user.deleted",
-        actor: principalActorOf(context),
-        data: { userId: user.id },
-      });
-      await reserveQueuedRelationships(transaction);
-      return { kind: "deleted" };
+      if (!fresh.isOk) return fresh;
+      if (user.managedBy !== null) {
+        return err({ code: "managed_externally", detail: "The user is deleted by its connector only." });
+      }
+      const last = await isLastActiveOwner(context, { transaction, user });
+      if (!last.isOk) return last;
+      if (last.value) return err(lastOwnerError());
+      return eraseUser(context, transaction, { user, input });
     },
   });
-  if (deletion.kind !== "deleted") throw userDeletionError(deletion);
-  await applyQueuedRelationships(context, { tenantId });
+  if (deleted.isOk) await applyQueuedRelationships(context, { tenantId });
+  return deleted;
+}
+
+/** Removes the user's access and memberships, pseudonymises it and emits `platform.user.deleted`. */
+async function eraseUser(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  erasure: { readonly user: User; readonly input: DeleteUserInput },
+): Promise<IResult<void, RequestError>> {
+  const { user, input } = erasure;
+  const subject = { type: "user" as const, id: user.id };
+  const removed = await input.access.removeSubjectAssignments(context, { transaction, subject });
+  if (!removed.isOk) return removed;
+  await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
+  await pseudonymiseUserRow(transaction, { userId: user.id });
+  const formerUser = { userId: user.id, email: user.email };
+  await pseudonymiseInvitationRows(transaction, formerUser);
+  await input.eraseSignInData(transaction, formerUser);
+  await enqueueRelationshipWrite(transaction, {
+    updates: [
+      {
+        operation: "delete",
+        relationship: { resource: { type: "tenant", id: transaction.tenantId }, relation: "member", subject },
+      },
+    ],
+  });
+  await enqueueRelationshipDelete(transaction, { filter: { resourceType: "user", resourceId: user.id } });
+  await emitEvent(transaction, {
+    type: "platform.user.deleted",
+    actor: principalActorOf(context),
+    data: { userId: user.id },
+  });
+  await reserveQueuedRelationships(transaction);
+  return ok(undefined);
 }

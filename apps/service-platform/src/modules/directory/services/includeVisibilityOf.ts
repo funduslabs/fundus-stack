@@ -1,0 +1,25 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IncludeVisibility } from "../interfaces/IncludeVisibility.ts";
+
+/**
+ * What the caller may see of the relationships `include` asks for:
+ * assignments with `platform.view_access`, owners and teams with
+ * `platform.view_directory`.
+ *
+ * @param context - The context of the request.
+ * @param include - The requested relationships.
+ * @returns The visibility, or why the permissions cannot be checked.
+ */
+export async function includeVisibilityOf(
+  context: RequestContext,
+  include: readonly string[],
+): Promise<IResult<IncludeVisibility, RequestError>> {
+  const access = await hasTenantPermission(context, { permission: "platform.view_access" });
+  if (!access.isOk) return access;
+  const directory = await hasTenantPermission(context, { permission: "platform.view_directory" });
+  if (!directory.isOk) return directory;
+  return ok({ wanted: new Set(include), canViewAccess: access.value, canViewDirectory: directory.value });
+}

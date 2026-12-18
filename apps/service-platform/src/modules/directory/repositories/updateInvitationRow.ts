@@ -1,5 +1,8 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { internalError } from "../../../services/internalError.ts";
 import type { Invitation } from "../../../interfaces/Invitation.ts";
 import type { UpdateInvitationRowInput } from "../interfaces/UpdateInvitationRowInput.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
@@ -10,7 +13,7 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 export async function updateInvitationRow(
   transaction: TenantTransaction,
   input: UpdateInvitationRowInput,
-): Promise<Invitation> {
+): Promise<IResult<Invitation, RequestError>> {
   const [invitation] = await transaction.database
     .update(directoryInvitation)
     .set(input.changes)
@@ -22,6 +25,6 @@ export async function updateInvitationRow(
     )
     .returning();
   if (invitation === undefined)
-    throw new Error(`Invitation ${input.invitationId} was not found for the update.`);
-  return invitation;
+    return err(internalError(`Invitation ${input.invitationId} was not found for the update.`));
+  return ok(invitation);
 }

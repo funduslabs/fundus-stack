@@ -1,10 +1,14 @@
-import { parseFilters } from "@fundusstack/server";
-import { parseInclude } from "../../../services/parseInclude.ts";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/core";
+import {
+  type ListPage,
+  parseFilters,
+  parseInclude,
+  readListPage,
+  type RequestError,
+} from "@fundusstack/server";
 import type { ListTeamsQuery } from "../interfaces/ListTeamsQuery.ts";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Team } from "../interfaces/Team.ts";
@@ -12,23 +16,30 @@ import { teamSortValueOf } from "./teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";
 import { teamFiltersOf } from "./teamFiltersOf.ts";
 import { teamIncludes } from "./teamIncludes.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the teams of the organization the principal may see (SpiceDB
  * `LookupResources` on `team#view`), filtered, sorted and paged; by default
  * oldest first. `include` is checked and accepted; included resources
  * follow with the relationships' owners.
+ *
+ * @param context - The context of the request.
+ * @param query - The validated query.
+ * @returns The page, or why it cannot be read.
  */
-export async function listTeams(context: RequestContext, query: ListTeamsQuery): Promise<ListPage<Team>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  parseInclude({ value: query.include, allowed: teamIncludes });
-  const filters = teamFiltersOf(
-    parseFilters(query),
-    orThrowHttpError(await lookupPermittedIds(context, { resourceType: "team", permission: "view" })),
-  );
-  return withTenantTransaction(context, {
-    tenantId,
+export async function listTeams(
+  context: RequestContext,
+  query: ListTeamsQuery,
+): Promise<IResult<ListPage<Team>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const include = parseInclude({ value: query.include, allowed: teamIncludes });
+  if (!include.isOk) return include;
+  const visibleIds = await lookupPermittedIds(context, { resourceType: "team", permission: "view" });
+  if (!visibleIds.isOk) return visibleIds;
+  const filters = teamFiltersOf(parseFilters(query), visibleIds.value);
+  return runTenantTransaction(context, {
+    tenantId: tenant.value.id,
     work: (transaction) =>
       readListPage({
         query,

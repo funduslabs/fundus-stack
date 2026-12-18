@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createResourceDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { requestedIncludes } from "./requestedIncludes.ts";
 import { singleUserIncludes } from "./singleUserIncludes.ts";
@@ -16,15 +18,20 @@ import type { GetMeRequest } from "../interfaces/GetMeRequest.ts";
  * `GET /auth/me`: the calling user, with its teams, roles, permissions and
  * effective permissions as `include` asks.
  */
-export async function getMeHandler(context: RequestContext, input: GetMeRequest): Promise<OperationResult> {
+export async function getMeHandler(
+  context: RequestContext,
+  input: GetMeRequest,
+): Promise<IResult<OperationResult, RequestError>> {
   const user = await readMe(context);
+  if (!user.isOk) return user;
   const includes = await userIncludesOf(context, {
-    users: [user],
+    users: [user.value],
     include: requestedIncludes(input.query.include, singleUserIncludes),
   });
-  const resource = toUserResource(context, user);
-  const relationships = includes.relationships.get(user.id);
-  return {
+  if (!includes.isOk) return includes;
+  const resource = toUserResource(context, user.value);
+  const relationships = includes.value.relationships.get(user.value.id);
+  return ok({
     status: 200,
     document: createResourceDocument({
       resource: applySparseFieldsets({
@@ -34,7 +41,7 @@ export async function getMeHandler(context: RequestContext, input: GetMeRequest)
             : { ...resource, relationships: { ...resource.relationships, ...relationships } },
         fieldsets: parseFieldsets(input.query),
       }),
-      included: includes.included,
+      included: includes.value.included,
     }),
-  };
+  });
 }
