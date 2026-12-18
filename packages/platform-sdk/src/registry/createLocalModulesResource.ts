@@ -1,13 +1,11 @@
 import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import {
-  answerOf,
-  listOperations,
-  malformedAnswer,
-  readResourcePage,
-  toPlatformError,
-  toResource,
-} from "../http/platformJsonApi.ts";
+import { answerOf } from "../http/answerOf.ts";
+import { listOperations } from "../http/listOperations.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
+import { readResourcePage } from "../http/readResourcePage.ts";
+import { toPlatformError } from "../http/toPlatformError.ts";
+import { toResource } from "../http/toResource.ts";
 import { readDocument } from "../http/readDocument.ts";
 import { requireId } from "../http/requireId.ts";
 import type { LocalModule } from "../interfaces/LocalModule.ts";

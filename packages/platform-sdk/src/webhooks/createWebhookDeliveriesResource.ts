@@ -1,6 +1,9 @@
 import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { listOperations, malformedAnswer, readResourcePage, toResource } from "../http/platformJsonApi.ts";
+import { listOperations } from "../http/listOperations.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
+import { readResourcePage } from "../http/readResourcePage.ts";
+import { toResource } from "../http/toResource.ts";
 import { idempotencyHeader } from "../http/idempotencyHeader.ts";
 import { readDocument } from "../http/readDocument.ts";
 import { requireId } from "../http/requireId.ts";

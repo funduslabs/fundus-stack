@@ -5,7 +5,7 @@ import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";
 import { internalOrigin } from "./internalOrigin.ts";
 import { moduleOrigin } from "./moduleOrigin.ts";
 import { platformError } from "./platformError.ts";
-import { reachPlatform } from "./platformJsonApi.ts";
+import { reachPlatform } from "./reachPlatform.ts";
 import { retarget } from "./retarget.ts";
 import { tenantOrigin } from "./tenantOrigin.ts";
 

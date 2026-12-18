@@ -1,6 +1,6 @@
 import type { ApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { malformedAnswer } from "./platformJsonApi.ts";
+import { malformedAnswer } from "./malformedAnswer.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
 
 /** The assignee types of `relationships/assignees`. */

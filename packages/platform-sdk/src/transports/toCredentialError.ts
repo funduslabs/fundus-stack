@@ -1,6 +1,6 @@
 import { type ApiError, readRetryAfter } from "@fundusstack/api-client";
 import type { IErrorCode } from "@fundusstack/core";
-import { toPlatformError } from "../http/platformJsonApi.ts";
+import { toPlatformError } from "../http/toPlatformError.ts";
 
 /** `FundusError` codes of the OAuth errors of the grants of a service. */
 const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {

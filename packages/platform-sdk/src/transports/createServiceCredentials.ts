@@ -3,7 +3,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../http/platformError.ts";
 import createClient from "openapi-fetch";
 import { internalOrigin } from "../http/internalOrigin.ts";
-import { reachPlatform } from "../http/platformJsonApi.ts";
+import { reachPlatform } from "../http/reachPlatform.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { CachedCredential } from "../interfaces/CachedCredential.ts";
 import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";

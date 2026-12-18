@@ -1,7 +1,7 @@
 import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { answerOf } from "./platformJsonApi.ts";
-import { toPlatformError } from "./platformJsonApi.ts";
+import { answerOf } from "./answerOf.ts";
+import { toPlatformError } from "./toPlatformError.ts";
 
 /** Sends a write the platform answers without a body (`204`); an error answer is thrown. */
 export async function sendWithoutContent(

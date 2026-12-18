@@ -2,7 +2,7 @@ import type { ApiError } from "@fundusstack/api-client";
 import { type IResult, ok } from "@fundusstack/core";
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import { readPages } from "./platformJsonApi.ts";
+import { readPages } from "./readPages.ts";
 
 /**
  * Reads every page of a to-many linkage (`relationships/roles`,
