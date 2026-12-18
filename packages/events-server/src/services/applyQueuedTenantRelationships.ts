@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { RELATIONSHIP_BATCH } from "../constants/RELATIONSHIP_BATCH.ts";
 import { RELATIONSHIP_POLL_MS } from "../constants/RELATIONSHIP_POLL_MS.ts";
-import { RELATIONSHIP_WAIT_MS } from "../constants/RELATIONSHIP_WAIT_MS.ts";
 import type { IOutboxMessage } from "../interfaces/IOutboxMessage.ts";
 import type { IQueuedRelationshipsContext } from "../interfaces/IQueuedRelationshipsContext.ts";
 import type { IQueuedRelationshipsOutcome } from "../interfaces/IQueuedRelationshipsOutcome.ts";
@@ -11,6 +10,11 @@ import { messageStatusesStatement } from "./messageStatusesStatement.ts";
 
 /**
  * Applies the queued relationship changes of a tenant; a failure of the database rejects.
+ * A change another replica holds, for example in a batch behind slow events,
+ * is waited for until that replica has delivered it or its lease
+ * (`leaseMs`) has run out, after which this call claims it itself: a
+ * replica renews a lease only right before it delivers the change. A change
+ * that failed (backoff or `dead`) ends the wait at once.
  *
  * @param context - Statements, table, lease and the dispatch of one message.
  * @param tenantId - The tenant whose relationship messages are applied.
@@ -23,7 +27,8 @@ export async function applyQueuedTenantRelationships<TUpdate, TFilter>(
   messageIds: readonly string[],
 ): Promise<IQueuedRelationshipsOutcome> {
   const { execute, table, leaseMs, dispatch } = context;
-  const deadline = Date.now() + RELATIONSHIP_WAIT_MS;
+  // A held change is delivered or claimable again once the lease it was claimed with has run out.
+  const deadline = Date.now() + leaseMs + RELATIONSHIP_POLL_MS;
   for (;;) {
     const claim = { leaseMs, limit: RELATIONSHIP_BATCH };
     const claimed = await execute<IOutboxMessage<TUpdate, TFilter>>(
