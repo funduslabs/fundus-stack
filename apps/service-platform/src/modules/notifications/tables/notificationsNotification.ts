@@ -1,6 +1,7 @@
 import type { ILocalizedText } from "@fundusstack/manifest";
 import { boolean, index, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
+import { notificationPurgePolicies } from "../../../repositories/notificationPurgePolicies.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
@@ -9,7 +10,8 @@ import { uuidColumn } from "../../../tables/uuidColumn.ts";
  * as a notification. Title and body are kept in every language of the
  * template, placeholders filled in, so a notification stays readable when the
  * manifest changes and in whatever language its reader chooses later.
- * Deleted after `durations.notificationRetention`.
+ * Deleted after `durations.notificationRetention`, of every tenant at once
+ * under `notificationPurgePolicies`.
  */
 export const notificationsNotification = platformSchema
   .table(
@@ -41,6 +43,7 @@ export const notificationsNotification = platformSchema
       uniqueIndex("notifications_notification_event").on(table.tenantId, table.userId, table.eventId),
       index("notifications_notification_user").on(table.tenantId, table.userId, table.createdAt),
       tenantIsolationPolicy(),
+      ...notificationPurgePolicies(),
     ],
   )
   .enableRLS();

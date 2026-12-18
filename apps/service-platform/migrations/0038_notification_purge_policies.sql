@@ -1,0 +1,2 @@
+CREATE POLICY "notification_purge_select" ON "platform"."notifications_notification" AS PERMISSIVE FOR SELECT TO public USING (current_setting('app.notification_purge', true) = 'on');--> statement-breakpoint
+CREATE POLICY "notification_purge_delete" ON "platform"."notifications_notification" AS PERMISSIVE FOR DELETE TO public USING (current_setting('app.notification_purge', true) = 'on');

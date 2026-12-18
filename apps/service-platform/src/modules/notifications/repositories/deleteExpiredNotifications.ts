@@ -1,18 +1,16 @@
-import { and, eq, lt } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import { lt } from "drizzle-orm";
+import type { PlatformTransaction } from "../../../interfaces/PlatformTransaction.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
-/** Deletes the notifications of the transaction's tenant created before a time. */
+/**
+ * Deletes the notifications of every tenant created before a time, in a
+ * transaction of the notification purge worker.
+ */
 export async function deleteExpiredNotifications(
-  transaction: TenantTransaction,
+  database: PlatformTransaction,
   input: { readonly createdBefore: Date },
 ): Promise<void> {
-  await transaction.database
+  await database
     .delete(notificationsNotification)
-    .where(
-      and(
-        eq(notificationsNotification.tenantId, transaction.tenantId),
-        lt(notificationsNotification.createdAt, input.createdBefore),
-      ),
-    );
+    .where(lt(notificationsNotification.createdAt, input.createdBefore));
 }
