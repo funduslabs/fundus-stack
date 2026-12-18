@@ -74,6 +74,7 @@ function helper() {
 void describe("fundus/no-throw", () => {
   void it("allows a throw directly in a hook of the plugin api in tooling/build only", () => {
     deepStrictEqual(reported("no-throw", "tooling/build/src/hooks.ts", HOOKS), [7, 12, 15]);
+    deepStrictEqual(reported("no-throw", "tooling/build/src/services/hooks.ts", HOOKS), [7, 12, 15]);
   });
 
   void it("forbids the same throws outside tooling/build", () => {
