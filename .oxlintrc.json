@@ -396,7 +396,8 @@
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
-        "packages/config/src/**"
+        "packages/config/src/**",
+        "packages/pseudonymization/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
