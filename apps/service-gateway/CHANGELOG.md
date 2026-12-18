@@ -1,5 +1,13 @@
 # @fundusstack/service-gateway
 
+## 0.36.2
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/config`.
+- Updated dependencies [f4a0439]
+  - @fundusstack/config@0.3.6
+
 ## 0.36.1
 
 No changes in this release.
