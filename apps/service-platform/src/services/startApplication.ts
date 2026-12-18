@@ -74,9 +74,6 @@ export function startApplication(context: ApplicationContext, input: StartInput)
       controller.abort();
       await Promise.all([database, rewrap, products]);
       await Promise.all([dispatcher?.stop(), ...workers.map((worker) => worker.stop())]);
-      await context.realtime.close();
-      context.valkey.disconnect();
-      await context.database.$client.end({ timeout: 5 });
     },
   };
 }
