@@ -4,6 +4,7 @@ import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Fails with `422` `validation_failed` and the pointer of the first member a
@@ -34,16 +35,16 @@ export function assertWebhookTarget(
 /** Checks the scheme and an IP literal host of an endpoint URL. */
 function checkUrl(context: ApplicationContext, value: string): IResult<void, RequestError> {
   const url = new URL(value);
-  const { allowHttp } = context.config.webhooks;
+  const { allowHttp } = usePlatformConfig().webhooks;
   if (url.protocol !== "https:" && !(allowHttp && url.protocol === "http:")) {
     return invalid(
       "/data/attributes/url",
       allowHttp ? "The URL must be http or https." : "The URL must be https.",
     );
   }
-  const problem = tenantUrlHostProblemOf(context.config, {
+  const problem = tenantUrlHostProblemOf(usePlatformConfig(), {
     url,
-    throughGateway: context.config.wayOut !== undefined,
+    throughGateway: usePlatformConfig().wayOut !== undefined,
   });
   return problem === undefined ? ok(undefined) : invalid("/data/attributes/url", problem);
 }

@@ -4,6 +4,8 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
+import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Posts a delivery to a tenant's endpoint through the way out of the gateway
@@ -25,13 +27,13 @@ export async function postThroughWayOut(
   const send = createWayOutFetch({
     wayOutUrl: input.wayOutUrl,
     token: async () => jwt.value.token,
-    fetch: context.internalFetch,
+    fetch: useInternalFetch().fetch,
   });
   const answer = await send(input.url, {
     method: "POST",
     headers: input.headers,
     body: input.body,
-    signal: AbortSignal.timeout(context.config.durations.webhookTimeout),
+    signal: AbortSignal.timeout(usePlatformConfig().durations.webhookTimeout),
   });
   if (!answer.isOk) return err(new Error(answer.error.detail, { cause: answer.error }));
   await answer.value.body?.cancel();

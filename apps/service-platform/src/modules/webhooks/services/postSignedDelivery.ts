@@ -7,6 +7,7 @@ import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";
 import type { SignedRequest } from "../interfaces/SignedRequest.ts";
 import { postThroughWayOut } from "./postThroughWayOut.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Posts an event with the Standard Webhooks headers (`webhook-id` = event
@@ -66,15 +67,15 @@ async function post(
   input: SignedPostInput,
   request: SignedRequest,
 ): Promise<IResult<number, Error>> {
-  const wayOutUrl = input.chosenBy === "tenant" ? context.config.wayOut?.url : undefined;
+  const wayOutUrl = input.chosenBy === "tenant" ? usePlatformConfig().wayOut?.url : undefined;
   if (wayOutUrl !== undefined) {
     return postThroughWayOut(context, { wayOutUrl, tenantId: input.tenantId, url: input.url, ...request });
   }
   return postWebhook({
     url: input.url,
     ...request,
-    allowedPrivateAddresses: context.config.webhooks.allowedPrivateAddresses,
+    allowedPrivateAddresses: usePlatformConfig().webhooks.allowedPrivateAddresses,
     configuredByOperator: input.chosenBy === "operator",
-    timeoutMs: context.config.durations.webhookTimeout,
+    timeoutMs: usePlatformConfig().durations.webhookTimeout,
   });
 }

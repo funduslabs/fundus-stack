@@ -8,6 +8,8 @@ import { claimDueDeliveries } from "../repositories/claimDueDeliveries.ts";
 import { purgeExpiredDeliveries } from "../repositories/purgeExpiredDeliveries.ts";
 import { deliverClaimedDelivery } from "./deliverClaimedDelivery.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Starts this replica's webhook delivery worker for every delivery, to tenant
@@ -22,24 +24,24 @@ export function startWebhookDeliveryWorker(context: ApplicationContext): Backgro
   return startPollingWorker({
     runRound: async (trace) => ((await runRound(tracedContextOf(context, trace))) > 0 ? "more" : "idle"),
     whenIdle: (trace) => purgeDeliveries(tracedContextOf(context, trace)),
-    intervalMs: context.config.durations.webhookPoll,
+    intervalMs: usePlatformConfig().durations.webhookPoll,
     logger: context.logger,
     name: "webhookDelivery",
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
   });
 }
 
 /** Deletes deliveries past the retention; a failure is logged and retried after the next idle round. */
 async function purgeDeliveries(context: ApplicationContext): Promise<void> {
   const purged = await attempt(() =>
-    purgeExpiredDeliveries(context, { createdBefore: deliveryRetentionStartOf(context) }),
+    purgeExpiredDeliveries(context, { createdBefore: deliveryRetentionStartOf() }),
   );
   if (!purged.isOk) context.logger.warn("purging webhook deliveries failed", { error: purged.error });
 }
 
 /** Claims one round of due deliveries and attempts them; returns how many it claimed. */
 async function runRound(context: ApplicationContext): Promise<number> {
-  const deliveries = await claimDueDeliveries(context, { limit: context.config.webhooks.concurrency });
+  const deliveries = await claimDueDeliveries(context, { limit: usePlatformConfig().webhooks.concurrency });
   await Promise.all(deliveries.map((delivery) => deliver(context, delivery)));
   return deliveries.length;
 }

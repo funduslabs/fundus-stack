@@ -5,6 +5,7 @@ import { activeTenantCondition } from "../../../repositories/activeTenantConditi
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ClaimDeliveriesInput } from "../interfaces/ClaimDeliveriesInput.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Claims due deliveries of every tenant, to tenant subscriptions and to
@@ -26,7 +27,7 @@ export async function claimDueDeliveries(
   context: ApplicationContext,
   input: ClaimDeliveriesInput,
 ): Promise<ClaimedDelivery[]> {
-  const leaseMs = context.config.durations.webhookTimeout * 2;
+  const leaseMs = usePlatformConfig().durations.webhookTimeout * 2;
   const claimToken = randomUUID();
   return withWebhookWorkerTransaction(context, async (database) => {
     const rows = await database.execute<ClaimedDelivery & Record<string, unknown>>(sql`

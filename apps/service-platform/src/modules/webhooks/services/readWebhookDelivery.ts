@@ -36,7 +36,7 @@ export async function readWebhookDelivery(
     work: async (transaction) => {
       const delivery = await findWebhookDelivery(transaction, {
         deliveryId: input.deliveryId,
-        createdAfter: deliveryRetentionStartOf(context),
+        createdAfter: deliveryRetentionStartOf(),
       });
       if (delivery === undefined) return err(notFoundError("The webhook delivery"));
       const included = include.value.includes("subscription")

@@ -1,9 +1,9 @@
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The oldest moment whose deliveries are still kept and shown
  * (`durations.webhookRetention` ago).
  */
-export function deliveryRetentionStartOf(context: ApplicationContext): Date {
-  return new Date(Date.now() - context.config.durations.webhookRetention);
+export function deliveryRetentionStartOf(): Date {
+  return new Date(Date.now() - usePlatformConfig().durations.webhookRetention);
 }
