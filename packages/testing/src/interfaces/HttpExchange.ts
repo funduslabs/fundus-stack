@@ -1,4 +1,4 @@
-import type { ApiOperation } from "../apiCoverage/interfaces/ApiOperation.ts";
+import type { ApiOperation } from "./ApiOperation.ts";
 import type { ReceivedResponse } from "./ReceivedResponse.ts";
 import type { SentRequest } from "./SentRequest.ts";
 

@@ -1,0 +1,104 @@
+import { checkBulkPermissions, type PermissionCheck } from "@fundusstack/authz";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { EvaluationsAnswerInput } from "../interfaces/EvaluationsAnswerInput.ts";
+import type { FakeError } from "../interfaces/FakeError.ts";
+import { parseConsistency } from "./parseConsistency.ts";
+import { parseObjectReference } from "./parseObjectReference.ts";
+import { parseSubjectReference } from "./parseSubjectReference.ts";
+import { isOfDisabledProduct } from "./isOfDisabledProduct.ts";
+import { objectsInTenant } from "./objectsInTenant.ts";
+import { readAttributes } from "./readAttributes.ts";
+import { readAuthzQuery } from "./readAuthzQuery.ts";
+import { sendJson } from "./sendJson.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { subjectOfCaller } from "./subjectOfCaller.ts";
+
+/** Most checks of one evaluation. */
+const MAX_CHECKS = 500;
+
+/** A permission name. */
+const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
+
+/**
+ * Answers the 1 to 500 checks of an `evaluations` or `subject-evaluations`
+ * document in SpiceDB, one result per check, nothing stored. Only the second
+ * may name subjects (`400` otherwise); the subject defaults to the caller. A
+ * check whose resource or subject is outside the tenant is never allowed, so
+ * asking for a relation directly reveals nothing of other tenants either, nor
+ * is one on the product's resources while the tenant has not enabled it;
+ * SpiceDB still sees every check, so an unknown type or permission is `400`
+ * wherever the resource belongs.
+ */
+export async function answerEvaluations(input: EvaluationsAnswerInput): Promise<IResult<void, FakeError>> {
+  const { caller, type } = input;
+  const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
+  if (!consistency.isOk) return consistency;
+  const query = readAuthzQuery(input.url, []);
+  if (!query.isOk) return query;
+  const read = await readAttributes(input.request, type);
+  if (!read.isOk) return read;
+  const checks = checksOf(input, read.value.attributes["checks"]);
+  if (!checks.isOk) return checks;
+  const result = await checkBulkPermissions(input.state, {
+    checks: checks.value,
+    consistency: consistency.value,
+  });
+  if (!result.isOk) return err(spiceDbFailure(result.error));
+  const inTenant = await objectsInTenant({
+    state: input.state,
+    tenantId: caller.tenantId,
+    objects: checks.value.flatMap((check) => [check.resource, check.subject]),
+    consistency: consistency.value,
+  });
+  if (!inTenant.isOk) return inTenant;
+  const results = checks.value.map((check, index) => ({
+    allowed:
+      inTenant.value[2 * index] === true &&
+      inTenant.value[2 * index + 1] === true &&
+      result.value.allowed[index] === true &&
+      !isOfDisabledProduct({
+        state: input.state,
+        tenantId: caller.tenantId,
+        resourceType: check.resource.type,
+      }),
+  }));
+  sendJson(input.response, {
+    status: 200,
+    body: { data: { type, id: createUuidV7(), attributes: { results } } },
+  });
+  return ok(undefined);
+}
+
+/** The checks of the document; `400` when they are not 1 to 500 valid checks. */
+function checksOf(input: EvaluationsAnswerInput, items: unknown): IResult<PermissionCheck[], FakeError> {
+  if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
+    return err(invalid("/data/attributes/checks", `checks must hold 1 to ${MAX_CHECKS} checks.`));
+  }
+  const aboutSubjects = input.type === "subject-evaluations";
+  const checks: PermissionCheck[] = [];
+  for (const [index, item] of items.entries()) {
+    const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+    const pointer = `/data/attributes/checks/${index}`;
+    const permission = record["permission"];
+    if (typeof permission !== "string" || !PERMISSION_PATTERN.test(permission)) {
+      return err(invalid(`${pointer}/permission`, "permission must be a permission name."));
+    }
+    if (!aboutSubjects && record["subject"] !== undefined) {
+      return err(invalid(`${pointer}/subject`, "A check of this operation names no subject."));
+    }
+    const subject =
+      record["subject"] === undefined
+        ? ok(subjectOfCaller(input.state, input.caller))
+        : parseSubjectReference(record["subject"], { pointer: `${pointer}/subject` });
+    if (!subject.isOk) return subject;
+    const resource = parseObjectReference(record["resource"], { pointer: `${pointer}/resource` });
+    if (!resource.isOk) return resource;
+    checks.push({ resource: resource.value, permission, subject: subject.value });
+  }
+  return ok(checks);
+}
+
+/** `400` `invalid_request` at a pointer. */
+function invalid(pointer: string, detail: string): FakeError {
+  return { code: "invalid_request", detail, source: { pointer } };
+}

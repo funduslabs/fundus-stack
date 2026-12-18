@@ -1,4 +1,4 @@
-import type { ApiCallRecorder } from "../apiCoverage/interfaces/ApiCallRecorder.ts";
+import type { ApiCallRecorder } from "./ApiCallRecorder.ts";
 
 /**
  * Options of `defineFakePlatformSteps`.

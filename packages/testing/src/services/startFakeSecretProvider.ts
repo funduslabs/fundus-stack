@@ -1,0 +1,67 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { answerSecretResolution } from "./answerSecretResolution.ts";
+import type { FakeSecretProvider } from "../interfaces/FakeSecretProvider.ts";
+import type { FakeSecretProviderInput } from "../interfaces/FakeSecretProviderInput.ts";
+import type { FakeSecretResolution } from "../interfaces/FakeSecretResolution.ts";
+
+/**
+ * Starts a secret provider on 127.0.0.1 for a service's tests, holding
+ * secrets in memory.
+ *
+ * ```ts
+ * const provider = await startFakeSecretProvider({
+ *   secrets: { [tenantId]: { "vault://kv/jira#token": "s3cret" } },
+ * });
+ * // configure the service with provider.address
+ * ```
+ */
+export async function startFakeSecretProvider(
+  input: FakeSecretProviderInput = {},
+): Promise<FakeSecretProvider> {
+  const secrets = new Map<string, string>();
+  for (const [tenantId, ofTenant] of Object.entries(input.secrets ?? {})) {
+    for (const [reference, secret] of Object.entries(ofTenant)) {
+      secrets.set(JSON.stringify([tenantId, reference]), secret);
+    }
+  }
+  const resolutions: FakeSecretResolution[] = [];
+  const server = createServer((request, response) => {
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk: Buffer) => chunks.push(chunk));
+    request.on("end", () => {
+      if (request.method !== "POST" || request.url !== "/secret-resolutions") {
+        response.writeHead(404).end();
+        return;
+      }
+      const answer = answerSecretResolution(
+        request.headers.authorization,
+        Buffer.concat(chunks).toString("utf8"),
+        secrets,
+        resolutions,
+      );
+      response
+        .writeHead(answer.status, {
+          "content-type": "application/vnd.api+json",
+          "cache-control": "no-store",
+        })
+        .end(JSON.stringify(answer.body));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {
+    address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    resolutions,
+    setSecret: ({ tenantId, reference, secret }) => {
+      secrets.set(JSON.stringify([tenantId, reference]), secret);
+    },
+    removeSecret: ({ tenantId, reference }) => {
+      secrets.delete(JSON.stringify([tenantId, reference]));
+    },
+    stop: () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error === undefined ? resolve() : reject(error)));
+        server.closeAllConnections();
+      }),
+  };
+}

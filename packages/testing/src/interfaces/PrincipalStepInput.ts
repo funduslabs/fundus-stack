@@ -1,4 +1,4 @@
-import type { FakePrincipalType } from "../fakePlatform/interfaces/FakePrincipalType.ts";
+import type { FakePrincipalType } from "./FakePrincipalType.ts";
 
 /**
  * A user or service account a step creates.
