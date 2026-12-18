@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { readBearerToken } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { readBearerToken, type RequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -24,29 +24,29 @@ import { tenantOfJwt } from "./tenantOfJwt.ts";
 export async function authenticateJwtCaller(
   context: RequestContext,
   options: { readonly beingDeleted: boolean },
-): Promise<{ readonly tenant?: Tenant; readonly principal: Principal }> {
+): Promise<IResult<{ readonly tenant?: Tenant; readonly principal: Principal }, RequestError>> {
   const token = readBearerToken(context.request);
   const tenant =
     token === undefined
       ? undefined
       : await tenantOfJwt(context, { token, beingDeleted: options.beingDeleted });
-  if (token === undefined || tenant === undefined) throw refused();
+  if (token === undefined || tenant === undefined) return err(refused());
   if (tenant === "none") {
     const operator = isInternalHost(context.config, context.url.host)
       ? undefined
       : await context.httpOperations.authenticateOperatorJwt(context, { token });
-    if (operator === undefined) throw refused();
-    return { principal: operator };
+    if (operator === undefined) return err(refused());
+    return ok({ principal: operator });
   }
   const principal = await context.httpOperations.authenticateProductJwt(
     { ...context, tenant },
     { tenant, token },
   );
-  if (principal === undefined) throw refused();
-  return { tenant, principal };
+  if (principal === undefined) return err(refused());
+  return ok({ tenant, principal });
 }
 
 /** The one answer to every request without a JWT that checks out. */
-function refused(): FundusError {
-  return new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
+function refused(): RequestError {
+  return { code: "unauthenticated", detail: "A valid credential is required." };
 }

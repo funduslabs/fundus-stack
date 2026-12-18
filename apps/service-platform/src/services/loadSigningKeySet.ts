@@ -1,3 +1,6 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { internalError } from "./internalError.ts";
 import type { SigningContext } from "../interfaces/SigningContext.ts";
 import type { SigningKeySet } from "../interfaces/SigningKeySet.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
@@ -16,7 +19,7 @@ const LONGEST_CACHE_MS = 30_000;
 export async function loadSigningKeySet(
   context: SigningContext,
   reload: "cached" | "reload" = "cached",
-): Promise<SigningKeySet> {
+): Promise<IResult<SigningKeySet, RequestError>> {
   const now = Date.now();
   const cache = context.signingKeyCache;
   const lifetime = Math.min(context.config.durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
@@ -34,10 +37,12 @@ export async function loadSigningKeySet(
           jwksMaxAgeMs: context.config.durations.jwksMaxAge,
         });
   const set = decide(cache.rows);
-  if (set !== undefined && !set.rotationDue) return set;
-  cache.rows = await rotateSigningKeys(context, now);
+  if (set !== undefined && !set.rotationDue) return ok(set);
+  const rows = await rotateSigningKeys(context, now);
+  if (!rows.isOk) return rows;
+  cache.rows = rows.value;
   cache.loadedAt = now;
   const rotated = decide(cache.rows);
-  if (rotated === undefined) throw new Error("No signing key could be created.");
-  return rotated;
+  if (rotated === undefined) return err(internalError("No signing key could be created."));
+  return ok(rotated);
 }

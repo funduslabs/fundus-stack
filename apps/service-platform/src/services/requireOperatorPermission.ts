@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { assertOperatorPermission } from "./assertOperatorPermission.ts";
 import { readRequestContext } from "./readRequestContext.ts";
@@ -11,7 +12,10 @@ import { readRequestContext } from "./readRequestContext.ts";
  */
 export function requireOperatorPermission(): Middleware {
   return async (event, next) => {
-    await assertOperatorPermission(readRequestContext(event));
+    const context = readRequestContext(event);
+    if (!context.isOk) return toHttpError(context.error);
+    const permitted = await assertOperatorPermission(context.value);
+    if (!permitted.isOk) return toHttpError(permitted.error);
     return next();
   };
 }

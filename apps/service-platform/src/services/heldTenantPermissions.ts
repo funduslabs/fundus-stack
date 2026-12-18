@@ -1,11 +1,13 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import type { TenantPermission } from "../interfaces/TenantPermission.ts";
 import type { TenantPermissionsInput } from "../interfaces/TenantPermissionsInput.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
-import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
 
 /**
  * Which of several tenant-wide rights the request's principal holds, in
@@ -15,18 +17,18 @@ import { unwrapSpiceDb } from "./unwrapSpiceDb.ts";
 export async function heldTenantPermissions(
   context: RequestContext,
   input: TenantPermissionsInput,
-): Promise<Set<TenantPermission>> {
+): Promise<IResult<Set<TenantPermission>, RequestError>> {
   const subject = subjectOf(context);
   const tenant = context.tenant;
-  if (subject === undefined || tenant === undefined || input.permissions.length === 0) return new Set();
-  const result = unwrapSpiceDb(
-    await checkBulkPermissions(context, {
-      checks: input.permissions.map((permission) => ({
-        ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
-        subject,
-      })),
-      consistency: authorizationConsistency,
-    }),
-  );
-  return new Set(input.permissions.filter((_permission, index) => result.allowed[index] === true));
+  if (subject === undefined || tenant === undefined || input.permissions.length === 0) return ok(new Set());
+  const result = await checkBulkPermissions(context, {
+    checks: input.permissions.map((permission) => ({
+      ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
+      subject,
+    })),
+    consistency: authorizationConsistency,
+  });
+  if (!result.isOk) return err(spiceDbFailure(result.error));
+  const { allowed } = result.value;
+  return ok(new Set(input.permissions.filter((_permission, index) => allowed[index] === true)));
 }

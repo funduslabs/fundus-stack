@@ -13,7 +13,7 @@ export function refuseSecretInBody(): Middleware {
   return async (event, next) => {
     const form = new URLSearchParams(await event.req.clone().text());
     if (form.has("client_secret")) {
-      throw toHttpError(oauthError("invalid_client", "Send the client secret with HTTP Basic."));
+      return toHttpError(oauthError("invalid_client", "Send the client secret with HTTP Basic."));
     }
     return next();
   };

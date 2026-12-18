@@ -30,7 +30,9 @@ for (const name of references) {
   else process.env[name] = "placeholder";
 }
 process.env.FUNDUS_CONFIG = file;
-const config = loadPlatformConfig();
+const loaded = loadPlatformConfig();
+if (!loaded.isOk) throw new Error(loaded.error.detail, { cause: loaded.error.cause });
+const config = loaded.value;
 console.log(
   `${file}: valid, operator address ${config.operatorAddress ?? "none"}, products ${JSON.stringify(config.products.map((product) => product.slug))}.`,
 );

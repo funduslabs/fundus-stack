@@ -1,5 +1,4 @@
 import type { RequestContext } from "../interfaces/RequestContext.ts";
-import { requestTenantOf } from "./requestTenantOf.ts";
 import { tenantIssuerOf } from "./tenantIssuerOf.ts";
 import type { ResourcePathInput } from "../interfaces/ResourcePathInput.ts";
 import { findOAuthResource } from "./findOAuthResource.ts";
@@ -9,14 +8,14 @@ import { findOAuthResource } from "./findOAuthResource.ts";
  * declares as an OAuth resource, pointing clients to its Protected
  * Resource Metadata (RFC 9728 §5.1, MCP authorization); `undefined` on any
  * other path, below a resource too, since the metadata's `resource` must
- * equal the URL the client called (RFC 9728 §3.3).
+ * equal the URL the client called (RFC 9728 §3.3), and without a tenant.
  */
 export function resourceMetadataChallengeOf(
   context: RequestContext,
   input: ResourcePathInput,
 ): string | undefined {
   const resource = findOAuthResource(context, input);
-  if (resource === undefined) return undefined;
-  const origin = tenantIssuerOf(context, requestTenantOf(context)).slice(0, -1);
+  if (resource === undefined || context.tenant === undefined) return undefined;
+  const origin = tenantIssuerOf(context, context.tenant).slice(0, -1);
   return `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource${resource.path}"`;
 }

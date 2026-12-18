@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -17,13 +18,13 @@ import { isOperatorHost } from "./isOperatorHost.ts";
 export async function tenantOfAddress(
   context: RequestContext,
   options: { readonly beingDeleted: boolean },
-): Promise<Tenant | undefined> {
+): Promise<IResult<Tenant | undefined, RequestError>> {
   const host = context.url.host.toLowerCase();
-  if (isOperatorHost(context.config, host) || isInternalHost(context.config, host)) return undefined;
+  if (isOperatorHost(context.config, host) || isInternalHost(context.config, host)) return ok(undefined);
   const tenant = await findTenantByHost(context, { host });
   const served = tenant?.status === "active" || (options.beingDeleted && tenant?.status === "being_deleted");
   if (tenant === undefined || !served) {
-    throw new FundusError("not_found", `No operation has the path ${context.url.pathname}.`, { status: 404 });
+    return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
-  return tenant;
+  return ok(tenant);
 }

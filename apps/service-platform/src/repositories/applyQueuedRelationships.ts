@@ -10,12 +10,17 @@ import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
  * (`reserveQueuedRelationships`), so no dispatcher batch holds them. Messages the outbox dispatcher has
  * claimed meanwhile are waited for (at most two seconds), so a permission
  * given or taken applies to the next request. What fails stays in the
- * outbox for the dispatcher. Never throws; tells whether everything was
+ * outbox for the dispatcher. Never fails; tells whether everything was
  * applied.
  */
 export function applyQueuedRelationships(
   context: ApplicationContext,
   input: TenantOutboxInput,
 ): Promise<QueuedRelationshipsOutcome> {
-  return outboxDispatcherOf(context).applyQueuedRelationships(input);
+  const dispatcher = outboxDispatcherOf(context);
+  if (!dispatcher.isOk) {
+    context.logger.error("outbox dispatcher not created", { error: dispatcher.error });
+    return Promise.resolve({ applied: false });
+  }
+  return dispatcher.value.applyQueuedRelationships(input);
 }

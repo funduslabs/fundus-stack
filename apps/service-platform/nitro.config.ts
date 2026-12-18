@@ -21,7 +21,9 @@ export default defineConfig({
   // authority with `platform.http.tls` (`src/config/serverOptionsOf.ts`).
   virtual: {
     "#nitro/virtual/server-entry": `import { serverOptionsOf } from ${JSON.stringify(serverOptionsModule)};
-export const serverEntryOptions = serverOptionsOf();
+const options = serverOptionsOf();
+if (!options.isOk) throw new Error(options.error.detail, { cause: options.error.cause });
+export const serverEntryOptions = options.value;
 export const serverEntryExports = {};
 export const builtinWorkerExports = {};`,
   },

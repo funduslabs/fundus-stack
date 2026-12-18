@@ -1,9 +1,11 @@
-import { FundusError } from "@fundusstack/core";
-import { readBearerToken } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { readBearerToken, type RequestError, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { resourceMetadataChallengeOf } from "./resourceMetadataChallengeOf.ts";
 import { isProductEnabled } from "./isProductEnabled.ts";
+import type { Principal } from "../interfaces/Principal.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { Tenant } from "../interfaces/Tenant.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
 import { readRequestContext } from "./readRequestContext.ts";
@@ -58,12 +60,70 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  */
 export const admissionMiddleware: Middleware = async (event, next) => {
   if (event.req.headers.get(ADMISSION_HEADER) !== "1") return next();
-  const context = readRequestContext(event);
   const match = PRODUCT_PATH.exec(event.url.pathname);
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next();
+  const context = readRequestContext(event);
+  if (!context.isOk) return toHttpError(context.error);
+  const admitted = await admit(context.value, { slug, rest: match?.[2] ?? "/" });
+  return admitted.isOk ? admitted.value : toHttpError(admitted.error);
+};
+
+/** The answer of the admission of a call to the product `slug`, `rest` being the path below `/api/<slug>`. */
+async function admit(
+  context: RequestContext,
+  input: { readonly slug: string; readonly rest: string },
+): Promise<IResult<Response, RequestError>> {
+  const { slug } = input;
   const route = slug.startsWith("x-") ? null : ROUTE_PATH.exec(context.url.pathname);
-  const receiver = route === null ? slug : `${slug}/${route[1] ?? ""}`;
+  const caller = await callerOf(context, route === null ? slug : `${slug}/${route[1] ?? ""}`);
+  if (!caller.isOk) return caller;
+  const { tenant, principal } = caller.value;
+  if (slug.startsWith("x-")) {
+    return admitCustomerService(caller.value, { slug, path: `${input.rest}${context.url.search}` });
+  }
+  const product = findRegisteredProduct(caller.value, slug);
+  // A product that is not enabled for the tenant answers exactly like one that does not exist.
+  if (
+    product === undefined ||
+    !(await isProductEnabled(caller.value, { tenantId: tenant.id, product: slug }))
+  ) {
+    return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
+  }
+  const windowMs = caller.value.config.durations.rateLimitWindow;
+  const perTenant = await enforceRateLimit(caller.value, {
+    policy: "tenant",
+    key: `proxy:${slug}:tenant:${tenant.id}`,
+    limit: product.config.rateLimits.perTenant,
+    windowMs,
+  });
+  if (!perTenant.isOk) return perTenant;
+  const perCredential = await enforceRateLimit(caller.value, {
+    policy: "credential",
+    key: `proxy:${slug}:credential:${principal.id}`,
+    limit: product.config.rateLimits.perCredential,
+    windowMs,
+  });
+  if (!perCredential.isOk) return perCredential;
+  if (route !== null) {
+    return admitGatewayRoute(caller.value, {
+      route: { service: slug, target: route[1] ?? "" },
+      path: `${route[2] ?? "/"}${context.url.search}`,
+    });
+  }
+  if (product.status !== "available") {
+    return err({ code: "product_unavailable", detail: `${product.slug} cannot be reached right now.` });
+  }
+  return ok(Response.json({ base: product.config.origin, path: `${input.rest}${context.url.search}` }));
+}
+
+/** The caller of an admission, with the tenant and the principal of its JWT for the receiver, or `401`. */
+async function callerOf(
+  context: RequestContext,
+  receiver: string,
+): Promise<
+  IResult<RequestContext & { readonly tenant: Tenant; readonly principal: Principal }, RequestError>
+> {
   const token = readBearerToken(context.request);
   const claimed =
     token === undefined ? undefined : await tenantOfJwt(context, { token, beingDeleted: false });
@@ -73,42 +133,9 @@ export const admissionMiddleware: Middleware = async (event, next) => {
     token === undefined || tenant === undefined
       ? undefined
       : await context.httpOperations.authenticateReceiverJwt(tenanted, { tenant, token, receiver });
-  if (tenant === undefined || principal === undefined) throw await unauthenticated(context);
-  const caller: RequestContext = { ...tenanted, principal };
-  if (slug.startsWith("x-")) {
-    return admitCustomerService(caller, { slug, path: `${match?.[2] ?? "/"}${context.url.search}` });
-  }
-  const product = findRegisteredProduct(caller, slug);
-  // A product that is not enabled for the tenant answers exactly like one that does not exist.
-  if (product === undefined || !(await isProductEnabled(caller, { tenantId: tenant.id, product: slug }))) {
-    throw new FundusError("not_found", `No operation has the path ${context.url.pathname}.`, { status: 404 });
-  }
-  const windowMs = caller.config.durations.rateLimitWindow;
-  await enforceRateLimit(caller, {
-    policy: "tenant",
-    key: `proxy:${slug}:tenant:${tenant.id}`,
-    limit: product.config.rateLimits.perTenant,
-    windowMs,
-  });
-  await enforceRateLimit(caller, {
-    policy: "credential",
-    key: `proxy:${slug}:credential:${principal.id}`,
-    limit: product.config.rateLimits.perCredential,
-    windowMs,
-  });
-  if (route !== null) {
-    return admitGatewayRoute(caller, {
-      route: { service: slug, target: route[1] ?? "" },
-      path: `${route[2] ?? "/"}${context.url.search}`,
-    });
-  }
-  if (product.status !== "available") {
-    throw new FundusError("product_unavailable", `${product.slug} cannot be reached right now.`, {
-      status: 503,
-    });
-  }
-  return Response.json({ base: product.config.origin, path: `${match?.[2] ?? "/"}${context.url.search}` });
-};
+  if (tenant === undefined || principal === undefined) return err(await unauthenticated(context));
+  return ok({ ...tenanted, tenant, principal });
+}
 
 /**
  * The `401` of an admission without a JWT that checks out; on a path a
@@ -116,14 +143,16 @@ export const admissionMiddleware: Middleware = async (event, next) => {
  * tenant of the host, as the client finds it there (RFC 9728, an answer of
  * the authorisation server).
  */
-async function unauthenticated(context: RequestContext): Promise<FundusError> {
-  const tenant = await tenantOfAddress(context, { beingDeleted: false }).catch(() => undefined);
+async function unauthenticated(context: RequestContext): Promise<RequestError> {
+  const found = await attempt(() => tenantOfAddress(context, { beingDeleted: false }));
+  const tenant = found.isOk && found.value.isOk ? found.value.value : undefined;
   const challenge =
     tenant === undefined
       ? undefined
       : resourceMetadataChallengeOf({ ...context, tenant }, { path: context.url.pathname });
-  return new FundusError("unauthenticated", "A valid credential is required.", {
-    status: 401,
-    details: challenge === undefined ? {} : { headers: { "www-authenticate": challenge } },
-  });
+  return {
+    code: "unauthenticated",
+    detail: "A valid credential is required.",
+    ...(challenge === undefined ? {} : { headers: { "www-authenticate": challenge } }),
+  };
 }

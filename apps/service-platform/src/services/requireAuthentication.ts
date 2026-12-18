@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 import { readRequestContext } from "./readRequestContext.ts";
@@ -18,17 +19,18 @@ import type { SecurityScheme } from "../interfaces/SecurityScheme.ts";
 export function requireAuthentication(security: readonly (readonly SecurityScheme[])[]): Middleware {
   return async (event, next) => {
     const state = readPlatformRequestState(event);
+    const context = readRequestContext(event);
+    if (!context.isOk) return toHttpError(context.error);
     if (state.tenantFromJwt !== undefined) {
-      const { tenant, principal } = await authenticateJwtCaller(
-        readRequestContext(event),
-        state.tenantFromJwt,
-      );
-      if (tenant !== undefined) state.tenant = tenant;
-      state.principal = principal;
+      const caller = await authenticateJwtCaller(context.value, state.tenantFromJwt);
+      if (!caller.isOk) return toHttpError(caller.error);
+      if (caller.value.tenant !== undefined) state.tenant = caller.value.tenant;
+      state.principal = caller.value.principal;
       return next();
     }
-    const principal = await authenticateRequest(readRequestContext(event), security);
-    if (principal !== undefined) state.principal = principal;
+    const principal = await authenticateRequest(context.value, security);
+    if (!principal.isOk) return toHttpError(principal.error);
+    if (principal.value !== undefined) state.principal = principal.value;
     return next();
   };
 }

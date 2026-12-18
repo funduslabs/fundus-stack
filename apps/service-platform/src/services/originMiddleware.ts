@@ -1,5 +1,4 @@
-import { FundusError } from "@fundusstack/core";
-import { isOriginOfHost, readCookie, sessionCookieNames } from "@fundusstack/server";
+import { isOriginOfHost, readCookie, sessionCookieNames, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 
 /** Methods that change nothing and need no `Origin`. */
@@ -21,7 +20,8 @@ export const originMiddleware: Middleware = async (event, next) => {
     (name) => readCookie(request, name) !== undefined,
   );
   if (!hasSession || isOriginOfHost(request.headers.get("origin"), event.url.host)) return next();
-  throw new FundusError("forbidden", "The Origin header must be the origin of the requested host.", {
-    status: 403,
+  return toHttpError({
+    code: "forbidden",
+    detail: "The Origin header must be the origin of the requested host.",
   });
 };

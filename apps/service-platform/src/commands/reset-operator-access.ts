@@ -1,3 +1,5 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { resetOperatorAccess as resetAccess } from "../modules/identity/services/resetOperatorAccess.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
@@ -11,20 +13,20 @@ const USAGE = "Usage: reset-operator-access <email>";
  * the operator's sessions and deletes the authenticator apps with their
  * recovery codes (`resetOperatorAccess`), so the next sign-in enrols a new
  * app. Prints what it did and no secret; running it again does the same
- * again. Throws with the reason for a wrong call or an address that is no
+ * again. Fails with the reason for a wrong call or an address that is no
  * configured operator.
  */
 export default async function resetOperatorAccess(
   context: ApplicationContext,
   args: readonly string[],
-): Promise<string> {
+): Promise<IResult<string, RequestError>> {
   const [address, ...rest] = args;
   const email = z.email().safeParse(address);
-  if (!email.success || rest.length > 0) throw new Error(USAGE);
+  if (!email.success || rest.length > 0) return err({ code: "invalid_request", detail: USAGE });
   const reset = await resetAccess(context, { email: email.data });
-  return (
+  return ok(
     `Reset the access of the operator ${email.data}: deleted ${reset.deletedFactorIds.length} authenticator ` +
-    `apps with their recovery codes and ended ${reset.revokedSessions} sessions. ` +
-    "They enrol a new authenticator app at their next sign-in."
+      `apps with their recovery codes and ended ${reset.revokedSessions} sessions. ` +
+      "They enrol a new authenticator app at their next sign-in.",
   );
 }

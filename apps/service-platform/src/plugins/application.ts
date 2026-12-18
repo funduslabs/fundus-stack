@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "../services/createApplicationContext.ts";
 import { startApplication } from "../services/startApplication.ts";
@@ -113,7 +114,9 @@ const httpOperations: HttpOperations = {
  * everything on shutdown, flushing traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
-  const application = createApplicationContext({ outboxConsumers, httpOperations });
+  const created = createApplicationContext({ outboxConsumers, httpOperations });
+  if (!created.isOk) throw toHttpError(created.error);
+  const application = created.value;
   const running = startApplication(application, {
     refreshProducts,
     applySetup: (context) =>

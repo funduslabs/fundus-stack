@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import { attempt, type Logger } from "@fundusstack/core";
 import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server";
 import type { Valkey } from "iovalkey";
 
@@ -21,11 +21,9 @@ export function createExchangeRefusals(input: {
       const keys = exchangeKeysOf(credentialHash);
       pipeline.set(keys.revoked, "1", "PX", EXCHANGE_REVOCATION_MS).del(keys.cache);
     }
-    try {
-      const results = await pipeline.exec();
-      const failed = results?.find(([error]) => error !== null)?.[0];
-      if (failed !== undefined && failed !== null) throw failed;
-    } catch (error) {
+    const results = await attempt(() => pipeline.exec());
+    const error = results.isOk ? results.value?.find(([failed]) => failed !== null)?.[0] : results.error;
+    if (error !== undefined && error !== null) {
       input.logger.warn("cached exchanges of revoked credentials could not be deleted", { error });
     }
   };

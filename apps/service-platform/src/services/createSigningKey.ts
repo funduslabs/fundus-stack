@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { exportJWK, generateKeyPair } from "jose";
 import { type KeyRing } from "@fundusstack/secrets";
 import { encryptSecret } from "./encryptSecret.ts";
@@ -10,19 +11,24 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  * part as the JWK the JWKS lists, the private part encrypted with the data
  * key of the installation (`keyRing`), bound to the key's row.
  */
-export async function createSigningKey(keyRing: KeyRing, createdAt: Date): Promise<NewSigningKey> {
+export async function createSigningKey(
+  keyRing: KeyRing,
+  createdAt: Date,
+): Promise<IResult<NewSigningKey, RequestError>> {
   const id = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);
   const privateJwk = await exportJWK(pair.privateKey);
-  return {
+  const encrypted = encryptSecret({
+    keyRing,
+    plaintext: JSON.stringify({ ...privateJwk, kid: id, alg: "RS256" }),
+    associatedData: signingKeyBindingOf(id),
+  });
+  if (!encrypted.isOk) return encrypted;
+  return ok({
     id,
     publicJwk: { kty: "RSA", kid: id, use: "sig", alg: "RS256", n: publicJwk.n ?? "", e: publicJwk.e ?? "" },
-    privateJwk: encryptSecret({
-      keyRing,
-      plaintext: JSON.stringify({ ...privateJwk, kid: id, alg: "RS256" }),
-      associatedData: signingKeyBindingOf(id),
-    }),
+    privateJwk: encrypted.value,
     createdAt,
-  };
+  });
 }

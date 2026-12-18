@@ -1,8 +1,8 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { GatewayRouteAudience } from "../interfaces/GatewayRouteAudience.ts";
 import { lookupGatewayRoute } from "./lookupGatewayRoute.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
-import { requestTenantOf } from "./requestTenantOf.ts";
 
 /**
  * The admission of a call through a gateway route
@@ -20,16 +20,20 @@ import { requestTenantOf } from "./requestTenantOf.ts";
 export async function admitGatewayRoute(
   caller: RequestContext,
   input: { readonly route: GatewayRouteAudience; readonly path: string },
-): Promise<Response> {
+): Promise<IResult<Response, RequestError>> {
   const route = await lookupGatewayRoute(caller, input.route);
-  if (route === undefined) {
-    throw new FundusError("not_found", `No operation has the path ${caller.url.pathname}.`, { status: 404 });
+  if (!route.isOk) return route;
+  if (route.value === undefined || caller.tenant === undefined) {
+    return err({ code: "not_found", detail: `No operation has the path ${caller.url.pathname}.` });
   }
-  return Response.json({
-    base: route.url,
-    path: input.path,
-    tenantId: requestTenantOf(caller).id,
-    ...(route.certificateAuthority === null ? {} : { certificateAuthority: route.certificateAuthority }),
-    route: true,
-  });
+  const { url, certificateAuthority } = route.value;
+  return ok(
+    Response.json({
+      base: url,
+      path: input.path,
+      tenantId: caller.tenant.id,
+      ...(certificateAuthority === null ? {} : { certificateAuthority }),
+      route: true,
+    }),
+  );
 }

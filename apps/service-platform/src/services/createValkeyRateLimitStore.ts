@@ -1,3 +1,4 @@
+import { err, ok } from "@fundusstack/core";
 import type { Valkey } from "iovalkey";
 import type { RateLimitStore } from "../interfaces/RateLimitStore.ts";
 
@@ -16,13 +17,17 @@ export function createValkeyRateLimitStore(valkey: Valkey): RateLimitStore {
       const results = await valkey.multi().incr(key).pexpire(key, input.windowMs, "NX").pttl(key).exec();
       const [counted, , remaining] = results ?? [];
       if (counted === undefined || remaining === undefined || counted[0] !== null || remaining[0] !== null) {
-        throw counted?.[0] ?? remaining?.[0] ?? new Error("Valkey did not count the request.");
+        return err({
+          code: "internal",
+          detail: "The request could not be completed.",
+          cause: counted?.[0] ?? remaining?.[0] ?? new Error("Valkey did not count the request."),
+        });
       }
       const ttl = Number(remaining[1]);
-      return {
+      return ok({
         requests: Number(counted[1]),
         resetAt: input.now + (ttl > 0 ? ttl : input.windowMs),
-      };
+      });
     },
   };
 }

@@ -1,4 +1,7 @@
+import { type IResult, ok } from "@fundusstack/core";
 import { installationKeyOwner } from "@fundusstack/secrets";
+import type { RequestError } from "@fundusstack/server";
+import { runTransaction } from "../repositories/runTransaction.ts";
 import { sql } from "drizzle-orm";
 import { createSigningKey } from "./createSigningKey.ts";
 import type { SigningContext } from "../interfaces/SigningContext.ts";
@@ -12,11 +15,15 @@ import { signingKeySetOf } from "./signingKeySetOf.ts";
 /**
  * Creates the first or the next signing key when it is due and deletes
  * keys that left the JWKS, under an advisory lock so that replicas doing
- * this at the same time create one key. Returns the keys afterwards.
+ * this at the same time create one key. Returns the keys afterwards; a key
+ * that cannot be encrypted rolls back.
  */
-export async function rotateSigningKeys(context: SigningContext, now: number): Promise<SigningKeyRow[]> {
+export async function rotateSigningKeys(
+  context: SigningContext,
+  now: number,
+): Promise<IResult<SigningKeyRow[], RequestError>> {
   const keyRing = await context.dataKeys.keyRingOf(installationKeyOwner);
-  return context.database.transaction(async (transaction) => {
+  return runTransaction(context.database, async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${signingKeyLockKey})`);
     const rows = await listSigningKeys(transaction);
     const set =
@@ -28,12 +35,14 @@ export async function rotateSigningKeys(context: SigningContext, now: number): P
             rotationMs: context.config.durations.signingKeyRotation,
             jwksMaxAgeMs: context.config.durations.jwksMaxAge,
           });
-    if (set !== undefined && !set.rotationDue) return rows;
-    await insertSigningKey(transaction, await createSigningKey(keyRing, new Date(now)));
+    if (set !== undefined && !set.rotationDue) return ok(rows);
+    const created = await createSigningKey(keyRing, new Date(now));
+    if (!created.isOk) return created;
+    await insertSigningKey(transaction, created.value);
     await deleteSigningKeys(
       transaction,
       (set?.retired ?? []).map((row) => row.id),
     );
-    return listSigningKeys(transaction);
+    return ok(await listSigningKeys(transaction));
   });
 }

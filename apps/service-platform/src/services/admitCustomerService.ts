@@ -1,7 +1,7 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
-import { requestTenantOf } from "./requestTenantOf.ts";
 
 /**
  * The admission of a call to a customer service (`/api/x-<name>/…`) of the
@@ -16,15 +16,19 @@ import { requestTenantOf } from "./requestTenantOf.ts";
 export async function admitCustomerService(
   caller: RequestContext,
   input: { readonly slug: string; readonly path: string },
-): Promise<Response> {
-  const service = (await lookupCustomerServices(caller)).find((candidate) => candidate.slug === input.slug);
-  if (service?.status !== "active") {
-    throw new FundusError("not_found", `No operation has the path ${caller.url.pathname}.`, { status: 404 });
+): Promise<IResult<Response, RequestError>> {
+  const services = await lookupCustomerServices(caller);
+  if (!services.isOk) return services;
+  const service = services.value.find((candidate) => candidate.slug === input.slug);
+  if (service?.status !== "active" || caller.tenant === undefined) {
+    return err({ code: "not_found", detail: `No operation has the path ${caller.url.pathname}.` });
   }
-  return Response.json({
-    base: service.url,
-    path: input.path,
-    tenantId: requestTenantOf(caller).id,
-    certificateAuthority: service.certificateAuthority,
-  });
+  return ok(
+    Response.json({
+      base: service.url,
+      path: input.path,
+      tenantId: caller.tenant.id,
+      certificateAuthority: service.certificateAuthority,
+    }),
+  );
 }

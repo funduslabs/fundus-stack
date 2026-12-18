@@ -1,4 +1,5 @@
-import { createLogger } from "@fundusstack/core";
+import { createLogger, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerOptions } from "@fundusstack/mtls";
 import packageJson from "../../package.json" with { type: "json" };
 import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
@@ -12,8 +13,10 @@ import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
  * other request of such a client. Fails when the files cannot be read: a
  * platform configured for TLS never serves plain HTTP.
  */
-export function serverTlsOptionsOf(config: PlatformConfig): IMtlsServerOptions | undefined {
-  if (config.http.tls === undefined) return undefined;
+export function serverTlsOptionsOf(
+  config: PlatformConfig,
+): IResult<IMtlsServerOptions | undefined, RequestError> {
+  if (config.http.tls === undefined) return ok(undefined);
   const logger = createLogger({
     level: config.logLevel,
     service: { name: "service-platform", version: packageJson.version },
@@ -22,7 +25,12 @@ export function serverTlsOptionsOf(config: PlatformConfig): IMtlsServerOptions |
     files: config.http.tls,
     onReloadFailure: (error) => logger.warn("tls files cannot be read again", { code: error.code }),
   });
-  if (!identity.isOk)
-    throw new Error(`platform.http.tls: ${identity.error.detail}`, { cause: identity.error.cause });
-  return createMtlsServerOptions({ identity: identity.value, shouldRejectInHandshake: false });
+  if (!identity.isOk) {
+    return err({
+      code: "invalid_config",
+      detail: `platform.http.tls: ${identity.error.detail}`,
+      cause: identity.error.cause,
+    });
+  }
+  return ok(createMtlsServerOptions({ identity: identity.value, shouldRejectInHandshake: false }));
 }

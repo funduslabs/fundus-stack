@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
@@ -14,12 +16,14 @@ import { findCustomerServiceOfAccount } from "../repositories/findCustomerServic
 export async function producingServiceOf(
   context: RequestContext,
   input: ServiceAccountIdInput,
-): Promise<string | undefined> {
+): Promise<IResult<string | undefined, RequestError>> {
   const product = findRegisteredProduct(context, input.serviceAccountId);
-  if (product !== undefined) return product.slug;
+  if (product !== undefined) return ok(product.slug);
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   const customerService = await withTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: tenant.value.id,
     work: (transaction) => findCustomerServiceOfAccount(transaction, input),
   });
-  return customerService?.slug;
+  return ok(customerService?.slug);
 }

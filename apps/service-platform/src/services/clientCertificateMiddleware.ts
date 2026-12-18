@@ -1,7 +1,7 @@
-import { FundusError } from "@fundusstack/core";
-import { toHttpError } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { type RequestError, toHttpError } from "@fundusstack/server";
 import { peerCommonNameOf } from "@fundusstack/mtls";
-import type { Middleware } from "nitro/h3";
+import type { H3Event, Middleware } from "nitro/h3";
 import { z } from "zod";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
@@ -28,31 +28,39 @@ const requestBodySchema = z.object({ tenantId: z.uuid(), request: z.string().min
  */
 export const clientCertificateMiddleware: Middleware = async (event, next) => {
   if (event.url.pathname !== CLIENT_CERTIFICATE_PATH) return next();
+  const answer = await signForGateway(event);
+  return answer.isOk ? answer.value : toHttpError(answer.error);
+};
+
+/** The answer to the gateway's request for a client certificate. */
+async function signForGateway(event: H3Event): Promise<IResult<Response, RequestError>> {
   const context = readRequestContext(event);
-  if (context.config.http.tls === undefined) {
-    throw new FundusError("not_found", "Client certificates need platform.http.tls.", { status: 404 });
+  if (!context.isOk) return context;
+  if (context.value.config.http.tls === undefined) {
+    return err({ code: "not_found", detail: "Client certificates need platform.http.tls." });
   }
   const isGateway =
     peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME &&
     event.req.headers.get("x-fundus-admission") === "1";
-  if (!isGateway) {
-    throw new FundusError("forbidden", "Only service-gateway asks for client certificates.", { status: 403 });
-  }
+  if (!isGateway)
+    return err({ code: "forbidden", detail: "Only service-gateway asks for client certificates." });
   if (event.req.method !== "POST") {
-    throw new FundusError("method_not_allowed", `${event.req.method} is not allowed here.`, {
-      status: 405,
-      details: { headers: { allow: "POST" } },
+    return err({
+      code: "method_not_allowed",
+      detail: `${event.req.method} is not allowed here.`,
+      headers: { allow: "POST" },
     });
   }
-  const body = requestBodySchema.safeParse(await event.req.json().catch(() => undefined));
+  const json = await attempt<unknown>(() => event.req.json());
+  const body = requestBodySchema.safeParse(json.isOk ? json.value : undefined);
   if (!body.success) {
-    throw new FundusError("invalid_request", "The body must hold a tenant and a certificate request.", {
-      status: 400,
-    });
+    return err({ code: "invalid_request", detail: "The body must hold a tenant and a certificate request." });
   }
-  const tenant = await findTenantById(context, { tenantId: body.data.tenantId });
-  if (tenant?.status !== "active") throw new FundusError("not_found", "No such tenant.", { status: 404 });
-  const certificate = await context.httpOperations.signTenantClientCertificate(context, body.data);
-  if (!certificate.isOk) throw toHttpError(certificate.error);
-  return Response.json({ certificate: certificate.value });
-};
+  const tenant = await findTenantById(context.value, { tenantId: body.data.tenantId });
+  if (tenant?.status !== "active") return err({ code: "not_found", detail: "No such tenant." });
+  const certificate = await context.value.httpOperations.signTenantClientCertificate(
+    context.value,
+    body.data,
+  );
+  return certificate.isOk ? ok(Response.json({ certificate: certificate.value })) : certificate;
+}

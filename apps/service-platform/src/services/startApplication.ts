@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { attempt, ok } from "@fundusstack/core";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
@@ -33,11 +34,13 @@ export function startApplication(context: ApplicationContext, input: StartInput)
     signal,
     run: async () => {
       await migrateDatabase(context.config);
-      await assertApplicationRole(context);
+      return assertApplicationRole(context);
     },
   }).then(() => {
     if (signal.aborted) return;
-    dispatcher = startOutboxDispatcher(context);
+    const started = startOutboxDispatcher(context);
+    if (started.isOk) dispatcher = started.value;
+    else context.logger.error("outbox dispatcher not started", { error: started.error });
     workers = input.workers.map((start) => start(context));
   });
   const rewrap = database.then(() =>
@@ -45,7 +48,10 @@ export function startApplication(context: ApplicationContext, input: StartInput)
       name: "data key rewrap",
       step: { done: false },
       signal,
-      run: () => input.rewrapDataKeys(context),
+      run: async () => {
+        await input.rewrapDataKeys(context);
+        return ok(undefined);
+      },
     }),
   );
   const products = database
@@ -59,6 +65,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
           await input.applySetup(context);
           await input.syncEnabledProducts(context);
           await input.syncOperators(context);
+          return ok(undefined);
         },
       }),
     )
@@ -81,12 +88,12 @@ async function refreshPeriodically(
   options: { readonly input: StartInput; readonly signal: AbortSignal },
 ): Promise<void> {
   while (!options.signal.aborted) {
-    await sleep(context.config.durations.manifestRefresh, undefined, { signal: options.signal }).catch(
-      () => {},
+    // Shutdown aborts the wait; the loop then ends.
+    await attempt(() =>
+      sleep(context.config.durations.manifestRefresh, undefined, { signal: options.signal }),
     );
     if (options.signal.aborted) return;
-    await options.input.refreshProducts(context).catch((error: unknown) => {
-      context.logger.warn("refreshing the products failed", { error });
-    });
+    const refreshed = await attempt(() => options.input.refreshProducts(context));
+    if (!refreshed.isOk) context.logger.warn("refreshing the products failed", { error: refreshed.error });
   }
 }

@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
@@ -18,13 +20,15 @@ import { isProductEnabled } from "./isProductEnabled.ts";
 export async function lookupGatewayRoute(
   context: RequestContext,
   input: GatewayRouteAudience,
-): Promise<GatewayRoute | undefined> {
-  const tenantId = requestTenantOf(context).id;
-  if (findRegisteredProduct(context, input.service) === undefined) return undefined;
-  if (!(await isProductEnabled(context, { tenantId, product: input.service }))) return undefined;
+): Promise<IResult<GatewayRoute | undefined, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  if (findRegisteredProduct(context, input.service) === undefined) return ok(undefined);
+  if (!(await isProductEnabled(context, { tenantId, product: input.service }))) return ok(undefined);
   const route = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findGatewayRouteOfTarget(transaction, input),
   });
-  return route?.isEnabled === true ? route : undefined;
+  return ok(route?.isEnabled === true ? route : undefined);
 }

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { toHttpError } from "@fundusstack/server";
 import { isAuthorizedPeer } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "./readApplicationContext.ts";
@@ -21,7 +21,5 @@ export const peerCertificateMiddleware: Middleware = async (event, next) => {
   if (readApplicationContext(event).config.http.tls === undefined) return next();
   const isProbe = HEALTH_PATHS.has(event.url.pathname) && ["GET", "HEAD"].includes(event.req.method);
   if (isProbe || isAuthorizedPeer(event.req.runtime?.node?.req.socket)) return next();
-  throw new FundusError("forbidden", "A client certificate of the installation is required.", {
-    status: 403,
-  });
+  return toHttpError({ code: "forbidden", detail: "A client certificate of the installation is required." });
 };

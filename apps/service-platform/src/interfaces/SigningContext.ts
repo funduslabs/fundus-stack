@@ -1,3 +1,4 @@
+import type { Logger } from "@fundusstack/core";
 import type { ThrowingDataKeys } from "./ThrowingDataKeys.ts";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { DatabaseContext } from "./DatabaseContext.ts";
@@ -13,4 +14,6 @@ export interface SigningContext extends DatabaseContext {
   readonly config: PlatformConfig;
   /** This replica's copy of the keys. */
   readonly signingKeyCache: SigningKeyCache;
+  /** Where a failure to load the keys is logged. */
+  readonly logger: Logger;
 }

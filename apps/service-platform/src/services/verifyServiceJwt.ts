@@ -27,9 +27,11 @@ export async function verifyServiceJwt(
     platformUrl: args.origin,
     jwksRefreshIntervalMs: 0,
     fetchJson: async () => {
-      const { published } = await loadSigningKeySet(context, reload);
+      const set = await loadSigningKeySet(context, reload);
       reload = "reload";
-      return { keys: published.map((row) => row.publicJwk) };
+      // Without keys the JWT is not valid, as when the lookup failed.
+      if (!set.isOk) context.logger.warn("signing keys not loaded", { error: set.error });
+      return { keys: set.isOk ? set.value.published.map((row) => row.publicJwk) : [] };
     },
   });
   const verification = await verify(args.token);

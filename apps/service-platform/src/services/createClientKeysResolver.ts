@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import { createLocalJWKSet, errors, type JWTVerifyGetKey } from "jose";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { fetchClientJwks } from "./fetchClientJwks.ts";
@@ -25,13 +26,13 @@ export function createClientKeysResolver(context: RequestContext, source: Client
   return async (header, token) => {
     if (jwksUri === null) return keyOf(jwks ?? { keys: [] })(header, token);
     const cached = await cachedKeysOf(context, jwksUri);
-    try {
-      return await keyOf(cached.jwks)(header, token);
-    } catch (error) {
-      const isStale = Date.now() - cached.fetchedAt >= REFETCH_AFTER_MS;
-      if (!(error instanceof errors.JWKSNoMatchingKey) || !isStale) throw error;
-      return keyOf((await refetch(context, jwksUri)).jwks)(header, token);
-    }
+    const found = await attempt(() => keyOf(cached.jwks)(header, token));
+    if (found.isOk) return found.value;
+    const isStale = Date.now() - cached.fetchedAt >= REFETCH_AFTER_MS;
+    // jose's own error again, which is what `jwtVerify` fails with.
+    if (!(found.error instanceof errors.JWKSNoMatchingKey) || !isStale)
+      return keyOf(cached.jwks)(header, token);
+    return keyOf((await refetch(context, jwksUri)).jwks)(header, token);
   };
 }
 
@@ -47,10 +48,19 @@ async function cachedKeysOf(context: RequestContext, url: string): Promise<Cache
   return isFresh ? cached : refetch(context, url);
 }
 
-/** Fetches the keys of a URL and caches them, dropping the oldest entry when full. */
+/**
+ * Fetches the keys of a URL and caches them, dropping the oldest entry when
+ * full. Keys that cannot be fetched are logged and count as none, so the
+ * assertion is refused.
+ */
 async function refetch(context: RequestContext, url: string): Promise<CachedClientJwks> {
   const { allowedPrivateAddresses } = context.config.oauth.jwksUri;
-  const entry = { jwks: await fetchClientJwks({ url, allowedPrivateAddresses }), fetchedAt: Date.now() };
+  const fetched = await fetchClientJwks({ url, allowedPrivateAddresses });
+  if (!fetched.isOk) {
+    context.logger.warn("keys of a client not fetched", { error: fetched.error });
+    return { jwks: { keys: [] }, fetchedAt: 0 };
+  }
+  const entry = { jwks: fetched.value, fetchedAt: Date.now() };
   const oldest = context.clientKeysCache.keys().next().value;
   if (context.clientKeysCache.size >= MAX_ENTRIES && oldest !== undefined)
     context.clientKeysCache.delete(oldest);
