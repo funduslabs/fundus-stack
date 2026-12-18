@@ -27,7 +27,7 @@ in step.
 | Response validation | On in the test configuration: every successful response is validated against the operation's zod schema                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | OpenAPI snapshot    | `pnpm openapi:check` (CI) exports `/_openapi.json` to `openapi/v1.json` and fails on a diff                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Route metadata      | The export fails on a missing `operationId`, tag or `x-fundus-protocol` and on a duplicate `operationId`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Event declarations  | The export fails when the root `x-fundus-events` (in `_openapi/events.get.ts`) lacks a type an operation publishes, or `x-fundus-consumes` or `x-fundus-mcp-tools` is missing on the operation of its protocol or set on another                                                                                                                                                                                                                                                                                                                      |
+| Event declarations  | The export fails when the root `x-fundus-events` (in `openapi/components.json`) lacks a type an operation publishes, or `x-fundus-consumes` or `x-fundus-mcp-tools` is missing on the operation of its protocol or set on another                                                                                                                                                                                                                                                                                                                     |
 | Reads and writes    | The export fails on a list without `page[size]`, `page[after]` and `page[before]`, a single-resource `GET` without `ETag` (`scripts/findReadProblems.ts`), and a single-resource `PATCH` or `DELETE` without a required `If-Match` and `412`, unless it is a `DELETE` that ends access and declares `x-fundus-ends-access: true`: it accepts `If-Match` without requiring it, documents `412` and no `428` (`scripts/findWriteProblems.ts`, policy 08 § 8.5 (7), § 8.10 (4))                                                                          |
 | Paths and names     | The export fails on a path outside `/api/platform/v1/` and `/.well-known/`, a segment that is not lowercase kebab-case, a collection segment other than the resource `type`, a path parameter other than `{id}` for the addressed resource and `{<type>Id}` for a parent, and an `operationId` whose verb is not `list`, `get`, `create`, `update`, `delete`, `add` (a relationship) or the command of the path (`scripts/findPathProblems.ts`, policy 08 § 8.2 (1), § 8.5 (1), § 8.6 (1) and (4)). A creation is compared with the `type` it is sent |
 | API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -49,12 +49,11 @@ pnpm openapi:check     # export, then fail on a diff (turbo builds first)
 `scripts/exportOpenApi.ts` starts the built service with a configuration
 whose PostgreSQL, SpiceDB and Valkey cannot be reached (the document needs
 none of them), fetches `/_openapi.json` and stops it again. The snapshot
-leaves out every path starting with `/_` (Nitro's `/_openapi.json` and the
-component carriers); every other path is a route and must have an
+leaves out every path starting with `/_` (Nitro's `/_openapi.json`); every
+other path is a route and must have an
 `operationId` and a tag. An operation below `/.well-known/`, or one that
 does not speak JSON:API, must name its protocol in `x-fundus-protocol`
-(`scripts/findProtocolProblems.ts`, which lists the paths that are not
-JSON:API yet: FUN-250 and FUN-251). It replaces Nitro's local server with
+(`scripts/findProtocolProblems.ts`). It replaces Nitro's local server with
 `https://{tenantHost}`, and sorts paths and component names; the file is
 then formatted with `oxfmt`. Commit `openapi/v1.json` with every change to
 route metadata: the diff is the contract change reviewers see. Nitro does
@@ -481,13 +480,12 @@ The template for a new operation is
    `security`, `x-fundus-permission`, `x-fundus-events`. Literals only: no
    identifiers, spreads, template strings, calls or negative numbers; Nitro
    drops them silently. Check the result in `/_openapi.json` of a build.
-4. **Components** (`$ref: "#/components/..."`) live in the
-   `$global.components` of routes in `src/routes/_openapi/` that only
-   carry them and answer `404`; Nitro merges them all. Components of one
-   module's operations go into `_openapi/<module>.get.ts` (zod twin in
-   `src/modules/<module>/schemas/`), those of several modules and the
-   security schemes into `_openapi/components.get.ts` (zod twin in
-   `src/schemas/`).
+4. **Components** (`$ref: "#/components/..."`) live in
+   `openapi/components.json`, not in a route: the middleware
+   `src/middleware/02.openApiComponents.ts` adds them to the document Nitro
+   builds at `/_openapi.json`. The zod twin of a component of one module's
+   operations is in `src/modules/<module>/schemas/`, that of a component of
+   several modules in `src/schemas/`.
 5. **Middleware:** `...operationMiddleware({ operationId, servers, security,
    errorFormat? })` (`servers` and `security` as in the metadata), then
    `idempotency()` for a creating `POST` with `Idempotency-Key`, and last
@@ -506,7 +504,7 @@ The template for a new operation is
    `OperationResult`.
 
 A new event type, published by an operation or without a request, also goes
-into the root `x-fundus-events` of `_openapi/events.get.ts`.
+into the root `x-fundus-events` of `openapi/components.json`.
 
 Then write the operation's feature (`features/<tag>/<operationId>.feature`)
 with a scenario for every documented status, run the whole suite, and

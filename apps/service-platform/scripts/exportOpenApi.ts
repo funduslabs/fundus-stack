@@ -2,9 +2,9 @@
  * @file Writes the snapshot `openapi/v1.json`: starts the
  * built service (`pnpm build` first) with a configuration whose PostgreSQL,
  * SpiceDB and Valkey cannot be reached (`/_openapi.json` needs none of
- * them), fetches `/_openapi.json` and stops the service. The snapshot drops
- * Nitro's own paths and the component carriers (every path starting with
- * `/_`); every other path is a route of the service, so one without
+ * them), fetches `/_openapi.json` (with the components of
+ * `openapi/components.json`) and stops the service. The snapshot drops
+ * Nitro's own paths (every path starting with `/_`); every other path is a route of the service, so one without
  * metadata fails below. The proxy to the products (`/api/<slug>/…`) is a
  * Nitro middleware, not a route, and so not in the document. The export
  * replaces the local server Nitro puts at the top with the tenant host,
