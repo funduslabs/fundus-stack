@@ -6,6 +6,8 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { OpenEventStreamInput } from "../interfaces/OpenEventStreamInput.ts";
 import { toServerSentEvent } from "./toServerSentEvent.ts";
 import { reachesStream } from "./reachesStream.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 
 /** Encodes the text of the stream. */
 const encoder = new TextEncoder();
@@ -35,7 +37,7 @@ export async function openEventStream(
   const write = (text: string): void => {
     if (!closed) controller?.enqueue(encoder.encode(text));
   };
-  const stopListening = await context.realtime.listen({
+  const stopListening = await useRealtimeHub().listen({
     tenantId,
     listener: (event) => {
       if (!matchesEventType(patterns, event.type)) return;
@@ -71,7 +73,7 @@ export async function openEventStream(
       start: (streamController) => {
         controller = streamController;
         write(": connected\n\n");
-        heartbeat = setInterval(() => void beat(), context.config.durations.eventStreamHeartbeat);
+        heartbeat = setInterval(() => void beat(), usePlatformConfig().durations.eventStreamHeartbeat);
       },
       cancel: stop,
     }),
