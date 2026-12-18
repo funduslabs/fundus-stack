@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.25.2
+
+### Patch Changes
+
+- 93b8be9: The description of creating a webhook subscription says that deliveries leave through the way out of the gateway (FUN-191).
+
 ## 0.25.1
 
 ### Patch Changes

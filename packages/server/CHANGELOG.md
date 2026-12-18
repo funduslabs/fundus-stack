@@ -1,5 +1,11 @@
 # @fundusstack/server
 
+## 0.19.0
+
+### Minor Changes
+
+- e23b77d: `createWayOutFetch` takes `refusePrivateNetworks`: the gateway then refuses all private networks for that call and presents no client certificate of the tenant, for a URL someone without an account entered. `WAY_OUT_HEADERS.privateNetworks` names its header, `x-fundus-private-networks`.
+
 ## 0.18.3
 
 ### Patch Changes

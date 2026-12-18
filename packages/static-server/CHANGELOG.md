@@ -1,5 +1,11 @@
 # @fundusstack/static-server
 
+## 0.1.6
+
+### Patch Changes
+
+- d8d7c2a: The configuration type is `z.infer` of its schema (07 Code style § 7.7 (2)); the type is the same.
+
 ## 0.1.5
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # @fundusstack/events-server
 
+## 0.9.0
+
+### Minor Changes
+
+- 50535b5: Breaking: `postWebhook` posts only to subscribers the operator configured and checks no address; `WebhookRequest` loses `allowedPrivateAddresses` and `configuredByOperator`. An endpoint a tenant entered must leave through the way out of `service-gateway` (`createWayOutFetch` of `@fundusstack/server`, policy § 9.5 (6)).
+
+### Patch Changes
+
+- Updated dependencies [93b8be9]
+- Updated dependencies [e23b77d]
+  - @fundusstack/platform-sdk@0.25.2
+  - @fundusstack/server@0.19.0
+
 ## 0.8.14
 
 ### Patch Changes
