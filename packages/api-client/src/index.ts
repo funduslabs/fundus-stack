@@ -5,13 +5,13 @@
  * are read and checked, filters and list queries are built, and lists are
  * iterated page by page; the module transport `moduleFetch` is shared too.
  */
-export { createJsonApiClient } from "./createJsonApiClient.ts";
-export { filterQuery } from "./http/filterQuery.ts";
-export { jsonApiAccept } from "./http/jsonApiAccept.ts";
-export { listQuery } from "./http/listQuery.ts";
-export { readRetryAfter } from "./http/readRetryAfter.ts";
-export { signalOption } from "./http/signalOption.ts";
-export { toErrorResponse } from "./http/toErrorResponse.ts";
+export { createJsonApiClient } from "./services/createJsonApiClient.ts";
+export { filterQuery } from "./services/filterQuery.ts";
+export { jsonApiAccept } from "./constants/jsonApiAccept.ts";
+export { listQuery } from "./services/listQuery.ts";
+export { readRetryAfter } from "./services/readRetryAfter.ts";
+export { signalOption } from "./services/signalOption.ts";
+export { toErrorResponse } from "./services/toErrorResponse.ts";
 export type { ApiError } from "./interfaces/ApiError.ts";
 export type { ApiErrorObject } from "./interfaces/ApiErrorObject.ts";
 export type { FetchFunction } from "./interfaces/FetchFunction.ts";
@@ -26,4 +26,4 @@ export type { RequestOptions } from "./interfaces/RequestOptions.ts";
 export type { ResourcePage } from "./interfaces/ResourcePage.ts";
 export type { ResourceReading } from "./interfaces/ResourceReading.ts";
 export type { SortedListInput } from "./interfaces/SortedListInput.ts";
-export { moduleFetch } from "./transports/moduleFetch.ts";
+export { moduleFetch } from "./services/moduleFetch.ts";

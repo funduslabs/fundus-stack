@@ -3,9 +3,9 @@ import type { ApiError } from "../interfaces/ApiError.ts";
 import type { JsonApiAnswer } from "../interfaces/JsonApiAnswer.ts";
 import type { ResourcePage } from "../interfaces/ResourcePage.ts";
 import { answerOf } from "./answerOf.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
+import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { nextCursor } from "./nextCursor.ts";
-import { toServiceError } from "./toServiceError.ts";
+import { toServiceError } from "../errors/toServiceError.ts";
 
 /**
  * One page of a list: each item of `data` read with `toItem`, and the

@@ -1,7 +1,7 @@
 import { type IErrorCode, isErrorCode } from "@fundusstack/core";
 import type { ApiError } from "../interfaces/ApiError.ts";
 import type { ErrorObject } from "../interfaces/ErrorObject.ts";
-import { readRetryAfter } from "./readRetryAfter.ts";
+import { readRetryAfter } from "../services/readRetryAfter.ts";
 
 /** The code of an error answer without an error document, by its status. */
 const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
