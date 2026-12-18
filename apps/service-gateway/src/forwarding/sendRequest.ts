@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import { usePlainAgents } from "../clients/usePlainAgents.ts";
 
 /**
  * Sends the request and resolves with the answer as soon as its status and
@@ -32,7 +33,9 @@ export function sendRequest(input: {
   if (input.agent !== undefined && !isHttps) {
     return Promise.reject(new Error("Plain HTTP is refused: a server of a tenant is reached over TLS."));
   }
-  const agent = isHttps ? (input.agent ?? input.transport.agent()) : undefined;
+  const agent = isHttps
+    ? (input.agent ?? input.transport.agent() ?? usePlainAgents().https)
+    : usePlainAgents().http;
   // `node:http` takes an IPv6 address without the brackets of a URL.
   const hostname = input.base.hostname.replace(/^\[(.*)\]$/u, "$1");
   return new Promise((resolve, reject) => {
@@ -42,7 +45,7 @@ export function sendRequest(input: {
       // client's Host, which the request keeps for service-platform. An IP
       // address is no server name (RFC 6066) and is checked as it is.
       ...(isHttps && isIP(hostname) === 0 ? { servername: hostname } : {}),
-      ...(agent === undefined ? {} : { agent }),
+      agent,
       protocol: input.base.protocol,
       hostname,
       ...(input.base.port === "" ? {} : { port: input.base.port }),
