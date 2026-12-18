@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.42.1
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/api-client`, `@fundusstack/events-server`, `@fundusstack/platform-sdk`.
+- Updated dependencies [981731b]
+  - @fundusstack/events-server@0.10.3
+
 ## 0.42.0
 
 ### Minor Changes
