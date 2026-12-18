@@ -1,10 +1,10 @@
-export { MODULE_TESTS, defineModuleTestConfig, type ModuleTestConfigOptions } from "./moduleTestConfig.ts";
-export {
-  expect,
-  expectAccessible,
-  type ExpectAccessibleOptions,
-  openStory,
-  storyArgCalls,
-  test,
-  updateStoryArgs,
-} from "./moduleTest.ts";
+export { expect } from "playwright/test";
+export { defineModuleTestConfig } from "./config/defineModuleTestConfig.ts";
+export { MODULE_TESTS } from "./constants/MODULE_TESTS.ts";
+export type { ExpectAccessibleOptions } from "./interfaces/ExpectAccessibleOptions.ts";
+export type { ModuleTestConfigOptions } from "./interfaces/ModuleTestConfigOptions.ts";
+export { expectAccessible } from "./services/expectAccessible.ts";
+export { openStory } from "./services/openStory.ts";
+export { storyArgCalls } from "./services/storyArgCalls.ts";
+export { test } from "./services/test.ts";
+export { updateStoryArgs } from "./services/updateStoryArgs.ts";
