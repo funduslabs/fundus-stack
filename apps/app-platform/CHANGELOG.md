@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.15.9
+
+### Patch Changes
+
+- e14a7e7: The organization settings live in the tenancy domain (`src/modules/tenancy/`) and follow policy 07: one export per file, their texts in the domain's locales, and the read and the save, with `If-Match`, in TanStack Query hooks. The home, not-found and startup pages are shared components in `src/components/`, and `src/pages/` is gone. The permission to manage the organization is a shared constant.
+- 4d38bc0: The webhook list, the page of one subscription with its delivery log and the dialogs that create a webhook and show its secret live in the webhooks domain (`src/modules/webhooks/`) and follow policy 07: one export per file, their texts in the domain's locales, and every request in a TanStack Query hook. Creating a webhook and rotating its secret still keep the secret out of every cache. The permission to manage webhooks and the path of their list are shared constants.
+
 ## 0.15.8
 
 ### Patch Changes
