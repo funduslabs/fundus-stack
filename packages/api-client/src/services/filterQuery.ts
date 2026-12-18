@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { ApiError } from "../interfaces/ApiError.ts";
-import { badRequest } from "./badRequest.ts";
+import { badRequest } from "../errors/badRequest.ts";
 
 /**
  * The `filter[…]` parameters of a list: list values joined with commas,

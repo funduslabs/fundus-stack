@@ -2,8 +2,8 @@ import { err, type IResult } from "@fundusstack/core";
 import type { ApiError } from "../interfaces/ApiError.ts";
 import type { JsonApiAnswer } from "../interfaces/JsonApiAnswer.ts";
 import { answerOf } from "./answerOf.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
-import { toServiceError } from "./toServiceError.ts";
+import { malformedAnswer } from "../errors/malformedAnswer.ts";
+import { toServiceError } from "../errors/toServiceError.ts";
 
 /**
  * The `data` of a JSON:API document, read with the SDK's own `toItem`.

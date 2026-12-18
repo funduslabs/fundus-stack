@@ -1,15 +1,15 @@
-import { answerOf } from "./http/answerOf.ts";
-import { listOperations } from "./http/listOperations.ts";
-import { malformedAnswer } from "./http/malformedAnswer.ts";
-import { nextCursor } from "./http/nextCursor.ts";
-import { reachService } from "./http/reachService.ts";
-import { readDocument } from "./http/readDocument.ts";
-import { readPages } from "./http/readPages.ts";
-import { readResourcePage } from "./http/readResourcePage.ts";
-import { toResource } from "./http/toResource.ts";
-import { toServiceError } from "./http/toServiceError.ts";
-import type { JsonApiClient } from "./interfaces/JsonApiClient.ts";
-import type { JsonApiClientInput } from "./interfaces/JsonApiClientInput.ts";
+import { answerOf } from "./answerOf.ts";
+import { listOperations } from "./listOperations.ts";
+import { malformedAnswer } from "../errors/malformedAnswer.ts";
+import { nextCursor } from "./nextCursor.ts";
+import { reachService } from "./reachService.ts";
+import { readDocument } from "./readDocument.ts";
+import { readPages } from "./readPages.ts";
+import { readResourcePage } from "./readResourcePage.ts";
+import { toResource } from "./toResource.ts";
+import { toServiceError } from "../errors/toServiceError.ts";
+import type { JsonApiClient } from "../interfaces/JsonApiClient.ts";
+import type { JsonApiClientInput } from "../interfaces/JsonApiClientInput.ts";
 
 /**
  * The JSON:API client core of one service's SDK, every error naming the

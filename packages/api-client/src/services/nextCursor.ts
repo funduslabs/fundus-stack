@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { ApiError } from "../interfaces/ApiError.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
+import { malformedAnswer } from "../errors/malformedAnswer.ts";
 
 /**
  * The `page[after]` cursor of a `links.next` URL.

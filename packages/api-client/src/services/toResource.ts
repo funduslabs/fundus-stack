@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { ApiError } from "../interfaces/ApiError.ts";
 import type { ResourceReading } from "../interfaces/ResourceReading.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
+import { malformedAnswer } from "../errors/malformedAnswer.ts";
 
 /**
  * A resource object of the expected `type` as its attributes and `id`.
