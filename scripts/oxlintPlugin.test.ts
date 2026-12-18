@@ -355,18 +355,6 @@ void describe("fundus/names", () => {
     deepStrictEqual(lines("package-x/src/interfaces/ICreateUserArgs.ts", source), [2, 3, 4]);
   });
 
-  void it("requires an exported function's arguments interface to be named after it", () => {
-    const source = [
-      "export function createUser(args: ICreateUserArgs): void {}",
-      "export function deleteUser(args: ICreateUserArgs): void {}",
-      "export const readUser = (args: IReadUserArgs): void => {};",
-      "export const listUsers = (args: IReadUserArgs): void => {};",
-      "function helper(args: ICreateUserArgs): void {}",
-      "",
-    ].join("\n");
-    deepStrictEqual(lines("package-x/src/services/createUser.ts", source), [2, 4]);
-  });
-
   void it("requires T<Name> for type parameters, but not for keys of mapped types or inferred types", () => {
     const source = [
       "export function first<TValue>(values: readonly TValue[]): TValue | undefined {",

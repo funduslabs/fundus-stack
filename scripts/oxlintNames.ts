@@ -3,8 +3,9 @@
 // written (a `boolean` annotation, a boolean literal, `!x`, a comparison or `z.boolean()`); a name that a standard
 // or a third party fixes is exempted with a disable comment that names it.
 //
-// fundus/names: interfaces and type aliases are named `I<Name>`, arguments interfaces `I<Function>Args` and never
-// `…Input`, `…Options`, `…Params`, type parameters `T<Name>`, module-level constants of literals in UPPER_SNAKE_CASE,
+// fundus/names: interfaces and type aliases are named `I<Name>`, and an arguments interface never ends in `…Input`,
+// `…Options` or `…Params` (whether `I<X>Args` names the right function needs the types, so the count of FUN-269
+// checks it), type parameters `T<Name>`, module-level constants of literals in UPPER_SNAKE_CASE,
 // and booleans start with `is`, `has`, `can` or `should`.
 // fundus/types: a type alias is one of the kinds of § 7.7 (1), interface properties and arrays in interfaces and
 // parameters are `readonly` (§ 7.7 (3)), and interfaces and type aliases lie in `interfaces/` (§ 7.2 (2)).
@@ -216,22 +217,6 @@ function isModuleLevel(declaration: Node): boolean {
   );
 }
 
-/** The name of the function a parameter belongs to: a declaration, or a function assigned to a variable or property. */
-function functionNameOf(fn: Node): string | undefined {
-  const own = nameOf(childOf(fn, "id")) ?? nameOf(childOf(fn, "key"));
-  if (own !== undefined) return own;
-  const holder = fn.parent;
-  if (holder?.type === "VariableDeclarator") return nameOf(childOf(holder, "id"));
-  if (holder?.type === "Property" || holder?.type === "MethodDefinition")
-    return nameOf(childOf(holder, "key"));
-  if (holder?.type === "TSTypeAnnotation" && holder.parent?.type === "TSPropertySignature") {
-    return nameOf(childOf(holder.parent, "key"));
-  }
-  return undefined;
-}
-
-const upperFirst = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
-
 /** Reports a boolean whose name lacks the prefix of § 7.6 (3). */
 function checkBoolean(context: Context, node: Node, name: string | undefined): void {
   if (name === undefined || BOOLEAN_NAME.test(name)) return;
@@ -239,36 +224,6 @@ function checkBoolean(context: Context, node: Node, name: string | undefined): v
     node,
     message: `The boolean ${name} must start with is, has, can or should (07 Code style § 7.6 (3)).`,
   });
-}
-
-/** Whether a function is exported: `export function` or `export const name = () => …`. */
-function isExported(fn: Node): boolean {
-  if (fn.parent?.type === "ExportNamedDeclaration") return true;
-  const declaration = fn.parent?.type === "VariableDeclarator" ? fn.parent.parent : undefined;
-  return declaration?.parent?.type === "ExportNamedDeclaration";
-}
-
-/**
- * Reports a parameter of an exported function typed by an arguments interface that is not named after it. A
- * helper in the same file may take the arguments of the function it serves, so only exported functions are checked.
- */
-function checkArgsParameter(context: Context, fn: Node): void {
-  if (!isExported(fn)) return;
-  const name = functionNameOf(fn);
-  for (const parameter of childrenOf(fn, "params")) {
-    const type = annotatedType(
-      parameter.type === "AssignmentPattern" ? (childOf(parameter, "left") ?? parameter) : parameter,
-    );
-    const typeName = type?.type === "TSTypeReference" ? dottedNameOf(childOf(type, "typeName")) : undefined;
-    if (typeName === undefined || !typeName.endsWith("Args") || name === undefined) continue;
-    const wanted = `I${upperFirst(name)}Args`;
-    if (typeName !== wanted) {
-      context.report({
-        node: parameter,
-        message: `The arguments of ${name} must be typed by ${wanted}, not ${typeName} (07 Code style § 7.6 (1), § 7.9 (2)).`,
-      });
-    }
-  }
 }
 
 /** Reports the parameters of a function whose written type is boolean. */
@@ -301,10 +256,7 @@ function checkTypeName(context: Context, node: Node): void {
 
 const names = {
   create(context: Context) {
-    const functionCheck = (fn: Node) => {
-      checkArgsParameter(context, fn);
-      checkBooleanParameters(context, fn);
-    };
+    const functionCheck = (fn: Node) => checkBooleanParameters(context, fn);
     return {
       TSInterfaceDeclaration: (node: Node) => checkTypeName(context, node),
       TSTypeAliasDeclaration: (node: Node) => checkTypeName(context, node),
