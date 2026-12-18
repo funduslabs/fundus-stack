@@ -406,6 +406,7 @@
         "packages/secrets/src/**",
         "packages/server/src/**",
         "packages/static-server/src/**",
+        "packages/testing/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
       ],
@@ -419,6 +420,16 @@
             "max": 200
           }
         ]
+      }
+    },
+    {
+      "files": [
+        "packages/testing/src/services/defineFakePlatformSteps.ts",
+        "packages/testing/src/services/postRelationshipUpdates.ts",
+        "packages/testing/src/services/startFakePlatform.ts"
+      ],
+      "rules": {
+        "max-lines": "off"
       }
     },
     {
