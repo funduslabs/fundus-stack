@@ -19,8 +19,10 @@ export async function listNotifications(
   query: ListNotificationsRequest["query"],
 ): Promise<IResult<{ page: ListPage<Notification>; reader: NotificationReader }, RequestError>> {
   const read = parseFilters(query)["read"]?.[0];
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {
-    tenantId: requestTenantOf(context).id,
+    tenantId: tenant.value.id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
       if (!reader.isOk) return reader;

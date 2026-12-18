@@ -1,5 +1,5 @@
 import type { ObjectReference } from "@fundusstack/authz";
-import { attempt, type EventAudience } from "@fundusstack/core";
+import type { EventAudience } from "@fundusstack/core";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -19,7 +19,7 @@ export async function isInAudience(context: RequestContext, entry: EventAudience
   const resource = entry.kind === "team" ? { type: "team", id: entry.id } : resourceOf(entry.resource);
   if (resource === undefined) return false;
   const permission = entry.kind === "team" ? "all_members" : entry.permission;
-  const allowed = await attempt(() => hasResourcePermission(context, { resource, permission }));
+  const allowed = await hasResourcePermission(context, { resource, permission });
   if (allowed.isOk) return allowed.value;
   context.logger.warn("audience of an event not checked", { error: allowed.error });
   return false;

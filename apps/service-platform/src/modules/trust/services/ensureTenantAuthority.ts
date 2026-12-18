@@ -41,7 +41,9 @@ export async function ensureTenantAuthority(
       });
       const pem = revealPrivateKey(created.privateKey);
       if (!pem.isOk) return err({ code: "internal", detail: pem.error.detail, cause: pem.error });
-      const privateKey = encryptSecret({ keyRing, plaintext: pem.value, associatedData });
+      const encrypted = encryptSecret({ keyRing, plaintext: pem.value, associatedData });
+      if (!encrypted.isOk) return encrypted;
+      const privateKey = encrypted.value;
       await insertTenantAuthority(transaction, { tenantId, certificate: created.certificate, privateKey });
       return ok(
         (await findTenantAuthority(transaction)) ?? {
@@ -53,7 +55,9 @@ export async function ensureTenantAuthority(
     },
   });
   if (!stored.isOk) return stored;
-  const key = readPrivateKey(decryptSecret({ keyRing, ciphertext: stored.value.privateKey, associatedData }));
+  const pem = decryptSecret({ keyRing, ciphertext: stored.value.privateKey, associatedData });
+  if (!pem.isOk) return pem;
+  const key = readPrivateKey(pem.value);
   if (!key.isOk) {
     return err({
       code: "internal",

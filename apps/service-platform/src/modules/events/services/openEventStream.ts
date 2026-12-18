@@ -1,5 +1,5 @@
-import { attempt } from "@fundusstack/core";
-import { splitList } from "@fundusstack/server";
+import { attempt, type IResult, ok } from "@fundusstack/core";
+import { type RequestError, splitList } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -24,8 +24,10 @@ const encoder = new TextEncoder();
 export async function openEventStream(
   context: RequestContext,
   input: OpenEventStreamInput,
-): Promise<ReadableStream<Uint8Array>> {
-  const tenantId = requestTenantOf(context).id;
+): Promise<IResult<ReadableStream<Uint8Array>, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
   const patterns = input.types === undefined ? ["*"] : splitList(input.types);
   let closed = false;
   let queue: Promise<void> = Promise.resolve();
@@ -64,12 +66,14 @@ export async function openEventStream(
     stop();
     controller?.close();
   };
-  return new ReadableStream<Uint8Array>({
-    start: (streamController) => {
-      controller = streamController;
-      write(": connected\n\n");
-      heartbeat = setInterval(() => void beat(), context.config.durations.eventStreamHeartbeat);
-    },
-    cancel: stop,
-  });
+  return ok(
+    new ReadableStream<Uint8Array>({
+      start: (streamController) => {
+        controller = streamController;
+        write(": connected\n\n");
+        heartbeat = setInterval(() => void beat(), context.config.durations.eventStreamHeartbeat);
+      },
+      cancel: stop,
+    }),
+  );
 }

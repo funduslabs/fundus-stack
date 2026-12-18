@@ -18,5 +18,7 @@ export async function notificationReaderOf(
   const userId = context.principal?.type === "user" ? context.principal.id : undefined;
   if (userId === undefined) return err({ code: "forbidden", detail: "Only a user has notifications." });
   const user = await findUserById(transaction, { userId });
-  return ok({ userId, language: user?.locale ?? requestTenantOf(context).defaultLocale });
+  if (user?.locale !== undefined && user.locale !== null) return ok({ userId, language: user.locale });
+  const tenant = requestTenantOf(context);
+  return tenant.isOk ? ok({ userId, language: tenant.value.defaultLocale }) : tenant;
 }
