@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * What a service delivered as an event, besides key and tenant.
@@ -7,7 +7,7 @@ export interface ReceivedEventPayload {
   /** Event type, `<namespace>.…`. */
   readonly type: string;
   /** Who caused it, as the service says. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** When it happened. */
   readonly occurredAt: string;
   /** Ids and a short summary. */

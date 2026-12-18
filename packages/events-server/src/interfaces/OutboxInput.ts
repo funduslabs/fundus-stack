@@ -1,4 +1,4 @@
-import type { EventAudience, EventEnvelope } from "@fundusstack/core";
+import type { IEventAudience, IEventEnvelope } from "@fundusstack/core";
 
 /**
  * What `defineOutbox` needs: where the product's outbox table is and how
@@ -17,5 +17,5 @@ export interface OutboxInput {
    */
   readonly reservationMs?: number;
   /** The realtime audience of an event (ADR G-0011 §8.7); without it events have none. */
-  readonly audienceOf?: (event: EventEnvelope) => readonly EventAudience[] | undefined;
+  readonly audienceOf?: (event: IEventEnvelope) => readonly IEventAudience[] | undefined;
 }

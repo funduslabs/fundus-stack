@@ -161,7 +161,7 @@ const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUse
 | `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page                                                 |
 | `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)                                         |
 | `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`                                                 |
-| `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }`                                |
+| `events.publish(event)`                  | `POST /events` with an outbox `IEventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }`                               |
 | `deletionConfirmations.get`, `.confirm`  | `GET /deletion-confirmations/{id}`, `POST /deletion-confirmations` (see Deletion)                                              |
 
 Reads take `consistency`: `{ kind: "full" }` or
@@ -332,7 +332,7 @@ out of caches (for example TanStack's mutation cache) once it was shown.
 
 ### Events
 
-`events.publish(event, { idempotencyKey? })` takes a `DeliverableEvent`: an `EventEnvelope` with object
+`events.publish(event, { idempotencyKey? })` takes a `DeliverableEvent`: an `IEventEnvelope` with object
 `data`, whose `type` starts with the product's slug. Every credential used for a
 delivery, a retry's included, must belong to the event's tenant, or nothing
 is sent; the actor goes with `type`, `id` and `act` only (events carry ids, not

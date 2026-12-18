@@ -15,7 +15,7 @@ import {
   isErrorCode,
   isFundusError,
   isUuid,
-  type LogEntry,
+  type ILogEntry,
   loadConfig,
   memoize,
   ok,
@@ -145,7 +145,7 @@ describe("createLogger", () => {
   const service = { name: "service-demo", version: "1.2.3" };
 
   it("filters by level and carries the service and child fields", () => {
-    const entries: LogEntry[] = [];
+    const entries: ILogEntry[] = [];
     const logger = createLogger({ service, level: "info", sink: (entry) => entries.push(entry) });
     logger.debug("hidden");
     logger.child({ product: "fundus-audit" }).info("started", { port: 3000, "service.name": "other" });
@@ -173,7 +173,7 @@ describe("createLogger", () => {
     expect(stderr).not.toHaveBeenCalled();
     vi.restoreAllMocks();
     expect(lines.every((line) => line.indexOf("\n") === line.length - 1)).toBe(true);
-    expect(lines.map((line) => (JSON.parse(line) as LogEntry).level)).toEqual([
+    expect(lines.map((line) => (JSON.parse(line) as ILogEntry).level)).toEqual([
       "debug",
       "info",
       "warn",
@@ -182,7 +182,7 @@ describe("createLogger", () => {
   });
 
   it("writes of an error only its name, code and stack trace, also of its causes", () => {
-    const entries: LogEntry[] = [];
+    const entries: ILogEntry[] = [];
     const logger = createLogger({ service, sink: (entry) => entries.push(entry) });
     const cause = new TypeError("password hunter2\n    at hunter2 (secret.ts:1:1)\nfor hunter2@example.com");
     const error = Object.assign(new Error("550 hunter2@example.com refused", { cause }), {

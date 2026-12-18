@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -44,7 +44,7 @@ export const webhooksDelivery = platformSchema
       /** Type of the event. */
       eventType: text("event_type").notNull(),
       /** The event, posted as the body. */
-      event: jsonb("event").$type<EventEnvelope>().notNull(),
+      event: jsonb("event").$type<IEventEnvelope>().notNull(),
       /**
        * `pending` until the first attempt, `succeeded` after a `2xx`, `failed` while a
        * retry is due, `dead` when no attempt follows.

@@ -1,4 +1,4 @@
-import { createLogger, type LogEntry } from "@fundusstack/core";
+import { createLogger, type ILogEntry } from "@fundusstack/core";
 import { type CryptoKey, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,7 +115,7 @@ function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput>
 }
 
 /** An h3 app wired like a product service, whose route answers with the caller of the request. */
-async function createApp(verifier: PlatformJwtVerifier, entries: LogEntry[] = []): Promise<H3> {
+async function createApp(verifier: PlatformJwtVerifier, entries: ILogEntry[] = []): Promise<H3> {
   const application: HttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
@@ -522,7 +522,7 @@ describe("authenticateProductRequest", () => {
   it("logs no refused token, a JWKS that cannot be read once, and the caller of a failed request", async () => {
     const key = await createKey("k1");
     const jwks = createFakeJwks([key.jwk]);
-    const entries: LogEntry[] = [];
+    const entries: ILogEntry[] = [];
     const app = await createApp(createVerifier(jwks), entries);
     const call = async (path: string, claims: Record<string, unknown> = {}): Promise<number> => {
       const token = await signToken(key, { claims });

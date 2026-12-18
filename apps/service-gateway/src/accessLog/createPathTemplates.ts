@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 import { findPathTemplate } from "./findPathTemplate.ts";
@@ -19,7 +19,7 @@ const FRESH_MS = 60_000;
  */
 export function createPathTemplates(input: {
   readonly config: GatewayConfig;
-  readonly logger: Logger;
+  readonly logger: ILogger;
   readonly transport: InternalTransport;
 }): PathTemplates {
   const documents = new Map<

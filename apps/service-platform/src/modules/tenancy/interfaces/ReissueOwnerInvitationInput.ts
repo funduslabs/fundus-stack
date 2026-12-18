@@ -1,5 +1,5 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * The tenant whose open owner invitation gets a new link, and who asks.
@@ -8,7 +8,7 @@ export interface ReissueOwnerInvitationInput {
   /** The tenant. */
   readonly tenantId: string;
   /** The `actor` of the event. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** The steps of directory, passed in by the route, command or plugin. */
   readonly directory: DirectoryOperations;
 }

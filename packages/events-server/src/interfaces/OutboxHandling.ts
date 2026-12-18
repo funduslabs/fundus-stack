@@ -1,4 +1,4 @@
-import type { IResult, Logger } from "@fundusstack/core";
+import type { IResult, ILogger } from "@fundusstack/core";
 import type { ClaimedMessage } from "./ClaimedMessage.ts";
 import type { MessageFailure } from "./MessageFailure.ts";
 
@@ -14,7 +14,7 @@ export interface OutboxHandling<TMessage extends ClaimedMessage> {
   /** Records a failed attempt, e.g. due again after a backoff or dead. */
   readonly markFailed: (failure: MessageFailure<TMessage>) => Promise<void>;
   /** Where failures are reported: `warn`, and `error` for the failure of the last attempt. */
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /** After how many attempts a message is given up. */
   readonly maxAttempts?: number;
 }

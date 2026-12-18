@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { DatabaseContext } from "./DatabaseContext.ts";
 
 /**
@@ -6,5 +6,5 @@ import type { DatabaseContext } from "./DatabaseContext.ts";
  */
 export interface SigningContext extends DatabaseContext {
   /** Where a failure to load the keys is logged. */
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }

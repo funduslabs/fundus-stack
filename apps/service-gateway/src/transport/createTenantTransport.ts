@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Agent } from "node:https";
-import { FundusError, type Logger } from "@fundusstack/core";
+import { FundusError, type ILogger } from "@fundusstack/core";
 import { createClientAgent, createRenewingCertificate, type IRenewingCertificate } from "@fundusstack/mtls";
 import type { AddressGuard, ProtectedAddressGuard } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
@@ -31,7 +31,7 @@ import { requestTenantCertificate } from "./requestTenantCertificate.ts";
 export function createTenantTransport(input: {
   readonly config: GatewayConfig;
   readonly transport: InternalTransport;
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /** The address guard of the way out; absent without `gateway.wayOut`. */
   readonly guard?: ProtectedAddressGuard;
 }): TenantTransport {

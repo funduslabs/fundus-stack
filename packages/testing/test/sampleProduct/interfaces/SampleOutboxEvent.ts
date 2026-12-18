@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * An event the sample product writes to its outbox with a change.
@@ -9,7 +9,7 @@ export interface SampleOutboxEvent {
   /** The tenant. */
   readonly tenantId: string;
   /** Who changed it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** The event's data. */
   readonly data: Readonly<Record<string, unknown>>;
 }

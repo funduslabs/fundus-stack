@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import type { ManifestNotification } from "@fundusstack/manifest";
 
 /**
@@ -6,7 +6,7 @@ import type { ManifestNotification } from "@fundusstack/manifest";
  */
 export interface CreateNotificationsInput {
   /** The event. */
-  readonly event: EventEnvelope;
+  readonly event: IEventEnvelope;
   /** The notification the stored manifest of a product declares for an event type; registry's `findNotificationTemplate`, passed in by the outbox consumers. */
   readonly findNotificationTemplate: (input: {
     readonly product: string;

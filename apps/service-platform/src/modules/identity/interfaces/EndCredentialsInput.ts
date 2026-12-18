@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { ServiceAccountCredential } from "./ServiceAccountCredential.ts";
 
@@ -11,7 +11,7 @@ export interface EndCredentialsInput {
   /** The credentials, not revoked yet. */
   readonly credentials: readonly ServiceAccountCredential[];
   /** Who caused it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** Why: `revoked`, `service_account_suspended`, `service_account_deleted` or `tenant_suspended`. */
   readonly reason: string;
 }

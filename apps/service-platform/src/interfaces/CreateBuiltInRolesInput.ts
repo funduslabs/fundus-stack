@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "./TenantTransaction.ts";
 
 /**
@@ -8,5 +8,5 @@ export interface CreateBuiltInRolesInput {
   /** The transaction that creates the organization. */
   readonly transaction: TenantTransaction;
   /** Who creates it: the `actor` of the role events. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

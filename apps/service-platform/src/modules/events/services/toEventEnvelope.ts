@@ -1,11 +1,11 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 
 /**
- * The `EventEnvelope` of a delivered event, as the platform forwards it:
+ * The `IEventEnvelope` of a delivered event, as the platform forwards it:
  * the platform's id and the tenant of the producer's token.
  */
-export function toEventEnvelope(event: ReceivedEvent): EventEnvelope {
+export function toEventEnvelope(event: ReceivedEvent): IEventEnvelope {
   return {
     id: event.id,
     type: event.payload.type,
@@ -15,6 +15,6 @@ export function toEventEnvelope(event: ReceivedEvent): EventEnvelope {
     data: event.payload.data,
     ...(event.payload.audience === undefined
       ? {}
-      : { audience: event.payload.audience as unknown as NonNullable<EventEnvelope["audience"]> }),
+      : { audience: event.payload.audience as unknown as NonNullable<IEventEnvelope["audience"]> }),
   };
 }

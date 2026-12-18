@@ -1,4 +1,4 @@
-import { err, type EventEnvelope, type IResult, ok } from "@fundusstack/core";
+import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -78,7 +78,7 @@ function handle(
   data: Record<string, unknown>,
   deleteData: DeletionEventInput["deleteData"] = async () => ok(undefined),
 ) {
-  const event: EventEnvelope = {
+  const event: IEventEnvelope = {
     id: "01900000-0003-7413-8100-000000000000",
     type,
     tenantId: TENANT,

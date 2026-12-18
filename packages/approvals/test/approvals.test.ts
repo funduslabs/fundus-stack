@@ -1,4 +1,4 @@
-import type { Actor, IdentifiedActor, IResult } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor, IResult } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   type ApprovalChange,
@@ -14,9 +14,9 @@ import {
 } from "@fundusstack/approvals";
 
 const TENANT = "ten_a";
-const requester: IdentifiedActor = { type: "user", id: "usr_requester" };
-const alice: IdentifiedActor = { type: "user", id: "usr_alice" };
-const bob: IdentifiedActor = { type: "user", id: "usr_bob" };
+const requester: IIdentifiedActor = { type: "user", id: "usr_requester" };
+const alice: IIdentifiedActor = { type: "user", id: "usr_alice" };
+const bob: IIdentifiedActor = { type: "user", id: "usr_bob" };
 const created = new Date("2026-12-01T10:00:00.000Z");
 const later = new Date("2026-12-01T11:00:00.000Z");
 const fourEyes: ApprovalPolicy = {
@@ -451,7 +451,7 @@ describe("withdrawApprovalRequest", () => {
 });
 
 describe("expireApprovalRequest", () => {
-  const system: Actor = { type: "system" };
+  const system: IActor = { type: "system" };
 
   it("expires a pending request past its expiry", () => {
     const change = expectOk(

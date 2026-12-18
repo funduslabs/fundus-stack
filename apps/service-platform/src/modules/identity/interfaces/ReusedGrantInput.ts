@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { Grant } from "./Grant.ts";
 
@@ -13,5 +13,5 @@ export interface ReusedGrantInput {
   /** Id of the reused code or token. */
   readonly reusedId: string;
   /** Who presented it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

@@ -1,5 +1,5 @@
 import type { FetchFunction } from "@fundusstack/api-client";
-import type { EventEnvelope, IResult } from "@fundusstack/core";
+import type { IEventEnvelope, IResult } from "@fundusstack/core";
 import type { ServiceCredentials } from "./ServiceCredentials.ts";
 
 /** A platform event a service handles with `handleDeletionEvent`, and how. */
@@ -9,7 +9,7 @@ export interface DeletionEventInput {
    * event may be passed: one that asks for no deletion of this service is
    * ignored.
    */
-  readonly event: EventEnvelope;
+  readonly event: IEventEnvelope;
   /** The platform's base URL. */
   readonly platformUrl: string;
   /** The service's slug; a product's data is deleted only when the event names it. */

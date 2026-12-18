@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { ChangeTenantProductInput } from "./ChangeTenantProductInput.ts";
 import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
 
@@ -7,7 +7,7 @@ export interface StartProductPurgeInput {
   /** The slug of the product. */
   readonly product: string;
   /** Who does it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** The record of the disabled product; `undefined` when nothing of it waits to be deleted. */
   readonly deletion: ProductDeletion | undefined;
   /** Whether the product is enabled. */

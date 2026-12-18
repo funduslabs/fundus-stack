@@ -1,7 +1,7 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 
 /**
- * An outbox message that delivers a `EventEnvelope` to one event target.
+ * An outbox message that delivers a `IEventEnvelope` to one event target.
  */
 export interface OutboxEventPayload {
   /** Kind of the message. */
@@ -9,5 +9,5 @@ export interface OutboxEventPayload {
   /** Name of the event target; absent in messages of an outbox with a single target. */
   readonly target?: string;
   /** The event, as delivered. */
-  readonly event: EventEnvelope;
+  readonly event: IEventEnvelope;
 }

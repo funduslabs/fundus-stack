@@ -1,4 +1,4 @@
-import type { EventAudience } from "@fundusstack/core";
+import type { IEventAudience } from "@fundusstack/core";
 
 /**
  * An event of the realtime channel, in the small envelope of the vault note
@@ -16,5 +16,5 @@ export interface IServerEventEnvelope<TData = unknown> {
   /** The ids of what changed. */
   readonly data: TData;
   /** Who sees the event in realtime. */
-  readonly audience?: readonly EventAudience[];
+  readonly audience?: readonly IEventAudience[];
 }

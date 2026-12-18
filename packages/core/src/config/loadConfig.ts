@@ -15,7 +15,7 @@ import { ok } from "../services/ok.ts";
 export function loadConfig<TSchema extends z.ZodType>(
   schema: TSchema,
   source: Record<string, string | undefined> = globalThis.process?.env ?? {},
-): IResult<z.output<TSchema>, IError<"invalid_config">> {
+): IResult<z.infer<TSchema>, IError<"invalid_config">> {
   const result = schema.safeParse(source);
   if (result.success) return ok(result.data);
 

@@ -1,6 +1,6 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
+import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
 import type { FakeDeletionEventType } from "../interfaces/FakeDeletionEventType.ts";
 import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
@@ -48,7 +48,7 @@ export function defineDeletionSteps(options: ContractStepsInput): void {
   };
 
   /** Delivers an event to the service's webhook endpoint, signed, and keeps the answer. */
-  const deliver = async (world: ExchangeWorld, event: EventEnvelope, id: string): Promise<void> => {
+  const deliver = async (world: ExchangeWorld, event: IEventEnvelope, id: string): Promise<void> => {
     const exchange = await postWebhookDelivery({
       world,
       options,

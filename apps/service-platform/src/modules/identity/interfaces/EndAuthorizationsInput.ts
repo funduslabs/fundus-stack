@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * Ends authorizations: deletes consents and revokes grants and their tokens.
@@ -11,5 +11,5 @@ export interface EndAuthorizationsInput {
   /** Why (grant `revokedReason`, event `reason`). */
   readonly reason: string;
   /** Who. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

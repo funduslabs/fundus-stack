@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { RequestLogger } from "../interfaces/RequestLogger.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { RequestLogger } from "../interfaces/RequestLogger.ts";
  * known, and with `sub`, `tenantId` and `act` from then on, also for
  * whoever already holds it.
  */
-export function createRequestLogger(base: Logger): RequestLogger {
+export function createRequestLogger(base: ILogger): RequestLogger {
   let current = base;
   return {
     logger: {

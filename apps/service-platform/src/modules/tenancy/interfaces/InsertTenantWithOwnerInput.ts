@@ -1,7 +1,7 @@
 import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
 import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
 import type { RegistryOperations } from "../../../interfaces/RegistryOperations.ts";
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { NewTenant } from "./NewTenant.ts";
 
@@ -16,7 +16,7 @@ export interface InsertTenantWithOwnerInput {
   /** Who gets the owner invitation. */
   readonly ownerEmail: string;
   /** Who creates the tenant: the `actor` of its events. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** The steps of directory, passed in by the route, command or plugin. */
   readonly directory: DirectoryOperations;
   /** The writes of access, passed in by the route or plugin. */

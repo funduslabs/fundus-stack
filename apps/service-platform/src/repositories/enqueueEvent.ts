@@ -1,4 +1,4 @@
-import { err, type EventEnvelope, type IResult, ok } from "@fundusstack/core";
+import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
@@ -12,7 +12,7 @@ import { internalError } from "../services/internalError.ts";
  */
 export async function enqueueEvent(
   transaction: TenantTransaction,
-  event: EventEnvelope,
+  event: IEventEnvelope,
 ): Promise<IResult<void, RequestError>> {
   const queued = await transaction.outbox.enqueueEvent(outboxTransactionOf(transaction), event);
   if (!queued.isOk) return err(internalError(queued.error.detail));

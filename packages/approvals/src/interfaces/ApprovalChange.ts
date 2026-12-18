@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { ApprovalChangeKind } from "./ApprovalChangeKind.ts";
 import type { ApprovalDecision } from "./ApprovalDecision.ts";
 import type { ApprovalRequest } from "./ApprovalRequest.ts";
@@ -14,7 +14,7 @@ export interface ApprovalChange {
   /** The request after the change; the record to save. */
   readonly request: ApprovalRequest;
   /** Who caused the change. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** When it happened, ISO 8601 UTC. */
   readonly occurredAt: string;
   /** The decision that caused it, for `approval_recorded`, `approved` and `rejected`. */

@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import { EXCHANGE_CACHE_MS, exchangeKeysOf } from "@fundusstack/server";
 import { Valkey } from "iovalkey";
 import type { ExchangeCache } from "./interfaces/ExchangeCache.ts";
@@ -14,7 +14,7 @@ import type { ExchangeCache } from "./interfaces/ExchangeCache.ts";
  */
 export function createExchangeCache(input: {
   readonly url: string | undefined;
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }): ExchangeCache {
   if (input.url === undefined) {
     return {

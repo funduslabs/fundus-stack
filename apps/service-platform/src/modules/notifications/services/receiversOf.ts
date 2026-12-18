@@ -1,5 +1,5 @@
 import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
-import { err, type EventAudience, type EventEnvelope, type IResult, ok } from "@fundusstack/core";
+import { err, type IEventAudience, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { WorkContext } from "../../../interfaces/WorkContext.ts";
@@ -16,7 +16,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  */
 export async function receiversOf(
   context: WorkContext,
-  event: EventEnvelope,
+  event: IEventEnvelope,
 ): Promise<IResult<string[], RequestError>> {
   const audience = event.audience ?? [];
   const tenantId = event.tenantId;
@@ -40,7 +40,7 @@ export async function receiversOf(
  * unknown definition or permission) names nobody; every other failure is
  * returned, so the outbox tries the event again.
  */
-async function userIdsOf(entry: EventAudience): Promise<IResult<string[], RequestError>> {
+async function userIdsOf(entry: IEventAudience): Promise<IResult<string[], RequestError>> {
   if (entry.kind === "user") return ok([entry.id]);
   if (entry.kind === "tenant") return ok([]);
   const reference = entry.kind === "team" ? `team:${entry.id}` : entry.resource;

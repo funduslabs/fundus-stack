@@ -1,4 +1,4 @@
-import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
+import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -14,8 +14,8 @@ import {
 import { orThrow } from "./support/orThrow.ts";
 
 /** An h3 app wired like a Nitro service: global middlewares, route middleware and the error handler. */
-function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
-  const entries: LogEntry[] = [];
+function createApp(): { readonly app: H3; readonly entries: ILogEntry[] } {
+  const entries: ILogEntry[] = [];
   const application: HttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },

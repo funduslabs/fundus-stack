@@ -1,4 +1,4 @@
-import type { IdentifiedActor } from "@fundusstack/core";
+import type { IIdentifiedActor } from "@fundusstack/core";
 import type { ApprovalRequest } from "./ApprovalRequest.ts";
 
 /**
@@ -9,7 +9,7 @@ export interface WithdrawApprovalRequestInput {
   /** The request as stored. */
   readonly request: ApprovalRequest;
   /** Who withdraws it. */
-  readonly actor: IdentifiedActor;
+  readonly actor: IIdentifiedActor;
   /** Tenant of the actor, taken from the verified request JWT. */
   readonly tenantId: string;
   /** Why, when given. */

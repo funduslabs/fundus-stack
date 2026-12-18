@@ -1,4 +1,4 @@
-import { attempt, type Logger } from "@fundusstack/core";
+import { attempt, type ILogger } from "@fundusstack/core";
 import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server";
 import type { Valkey } from "iovalkey";
 
@@ -13,7 +13,7 @@ import type { Valkey } from "iovalkey";
  */
 export function createExchangeRefusals(input: {
   readonly valkey: Valkey;
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }): (credentialHashes: readonly string[]) => Promise<void> {
   return async (credentialHashes) => {
     const pipeline = input.valkey.pipeline();

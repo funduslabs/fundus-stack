@@ -1,6 +1,6 @@
 import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createLogger, type EventEnvelope, type IResult, type LogEntry, ok } from "@fundusstack/core";
+import { createLogger, type IEventEnvelope, type IResult, type ILogEntry, ok } from "@fundusstack/core";
 import {
   createServiceCredentials,
   type DeleteRelationshipsInput,
@@ -110,8 +110,8 @@ async function storedMessages(): Promise<
 }
 
 /** A logger that keeps its entries. */
-function recordingLogger(): { logger: ReturnType<typeof createLogger>; entries: LogEntry[] } {
-  const entries: LogEntry[] = [];
+function recordingLogger(): { logger: ReturnType<typeof createLogger>; entries: ILogEntry[] } {
+  const entries: ILogEntry[] = [];
   return {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
@@ -183,7 +183,7 @@ describe("defineOutbox", () => {
 
   it("refuses an event of another tenant and queues no empty relationship write", async () => {
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
-    const foreign: EventEnvelope = {
+    const foreign: IEventEnvelope = {
       id: "01900000-000c-7310-8000-000000000000",
       type: "product.server_created",
       tenantId: TENANT_B,

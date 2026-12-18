@@ -1,4 +1,4 @@
-import type { LoggedError } from "../interfaces/LoggedError.ts";
+import type { ILoggedError } from "../interfaces/ILoggedError.ts";
 
 /** A stack frame as V8 writes it; a line of a message does not end like this. */
 const FRAME = /^\s+at (?:.*:\d+:\d+\)?|.*\((?:<anonymous>|native|index \d+)\))$/u;
@@ -12,7 +12,7 @@ const MAX_CAUSES = 3;
  * the stack, which starts with it. A value that is not an `Error` is named
  * by its type only.
  */
-export function describeError(thrown: unknown, causes: number = MAX_CAUSES): LoggedError {
+export function describeError(thrown: unknown, causes: number = MAX_CAUSES): ILoggedError {
   if (!(thrown instanceof Error)) return { name: typeof thrown };
   const code: unknown = (thrown as { code?: unknown }).code;
   const stack = framesOf(thrown);

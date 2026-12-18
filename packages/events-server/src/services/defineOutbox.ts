@@ -1,4 +1,4 @@
-import { createUuidV7, err, type EventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IEventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { Outbox } from "../interfaces/Outbox.ts";
 import type { OutboxInput } from "../interfaces/OutboxInput.ts";
@@ -14,7 +14,7 @@ const DEFAULT_RESERVATION_MS = 60_000;
 
 /**
  * Defines a product's outbox (ADR G-0011 §8.2): the state change writes its
- * `EventEnvelope` and its SpiceDB relationship changes (§7.4.10) into the
+ * `IEventEnvelope` and its SpiceDB relationship changes (§7.4.10) into the
  * product's own outbox table, in its own tenant transaction, so they
  * commit together. Every event is queued once per event target, so each
  * target is delivered and retried on its own. Transactions that queue
@@ -64,7 +64,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
   /** Queues an event once per event target. */
   const queueEvent = async (
     transaction: OutboxTransaction,
-    event: EventEnvelope,
+    event: IEventEnvelope,
   ): Promise<IResult<void, IError<"invalid_request">>> => {
     if (event.tenantId !== transaction.tenantId) {
       return err({

@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
@@ -13,5 +13,5 @@ export interface ResetCredentialsInput {
   /** `reason` of the `platform.session.revoked` events. */
   readonly reason: string;
   /** `actor` of the `platform.session.revoked` events: the operator, or `system` for a server command. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

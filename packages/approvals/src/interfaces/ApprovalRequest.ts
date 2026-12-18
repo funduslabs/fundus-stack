@@ -1,4 +1,4 @@
-import type { Actor, IdentifiedActor } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor } from "@fundusstack/core";
 import type { ApprovalDecision } from "./ApprovalDecision.ts";
 import type { ApprovalPolicy } from "./ApprovalPolicy.ts";
 import type { ApprovalStatus } from "./ApprovalStatus.ts";
@@ -17,7 +17,7 @@ export interface ApprovalRequest {
   /** The resource that needs approval. */
   readonly subject: ApprovalSubject;
   /** Who asked for approval. */
-  readonly requester: IdentifiedActor;
+  readonly requester: IIdentifiedActor;
   /** Why the requester asks. */
   readonly reason: string;
   /** The rules this request follows, fixed when it was created. */
@@ -33,7 +33,7 @@ export interface ApprovalRequest {
   /** When the request reached a final status, ISO 8601 UTC. */
   readonly closedAt?: string;
   /** Who closed it: the last approver, the rejecter, the withdrawer, or whoever expired it. */
-  readonly closedBy?: Actor;
+  readonly closedBy?: IActor;
   /** Why the request was withdrawn, when given. */
   readonly withdrawalReason?: string;
 }

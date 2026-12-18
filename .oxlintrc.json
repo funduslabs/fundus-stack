@@ -449,7 +449,7 @@
       }
     },
     {
-      "files": ["packages/config/src/**"],
+      "files": ["packages/config/src/**", "packages/core/src/**"],
       "rules": {
         "fundus/names": "error",
         "fundus/types": "error"

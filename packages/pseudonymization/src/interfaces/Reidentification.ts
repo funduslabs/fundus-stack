@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 
 /** The result of a re-identification. */
 export interface Reidentification {
@@ -8,5 +8,5 @@ export interface Reidentification {
    * `<slug>.pseudonym.reidentified` with the requester as actor and
    * only the approval id in `data`; write it to the outbox in the same transaction.
    */
-  readonly event: EventEnvelope<string, { readonly approvalId: string }>;
+  readonly event: IEventEnvelope<string, { readonly approvalId: string }>;
 }

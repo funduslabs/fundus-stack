@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
-import { type IdentifiedActor, ok } from "@fundusstack/core";
+import { type IIdentifiedActor, ok } from "@fundusstack/core";
 import {
   createDataKeys,
   createFileKeyManagement,
@@ -62,8 +62,8 @@ const CONTAINER_TIMEOUT = 120_000;
 const SCHEMA = "gateway";
 const TABLES = { schema: SCHEMA, prefix: "audit_pseudonym" } as const;
 const MAPPING = `"${SCHEMA}"."audit_pseudonym_mapping"`;
-const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };
-const APPROVER: IdentifiedActor = { type: "user", id: "usr_approver" };
+const REQUESTER: IIdentifiedActor = { type: "user", id: "usr_requester" };
+const APPROVER: IIdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** The data keys of the service, in memory. */
 function createMemoryDataKeyStore(): DataKeyStore & { readonly rows: StoredDataKey[] } {

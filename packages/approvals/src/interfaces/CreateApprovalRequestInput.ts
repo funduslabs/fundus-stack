@@ -1,4 +1,4 @@
-import type { IdentifiedActor } from "@fundusstack/core";
+import type { IIdentifiedActor } from "@fundusstack/core";
 import type { ApprovalPolicy } from "./ApprovalPolicy.ts";
 import type { ApprovalSubject } from "./ApprovalSubject.ts";
 
@@ -9,7 +9,7 @@ export interface CreateApprovalRequestInput {
   /** The resource that needs approval. */
   readonly subject: ApprovalSubject;
   /** Who asks for approval. */
-  readonly requester: IdentifiedActor;
+  readonly requester: IIdentifiedActor;
   /** Why; must not be blank. */
   readonly reason: string;
   /** The rules of this kind of request. */
