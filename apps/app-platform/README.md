@@ -395,6 +395,12 @@ each domain in `src/modules/<domain>/`.
 | `src/routes/`     | One file per route: the root, the layout, the host's pages, the factories of module routes                                     |
 | `src/testing/`    | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                                                |
 
+The oxlint rules of policy 07 § 7.16 (3) are errors for every file in `src/`,
+and `fundus/no-module-import` keeps domains from importing each other and
+shared folders from importing a domain (§ 7.8 (4), (5)). Only the tests, the
+route stories and `src/testing/` are exempt, until `FUN-209` moves them out of
+`src/`.
+
 ## Development
 
 ```bash

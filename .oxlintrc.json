@@ -51,20 +51,8 @@
         "packages/platform-sdk/src/services/**/*.ts",
         "packages/platform-sdk/src/interfaces/IPlatform*.ts",
         "packages/manifest/src/**/*.ts",
-        "apps/app-platform/src/modules/**/*.ts",
-        "apps/app-platform/src/modules/**/*.tsx",
-        "apps/app-platform/src/components/**/*.ts",
-        "apps/app-platform/src/components/**/*.tsx",
-        "apps/app-platform/src/constants/**/*.ts",
-        "apps/app-platform/src/hooks/**/*.ts",
-        "apps/app-platform/src/hooks/**/*.tsx",
-        "apps/app-platform/src/interfaces/**/*.ts",
-        "apps/app-platform/src/providers/**/*.ts",
-        "apps/app-platform/src/providers/**/*.tsx",
-        "apps/app-platform/src/services/**/*.ts",
-        "apps/app-platform/src/services/**/*.tsx",
-        "apps/app-platform/src/index.tsx",
-        "apps/app-platform/src/routes/**/*.tsx"
+        "apps/app-platform/src/**/*.ts",
+        "apps/app-platform/src/**/*.tsx"
       ],
       "rules": {
         "max-lines": [
@@ -347,16 +335,7 @@
       }
     },
     {
-      "files": [
-        "packages/ui/**/*.tsx",
-        "apps/app-platform/src/modules/**/*.tsx",
-        "apps/app-platform/src/routes/**/*.tsx",
-        "apps/app-platform/src/components/**/*.tsx",
-        "apps/app-platform/src/hooks/**/*.tsx",
-        "apps/app-platform/src/providers/**/*.tsx",
-        "apps/app-platform/src/services/**/*.tsx",
-        "apps/app-platform/src/index.tsx"
-      ],
+      "files": ["packages/ui/**/*.tsx", "apps/app-platform/src/**/*.tsx"],
       "rules": {
         "react/jsx-no-literals": "error"
       }
@@ -368,9 +347,35 @@
       }
     },
     {
-      "files": ["apps/service-*/src/**/*.ts"],
+      "files": [
+        "apps/service-*/src/**/*.ts",
+        "apps/app-platform/src/**/*.ts",
+        "apps/app-platform/src/**/*.tsx"
+      ],
       "rules": {
         "fundus/no-module-import": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/app-platform/src/*.test.ts",
+        "apps/app-platform/src/*.test.tsx",
+        "apps/app-platform/src/routes.stories.tsx",
+        "apps/app-platform/src/testing/**"
+      ],
+      "rules": {
+        "max-lines": "off",
+        "typescript/no-explicit-any": "off",
+        "typescript/consistent-type-assertions": "off",
+        "typescript/explicit-module-boundary-types": "off",
+        "max-params": "off",
+        "max-depth": "off",
+        "max-lines-per-function": "off",
+        "complexity": "off",
+        "no-param-reassign": "off",
+        "no-console": "off",
+        "react/jsx-no-literals": "off",
+        "fundus/no-module-import": "off"
       }
     },
     {
