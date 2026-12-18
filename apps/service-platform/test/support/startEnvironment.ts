@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startHostServer } from "../stubs/startHostServer.ts";
-import { startStubProduct } from "../stubs/startStubProduct.ts";
+import { startStubProduct } from "./containers/startStubProduct.ts";
 import { connectWebhookReceiver } from "./containers/connectWebhookReceiver.ts";
 import { networkOf } from "./containers/networkOf.ts";
 import { sharedInfrastructure } from "./containers/sharedInfrastructure.ts";
@@ -72,7 +72,12 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
   });
   const plainHostServer = await startHostServer({ directory: hostDirectory() });
-  const stubProduct = await startStubProduct({ servicePort, moduleDirectory, tls: certificates.product });
+  const stubProduct = await startStubProduct({
+    network,
+    servicePort,
+    moduleDirectory,
+    tls: certificates.product,
+  });
   const tls = internalTlsOf(runDirectory);
   const wayOutUrl = `https://${hostOf("gateway")}:${wayOutPort}`;
   const configFile = writeTestConfig({

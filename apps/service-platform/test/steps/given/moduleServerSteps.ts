@@ -7,7 +7,7 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 Given(
   "the module server of {string} serves {string} with {string}",
-  function (this: PlatformWorld, slug: string, path: string, body: string) {
-    this.environment.stubProduct.serveModuleFile(`/modules/${slug}/${path}`, body);
+  async function (this: PlatformWorld, slug: string, path: string, body: string) {
+    await this.environment.stubProduct.serveModuleFile(`/modules/${slug}/${path}`, body);
   },
 );

@@ -1,7 +1,7 @@
-import type { ISentRequest } from "@fundusstack/testing";
+import type { IncomingRequest } from "./IncomingRequest.ts";
 import type { ServerResponse } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
-import { FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
+import { FORWARD_TIMEOUT_MS } from "./gatewayDurations.ts";
 
 /** Pause between two events of the answer, shorter than the test's `durations.forwardIdleTimeout`. */
 const EVENT_INTERVAL_MS = 400;
@@ -18,7 +18,7 @@ const PROGRESS_EVENTS = Math.ceil(FORWARD_TIMEOUT_MS / EVENT_INTERVAL_MS) + 1;
  * result with the request's id. Anything else is `400`,
  * so a body or header the gateway lost shows in the status.
  */
-export async function answerAsMcpServer(request: ISentRequest, response: ServerResponse): Promise<void> {
+export async function answerAsMcpServer(request: IncomingRequest, response: ServerResponse): Promise<void> {
   const session = request.headers["mcp-session-id"];
   const call = parseJsonRpcRequest(request.body);
   const accepted = request.headers.accept?.includes("text/event-stream") === true;

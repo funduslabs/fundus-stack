@@ -1,5 +1,3 @@
-import packageJson from "../../package.json" with { type: "json" };
-
 /** A localized text with the same words in English and German. */
 function text(words: string): { en: string; de: string } {
   return { en: words, de: words };
@@ -10,7 +8,7 @@ function text(words: string): { en: string; de: string } {
  * platform's own minor (major from 1), so a version bump of service-platform
  * does not make the stub products incompatible.
  */
-const [major = "0", minor = "0"] = packageJson.version.split(".");
+const [major = "0", minor = "0"] = (process.env.PLATFORM_VERSION ?? "0.0.0").split(".");
 const platformRange = major === "0" ? `^0.${minor}` : `${major}.x`;
 
 /** What every test manifest has: the platform range. */

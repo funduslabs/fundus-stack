@@ -9,7 +9,7 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 When(
   "I call {word} {string} on the stub product with the bearer token {string}",
   async function (this: PlatformWorld, method: string, path: string, token: string) {
-    const url = new URL(interpolate(path, this.values), this.environment.stubProduct.url);
+    const url = new URL(interpolate(path, this.values), this.environment.stubProduct.localUrl);
     const response = await this.environment.internalFetch(url.href, {
       method,
       headers: { authorization: `Bearer ${interpolate(token, this.values)}` },
@@ -18,6 +18,6 @@ When(
   },
 );
 
-When("the stub product forgot its requests", function (this: PlatformWorld) {
-  this.environment.stubProduct.clear();
+When("the stub product forgot its requests", async function (this: PlatformWorld) {
+  await this.environment.stubProduct.clear();
 });
