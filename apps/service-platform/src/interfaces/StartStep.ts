@@ -5,6 +5,4 @@
 export interface StartStep {
   /** Whether the step has completed. */
   done: boolean;
-  /** Why the last attempt failed, while it is not done. */
-  lastError?: string;
 }

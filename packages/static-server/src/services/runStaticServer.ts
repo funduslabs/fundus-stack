@@ -34,7 +34,7 @@ export async function runStaticServer(input: {
   const server = await startStaticServer({ config: config.value, logger });
   if (!server.isOk) return server;
   if (config.value.tls === undefined) logger.warn("the static files are served over plain HTTP");
-  logger.info("service started", { url: server.value.url });
+  logger.info("service started");
   const stop = (): void => {
     logger.info("service stopping");
     void server.value.close();

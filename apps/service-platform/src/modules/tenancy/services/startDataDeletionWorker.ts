@@ -36,12 +36,8 @@ async function runDeletionRound(context: WorkContext, input: DataDeletionWorkerI
     if (purgeDueAt === null) continue;
     const deleted = await deleteConfirmedProductData(context, { tenantId, product, access: input.access });
     if (!deleted.isOk) {
-      context.logger.warn("the deletion of a product's data failed", {
-        tenantId,
-        product,
-        error: deleted.error,
-      });
-    } else if (deleted.value) context.logger.info("product data deleted", { tenantId, product });
+      context.logger.warn("the deletion of a product's data failed", { tenantId, error: deleted.error });
+    } else if (deleted.value) context.logger.info("product data deleted", { tenantId });
   }
   await sendDeletionReminders(context);
   return "idle";

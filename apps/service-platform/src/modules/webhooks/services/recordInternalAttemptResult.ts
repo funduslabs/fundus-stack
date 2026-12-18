@@ -36,7 +36,6 @@ export async function recordInternalAttemptResult(
     context.logger.error("internal subscriber webhook delivery is dead", {
       deliveryId: delivery.id,
       tenantId: delivery.tenantId,
-      subscriber: delivery.subscriber,
       eventType: delivery.eventType,
       responseStatus: outcome.responseStatus,
       error: outcome.cause,

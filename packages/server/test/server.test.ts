@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { err, ok } from "@fundusstack/core";
+import { createLogger, err, type ILogEntry, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   checkIfMatch,
@@ -30,7 +30,15 @@ describe("health and version", () => {
       data: { type: "health-checks", id: "live", attributes: { status: "pass" } },
     });
     expect(live.headers.get("etag")).toBe(computeEtag(liveDocument.data));
-    const ready = await handleReadiness({ readinessChecks: [{ name: "database", check: async () => {} }] });
+    const entries: ILogEntry[] = [];
+    const logger = createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      sink: (entry) => entries.push(entry),
+    });
+    const ready = await handleReadiness({
+      readinessChecks: [{ name: "database", check: async () => {} }],
+      logger,
+    });
     expect(ready.status).toBe(200);
     expect(await ready.json()).toEqual({
       data: {
@@ -46,24 +54,30 @@ describe("health and version", () => {
         { name: "queue", check: async () => err({ detail: "queue not reachable" }) },
         { name: "search", check: async () => ok(undefined) },
       ],
+      logger,
     });
     expect(notReady.status).toBe(503);
     expect(notReady.headers.get("etag")).toBeNull();
     const unavailable = { status: "503", code: "unavailable", title: "Service Unavailable" };
     expect(await notReady.json()).toEqual({
       errors: [
-        { ...unavailable, detail: "connection refused", meta: { check: "cache" } },
+        { ...unavailable, detail: "The readiness check cache failed.", meta: { check: "cache" } },
         { ...unavailable, detail: "queue not reachable", meta: { check: "queue" } },
       ],
       meta: {
         checks: {
           database: [{ status: "pass" }],
-          cache: [{ status: "fail", output: "connection refused" }],
+          cache: [{ status: "fail", output: "The readiness check cache failed." }],
           queue: [{ status: "fail", output: "queue not reachable" }],
           search: [{ status: "pass" }],
         },
       },
     });
+    expect(entries).toMatchObject([
+      { level: "warn", msg: "readiness check failed", check: "cache", error: { name: "Error" } },
+      { level: "warn", msg: "readiness check failed", check: "queue" },
+    ]);
+    expect(JSON.stringify(entries)).not.toContain("connection refused");
     const version = await handleVersion({ build: { name: "demo", version: "1.0.0", apiVersions: ["v1"] } });
     expect(version.headers.get("content-type")).toBe("application/vnd.api+json");
     expect(await version.json()).toEqual({

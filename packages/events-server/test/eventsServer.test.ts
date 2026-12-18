@@ -275,7 +275,7 @@ describe("dispatchOutboxMessage", () => {
       },
       { id: "01900000-000d-7320-8000-000000000000", attempts: 3 },
     );
-    expect(failures).toEqual(["consumer down"]);
+    expect(failures).toEqual(["Error"]);
     expect(entries.map((entry) => [entry.level, entry.msg])).toEqual([
       ["error", "outbox message failed"],
       ["warn", "outbox failure not recorded"],

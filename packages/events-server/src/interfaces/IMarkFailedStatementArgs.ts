@@ -8,6 +8,6 @@ export interface IMarkFailedStatementArgs extends IClaimReference {
   readonly isDead: boolean;
   /** When it is due again, in milliseconds from now. */
   readonly delayMs: number;
-  /** Why it failed. */
+  /** Why it failed: the error's name and code, never its message. */
   readonly error: string;
 }
