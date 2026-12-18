@@ -25,7 +25,7 @@ export async function decideAuthorizationHandler(
   return ok(
     createResourceResult({
       status: 200,
-      resource: toAuthorizationResource(context, decided.value),
+      resource: toAuthorizationResource(decided.value),
       meta: { redirectUri: decided.value.redirectUri },
     }),
   );

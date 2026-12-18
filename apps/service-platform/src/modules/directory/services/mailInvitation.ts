@@ -17,7 +17,7 @@ export async function mailInvitation(context: RequestContext, input: InvitedUser
   const tenant = requestTenantOf(context);
   const sent = tenant.isOk
     ? await attempt(() =>
-        sendInvitationMail(context, {
+        sendInvitationMail({
           to: input.invitation.email,
           organizationName: tenant.value.name,
           host: context.url.host,

@@ -1,7 +1,7 @@
 import { attempt } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { sendMail } from "../../../services/sendMail.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
 import { deletionReminderPeriodMs } from "../constants/deletionReminderPeriodMs.ts";
@@ -19,7 +19,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * operators sends none. It records the reminder when at least one operator got
  * the mail; else the next round tries again. One replica at a time.
  */
-export async function sendDeletionReminders(context: ApplicationContext): Promise<void> {
+export async function sendDeletionReminders(context: WorkContext): Promise<void> {
   if (usePlatformConfig().operators.length === 0) return;
   await useDatabase().transaction(async (database) => {
     if (!(await tryLockDeletionReminders(database))) return;
@@ -31,7 +31,7 @@ export async function sendDeletionReminders(context: ApplicationContext): Promis
 }
 
 /** Mails the list to every operator; whether at least one mail went out. */
-async function mailOperators(context: ApplicationContext, waiting: WaitingDeletions): Promise<boolean> {
+async function mailOperators(context: WorkContext, waiting: WaitingDeletions): Promise<boolean> {
   const text = [
     "These wait to be deleted for good. Nothing is deleted by itself: an operator starts or cancels each deletion.",
     "",
@@ -50,8 +50,8 @@ async function mailOperators(context: ApplicationContext, waiting: WaitingDeleti
 }
 
 /** Records on every listed tenant and product that operators were reminded now. */
-async function recordReminder(context: ApplicationContext, waiting: WaitingDeletions): Promise<void> {
-  await updateDeletionRemindedAt(context, waiting.tenantIds);
+async function recordReminder(context: WorkContext, waiting: WaitingDeletions): Promise<void> {
+  await updateDeletionRemindedAt(waiting.tenantIds);
   const remindedAt = new Date();
   for (const { tenantId, product } of waiting.products) {
     await withTenantTransaction(context, {

@@ -1,4 +1,4 @@
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { setUserMfaEnabled } from "../../../repositories/setUserMfaEnabled.ts";
 import type { UserInTransactionInput } from "../interfaces/UserInTransactionInput.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
@@ -8,7 +8,7 @@ import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts"
  * left, after one was removed.
  */
 export async function syncUserMfaEnabled(
-  _context: ApplicationContext,
+  _context: WorkContext,
   input: UserInTransactionInput,
 ): Promise<void> {
   const active = await countActiveMfaFactors(input.transaction, { subjectId: input.userId });

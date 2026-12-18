@@ -7,6 +7,7 @@ import { requestTenantOf } from "./requestTenantOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import type { EffectivePermissionsInput } from "../interfaces/EffectivePermissionsInput.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * Every permission of the tenant's catalogue (products' and its customer
@@ -22,7 +23,7 @@ export async function effectivePermissionIdsOf(
   if (!tenant.isOk) return tenant;
   const catalogue = await tenantCatalogPermissions(context, input);
   if (!catalogue.isOk) return catalogue;
-  const result = await checkBulkPermissions(context, {
+  const result = await checkBulkPermissions(useSpiceDb(), {
     checks: catalogue.value.map((permission) => ({
       ...tenantPermissionCheckOf({ tenantId: tenant.value.id, permission: permission.id }),
       subject: input.subject,

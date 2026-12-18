@@ -2,7 +2,6 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
 import type { ReissueOpenInvitationInput } from "../../../interfaces/ReissueOpenInvitationInput.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
@@ -17,12 +16,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * mail the caller sends after the commit, or `undefined` when the address
  * has no such invitation.
  *
- * @param context - The context of the application.
  * @param input - The caller's transaction and what finds the invitation.
  * @returns The invitation with the token of its new link, `undefined` when there is none, or the `500` of a failed update.
  */
 export async function reissueOpenInvitation(
-  context: ApplicationContext,
   input: ReissueOpenInvitationInput,
 ): Promise<IResult<InvitedUser | undefined, RequestError>> {
   const invitation = await findOpenInvitationByEmail(input.transaction, { email: input.email });

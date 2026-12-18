@@ -19,6 +19,7 @@ import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { writableNamespacesOf } from "./writableNamespacesOf.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
@@ -53,7 +54,7 @@ export async function deleteProductRelationships(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filter = readFilterOf(query, tenant.value.id);
-  const read = await readRelationships(context, { filter, consistency: { kind: "full" } });
+  const read = await readRelationships(useSpiceDb(), { filter, consistency: { kind: "full" } });
   if (!read.isOk) return err(spiceDbQuestionError(read.error));
   const matching =
     customerResourceTypeOf(query["filter[resourceType]"]) !== undefined
@@ -64,10 +65,7 @@ export async function deleteProductRelationships(
     consistency: { kind: "full" },
   });
   if (!inTenant.isOk) return inTenant;
-  return deleteInBatches(
-    context,
-    matching.filter((_relationship, index) => inTenant.value[index] === true),
-  );
+  return deleteInBatches(matching.filter((_relationship, index) => inTenant.value[index] === true));
 }
 
 /** The SpiceDB filter of the query in the tenant. */
@@ -89,12 +87,11 @@ function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): ReadRe
 
 /** Deletes the relationships in writes of at most `BATCH_SIZE`, at least one, and returns the ZedToken of the last. */
 async function deleteInBatches(
-  context: RequestContext,
   doomed: readonly StoredRelationship[],
 ): Promise<IResult<string, RequestError>> {
   let zedToken = "";
   for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
-    const written = await writeRelationships(context, {
+    const written = await writeRelationships(useSpiceDb(), {
       updates: doomed
         .slice(start, start + BATCH_SIZE)
         .map((relationship) => ({ operation: "delete" as const, relationship })),

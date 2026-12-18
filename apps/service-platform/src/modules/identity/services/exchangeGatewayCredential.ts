@@ -73,7 +73,7 @@ export async function exchangeGatewayCredential(
   const receiver = await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
   if (!receiver.isOk) return receiver;
   context.identifyCaller({ sub: principal.value.id, tenantId: tenant.id });
-  const signed = await signServiceJwt(context, {
+  const signed = await signServiceJwt({
     issuer: tenantIssuerOf(tenant),
     audience: body.audience,
     subject: principal.value.id,
@@ -111,7 +111,7 @@ async function exchangeOperatorSession(
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   context.identifyCaller({ sub: principal.value.id });
-  const signed = await signServiceJwt(context, {
+  const signed = await signServiceJwt({
     issuer,
     audience: "platform",
     subject: principal.value.id,

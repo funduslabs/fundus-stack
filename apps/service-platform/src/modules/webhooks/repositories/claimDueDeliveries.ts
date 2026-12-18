@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { withWebhookWorkerTransaction } from "../../../repositories/withWebhookWorkerTransaction.ts";
 import { activeTenantCondition } from "../../../repositories/activeTenantCondition.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ClaimDeliveriesInput } from "../interfaces/ClaimDeliveriesInput.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -23,13 +22,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * claim gets a new token, so a replica whose lease ran out cannot record
  * over the claim of another.
  */
-export async function claimDueDeliveries(
-  context: ApplicationContext,
-  input: ClaimDeliveriesInput,
-): Promise<ClaimedDelivery[]> {
+export async function claimDueDeliveries(input: ClaimDeliveriesInput): Promise<ClaimedDelivery[]> {
   const leaseMs = usePlatformConfig().durations.webhookTimeout * 2;
   const claimToken = randomUUID();
-  return withWebhookWorkerTransaction(context, async (database) => {
+  return withWebhookWorkerTransaction(async (database) => {
     const rows = await database.execute<ClaimedDelivery & Record<string, unknown>>(sql`
       update platform.webhooks_delivery
       set locked_until = now() + ${leaseMs} * interval '1 millisecond', claim_token = ${claimToken}

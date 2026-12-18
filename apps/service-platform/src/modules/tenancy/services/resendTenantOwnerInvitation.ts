@@ -42,7 +42,7 @@ export async function resendTenantOwnerInvitation(
   }
   const { invitation, token } = invited.value;
   const sent = await attempt(() =>
-    input.directory.sendInvitationMail(context, {
+    input.directory.sendInvitationMail({
       to: invitation.email,
       organizationName: name,
       host,

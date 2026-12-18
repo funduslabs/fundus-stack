@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import type { MarkTenantReadyInput } from "../interfaces/MarkTenantReadyInput.ts";
@@ -18,12 +18,12 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * tenant also stays as it is while its outbox holds relationship changes;
  * the result tells whether the tenant is set up. An unknown tenant is `404`.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant and whether to wait for its relationships.
  * @returns Whether the tenant is set up, or why it could not be marked.
  */
 export function markTenantReady(
-  context: ApplicationContext,
+  context: WorkContext,
   input: MarkTenantReadyInput,
 ): Promise<IResult<boolean, RequestError>> {
   const { tenantId, waitForRelationships } = input;

@@ -1,6 +1,6 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIds } from "../../../repositories/listTenantIds.ts";
@@ -14,7 +14,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * security, then waits `durations.notificationPurge`. Every replica runs
  * one; deleting the same row twice does no harm.
  */
-export function startNotificationPurgeWorker(context: ApplicationContext): BackgroundWorker {
+export function startNotificationPurgeWorker(context: WorkContext): BackgroundWorker {
   return startPollingWorker({
     runRound: async (trace) => {
       await purgeExpired(tracedContextOf(context, trace));
@@ -28,7 +28,7 @@ export function startNotificationPurgeWorker(context: ApplicationContext): Backg
 }
 
 /** One transaction per tenant, so no transaction reaches the rows of two. */
-async function purgeExpired(context: ApplicationContext): Promise<void> {
+async function purgeExpired(context: WorkContext): Promise<void> {
   const createdBefore = new Date(Date.now() - usePlatformConfig().durations.notificationRetention);
   for (const tenantId of await listTenantIds()) {
     await withTenantTransaction(context, {

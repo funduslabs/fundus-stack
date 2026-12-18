@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import type { TenantProductDeletion } from "../../../interfaces/TenantProductDeletion.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
@@ -15,14 +15,14 @@ import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
  * product whose data waits to be deleted in a tenant that is neither (the
  * tenant's line covers those).
  */
-export async function listWaitingDeletions(context: ApplicationContext): Promise<WaitingDeletions> {
+export async function listWaitingDeletions(context: WorkContext): Promise<WaitingDeletions> {
   const tenants = await listTenantsAwaitingDeletion();
   const items: DeletionReminderItem[] = [];
   for (const tenant of tenants) items.push(await tenantItemOf(context, tenant));
   const products: TenantProductDeletion[] = [];
-  for (const deletion of await listAllProductDeletions(context)) {
+  for (const deletion of await listAllProductDeletions()) {
     if (tenants.some((tenant) => tenant.id === deletion.tenantId)) continue;
-    const tenant = await findTenantById(context, { tenantId: deletion.tenantId });
+    const tenant = await findTenantById({ tenantId: deletion.tenantId });
     if (tenant === undefined) continue;
     products.push(deletion);
     items.push({
@@ -35,7 +35,7 @@ export async function listWaitingDeletions(context: ApplicationContext): Promise
 
 /** The line of a tenant: since when it is marked, or which services its deletion waits for. */
 async function tenantItemOf(
-  context: ApplicationContext,
+  context: WorkContext,
   tenant: TenantAwaitingDeletion,
 ): Promise<DeletionReminderItem> {
   const markedAt = tenant.markedForDeletionAt ?? new Date();
@@ -44,7 +44,7 @@ async function tenantItemOf(
       ? `being deleted; not confirmed by: ${(
           await withTenantTransaction(context, {
             tenantId: tenant.id,
-            work: (transaction) => unconfirmedServicesOf(context, transaction),
+            work: (transaction) => unconfirmedServicesOf(transaction),
           })
         ).join(", ")}`
       : `marked for deletion on ${dayOf(markedAt)}; ${allowedFrom(markedAt)}`;

@@ -38,7 +38,7 @@ export async function assertGatewayReceiver(
     );
     return active ? ok(undefined) : err(unreachable());
   }
-  const receiver = findRegisteredProduct(context, input.audience);
+  const receiver = findRegisteredProduct(input.audience);
   const enabled =
     receiver !== undefined &&
     (await isProductEnabled(context, { tenantId: input.tenantId, product: receiver.slug }));

@@ -43,7 +43,7 @@ export async function verifyGrantAssertion(
   const tenantId = tenantOf(context, claims);
   if (tenantId === undefined) return err(refused());
   const digest = createHash("sha256").update(jti, "utf8").digest("base64url");
-  const isNew = await reserveAssertionId(context, {
+  const isNew = await reserveAssertionId({
     key: `grant:${input.service.slug}:${digest}`,
     ttlMs: (exp - now + TOLERANCE_SECONDS + 1) * 1000,
   });

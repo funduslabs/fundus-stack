@@ -1,6 +1,6 @@
 import { describeOperation, handleVersion } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { readApplicationContext } from "../../../../services/readApplicationContext.ts";
+import { useServerApplication } from "../../../../clients/useServerApplication.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -65,5 +65,5 @@ defineRouteMeta({
 /** `GET /api/platform/v1/version`: Name and version of the running build. */
 export default defineHandler({
   middleware: [describeOperation({ operationId: "getVersion" })],
-  handler: (event) => handleVersion(readApplicationContext(event)),
+  handler: () => handleVersion(useServerApplication()),
 });

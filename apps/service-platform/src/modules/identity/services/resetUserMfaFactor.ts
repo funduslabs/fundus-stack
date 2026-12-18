@@ -19,6 +19,7 @@ import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Resets an authenticator app of a user who lost the device: deletes it
@@ -82,7 +83,7 @@ async function assertMayResetOwner(
   context: RequestContext,
   input: { readonly tenantId: string; readonly userId: string },
 ): Promise<IResult<void, RequestError>> {
-  const target = await checkPermission(context, {
+  const target = await checkPermission(useSpiceDb(), {
     resource: { type: "tenant", id: input.tenantId },
     permission: "is_owner",
     subject: { type: "user", id: input.userId },

@@ -35,7 +35,7 @@ export async function resendSignInCode(
   const codeHash = await hashCode(code);
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,
-    work: (transaction) => renewCode(context, transaction, { ...input, codeHash }),
+    work: (transaction) => renewCode(transaction, { ...input, codeHash }),
   });
   if (!signIn.isOk) return signIn;
   if (signIn.value.subjectId !== null) sendSignInCodeMail(context, { to: signIn.value.email, code });
@@ -44,7 +44,6 @@ export async function resendSignInCode(
 
 /** Replaces the code hash of the sign-in when a resend is available. */
 async function renewCode(
-  context: RequestContext,
   transaction: TenantTransaction,
   input: SignInRequestInput & { readonly codeHash: string },
 ): Promise<IResult<SignIn, RequestError>> {

@@ -5,6 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** How many objects one SpiceDB bulk check asks about. */
 const BATCH_SIZE = 100;
@@ -36,7 +37,7 @@ export async function subjectsInTenant(
   const inTenant = new Map<string, boolean>();
   for (let start = 0; start < keys.length; start += BATCH_SIZE) {
     const batch = keys.slice(start, start + BATCH_SIZE);
-    const result = await checkBulkPermissions(context, {
+    const result = await checkBulkPermissions(useSpiceDb(), {
       checks: batch.map((key) => ({
         resource: { type: key.slice(0, key.indexOf(":")), id: key.slice(key.indexOf(":") + 1) },
         permission: "tenant",

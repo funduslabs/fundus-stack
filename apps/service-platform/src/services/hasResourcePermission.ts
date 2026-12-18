@@ -6,6 +6,7 @@ import { authorizationConsistency } from "../constants/authorizationConsistency.
 import type { ResourcePermissionInput } from "../interfaces/ResourcePermissionInput.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * Whether the request's principal has a permission on one resource,
@@ -18,7 +19,7 @@ export async function hasResourcePermission(
 ): Promise<IResult<boolean, RequestError>> {
   const subject = subjectOf(context);
   if (subject === undefined) return ok(false);
-  const result = await checkPermission(context, {
+  const result = await checkPermission(useSpiceDb(), {
     resource: input.resource,
     permission: input.permission,
     subject,

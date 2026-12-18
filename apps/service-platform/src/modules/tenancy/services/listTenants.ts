@@ -26,7 +26,7 @@ export async function listTenants(
     defaultSort: [{ field: "createdAt", direction: "ascending" }],
     timestampFields: ["createdAt"],
     readRows: (request) =>
-      listTenantRows(context, {
+      listTenantRows({
         statuses: filters["status"] ?? [],
         slugs: filters["slug"] ?? [],
         ...(filters["search"] === undefined ? {} : { search: filters["search"].join(",") }),

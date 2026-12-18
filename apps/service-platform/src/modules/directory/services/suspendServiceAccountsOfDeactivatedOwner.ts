@@ -15,7 +15,7 @@ export const suspendServiceAccountsOfDeactivatedOwner: EventConsumer = async (co
     return ok(undefined);
   const { userId } = event.data as { readonly userId?: unknown };
   if (typeof userId !== "string") return ok(undefined);
-  const tenant = await findTenantById(context, { tenantId: event.tenantId });
+  const tenant = await findTenantById({ tenantId: event.tenantId });
   if (tenant?.settings.serviceAccounts.onOwnerDeactivated !== "suspend") return ok(undefined);
   return suspendServiceAccountsOfOwner(context, {
     tenantId: event.tenantId,

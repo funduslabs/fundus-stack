@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { readBearerToken, readCookie, type RequestError, sessionCookieNames } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { OperationsContext } from "../interfaces/OperationsContext.ts";
 
 /** Prefix of the OAuth access tokens of users. */
 const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
@@ -30,7 +30,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * @returns The principal or `undefined`, or why a session could not be recorded.
  */
 export async function authenticateCredential(
-  context: RequestContext,
+  context: OperationsContext,
   schemes: ReadonlySet<string>,
   audience = "platform",
 ): Promise<IResult<Principal | undefined, RequestError>> {
@@ -44,7 +44,7 @@ export async function authenticateCredential(
 }
 
 /** Names the caller of the request in the context and returns the principal. */
-function identified(context: RequestContext, principal: Principal): Principal {
+function identified(context: OperationsContext, principal: Principal): Principal {
   const tenantId = principal.type === "operator" ? undefined : principal.tenantId;
   context.identifyCaller({ sub: principal.id, ...(tenantId === undefined ? {} : { tenantId }) });
   return principal;
@@ -52,7 +52,7 @@ function identified(context: RequestContext, principal: Principal): Principal {
 
 /** The user of a `__Host-fundus_session` cookie on a tenant host. */
 async function authenticateUserSession(
-  context: RequestContext,
+  context: OperationsContext,
   schemes: ReadonlySet<string>,
 ): Promise<IResult<Principal | undefined, RequestError>> {
   const token = readCookie(context.request, sessionCookieNames.user);
@@ -67,7 +67,7 @@ async function authenticateUserSession(
 
 /** The principal of an `Authorization: Bearer` token on a tenant host, or of an operator's JWT on the operator address. */
 async function authenticateBearer(
-  context: RequestContext,
+  context: OperationsContext,
   schemes: ReadonlySet<string>,
   audience: string,
 ): Promise<Principal | undefined> {
@@ -99,7 +99,7 @@ async function authenticateBearer(
 
 /** The operator of a `__Host-fundus_operator_session` cookie on the operator address. */
 async function authenticateOperatorSession(
-  context: RequestContext,
+  context: OperationsContext,
   schemes: ReadonlySet<string>,
 ): Promise<IResult<Principal | undefined, RequestError>> {
   const token = readCookie(context.request, sessionCookieNames.operator);

@@ -56,8 +56,7 @@ async function changeTenant(
 ): Promise<IResult<Tenant, RequestError>> {
   const current = await lockTenant(transaction);
   if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
-  const view =
-    current.status === "being_deleted" ? await viewOfDeleted(context, { transaction, current }) : current;
+  const view = current.status === "being_deleted" ? await viewOfDeleted({ transaction, current }) : current;
   const matches = checkIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(view)) });
   if (!matches.isOk) return matches;
   const changes = tenantChangesOf(current, input.document.data.attributes);
@@ -84,14 +83,14 @@ async function changeTenant(
     data: { tenantId: updated.value.id, changed, status: updated.value.status },
   });
   if (changes.status !== "being_deleted") return updated;
-  await startTenantPurge(context, transaction, { actor });
-  return ok(await viewOfDeleted(context, { transaction, current: updated.value }));
+  await startTenantPurge(transaction, { actor });
+  return ok(await viewOfDeleted({ transaction, current: updated.value }));
 }
 
 /** A tenant that is being deleted with the services that have not confirmed yet, as its resource shows it. */
-async function viewOfDeleted(
-  context: RequestContext,
-  input: { readonly transaction: TenantTransaction; readonly current: Tenant },
-): Promise<Tenant> {
-  return { ...input.current, unconfirmedServices: await unconfirmedServicesOf(context, input.transaction) };
+async function viewOfDeleted(input: {
+  readonly transaction: TenantTransaction;
+  readonly current: Tenant;
+}): Promise<Tenant> {
+  return { ...input.current, unconfirmedServices: await unconfirmedServicesOf(input.transaction) };
 }

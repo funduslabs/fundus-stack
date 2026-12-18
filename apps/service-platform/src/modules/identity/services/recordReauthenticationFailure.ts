@@ -1,7 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReauthenticationFailureInput } from "../interfaces/ReauthenticationFailureInput.ts";
 import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";
 import { updateSession } from "../repositories/updateSession.ts";
@@ -15,7 +14,6 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * (`platform.session.revoked`).
  */
 export async function recordReauthenticationFailure(
-  context: RequestContext,
   input: ReauthenticationFailureInput,
 ): Promise<IResult<ReauthenticationOutcome, RequestError>> {
   const { transaction, realm, session } = input;

@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { ApplySetupAddressInput } from "../interfaces/ApplySetupAddressInput.ts";
 import { findTenantByHost } from "../../../repositories/findTenantByHost.ts";
@@ -19,16 +19,16 @@ const START_ACTOR = { type: "system" } as const;
  * another tenant has fails the start (`500` `internal`). A tenant that is
  * being deleted keeps its address.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant and its configured address.
  * @returns Nothing, or why the address cannot be applied.
  */
 export async function applySetupAddress(
-  context: ApplicationContext,
+  context: WorkContext,
   input: ApplySetupAddressInput,
 ): Promise<IResult<void, RequestError>> {
   const { tenantId, host } = input;
-  const other = await findTenantByHost(context, { host });
+  const other = await findTenantByHost({ host });
   if (other !== undefined && other.id !== tenantId) {
     return err({
       code: "internal",

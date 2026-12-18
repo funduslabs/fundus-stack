@@ -17,7 +17,7 @@ export async function producingServiceOf(
   context: RequestContext,
   input: ServiceAccountIdInput,
 ): Promise<IResult<string | undefined, RequestError>> {
-  const product = findRegisteredProduct(context, input.serviceAccountId);
+  const product = findRegisteredProduct(input.serviceAccountId);
   if (product !== undefined) return ok(product.slug);
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

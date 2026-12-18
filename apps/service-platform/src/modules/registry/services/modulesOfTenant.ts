@@ -1,5 +1,5 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantModule } from "../interfaces/TenantModule.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { listActiveCustomerModuleRows } from "../repositories/listActiveCustomerModuleRows.ts";
@@ -15,7 +15,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * load (`Module federation.md`, Conflicts).
  */
 export async function modulesOfTenant(
-  context: ApplicationContext,
+  context: WorkContext,
   input: { readonly tenantId: string },
 ): Promise<TenantModule[]> {
   const { enabled, customerModules } = await withTenantTransaction(context, {

@@ -28,7 +28,7 @@ export async function createCustomerModule(
 ): Promise<IResult<CustomerModule, RequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
-  const url = assertCustomerModuleUrl(context, input.url);
+  const url = assertCustomerModuleUrl(input.url);
   if (!url.isOk) return url;
   return runTenantTransaction(context, {
     tenantId: tenantId.value,

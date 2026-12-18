@@ -1,9 +1,11 @@
 import { err, ok } from "@fundusstack/core";
-import { toHttpError } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
-import { createApplicationContext } from "../services/createApplicationContext.ts";
 import { startApplication } from "../services/startApplication.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
+import { useServerApplication } from "../clients/useServerApplication.ts";
+import { useInternalFetch } from "../clients/useInternalFetch.ts";
+import { useLogger } from "../clients/useLogger.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { registryOperations } from "../modules/registry/services/registryOperations.ts";
@@ -21,7 +23,7 @@ import { syncOperators } from "../modules/identity/services/syncOperators.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
 import { tenantDataTables } from "../constants/tenantDataTables.ts";
-import { APPLICATION_CONTEXT_KEY } from "../constants/APPLICATION_CONTEXT_KEY.ts";
+import { HTTP_OPERATIONS_KEY } from "../constants/HTTP_OPERATIONS_KEY.ts";
 import { endAuthorizationsOfRemovedUser } from "../modules/identity/services/endAuthorizationsOfRemovedUser.ts";
 import { endAuthorizationsOfSuspendedTenant } from "../modules/identity/services/endAuthorizationsOfSuspendedTenant.ts";
 import { endDelegationsOfDisabledProduct } from "../modules/identity/services/endDelegationsOfDisabledProduct.ts";
@@ -92,9 +94,9 @@ const outboxConsumers: OutboxConsumers = {
 };
 
 /**
- * What the HTTP layer runs of the modules, for the application context
- * (it combines modules so that the services of the HTTP layer need not
- * import them).
+ * What the HTTP layer runs of the modules, put on every request event
+ * (`readHttpOperations`): it combines modules so that the services of the
+ * HTTP layer need not import them.
  */
 const httpOperations: HttpOperations = {
   authenticateSession,
@@ -110,19 +112,23 @@ const httpOperations: HttpOperations = {
 };
 
 /**
- * The one Nitro plugin of the service: creates the application context at
- * start with the modules' outbox consumers, starts migrations, the outbox
+ * The one Nitro plugin of the service: creates the shared objects of
+ * `clients/` at start, so that a configuration the service cannot run with
+ * stops the start, and starts the Prometheus endpoint. Starts migrations, the outbox
  * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
  * sign-ins and notifications, the final deletion of tenants and of products' data with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
- * enabled products in the background, attaches the context to every request event and stops
+ * enabled products in the background with the modules' outbox consumers, puts the
+ * modules' HTTP operations on every request event and stops
  * the background work on shutdown, then closes the connections of the
  * clients (`closeClients`) and flushes traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
-  const created = createApplicationContext({ outboxConsumers, httpOperations, telemetry: useTelemetry() });
-  if (!created.isOk) throw toHttpError(created.error);
-  const application = created.value;
-  const running = startApplication(application, {
+  useServerApplication();
+  useDataKeys();
+  useInternalFetch();
+  const context: WorkContext = { logger: useLogger() };
+  const running = startApplication(context, {
+    outboxConsumers,
     refreshProducts,
     applySetup: (context) =>
       applySetup(context, {
@@ -154,13 +160,13 @@ export default definePlugin((nitroApp) => {
       (context) => startDataDeletionWorker(context, { access: accessOperations }),
     ],
   });
-  application.logger.info("service started");
+  context.logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
     // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
-    (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;
+    (event as H3Event).context[HTTP_OPERATIONS_KEY] = httpOperations;
   });
   nitroApp.hooks.hook("close", async () => {
-    application.logger.info("service stopping");
+    context.logger.info("service stopping");
     try {
       await running.stop();
       await closeClients();

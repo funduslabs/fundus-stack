@@ -59,7 +59,7 @@ export async function deleteUser(
       if (user.managedBy !== null) {
         return err({ code: "managed_externally", detail: "The user is deleted by its connector only." });
       }
-      const last = await isLastActiveOwner(context, { transaction, user });
+      const last = await isLastActiveOwner({ transaction, user });
       if (!last.isOk) return last;
       if (last.value) return err(lastOwnerError());
       return eraseUser(context, transaction, { user, input });

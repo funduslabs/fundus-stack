@@ -68,7 +68,7 @@ async function verifyAssertion(
   if (!tenant.isOk) return tenant;
   const issuer = tenantIssuerOf(tenant.value);
   const endpoints = input.endpoint === "revoke" ? ["token", "revoke"] : ["token"];
-  return verifyClientAssertion(context, {
+  return verifyClientAssertion({
     assertion: input.assertion,
     clientId: input.application.id,
     tenantId: tenant.value.id,

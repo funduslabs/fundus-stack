@@ -2,7 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import { runInSpan, type RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
 import type { ClaimedDeliveryAttempt } from "../interfaces/ClaimedDeliveryAttempt.ts";
 import { findDeliveryTarget } from "../repositories/findDeliveryTarget.ts";
@@ -26,7 +26,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * @returns Nothing, or why the attempt could not be made or recorded.
  */
 export async function deliverClaimedDelivery(
-  context: ApplicationContext,
+  context: WorkContext,
   claimed: ClaimedDelivery,
 ): Promise<IResult<void, RequestError>> {
   const target = await withTenantTransaction(context, {
@@ -48,7 +48,7 @@ export async function deliverClaimedDelivery(
 
 /** Makes and records the attempt of a claimed delivery whose target is loaded, in the span of the attempt. */
 async function attemptClaimedDelivery(
-  context: ApplicationContext,
+  context: WorkContext,
   input: ClaimedDeliveryAttempt,
 ): Promise<IResult<void, RequestError>> {
   const { claimed, target } = input;
@@ -75,10 +75,7 @@ async function attemptClaimedDelivery(
 }
 
 /** Ends a claimed delivery whose subscription is disabled without an attempt. */
-async function markDisabledDeliveryDead(
-  context: ApplicationContext,
-  claimed: ClaimedDelivery,
-): Promise<void> {
+async function markDisabledDeliveryDead(context: WorkContext, claimed: ClaimedDelivery): Promise<void> {
   await withTenantTransaction(context, {
     tenantId: claimed.tenantId,
     work: (transaction) =>

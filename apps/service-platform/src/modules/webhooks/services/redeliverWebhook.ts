@@ -35,13 +35,12 @@ export async function redeliverWebhook(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: (transaction) => scheduleRedelivery(context, transaction, input),
+    work: (transaction) => scheduleRedelivery(transaction, input),
   });
 }
 
 /** Schedules the redelivery in the transaction, once the original and its active subscription are found. */
 async function scheduleRedelivery(
-  context: RequestContext,
   transaction: TenantTransaction,
   input: DeliveryIdInput,
 ): Promise<IResult<WebhookDelivery, RequestError>> {

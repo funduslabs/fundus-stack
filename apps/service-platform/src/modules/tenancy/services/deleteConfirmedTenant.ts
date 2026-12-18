@@ -2,7 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { hasPendingMessages } from "../../../repositories/hasPendingMessages.ts";
 import type { DeleteConfirmedTenantInput } from "../interfaces/DeleteConfirmedTenantInput.ts";
 import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
@@ -29,12 +29,12 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * emits `platform.tenant.purge_due` again every 24 hours. Every step can be
  * repeated after a failure.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant, the tables of its data and the writes of access.
  * @returns Whether it deleted the tenant, or why it failed.
  */
 export function deleteConfirmedTenant(
-  context: ApplicationContext,
+  context: WorkContext,
   input: DeleteConfirmedTenantInput,
 ): Promise<IResult<boolean, RequestError>> {
   const { tenantId, tables } = input;
@@ -43,14 +43,14 @@ export function deleteConfirmedTenant(
     work: async (transaction): Promise<IResult<boolean, RequestError>> => {
       const tenant = await claimTenantBeingDeleted(transaction);
       if (tenant === undefined || !isPeriodOver(tenant)) return ok(false);
-      if ((await unconfirmedServicesOf(context, transaction)).length > 0) {
-        await repeatPurgeDue(context, { transaction, tenant });
+      if ((await unconfirmedServicesOf(transaction)).length > 0) {
+        await repeatPurgeDue({ transaction, tenant });
         return ok(false);
       }
       if (await hasPendingMessages(transaction)) return ok(false);
       const covered = await assertDeletionCoversSchema(transaction, tables);
       if (!covered.isOk) return covered;
-      const relationships = await input.access.deleteTenantRelationships(context, {
+      const relationships = await input.access.deleteTenantRelationships({
         tenantId,
         objects: await listTenantObjects(transaction, tables),
       });
@@ -68,12 +68,12 @@ function isPeriodOver(tenant: TenantBeingDeleted): boolean {
 }
 
 /** Emits `platform.tenant.purge_due` again when the last one is 24 hours old. */
-async function repeatPurgeDue(
-  context: ApplicationContext,
-  input: { readonly transaction: TenantTransaction; readonly tenant: TenantBeingDeleted },
-): Promise<void> {
+async function repeatPurgeDue(input: {
+  readonly transaction: TenantTransaction;
+  readonly tenant: TenantBeingDeleted;
+}): Promise<void> {
   const { transaction, tenant } = input;
   if (tenant.purgeDueAt !== null && Date.now() < tenant.purgeDueAt.getTime() + purgeDueRepeatMs) return;
   await updatePurgeDueAt(transaction, new Date());
-  await startTenantPurge(context, transaction, { actor: SYSTEM_ACTOR });
+  await startTenantPurge(transaction, { actor: SYSTEM_ACTOR });
 }

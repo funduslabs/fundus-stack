@@ -1,6 +1,6 @@
 import type { IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "./ApplicationContext.ts";
+import type { WorkContext } from "./WorkContext.ts";
 import type { RequestContext } from "./RequestContext.ts";
 import type { AuthenticateAccessTokenInput } from "./AuthenticateAccessTokenInput.ts";
 import type { AuthenticateProductJwtInput } from "./AuthenticateProductJwtInput.ts";
@@ -17,10 +17,10 @@ import type { UserPrincipal } from "./UserPrincipal.ts";
 /**
  * What the HTTP layer (the operation middleware in `src/services/`) runs of
  * the modules: identity's authentication of credentials, registry's lookup
- * of modules and trust's client certificates. The entry points
- * (`src/plugins/application.ts`, the server commands) collect them and the
- * application context carries them, so that `src/services/` imports no
- * module (07 Code style § 7.8 (5)).
+ * of modules and trust's client certificates. The entry point
+ * (`src/plugins/application.ts`) collects them and puts them on every
+ * request event (`readOperationsContext`), so that `src/services/` imports
+ * no module (07 Code style § 7.8 (5)).
  */
 export interface HttpOperations {
   /** The principal of a browser session (`undefined` when it does not check out); identity's. */
@@ -64,7 +64,7 @@ export interface HttpOperations {
   readonly lookupModules: (context: RequestContext) => Promise<IResult<ModuleLookupAnswer, RequestError>>;
   /** Signs a client certificate of a tenant; trust's. */
   readonly signTenantClientCertificate: (
-    context: ApplicationContext,
+    context: WorkContext,
     input: SignTenantClientCertificateInput,
   ) => Promise<IResult<string, RequestError>>;
 }

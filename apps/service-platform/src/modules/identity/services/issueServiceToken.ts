@@ -41,7 +41,7 @@ export async function issueServiceToken(
   const tenantId = namedTenantOf(context, body.resource);
   if (!tenantId.isOk) return tenantId;
   const audience = body.audience ?? "platform";
-  const tenant = await activeTenantOf(context, tenantId.value, { beingDeleted: audience === "platform" });
+  const tenant = await activeTenantOf(tenantId.value, { beingDeleted: audience === "platform" });
   if (!tenant.isOk) return tenant;
   const receiver = await assertReceiver(context, {
     service: service.value,
@@ -50,7 +50,7 @@ export async function issueServiceToken(
     mayBeDisabled: true,
   });
   if (!receiver.isOk) return receiver;
-  const jwt = await signServiceJwt(context, {
+  const jwt = await signServiceJwt({
     issuer: tenantIssuerOf(tenant.value),
     audience,
     subject: service.value.slug,

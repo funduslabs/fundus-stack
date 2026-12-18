@@ -24,7 +24,7 @@ export async function lookupGatewayRoute(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
-  if (findRegisteredProduct(context, input.service) === undefined) return ok(undefined);
+  if (findRegisteredProduct(input.service) === undefined) return ok(undefined);
   if (!(await isProductEnabled(context, { tenantId, product: input.service }))) return ok(undefined);
   const route = await withTenantTransaction(context, {
     tenantId,

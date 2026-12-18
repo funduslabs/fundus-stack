@@ -152,7 +152,7 @@ async function consentOutcomeOf(
         { product: draft.product, claims: draft.claims },
       );
       if (covered && request.prompt !== "consent") {
-        const code = await issueAuthorizationCode(context, { transaction, draft });
+        const code = await issueAuthorizationCode({ transaction, draft });
         return code.isOk ? ok({ kind: "code", code: code.value }) : code;
       }
       if (request.prompt === "none") return ok({ kind: "consent_required" });

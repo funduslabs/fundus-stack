@@ -1,13 +1,14 @@
 import { type IdempotentRequestInput, runIdempotentRequest, toHttpError } from "@fundusstack/server";
-import type { H3Event, Middleware } from "nitro/h3";
-import { readApplicationContext } from "./readApplicationContext.ts";
+import type { Middleware } from "nitro/h3";
+import { useIdempotencyStore } from "../clients/useIdempotencyStore.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { idempotencyScopeOf } from "./idempotencyScopeOf.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 
 /** What both `Idempotency-Key` middlewares of the platform's routes share, but the scope of the caller. */
 const SETTINGS = {
-  retentionOf: (event: H3Event) => readApplicationContext(event).config.durations.idempotencyKey,
-  storeOf: (event: H3Event) => readApplicationContext(event).idempotencyStore,
+  retentionOf: () => usePlatformConfig().durations.idempotencyKey,
+  storeOf: () => useIdempotencyStore(),
 };
 
 /**

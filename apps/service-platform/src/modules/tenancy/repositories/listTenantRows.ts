@@ -1,5 +1,4 @@
 import { and, asc, desc, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
-import type { DatabaseContext } from "../../../interfaces/DatabaseContext.ts";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
 import type { Tenant } from "../../../interfaces/Tenant.ts";
 import type { TenantListQuery } from "../interfaces/TenantListQuery.ts";
@@ -13,7 +12,7 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
  * Reads tenants matching the filters in the sort order, starting after the
  * cursor (keyset pagination).
  */
-export async function listTenantRows(context: DatabaseContext, input: TenantListQuery): Promise<Tenant[]> {
+export async function listTenantRows(input: TenantListQuery): Promise<Tenant[]> {
   const columns = input.sort.map((field) => tenantSortColumns[field.field as TenantSortField]);
   const after =
     input.cursor === undefined

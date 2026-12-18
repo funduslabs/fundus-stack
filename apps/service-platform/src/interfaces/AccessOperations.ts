@@ -1,6 +1,5 @@
 import type { IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "./ApplicationContext.ts";
 import type { RequestContext } from "./RequestContext.ts";
 import type { BuiltInRoles } from "./BuiltInRoles.ts";
 import type { CreateBuiltInRolesInput } from "./CreateBuiltInRolesInput.ts";
@@ -54,24 +53,19 @@ export interface AccessOperations {
   ) => Promise<IResult<void, RequestError>>;
   /** Creates the built-in roles of a new tenant. */
   readonly createBuiltInRoles: (
-    context: ApplicationContext,
     input: CreateBuiltInRolesInput,
   ) => Promise<IResult<BuiltInRoles, RequestError>>;
   /** Deletes the relationships of a tenant that is deleted for good. */
   readonly deleteTenantRelationships: (
-    context: ApplicationContext,
     input: TenantRelationshipsInput,
   ) => Promise<IResult<void, RequestError>>;
   /** Deletes what a product granted in a tenant whose data of the product is deleted. */
-  readonly deleteProductAccess: (
-    context: ApplicationContext,
-    input: ProductAccessInput,
-  ) => Promise<IResult<void, RequestError>>;
+  readonly deleteProductAccess: (input: ProductAccessInput) => Promise<IResult<void, RequestError>>;
   /** Deletes what a customer service granted in its tenant when it is deleted. */
   readonly deleteCustomerServiceAccess: (
     context: RequestContext,
     input: CustomerServiceAccessInput,
   ) => Promise<void>;
   /** Takes people-only permissions from the service accounts and teams they were given to before. */
-  readonly dropNonPersonAssignments: (context: ApplicationContext, input: TransactionInput) => Promise<void>;
+  readonly dropNonPersonAssignments: (input: TransactionInput) => Promise<void>;
 }

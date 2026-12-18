@@ -6,6 +6,7 @@ import { authorizationConsistency } from "../constants/authorizationConsistency.
 import type { PermittedResourcesInput } from "../interfaces/PermittedResourcesInput.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * The ids of the resources of a type the request's principal may use with
@@ -19,7 +20,7 @@ export async function lookupPermittedIds(
 ): Promise<IResult<string[], RequestError>> {
   const subject = subjectOf(context);
   if (subject === undefined) return ok([]);
-  const ids = await lookupResources(context, {
+  const ids = await lookupResources(useSpiceDb(), {
     resourceType: input.resourceType,
     permission: input.permission,
     subject,

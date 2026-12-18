@@ -47,7 +47,7 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const result = await getJwksHandler(context.value);
+    const result = await getJwksHandler();
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

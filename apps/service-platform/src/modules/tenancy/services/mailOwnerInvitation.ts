@@ -1,20 +1,20 @@
 import { attempt } from "@fundusstack/core";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
 
 /**
  * Mails the owner invitation; a failure is logged, the invitation can be
  * sent again. Never fails.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant, the owner and the token of the invitation.
  */
 export async function mailOwnerInvitation(
-  context: ApplicationContext,
+  context: WorkContext,
   input: OwnerInvitationMailInput,
 ): Promise<void> {
   const sent = await attempt(() =>
-    input.directory.sendInvitationMail(context, {
+    input.directory.sendInvitationMail({
       to: input.ownerEmail,
       organizationName: input.tenant.name,
       host: input.tenant.host,

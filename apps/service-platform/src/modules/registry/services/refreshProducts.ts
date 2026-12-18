@@ -4,7 +4,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTransaction } from "../../../repositories/runTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
@@ -33,10 +33,10 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * of this replica. Runs at start and every `durations.manifestRefresh`.
  * A failure rolls the rows back.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @returns Nothing, or why the products could not be registered.
  */
-export function refreshProducts(context: ApplicationContext): Promise<IResult<void, RequestError>> {
+export function refreshProducts(context: WorkContext): Promise<IResult<void, RequestError>> {
   return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
     return refreshLockedProducts(context, { database: transaction });
@@ -48,16 +48,14 @@ export function refreshProducts(context: ApplicationContext): Promise<IResult<vo
  * written in the locked transaction, so a refresh that fails changes no row.
  */
 async function refreshLockedProducts(
-  context: ApplicationContext,
+  context: WorkContext,
   transaction: RegistryTransaction,
 ): Promise<IResult<void, RequestError>> {
   const slugs = usePlatformConfig().products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);
   const stored = new Map(rows.flatMap((row) => storedManifestOf(context, row)));
-  const readings = await Promise.all(
-    usePlatformConfig().products.map((product) => readManifest(context, product)),
-  );
+  const readings = await Promise.all(usePlatformConfig().products.map((product) => readManifest(product)));
   const read = usePlatformConfig().products.map((config, index): RegisteredProduct => {
     const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
@@ -97,10 +95,7 @@ async function refreshLockedProducts(
  * The stored manifest of a product as an entry by slug, or none when there
  * is none or it no longer validates or fits the SpiceDB rules (logged).
  */
-function storedManifestOf(
-  context: ApplicationContext,
-  row: StoredProduct,
-): (readonly [string, ProductManifest])[] {
+function storedManifestOf(context: WorkContext, row: StoredProduct): (readonly [string, ProductManifest])[] {
   if (row.manifest === null) return [];
   // The size limit applies to the fetched document, not to what was stored with defaults.
   const validated = manifestSchema.safeParse(row.manifest);

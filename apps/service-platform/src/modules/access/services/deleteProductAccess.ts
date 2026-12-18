@@ -3,7 +3,6 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ProductAccessInput } from "../../../interfaces/ProductAccessInput.ts";
 import type { TenantLinks } from "../interfaces/TenantLinks.ts";
 import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
@@ -14,6 +13,7 @@ import { deleteMatchingRelationships } from "./deleteMatchingRelationships.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
 import { readTenantLinks } from "./readTenantLinks.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Deletes for good what the transaction's tenant holds of a product's
@@ -26,54 +26,47 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * relationships are deleted last, so a run that fails half-way finds the same
  * objects again.
  *
- * @param context - The application.
  * @param input - The transaction of the tenant and the product.
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`); the rows then stay.
  */
-export async function deleteProductAccess(
-  context: ApplicationContext,
-  input: ProductAccessInput,
-): Promise<IResult<void, RequestError>> {
+export async function deleteProductAccess(input: ProductAccessInput): Promise<IResult<void, RequestError>> {
   const { transaction, product } = input;
   const { tenantId } = transaction;
-  const schema = await readSchema(context);
+  const schema = await readSchema(useSpiceDb());
   if (!schema.isOk) return err(spiceDbFailure(schema.error));
   const types = definitionNamesOf(schema.value);
-  const names = await permissionNamesOf(context, input);
+  const names = await permissionNamesOf(input);
   const assigned = new Set([...names].map((name) => `assigned_${name}`));
-  const ofTenant = await deleteMatchingRelationships(context, {
+  const ofTenant = await deleteMatchingRelationships({
     filter: { resourceType: "tenant", resourceId: tenantId },
     isDoomed: (relationship) => assigned.has(relationship.relation),
   });
   if (!ofTenant.isOk) return ofTenant;
   const roles = new Set(await listRoleIds(transaction));
-  const ofRoles = await deleteMatchingRelationships(context, {
+  const ofRoles = await deleteMatchingRelationships({
     filter: { resourceType: "role" },
     isDoomed: ({ resource, relation }) => roles.has(resource.id) && names.has(relation),
   });
   if (!ofRoles.isOk) return ofRoles;
-  const tenantLinks = await readTenantLinks(context, { tenantId, types });
+  const tenantLinks = await readTenantLinks({ tenantId, types });
   if (!tenantLinks.isOk) return tenantLinks;
   const namespace = `${product.namespace}/`;
   for (const type of types.filter((name) => name.startsWith(namespace))) {
-    const deleted = await deleteMatchingRelationships(context, {
+    const deleted = await deleteMatchingRelationships({
       filter: { resourceType: type },
       isDoomed: (relationship) => isOfTenant(tenantLinks.value, relationship),
     });
     if (!deleted.isOk) return deleted;
   }
   const links = tenantLinks.value.links.filter((link) => link.resource.type.startsWith(namespace));
-  const unlinked = await deleteRelationshipBatches(context, links);
+  const unlinked = await deleteRelationshipBatches(links);
   if (!unlinked.isOk) return unlinked;
   await deleteProductPermissionRows(transaction, { product: product.slug });
   return ok(undefined);
 }
 
 /** The exact SpiceDB names of the product's permissions: a prefix of them would not tell `a.b_c` from `a-b.c`. */
-async function permissionNamesOf(
-  context: ApplicationContext,
-  input: ProductAccessInput,
-): Promise<Set<string>> {
+async function permissionNamesOf(input: ProductAccessInput): Promise<Set<string>> {
   const slug = input.product.slug;
   return new Set(
     [

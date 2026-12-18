@@ -1,5 +1,5 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
@@ -18,7 +18,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * again; it holds back no other.
  */
 export function startDataDeletionWorker(
-  context: ApplicationContext,
+  context: WorkContext,
   input: DataDeletionWorkerInput,
 ): BackgroundWorker {
   return startPollingWorker({
@@ -31,11 +31,8 @@ export function startDataDeletionWorker(
 }
 
 /** One round: the confirmed deletions of products' data and the reminders; a product that fails is logged. */
-async function runDeletionRound(
-  context: ApplicationContext,
-  input: DataDeletionWorkerInput,
-): Promise<"idle"> {
-  for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions(context)) {
+async function runDeletionRound(context: WorkContext, input: DataDeletionWorkerInput): Promise<"idle"> {
+  for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions()) {
     if (purgeDueAt === null) continue;
     const deleted = await deleteConfirmedProductData(context, { tenantId, product, access: input.access });
     if (!deleted.isOk) {

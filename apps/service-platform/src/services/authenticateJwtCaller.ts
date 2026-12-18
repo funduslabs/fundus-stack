@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { readBearerToken, type RequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { OperationsContext } from "../interfaces/OperationsContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -23,14 +23,12 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * `unauthenticated`; no session cookie or opaque token counts here.
  */
 export async function authenticateJwtCaller(
-  context: RequestContext,
+  context: OperationsContext,
   options: { readonly beingDeleted: boolean },
 ): Promise<IResult<{ readonly tenant?: Tenant; readonly principal: Principal }, RequestError>> {
   const token = readBearerToken(context.request);
   const tenant =
-    token === undefined
-      ? undefined
-      : await tenantOfJwt(context, { token, beingDeleted: options.beingDeleted });
+    token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: options.beingDeleted });
   if (token === undefined || tenant === undefined) return err(refused());
   if (tenant === "none") {
     const operator = isInternalHost(usePlatformConfig(), context.url.host)

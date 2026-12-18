@@ -5,6 +5,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import { installationObject } from "../constants/installationObject.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * Whether the request's principal holds the permission `operator` on the
@@ -19,7 +20,7 @@ export async function hasOperatorPermission(
 ): Promise<IResult<boolean, RequestError>> {
   const principal = context.principal;
   if (principal === undefined) return ok(false);
-  const result = await checkPermission(context, {
+  const result = await checkPermission(useSpiceDb(), {
     resource: installationObject,
     permission: "operator",
     subject: { type: principal.type, id: principal.id },

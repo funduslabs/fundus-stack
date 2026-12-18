@@ -2,7 +2,6 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { InsertTenantWithOwnerInput } from "../interfaces/InsertTenantWithOwnerInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
@@ -18,16 +17,15 @@ import { insertTenant } from "../repositories/insertTenant.ts";
  * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
  */
 export async function insertTenantWithOwner(
-  context: ApplicationContext,
   input: InsertTenantWithOwnerInput,
 ): Promise<IResult<TenantWithOwner | undefined, RequestError>> {
   const { transaction, actor } = input;
   const tenant = await insertTenant(transaction, input.tenant);
   if (tenant === undefined) return ok(undefined);
-  const roles = await input.access.createBuiltInRoles(context, { transaction, actor });
+  const roles = await input.access.createBuiltInRoles({ transaction, actor });
   if (!roles.isOk) return roles;
-  await input.registry.queueServiceGrants(context, transaction);
-  const invited = await input.directory.inviteUser(context, {
+  await input.registry.queueServiceGrants(transaction);
+  const invited = await input.directory.inviteUser({
     transaction,
     email: input.ownerEmail,
     roles: [roles.value.owner],

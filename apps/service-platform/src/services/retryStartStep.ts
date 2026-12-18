@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
@@ -9,7 +9,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * between attempts, so the service comes up once PostgreSQL or SpiceDB is
  * reachable. Each failure is logged and shown by `GET /api/platform/v1/health/ready`.
  */
-export async function retryStartStep(context: ApplicationContext, input: RetryStepInput): Promise<void> {
+export async function retryStartStep(context: WorkContext, input: RetryStepInput): Promise<void> {
   while (!input.signal.aborted) {
     const ran = await attempt(() => input.run());
     const error = ran.isOk ? (ran.value.isOk ? undefined : ran.value.error) : ran.error;

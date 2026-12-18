@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { findSetupTenant } from "../repositories/findSetupTenant.ts";
 import { applySetupAddress } from "./applySetupAddress.ts";
 import { createSetupTenant } from "./createSetupTenant.ts";
@@ -13,12 +13,12 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * installation, every start gives it the configured address. The section
  * changes no other tenant; without it nothing happens.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The steps of the other modules.
  * @returns Nothing, or why the step failed; the start repeats it.
  */
 export async function applySetup(
-  context: ApplicationContext,
+  context: WorkContext,
   input: ApplySetupInput,
 ): Promise<IResult<void, RequestError>> {
   const { setup } = usePlatformConfig();

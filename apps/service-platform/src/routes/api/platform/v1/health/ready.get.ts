@@ -1,6 +1,6 @@
 import { describeOperation, handleReadiness } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { readApplicationContext } from "../../../../../services/readApplicationContext.ts";
+import { useServerApplication } from "../../../../../clients/useServerApplication.ts";
 
 /** The outcome of every readiness check, by its name (`postgres:connection`). */
 const checksSchema = {
@@ -110,5 +110,5 @@ defineRouteMeta({
 /** `GET /api/platform/v1/health/ready`: Readiness of the service. */
 export default defineHandler({
   middleware: [describeOperation({ operationId: "getReadiness" })],
-  handler: (event) => handleReadiness(readApplicationContext(event)),
+  handler: () => handleReadiness(useServerApplication()),
 });

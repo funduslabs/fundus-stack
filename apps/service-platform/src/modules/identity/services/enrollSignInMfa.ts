@@ -40,7 +40,7 @@ export async function enrollSignInMfa(
 ): Promise<IResult<SignInOutcome, RequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
-  const ring = await mfaKeyRingOf(context, realm.value);
+  const ring = await mfaKeyRingOf(realm.value);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   return runRealmTransaction(context, {
@@ -55,7 +55,7 @@ export async function enrollSignInMfa(
       const secret = createTotpSecret();
       const signIn = await addPendingFactor(step, { signIn: current.value, name: input.name, secret });
       if (!signIn.isOk) return signIn;
-      const otpauthUri = toOtpauthUri(context, { email: current.value.email, secret });
+      const otpauthUri = toOtpauthUri({ email: current.value.email, secret });
       return ok({ signIn: signIn.value, realm: realm.value, otpauthUri });
     },
   });

@@ -27,7 +27,7 @@ export async function verifyServiceJwt(
     platformUrl: args.origin,
     jwksRefreshIntervalMs: 0,
     fetchJson: async () => {
-      const set = await loadSigningKeySet(context, reload);
+      const set = await loadSigningKeySet(reload);
       reload = "reload";
       // Without keys the JWT is not valid, as when the lookup failed.
       if (!set.isOk) context.logger.warn("signing keys not loaded", { error: set.error });

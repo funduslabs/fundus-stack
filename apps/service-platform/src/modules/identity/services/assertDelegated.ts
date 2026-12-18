@@ -8,6 +8,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DelegatedCallInput } from "../interfaces/DelegatedCallInput.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Refuses (`invalid_grant`) a call a service wants to make for a user
@@ -33,7 +34,7 @@ export async function assertDelegated(
   });
   if (delegation === undefined) return err(refused());
   const resource = { type: "delegation", id: delegation.id };
-  const result = await checkBulkPermissions(context, {
+  const result = await checkBulkPermissions(useSpiceDb(), {
     checks: [
       { resource, permission: "act", subject: { type: "service_account", id: input.service } },
       { resource, permission: "delegator_active", subject: { type: "user", id: input.userId } },

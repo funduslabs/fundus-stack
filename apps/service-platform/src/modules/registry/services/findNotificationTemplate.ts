@@ -1,5 +1,4 @@
 import type { ManifestNotification } from "@fundusstack/manifest";
-import type { DatabaseContext } from "../../../interfaces/DatabaseContext.ts";
 import { findStoredManifest } from "../repositories/findStoredManifest.ts";
 
 /**
@@ -8,10 +7,10 @@ import { findStoredManifest } from "../repositories/findStoredManifest.ts";
  * that fitted: a replica has it before it has read the products itself, so no
  * event handled right after a start is passed over.
  */
-export async function findNotificationTemplate(
-  context: DatabaseContext,
-  input: { readonly product: string; readonly eventType: string },
-): Promise<ManifestNotification | undefined> {
-  const manifest = await findStoredManifest(context, input);
+export async function findNotificationTemplate(input: {
+  readonly product: string;
+  readonly eventType: string;
+}): Promise<ManifestNotification | undefined> {
+  const manifest = await findStoredManifest(input);
   return manifest?.notifications.find((notification) => notification.event === input.eventType);
 }

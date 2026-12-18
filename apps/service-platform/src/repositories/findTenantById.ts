@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantIdInput } from "../interfaces/TenantIdInput.ts";
 import { tenancyTenant } from "../tables/tenancyTenant.ts";
@@ -9,10 +8,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
 /**
  * Finds a tenant by id (operators; `tenancy_tenant` has no row-level security).
  */
-export async function findTenantById(
-  context: DatabaseContext,
-  input: TenantIdInput,
-): Promise<Tenant | undefined> {
+export async function findTenantById(input: TenantIdInput): Promise<Tenant | undefined> {
   const [tenant] = await useDatabase()
     .select(tenantColumns)
     .from(tenancyTenant)

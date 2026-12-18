@@ -8,7 +8,7 @@ import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySl
 import { resetOwnerAccessOfTenant } from "../modules/tenancy/services/resetOwnerAccessOfTenant.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { resetUserCredentials } from "../modules/identity/services/resetUserCredentials.ts";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 
 /** How the command is called. */
 const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
@@ -25,13 +25,13 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
  * tenant, an address of a user who is no owner, or a failed mail.
  */
 export default async function resetOwnerAccess(
-  context: ApplicationContext,
+  context: WorkContext,
   args: readonly string[],
 ): Promise<IResult<string, RequestError>> {
   const [address, slug, ...rest] = args;
   const email = z.email().safeParse(address);
   if (!email.success || rest.length > 0) return refused(USAGE);
-  const found = await tenantOf(context, slug);
+  const found = await tenantOf(slug);
   if (!found.isOk) return found;
   const tenant = found.value;
   const result = await resetOwnerAccessOfTenant(context, {
@@ -50,7 +50,7 @@ export default async function resetOwnerAccess(
     );
   }
   const sent = await attempt(() =>
-    sendInvitationMail(context, {
+    sendInvitationMail({
       to: email.data.toLowerCase(),
       organizationName: tenant.name,
       host: tenant.host,
@@ -67,17 +67,14 @@ export default async function resetOwnerAccess(
 }
 
 /** The tenant with the slug, or the tenant of `platform.setup` without one. */
-async function tenantOf(
-  context: ApplicationContext,
-  slug: string | undefined,
-): Promise<IResult<Tenant, RequestError>> {
+async function tenantOf(slug: string | undefined): Promise<IResult<Tenant, RequestError>> {
   if (slug === undefined) {
     const tenant = await findSetupTenant();
     if (tenant === undefined)
       return refused(`platform.setup has created no tenant. Name the tenant. ${USAGE}`);
     return ok(tenant);
   }
-  const tenant = await findTenantBySlug(context, slug);
+  const tenant = await findTenantBySlug(slug);
   if (tenant === undefined) return refused(`No tenant has the slug "${slug}".`);
   return ok(tenant);
 }

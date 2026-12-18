@@ -46,7 +46,7 @@ export async function issueDelegatedToken(
   const subject = await verifyGrantAssertion(context, { assertion: body.assertion, service: service.value });
   if (!subject.isOk) return subject;
   const { userId, tenantId } = subject.value;
-  const tenant = await activeTenantOf(context, tenantId);
+  const tenant = await activeTenantOf(tenantId);
   if (!tenant.isOk) return tenant;
   const call = { service: service.value, tenantId, audience: body.audience, mayBeDisabled: false };
   const receiver = await assertReceiver(context, call);
@@ -58,7 +58,7 @@ export async function issueDelegatedToken(
     receiver: body.audience,
   });
   if (!delegated.isOk) return delegated;
-  const jwt = await signServiceJwt(context, {
+  const jwt = await signServiceJwt({
     issuer: tenantIssuerOf(tenant.value),
     audience: body.audience,
     subject: userId,

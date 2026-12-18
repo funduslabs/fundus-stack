@@ -23,7 +23,7 @@ export async function tenantOfAddress(
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host) || isInternalHost(usePlatformConfig(), host))
     return ok(undefined);
-  const tenant = await findTenantByHost(context, { host });
+  const tenant = await findTenantByHost({ host });
   const served = tenant?.status === "active" || (options.beingDeleted && tenant?.status === "being_deleted");
   if (tenant === undefined || !served) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });

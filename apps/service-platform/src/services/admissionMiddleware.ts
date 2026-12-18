@@ -4,15 +4,16 @@ import type { Middleware } from "nitro/h3";
 import { resourceMetadataChallengeOf } from "./resourceMetadataChallengeOf.ts";
 import { isProductEnabled } from "./isProductEnabled.ts";
 import type { Principal } from "../interfaces/Principal.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { OperationsContext } from "../interfaces/OperationsContext.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
-import { readRequestContext } from "./readRequestContext.ts";
+import { readOperationsContext } from "./readOperationsContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
 import { admitGatewayRoute } from "./admitGatewayRoute.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** The header with which `service-gateway` asks whether it may forward a request. */
 const ADMISSION_HEADER = "x-fundus-admission";
@@ -63,7 +64,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   const match = PRODUCT_PATH.exec(event.url.pathname);
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next();
-  const context = readRequestContext(event);
+  const context = readOperationsContext(event);
   if (!context.isOk) return toHttpError(context.error);
   const admitted = await admit(context.value, { slug, rest: match?.[2] ?? "/" });
   return admitted.isOk ? admitted.value : toHttpError(admitted.error);
@@ -71,7 +72,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
 
 /** The answer of the admission of a call to the product `slug`, `rest` being the path below `/api/<slug>`. */
 async function admit(
-  context: RequestContext,
+  context: OperationsContext,
   input: { readonly slug: string; readonly rest: string },
 ): Promise<IResult<Response, RequestError>> {
   const { slug } = input;
@@ -82,7 +83,7 @@ async function admit(
   if (slug.startsWith("x-")) {
     return admitCustomerService(caller.value, { slug, path: `${input.rest}${context.url.search}` });
   }
-  const product = findRegisteredProduct(caller.value, slug);
+  const product = findRegisteredProduct(slug);
   // A product that is not enabled for the tenant answers exactly like one that does not exist.
   if (
     product === undefined ||
@@ -90,15 +91,15 @@ async function admit(
   ) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
-  const windowMs = caller.value.config.durations.rateLimitWindow;
-  const perTenant = await enforceRateLimit(caller.value, {
+  const windowMs = usePlatformConfig().durations.rateLimitWindow;
+  const perTenant = await enforceRateLimit({
     policy: "tenant",
     key: `proxy:${slug}:tenant:${tenant.id}`,
     limit: product.config.rateLimits.perTenant,
     windowMs,
   });
   if (!perTenant.isOk) return perTenant;
-  const perCredential = await enforceRateLimit(caller.value, {
+  const perCredential = await enforceRateLimit({
     policy: "credential",
     key: `proxy:${slug}:credential:${principal.id}`,
     limit: product.config.rateLimits.perCredential,
@@ -119,16 +120,15 @@ async function admit(
 
 /** The caller of an admission, with the tenant and the principal of its JWT for the receiver, or `401`. */
 async function callerOf(
-  context: RequestContext,
+  context: OperationsContext,
   receiver: string,
 ): Promise<
-  IResult<RequestContext & { readonly tenant: Tenant; readonly principal: Principal }, RequestError>
+  IResult<OperationsContext & { readonly tenant: Tenant; readonly principal: Principal }, RequestError>
 > {
   const token = readBearerToken(context.request);
-  const claimed =
-    token === undefined ? undefined : await tenantOfJwt(context, { token, beingDeleted: false });
+  const claimed = token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: false });
   const tenant = claimed === "none" ? undefined : claimed;
-  const tenanted: RequestContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
+  const tenanted: OperationsContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
   const principal =
     token === undefined || tenant === undefined
       ? undefined
@@ -143,7 +143,7 @@ async function callerOf(
  * tenant of the host, as the client finds it there (RFC 9728, an answer of
  * the authorisation server).
  */
-async function unauthenticated(context: RequestContext): Promise<RequestError> {
+async function unauthenticated(context: OperationsContext): Promise<RequestError> {
   const found = await attempt(() => tenantOfAddress(context, { beingDeleted: false }));
   const tenant = found.isOk && found.value.isOk ? found.value.value : undefined;
   const challenge =

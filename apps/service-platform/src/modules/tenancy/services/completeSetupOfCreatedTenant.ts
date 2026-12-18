@@ -17,7 +17,7 @@ import { markTenantReady } from "./markTenantReady.ts";
  * fails only while they cannot be written, and the outbox repeats the
  * event with backoff.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param event - The event the outbox works off.
  * @returns Nothing, or why the setup is not complete yet.
  */
