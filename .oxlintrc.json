@@ -392,7 +392,12 @@
       }
     },
     {
-      "files": ["packages/api-client/src/**", "packages/approvals/src/**", "packages/config/src/**"],
+      "files": [
+        "packages/api-client/src/**",
+        "packages/approvals/src/**",
+        "packages/authz/src/**",
+        "packages/config/src/**"
+      ],
       "rules": {
         "fundus/file-layout": "error",
         "fundus/one-export": "error",
