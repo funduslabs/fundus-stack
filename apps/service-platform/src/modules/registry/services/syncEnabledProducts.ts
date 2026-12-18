@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
-import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
+import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
@@ -40,7 +40,8 @@ const TENANT_CONCURRENCY = 6;
  * the outbox applies the changes of a tenant in the order they were queued.
  * A tenant that is deleted or being deleted is left alone, so nothing of it
  * comes back.
- * It returns when each tenant's queue is applied, so `/health/ready` means
+ * It returns when each tenant's queue is applied (`awaitQueuedRelationships`,
+ * which waits as long as the queue gets shorter), so `/health/ready` means
  * that SpiceDB is complete.
  */
 export async function syncEnabledProducts(
@@ -70,8 +71,7 @@ export async function syncEnabledProducts(
           await reserveQueuedRelationships(transaction);
         },
       });
-      const { applied } = await applyQueuedRelationships(context, { tenantId });
-      if (!applied)
+      if (!(await awaitQueuedRelationships(context, tenantId)))
         throw new Error(`The relationships of the products of tenant ${tenantId} are not applied.`);
     }
   };
