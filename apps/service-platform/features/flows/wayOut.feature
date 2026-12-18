@@ -60,6 +60,14 @@ Feature: Services call URLs that tenants entered through the way out of the gate
     And the response header "x-fundus-way-out-error" is "outbound_address_forbidden"
     And the customer's server received no request
 
+  Scenario: Another value of the header changes nothing and does not reach the target
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    And the request header "x-fundus-private-networks" is "allow"
+    When the service calls GET "{target}/" through the way out
+    Then the response status is 200
+    And the customer's server received no header "x-fundus-private-networks"
+
   Scenario: A redirect is the answer and is not followed
     Given the service "notes" holds a JWT for "gateway" of "acme"
     And a server of a customer at a private address
