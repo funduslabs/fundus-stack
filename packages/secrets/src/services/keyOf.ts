@@ -1,13 +1,13 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { KeyRing } from "../interfaces/KeyRing.ts";
-import { keyMaterial } from "../constants/keyMaterial.ts";
+import { useKeyMaterial } from "../clients/useKeyMaterial.ts";
 
 /**
  * The bytes of one key of a ring, or `undefined` when the ring does not
  * hold it. A key ring not made by this package throws.
  */
 export function keyOf(keyRing: KeyRing, keyId: string): IResult<Buffer | undefined, IError<"internal">> {
-  const keys = keyMaterial.get(keyRing);
+  const keys = useKeyMaterial().get(keyRing);
   if (keys === undefined) {
     return err({ code: "internal", detail: "The key ring was not made by createKeyRing or keyRingSchema." });
   }

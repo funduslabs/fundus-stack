@@ -5,7 +5,7 @@ import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 import { readTlsMaterial } from "./readTlsMaterial.ts";
 import { tlsFilesStampOf } from "./tlsFilesStampOf.ts";
-import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
+import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 
 /**
  * Reads the TLS files of a service and keeps them current: every use after
@@ -44,7 +44,7 @@ export function loadTlsIdentity(args: ILoadTlsIdentityArgs): IResult<ITlsIdentit
     expiresAt: () => current().expiresAt,
     secureContext: () => current().secureContext,
   });
-  tlsMaterialOf.set(identity, current);
+  useTlsMaterial().set(identity, current);
   return ok(identity);
 }
 

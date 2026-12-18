@@ -1,24 +1,6 @@
-import type { MockApi } from "../interfaces/MockApi.ts";
 import type { MockApiParameter } from "../interfaces/MockApiParameter.ts";
 import { handlersOf } from "./handlersOf.ts";
-import { isApiFrame } from "./isApiFrame.ts";
-
-let started: Promise<MockApi> | undefined;
-
-/** MSW's service worker, served by `mockServiceWorker()` of `@fundusstack/storybook/main`. */
-async function startWorker(): Promise<MockApi> {
-  const { setupWorker } = await import("msw/browser");
-  const worker = setupWorker();
-  await worker.start({
-    quiet: true,
-    // Relative, so a static Storybook works below any path (a CI artifact, a preview deployment).
-    serviceWorker: { url: "./mockServiceWorker.js" },
-    onUnhandledFrame: (unhandled) => {
-      if (isApiFrame(unhandled)) unhandled.defaults.warn();
-    },
-  });
-  return worker;
-}
+import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
 
 /**
  * A Storybook loader (`loaders` of `.storybook/preview.tsx`) that answers
@@ -29,7 +11,7 @@ async function startWorker(): Promise<MockApi> {
  * in Storybook and fails the test in Vitest.
  */
 export async function mockApiLoader(context: { readonly parameters: Record<string, unknown> }): Promise<{}> {
-  const api = globalThis.fundusMockApi ?? (await (started ??= startWorker()));
+  const api = globalThis.fundusMockApi ?? (await useMockServiceWorker());
   api.resetHandlers();
   const handlers = handlersOf(context.parameters["mockApi"] as MockApiParameter | undefined);
   if (handlers.length > 0) api.use(...handlers);

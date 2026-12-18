@@ -2,9 +2,12 @@ import type { SecretReference } from "../interfaces/SecretReference.ts";
 
 /** A segment of a Vault mount or path; `.` and `..` are refused separately. */
 const VAULT_SEGMENT = "[A-Za-z0-9_.~@+=-]+";
-const VAULT_PATTERN = new RegExp(
-  `^vault://(${VAULT_SEGMENT})/(${VAULT_SEGMENT}(?:/${VAULT_SEGMENT})*)(?:\\?version=([1-9][0-9]{0,9}))?#([A-Za-z0-9_.-]+)$`,
-);
+/** The pattern of a Vault reference. */
+function vaultPattern(): RegExp {
+  return new RegExp(
+    `^vault://(${VAULT_SEGMENT})/(${VAULT_SEGMENT}(?:/${VAULT_SEGMENT})*)(?:\\?version=([1-9][0-9]{0,9}))?#([A-Za-z0-9_.-]+)$`,
+  );
+}
 const AZURE_KEY_VAULT_PATTERN =
   /^azkv:\/\/([A-Za-z][A-Za-z0-9-]{1,22}[A-Za-z0-9])\/([A-Za-z0-9-]{1,127})(?:\/([0-9A-Fa-f]{32}))?$/;
 
@@ -19,7 +22,7 @@ const AZURE_KEY_VAULT_PATTERN =
  * empty segments, query strings other than `?version=<n>` and unknown schemes.
  */
 export function parseSecretReference(text: string): SecretReference | undefined {
-  const vault = VAULT_PATTERN.exec(text);
+  const vault = vaultPattern().exec(text);
   if (vault !== null) {
     const [, mount = "", path = "", version, field = ""] = vault;
     if ([mount, ...path.split("/")].some((segment) => segment === "." || segment === "..")) return undefined;

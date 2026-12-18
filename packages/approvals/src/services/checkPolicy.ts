@@ -9,10 +9,17 @@ import type { ApprovalSeparation } from "../interfaces/ApprovalSeparation.ts";
 const MAX_REQUIRED_APPROVALS = 100;
 
 /** Valid values of `ApprovalPolicy.separation`. */
-const SEPARATIONS: readonly unknown[] = ["four_eyes", "none"] satisfies ApprovalSeparation[];
+const SEPARATIONS: readonly unknown[] = [
+  "four_eyes",
+  "none",
+] as const satisfies readonly ApprovalSeparation[];
 
 /** Valid values of `ApprovalPolicy.decisionReason`. */
-const REASON_RULES: readonly unknown[] = ["always", "rejection", "optional"] satisfies ApprovalReasonRule[];
+const REASON_RULES: readonly unknown[] = [
+  "always",
+  "rejection",
+  "optional",
+] as const satisfies readonly ApprovalReasonRule[];
 
 /**
  * Checks a policy from configuration or from a stored request, since either

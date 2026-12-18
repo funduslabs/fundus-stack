@@ -10,7 +10,7 @@ import type { IStaticServer } from "../interfaces/IStaticServer.ts";
 import type { IStaticServerConfig } from "../interfaces/IStaticServerConfig.ts";
 
 /** The health checks, answered to every client, the kubelet without a certificate included. */
-const HEALTH_PATHS: ReadonlySet<string> = new Set(["/health/live", "/health/ready"]);
+const HEALTH_PATHS: readonly string[] = ["/health/live", "/health/ready"] as const;
 
 /**
  * Starts a server of the static files of a build (`answerOf`). With `tls`
@@ -61,7 +61,7 @@ async function answer(
   response: ServerResponse,
 ): Promise<void> {
   const path = (request.url ?? "/").split("?")[0] ?? "/";
-  if (HEALTH_PATHS.has(path)) {
+  if (HEALTH_PATHS.includes(path)) {
     response.writeHead(200, { "content-type": "application/json" }).end('{"status":"ok"}');
     return;
   }

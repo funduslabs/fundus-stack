@@ -1,6 +1,6 @@
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
 import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
-import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
+import { usePrivateKeyMaterial } from "../clients/usePrivateKeyMaterial.ts";
 
 /**
  * Returns the material of a private key as PKCS #8 PEM, to store it
@@ -10,7 +10,7 @@ import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
  * @returns The PEM, or `internal` for a key this package did not make.
  */
 export function revealPrivateKey(privateKey: IPrivateKey): IResult<string, IError> {
-  const material = privateKeyMaterial.get(privateKey);
+  const material = usePrivateKeyMaterial().get(privateKey);
   if (material === undefined) {
     return err({ code: "internal", detail: "The private key was not made by @fundusstack/mtls." });
   }

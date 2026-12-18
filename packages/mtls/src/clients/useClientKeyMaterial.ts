@@ -1,3 +1,4 @@
+import { type IMemoized, memoize } from "@fundusstack/core";
 import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
 
 /**
@@ -5,7 +6,6 @@ import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
  * kept outside the certificate object so that it can be logged or
  * serialised without revealing the key.
  */
-export const clientKeyMaterial: WeakMap<IClientCertificate, string> = new WeakMap<
-  IClientCertificate,
-  string
->();
+export const useClientKeyMaterial: IMemoized<WeakMap<IClientCertificate, string>> = memoize(
+  () => new WeakMap(),
+);

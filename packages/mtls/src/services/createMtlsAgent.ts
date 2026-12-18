@@ -2,7 +2,7 @@ import { Agent } from "node:https";
 import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { IMtlsAgent } from "../interfaces/IMtlsAgent.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
-import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
+import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 
 /**
  * HTTPS agents for `node:https` requests over mutual TLS: each presents the
@@ -17,7 +17,7 @@ import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
  * @returns The agents, or `undefined` for an identity this package did not make.
  */
 export function createMtlsAgent(identity: ITlsIdentity): IMtlsAgent | undefined {
-  const material = tlsMaterialOf.get(identity);
+  const material = useTlsMaterial().get(identity);
   if (material === undefined) return undefined;
   const state = { version: identity.version(), agent: agentOf(material()), retired: new Set<Agent>() };
   return {

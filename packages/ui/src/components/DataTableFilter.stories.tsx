@@ -7,7 +7,7 @@ const STATUS_OPTIONS = [
   { value: "healthy", label: "Healthy" },
   { value: "degraded", label: "Degraded" },
   { value: "down", label: "Down" },
-];
+] as const;
 
 const meta: Meta<typeof DataTableFilter> = {
   title: "Data display/DataTableFilter",

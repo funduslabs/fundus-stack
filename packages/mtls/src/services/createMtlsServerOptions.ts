@@ -1,6 +1,6 @@
 import type { ICreateMtlsServerOptionsArgs } from "../interfaces/ICreateMtlsServerOptionsArgs.ts";
 import type { IMtlsServerOptions } from "../interfaces/IMtlsServerOptions.ts";
-import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
+import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 
 /**
  * Options for a Node.js HTTPS or HTTP/2 server that requires a client
@@ -14,7 +14,7 @@ import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
  * @returns The server options, or `undefined` for an identity this package did not make.
  */
 export function createMtlsServerOptions(args: ICreateMtlsServerOptionsArgs): IMtlsServerOptions | undefined {
-  const current = tlsMaterialOf.get(args.identity);
+  const current = useTlsMaterial().get(args.identity);
   if (current === undefined) return undefined;
   const material = current();
   return {

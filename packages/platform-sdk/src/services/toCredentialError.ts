@@ -8,7 +8,7 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
   invalid_target: "forbidden",
   unauthorized_client: "forbidden",
   rate_limited: "rate_limited",
-};
+} as const;
 
 /**
  * Maps an error answer of the token endpoint to an `ApiError`: an OAuth

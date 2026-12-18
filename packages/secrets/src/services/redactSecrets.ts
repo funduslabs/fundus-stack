@@ -23,7 +23,7 @@ const SECRET_NAME_ENDINGS = [
   "credential",
   "credentials",
   "presharedkey",
-];
+] as const;
 
 /**
  * Returns a copy of a log value, as plain data, with secrets replaced by

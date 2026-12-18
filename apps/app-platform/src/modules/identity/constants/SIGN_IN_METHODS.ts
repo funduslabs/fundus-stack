@@ -5,4 +5,4 @@ import type { IAuthMethod } from "@fundusstack/ui";
  * part of the open-source platform yet, so it is the email code only
  * (ADR 0014 §1).
  */
-export const SIGN_IN_METHODS: readonly IAuthMethod[] = [{ type: "email-code" }];
+export const SIGN_IN_METHODS: readonly IAuthMethod[] = [{ type: "email-code" }] as const;

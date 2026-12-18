@@ -5,8 +5,6 @@ import { installedVersion } from "./installedVersion.ts";
 import type { SharedEntry } from "../interfaces/SharedEntry.ts";
 import type { SharedSingletonPackage } from "../interfaces/SharedSingletonPackage.ts";
 
-const SHARED_SINGLETON_PACKAGES = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
-
 /**
  * Shared configuration of the host: it provides the singletons of the module
  * contract in the exact versions it is built with, and every module requires
@@ -19,12 +17,12 @@ export function hostShared(
   optional: readonly SharedSingletonPackage[] = [],
 ): IResult<Record<string, SharedEntry>, IError<"invalid_config">> {
   const versions = new Map<SharedSingletonPackage, string | undefined>();
-  for (const packageName of SHARED_SINGLETON_PACKAGES) {
+  for (const packageName of sharedSingletonPackages()) {
     const version = installedVersion(root, packageName);
     if (!version.isOk) return version;
     versions.set(packageName, version.value);
   }
-  const missing = SHARED_SINGLETON_PACKAGES.filter(
+  const missing = sharedSingletonPackages().filter(
     (packageName) => !optional.includes(packageName) && versions.get(packageName) === undefined,
   );
   if (missing.length > 0) {
@@ -34,7 +32,7 @@ export function hostShared(
     });
   }
   const shared: Record<string, SharedEntry> = {};
-  for (const packageName of SHARED_SINGLETON_PACKAGES) {
+  for (const packageName of sharedSingletonPackages()) {
     const version = versions.get(packageName);
     if (version === undefined) continue;
     for (const request of SHARED_SINGLETONS[packageName]) {
@@ -42,4 +40,9 @@ export function hostShared(
     }
   }
   return ok(shared);
+}
+
+/** The packages of the singletons of the module contract. */
+function sharedSingletonPackages(): SharedSingletonPackage[] {
+  return Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
 }

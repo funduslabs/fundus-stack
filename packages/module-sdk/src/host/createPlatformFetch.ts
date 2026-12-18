@@ -16,7 +16,7 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   404: "not_found",
   409: "conflict",
   429: "rate_limited",
-};
+} as const;
 
 /** The SDK's own user-facing texts (ADR G-0011 §10). */
 const MESSAGES: Readonly<Record<Language, { failed: (status: number) => string; unreachable: string }>> = {
@@ -28,7 +28,7 @@ const MESSAGES: Readonly<Record<Language, { failed: (status: number) => string; 
     failed: (status) => `Die Anfrage ist fehlgeschlagen (${status}).`,
     unreachable: "Die Plattform ist nicht erreichbar.",
   },
-};
+} as const;
 
 export interface CreatePlatformFetchOptions {
   /** Sends the request; the browser's `fetch` by default (tests pass their own). */

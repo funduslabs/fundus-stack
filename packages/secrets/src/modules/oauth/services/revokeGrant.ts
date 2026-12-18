@@ -78,4 +78,7 @@ export async function revokeGrant(
 }
 
 /** Methods that send the client secret, tried when the client's own is not accepted. */
-const SECRET_METHODS: readonly OAuthClientAuthMethod[] = ["client_secret_basic", "client_secret_post"];
+const SECRET_METHODS: readonly OAuthClientAuthMethod[] = [
+  "client_secret_basic",
+  "client_secret_post",
+] as const;

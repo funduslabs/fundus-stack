@@ -1,5 +1,5 @@
 import { Agent } from "node:https";
-import { clientKeyMaterial } from "../constants/clientKeyMaterial.ts";
+import { useClientKeyMaterial } from "../clients/useClientKeyMaterial.ts";
 import type { ICreateClientAgentArgs } from "../interfaces/ICreateClientAgentArgs.ts";
 
 /**
@@ -13,7 +13,7 @@ import type { ICreateClientAgentArgs } from "../interfaces/ICreateClientAgentArg
  * @returns The agent, or `undefined` for a certificate this package did not make.
  */
 export function createClientAgent(args: ICreateClientAgentArgs): Agent | undefined {
-  const key = clientKeyMaterial.get(args.certificate);
+  const key = useClientKeyMaterial().get(args.certificate);
   if (key === undefined) return undefined;
   return new Agent({
     keepAlive: true,

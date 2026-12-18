@@ -1,6 +1,5 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
-import { PLATFORM_PERMISSIONS } from "./PLATFORM_PERMISSIONS.ts";
 import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
@@ -19,7 +18,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/users",
     icon: "users",
     label: "users.title",
-    permission: PLATFORM_PERMISSIONS.viewDirectory,
+    permission: "platform.view_directory",
   },
   {
     id: "teams",
@@ -28,7 +27,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/teams",
     icon: "network",
     label: "orgAccess.teams.title",
-    permission: PLATFORM_PERMISSIONS.viewDirectory,
+    permission: "platform.view_directory",
   },
   {
     id: "roles",
@@ -37,7 +36,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/roles",
     icon: "shield",
     label: "orgAccess.roles.title",
-    permission: PLATFORM_PERMISSIONS.viewAccess,
+    permission: "platform.view_access",
   },
   {
     id: "permissions",
@@ -46,7 +45,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/permissions",
     icon: "key",
     label: "orgAccess.permissions.title",
-    permission: PLATFORM_PERMISSIONS.viewAccess,
+    permission: "platform.view_access",
   },
   {
     id: "service-accounts",
@@ -64,7 +63,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/settings",
     icon: "building",
     label: "organization.title",
-    permission: PLATFORM_PERMISSIONS.manageOrganization,
+    permission: "platform.manage_organization",
   },
   {
     id: "products",
@@ -73,7 +72,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/products",
     icon: "package",
     label: "shell.products",
-    permission: PLATFORM_PERMISSIONS.manageOrganization,
+    permission: "platform.manage_organization",
   },
   {
     id: "applications",
@@ -82,7 +81,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/applications",
     icon: "app-window",
     label: "shell.applications",
-    permission: PLATFORM_PERMISSIONS.manageApplications,
+    permission: "platform.manage_applications",
   },
   {
     id: "customer-services",
@@ -91,7 +90,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/customer-services",
     icon: "server",
     label: "shell.customerServices",
-    permission: PLATFORM_PERMISSIONS.manageServices,
+    permission: "platform.manage_services",
   },
   {
     id: "certificate-authority",
@@ -101,7 +100,7 @@ export const HOST_NAVIGATION = [
     icon: "shield-check",
     label: "shell.certificateAuthority",
     // Whoever configures the server of a customer service or customer module.
-    anyPermission: [PLATFORM_PERMISSIONS.manageServices, PLATFORM_PERMISSIONS.manageModules],
+    anyPermission: ["platform.manage_services", "platform.manage_modules"],
   },
   {
     id: "webhooks",
@@ -110,6 +109,6 @@ export const HOST_NAVIGATION = [
     path: WEBHOOKS_PATH,
     icon: "webhook",
     label: "webhooks.title",
-    permission: PLATFORM_PERMISSIONS.manageWebhooks,
+    permission: "platform.manage_webhooks",
   },
 ] as const satisfies readonly IHostNavigationEntry[];

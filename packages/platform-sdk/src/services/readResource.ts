@@ -1,5 +1,6 @@
 import type { JsonApiClient } from "@fundusstack/api-client";
-import { platformClient } from "../constants/platformClient.ts";
+import { usePlatformClient } from "../clients/usePlatformClient.ts";
 
 /** Sends a read of one platform resource and returns it with `toResource`. */
-export const readResource: JsonApiClient["readResource"] = platformClient.readResource;
+export const readResource: JsonApiClient["readResource"] = (...args) =>
+  usePlatformClient().readResource(...args);

@@ -5,7 +5,7 @@ import type { IUsePluginResult } from "../interfaces/IUsePluginResult.ts";
 import { PluginSourceContext } from "../providers/PluginSourceContext.ts";
 
 /** The result without a registry: no plugins. */
-const NO_PLUGINS: readonly IResolvedPlugin[] = [];
+const NO_PLUGINS: readonly IResolvedPlugin[] = [] as const;
 
 /** Subscribes to nothing, without a registry. */
 function subscribeToNothing(): () => void {

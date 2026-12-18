@@ -15,7 +15,7 @@ import { startKeyRotation } from "../repositories/startKeyRotation.ts";
 import { tableNamesOf } from "./tableNamesOf.ts";
 
 /** Default time an approval stays usable after it was approved. */
-const DEFAULT_APPROVAL_MAX_AGE_MS = 24 * 60 * 60_000;
+const DEFAULT_APPROVAL_MAX_AGE_MS = 86_400_000;
 
 /** The slug of a service: lower-case words joined by `-`. */
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;

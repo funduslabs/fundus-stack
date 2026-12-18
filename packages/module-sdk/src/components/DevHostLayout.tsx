@@ -10,11 +10,6 @@ import type { IDevHostLayoutProps } from "../interfaces/IDevHostLayoutProps.ts";
 import { DevHostPlugins } from "./DevHostPlugins.tsx";
 import { DevHostSettings } from "./DevHostSettings.tsx";
 
-/** The extension points of the host that the layout shows apart from pages and navigation. */
-const SHOWN_HOST_EXTENSION_POINTS = PLATFORM_EXTENSION_POINTS.filter(
-  ({ id }) => id === "platform.command-menu.commands" || id === "platform.home.widgets",
-);
-
 /**
  * The page of the development host: the settings of the test user, every
  * problem the checks of the host found, the module's navigation, its pages
@@ -71,7 +66,7 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
         <Outlet />
       </main>
       <aside aria-label={t("plugins")} style={{ display: "grid", gap: "0.5rem" }}>
-        {[...SHOWN_HOST_EXTENSION_POINTS, ...extensionPoints].map((extensionPoint) => (
+        {[...shownHostExtensionPoints(), ...extensionPoints].map((extensionPoint) => (
           <DevHostPlugins
             key={`${extensionPoint.id}@${extensionPoint.version}`}
             test={test}
@@ -81,5 +76,12 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
         ))}
       </aside>
     </div>
+  );
+}
+
+/** The extension points of the host that the layout shows apart from pages and navigation. */
+function shownHostExtensionPoints(): (typeof PLATFORM_EXTENSION_POINTS)[number][] {
+  return PLATFORM_EXTENSION_POINTS.filter(
+    ({ id }) => id === "platform.command-menu.commands" || id === "platform.home.widgets",
   );
 }
