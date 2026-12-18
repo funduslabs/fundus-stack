@@ -8,7 +8,7 @@ import { isErased } from "./isErased.ts";
 import { lockSubject } from "./lockSubject.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
-import { encryptSubject } from "./subjectCipher.ts";
+import { encryptSubject } from "./encryptSubject.ts";
 import { subjectLookups } from "./subjectLookups.ts";
 
 /**

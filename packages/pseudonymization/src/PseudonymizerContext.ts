@@ -1,6 +1,6 @@
 import type { ErasureJournal } from "./interfaces/ErasureJournal.ts";
 import type { PseudonymKeys } from "./interfaces/PseudonymKeys.ts";
-import type { TableNames } from "./tableNamesOf.ts";
+import type { TableNames } from "./interfaces/TableNames.ts";
 
 /** What every operation of a `Pseudonymizer` works with, checked once by `createPseudonymizer`. */
 export interface PseudonymizerContext {

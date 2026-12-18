@@ -1,6 +1,6 @@
 import { hkdfSync } from "node:crypto";
 import { lengthPrefixed } from "./lengthPrefixed.ts";
-import { schemeLabel } from "./scheme.ts";
+import { schemeLabel } from "./constants/schemeLabel.ts";
 
 /** A 256-bit key derived with HKDF-SHA-256 from a key and the scheme label plus `context`. */
 export function deriveKey(key: Uint8Array, context: readonly string[]): Buffer {

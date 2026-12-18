@@ -2,7 +2,7 @@ import { type IError, type IResult, ok } from "@fundusstack/core";
 import { decryptSecret } from "@fundusstack/secrets";
 import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
 import type { SqlPseudonymKeysInput } from "./interfaces/SqlPseudonymKeysInput.ts";
-import { namesOf } from "./tableNamesOf.ts";
+import { namesOf } from "./services/namesOf.ts";
 import { tenantKeyAssociatedData } from "./tenantKeyAssociatedData.ts";
 
 /** The decrypted bytes of a stored tenant key, `undefined` when the version is not stored. */

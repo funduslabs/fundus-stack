@@ -9,7 +9,7 @@ import { isPseudonym } from "./isPseudonym.ts";
 import { lockSubject } from "./lockSubject.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
-import { decryptSubject } from "./subjectCipher.ts";
+import { decryptSubject } from "./decryptSubject.ts";
 import { subjectLookups } from "./subjectLookups.ts";
 
 /**

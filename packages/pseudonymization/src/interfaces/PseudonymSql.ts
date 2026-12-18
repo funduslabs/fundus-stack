@@ -1,3 +1,5 @@
+import type { SqlParameter } from "./SqlParameter.ts";
+
 /**
  * Runs one SQL statement with `$1`-style parameters and returns its rows.
  * The product adapts its client, e.g. for postgres.js
@@ -8,6 +10,3 @@
 export interface PseudonymSql {
   query(text: string, parameters: readonly SqlParameter[]): Promise<readonly Record<string, unknown>[]>;
 }
-
-/** A value bound to a `$n` placeholder. */
-export type SqlParameter = string | number | null;
