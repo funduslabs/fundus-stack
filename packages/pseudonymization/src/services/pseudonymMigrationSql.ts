@@ -1,5 +1,5 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { PseudonymMigrationInput } from "../interfaces/PseudonymMigrationInput.ts";
+import type { IPseudonymMigration } from "../interfaces/IPseudonymMigration.ts";
 import { tenantIsolationSql } from "./tenantIsolationSql.ts";
 import { checkName } from "./checkName.ts";
 import { tableNamesOf } from "./tableNamesOf.ts";
@@ -12,9 +12,7 @@ import { tableNamesOf } from "./tableNamesOf.ts";
  * `tenant_id`, composite keys and forced row-level security on
  * `app.tenant_id`; the application role may only read and write rows.
  */
-export function pseudonymMigrationSql(
-  input: PseudonymMigrationInput,
-): IResult<string, IError<"invalid_config">> {
+export function pseudonymMigrationSql(input: IPseudonymMigration): IResult<string, IError<"invalid_config">> {
   const checked = tableNamesOf(input);
   if (!checked.isOk) return checked;
   const role = checkName("applicationRole", input.applicationRole);

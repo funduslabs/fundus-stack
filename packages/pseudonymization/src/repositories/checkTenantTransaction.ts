@@ -1,5 +1,5 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
+import type { IPseudonymSql } from "../interfaces/IPseudonymSql.ts";
 
 /**
  * Throws `bad_request` for a blank tenant id and `internal` unless `sql` is a
@@ -8,7 +8,7 @@ import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
  * erasure journal act on the tenant they are given.
  */
 export async function checkTenantTransaction(
-  sql: PseudonymSql,
+  sql: IPseudonymSql,
   tenantId: string,
 ): Promise<IResult<void, IError<"bad_request" | "internal">>> {
   if (typeof tenantId !== "string" || tenantId.trim() === "") {

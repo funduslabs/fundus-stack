@@ -3,9 +3,9 @@ import { activeKeyVersions } from "../repositories/activeKeyVersions.ts";
 import { assignPseudonym } from "../repositories/assignPseudonym.ts";
 import { checkTenantTransaction } from "../repositories/checkTenantTransaction.ts";
 import { forgetSubject } from "../repositories/forgetSubject.ts";
-import type { Pseudonymizer } from "../interfaces/Pseudonymizer.ts";
-import type { PseudonymizerInput } from "../interfaces/PseudonymizerInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizer } from "../interfaces/IPseudonymizer.ts";
+import type { ICreatePseudonymizerArgs } from "../interfaces/ICreatePseudonymizerArgs.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { finishTenantPurge } from "../repositories/finishTenantPurge.ts";
 import { purgeTenant } from "../repositories/purgeTenant.ts";
 import { reidentifyPseudonym } from "../repositories/reidentifyPseudonym.ts";
@@ -28,8 +28,8 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
  * are `invalid_config`.
  */
 export function createPseudonymizer(
-  input: PseudonymizerInput,
-): IResult<Pseudonymizer, IError<"invalid_config">> {
+  input: ICreatePseudonymizerArgs,
+): IResult<IPseudonymizer, IError<"invalid_config">> {
   const initialKeyVersion = input.initialKeyVersion ?? 1;
   if (!Number.isSafeInteger(initialKeyVersion) || initialKeyVersion < 1) {
     return err({ code: "invalid_config", detail: "initialKeyVersion is an integer of at least 1." });
@@ -46,7 +46,7 @@ export function createPseudonymizer(
   }
   const names = tableNamesOf(input.tables);
   if (!names.isOk) return names;
-  const context: PseudonymizerContext = {
+  const context: IPseudonymizerContext = {
     names: names.value,
     keys: input.keys,
     journal: input.journal,

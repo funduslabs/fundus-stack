@@ -1,7 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { SubjectInput } from "../interfaces/SubjectInput.ts";
+import type { ISubject } from "../interfaces/ISubject.ts";
 import { lookupOf } from "./lookupOf.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
 /**
  * Whether the erasure journal lists the subject under a stored key version.
@@ -9,10 +9,7 @@ import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts
  * skipped: the journal also lists the subject under every version older
  * than it, and no restored row is under it.
  */
-export function isErased(
-  context: PseudonymizerContext,
-  input: SubjectInput,
-): Promise<IResult<boolean, IError>> {
+export function isErased(context: IPseudonymizerContext, input: ISubject): Promise<IResult<boolean, IError>> {
   const { sql, tenantId, userId } = input;
   return context.journal.contains({
     tenantId,

@@ -1,8 +1,8 @@
-import { schemeLabel } from "../constants/schemeLabel.ts";
-import type { SubjectRow } from "../interfaces/SubjectRow.ts";
+import { SCHEME_LABEL } from "../constants/SCHEME_LABEL.ts";
+import type { ISubjectRow } from "../interfaces/ISubjectRow.ts";
 import { lengthPrefixed } from "./lengthPrefixed.ts";
 
 /** Scheme, tenant, pseudonym and key version, length-prefixed. */
-export function associatedDataOf(row: SubjectRow): Buffer {
-  return lengthPrefixed([schemeLabel, row.tenantId, row.pseudonym, String(row.keyVersion)]);
+export function associatedDataOf(row: ISubjectRow): Buffer {
+  return lengthPrefixed([SCHEME_LABEL, row.tenantId, row.pseudonym, String(row.keyVersion)]);
 }

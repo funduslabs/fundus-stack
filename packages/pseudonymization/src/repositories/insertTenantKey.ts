@@ -1,7 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "@fundusstack/secrets";
-import type { PseudonymKeyInput } from "../interfaces/PseudonymKeyInput.ts";
-import type { SqlPseudonymKeysInput } from "../interfaces/SqlPseudonymKeysInput.ts";
+import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
+import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
 import { namesOf } from "../services/namesOf.ts";
 import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts";
 
@@ -10,8 +10,8 @@ import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts"
  * the version is stored already: of concurrent writers the first wins.
  */
 export async function insertTenantKey(
-  store: SqlPseudonymKeysInput,
-  input: PseudonymKeyInput,
+  store: IPseudonymKeyStore,
+  input: IPseudonymKey,
   key: string,
 ): Promise<IResult<void, IError>> {
   const { sql, tenantId, version } = input;

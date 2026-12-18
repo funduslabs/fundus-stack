@@ -5,9 +5,9 @@ import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { findTenantKey } from "./findTenantKey.ts";
 import { importTenantKey } from "./importTenantKey.ts";
 import { insertTenantKey } from "./insertTenantKey.ts";
-import type { PseudonymKeyInput } from "../interfaces/PseudonymKeyInput.ts";
-import type { SqlPseudonymKeys } from "../interfaces/SqlPseudonymKeys.ts";
-import type { SqlPseudonymKeysInput } from "../interfaces/SqlPseudonymKeysInput.ts";
+import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
+import type { ISqlPseudonymKeys } from "../interfaces/ISqlPseudonymKeys.ts";
+import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
 import { reEncryptTenantKeys } from "./reEncryptTenantKeys.ts";
 import { tableNamesOf } from "../services/tableNamesOf.ts";
 
@@ -19,8 +19,8 @@ import { tableNamesOf } from "../services/tableNamesOf.ts";
  * table name is `invalid_config`.
  */
 export function createSqlPseudonymKeys(
-  input: SqlPseudonymKeysInput,
-): IResult<SqlPseudonymKeys, IError<"invalid_config">> {
+  input: IPseudonymKeyStore,
+): IResult<ISqlPseudonymKeys, IError<"invalid_config">> {
   const names = tableNamesOf(input.tables);
   if (!names.isOk) return names;
   const { tenantKey } = names.value;
@@ -47,8 +47,8 @@ export function createSqlPseudonymKeys(
 
 /** The stored key of a version, after storing a new random one when there is none. */
 async function createTenantKey(
-  store: SqlPseudonymKeysInput,
-  input: PseudonymKeyInput,
+  store: IPseudonymKeyStore,
+  input: IPseudonymKey,
 ): Promise<IResult<Uint8Array, IError>> {
   const version = checkKeyVersion(input.version);
   if (!version.isOk) return version;

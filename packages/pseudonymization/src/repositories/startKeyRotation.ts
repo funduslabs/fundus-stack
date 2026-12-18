@@ -2,9 +2,9 @@ import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkKeyVersion } from "../services/checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { currentKeyOf } from "./currentKeyOf.ts";
-import type { KeyVersions } from "../interfaces/KeyVersions.ts";
-import type { StartKeyRotationInput } from "../interfaces/StartKeyRotationInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IKeyVersions } from "../interfaces/IKeyVersions.ts";
+import type { IStartKeyRotationArgs } from "../interfaces/IStartKeyRotationArgs.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { rotatableVersionsOf } from "../services/rotatableVersionsOf.ts";
 
 /**
@@ -14,9 +14,9 @@ import { rotatableVersionsOf } from "../services/rotatableVersionsOf.ts";
  * versions. One rotation at a time (`rotation_running`, 409).
  */
 export async function startKeyRotation(
-  context: PseudonymizerContext,
-  input: StartKeyRotationInput,
-): Promise<IResult<KeyVersions, IError>> {
+  context: IPseudonymizerContext,
+  input: IStartKeyRotationArgs,
+): Promise<IResult<IKeyVersions, IError>> {
   const { sql, tenantId, version } = input;
   const transaction = await checkTenantTransaction(sql, tenantId);
   if (!transaction.isOk) return transaction;

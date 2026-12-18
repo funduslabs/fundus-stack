@@ -2,11 +2,11 @@ import { type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "../services/checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { Erasure } from "../interfaces/Erasure.ts";
-import type { SubjectInput } from "../interfaces/SubjectInput.ts";
+import type { IErasure } from "../interfaces/IErasure.ts";
+import type { ISubject } from "../interfaces/ISubject.ts";
 import { lockSubject } from "./lockSubject.ts";
 import { lookupOf } from "../services/lookupOf.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 import { subjectLookups } from "../services/subjectLookups.ts";
 
@@ -16,8 +16,8 @@ import { subjectLookups } from "../services/subjectLookups.ts";
  * still recognise the subject under them.
  */
 async function journalSubject(
-  context: PseudonymizerContext,
-  input: SubjectInput,
+  context: IPseudonymizerContext,
+  input: ISubject,
 ): Promise<IResult<void, IError>> {
   const { sql, tenantId, userId } = input;
   const erasedAt = new Date().toISOString();
@@ -36,15 +36,15 @@ async function journalSubject(
 }
 
 /**
- * Erasure (ADR 0013 §5.2): under the subject lock, the subject goes into
+ * IErasure (ADR 0013 §5.2): under the subject lock, the subject goes into
  * the erasure journal first and its mapping row is deleted. The journal
  * entry stays even if the product's transaction rolls back afterwards, so
  * the user stays fenced and a retry deletes the row.
  */
 export async function forgetSubject(
-  context: PseudonymizerContext,
-  input: SubjectInput,
-): Promise<IResult<Erasure, IError>> {
+  context: IPseudonymizerContext,
+  input: ISubject,
+): Promise<IResult<IErasure, IError>> {
   const { sql, tenantId, userId } = input;
   const subject = checkSubject(tenantId, userId);
   if (!subject.isOk) return subject;
@@ -52,7 +52,7 @@ export async function forgetSubject(
   if (!transaction.isOk) return transaction;
   const versions = await activeKeyVersions(context, sql, tenantId);
   // A purged tenant has no mapping left, and its journal goes with the purge.
-  if (!versions.isOk) return ok({ deleted: false });
+  if (!versions.isOk) return ok({ isDeleted: false });
   const lookups = await subjectLookups(context, versions.value, input);
   if (!lookups.isOk) return lookups;
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
@@ -63,5 +63,5 @@ export async function forgetSubject(
     `delete from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders}) returning pseudonym`,
     [tenantId, ...lookups.value.all],
   );
-  return ok({ deleted: deleted.length > 0 });
+  return ok({ isDeleted: deleted.length > 0 });
 }

@@ -1,19 +1,8 @@
 import { type IApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
 import { type IActor, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
-import { reidentificationSubjectType } from "../constants/reidentificationSubjectType.ts";
-
-/** What a re-identification approval is checked against. */
-interface ApprovalCheck {
-  readonly tenantId: string;
-  readonly pseudonym: string;
-  readonly requester: IActor;
-  readonly now: Date;
-  /** Approvals closed before this time (a restore) are refused. */
-  readonly validFrom: Date | undefined;
-  /** How long after its approval a request can be used. */
-  readonly maxAgeMs: number;
-}
+import type { IApprovalCheck } from "../interfaces/IApprovalCheck.ts";
+import { REIDENTIFICATION_SUBJECT_TYPE } from "../constants/REIDENTIFICATION_SUBJECT_TYPE.ts";
 
 /**
  * Throws `reidentification_not_approved` (409) unless the approval is an
@@ -26,7 +15,7 @@ interface ApprovalCheck {
  */
 export function checkReidentificationApproval(
   approval: IApprovalRequest,
-  input: ApprovalCheck,
+  input: IApprovalCheck,
 ): IResult<void, IError<"reidentification_not_approved">> {
   const { requester } = approval;
   const approvers = new Set(
@@ -38,7 +27,7 @@ export function checkReidentificationApproval(
   const problem =
     approval.tenantId !== input.tenantId
       ? "belongs to another tenant"
-      : approval.subject.type !== reidentificationSubjectType || approval.subject.id !== input.pseudonym
+      : approval.subject.type !== REIDENTIFICATION_SUBJECT_TYPE || approval.subject.id !== input.pseudonym
         ? "is not about this pseudonym"
         : !isApprovedAt(approval, input.now)
           ? "is not approved"
@@ -73,7 +62,7 @@ function isPerson(actor: IActor): boolean {
 }
 
 /** Approved within `maxAgeMs` before `now` and not before `validFrom`. */
-function isFresh(closedAt: string | undefined, input: ApprovalCheck): boolean {
+function isFresh(closedAt: string | undefined, input: IApprovalCheck): boolean {
   const approvedAt = closedAt === undefined ? Number.NaN : Date.parse(closedAt);
   if (Number.isNaN(approvedAt)) return false;
   if (input.validFrom !== undefined && approvedAt < input.validFrom.getTime()) return false;

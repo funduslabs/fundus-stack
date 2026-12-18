@@ -12,22 +12,22 @@ build it.
 
 Every function and every method that can fail returns an `IResult` of
 `@fundusstack/core` (a `Promise` of one when it is asynchronous) and never
-throws. A `PseudonymKeys` or `ErasureJournal` of the product's own returns
+throws. A `IPseudonymKeys` or `IErasureJournal` of the product's own returns
 results too, except `versionsOf`.
 
-| Export                           | Purpose                                                                                                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPseudonymizer`            | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge`             |
-| `createSqlPseudonymKeys`         | The `PseudonymKeys` in the product database: a key per tenant, generated on first use, encrypted with the tenant's data key; `importKey`, `reEncryptKeys` |
-| `pseudonymMigrationSql`          | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                                |
-| `pseudonymTenantKeyMigrationSql` | SQL of the table of the encrypted tenant keys, with forced row-level security                                                                             |
-| `erasureJournalMigrationSql`     | SQL of the erasure journal, for a database outside the product database's backups                                                                         |
-| `createSqlErasureJournal`        | The `ErasureJournal` in that database                                                                                                                     |
-| `createPseudonym`                | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                                 |
-| `isPseudonym`                    | Whether a value has the form of a pseudonym                                                                                                               |
-| `pseudonymousActor`              | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                              |
-| `reidentificationSubjectType`    | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                                 |
-| Types                            | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `SqlPseudonymKeys`, `ErasureJournal`, inputs and results                                                |
+| Export                           | Purpose                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPseudonymizer`            | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge`              |
+| `createSqlPseudonymKeys`         | The `IPseudonymKeys` in the product database: a key per tenant, generated on first use, encrypted with the tenant's data key; `importKey`, `reEncryptKeys` |
+| `pseudonymMigrationSql`          | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                                 |
+| `pseudonymTenantKeyMigrationSql` | SQL of the table of the encrypted tenant keys, with forced row-level security                                                                              |
+| `erasureJournalMigrationSql`     | SQL of the erasure journal, for a database outside the product database's backups                                                                          |
+| `createSqlErasureJournal`        | The `IErasureJournal` in that database                                                                                                                     |
+| `createPseudonym`                | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                                  |
+| `isPseudonym`                    | Whether a value has the form of a pseudonym                                                                                                                |
+| `pseudonymousActor`              | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                               |
+| `reidentificationSubjectType`    | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                                  |
+| Types                            | `IPseudonymizer`, `IPseudonymSql`, `IPseudonymKeys`, `ISqlPseudonymKeys`, `IErasureJournal`, inputs and results                                            |
 
 ## Scheme
 
@@ -91,7 +91,7 @@ const pseudonymizer = created.value;
   database, given by reference in the product configuration), kept as long
   as the longest backup retention plus a margin (`prune`).
 - **`sql`** is the product's tenant transaction: READ COMMITTED (the
-  default), `app.tenant_id` set to the tenant, adapted to `PseudonymSql`,
+  default), `app.tenant_id` set to the tenant, adapted to `IPseudonymSql`,
   e.g. for postgres.js `{ query: (text, parameters) => transaction.unsafe(text, [...parameters]) }`.
   Every call checks that `app.tenant_id` is the call's tenant. A failed
   result means: roll the transaction back.

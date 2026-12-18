@@ -1,4 +1,4 @@
-import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
+import type { IPseudonymSql } from "../interfaces/IPseudonymSql.ts";
 
 /**
  * Takes the subject lock (ADR 0013 §1.2): a transaction-scoped advisory
@@ -6,7 +6,7 @@ import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
  * Assignment, erasure and the rotation job of one subject never interleave.
  */
 export async function lockSubject(
-  sql: PseudonymSql,
+  sql: IPseudonymSql,
   scope: string,
   tenantId: string,
   lookup: string,

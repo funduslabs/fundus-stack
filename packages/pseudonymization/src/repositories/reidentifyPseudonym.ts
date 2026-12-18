@@ -2,12 +2,12 @@ import { createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/c
 import { checkReidentificationApproval } from "../services/checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
-import type { Reidentification } from "../interfaces/Reidentification.ts";
-import type { ReidentifyInput } from "../interfaces/ReidentifyInput.ts";
+import type { IReidentification } from "../interfaces/IReidentification.ts";
+import type { IReidentifyPseudonymArgs } from "../interfaces/IReidentifyPseudonymArgs.ts";
 import { isErased } from "../services/isErased.ts";
 import { isPseudonym } from "../services/isPseudonym.ts";
 import { lockSubject } from "./lockSubject.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 import { decryptSubject } from "../services/decryptSubject.ts";
 import { subjectLookups } from "../services/subjectLookups.ts";
@@ -21,9 +21,9 @@ import { subjectLookups } from "../services/subjectLookups.ts";
  * takes the subject lock and checks the erasure journal, like assignment.
  */
 export async function reidentifyPseudonym(
-  context: PseudonymizerContext,
-  input: ReidentifyInput,
-): Promise<IResult<Reidentification, IError>> {
+  context: IPseudonymizerContext,
+  input: IReidentifyPseudonymArgs,
+): Promise<IResult<IReidentification, IError>> {
   const { sql, tenantId, pseudonym, approval, requester } = input;
   if (!isPseudonym(pseudonym)) return err({ code: "bad_request", detail: "Not a pseudonym (psn_…)." });
   const now = input.now ?? new Date();
@@ -70,8 +70,8 @@ export async function reidentifyPseudonym(
  * subject, even one whose product transaction rolled back, ends the link.
  */
 async function linkedUserOf(
-  context: PseudonymizerContext,
-  input: ReidentifyInput,
+  context: IPseudonymizerContext,
+  input: IReidentifyPseudonymArgs,
 ): Promise<IResult<string, IError>> {
   const { sql, tenantId, pseudonym } = input;
   const [row] = await sql.query(

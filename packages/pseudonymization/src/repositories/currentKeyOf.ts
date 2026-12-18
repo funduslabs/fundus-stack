@@ -1,6 +1,6 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { PseudonymKeyInput } from "../interfaces/PseudonymKeyInput.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "../services/storedKeyOf.ts";
 
 /**
@@ -9,8 +9,8 @@ import { storedKeyOf } from "../services/storedKeyOf.ts";
  * it was never imported or got lost, and a new one would not fit them.
  */
 export async function currentKeyOf(
-  context: PseudonymizerContext,
-  input: PseudonymKeyInput,
+  context: IPseudonymizerContext,
+  input: IPseudonymKey,
 ): Promise<IResult<Uint8Array, IError>> {
   const key = await context.keys.keyOf(input);
   if (!key.isOk) return key;

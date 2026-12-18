@@ -1,7 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
-import type { KeyVersions } from "../interfaces/KeyVersions.ts";
-import type { PseudonymSql } from "../interfaces/PseudonymSql.ts";
-import type { PseudonymizerContext } from "../interfaces/PseudonymizerContext.ts";
+import type { IKeyVersions } from "../interfaces/IKeyVersions.ts";
+import type { IPseudonymSql } from "../interfaces/IPseudonymSql.ts";
+import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { checkNotPurged } from "../services/checkNotPurged.ts";
 import { keyVersionsOf } from "../services/keyVersionsOf.ts";
 
@@ -11,10 +11,10 @@ import { keyVersionsOf } from "../services/keyVersionsOf.ts";
  * gets one with the initial version. A purged tenant is `tenant_purged`.
  */
 export async function activeKeyVersions(
-  context: PseudonymizerContext,
-  sql: PseudonymSql,
+  context: IPseudonymizerContext,
+  sql: IPseudonymSql,
   tenantId: string,
-): Promise<IResult<KeyVersions, IError<"tenant_purged">>> {
+): Promise<IResult<IKeyVersions, IError<"tenant_purged">>> {
   const select = `select current_version, previous_version, purged_at from ${context.names.key}
     where tenant_id = $1 for share`;
   let [row] = await sql.query(select, [tenantId]);

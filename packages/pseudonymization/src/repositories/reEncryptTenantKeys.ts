@@ -1,15 +1,15 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { reEncryptSecret } from "@fundusstack/secrets";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
-import type { SqlPseudonymKeysInput } from "../interfaces/SqlPseudonymKeysInput.ts";
-import type { TenantWorkInput } from "../interfaces/TenantWorkInput.ts";
+import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
+import type { ITenantWork } from "../interfaces/ITenantWork.ts";
 import { namesOf } from "../services/namesOf.ts";
 import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts";
 
 /** `SqlPseudonymKeys.reEncryptKeys`: moves the stored keys of a tenant to its active data key. */
 export async function reEncryptTenantKeys(
-  store: SqlPseudonymKeysInput,
-  input: TenantWorkInput,
+  store: IPseudonymKeyStore,
+  input: ITenantWork,
 ): Promise<IResult<number, IError>> {
   const { sql, tenantId } = input;
   const checked = await checkTenantTransaction(sql, tenantId);
