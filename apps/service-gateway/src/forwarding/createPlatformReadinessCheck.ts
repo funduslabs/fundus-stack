@@ -1,11 +1,11 @@
 import type { IReadinessCheck } from "@fundusstack/server";
-import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
+import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
+import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
 
 /** Readiness of `service-platform`: it answers its own readiness check (`GET /api/platform/v1/health/ready`) within the readiness timeout, over mutual TLS with `gateway.tls`. */
 export function createPlatformReadinessCheck(input: {
-  readonly config: GatewayConfig;
-  readonly transport: InternalTransport;
+  readonly config: IGatewayConfig;
+  readonly transport: IInternalTransport;
 }): IReadinessCheck {
   const { config, transport } = input;
   return {

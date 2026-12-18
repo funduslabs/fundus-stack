@@ -1,7 +1,7 @@
 /** How the gateway forwards a request to an operation of the platform. */
-export type PlatformForwarding =
+export type IPlatformForwarding =
   | {
-      readonly forward: true;
+      readonly shouldForward: true;
       /** Headers to set instead of the client's. */
       readonly headers: Readonly<Record<string, string>>;
       /** Headers of the client that are not passed on. */
@@ -12,7 +12,7 @@ export type PlatformForwarding =
       readonly tenantId?: string;
     }
   | {
-      readonly forward: false;
+      readonly shouldForward: false;
       /** The answer to the client. */
       readonly answer: Response;
     };

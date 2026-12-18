@@ -2,7 +2,7 @@ import type { IRequestFields } from "@fundusstack/server";
 import type { H3Event } from "nitro/h3";
 
 /** What `forwardProductCall` needs. */
-export interface ProductCallInput {
+export interface IForwardProductCallArgs {
   /** The request, for its access log entry. */
   readonly event: H3Event;
   /** The request of the client. */

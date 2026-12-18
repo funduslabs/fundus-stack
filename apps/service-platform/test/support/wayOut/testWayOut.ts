@@ -14,7 +14,7 @@ const BLOCKED_NETWORK = "192.0.2.0/24";
 export function testWayOut(input: {
   readonly port: number;
   readonly host?: string;
-  readonly blockPrivateNetworks?: boolean;
+  readonly shouldBlockPrivateNetworks?: boolean;
 }): Readonly<Record<string, unknown>> & { readonly port: number } {
   return { clusterNetworks: [CLUSTER_NETWORK], blockedNetworks: [BLOCKED_NETWORK], ...input };
 }

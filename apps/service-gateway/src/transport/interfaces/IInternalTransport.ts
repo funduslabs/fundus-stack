@@ -6,7 +6,7 @@ import type { IMtlsFetch } from "@fundusstack/mtls";
  * TLS with its certificate of the internal authority when `gateway.tls` is
  * set, else as the address says.
  */
-export interface InternalTransport {
+export interface IInternalTransport {
   /** Whether every connection is mutual TLS; a plain `http:` address is then refused. */
   readonly isMutual: boolean;
   /** The agent of `node:https` for a request to a service; `undefined` without `gateway.tls`. */

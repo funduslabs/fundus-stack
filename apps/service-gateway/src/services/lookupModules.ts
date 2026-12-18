@@ -83,7 +83,7 @@ function askPlatform(args: ILookupModulesArgs, token: string): Promise<Response>
     path: LOOKUP_PATH,
     service: "service-platform",
     method: "GET",
-    bodyless: true,
+    isBodyless: true,
     headers: { "x-fundus-lookup": "modules", authorization: `Bearer ${token}` },
     withhold: new Set(WITHHELD),
   });

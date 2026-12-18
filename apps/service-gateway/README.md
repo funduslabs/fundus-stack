@@ -272,7 +272,7 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
   caller also needs a certificate of the internal authority.
 - **What is refused** (`502` `outbound_address_forbidden`): loopback, link-local and cloud metadata addresses,
   `wayOut.clusterNetworks`, `wayOut.blockedNetworks`, the addresses of `service-platform` and Valkey, multicast and
-  reserved ranges, and the 6to4, Teredo and local-use NAT64 ranges; with `wayOut.blockPrivateNetworks` also all private
+  reserved ranges, and the 6to4, Teredo and local-use NAT64 ranges; with `wayOut.shouldBlockPrivateNetworks` also all private
   networks. Other private addresses are reached, but for a call with `X-Fundus-Private-Networks: refuse`, which
   refuses all private networks too and presents no client certificate of the tenant (`service-platform` sends it for
   the `jwks_uri` of an open client registration). The address is checked on the exact address dialled, so a name that
@@ -301,27 +301,27 @@ measurement is FUN-165.
 
 The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.config.yaml` in this folder):
 
-| Key                                | Default | Meaning                                                                               |
-| ---------------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `platformUrl`                      | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                           |
-| `appPlatformUrl`                   | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page)) |
-| `valkey.url`                       | —       | The platform's Valkey; without it no exchanged JWT is cached                          |
-| `logLevel`                         | `info`  | Minimum level of the JSON log lines                                                   |
-| `http.trustedProxies`              | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client     |
-| `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)                               |
-| `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                          |
-| `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)                                 |
-| `durations.revocationCheck`        | `5s`    | How often an event stream checks whether its credential is revoked                    |
-| `durations.tenantCache`            | `5s`    | How long what a host is stays cached; `0ms` asks every time                           |
-| `durations.readinessTimeout`       | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check         |
-| `telemetry`                        | off     | OTLP export and the Prometheus endpoint, as in `service-platform`                     |
-| `tls`                              | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                    |
-| `wayOut.port`                      | —       | Port of the [way out](#way-out); required                                             |
-| `wayOut.host`                      | all     | Address it listens on                                                                 |
-| `wayOut.clusterNetworks`           | —       | Networks of the installation's cluster, never reached; required                       |
-| `wayOut.blockedNetworks`           | `[]`    | Further addresses and networks never reached                                          |
-| `wayOut.blockPrivateNetworks`      | `false` | Whether all private networks are blocked too                                          |
-| `wayOut.nat64Prefixes`             | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4                             |
+| Key                                 | Default | Meaning                                                                               |
+| ----------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `platformUrl`                       | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                           |
+| `appPlatformUrl`                    | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page)) |
+| `valkey.url`                        | —       | The platform's Valkey; without it no exchanged JWT is cached                          |
+| `logLevel`                          | `info`  | Minimum level of the JSON log lines                                                   |
+| `http.trustedProxies`               | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client     |
+| `durations.forwardTimeout`          | `30s`   | Time for status and headers of an answer (at most `4m`)                               |
+| `durations.forwardIdleTimeout`      | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                          |
+| `durations.eventStreamIdleTimeout`  | `75s`   | Silence that closes server-sent events (at most `4m`)                                 |
+| `durations.revocationCheck`         | `5s`    | How often an event stream checks whether its credential is revoked                    |
+| `durations.tenantCache`             | `5s`    | How long what a host is stays cached; `0ms` asks every time                           |
+| `durations.readinessTimeout`        | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check         |
+| `telemetry`                         | off     | OTLP export and the Prometheus endpoint, as in `service-platform`                     |
+| `tls`                               | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                    |
+| `wayOut.port`                       | —       | Port of the [way out](#way-out); required                                             |
+| `wayOut.host`                       | all     | Address it listens on                                                                 |
+| `wayOut.clusterNetworks`            | —       | Networks of the installation's cluster, never reached; required                       |
+| `wayOut.blockedNetworks`            | `[]`    | Further addresses and networks never reached                                          |
+| `wayOut.shouldBlockPrivateNetworks` | `false` | Whether all private networks are blocked too                                          |
+| `wayOut.nat64Prefixes`              | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4                             |
 
 ## Tests
 

@@ -63,9 +63,15 @@ async function handleCall(input: {
   const { tenantId } = caller.value;
   const { request, url } = input;
   if (url === undefined) return { answer: err(invalidTarget()), tenantId };
-  const refusesPrivate = request.headers.get(WAY_OUT_HEADERS.privateNetworks) === "refuse";
-  const guard = refusesPrivate ? input.guards.refusingPrivate : input.guards.standard;
-  const answer = await callTarget({ request, tenantId, url, guard, presentsCertificate: !refusesPrivate });
+  const isRefusingPrivate = request.headers.get(WAY_OUT_HEADERS.privateNetworks) === "refuse";
+  const guard = isRefusingPrivate ? input.guards.refusingPrivate : input.guards.standard;
+  const answer = await callTarget({
+    request,
+    tenantId,
+    url,
+    guard,
+    shouldPresentCertificate: !isRefusingPrivate,
+  });
   return { answer, tenantId };
 }
 

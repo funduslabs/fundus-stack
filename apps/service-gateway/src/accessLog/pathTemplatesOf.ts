@@ -1,11 +1,11 @@
 import { z } from "zod";
-import type { PathTemplate } from "./interfaces/PathTemplate.ts";
+import type { IPathTemplate } from "./interfaces/IPathTemplate.ts";
 
 /** The part of an OpenAPI document the access log reads. */
 const documentSchema = z.looseObject({ paths: z.record(z.string(), z.unknown()) });
 
 /** The paths of an OpenAPI document, the most specific first. */
-export function pathTemplatesOf(document: unknown): readonly PathTemplate[] {
+export function pathTemplatesOf(document: unknown): readonly IPathTemplate[] {
   return Object.keys(documentSchema.parse(document).paths)
     .map((template) => ({
       template,

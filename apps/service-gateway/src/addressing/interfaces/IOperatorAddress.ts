@@ -1,4 +1,4 @@
 /** The operator address: no tenant, only the operations for operators. */
-export interface OperatorAddress {
+export interface IOperatorAddress {
   readonly address: "operator";
 }

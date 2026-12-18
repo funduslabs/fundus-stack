@@ -93,7 +93,7 @@ with them. A project that was started with other subnets needs one `docker compo
 The platform calls URLs that tenants entered, their webhooks and the `jwks_uri` of clients, through the way out of
 the gateway (port 3001 inside the project, not published; `apps/service-gateway`, README: Way out). It reaches public
 and private addresses (a `jwks_uri` only public ones), and never loopback, metadata addresses or the project's own
-networks; `wayOut.blockedNetworks` and `wayOut.blockPrivateNetworks` in `gateway.config.yaml` block more. The way out is
+networks; `wayOut.blockedNetworks` and `wayOut.shouldBlockPrivateNetworks` in `gateway.config.yaml` block more. The way out is
 required: without `wayOut` in `gateway.config.yaml` and `platform.wayOut.url` in `fundus.config.yaml` neither starts.
 
 | Network (`fundus_…`) | Who is in it                                     | Products                                                   |

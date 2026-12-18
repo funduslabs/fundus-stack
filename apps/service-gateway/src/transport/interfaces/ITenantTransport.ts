@@ -6,7 +6,7 @@ import type { Agent } from "node:https";
  * connections that carry that tenant's certificate alone, each opened only
  * to an address the address guard allows (policy § 9.5 (6)).
  */
-export interface TenantTransport {
+export interface ITenantTransport {
   /**
    * The agent for a server of the tenant whose certificate the authority
    * (PEM) issued, or, without one, a public authority, for the way out,

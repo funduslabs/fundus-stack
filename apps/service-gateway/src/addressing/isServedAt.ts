@@ -1,5 +1,5 @@
 import { isNormalizedPath } from "@fundusstack/manifest";
-import type { Address } from "./interfaces/Address.ts";
+import type { IAddress } from "./interfaces/IAddress.ts";
 import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
 
 /**
@@ -9,7 +9,7 @@ import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
  * operator address serves.
  */
 export async function isServedAt(input: {
-  readonly address: Address;
+  readonly address: IAddress;
   readonly method: string;
   readonly rawPath: string;
   readonly isProductCall: boolean;

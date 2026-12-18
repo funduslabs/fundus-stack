@@ -10,4 +10,4 @@
  * - `unchanged`: any other operation, and a path the document does not
  *   contain (the host page, the files of modules).
  */
-export type OperationCredential = "forwarded" | "public" | "exchanged" | "unchanged";
+export type IOperationCredential = "forwarded" | "public" | "exchanged" | "unchanged";

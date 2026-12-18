@@ -1,7 +1,7 @@
 import type { IRequestFields } from "@fundusstack/server";
 
 /** What `admitProductCall` needs. */
-export interface AdmissionInput {
+export interface IAdmitProductCallArgs {
   /** The request to a product. */
   readonly fields: IRequestFields;
   /** The path of the request as the client sent it. */

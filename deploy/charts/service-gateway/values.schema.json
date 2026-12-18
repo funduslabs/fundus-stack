@@ -152,7 +152,7 @@
             "minLength": 1
           }
         },
-        "blockPrivateNetworks": {
+        "shouldBlockPrivateNetworks": {
           "type": "boolean"
         },
         "nat64Prefixes": {

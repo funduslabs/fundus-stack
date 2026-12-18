@@ -1,9 +1,9 @@
 import { FundusError } from "@fundusstack/core";
 import { EXCHANGE_CACHE_MS, hashOfCredential } from "@fundusstack/server";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
-import type { Exchange } from "./interfaces/Exchange.ts";
-import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
-import type { PresentedCredential } from "./interfaces/PresentedCredential.ts";
+import type { IExchange } from "./interfaces/IExchange.ts";
+import type { IReplaceCredentialsArgs } from "./interfaces/IReplaceCredentialsArgs.ts";
+import type { IPresentedCredential } from "./interfaces/IPresentedCredential.ts";
 import { useExchangeCache } from "../clients/useExchangeCache.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
@@ -18,7 +18,7 @@ const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 const GATEWAY_CLIENT_ID = "service-gateway";
 
 /** The `subject_token_type` of each kind of credential (RFC 8693 §3). */
-const SUBJECT_TOKEN_TYPES: Readonly<Record<PresentedCredential["kind"], string>> = {
+const SUBJECT_TOKEN_TYPES: Readonly<Record<IPresentedCredential["kind"], string>> = {
   session: "urn:fundus:params:oauth:token-type:session_id",
   operator: "urn:fundus:params:oauth:token-type:session_id",
   bearer: "urn:ietf:params:oauth:token-type:access_token",
@@ -54,8 +54,8 @@ const WITHHELD: readonly string[] = [
  * the token endpoint is the client's `429`.
  */
 export async function exchangeCredential(
-  input: ExchangeInput & { readonly credential: PresentedCredential; readonly receiver: string },
-): Promise<Exchange> {
+  input: IReplaceCredentialsArgs & { readonly credential: IPresentedCredential; readonly receiver: string },
+): Promise<IExchange> {
   const { fields, credential, receiver } = input;
   const cache = useExchangeCache();
   const entry = {
