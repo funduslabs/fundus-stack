@@ -32,7 +32,7 @@ export interface PlatformPermissions {
 
 /**
  * `fetch` bound to the tenant origin: relative paths (or URLs of the page's
- * own origin) only, with the session cookie, a request id and
+ * own origin) only, with the session cookie and
  * `traceparent`; redirects are refused and error answers are thrown as
  * `FundusError`. It also takes the `Request` objects of
  * `@fundusstack/platform-sdk` (`moduleFetch(usePlatform().fetch)`).

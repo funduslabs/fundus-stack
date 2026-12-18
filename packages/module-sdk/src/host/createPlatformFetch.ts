@@ -2,7 +2,6 @@ import { FundusError, type IErrorCode, isErrorCode } from "@fundusstack/core";
 import type { PlatformFetch } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
-import { createRequestId } from "./createRequestId.ts";
 import { createTraceparent } from "./createTraceparent.ts";
 
 /** Headers a module never sets: the session is the browser's, credentials are the platform's. */
@@ -35,14 +34,12 @@ export interface CreatePlatformFetchOptions {
   readonly send?: (request: Request) => Promise<Response>;
   /** Language of the SDK's own error messages. */
   readonly language?: Language;
-  /** A new request id; a random UUID by default. */
-  readonly requestId?: () => string;
 }
 
 /**
  * The `fetch` of a platform object (ADR G-0016 §4): only paths of the page's
  * own origin, with the session cookie (`credentials: "same-origin"`), never
- * a credential header of the module, with `x-request-id` and `traceparent`
+ * a credential header of the module, with `traceparent`
  * added, without following redirects. A JSON:API (or problem) error answer
  * is thrown as `FundusError` with its `code`, `detail`, status, every
  * error object in `details.errors` and `Retry-After` in seconds in
@@ -51,7 +48,6 @@ export interface CreatePlatformFetchOptions {
 export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): PlatformFetch {
   const send = options.send ?? ((request: Request) => globalThis.fetch(request));
   const messages = MESSAGES[options.language ?? "en"];
-  const requestId = options.requestId ?? createRequestId;
   return async (input, init) => {
     const url = toSameOriginUrl(input);
     // Checked before a Request exists: browsers drop Cookie and Proxy-Authorization silently.
@@ -59,7 +55,6 @@ export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): P
     const request = input instanceof Request ? new Request(input, init) : new Request(url, init);
     assertNoCredentialHeaders(request.headers);
     const headers = new Headers(request.headers);
-    if (!headers.has("x-request-id")) headers.set("x-request-id", requestId());
     if (!headers.has("traceparent")) headers.set("traceparent", createTraceparent());
     const sent = new Request(request, { headers, credentials: "same-origin", redirect: "error" });
     let response: Response;

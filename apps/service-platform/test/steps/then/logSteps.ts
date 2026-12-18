@@ -17,7 +17,6 @@ const ACCESS_LOG_FIELDS: ReadonlySet<string> = new Set([
   "msg",
   "service.name",
   "service.version",
-  "requestId",
   "traceId",
   "spanId",
   "method",

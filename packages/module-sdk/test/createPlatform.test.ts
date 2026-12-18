@@ -6,7 +6,7 @@ import { createPlatform, type CreatePlatformInput } from "@fundusstack/module-sd
 
 const server = setupServer(
   http.get(`${location.origin}/api/mcp-gateway/v1/servers`, ({ request }) =>
-    HttpResponse.json({ data: [], requestId: request.headers.get("x-request-id") }),
+    HttpResponse.json({ data: [], traceparent: request.headers.get("traceparent") }),
   ),
   http.get(`${location.origin}/api/mcp-gateway/v1/missing`, () =>
     HttpResponse.json({ errors: [{ code: "not_found", detail: "No such server." }] }, { status: 404 }),
@@ -75,11 +75,11 @@ describe("createPlatform", () => {
     expect(live.permissions.has("mcp-gateway.approve_servers")).toBe(true);
   });
 
-  it("sends requests of the tenant's origin with a request id, and throws error answers", async () => {
+  it("sends requests of the tenant's origin with a traceparent, and throws error answers", async () => {
     const platform = createPlatform(input({ language: "de" }));
     const response = await platform.fetch("/api/mcp-gateway/v1/servers");
     const body: unknown = await response.json();
-    expect(body).toMatchObject({ data: [], requestId: expect.any(String) });
+    expect(body).toMatchObject({ data: [], traceparent: expect.any(String) });
     await expect(platform.fetch("/api/mcp-gateway/v1/missing")).rejects.toMatchObject({
       code: "not_found",
       status: 404,

@@ -31,7 +31,6 @@ export async function fetchModuleFile(
   const agent = await agentOf(args);
   if (!agent.isOk) return agent;
   const headers: Record<string, string> = {
-    "x-request-id": fields.requestId,
     traceparent: formatTraceparent(fields.trace),
   };
   for (const name of args.isHashed ? [] : CONDITIONAL_HEADERS) {

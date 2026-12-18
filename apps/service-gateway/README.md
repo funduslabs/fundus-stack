@@ -100,8 +100,9 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
   `: ping` every `durations.eventStreamHeartbeat`, 25 s), and silence longer than three of them means the service
   hangs. Keep the limit above the heartbeat of every service behind the gateway. A client that goes away cancels the
   request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
-- **Trace and request id.** The gateway takes the request id and `traceparent` of the client or creates them,
-  passes them on and returns `X-Request-Id` and `traceresponse`.
+- **Trace context.** The gateway continues the `traceparent` of the client or starts a new trace, passes its own
+  span on as `traceparent` and returns `traceresponse`. The trace id is the only correlation id (§ 10.7 (5)): no
+  `X-Request-Id` is read or set.
 - **State.** None of its own: what it keeps (the platform's operations, the path templates, the exchanged JWTs) it can
   get again.
 
@@ -111,12 +112,12 @@ The gateway writes the one access log of the installation (policy § 10.4 (1)); 
 log no request they handled. It writes exactly one entry (`msg` `request`) for every request it handles, but its own
 `/health/*` and `/version`, also for one it refuses itself or that the admission refuses:
 
-| Field                                                                        | Value                                                                      |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `method`, `status`, `durationMs`                                             | of the request; the duration until the answer's status and headers         |
-| `path`                                                                       | the path template (§ 10.6 (2)), never the path of the request or its query |
-| `tenantId`                                                                   | when known: from the product JWT of an admitted call or an exchanged JWT   |
-| `traceId`, `spanId`, `requestId`, and the fields of every entry (§ 10.5 (1)) | as in every entry of the request                                           |
+| Field                                                           | Value                                                                      |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `method`, `status`, `durationMs`                                | of the request; the duration until the answer's status and headers         |
+| `path`                                                          | the path template (§ 10.6 (2)), never the path of the request or its query |
+| `tenantId`                                                      | when known: from the product JWT of an admitted call or an exchanged JWT   |
+| `traceId`, `spanId`, and the fields of every entry (§ 10.5 (1)) | as in every entry of the request                                           |
 
 It never holds `sub`, `act`, the client's address or the user agent. A call through the [way out](#way-out) is logged
 there, with the host instead of the path.
@@ -277,7 +278,7 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
   the `jwks_uri` of an open client registration). The address is checked on the exact address dialled, so a name that
   resolves differently a moment later does not get through.
 - **What goes through.** Headers and credentials unchanged, request and answer streamed in both directions. Held back:
-  the headers of the connection and of the way out, `traceparent`/`tracestate` and `x-request-id`. No redirect is followed: it is the
+  the headers of the connection and of the way out, `traceparent` and `tracestate`. No redirect is followed: it is the
   answer, and a service that follows it makes a new call.
 - **Client certificate.** An `https:` server that asks for one gets the certificate of the tenant's own authority (as a
   [customer service](#customer-services) does, from pools of its own); this needs `tls`. Such a server must have a

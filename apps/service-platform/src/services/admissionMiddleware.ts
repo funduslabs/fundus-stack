@@ -45,7 +45,7 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  * the query (`path`). Every other request, a request for a
  * path outside `/api/<slug>/` and one without the header included, goes
  * on to the routes. It runs as a Nitro middleware
- * (`src/middleware/05.admission.ts`), after request id and error hand-over.
+ * (`src/middleware/05.admission.ts`), after the request fields and error hand-over.
  *
  * A customer service (`x-<name>`) of the tenant is admitted the same way
  * (`admitCustomerService`), without the rate limits of a product; the

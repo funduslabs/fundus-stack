@@ -20,5 +20,5 @@ Feature: Version endpoint
         }
       }
       """
-    And the response has the header "X-Request-Id"
+    And the response has the header "traceresponse"
     And the response matches the documented schema

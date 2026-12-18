@@ -12,6 +12,7 @@ import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
+import { traceIdOf } from "../../support/telemetry/traceIdOf.ts";
 
 /** The path of the gateway routes of a service at the platform. */
 const ROUTES_PATH = "/api/platform/v1/gateway-routes";
@@ -157,7 +158,9 @@ When(
         ?.errors?.[0]?.code;
       const marked = response.headers[`x-fundus-${service}-error`] === `${service}_unreachable`;
       ok(marked, `${target}: the answer does not say that the gateway could not reach the target.`);
-      answers.push(`${target} ${response.status} ${code ?? ""} ${response.headers["x-request-id"] ?? ""}`);
+      answers.push(
+        `${target} ${response.status} ${code ?? ""} ${traceIdOf(response.headers["traceresponse"])}`,
+      );
     }
     this.values.set("refusedAnswers", JSON.stringify(answers));
   },

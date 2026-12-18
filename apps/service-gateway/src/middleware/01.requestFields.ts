@@ -3,9 +3,8 @@ import { defineMiddleware } from "nitro";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 
 /**
- * Request id and trace context: creates the request fields (request id,
- * trace, logger, client address) and returns `X-Request-Id` and
- * `traceresponse`.
+ * Trace context: creates the request fields (trace, logger, client
+ * address) and returns `traceresponse`.
  */
 export default defineMiddleware(
   createRequestFieldsMiddleware({ applicationOf: () => useServerApplication() }),

@@ -9,7 +9,7 @@ Feature: The gateway's own endpoints
       """
       { "data": { "type": "versions", "id": "service-gateway", "attributes": { "name": "service-gateway" } } }
       """
-    And the response has the header "X-Request-Id"
+    And the response has the header "traceresponse"
 
   Scenario: The gateway is live
     When I send GET "/health/live"

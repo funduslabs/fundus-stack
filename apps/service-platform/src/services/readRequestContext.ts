@@ -6,7 +6,7 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 
 /**
  * The request context of a request of a file route, which handlers,
- * services and repositories take as their first argument: the request fields of `@fundusstack/server` (request id, trace
+ * services and repositories take as their first argument: the request fields of `@fundusstack/server` (trace
  * context, logger, client address) and what the route middleware added
  * (tenant, principal).
  */

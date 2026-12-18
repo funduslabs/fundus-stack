@@ -59,8 +59,8 @@ export async function startStubPlatform(): Promise<StubPlatform> {
         return answer(response, { status: 200, body: JSON.stringify(address) });
       }
       if (request.path === "/.well-known/fundus-openapi/v1") {
-        // The gateway reads it without a request id; a client's request it forwards carries one.
-        if (request.headers["x-request-id"] !== undefined) requests.push(request);
+        // The gateway reads it without a client address; a client's request it forwards carries one.
+        if (request.headers["x-forwarded-for"] !== undefined) requests.push(request);
         return answer(response, { status: 200, body: openApiDocument });
       }
       const form = new URLSearchParams(request.body ?? "");

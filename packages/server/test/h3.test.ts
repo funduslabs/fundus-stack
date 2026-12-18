@@ -40,7 +40,7 @@ function createApp(): { readonly app: H3; readonly entries: ILogEntry[] } {
         }
         return {
           data: { type: "things", id: event.context.params?.["id"] },
-          requestId: orThrow(readRequestFields(event)).requestId,
+          traceId: orThrow(readRequestFields(event)).trace.traceId,
         };
       },
     }),
@@ -104,7 +104,7 @@ function post(body: string): Request {
 }
 
 describe("Nitro middlewares and error handler", () => {
-  it("adds the request id and the trace to the response and writes no access log entry", async () => {
+  it("adds the trace to the response, ignores a request id and writes no access log entry", async () => {
     const { app, entries } = createApp();
     const response = await app.fetch(
       new Request("http://localhost/things/thg_1", {
@@ -112,23 +112,25 @@ describe("Nitro middlewares and error handler", () => {
       }),
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get("x-request-id")).toBe("req-abc");
+    // The trace id is the only correlation id (policy § 10.7 (5)).
+    expect(response.headers.has("x-request-id")).toBe(false);
     expect(response.headers.get("traceresponse")).toMatch(
       new RegExp(`^00-${"a".repeat(32)}-[0-9a-f]{16}-01$`, "u"),
     );
-    expect(await response.json()).toMatchObject({ requestId: "req-abc" });
+    expect(await response.json()).toMatchObject({ traceId: "a".repeat(32) });
     // Only the gateway writes the access log (policy § 10.4 (1)).
     expect(entries).toEqual([]);
   });
 
-  it("writes a thrown FundusError as a JSON:API error document with the request id", async () => {
+  it("writes a thrown FundusError as a JSON:API error document with the trace", async () => {
     const { app } = createApp();
     const response = await app.fetch(
       new Request("http://localhost/things/missing", { headers: { "x-request-id": "req-1" } }),
     );
     expect(response.status).toBe(404);
     expect(response.headers.get("content-type")).toBe("application/vnd.api+json");
-    expect(response.headers.get("x-request-id")).toBe("req-1");
+    expect(response.headers.has("x-request-id")).toBe(false);
+    expect(response.headers.get("traceresponse")).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/u);
     const document = (await response.json()) as { readonly errors: readonly Record<string, unknown>[] };
     expect(document.errors[0]).toMatchObject({ status: "404", code: "not_found", detail: "No such thing." });
   });
@@ -180,7 +182,7 @@ describe("Nitro middlewares and error handler", () => {
     expect(first.status).toBe(201);
     expect(second.status).toBe(201);
     expect(await second.json()).toEqual(await first.json());
-    expect(second.headers.get("x-request-id")).not.toBe(first.headers.get("x-request-id"));
+    expect(second.headers.get("traceresponse")).not.toBe(first.headers.get("traceresponse"));
     const reused = await app.fetch(
       post(JSON.stringify({ data: { type: "things", attributes: { name: "B" } } })),
     );

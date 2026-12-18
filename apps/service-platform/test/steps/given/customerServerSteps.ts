@@ -14,6 +14,7 @@ import { requireTenant } from "../../support/requireTenant.ts";
 import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
 import { startCustomerServer } from "../../stubs/startCustomerServer.ts";
 import { tenantAuthorityOf } from "../../support/trust/tenantAuthorityOf.ts";
+import { traceIdOf } from "../../support/telemetry/traceIdOf.ts";
 
 Given(
   "a customer server that trusts only the client certificates of {string}",
@@ -82,7 +83,9 @@ When(
       });
       const code = (response.json as { readonly errors?: readonly { readonly code?: string }[] } | undefined)
         ?.errors?.[0]?.code;
-      answers.push(`${slug} ${response.status} ${code ?? ""} ${response.headers["x-request-id"] ?? ""}`);
+      answers.push(
+        `${slug} ${response.status} ${code ?? ""} ${traceIdOf(response.headers["traceresponse"])}`,
+      );
     }
     this.values.set("refusedAnswers", JSON.stringify(answers));
   },
@@ -103,15 +106,14 @@ Then(
     ok(gateway, "The scenario has no gateway of its own.");
     // The guard, not an unreachable address, ended each call: its code is the cause in the gateway's log.
     for (const answer of answers) {
-      const [slug, , , requestId = ""] = answer.split(" ");
-      ok(requestId !== "", `${slug}: the answer has no x-request-id.`);
+      const [slug, , , traceId = ""] = answer.split(" ");
+      ok(traceId !== "", `${slug}: the answer has no traceresponse.`);
       await waitUntil(
         async () =>
           readFileSync(gateway.logFile, "utf8")
             .split("\n")
-            .some(
-              (line) => line.includes(requestId) && line.includes('"code":"outbound_address_forbidden"'),
-            ) || undefined,
+            .some((line) => line.includes(traceId) && line.includes('"code":"outbound_address_forbidden"')) ||
+          undefined,
         { timeoutMs: 10_000, description: `the refusal of ${slug} in the gateway's log` },
       );
     }

@@ -7,7 +7,7 @@ Feature: The gateway forwards calls to products
   nor the platform checks a permission: the product does. A path that is not
   in normalized form is refused with `400` first. The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
-  context and request id, limits per tenant and credential, and forwards
+  context, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
   streamed (Streamable HTTP and SSE): only the status and
   headers must arrive within the gateway's `forwardTimeout` (10 s in tests), a
@@ -24,7 +24,6 @@ Feature: The gateway forwards calls to products
   Scenario: A caller with the use permission reaches the product with a JWT
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
     And the request header "traceparent" is "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
-    And the request header "X-Request-Id" is "01900000-0021-7707-826f-7879{scenario}"
     When "bob" sends GET "/api/notes/notebooks?limit=5" to tenant "acme"
     Then the response status is 200
     And the response header "x-stub-product" is "notes"
@@ -40,9 +39,9 @@ Feature: The gateway forwards calls to products
     And the platform JWT claim "tenantId" is "{acme.id}"
     And the platform JWT claim "iss" is "http://{acme.host}/"
     And the platform JWT expires 60 seconds after it was issued
-    And the stub product request header "x-request-id" is "01900000-0021-7707-826f-7879{scenario}"
     And the stub product request header "traceparent" starts with "00-0af7651916cd43dd8448eb211c80319c-"
     And the stub product request has no header "cookie"
+    And the stub product request has no header "x-request-id"
 
   Scenario: Bodies, methods and statuses pass through
     Given the request header "Content-Type" is "application/json"

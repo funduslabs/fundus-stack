@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
 import type { FakeError } from "../interfaces/FakeError.ts";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
@@ -26,7 +26,6 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
   "upgrade",
   "content-length",
   "traceparent",
-  "x-request-id",
   "x-forwarded-for",
   "x-forwarded-host",
   "x-forwarded-proto",
@@ -40,8 +39,8 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
  * that does not exist) and `<slug>.use` (`403` `permission_missing`; any
  * finer permission the product checks itself), then
  * the request goes to the product below the slug, over a new connection,
- * with a fresh product JWT as bearer token and its own trace context,
- * request id and forwarding headers, and the answer comes back as it is. A client that goes away
+ * with a fresh product JWT as bearer token and its own trace context
+ * and forwarding headers, and the answer comes back as it is. A client that goes away
  * cancels the request to the product, or prevents it when it left during
  * the checks.
  */
@@ -87,7 +86,6 @@ export async function proxyToProduct(input: ProxyRequest): Promise<IResult<void,
   }
   headers["authorization"] = `Bearer ${jwt.value}`;
   headers["traceparent"] = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
-  headers["x-request-id"] = createUuidV7();
   headers["x-forwarded-for"] = input.request.socket.remoteAddress ?? "127.0.0.1";
   headers["x-forwarded-host"] = input.request.headers.host ?? "";
   headers["x-forwarded-proto"] = "http";

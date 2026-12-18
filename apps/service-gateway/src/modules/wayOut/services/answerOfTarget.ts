@@ -15,7 +15,6 @@ function heldBack(): readonly string[] {
     "proxy-authenticate",
     "transfer-encoding",
     "upgrade",
-    "x-request-id",
     "traceresponse",
     WAY_OUT_HEADERS.error,
   ];

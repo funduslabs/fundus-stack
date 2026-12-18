@@ -4,7 +4,7 @@ import type { ITraceContext } from "./ITraceContext.ts";
 
 /**
  * What is known about one request before any operation is involved: its
- * ids, logger, arrival time and client address. Created once per request
+ * trace context, logger, arrival time and client address. Created once per request
  * by `createRequestFields`.
  */
 export interface IRequestFields {
@@ -12,11 +12,9 @@ export interface IRequestFields {
   readonly request: Request;
   /** The parsed request URL. */
   readonly url: URL;
-  /** Id of the request, from a valid `X-Request-Id` or newly created (a UUIDv7). */
-  readonly requestId: string;
   /** Trace context from `traceparent`. */
   readonly trace: ITraceContext;
-  /** ILogger that adds `requestId`, `traceId` and `spanId` to every line, and the caller once known. */
+  /** ILogger that adds `traceId` and `spanId` to every line, and the caller once known. */
   readonly logger: ILogger;
   /** Adds `sub`, `tenantId` and `act` to every later entry of `logger`; called by whatever authenticates. */
   readonly identifyCaller: (caller: ILogCaller) => void;
