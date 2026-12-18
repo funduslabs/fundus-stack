@@ -1,41 +1,16 @@
 import { attempt, FundusError } from "@fundusstack/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
-import { toast } from "@fundusstack/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { StrictMode } from "react";
 import type { Root } from "react-dom/client";
 import { bootHost } from "./bootHost.ts";
-import type { IBootedHost } from "../interfaces/IBootedHost.ts";
 import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
-import { watchAccess } from "./watchAccess.ts";
+import { watchHostAccess } from "./watchHostAccess.ts";
 import { HostConsole } from "../components/HostConsole.tsx";
 import { createHostI18n } from "./createHostI18n.ts";
 import { fallbackLanguageOf } from "./fallbackLanguageOf.ts";
 import { StartupErrorPage } from "../components/StartupErrorPage.tsx";
-
-/**
- * Events after which the host checks access at once: enablement, module
- * and access changes, as far as the platform delivers them to this
- * session. Admins receive them for the changes they make themselves, so
- * the console changes only when the check sees that this user's access or
- * the tenant's modules changed.
- */
-const ACCESS_EVENTS = [
-  "platform.product.*",
-  "platform.customer_module.*",
-  "platform.permission.assigned",
-  "platform.permission.unassigned",
-  "platform.role.assigned",
-  "platform.role.unassigned",
-  "platform.role.updated",
-  "platform.role.deleted",
-  "platform.team.member_added",
-  "platform.team.member_removed",
-] as const;
-
-/** Events after which the host starts again without asking. */
-const RESTART_EVENTS = ["platform.session.revoked"] as const;
 
 /**
  * The Module Federation runtime of the page.
@@ -81,18 +56,10 @@ export async function startHost(root: Root, onUnauthenticated: () => void): Prom
 /** Reads the platform, starts loading the modules and renders the console; throws when it cannot start. */
 async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
   const host = await bootHost({ fetch, federation: federationRuntime(), browserLanguage });
-  const { events } = host;
-  // The texts in the language of the moment: the user may have changed it on their profile.
-  const i18n = { t: (key: string) => createHostI18n(host.preferences.get().language).t(key) };
-  // jsdom and old browsers have no EventSource; the access check below still runs.
-  const isStreaming = typeof EventSource === "function";
-  if (isStreaming) {
-    for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
-  }
-  watchHostAccess(host, fetch, i18n);
+  watchHostAccess(host, () => location.reload());
   const handleSignedOut = (): void => {
     host.runtime.bus.close();
-    events.close();
+    host.events.close();
     location.assign("/");
   };
   root.render(
@@ -100,41 +67,6 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
       <HostConsole host={host} onSignedOut={handleSignedOut} />
     </StrictMode>,
   );
-}
-
-/**
- * Checks the user's access while the page is open: another user, tenant or
- * an ended session loads the page again, other permissions update the
- * console, and a changed list of modules offers to reload.
- *
- * @param host The booted host.
- * @param fetch The platform API with the session of the page.
- * @param i18n The texts in the language of the moment.
- */
-function watchHostAccess(
-  host: IBootedHost,
-  fetch: PlatformFetch,
-  i18n: { readonly t: (key: string) => string },
-): void {
-  const { events } = host;
-  // jsdom and old browsers have no EventSource; the access check still runs.
-  const isStreaming = typeof EventSource === "function";
-  watchAccess({
-    fetch,
-    session: host.access.session(),
-    modules: host.moduleList,
-    onRestart: () => location.reload(),
-    onPermissions: host.access.setPermissions,
-    onModules: () =>
-      toast(i18n.t("modules.changed"), {
-        variant: "info",
-        duration: Number.POSITIVE_INFINITY,
-        action: { label: i18n.t("module.reload"), onClick: () => location.reload() },
-      }),
-    ...(isStreaming
-      ? { checkOn: (check: () => void) => ACCESS_EVENTS.forEach((type) => events.subscribe(type, check)) }
-      : {}),
-  });
 }
 
 /** Loads the page again, to start the console once more. */
