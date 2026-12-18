@@ -462,9 +462,18 @@
       }
     },
     {
+      "files": ["packages/config/src/**"],
+      "rules": {
+        "fundus/names": "error",
+        "fundus/types": "error"
+      }
+    },
+    {
       "files": ["**/src/testing/**", "**/*.test.ts", "**/*.test.tsx", "**/test/**"],
       "rules": {
-        "fundus/module-state": "off"
+        "fundus/module-state": "off",
+        "fundus/names": "off",
+        "fundus/types": "off"
       }
     }
   ],
