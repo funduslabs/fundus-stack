@@ -3,7 +3,7 @@ import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { LivenessProbeInput } from "../interfaces/LivenessProbeInput.ts";
 
 /**
- * `true` when the service answers `/health/live` with `200`, `undefined`
+ * `true` when the service answers its liveness path with `200`, `undefined`
  * while it is still starting; `unavailable` when the process has exited.
  * A service that serves HTTPS is probed over HTTPS without checking its
  * certificate.
@@ -19,8 +19,8 @@ export async function probeLiveness(
   }
   const status = await attempt(async () =>
     input.isTls === true
-      ? httpsStatusOf(`https://127.0.0.1:${input.port}/health/live`)
-      : (await fetch(`http://127.0.0.1:${input.port}/health/live`)).status,
+      ? httpsStatusOf(`https://127.0.0.1:${input.port}${input.path}`)
+      : (await fetch(`http://127.0.0.1:${input.port}${input.path}`)).status,
   );
   return ok(status.isOk && status.value === 200 ? true : undefined);
 }

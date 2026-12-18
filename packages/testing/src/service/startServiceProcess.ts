@@ -7,7 +7,7 @@ import { waitUntil } from "../waitUntil.ts";
 import { probeLiveness } from "./probeLiveness.ts";
 import { stopProcess } from "./stopProcess.ts";
 
-/** How long the service may take to answer `/health/live`, in milliseconds. */
+/** How long the service may take to answer its liveness check, in milliseconds. */
 const START_TIMEOUT_MS = 30_000;
 
 /**
@@ -23,7 +23,8 @@ const EXIT_WITH_PARENT = `data:text/javascript,${encodeURIComponent(
 /**
  * Starts a service as a real process from its build output (ADR G-0013
  * §3.3), with its logs in a file, source maps and V8 coverage on, and
- * waits until `/health/live` answers `200`. Fails with the log when it
+ * waits until its liveness path (`livenessPath`, `/health/live` when
+ * absent) answers `200`. Fails with the log when it
  * exits early or does not become live. The process ends by itself when the
  * caller's process is gone.
  */
@@ -46,7 +47,12 @@ export async function startServiceProcess(input: ServiceProcessInput): Promise<S
   try {
     await waitUntil(
       async () => {
-        const live = await probeLiveness({ child, port: input.port, isTls: input.isTls === true });
+        const live = await probeLiveness({
+          child,
+          port: input.port,
+          path: input.livenessPath ?? "/health/live",
+          isTls: input.isTls === true,
+        });
         if (!live.isOk) throw new Error(live.error.detail);
         return live.value;
       },

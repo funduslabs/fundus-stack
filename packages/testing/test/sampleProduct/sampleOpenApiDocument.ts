@@ -13,14 +13,10 @@ const PRODUCT_JWT = [{ productJwt: [] }];
 /** The path parameter `id`. */
 const ID_PARAMETER = { name: "id", in: "path", required: true, schema: { type: "string" } };
 
-/** A health response. */
+/** A health or version response: a JSON:API document with one resource. */
 const HEALTH = {
   description: "Health",
-  content: {
-    "application/health+json": {
-      schema: { type: "object", required: ["status"], properties: { status: { type: "string" } } },
-    },
-  },
+  content: { "application/vnd.api+json": { schema: { type: "object", required: ["data"] } } },
 };
 
 /**
@@ -54,15 +50,10 @@ export const sampleOpenApiDocument: {
           "200": {
             description: string;
             content: {
-              "application/health+json": {
+              "application/vnd.api+json": {
                 schema: {
                   type: string;
                   required: string[];
-                  properties: {
-                    status: {
-                      type: string;
-                    };
-                  };
                 };
               };
             };
@@ -79,15 +70,10 @@ export const sampleOpenApiDocument: {
           "200": {
             description: string;
             content: {
-              "application/health+json": {
+              "application/vnd.api+json": {
                 schema: {
                   type: string;
                   required: string[];
-                  properties: {
-                    status: {
-                      type: string;
-                    };
-                  };
                 };
               };
             };
@@ -95,15 +81,10 @@ export const sampleOpenApiDocument: {
           "503": {
             description: string;
             content: {
-              "application/health+json": {
+              "application/vnd.api+json": {
                 schema: {
                   type: string;
                   required: string[];
-                  properties: {
-                    status: {
-                      type: string;
-                    };
-                  };
                 };
               };
             };
@@ -120,18 +101,10 @@ export const sampleOpenApiDocument: {
           "200": {
             description: string;
             content: {
-              "application/json": {
+              "application/vnd.api+json": {
                 schema: {
                   type: string;
                   required: string[];
-                  properties: {
-                    name: {
-                      type: string;
-                    };
-                    version: {
-                      type: string;
-                    };
-                  };
                 };
               };
             };
@@ -409,20 +382,7 @@ export const sampleOpenApiDocument: {
         operationId: "getVersion",
         tags: ["system"],
         security: [],
-        responses: {
-          "200": {
-            description: "Build",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  required: ["name", "version"],
-                  properties: { name: { type: "string" }, version: { type: "string" } },
-                },
-              },
-            },
-          },
-        },
+        responses: { "200": { ...HEALTH, description: "Build" } },
       },
     },
     "/me": {
