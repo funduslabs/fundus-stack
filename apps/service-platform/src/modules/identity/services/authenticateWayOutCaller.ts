@@ -31,7 +31,7 @@ export async function authenticateWayOutCaller(
     token,
     audience: WAY_OUT_AUDIENCE,
     tenantId: tenant.id,
-    issuer: tenantIssuerOf(context, tenant),
+    issuer: tenantIssuerOf(tenant),
     origin: context.url.origin,
   });
   if (claims === undefined) return undefined;

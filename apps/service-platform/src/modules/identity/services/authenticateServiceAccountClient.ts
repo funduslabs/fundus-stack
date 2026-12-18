@@ -91,7 +91,7 @@ async function signedWith(
   const { credential } = input;
   const tenant = context.tenant;
   if (credential.kind !== "key" || credential.publicKey === null || tenant === undefined) return false;
-  const issuer = tenantIssuerOf(context, tenant);
+  const issuer = tenantIssuerOf(tenant);
   const publicKey = credential.publicKey;
   const verified = await attempt(() =>
     verifyClientAssertion(context, {

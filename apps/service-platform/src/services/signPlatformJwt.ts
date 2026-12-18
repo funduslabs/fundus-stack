@@ -10,6 +10,7 @@ import type { SigningKeyRow } from "../interfaces/SigningKeyRow.ts";
 import type { SignJwtInput } from "../interfaces/SignJwtInput.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
+import { useSigningKeyCache } from "../clients/useSigningKeyCache.ts";
 
 /**
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
@@ -40,9 +41,9 @@ async function privateKeyOf(
   context: SigningContext,
   row: SigningKeyRow,
 ): Promise<IResult<CryptoKey, RequestError>> {
-  const cached = context.signingKeyCache.privateKeys.get(row.id);
+  const cached = useSigningKeyCache().privateKeys.get(row.id);
   if (cached !== undefined) return ok(cached);
-  const keyRing = await keyRingOf(context, installationKeyOwner);
+  const keyRing = await keyRingOf(installationKeyOwner);
   if (!keyRing.isOk) return keyRing;
   const decrypted = decryptSecret({
     keyRing: keyRing.value,
@@ -54,6 +55,6 @@ async function privateKeyOf(
   if (!jwk.isOk)
     return err({ code: "internal", detail: "The request could not be completed.", cause: jwk.error });
   const key = (await importJWK(jwk.value, "RS256")) as CryptoKey;
-  context.signingKeyCache.privateKeys.set(row.id, key);
+  useSigningKeyCache().privateKeys.set(row.id, key);
   return ok(key);
 }

@@ -5,6 +5,9 @@ import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { TenantTransactionWork } from "../interfaces/TenantTransactionWork.ts";
 import { tenantIdSetting } from "../constants/tenantIdSetting.ts";
 import { runTransaction } from "./runTransaction.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
+import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
+import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 
 /**
  * Runs the work of one state change in a transaction of the given tenant:
@@ -24,18 +27,18 @@ export function runTenantTransaction<TValue, TError extends RequestError>(
   context: DatabaseContext,
   input: TenantTransactionWork<TValue, TError>,
 ): Promise<IResult<TValue, TError | RequestError>> {
-  return runTransaction(context.database, async (database) => {
+  return runTransaction(useDatabase(), async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);
     const revokedCredentialHashes: string[] = [];
     const result = await input.work({
       tenantId: input.tenantId,
       database,
-      outbox: context.outbox,
+      outbox: usePlatformOutbox(),
       revokedCredentialHashes,
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     });
     if (result.isOk && revokedCredentialHashes.length > 0) {
-      await context.refuseExchanges?.(revokedCredentialHashes);
+      await useExchangeRefusals()(revokedCredentialHashes);
     }
     return result;
   });

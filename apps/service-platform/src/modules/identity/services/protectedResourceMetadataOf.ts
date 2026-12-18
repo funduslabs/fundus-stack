@@ -27,7 +27,7 @@ export function protectedResourceMetadataOf(
   }
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const issuer = tenantIssuerOf(context, tenant.value);
+  const issuer = tenantIssuerOf(tenant.value);
   return ok({
     resource: `${issuer.slice(0, -1)}${resource.path}`,
     authorization_servers: [issuer],

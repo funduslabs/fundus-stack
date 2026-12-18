@@ -51,7 +51,7 @@ export async function issueServiceToken(
   });
   if (!receiver.isOk) return receiver;
   const jwt = await signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant.value),
+    issuer: tenantIssuerOf(tenant.value),
     audience,
     subject: service.value.slug,
     tenantId: tenantId.value,

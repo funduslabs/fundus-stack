@@ -22,7 +22,7 @@ export async function applySetup(
 ): Promise<IResult<void, RequestError>> {
   const { setup } = context.config;
   if (setup === undefined) return ok(undefined);
-  const existing = await findSetupTenant(context);
+  const existing = await findSetupTenant();
   if (existing === undefined) {
     return createSetupTenant(context, {
       setup,

@@ -5,6 +5,7 @@ import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { EnabledNamespacesInput } from "../interfaces/EnabledNamespacesInput.ts";
 import { toEnabledRelationship } from "./toEnabledRelationship.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
 /**
  * Which of the namespaces belong to an installed product that is enabled
@@ -17,7 +18,7 @@ export async function enabledNamespacesOf(
   context: ApplicationContext,
   input: EnabledNamespacesInput,
 ): Promise<IResult<ReadonlySet<string>, RequestError>> {
-  const installed = context.registry.products.filter((product) =>
+  const installed = useProductRegistry().products.filter((product) =>
     input.namespaces.includes(product.namespace),
   );
   const result = await checkBulkPermissions(context, {

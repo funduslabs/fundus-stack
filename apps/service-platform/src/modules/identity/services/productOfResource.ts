@@ -23,7 +23,7 @@ export function productOfResource(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const url = URL.parse(resource);
-  const issuer = tenantIssuerOf(context, tenant.value);
+  const issuer = tenantIssuerOf(tenant.value);
   if (url === null || `${url.origin}/` !== issuer || `${url.origin}${url.pathname}` !== resource)
     return ok(undefined);
   return ok(findOAuthResource(context, { path: url.pathname })?.product.slug);

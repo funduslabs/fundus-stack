@@ -13,6 +13,7 @@ import { definitionNamesOf } from "./definitionNamesOf.ts";
 import { deleteMatchingRelationships } from "./deleteMatchingRelationships.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
 import { readTenantLinks } from "./readTenantLinks.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Deletes for good what the transaction's tenant holds of a product's
@@ -77,7 +78,7 @@ async function permissionNamesOf(
   return new Set(
     [
       ...(await listProductPermissionIds(input.transaction, { product: slug })),
-      ...catalogPermissions(context)
+      ...catalogPermissions(useProductRegistry())
         .filter((permission) => permission.product === slug)
         .map((permission) => permission.id),
     ].map((id) => spiceDbPermissionNameOf(id)),

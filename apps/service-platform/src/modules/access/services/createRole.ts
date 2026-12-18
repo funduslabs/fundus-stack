@@ -19,6 +19,7 @@ import { insertRolePermissions } from "../repositories/insertRolePermissions.ts"
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
 import { roleNameTakenError } from "./roleNameTakenError.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Creates a custom role with its permissions, writes its SpiceDB
@@ -57,9 +58,9 @@ export async function createRole(
       });
       if (row === undefined) return err(roleNameTakenError());
       await insertRolePermissions(transaction, { roleId: row.id, permissionIds: permissionIds.value });
-      const created = toRole(context, { row, permissionIds: permissionIds.value });
+      const created = toRole({ row, permissionIds: permissionIds.value });
       await enqueueRelationshipWrite(transaction, {
-        updates: toNewRoleUpdates(created, peopleOnlyPermissionIds(context)),
+        updates: toNewRoleUpdates(created, peopleOnlyPermissionIds(useProductRegistry())),
       });
       await emitEvent(transaction, {
         type: "platform.role.created",

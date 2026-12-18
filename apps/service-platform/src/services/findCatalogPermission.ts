@@ -1,13 +1,10 @@
-import type { RegistryContext } from "../interfaces/RegistryContext.ts";
 import { catalogPermissions } from "./catalogPermissions.ts";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
 /**
  * The permission of the catalogue with this id, or `undefined`.
  */
-export function findCatalogPermission(
-  context: RegistryContext,
-  permissionId: string,
-): PermissionDefinition | undefined {
-  return catalogPermissions(context).find((permission) => permission.id === permissionId);
+export function findCatalogPermission(permissionId: string): PermissionDefinition | undefined {
+  return catalogPermissions(useProductRegistry()).find((permission) => permission.id === permissionId);
 }

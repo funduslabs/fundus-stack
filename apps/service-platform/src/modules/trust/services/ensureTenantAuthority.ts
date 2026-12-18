@@ -29,7 +29,7 @@ export async function ensureTenantAuthority(
   context: ApplicationContext,
   tenantId: string,
 ): Promise<IResult<ICertificateAuthority, RequestError>> {
-  const ring = await keyRingOf(context, tenantId);
+  const ring = await keyRingOf(tenantId);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   const associatedData = tenantAuthorityBindingOf(tenantId);

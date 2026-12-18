@@ -54,6 +54,7 @@ import { authenticateWayOutCaller } from "../modules/identity/services/authentic
 import { servesOperators } from "../modules/identity/services/servesOperators.ts";
 import { lookupModules } from "../modules/registry/services/lookupModules.ts";
 import { signTenantClientCertificate } from "../modules/trust/services/signTenantClientCertificate.ts";
+import { useDataKeys } from "../clients/useDataKeys.ts";
 
 /**
  * What the modules do with the outbox's events, after the commit
@@ -131,14 +132,14 @@ export default definePlugin((nitroApp) => {
       }),
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, {
-        tenantIds: await listTenantIds(context),
+        tenantIds: await listTenantIds(),
         isTenantChangeable,
         dropNonPersonAssignments: accessOperations.dropNonPersonAssignments,
       }),
     syncOperators,
     rewrapDataKeys: async (context) => {
-      const owners = [installationKeyOwner, ...(await listTenantIds(context))];
-      const rewrapped = await context.dataKeys.rewrap(owners);
+      const owners = [installationKeyOwner, ...(await listTenantIds())];
+      const rewrapped = await useDataKeys().rewrap(owners);
       if (!rewrapped.isOk) return err(rewrapped.error);
       if (rewrapped.value > 0) {
         context.logger.info("data keys wrapped with the current master key", { rewrapped: rewrapped.value });
@@ -164,7 +165,7 @@ export default definePlugin((nitroApp) => {
       await running.stop();
       await closeClients();
     } finally {
-      await application.telemetry.shutdown();
+      await useTelemetry().shutdown();
     }
   });
 });

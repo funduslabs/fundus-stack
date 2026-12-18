@@ -7,7 +7,7 @@ import type { WelcomeMailInput } from "../interfaces/WelcomeMailInput.ts";
  * signs in with a code mailed to the address.
  */
 export async function sendWelcomeMail(context: RequestContext, input: WelcomeMailInput): Promise<void> {
-  await sendMail(context, {
+  await sendMail({
     to: input.to,
     subject: `Welcome to ${input.organizationName}`,
     text: [

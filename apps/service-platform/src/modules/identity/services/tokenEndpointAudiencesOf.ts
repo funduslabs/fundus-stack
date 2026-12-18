@@ -17,7 +17,7 @@ export function tokenEndpointAudiencesOf(context: RequestContext): readonly stri
 
 /** The issuer of the host of the request. */
 function issuerOf(context: RequestContext): string {
-  if (context.tenant !== undefined) return tenantIssuerOf(context, context.tenant);
+  if (context.tenant !== undefined) return tenantIssuerOf(context.tenant);
   if (isInternalHost(context.config, context.url.host)) return `${context.url.origin}/`;
   return `${context.config.publicScheme}://${context.url.host}/`;
 }

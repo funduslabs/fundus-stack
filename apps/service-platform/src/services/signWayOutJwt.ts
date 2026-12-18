@@ -21,7 +21,7 @@ export async function signWayOutJwt(
   tenant: Tenant,
 ): Promise<IResult<SignedJwt, RequestError>> {
   return signServiceJwt(context, {
-    issuer: tenantIssuerOf(context, tenant),
+    issuer: tenantIssuerOf(tenant),
     audience: WAY_OUT_AUDIENCE,
     subject: platformSlug,
     clientId: platformSlug,

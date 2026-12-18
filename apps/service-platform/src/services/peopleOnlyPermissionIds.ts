@@ -1,12 +1,15 @@
-import type { RegistryContext } from "../interfaces/RegistryContext.ts";
+import type { ProductRegistry } from "../interfaces/ProductRegistry.ts";
 import { catalogPermissions } from "./catalogPermissions.ts";
 
 /**
  * The ids of the permissions of the catalogue that only people may hold
  * (`isPeopleOnly` in a product's manifest).
+ *
+ * @param registry - The products: `useProductRegistry()`, or those a new schema is composed of.
+ * @returns The ids of the permissions.
  */
-export function peopleOnlyPermissionIds(context: RegistryContext): string[] {
-  return catalogPermissions(context)
+export function peopleOnlyPermissionIds(registry: ProductRegistry): string[] {
+  return catalogPermissions(registry)
     .filter((permission) => permission.isPeopleOnly === true)
     .map((permission) => permission.id);
 }

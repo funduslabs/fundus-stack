@@ -36,7 +36,7 @@ export async function deleteNonPersonGrants(
   products: readonly RegisteredProduct[],
 ): Promise<IResult<void, RequestError>> {
   const known = products.filter((product) => product.manifest !== undefined);
-  const peopleOnly = peopleOnlyPermissionIds({ registry: { products: known } });
+  const peopleOnly = peopleOnlyPermissionIds({ products: known });
   if (peopleOnly.length === 0) return ok(undefined);
   const schema = await readSchema(context);
   const stored = schema.isOk ? schema.value : "";

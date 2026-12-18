@@ -14,6 +14,7 @@ import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 import { deleteRolePermissions } from "../repositories/deleteRolePermissions.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
 import { updateRoleRow } from "../repositories/updateRoleRow.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Stores checked changes of a role (`updateRole`): its row and
@@ -33,7 +34,7 @@ export async function writeRoleChanges(
   if (row === undefined) return err(notFoundError("The role"));
   await insertRolePermissions(transaction, { roleId: role.id, permissionIds: changes.added });
   await deleteRolePermissions(transaction, { roleId: role.id, permissionIds: changes.removed });
-  const peopleOnlyIds = peopleOnlyPermissionIds(context);
+  const peopleOnlyIds = peopleOnlyPermissionIds(useProductRegistry());
   const of = (permissionIds: readonly string[], operation: "touch" | "delete") =>
     toRolePermissionUpdates({
       tenantId: transaction.tenantId,
@@ -55,5 +56,5 @@ export async function writeRoleChanges(
     ...role.permissionIds.filter((id) => !changes.removed.includes(id)),
     ...changes.added,
   ].toSorted();
-  return ok(toRole(context, { row, permissionIds }));
+  return ok(toRole({ row, permissionIds }));
 }

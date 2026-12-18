@@ -24,7 +24,7 @@ export async function authenticateReceiverJwt(
     token: input.token,
     audience: input.receiver,
     tenantId: input.tenant.id,
-    issuer: tenantIssuerOf(context, input.tenant),
+    issuer: tenantIssuerOf(input.tenant),
     origin: context.url.origin,
   });
   if (claims === undefined || claims.act !== undefined || !isUuid(claims.sub)) return undefined;

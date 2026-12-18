@@ -15,7 +15,7 @@ import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 export default async function sendOwnerInvitation(
   context: ApplicationContext,
 ): Promise<IResult<string, RequestError>> {
-  const tenant = await findSetupTenant(context);
+  const tenant = await findSetupTenant();
   if (tenant === undefined) {
     return err({
       code: "invalid_request",

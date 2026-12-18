@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * Runs a start step until it succeeds, waiting `durations.startRetry`
@@ -21,7 +22,7 @@ export async function retryStartStep(context: ApplicationContext, input: RetrySt
     input.step.lastError = messageOf(error);
     context.logger.warn("start step failed; retrying", { step: input.name, error });
     // Shutdown aborts the wait; the loop then ends.
-    await attempt(() => sleep(context.config.durations.startRetry, undefined, { signal: input.signal }));
+    await attempt(() => sleep(usePlatformConfig().durations.startRetry, undefined, { signal: input.signal }));
   }
 }
 

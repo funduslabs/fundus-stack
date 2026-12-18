@@ -1,4 +1,4 @@
-import type { RegistryContext } from "../interfaces/RegistryContext.ts";
+import type { ProductRegistry } from "../interfaces/ProductRegistry.ts";
 import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
 import { platformPermissions } from "../constants/platformPermissions.ts";
 
@@ -7,10 +7,13 @@ import { platformPermissions } from "../constants/platformPermissions.ts";
  * permissions, then for every product whose manifest the registry knows
  * `<slug>.use` and the permissions the manifest declares, with their
  * English texts and whether only people may hold them.
+ *
+ * @param registry - The products: `useProductRegistry()`, or those a new schema is composed of.
+ * @returns The permissions of the catalogue.
  */
-export function catalogPermissions(context: RegistryContext): PermissionDefinition[] {
+export function catalogPermissions(registry: ProductRegistry): PermissionDefinition[] {
   const platform = platformPermissions.map((permission) => ({ ...permission, namespace: "platform" }));
-  const products = context.registry.products.flatMap((product): PermissionDefinition[] => {
+  const products = registry.products.flatMap((product): PermissionDefinition[] => {
     const manifest = product.manifest;
     if (manifest === undefined) return [];
     return [

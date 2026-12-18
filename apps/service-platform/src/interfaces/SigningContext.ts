@@ -1,19 +1,10 @@
 import type { Logger } from "@fundusstack/core";
-import type { DataKeys } from "@fundusstack/secrets";
-import type { PlatformConfig } from "./PlatformConfig.ts";
 import type { DatabaseContext } from "./DatabaseContext.ts";
-import type { SigningKeyCache } from "./SigningKeyCache.ts";
 
 /**
- * What signing and verifying platform JWTs need from the application context.
+ * What signing and verifying platform JWTs need of the work they run for.
  */
 export interface SigningContext extends DatabaseContext {
-  /** The data key of the installation, which encrypts the private signing keys. */
-  readonly dataKeys: DataKeys;
-  /** The configuration: durations. */
-  readonly config: PlatformConfig;
-  /** This replica's copy of the keys. */
-  readonly signingKeyCache: SigningKeyCache;
   /** Where a failure to load the keys is logged. */
   readonly logger: Logger;
 }

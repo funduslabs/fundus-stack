@@ -11,6 +11,7 @@ import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
 import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
 import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Creates the built-in roles `owner`, `admin` and `member` of a new
@@ -48,8 +49,8 @@ export async function createBuiltInRoles(
     });
     await enqueueRelationshipWrite(input.transaction, {
       updates: toNewRoleUpdates(
-        toRole(context, { row, permissionIds: definition.permissionIds }),
-        peopleOnlyPermissionIds(context),
+        toRole({ row, permissionIds: definition.permissionIds }),
+        peopleOnlyPermissionIds(useProductRegistry()),
       ),
     });
     await emitEvent(input.transaction, {

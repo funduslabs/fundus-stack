@@ -21,7 +21,7 @@ export async function assertEnabledEventTypes(
 ): Promise<IResult<void, RequestError>> {
   const eventTypes = input.eventTypes ?? [];
   for (const [index, eventType] of eventTypes.entries()) {
-    const product = productOfEventType(context, eventType);
+    const product = productOfEventType(eventType);
     if (product === undefined) continue;
     if (await isProductEnabled(context, { tenantId: input.tenantId, product: product.slug })) continue;
     return err({

@@ -2,6 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { RateLimitContext } from "../interfaces/RateLimitContext.ts";
 import type { RateLimitInput } from "../interfaces/RateLimitInput.ts";
+import { useRateLimitStore } from "../clients/useRateLimitStore.ts";
 
 /**
  * Counts one request against a limit and fails with `429` `rate_limited` with
@@ -13,7 +14,7 @@ export async function enforceRateLimit(
   input: RateLimitInput,
 ): Promise<IResult<void, RequestError>> {
   const now = Date.now();
-  const counted = await context.rateLimitStore.increment({ key: input.key, windowMs: input.windowMs, now });
+  const counted = await useRateLimitStore().increment({ key: input.key, windowMs: input.windowMs, now });
   if (!counted.isOk) return counted;
   const count = counted.value;
   if (count.requests <= input.limit) return ok(undefined);

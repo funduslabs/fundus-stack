@@ -19,7 +19,7 @@ export async function getOpenIdConfigurationHandler(
   if (!tenant.isOk) return tenant;
   return ok({
     status: 200,
-    document: openIdConfigurationOf(tenantIssuerOf(context, tenant.value)),
+    document: openIdConfigurationOf(tenantIssuerOf(tenant.value)),
     headers: { "cache-control": `public, max-age=${Math.floor(context.config.durations.jwksMaxAge / 1000)}` },
   });
 }

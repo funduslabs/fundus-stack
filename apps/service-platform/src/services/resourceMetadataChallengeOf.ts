@@ -16,6 +16,6 @@ export function resourceMetadataChallengeOf(
 ): string | undefined {
   const resource = findOAuthResource(context, input);
   if (resource === undefined || context.tenant === undefined) return undefined;
-  const origin = tenantIssuerOf(context, context.tenant).slice(0, -1);
+  const origin = tenantIssuerOf(context.tenant).slice(0, -1);
   return `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource${resource.path}"`;
 }

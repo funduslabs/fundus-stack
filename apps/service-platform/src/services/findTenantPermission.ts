@@ -17,7 +17,7 @@ export async function findTenantPermission(
   input: CataloguePermissionInput,
 ): Promise<IResult<PermissionDefinition | undefined, RequestError>> {
   const slug = input.permissionId.slice(0, Math.max(0, input.permissionId.indexOf(".")));
-  if (!isCustomerServiceSlug(slug)) return ok(findCatalogPermission(context, input.permissionId));
+  if (!isCustomerServiceSlug(slug)) return ok(findCatalogPermission(input.permissionId));
   const catalogue = await tenantCatalogPermissions(context, input);
   if (!catalogue.isOk) return catalogue;
   return ok(catalogue.value.find((permission) => permission.id === input.permissionId));

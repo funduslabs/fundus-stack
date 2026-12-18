@@ -5,6 +5,8 @@ import { fetchClientJwks } from "./fetchClientJwks.ts";
 import type { CachedClientJwks } from "../interfaces/CachedClientJwks.ts";
 import type { ClientJwks } from "../interfaces/ClientJwks.ts";
 import type { ClientKeySource } from "../interfaces/ClientKeySource.ts";
+import { useClientKeysCache } from "../clients/useClientKeysCache.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** How soon keys that lack the signing key may be fetched again. */
 const REFETCH_AFTER_MS = 30_000;
@@ -43,8 +45,9 @@ function keyOf(jwks: ClientJwks): JWTVerifyGetKey {
 
 /** The cached keys of a URL, fetched when missing or too old. */
 async function cachedKeysOf(context: RequestContext, url: string): Promise<CachedClientJwks> {
-  const cached = context.clientKeysCache.get(url);
-  const isFresh = cached !== undefined && Date.now() - cached.fetchedAt < context.config.oauth.jwksUri.maxAge;
+  const cached = useClientKeysCache().get(url);
+  const isFresh =
+    cached !== undefined && Date.now() - cached.fetchedAt < usePlatformConfig().oauth.jwksUri.maxAge;
   return isFresh ? cached : refetch(context, url);
 }
 
@@ -54,16 +57,15 @@ async function cachedKeysOf(context: RequestContext, url: string): Promise<Cache
  * assertion is refused.
  */
 async function refetch(context: RequestContext, url: string): Promise<CachedClientJwks> {
-  const { allowedPrivateAddresses } = context.config.oauth.jwksUri;
+  const { allowedPrivateAddresses } = usePlatformConfig().oauth.jwksUri;
   const fetched = await fetchClientJwks({ url, allowedPrivateAddresses });
   if (!fetched.isOk) {
     context.logger.warn("keys of a client not fetched", { error: fetched.error });
     return { jwks: { keys: [] }, fetchedAt: 0 };
   }
   const entry = { jwks: fetched.value, fetchedAt: Date.now() };
-  const oldest = context.clientKeysCache.keys().next().value;
-  if (context.clientKeysCache.size >= MAX_ENTRIES && oldest !== undefined)
-    context.clientKeysCache.delete(oldest);
-  context.clientKeysCache.set(url, entry);
+  const oldest = useClientKeysCache().keys().next().value;
+  if (useClientKeysCache().size >= MAX_ENTRIES && oldest !== undefined) useClientKeysCache().delete(oldest);
+  useClientKeysCache().set(url, entry);
   return entry;
 }

@@ -72,7 +72,7 @@ async function tenantOf(
   slug: string | undefined,
 ): Promise<IResult<Tenant, RequestError>> {
   if (slug === undefined) {
-    const tenant = await findSetupTenant(context);
+    const tenant = await findSetupTenant();
     if (tenant === undefined)
       return refused(`platform.setup has created no tenant. Name the tenant. ${USAGE}`);
     return ok(tenant);

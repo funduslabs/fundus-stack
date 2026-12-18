@@ -28,7 +28,7 @@ export function startNotificationPurgeWorker(context: ApplicationContext): Backg
 /** One transaction per tenant, so no transaction reaches the rows of two. */
 async function purgeExpired(context: ApplicationContext): Promise<void> {
   const createdBefore = new Date(Date.now() - context.config.durations.notificationRetention);
-  for (const tenantId of await listTenantIds(context)) {
+  for (const tenantId of await listTenantIds()) {
     await withTenantTransaction(context, {
       tenantId,
       work: (transaction) => deleteExpiredNotifications(transaction, { createdBefore }),

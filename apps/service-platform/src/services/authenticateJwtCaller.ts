@@ -5,6 +5,7 @@ import type { Tenant } from "../interfaces/Tenant.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * Authenticates the bearer token of an operation that takes only a platform
@@ -32,7 +33,7 @@ export async function authenticateJwtCaller(
       : await tenantOfJwt(context, { token, beingDeleted: options.beingDeleted });
   if (token === undefined || tenant === undefined) return err(refused());
   if (tenant === "none") {
-    const operator = isInternalHost(context.config, context.url.host)
+    const operator = isInternalHost(usePlatformConfig(), context.url.host)
       ? undefined
       : await context.httpOperations.authenticateOperatorJwt(context, { token });
     if (operator === undefined) return err(refused());

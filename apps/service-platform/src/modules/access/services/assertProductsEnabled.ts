@@ -20,7 +20,7 @@ export async function assertProductsEnabled(
 ): Promise<IResult<void, RequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const products = new Set(permissionIds.flatMap((id) => findCatalogPermission(context, id)?.product ?? []));
+  const products = new Set(permissionIds.flatMap((id) => findCatalogPermission(id)?.product ?? []));
   for (const product of products) {
     if (!(await isProductEnabled(context, { tenantId: tenant.value.id, product }))) {
       return err({ code: "product_not_enabled", detail: `The product ${product} is not enabled.` });

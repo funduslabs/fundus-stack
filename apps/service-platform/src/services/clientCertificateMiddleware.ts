@@ -6,6 +6,7 @@ import { z } from "zod";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
 import { readRequestContext } from "./readRequestContext.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */
 const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
@@ -36,7 +37,7 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
 async function signForGateway(event: H3Event): Promise<IResult<Response, RequestError>> {
   const context = readRequestContext(event);
   if (!context.isOk) return context;
-  if (context.value.config.http.tls === undefined) {
+  if (usePlatformConfig().http.tls === undefined) {
     return err({ code: "not_found", detail: "Client certificates need platform.http.tls." });
   }
   const isGateway =

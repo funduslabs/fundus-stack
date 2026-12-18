@@ -4,6 +4,7 @@ import type { FindTenantByHostInput } from "../interfaces/FindTenantByHostInput.
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { tenancyTenant } from "../tables/tenancyTenant.ts";
 import { tenantColumns } from "./tenantColumns.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
  * Finds the tenant whose stored address is the host of a request, before
@@ -14,7 +15,7 @@ export async function findTenantByHost(
   context: DatabaseContext,
   input: FindTenantByHostInput,
 ): Promise<Tenant | undefined> {
-  const [tenant] = await context.database
+  const [tenant] = await useDatabase()
     .select(tenantColumns)
     .from(tenancyTenant)
     .where(eq(tenancyTenant.host, input.host))

@@ -19,7 +19,7 @@ export async function getAuthorizationServerMetadataHandler(
   if (!tenant.isOk) return tenant;
   return ok({
     status: 200,
-    document: authorizationServerMetadataOf(tenantIssuerOf(context, tenant.value)),
+    document: authorizationServerMetadataOf(tenantIssuerOf(tenant.value)),
     headers: { "cache-control": `public, max-age=${Math.floor(context.config.durations.jwksMaxAge / 1000)}` },
   });
 }

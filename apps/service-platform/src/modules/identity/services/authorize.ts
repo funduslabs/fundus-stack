@@ -47,7 +47,7 @@ export async function authorize(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
-  const issuer = tenantIssuerOf(context, tenant.value);
+  const issuer = tenantIssuerOf(tenant.value);
   const application = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findApplication(transaction, { applicationId: request.client_id }),

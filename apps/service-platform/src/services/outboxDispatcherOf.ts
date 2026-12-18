@@ -9,6 +9,8 @@ import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 import { internalError } from "./internalError.ts";
+import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
+import { useTelemetry } from "../clients/useTelemetry.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
@@ -20,7 +22,7 @@ import { internalError } from "./internalError.ts";
 export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxDispatcher, RequestError> {
   const { config } = context;
   const dispatcher = createOutboxDispatcher({
-    outbox: context.outbox,
+    outbox: usePlatformOutbox(),
     execute: (statement) =>
       withOutboxDispatcherTransaction(context, (database) => executeStatement(database, statement)),
     targets: {
@@ -46,7 +48,7 @@ export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxD
       },
     },
     logger: context.logger,
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
     batchSize: config.outbox.batchSize,
     maxAttempts: config.outbox.maxAttempts,
     leaseMs: config.durations.outboxLease,
