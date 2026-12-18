@@ -142,6 +142,8 @@ export type { ProductAuthenticationInput } from "./h3/interfaces/ProductAuthenti
 export { sessionCookieNames } from "./cookies/sessionCookieNames.ts";
 export { isOriginOfHost } from "./requests/isOriginOfHost.ts";
 
-export { exchangeKeysOf, hashOfCredential } from "./exchange/exchangeKeysOf.ts";
-export { EXCHANGE_CACHE_MS, EXCHANGE_REVOCATION_MS } from "./exchange/exchangeLifetimes.ts";
+export { exchangeKeysOf } from "./exchange/exchangeKeysOf.ts";
+export { hashOfCredential } from "./exchange/hashOfCredential.ts";
+export { EXCHANGE_CACHE_MS } from "./exchange/EXCHANGE_CACHE_MS.ts";
+export { EXCHANGE_REVOCATION_MS } from "./exchange/EXCHANGE_REVOCATION_MS.ts";
 export type { ExchangeKeys } from "./exchange/interfaces/ExchangeKeys.ts";
