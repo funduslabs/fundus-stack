@@ -16,7 +16,9 @@
  * lacks `page[size]`, `page[after]` or `page[before]` or a single resource
  * its `ETag` (policy 08 § 8.9), or a `PATCH` or `DELETE` of a single resource
  * does not require `If-Match` with `412`, unless it ends access and says so
- * with `x-fundus-ends-access` (§ 8.10 (4), § 8.5 (7)). Run with `pnpm openapi:export`
+ * with `x-fundus-ends-access` (§ 8.10 (4), § 8.5 (7)), or a path, segment,
+ * path parameter or `operationId` breaks § 8.2 (1), § 8.5 (1) or § 8.6 (1)
+ * and (4) (`findPathProblems`). Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -27,6 +29,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { findPathProblems, findStaleExceptions, type PathOfOperation } from "./findPathProblems.ts";
 import { findEventProblems, type EventsOfOperation } from "./findEventProblems.ts";
 import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
 import { findCredentialProblems, type CredentialOfOperation } from "./findCredentialProblems.ts";
@@ -69,7 +72,8 @@ interface OpenApiDocument {
         CredentialOfOperation &
         EventsOfOperation &
         ReadOfOperation &
-        WriteOfOperation & { operationId?: string; tags?: string[] }
+        WriteOfOperation &
+        PathOfOperation & { operationId?: string; tags?: string[] }
     >
   >;
   /** Shared components by kind and name. */
@@ -174,11 +178,13 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
  * malformed `x-fundus-permission`, an `x-fundus-credential` on the wrong
  * operations, a list without the page parameters or a single resource
  * without `ETag`, and a `PATCH` or `DELETE` of a single resource without
- * `If-Match` and `412` that does not end access.
+ * `If-Match` and `412` that does not end access, and a wrong path, segment,
+ * path parameter or verb of the `operationId`.
  */
 function findProblems(paths: OpenApiDocument["paths"], components: Components): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
+  const operations = new Set<string>();
   for (const [path, item] of Object.entries(paths)) {
     for (const method of METHODS.filter((name) => item[name] !== undefined)) {
       const operation = item[method] ?? {};
@@ -199,9 +205,15 @@ function findProblems(paths: OpenApiDocument["paths"], components: Components): 
           (problem) => `${name} ${problem}`,
         ),
       );
+      problems.push(
+        ...findPathProblems({ path, method, operation, read: item["get"] }, components).map(
+          (problem) => `${name} ${problem}`,
+        ),
+      );
+      operations.add(name);
     }
   }
-  return problems;
+  return [...problems, ...findStaleExceptions(operations)];
 }
 
 /** The snapshot of a document Nitro served. */
