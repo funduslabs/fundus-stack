@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/storybook",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Storybook for Fundus apps and packages: the API of every story mocked by MSW in Storybook, Vitest and Playwright module tests, and a check that every route has a story.",
   "license": "Apache-2.0",
   "repository": {

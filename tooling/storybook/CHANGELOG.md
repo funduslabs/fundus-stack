@@ -1,5 +1,11 @@
 # @fundusstack/storybook
 
+## 0.5.1
+
+### Patch Changes
+
+- f05ee1d: The source files lie in the folders of 07 Code style § 7.2 (`config/`, `constants/`, `interfaces/`, `services/`). The public API is unchanged.
+
 ## 0.5.0
 
 ### Minor Changes
