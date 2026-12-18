@@ -1,5 +1,5 @@
 import type { ICreateMtlsServerOptionsArgs } from "../interfaces/ICreateMtlsServerOptionsArgs.ts";
-import type { IMtlsServerOptions } from "../interfaces/IMtlsServerOptions.ts";
+import type { IMtlsServerSettings } from "../interfaces/IMtlsServerSettings.ts";
 import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 
 /**
@@ -13,7 +13,7 @@ import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
  * @param args - The identity of the server and whether to refuse in the handshake.
  * @returns The server options, or `undefined` for an identity this package did not make.
  */
-export function createMtlsServerOptions(args: ICreateMtlsServerOptionsArgs): IMtlsServerOptions | undefined {
+export function createMtlsServerOptions(args: ICreateMtlsServerOptionsArgs): IMtlsServerSettings | undefined {
   const current = useTlsMaterial().get(args.identity);
   if (current === undefined) return undefined;
   const material = current();
