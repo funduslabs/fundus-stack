@@ -32,10 +32,8 @@ export function initializeWorld(
     ["customerAuthority", certificateValueOf("authority-one.pem")],
     ["otherCustomerAuthority", certificateValueOf("authority-two.pem")],
     ["customerServerCertificate", certificateValueOf("server-certificate.pem")],
-    [
-      "webhookReceiverByName",
-      webhookReceiverUrlOf(environment, world.scenarioId).replace("127.0.0.1", "localhost"),
-    ],
+    // The receiver's port under a name that resolves to loopback, which the way out never reaches.
+    ["webhookReceiverByName", byLoopbackName(webhookReceiverUrlOf(environment, world.scenarioId))],
   ]);
   world.client = createTestClient();
   world.clientKeys = new Map();
@@ -67,4 +65,11 @@ export function initializeWorld(
   delete world.targetServer;
   delete world.wayOut;
   delete world.publicAuthorityFile;
+}
+
+/** The URL with `localhost` as its host, keeping port and path. */
+function byLoopbackName(url: string): string {
+  const named = new URL(url);
+  named.hostname = "localhost";
+  return named.href;
 }
