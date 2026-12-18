@@ -1,4 +1,4 @@
-import type { ResolveReferencesInput } from "./interfaces/ResolveReferencesInput.ts";
+import type { ResolveReferencesInput } from "../interfaces/ResolveReferencesInput.ts";
 import { readTextFile } from "./readTextFile.ts";
 
 const REFERENCE_PATTERN = /^\$\{(env|file):([^}]+)\}$/;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseDuration } from "./parseDuration.ts";
+import { parseDuration } from "../services/parseDuration.ts";
 
 /**
  * zod schema for a duration in `fundus.config.yaml`, such as `10m`. The

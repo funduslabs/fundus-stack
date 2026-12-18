@@ -1,9 +1,9 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { z } from "zod";
-import type { LoadFundusConfigInput } from "./interfaces/LoadFundusConfigInput.ts";
-import { parseYaml } from "./parseYaml.ts";
-import { readTextFile } from "./readTextFile.ts";
-import { resolveReferences } from "./resolveReferences.ts";
+import type { LoadFundusConfigInput } from "../interfaces/LoadFundusConfigInput.ts";
+import { parseYaml } from "../services/parseYaml.ts";
+import { readTextFile } from "../services/readTextFile.ts";
+import { resolveReferences } from "../services/resolveReferences.ts";
 
 /**
  * Reads `fundus.config.yaml`, resolves secret references and validates one
