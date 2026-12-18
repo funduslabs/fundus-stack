@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
-import { failure } from "./failure.ts";
+import { failure } from "../errors/failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { CheckActionableInput } from "./interfaces/CheckActionableInput.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { CheckActionableInput } from "../interfaces/CheckActionableInput.ts";
 
 /**
  * Checks that a principal of `tenantId` may still act on the request: a

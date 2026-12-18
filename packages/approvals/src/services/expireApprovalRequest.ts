@@ -1,11 +1,11 @@
 import { ok, type IResult } from "@fundusstack/core";
-import { failure } from "./failure.ts";
+import { failure } from "../errors/failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { ExpireApprovalRequestInput } from "./interfaces/ExpireApprovalRequestInput.ts";
+import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { ExpireApprovalRequestInput } from "../interfaces/ExpireApprovalRequestInput.ts";
 
 /**
  * Marks a pending request past its `expiresAt` as expired, e.g. from the

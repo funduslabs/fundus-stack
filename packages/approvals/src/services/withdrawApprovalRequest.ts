@@ -2,9 +2,9 @@ import { ok, type IResult } from "@fundusstack/core";
 import { checkActionable } from "./checkActionable.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { WithdrawApprovalRequestInput } from "./interfaces/WithdrawApprovalRequestInput.ts";
+import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { WithdrawApprovalRequestInput } from "../interfaces/WithdrawApprovalRequestInput.ts";
 
 /**
  * Withdraws a pending request. Fails with `invalid_request` (invalid

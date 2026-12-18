@@ -1,4 +1,4 @@
-import type { ApprovalRequest } from "./interfaces/ApprovalRequest.ts";
+import type { ApprovalRequest } from "../interfaces/ApprovalRequest.ts";
 
 /**
  * Whether `now` is at or after the request's `expiresAt`; `false` for

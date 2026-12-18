@@ -2,17 +2,17 @@ import { ok, type IResult } from "@fundusstack/core";
 import { checkActionable } from "./checkActionable.ts";
 import { checkPolicy } from "./checkPolicy.ts";
 import { countApprovers } from "./countApprovers.ts";
-import { failure } from "./failure.ts";
+import { failure } from "../errors/failure.ts";
 import { isSameActor } from "./isSameActor.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { requiresReason } from "./requiresReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
-import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
-import type { ApprovalChangeKind } from "./interfaces/ApprovalChangeKind.ts";
-import type { ApprovalDecision } from "./interfaces/ApprovalDecision.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { ApprovalRequest } from "./interfaces/ApprovalRequest.ts";
-import type { RecordDecisionInput } from "./interfaces/RecordDecisionInput.ts";
+import type { ApprovalChange } from "../interfaces/ApprovalChange.ts";
+import type { ApprovalChangeKind } from "../interfaces/ApprovalChangeKind.ts";
+import type { ApprovalDecision } from "../interfaces/ApprovalDecision.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { ApprovalRequest } from "../interfaces/ApprovalRequest.ts";
+import type { RecordDecisionInput } from "../interfaces/RecordDecisionInput.ts";
 
 /**
  * Applies the decision rules shared by approving and rejecting, and returns

@@ -1,4 +1,4 @@
-import type { RequiresReasonInput } from "./interfaces/RequiresReasonInput.ts";
+import type { RequiresReasonInput } from "../interfaces/RequiresReasonInput.ts";
 
 /**
  * Whether the decision needs a reason under a policy that `checkPolicy`

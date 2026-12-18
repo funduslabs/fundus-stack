@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
-import { failure } from "./failure.ts";
-import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
-import type { ApprovalPolicy } from "./interfaces/ApprovalPolicy.ts";
-import type { ApprovalReasonRule } from "./interfaces/ApprovalReasonRule.ts";
-import type { ApprovalSeparation } from "./interfaces/ApprovalSeparation.ts";
+import { failure } from "../errors/failure.ts";
+import type { ApprovalFailure } from "../interfaces/ApprovalFailure.ts";
+import type { ApprovalPolicy } from "../interfaces/ApprovalPolicy.ts";
+import type { ApprovalReasonRule } from "../interfaces/ApprovalReasonRule.ts";
+import type { ApprovalSeparation } from "../interfaces/ApprovalSeparation.ts";
 
 /** Upper bound of `requiredApprovals`, to catch mistakes such as a missing unit. */
 const MAX_REQUIRED_APPROVALS = 100;
