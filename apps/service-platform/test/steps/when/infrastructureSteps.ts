@@ -4,9 +4,10 @@
  * service. The `After` hook undoes them.
  */
 import { ok } from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createUuidV7 } from "@fundusstack/core";
-import { findFreePort, useDatabase } from "@fundusstack/testing";
+import { findFreePort, useDatabase, waitUntil } from "@fundusstack/testing";
 import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
@@ -101,6 +102,18 @@ When(
     });
   },
 );
+
+When("the replica stops", { timeout: 30_000 }, async function (this: PlatformWorld) {
+  // Out of the scenario's replicas, so the clean-up does not stop it again.
+  const replica = this.replicas.pop();
+  ok(replica !== undefined, "The scenario started no replica.");
+  await replica.stop();
+  await waitUntil(
+    () => readFileSync(replica.logFile, "utf8").includes('"msg":"service stopping"') || undefined,
+    { timeoutMs: 5_000, description: "the replica's last log entries" },
+  );
+  this.values.set("stoppedReplicaLog", replica.logFile);
+});
 
 When(
   "{int} replicas of the service start on that database at the same time",

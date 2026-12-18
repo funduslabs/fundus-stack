@@ -15,7 +15,7 @@ import {
   describeOperation,
   type IHttpApplication,
   type ITelemetry,
-  type ITelemetryConfig,
+  type ICreateTelemetryArgs,
   telemetryConfigSchema,
 } from "@fundusstack/server";
 
@@ -121,7 +121,7 @@ function createApp(telemetry: ITelemetry | undefined): { readonly app: H3; reado
   return { app, entries };
 }
 
-function startTelemetry(config: ITelemetryConfig): ITelemetry {
+function startTelemetry(config: ICreateTelemetryArgs["config"]): ITelemetry {
   const telemetry = createTelemetry({
     config,
     build: { name: "demo", version: "1.2.3" },
@@ -162,13 +162,13 @@ function spansOf(collector: StubCollector): ExportedSpan[] {
 }
 
 describe("telemetryConfigSchema", () => {
-  it("turns nothing on until configured, with defaults for what is", () => {
-    expect(telemetryConfigSchema.parse(undefined)).toEqual({});
+  it("opens the Prometheus endpoint by default and exports nothing until configured", () => {
+    expect(telemetryConfigSchema.parse(undefined)).toEqual({ prometheus: { port: 9464, host: "0.0.0.0" } });
     expect(
       telemetryConfigSchema.parse({ otlp: { endpoint: "http://collector:4318" }, prometheus: {} }),
     ).toEqual({
       otlp: { endpoint: "http://collector:4318", headers: {}, exportInterval: 10_000, sampleRatio: 1 },
-      prometheus: { port: 9464, host: "127.0.0.1" },
+      prometheus: { port: 9464, host: "0.0.0.0" },
     });
     expect(
       telemetryConfigSchema.parse({ otlp: { endpoint: "https://otel.example/otlp", exportInterval: "1s" } }),

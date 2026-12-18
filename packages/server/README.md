@@ -112,6 +112,34 @@ does not log. `IRequestFields.logger` carries `traceId` and `spanId` and, once w
 the request calls `IRequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
 fields see them too. `authenticateProductRequest` calls it.
 
+Everything a service writes goes through its logger, as JSON lines on stdout (policy § 10.2 (2)). Three parts of
+Nitro print on their own and are turned off:
+
+- `logProcessErrors({ nitroApp, logger })`, called first in the service's Nitro plugin, logs an unhandled rejection or
+  uncaught exception at `error` (`unhandled rejection`, `uncaught exception`, with `error`), and stops h3 from printing
+  an error before it reaches the error handler. The process keeps running, as with Nitro's handlers.
+- Nitro's own handlers of both, which print the whole error, are replaced in `nitro.config.ts`.
+- srvx, Nitro's HTTP server, prints its start and stop lines unless its options say `silent`; the plugin logs
+  `service started` and `service stopping` instead.
+
+```ts
+// nitro.config.ts
+export default defineConfig({
+  serverEntry: false,
+  virtual: {
+    "#nitro/runtime/error/hooks": "export function trapUnhandledErrors() {}",
+    "#nitro/virtual/server-entry": `export const serverEntryOptions = { silent: true };
+export const serverEntryExports = {};
+export const builtinWorkerExports = {};`,
+  },
+});
+// src/plugins/application.ts
+export default definePlugin((nitroApp) => {
+  logProcessErrors({ nitroApp, logger });
+  // …
+});
+```
+
 ## Input readers
 
 | Export                     | Purpose                                                                                                                 |
@@ -161,14 +189,14 @@ const telemetry = createTelemetry({ config: config.telemetry, build, logger });
 // on shutdown: await telemetry.shutdown();
 ```
 
-| Key                   | Default     | Purpose                                                                                                                                                             |
-| --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `otlp.endpoint`       | (off)       | Base URL of the collector's OTLP/HTTP receiver (no credentials, query or fragment); traces and metrics are exported as JSON; `https` when headers carry credentials |
-| `otlp.headers`        | `{}`        | Headers of every export; secrets as `${env:NAME}`                                                                                                                   |
-| `otlp.exportInterval` | `10s`       | How long spans are batched and how often metrics are pushed (above 0, at most 24d)                                                                                  |
-| `otlp.sampleRatio`    | `1`         | Share of new traces that are sampled; a caller's decision is kept                                                                                                   |
-| `prometheus.port`     | (off)       | Port of `GET /metrics`, never the service port (`9464` when only `prometheus: {}`)                                                                                  |
-| `prometheus.host`     | `127.0.0.1` | Address the endpoint listens on; `0.0.0.0` only on a private scrape network                                                                                         |
+| Key                   | Default   | Purpose                                                                                                                                                             |
+| --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `otlp.endpoint`       | (off)     | Base URL of the collector's OTLP/HTTP receiver (no credentials, query or fragment); traces and metrics are exported as JSON; `https` when headers carry credentials |
+| `otlp.headers`        | `{}`      | Headers of every export; secrets as `${env:NAME}`                                                                                                                   |
+| `otlp.exportInterval` | `10s`     | How long spans are batched and how often metrics are pushed (above 0, at most 24d)                                                                                  |
+| `otlp.sampleRatio`    | `1`       | Share of new traces that are sampled; a caller's decision is kept                                                                                                   |
+| `prometheus.port`     | `9464`    | Port of `GET /metrics`, never the service port; the endpoint is always on (policy § 10.2 (1))                                                                       |
+| `prometheus.host`     | `0.0.0.0` | Address the endpoint listens on; `127.0.0.1` on a developer's machine                                                                                               |
 
 With `telemetry` in the application context, `createRequestFieldsMiddleware`
 runs every request in a server span:
@@ -225,9 +253,9 @@ toolCalls.add(1, { "mcp.outcome": "success" });
 ```
 
 The Prometheus endpoint has no authentication and serves the metrics of
-every tenant of the installation, so it listens on loopback unless
-`prometheus.host` is set; expose it only on a network Prometheus scrapes
-from. Nothing is registered with the global OpenTelemetry API, so several
+every tenant of the installation. It is on by default on port 9464 of every
+address, so Prometheus can scrape every replica: never publish that port with
+the API, and limit who reaches it (a network policy) to Prometheus. Nothing is registered with the global OpenTelemetry API, so several
 services or tests in one process stay apart. A port that is taken is
 logged; the service keeps running without the endpoint
 (`telemetry.prometheusUrl` resolves to `undefined`).

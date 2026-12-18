@@ -1,3 +1,4 @@
+import { logProcessErrors } from "@fundusstack/server";
 import { definePlugin } from "nitro";
 import { createError } from "nitro/h3";
 import { useAddressBook } from "../clients/useAddressBook.ts";
@@ -25,6 +26,7 @@ import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
  */
 export default definePlugin((nitroApp) => {
   const logger = useLogger();
+  logProcessErrors({ nitroApp, logger });
   if (!useInternalTransport().isMutual) {
     logger.warn("connections to the services of the installation are not encrypted");
   }

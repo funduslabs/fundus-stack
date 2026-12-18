@@ -25,3 +25,11 @@ Feature: Log entries of a failed request
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502
     And the gateway logs "request failed" once at the level "error" with the caller "alice" of the organization "acme"
+
+  @replica
+  Scenario: A replica that starts and stops writes nothing but log entries
+    The HTTP server and the crash handlers of Nitro print nothing of their own.
+    When the requests of the scenario go to a second replica of the service
+    And the replica stops
+    Then every line of the stopped replica's output is a log entry
+    And the stopped replica logged "service started" and then "service stopping", both at the level "info"

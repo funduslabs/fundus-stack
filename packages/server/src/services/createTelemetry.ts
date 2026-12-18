@@ -11,7 +11,7 @@ import { startMetricsServer } from "./startMetricsServer.ts";
  * Sets up OpenTelemetry for a service (ADR G-0011 §10): a tracer for the
  * request spans, a meter with the request duration histogram, OTLP export
  * of both when `otlp` is configured, and the Prometheus endpoint on its own
- * port when `prometheus` is. Nothing is registered globally, so several
+ * port (`prometheus`, on by default in the configuration). Nothing is registered globally, so several
  * services or tests in one process do not share state.
  */
 export function createTelemetry(input: ICreateTelemetryArgs): ITelemetry {

@@ -57,11 +57,13 @@ export type { ITraceContext } from "./interfaces/ITraceContext.ts";
 
 export { createTelemetry } from "./services/createTelemetry.ts";
 export { runInSpan } from "./services/runInSpan.ts";
+export { logProcessErrors } from "./services/logProcessErrors.ts";
 export { telemetryConfigSchema } from "./schemas/telemetryConfigSchema.ts";
 export type { IRunInSpanArgs } from "./interfaces/IRunInSpanArgs.ts";
 export type { ITelemetry } from "./interfaces/ITelemetry.ts";
 export type { ITelemetryConfig } from "./interfaces/ITelemetryConfig.ts";
 export type { ICreateTelemetryArgs } from "./interfaces/ICreateTelemetryArgs.ts";
+export type { ILogProcessErrorsArgs } from "./interfaces/ILogProcessErrorsArgs.ts";
 
 export { createMemoryIdempotencyStore } from "./services/createMemoryIdempotencyStore.ts";
 export { createValkeyIdempotencyStore } from "./services/createValkeyIdempotencyStore.ts";

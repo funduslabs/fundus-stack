@@ -135,3 +135,32 @@ Then(
     }
   },
 );
+
+Then("every line of the stopped replica's output is a log entry", function (this: PlatformWorld) {
+  const logFile = this.values.get("stoppedReplicaLog");
+  ok(logFile !== undefined, "No replica of the scenario stopped.");
+  const lines = readFileSync(logFile, "utf8")
+    .split("\n")
+    .filter((line) => line !== "");
+  ok(lines.length > 0, "The replica wrote nothing.");
+  for (const line of lines) {
+    // A line of the HTTP server or of a crash handler is no JSON, or runs into the entry after it.
+    ok(line.startsWith("{") && line.endsWith("}"), `Not a log entry: ${line.slice(0, 200)}`);
+    JSON.parse(line);
+  }
+});
+
+Then(
+  "the stopped replica logged {string} and then {string}, both at the level {string}",
+  function (this: PlatformWorld, first: string, second: string, level: string) {
+    const logFile = this.values.get("stoppedReplicaLog");
+    ok(logFile !== undefined, "No replica of the scenario stopped.");
+    const entries = readLogEntries(logFile);
+    const firstAt = entries.findIndex((entry) => entry["msg"] === first);
+    const secondAt = entries.findIndex((entry) => entry["msg"] === second);
+    ok(firstAt !== -1, `The replica did not log "${first}".`);
+    ok(secondAt > firstAt, `The replica did not log "${second}" after "${first}".`);
+    strictEqual(entries[firstAt]?.["level"], level);
+    strictEqual(entries[secondAt]?.["level"], level);
+  },
+);
