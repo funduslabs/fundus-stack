@@ -23,6 +23,7 @@ import { mayUseProduct } from "./mayUseProduct.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { toGrantPrincipal } from "./toGrantPrincipal.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The refresh token grant with rotation (OAuth 2.1 §4.3.1): the refresh
@@ -68,8 +69,8 @@ export async function refreshTokens(
       const tokens = await insertTokens(transaction, {
         grantId: grant.id,
         at,
-        accessTokenMs: context.config.durations.accessToken,
-        refreshTokenMs: context.config.durations.refreshToken,
+        accessTokenMs: usePlatformConfig().durations.accessToken,
+        refreshTokenMs: usePlatformConfig().durations.refreshToken,
       });
       await recordApplicationUse(transaction, { applicationId: application.id, at });
       await recordConsentUse(transaction, { userId: grant.userId, applicationId: application.id, at });

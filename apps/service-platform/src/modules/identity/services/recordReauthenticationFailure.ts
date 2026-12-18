@@ -6,6 +6,7 @@ import type { ReauthenticationFailureInput } from "../interfaces/Reauthenticatio
 import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Counts a wrong code at `reauthenticate` and emits
@@ -19,7 +20,7 @@ export async function recordReauthenticationFailure(
 ): Promise<IResult<ReauthenticationOutcome, RequestError>> {
   const { transaction, realm, session } = input;
   const failures = session.reauthenticationFailures + 1;
-  const revoke = failures >= context.config.sessions.maxReauthenticationFailures;
+  const revoke = failures >= usePlatformConfig().sessions.maxReauthenticationFailures;
   const updated = await updateSession(transaction, {
     sessionId: session.id,
     changes: { reauthenticationFailures: failures, ...(revoke ? { revokedAt: new Date() } : {}) },

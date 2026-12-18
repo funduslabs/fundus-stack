@@ -10,6 +10,7 @@ import type { IssuedSession } from "../interfaces/IssuedSession.ts";
 import { shortenAddress } from "./shortenAddress.ts";
 import { insertSession } from "../repositories/insertSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Creates a browser session for `durations.session`, records the sign-in
@@ -36,7 +37,7 @@ export async function createSession(
     mfa: input.mfa,
     authenticatedAt: now,
     lastActiveAt: now,
-    expiresAt: new Date(now.getTime() + context.config.durations.session),
+    expiresAt: new Date(now.getTime() + usePlatformConfig().durations.session),
     userAgent: context.request.headers.get("user-agent"),
     ipAddress: shortenAddress(context.clientAddress),
   });

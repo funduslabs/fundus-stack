@@ -12,6 +12,7 @@ import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** The `422` of an invitation token that cannot be accepted. */
 const invalidToken: RequestError = {
@@ -72,9 +73,9 @@ async function signInInvitedUser(
     email: user.email,
     subjectId: user.id,
     status: mfaStep === "none" ? "code_sent" : mfaStep,
-    attemptsRemaining: context.config.signIn.maxAttempts,
+    attemptsRemaining: usePlatformConfig().signIn.maxAttempts,
     resendsRemaining: 0,
-    expiresAt: new Date(Date.now() + context.config.durations.signInCode),
+    expiresAt: new Date(Date.now() + usePlatformConfig().durations.signInCode),
     interactionHash: hashToken(input.interactionSecret),
   });
   if (!signIn.isOk) return signIn;

@@ -3,6 +3,7 @@ import type { OperationResult, RequestError } from "@fundusstack/server";
 import { protectedResourceMetadataOf } from "./protectedResourceMetadataOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetProtectedResourceMetadataRequest } from "../interfaces/GetProtectedResourceMetadataRequest.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * `GET /.well-known/oauth-protected-resource/{resourcePath}`: the
@@ -21,6 +22,8 @@ export async function getProtectedResourceMetadataHandler(
   return ok({
     status: 200,
     document: metadata.value,
-    headers: { "cache-control": `public, max-age=${Math.floor(context.config.durations.jwksMaxAge / 1000)}` },
+    headers: {
+      "cache-control": `public, max-age=${Math.floor(usePlatformConfig().durations.jwksMaxAge / 1000)}`,
+    },
   });
 }

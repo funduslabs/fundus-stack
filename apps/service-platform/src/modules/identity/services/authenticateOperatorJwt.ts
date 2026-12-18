@@ -3,6 +3,7 @@ import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import type { OperatorPrincipal } from "../../../interfaces/OperatorPrincipal.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Authenticates the JWT `service-gateway` got for the session of an
@@ -26,7 +27,7 @@ export async function authenticateOperatorJwt(
     origin: context.url.origin,
   });
   if (claims === undefined || claims.act !== undefined) return undefined;
-  const email = context.config.operators.find((address) => operatorIdOf(address) === claims.sub);
+  const email = usePlatformConfig().operators.find((address) => operatorIdOf(address) === claims.sub);
   if (email === undefined) return undefined;
   context.identifyCaller(claims);
   return {

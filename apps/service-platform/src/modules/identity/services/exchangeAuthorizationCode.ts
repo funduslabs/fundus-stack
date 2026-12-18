@@ -22,6 +22,7 @@ import { refusedExchange } from "./refusedExchange.ts";
 import { pkceMatches } from "./pkceMatches.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The authorization code grant: the code must be known, unused, unexpired
@@ -71,8 +72,8 @@ export async function exchangeAuthorizationCode(
       const tokens = await insertTokens(transaction, {
         grantId: grant.id,
         at,
-        accessTokenMs: context.config.durations.accessToken,
-        refreshTokenMs: context.config.durations.refreshToken,
+        accessTokenMs: usePlatformConfig().durations.accessToken,
+        refreshTokenMs: usePlatformConfig().durations.refreshToken,
       });
       await recordApplicationUse(transaction, { applicationId: application.id, at });
       await recordConsentUse(transaction, { userId: grant.userId, applicationId: application.id, at });

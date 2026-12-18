@@ -25,6 +25,7 @@ import { readBrowserSession } from "./readBrowserSession.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { signInScreenOf } from "./signInScreenOf.ts";
 import type { BrowserSession } from "../interfaces/BrowserSession.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The authorization endpoint (code flow with S256 PKCE): checks the
@@ -99,7 +100,7 @@ export async function authorize(
     return fail("consent_required", "The user must consent first.");
   return ok(
     screenUrlOf(issuer, {
-      path: context.config.oauth.consentPath,
+      path: usePlatformConfig().oauth.consentPath,
       parameters: { authorization: outcome.value.authorizationId },
     }),
   );
@@ -159,7 +160,7 @@ async function consentOutcomeOf(
         ...draft,
         id: createUuidV7(),
         state: request.state ?? null,
-        expiresAt: new Date(Date.now() + context.config.durations.authorizationRequest),
+        expiresAt: new Date(Date.now() + usePlatformConfig().durations.authorizationRequest),
       });
       return pending.isOk ? ok({ kind: "consent", authorizationId: pending.value.id }) : pending;
     },

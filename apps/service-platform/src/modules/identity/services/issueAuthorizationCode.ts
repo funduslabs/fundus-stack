@@ -7,6 +7,7 @@ import type { IssueCodeInput } from "../interfaces/IssueCodeInput.ts";
 import { insertAuthorizationCode } from "../repositories/insertAuthorizationCode.ts";
 import { insertGrant } from "../repositories/insertGrant.ts";
 import { recordConsentUse } from "../repositories/recordConsentUse.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Creates the grant of an authorization and its code: high-entropy,
@@ -45,7 +46,7 @@ export async function issueAuthorizationCode(
     redirectUri: draft.redirectUri,
     codeChallenge: draft.codeChallenge,
     nonce: draft.nonce,
-    expiresAt: new Date(at.getTime() + context.config.durations.authorizationCode),
+    expiresAt: new Date(at.getTime() + usePlatformConfig().durations.authorizationCode),
     createdAt: at,
   });
   if (!stored.isOk) return stored;
