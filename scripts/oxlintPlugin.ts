@@ -8,9 +8,11 @@
 // folder at the top of `src/` other than `modules/`, `routes/`, `middleware/`, `plugins/` and `commands/` imports
 // a file in `src/modules/` (§ 7.8 (4) and (5)).
 // fundus/file-layout and fundus/one-export: the folders and files of § 7.2 to § 7.4, in oxlintLayout.ts.
+// fundus/module-state: module-level let, var and const of § 7.12 (1) and (2), in oxlintModuleState.ts.
 
 import { posix } from "node:path";
 import { fileLayout, oneExport } from "./oxlintLayout.ts";
+import { moduleState } from "./oxlintModuleState.ts";
 
 type Node = { type: string; parent?: Node; [key: string]: unknown };
 type Context = {
@@ -235,5 +237,6 @@ export default {
     "no-module-import": noModuleImport,
     "file-layout": fileLayout,
     "one-export": oneExport,
+    "module-state": moduleState,
   },
 };
