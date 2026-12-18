@@ -5,6 +5,8 @@ import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIds } from "../../../repositories/listTenantIds.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
 /**
  * Starts this replica's worker that deletes notifications older than
@@ -18,16 +20,16 @@ export function startNotificationPurgeWorker(context: ApplicationContext): Backg
       await purgeExpired(tracedContextOf(context, trace));
       return "idle";
     },
-    intervalMs: context.config.durations.notificationPurge,
+    intervalMs: usePlatformConfig().durations.notificationPurge,
     logger: context.logger,
     name: "notification-purge",
-    telemetry: context.telemetry,
+    telemetry: useTelemetry(),
   });
 }
 
 /** One transaction per tenant, so no transaction reaches the rows of two. */
 async function purgeExpired(context: ApplicationContext): Promise<void> {
-  const createdBefore = new Date(Date.now() - context.config.durations.notificationRetention);
+  const createdBefore = new Date(Date.now() - usePlatformConfig().durations.notificationRetention);
   for (const tenantId of await listTenantIds()) {
     await withTenantTransaction(context, {
       tenantId,
