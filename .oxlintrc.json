@@ -397,6 +397,7 @@
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
+        "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**"
       ],
@@ -410,6 +411,12 @@
             "max": 200
           }
         ]
+      }
+    },
+    {
+      "files": ["packages/*/src/generated/**", "tooling/*/src/generated/**"],
+      "rules": {
+        "max-lines": "off"
       }
     },
     {
