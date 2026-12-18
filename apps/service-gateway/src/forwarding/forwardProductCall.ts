@@ -10,6 +10,9 @@ import { forwardThroughRoute } from "./forwardThroughRoute.ts";
 import { INTERNAL_HEADERS } from "./INTERNAL_HEADERS.ts";
 import type { ProductCallInput } from "./interfaces/ProductCallInput.ts";
 import { versionOf } from "./versionOf.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
+import { useTenantTransport } from "../clients/useTenantTransport.ts";
 
 /**
  * `/api/<slug>/v1/proxy/<target>`: a gateway route of a service to a target
@@ -39,11 +42,11 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
  * a tenant entered.
  */
 export async function forwardProductCall(input: ProductCallInput): Promise<Response> {
-  const { event, application, fields, rawPath, service } = input;
+  const { event, fields, rawPath, service } = input;
   const target = service.startsWith("x-") ? undefined : ROUTE_PATH.exec(rawPath)?.[1];
   if (target !== undefined && !ROUTE_TARGET.test(target)) throw notFound(event.url.pathname);
   const receiver = target === undefined ? service : `${service}/${target}`;
-  const admission = await admitProductCall({ application, fields, rawPath, receiver });
+  const admission = await admitProductCall({ fields, rawPath, receiver });
   if (!admission.granted) return admission.answer;
   const caller = callerOfToken(admission.token);
   fields.identifyCaller(caller);
@@ -54,7 +57,7 @@ export async function forwardProductCall(input: ProductCallInput): Promise<Respo
       ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
     });
     if (!admission.isRoute || tenant === undefined) throw missingAdmission();
-    return forwardThroughRoute({ application, fields, service, admission: { ...admission, tenant } });
+    return forwardThroughRoute({ fields, service, admission: { ...admission, tenant } });
   }
   recordAccessTarget(
     event,
@@ -71,7 +74,7 @@ export async function forwardProductCall(input: ProductCallInput): Promise<Respo
   const agent =
     tenant?.authority === undefined
       ? undefined
-      : await application.tenantTransport.agentFor({
+      : await useTenantTransport().agentFor({
           tenantId: tenant.id,
           authority: tenant.authority,
           signal: fields.request.signal,
@@ -79,8 +82,8 @@ export async function forwardProductCall(input: ProductCallInput): Promise<Respo
   return forwardRequest({
     ...(agent === undefined ? {} : { agent }),
     fields,
-    durations: application.config.durations,
-    transport: application.transport,
+    durations: useGatewayConfig().durations,
+    transport: useInternalTransport(),
     base: admission.base,
     path: admission.path,
     service,

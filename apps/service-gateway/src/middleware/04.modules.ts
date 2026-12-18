@@ -3,7 +3,6 @@ import { defineMiddleware } from "nitro";
 import { rawPathOf } from "../forwarding/rawPathOf.ts";
 import { MODULE_FILE_PATH } from "../modules/moduleProxy/constants/MODULE_FILE_PATH.ts";
 import { serveModuleFile } from "../modules/moduleProxy/services/serveModuleFile.ts";
-import { readApplicationContext } from "../readApplicationContext.ts";
 
 /**
  * The module proxy: answers every request below `/_modules/`, in any
@@ -16,7 +15,6 @@ export default defineMiddleware(async (event, next) => {
   const fields = readRequestFields(event);
   if (!fields.isOk) throw toHttpError(fields.error);
   const answer = await serveModuleFile({
-    application: readApplicationContext(event),
     event,
     fields: fields.value,
     rawPath,

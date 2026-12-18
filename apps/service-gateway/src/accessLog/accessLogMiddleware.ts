@@ -1,9 +1,9 @@
 import { readRequestFields } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { OWN_PATHS } from "../forwarding/OWN_PATHS.ts";
-import { readApplicationContext } from "../readApplicationContext.ts";
 import { fallbackPathOf } from "./fallbackPathOf.ts";
 import { readAccessTarget } from "./readAccessTarget.ts";
+import { usePathTemplates } from "../clients/usePathTemplates.ts";
 
 /**
  * The access log of the installation (policy § 10.4 (1)): one entry for
@@ -19,7 +19,7 @@ import { readAccessTarget } from "./readAccessTarget.ts";
  */
 export const accessLogMiddleware: Middleware = async (event, next) => {
   const result = await next();
-  if (OWN_PATHS.has(event.url.pathname)) return result;
+  if (OWN_PATHS.includes(event.url.pathname)) return result;
   const fields = readRequestFields(event);
   if (!fields.isOk) return result;
   const status = result instanceof Response ? result.status : (event.res.status ?? 200);
@@ -44,7 +44,7 @@ async function pathOf(event: H3Event): Promise<string> {
   const template =
     target.documentUrl === undefined
       ? undefined
-      : await readApplicationContext(event).pathTemplates.templateOf({
+      : await usePathTemplates().templateOf({
           documentUrl: target.documentUrl,
           path,
         });

@@ -1,6 +1,6 @@
 import type { ReadinessCheck } from "@fundusstack/server";
-import type { GatewayConfig } from "../../../config/interfaces/GatewayConfig.ts";
-import type { InternalTransport } from "../../../transport/interfaces/InternalTransport.ts";
+import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 
 /**
  * Readiness of `app-platform`: it answers its readiness check within the

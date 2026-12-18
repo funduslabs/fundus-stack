@@ -2,7 +2,6 @@ import { FundusError } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { readApplicationContext } from "../readApplicationContext.ts";
 import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";
 import { forwardProductCall } from "./forwardProductCall.ts";
 import { forwardRequest } from "./forwardRequest.ts";
@@ -19,6 +18,10 @@ import { assertJwtOfAddress } from "../addressing/assertJwtOfAddress.ts";
 import { isServedAt } from "../addressing/isServedAt.ts";
 import { notFound } from "../addressing/notFound.ts";
 import { suspendedAnswer } from "../addressing/suspendedAnswer.ts";
+import { useAddressBook } from "../clients/useAddressBook.ts";
+import { useExchangeCache } from "../clients/useExchangeCache.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -72,8 +75,7 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * a product, none for a customer service, whose server a tenant entered.
  */
 export const forwardMiddleware: Middleware = async (event, next) => {
-  if (OWN_PATHS.has(event.url.pathname)) return next();
-  const application = readApplicationContext(event);
+  if (OWN_PATHS.includes(event.url.pathname)) return next();
   const read = readRequestFields(event);
   if (!read.isOk) throw toHttpError(read.error);
   const fields = read.value;
@@ -81,7 +83,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   const rawPath = rawPathOf(event);
   if (INTERNAL_PATH.test(event.url.pathname) || INTERNAL_PATH.test(rawPath))
     throw notFound(event.url.pathname);
-  const address = await application.addressBook.addressOf(fields);
+  const address = await useAddressBook().addressOf(fields);
   if (address === undefined) throw notFound(event.url.pathname);
   if (address.address === "tenant" && address.isSuspended) {
     recordAccessTarget(event, { tenantId: address.tenantId });
@@ -91,7 +93,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
   const isProductCall = isProduct(slug) || isProduct(rawSlug);
-  if (!(await isServedAt({ application, address, method: event.req.method, rawPath, isProductCall }))) {
+  if (!(await isServedAt({ address, method: event.req.method, rawPath, isProductCall }))) {
     throw notFound(event.url.pathname);
   }
   if (isProductCall) {
@@ -99,27 +101,25 @@ export const forwardMiddleware: Middleware = async (event, next) => {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
     const service = (isProduct(slug) ? slug : rawSlug) ?? "";
-    return forwardProductCall({ event, application, fields, rawPath, service });
+    return forwardProductCall({ event, fields, rawPath, service });
   }
   const documentUrl = new URL(
     `/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
-    application.config.platformUrl,
+    useGatewayConfig().platformUrl,
   ).href;
   recordAccessTarget(event, {
     documentUrl,
     ...(address.address === "tenant" ? { tenantId: address.tenantId } : {}),
   });
-  const platform = isNormalizedPath(rawPath)
-    ? await replaceCredentials({ application, fields, rawPath })
-    : undefined;
+  const platform = isNormalizedPath(rawPath) ? await replaceCredentials({ fields, rawPath }) : undefined;
   if (platform?.forward === false) return platform.answer;
   if (platform?.tenantId !== undefined)
     recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
   const answer = await forwardRequest({
     fields,
-    durations: application.config.durations,
-    transport: application.transport,
-    base: application.config.platformUrl,
+    durations: useGatewayConfig().durations,
+    transport: useInternalTransport(),
+    base: useGatewayConfig().platformUrl,
     path: `${rawPath}${fields.url.search}`,
     service: "service-platform",
     headers: platform?.headers ?? {},
@@ -131,8 +131,8 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     closeOnRevocation({
       body: answer.body,
       credentialHash,
-      cache: application.exchangeCache,
-      intervalMs: application.config.durations.revocationCheck,
+      cache: useExchangeCache(),
+      intervalMs: useGatewayConfig().durations.revocationCheck,
     }),
     { status: answer.status, statusText: answer.statusText, headers: answer.headers },
   );

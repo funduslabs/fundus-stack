@@ -1,9 +1,9 @@
 import { describeOperation, handleVersion } from "@fundusstack/server";
 import { defineHandler } from "nitro";
-import { readApplicationContext } from "../readApplicationContext.ts";
+import { useServerApplication } from "../clients/useServerApplication.ts";
 
 /** `GET /version`: name and version of the running build. */
 export default defineHandler({
   middleware: [describeOperation({ operationId: "getVersion" })],
-  handler: (event) => handleVersion(readApplicationContext(event)),
+  handler: () => handleVersion(useServerApplication()),
 });

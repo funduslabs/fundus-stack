@@ -4,6 +4,9 @@ import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { Exchange } from "./interfaces/Exchange.ts";
 import type { ExchangeInput } from "./interfaces/ExchangeInput.ts";
 import type { PresentedCredential } from "./interfaces/PresentedCredential.ts";
+import { useExchangeCache } from "../clients/useExchangeCache.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
 
 /** How long before the JWT ends the gateway stops using it, for the way to the platform and its clock. */
 const MARGIN_SECONDS = 5;
@@ -20,17 +23,17 @@ const SUBJECT_TOKEN_TYPES: Readonly<Record<PresentedCredential["kind"], string>>
   operator: "urn:fundus:params:oauth:token-type:session_id",
   bearer: "urn:ietf:params:oauth:token-type:access_token",
   oauth: "urn:ietf:params:oauth:token-type:access_token",
-};
+} as const;
 
 /** Headers of the client that do not go to the token endpoint: its credentials and the framing of its body. */
-const WITHHELD: ReadonlySet<string> = new Set([
+const WITHHELD: readonly string[] = [
   "cookie",
   "authorization",
   "content-type",
   "content-encoding",
   "x-fundus-admission",
   "x-fundus-lookup",
-]);
+] as const;
 
 /**
  * The JWT of the receiver for one credential (policy § 9.5 (2)): from the
@@ -53,8 +56,8 @@ const WITHHELD: ReadonlySet<string> = new Set([
 export async function exchangeCredential(
   input: ExchangeInput & { readonly credential: PresentedCredential; readonly receiver: string },
 ): Promise<Exchange> {
-  const { application, fields, credential, receiver } = input;
-  const cache = application.exchangeCache;
+  const { fields, credential, receiver } = input;
+  const cache = useExchangeCache();
   const entry = {
     credentialHash: hashOfCredential(credential.value),
     field: `${credential.kind} ${fields.url.host.toLowerCase()} ${receiver}`,
@@ -64,9 +67,9 @@ export async function exchangeCredential(
   const askedAt = Date.now();
   const answer = await forwardRequest({
     fields,
-    durations: application.config.durations,
-    transport: application.transport,
-    base: application.config.platformUrl,
+    durations: useGatewayConfig().durations,
+    transport: useInternalTransport(),
+    base: useGatewayConfig().platformUrl,
     path: TOKEN_PATH,
     service: "service-platform",
     method: "POST",
@@ -77,7 +80,7 @@ export async function exchangeCredential(
       subject_token_type: SUBJECT_TOKEN_TYPES[credential.kind],
       audience: receiver,
     }).toString(),
-    withhold: WITHHELD,
+    withhold: new Set(WITHHELD),
     // Its own request, which the platform does not count against the client's rate limit.
     headers: {
       "content-type": "application/x-www-form-urlencoded",

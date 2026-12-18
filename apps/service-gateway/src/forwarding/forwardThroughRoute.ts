@@ -1,15 +1,18 @@
 import { FundusError } from "@fundusstack/core";
 import { forwardRequest } from "./forwardRequest.ts";
 import type { ForwardThroughRouteInput } from "./interfaces/ForwardThroughRouteInput.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
+import { useTenantTransport } from "../clients/useTenantTransport.ts";
 
 /** Headers of the client that never reach a target outside the installation. */
-const WITHHELD_HEADERS: ReadonlySet<string> = new Set([
+const WITHHELD_HEADERS: readonly string[] = [
   "cookie",
   "authorization",
   "host",
   "x-fundus-admission",
   "x-fundus-lookup",
-]);
+] as const;
 
 /**
  * Forwards a call through a gateway route (`/api/<slug>/v1/proxy/<target>/…`)
@@ -32,10 +35,10 @@ const WITHHELD_HEADERS: ReadonlySet<string> = new Set([
  * cookie on the tenant's origin.
  */
 export async function forwardThroughRoute(input: ForwardThroughRouteInput): Promise<Response> {
-  const { application, fields, admission } = input;
+  const { fields, admission } = input;
   let answer: Response;
   try {
-    const agent = await application.tenantTransport.agentFor({
+    const agent = await useTenantTransport().agentFor({
       tenantId: admission.tenant.id,
       ...(admission.tenant.authority === undefined ? {} : { authority: admission.tenant.authority }),
       signal: fields.request.signal,
@@ -43,13 +46,13 @@ export async function forwardThroughRoute(input: ForwardThroughRouteInput): Prom
     answer = await forwardRequest({
       agent,
       fields,
-      durations: application.config.durations,
-      transport: application.transport,
+      durations: useGatewayConfig().durations,
+      transport: useInternalTransport(),
       base: admission.base,
       path: admission.path,
       service: `The target of ${input.service}`,
       headers: { authorization: `Bearer ${admission.token}` },
-      withhold: WITHHELD_HEADERS,
+      withhold: new Set(WITHHELD_HEADERS),
     });
   } catch (error) {
     if (!(error instanceof FundusError) || error.status !== 502) throw error;

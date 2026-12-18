@@ -4,6 +4,8 @@ import { presentedCredentialsOf } from "../exchange/presentedCredentialsOf.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import type { Admission } from "./interfaces/Admission.ts";
 import type { AdmissionInput } from "./interfaces/AdmissionInput.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
 
 /** Header that asks `service-platform` for the admission instead of the call itself. */
 const ADMISSION_HEADER = "x-fundus-admission";
@@ -22,7 +24,7 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * JWT that is its `401`.
  */
 export async function admitProductCall(input: AdmissionInput): Promise<Admission> {
-  const { application, fields } = input;
+  const { fields } = input;
   let token: string | undefined;
   for (const credential of presentedCredentialsOf(fields.request, "product")) {
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
@@ -39,9 +41,9 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
   }
   const answer = await forwardRequest({
     fields,
-    durations: application.config.durations,
-    transport: application.transport,
-    base: application.config.platformUrl,
+    durations: useGatewayConfig().durations,
+    transport: useInternalTransport(),
+    base: useGatewayConfig().platformUrl,
     path: `${input.rawPath}${fields.url.search}`,
     service: "service-platform",
     headers: {

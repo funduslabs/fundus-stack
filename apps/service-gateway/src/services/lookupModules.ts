@@ -7,25 +7,33 @@ import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { ILookupModulesArgs } from "../interfaces/ILookupModulesArgs.ts";
 import type { IModuleLookup } from "../interfaces/IModuleLookup.ts";
 import { moduleLookupAnswerSchema } from "../schemas/moduleLookupAnswerSchema.ts";
+import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
+import { useInternalTransport } from "../clients/useInternalTransport.ts";
 
 /** The path the lookup is sent to; the platform answers the lookup header on every path. */
 const LOOKUP_PATH = "/api/platform/v1/organization/modules";
 
 /** Headers of the client that do not go with the lookup: its credentials and what only the gateway sends. */
-const WITHHELD: ReadonlySet<string> = new Set([
+const WITHHELD: readonly string[] = [
   "cookie",
   "authorization",
   "x-fundus-admission",
   "x-fundus-lookup",
   "if-none-match",
   "if-modified-since",
-]);
+] as const;
 
 /** The answer to a request without a session that authenticates somebody. */
-const UNAUTHENTICATED: RequestError = { code: "unauthenticated", detail: "A valid session is required." };
+const UNAUTHENTICATED: RequestError = {
+  code: "unauthenticated",
+  detail: "A valid session is required.",
+} as const;
 
 /** The answer when the platform answers the lookup with anything but the modules. */
-const NO_MODULES: RequestError = { code: "bad_gateway", detail: "service-platform sent no modules." };
+const NO_MODULES: RequestError = {
+  code: "bad_gateway",
+  detail: "service-platform sent no modules.",
+} as const;
 
 /**
  * The modules of the tenant of the caller's session and the caller's active
@@ -67,14 +75,14 @@ export async function lookupModules(args: ILookupModulesArgs): Promise<IResult<I
 function askPlatform(args: ILookupModulesArgs, token: string): Promise<Response> {
   return forwardRequest({
     fields: args.fields,
-    durations: args.application.config.durations,
-    transport: args.application.transport,
-    base: args.application.config.platformUrl,
+    durations: useGatewayConfig().durations,
+    transport: useInternalTransport(),
+    base: useGatewayConfig().platformUrl,
     path: LOOKUP_PATH,
     service: "service-platform",
     method: "GET",
     bodyless: true,
     headers: { "x-fundus-lookup": "modules", authorization: `Bearer ${token}` },
-    withhold: WITHHELD,
+    withhold: new Set(WITHHELD),
   });
 }

@@ -3,7 +3,7 @@ import { isOriginOfHost, type RequestFields } from "@fundusstack/server";
 import { hasSessionCookie } from "./sessionCookies.ts";
 
 /** Methods that change nothing and need no `Origin`. */
-const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
 
 /**
  * The cross-site request forgery check of policy 09 § 9.4 (2): a request
@@ -14,7 +14,7 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  */
 export function assertSameOrigin(fields: RequestFields): void {
   const { headers, method } = fields.request;
-  if (SAFE_METHODS.has(method) || !hasSessionCookie(headers.get("cookie"))) return;
+  if (SAFE_METHODS.includes(method) || !hasSessionCookie(headers.get("cookie"))) return;
   if (isOriginOfHost(headers.get("origin"), fields.url.host)) return;
   throw new FundusError("forbidden", "The Origin header must be the origin of the requested host.", {
     status: 403,

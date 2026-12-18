@@ -1,11 +1,8 @@
 import type { RequestFields } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { IModuleLookup } from "../../../interfaces/IModuleLookup.ts";
 
 /** The arguments of `fetchModuleFile`. */
 export interface IFetchModuleFileArgs {
-  /** The application. */
-  readonly application: ApplicationContext;
   /** The request of the browser. */
   readonly fields: RequestFields;
   /** The module whose server has the file. */

@@ -8,16 +8,18 @@ import { sendHeadersAtOnce } from "../../../forwarding/sendHeadersAtOnce.ts";
  * what the gateway sets itself and its own error mark, which a target must
  * not be able to set.
  */
-const HELD_BACK: ReadonlySet<string> = new Set([
-  "connection",
-  "keep-alive",
-  "proxy-authenticate",
-  "transfer-encoding",
-  "upgrade",
-  "x-request-id",
-  "traceresponse",
-  WAY_OUT_HEADERS.error,
-]);
+function heldBack(): readonly string[] {
+  return [
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "transfer-encoding",
+    "upgrade",
+    "x-request-id",
+    "traceresponse",
+    WAY_OUT_HEADERS.error,
+  ];
+}
 
 /**
  * The answer of the target as the answer to the service: status, headers and
@@ -34,7 +36,7 @@ export function answerOfTarget(input: {
   const { upstream, method } = input;
   const headers = new Headers();
   for (const [name, values] of Object.entries(upstream.headersDistinct)) {
-    if (HELD_BACK.has(name)) continue;
+    if (heldBack().includes(name)) continue;
     for (const value of values ?? []) headers.append(name, value);
   }
   const status = upstream.statusCode ?? 502;

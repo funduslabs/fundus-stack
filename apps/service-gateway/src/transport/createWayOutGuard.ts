@@ -1,8 +1,8 @@
 import type { IError, IResult, Logger } from "@fundusstack/core";
 import { createProtectedAddressGuard, type ProtectedAddressGuard } from "@fundusstack/server";
-import type { GatewayConfig } from "../../../config/interfaces/GatewayConfig.ts";
-import { ALWAYS_BLOCKED_NETWORKS } from "../constants/ALWAYS_BLOCKED_NETWORKS.ts";
-import { PRIVATE_NETWORKS } from "../constants/PRIVATE_NETWORKS.ts";
+import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import { ALWAYS_BLOCKED_NETWORKS } from "./ALWAYS_BLOCKED_NETWORKS.ts";
+import { PRIVATE_NETWORKS } from "./PRIVATE_NETWORKS.ts";
 
 /**
  * The address guard of the way out: loopback, metadata and link-local
