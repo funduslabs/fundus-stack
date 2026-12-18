@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { Delegation } from "./Delegation.ts";
 
 /**
@@ -10,5 +10,5 @@ export interface EndDelegationInput {
   /** Why it ended: `revoked`, `user_deactivated`, `user_deleted` or `product_disabled`. */
   readonly reason: string;
   /** Who ended it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

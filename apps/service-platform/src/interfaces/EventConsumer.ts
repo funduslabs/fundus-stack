@@ -1,4 +1,4 @@
-import type { EventEnvelope, IResult } from "@fundusstack/core";
+import type { IEventEnvelope, IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { WorkContext } from "./WorkContext.ts";
 
@@ -10,5 +10,5 @@ import type { WorkContext } from "./WorkContext.ts";
  */
 export type EventConsumer = (
   context: WorkContext,
-  event: EventEnvelope,
+  event: IEventEnvelope,
 ) => Promise<IResult<void, RequestError> | void>;

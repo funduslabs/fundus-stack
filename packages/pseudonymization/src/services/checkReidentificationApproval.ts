@@ -1,5 +1,5 @@
 import { type ApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
-import { type Actor, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { type IActor, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 import { reidentificationSubjectType } from "../constants/reidentificationSubjectType.ts";
 
@@ -7,7 +7,7 @@ import { reidentificationSubjectType } from "../constants/reidentificationSubjec
 interface ApprovalCheck {
   readonly tenantId: string;
   readonly pseudonym: string;
-  readonly requester: Actor;
+  readonly requester: IActor;
   readonly now: Date;
   /** Approvals closed before this time (a restore) are refused. */
   readonly validFrom: Date | undefined;
@@ -60,7 +60,7 @@ export function checkReidentificationApproval(
 }
 
 /** Same principal: type and id. */
-function isSame(left: Actor, right: Actor): boolean {
+function isSame(left: IActor, right: IActor): boolean {
   return left.type === right.type && left.id === right.id;
 }
 
@@ -68,7 +68,7 @@ function isSame(left: Actor, right: Actor): boolean {
  * A person: a `user` actor with a real user id. The id is checked too,
  * since an approval's snapshot of an actor may drop the `pseudonymous` marker.
  */
-function isPerson(actor: Actor): boolean {
+function isPerson(actor: IActor): boolean {
   return actor.type === "user" && !isPseudonym(actor.id);
 }
 

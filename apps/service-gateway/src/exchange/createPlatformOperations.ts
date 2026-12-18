@@ -1,4 +1,4 @@
-import { FundusError, type Logger } from "@fundusstack/core";
+import { FundusError, type ILogger } from "@fundusstack/core";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
@@ -18,7 +18,7 @@ const FRESH_MS = 60_000;
  */
 export function createPlatformOperations(input: {
   readonly config: GatewayConfig;
-  readonly logger: Logger;
+  readonly logger: ILogger;
   readonly transport: InternalTransport;
 }): PlatformOperations {
   let templates: readonly OperationTemplate[] | undefined;

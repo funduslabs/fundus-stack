@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { attempt, type Logger } from "@fundusstack/core";
+import { attempt, type ILogger } from "@fundusstack/core";
 import { Valkey } from "iovalkey";
 import type { IModuleFileCache } from "../../../interfaces/IModuleFileCache.ts";
 import type { IModuleFileKey } from "../../../interfaces/IModuleFileKey.ts";
@@ -18,7 +18,7 @@ import { MODULE_FILE_CACHE } from "../constants/MODULE_FILE_CACHE.ts";
  */
 export function createModuleFileCache(input: {
   readonly url: string | undefined;
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }): IModuleFileCache {
   if (input.url === undefined) return { read: async () => undefined, write: async () => {}, close: () => {} };
   const valkey = new Valkey(input.url, {

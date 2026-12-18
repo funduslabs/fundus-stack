@@ -1,4 +1,4 @@
-import type { EventAudience, EventEnvelope } from "@fundusstack/core";
+import type { IEventAudience, IEventEnvelope } from "@fundusstack/core";
 import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 import type { TenantPermission } from "../interfaces/TenantPermission.ts";
 import { isOperatorEvent } from "./isOperatorEvent.ts";
@@ -49,14 +49,14 @@ const OWN_RESOURCES: readonly string[] = [
  * sign-ins and authenticator apps). Events of another resource and events
  * about the work of operators (`isOperatorEvent`) have none.
  */
-export function platformAudienceOf(event: EventEnvelope): readonly EventAudience[] | undefined {
+export function platformAudienceOf(event: IEventEnvelope): readonly IEventAudience[] | undefined {
   // Events about the work of operators reach no stream.
   if (isOperatorEvent(event)) return undefined;
   const resource = event.type.split(".")[1] ?? "";
   const data = isRecord(event.data) ? event.data : {};
   const permission = ADMIN_PERMISSION_OF_RESOURCE[resource];
   if (permission === undefined) return undefined;
-  const audience: EventAudience[] = [
+  const audience: IEventAudience[] = [
     { kind: "permission", resource: `tenant:${event.tenantId}`, permission: spiceDbPermissionOf(permission) },
   ];
   const principals = new Set<string>();

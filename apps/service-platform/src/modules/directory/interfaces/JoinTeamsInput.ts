@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 
 /**
@@ -12,5 +12,5 @@ export interface JoinTeamsInput {
   /** Teams to join; deleted ones are skipped. */
   readonly teamIds: readonly string[];
   /** Who added the user: the user itself for an invitation, else the caller. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

@@ -14,19 +14,19 @@ runs in Node and the browser.
   `title`; `cause` is only logged
 - `memoize(create)`, `IMemoized`: runs a function without parameters once;
   `reset()` forgets the value in tests
-- `FundusError`, `isFundusError`, `FundusErrorCode`, `FundusErrorOptions`:
+- `FundusError`, `isFundusError`, `IErrorCode`, `IFundusErrorArgs`:
   **deprecated**, the thrown error of code that does not return an `IResult`
   yet
 - `createUuidV7(now?)`, `isUuid(text)`: the UUIDv7 id of a resource, and whether a text is written like a UUID
 - `loadConfig(schema)`: validates environment config with zod, fails fast
-- `createLogger({ service, level?, fields?, sink? })`: structured JSON logging with child loggers (`Logger`,
-  `LoggerOptions`, `LogLevel`, `LogFields`, `LogEntry`). Every entry is one JSON line on stdout with `time`, `level`,
+- `createLogger({ service, level?, fields?, sink? })`: structured JSON logging with child loggers (`ILogger`,
+  `ICreateLoggerArgs`, `ILogLevel`, `ILogFields`, `ILogEntry`). Every entry is one JSON line on stdout with `time`, `level`,
   `msg`, `service.name` and `service.version` (`service` is the `name` and `version` of the service). A caught error
   goes into the field `error` (`logger.warn("mail failed", { error })`): only its `name`, `code`, stack trace without
   the message and the same of its causes are written, and of every other field that holds an `Error` too. `msg` is a
   string literal; every variable value is a field of its own
-- `EventEnvelope`, `EventAudience`, `Actor` (`IdentifiedActor`, `SystemActor`,
-  `ActorDelegate`), `eventEnvelopeSchema`, `actorSchema`: the event every
+- `IEventEnvelope`, `IEventAudience`, `IActor` (`IIdentifiedActor`, `ISystemActor`,
+  `IActorDelegate`), `eventEnvelopeSchema`, `actorSchema`: the event every
   service sends and every webhook receives. `data` and `actor` carry ids,
   never names; a pseudonymised person is a `user` whose `id` is a pseudonym
   (`psn_…`). `traceparent` names the span that published the event; it

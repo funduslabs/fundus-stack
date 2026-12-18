@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { Assignment } from "../../../interfaces/Assignment.ts";
 
@@ -13,5 +13,5 @@ export interface DropAssignmentInput {
   /** Id of the tenant's built-in `owner` role. */
   readonly ownerRoleId: string;
   /** Who took it, for the event. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

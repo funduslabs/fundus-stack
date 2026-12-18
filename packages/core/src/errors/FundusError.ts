@@ -1,5 +1,5 @@
-import type { FundusErrorCode } from "../interfaces/FundusErrorCode.ts";
-import type { FundusErrorOptions } from "../interfaces/FundusErrorOptions.ts";
+import type { IErrorCode } from "../interfaces/IErrorCode.ts";
+import type { IFundusErrorArgs } from "../interfaces/IFundusErrorArgs.ts";
 import { ERROR_CODES } from "./ERROR_CODES.ts";
 
 /**
@@ -10,11 +10,11 @@ import { ERROR_CODES } from "./ERROR_CODES.ts";
  */
 export class FundusError extends Error {
   override readonly name = "FundusError";
-  readonly code: FundusErrorCode;
+  readonly code: IErrorCode;
   readonly status: number;
   readonly details: Record<string, unknown> | undefined;
 
-  constructor(code: FundusErrorCode, message: string, options: FundusErrorOptions = {}) {
+  constructor(code: IErrorCode, message: string, options: IFundusErrorArgs = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
     this.code = code;
     // The fallback is for callers without type checks.

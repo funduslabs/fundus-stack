@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, type Logger, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/core";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerOptions } from "@fundusstack/mtls";
 import type { ProtectedAddressGuard } from "@fundusstack/server";
 import http from "node:http";
@@ -48,7 +48,7 @@ export function startWayOut(
 /** The options of mutual TLS with the gateway's certificate, `undefined` without `gateway.tls`. */
 function serverTlsOf(input: {
   readonly config: GatewayConfig;
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }): IResult<IMtlsServerOptions | undefined, IError<"invalid_config">> {
   if (input.config.tls === undefined) return ok(undefined);
   const identity = loadTlsIdentity({

@@ -1,5 +1,5 @@
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
-import type { Actor, IdentifiedActor } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   createPseudonym,
@@ -36,8 +36,8 @@ const pseudonymTenantKeyMigrationSql = unwrapped(pseudonymTenantKeyMigrationSqlR
 const pseudonymousActor = unwrapped(pseudonymousActorResult);
 
 const TENANT = "ten_a";
-const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };
-const APPROVER: IdentifiedActor = { type: "user", id: "usr_approver" };
+const REQUESTER: IIdentifiedActor = { type: "user", id: "usr_requester" };
+const APPROVER: IIdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** A transaction that must not be reached: the call fails before any SQL. */
 const unreachableSql: PseudonymSql = {
@@ -215,7 +215,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
 
   async function refusal(
     approval: ApprovalRequest,
-    requester: IdentifiedActor = REQUESTER,
+    requester: IIdentifiedActor = REQUESTER,
     tenantId = TENANT,
   ) {
     return pseudonymizer
@@ -267,15 +267,15 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       { type: "service_account", id: "sva_1" },
       { type: "system" },
       { type: "user", id: createPseudonym() },
-    ] as Actor[]) {
+    ] as IActor[]) {
       const approval = approvedRequest(pseudonym, {
         decisions: [
-          { approver: approver as IdentifiedActor, outcome: "approved", decidedAt, byRequester: false },
+          { approver: approver as IIdentifiedActor, outcome: "approved", decidedAt, byRequester: false },
         ],
       });
       expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved" });
     }
-    const service: IdentifiedActor = { type: "service_account", id: "sva_1" };
+    const service: IIdentifiedActor = { type: "service_account", id: "sva_1" };
     expect(await refusal(approvedRequest(pseudonym, { requester: service }), service)).toMatchObject({
       code: "reidentification_not_approved",
     });

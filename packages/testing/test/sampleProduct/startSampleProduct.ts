@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { attempt, createUuidV7, type EventEnvelope, type IResult } from "@fundusstack/core";
+import { attempt, createUuidV7, type IEventEnvelope, type IResult } from "@fundusstack/core";
 import {
   type ApiError,
   createPlatformClient,
@@ -127,7 +127,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     if (!isSignedDelivery({ secret: sampleWebhookSecret, headers, body: request.body })) {
       return UNAUTHENTICATED;
     }
-    const event = JSON.parse(request.body) as EventEnvelope;
+    const event = JSON.parse(request.body) as IEventEnvelope;
     const deletion = await handleDeletionEvent({
       event,
       platformUrl: input.platformUrl,

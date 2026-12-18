@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import type { AddressInfo } from "node:net";
-import { createLogger, type LogEntry, ok } from "@fundusstack/core";
+import { createLogger, type ILogEntry, ok } from "@fundusstack/core";
 import { http, HttpResponse } from "msw";
 import { type SetupServer, setupServer } from "msw/node";
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
@@ -23,9 +23,9 @@ import {
 /** A logger that keeps its entries. */
 function recordingLogger(): {
   readonly logger: ReturnType<typeof createLogger>;
-  readonly entries: LogEntry[];
+  readonly entries: ILogEntry[];
 } {
-  const entries: LogEntry[] = [];
+  const entries: ILogEntry[] = [];
   return {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },

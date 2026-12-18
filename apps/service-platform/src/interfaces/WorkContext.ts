@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { TraceContext } from "@fundusstack/server";
 
 /**
@@ -9,7 +9,7 @@ import type { TraceContext } from "@fundusstack/server";
  */
 export interface WorkContext {
   /** The logger: the request's, which names it, or the service logger (`useLogger`). */
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /**
    * The span the work runs in: the request's, or that of a background round,
    * the handling of an event or a delivery attempt (`tracedContextOf`);

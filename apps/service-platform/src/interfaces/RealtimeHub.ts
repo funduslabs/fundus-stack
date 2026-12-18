@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import type { RealtimeListenInput } from "./RealtimeListenInput.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { RealtimeListenInput } from "./RealtimeListenInput.ts";
  */
 export interface RealtimeHub {
   /** Publishes an event to every replica, on the channel of its tenant. */
-  readonly publish: (event: EventEnvelope) => Promise<void>;
+  readonly publish: (event: IEventEnvelope) => Promise<void>;
   /** Starts listening once the subscription is active; resolves to the function that stops it. */
   readonly listen: (input: RealtimeListenInput) => Promise<() => void>;
   /** Resolves when Valkey answers. */

@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
 import type { PrometheusConfig } from "./PrometheusConfig.ts";
 
@@ -10,6 +10,6 @@ export interface MetricsServerInput {
   readonly exporter: PrometheusExporter;
   /** Port and address to listen on. */
   readonly config: PrometheusConfig;
-  /** Logger for a server that cannot listen. */
-  readonly logger: Logger;
+  /** ILogger for a server that cannot listen. */
+  readonly logger: ILogger;
 }

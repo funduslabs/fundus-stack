@@ -3,7 +3,7 @@
 Approval requests with configurable four-eyes decisions, as pure domain
 rules. The product stores requests in its own tables (there is
 no shared database package), owns the transaction and emits the
-`EventEnvelope`. Who may approve is the product's SpiceDB permission check,
+`IEventEnvelope`. Who may approve is the product's SpiceDB permission check,
 made before it calls this package.
 
 | Export                    | Purpose                                                                                                                 |
@@ -46,7 +46,7 @@ Each request stores the `ApprovalPolicy` it was created with:
 | `already_decided`       | The principal has already approved or rejected this request                                                                                  |
 | `reason_required`       | The policy requires a reason for this decision                                                                                               |
 
-Principals are compared by `Actor.type` and `Actor.id`. Pass the
+Principals are compared by `IActor.type` and `IActor.id`. Pass the
 `tenantId` from the verified request JWT; the package refuses principals of
 another tenant as a second line of defence behind the product's
 repository filter.

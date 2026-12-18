@@ -1,11 +1,11 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 
 /**
  * The event as it leaves the installation, for a tenant subscription or the
  * realtime channel: without the `traceparent` of the span that published
  * it, which reveals the installation's internals (policy § 10.7 (2)).
  */
-export function withoutTraceContext(event: EventEnvelope): EventEnvelope {
+export function withoutTraceContext(event: IEventEnvelope): IEventEnvelope {
   const { traceparent: _traceparent, ...outside } = event;
   return outside;
 }

@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import { operatorPartition } from "../constants/operatorPartition.ts";
 import { platformSlug } from "../constants/platformSlug.ts";
 import { serviceOfEventType } from "./serviceOfEventType.ts";
@@ -19,7 +19,7 @@ const SHARED_WITH_TENANT = "platform.tenant.owner_access_reset";
  * its own. The one exception is `platform.tenant.owner_access_reset`, which
  * the tenant sees as well.
  */
-export function isOperatorEvent(event: EventEnvelope): boolean {
+export function isOperatorEvent(event: IEventEnvelope): boolean {
   if (event.type === SHARED_WITH_TENANT) return false;
   return (
     event.tenantId === operatorPartition ||

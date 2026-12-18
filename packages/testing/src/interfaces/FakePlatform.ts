@@ -1,5 +1,5 @@
 import type { Relationship } from "@fundusstack/authz";
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import type { FakeDeletionInput } from "./FakeDeletionInput.ts";
 import type { SpiceDbEndpoint } from "./SpiceDbEndpoint.ts";
 import type { FakeOrganization } from "./FakeOrganization.ts";
@@ -39,7 +39,7 @@ export interface FakePlatform {
    * it, as the platform does: disables the product there, waits for its
    * confirmation and returns the event the platform delivers to the product.
    */
-  readonly startDeletion: (input: FakeDeletionInput) => Promise<EventEnvelope>;
+  readonly startDeletion: (input: FakeDeletionInput) => Promise<IEventEnvelope>;
   /** The platform's part: removes the organisation, or forgets the deletion of the product's data. */
   readonly finishDeletion: (input: FakeDeletionInput) => void;
   /** When the product confirmed a deletion; `null` while awaited, `undefined` when none runs. */

@@ -1,14 +1,14 @@
-import type { LogEntry } from "../interfaces/LogEntry.ts";
-import type { LogFields } from "../interfaces/LogFields.ts";
-import type { Logger } from "../interfaces/Logger.ts";
-import type { LoggerOptions } from "../interfaces/LoggerOptions.ts";
-import type { LogLevel } from "../interfaces/LogLevel.ts";
+import type { ILogEntry } from "../interfaces/ILogEntry.ts";
+import type { ILogFields } from "../interfaces/ILogFields.ts";
+import type { ILogger } from "../interfaces/ILogger.ts";
+import type { ICreateLoggerArgs } from "../interfaces/ICreateLoggerArgs.ts";
+import type { ILogLevel } from "../interfaces/ILogLevel.ts";
 import { describeError } from "./describeError.ts";
 
-const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 } as const;
+const RANK: Record<ILogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 } as const;
 
 /** One JSON line on stdout, for every level (policy § 10.2 (2)). */
-const defaultSink = (entry: LogEntry): void => {
+const defaultSink = (entry: ILogEntry): void => {
   process.stdout.write(`${JSON.stringify(entry)}\n`);
 };
 
@@ -22,19 +22,19 @@ const defaultSink = (entry: LogEntry): void => {
  * @param options - The service, the minimum level, bound fields and the sink.
  * @returns The logger.
  */
-export function createLogger(options: LoggerOptions): Logger {
+export function createLogger(options: ICreateLoggerArgs): ILogger {
   const minimum = RANK[options.level ?? "info"];
   const bound = options.fields ?? {};
   const sink = options.sink ?? defaultSink;
 
-  const write = (level: LogLevel, msg: string, fields?: LogFields): void => {
+  const write = (level: ILogLevel, msg: string, fields?: ILogFields): void => {
     if (RANK[level] < minimum) return;
     const described = Object.entries({ ...bound, ...fields }).map(([name, value]) => [
       name,
       value !== undefined && (name === "error" || value instanceof Error) ? describeError(value) : value,
     ]);
     sink({
-      ...(Object.fromEntries(described) as LogFields),
+      ...(Object.fromEntries(described) as ILogFields),
       "service.name": options.service.name,
       "service.version": options.service.version,
       level,

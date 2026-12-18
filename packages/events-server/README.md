@@ -1,7 +1,7 @@
 # @fundusstack/events-server
 
 Event delivery for Fundus services: the transactional outbox
-a state change writes its `EventEnvelope` and its SpiceDB relationship changes
+a state change writes its `IEventEnvelope` and its SpiceDB relationship changes
 into, the dispatcher that delivers them (to the platform and to the
 authorisation API), background polling loops and
 Standard Webhooks. The service owns its outbox table and its data access;
@@ -229,13 +229,13 @@ other.
 
 ```ts
 import { verifyWebhookSignature } from "@fundusstack/events-server";
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 
 // `body` is the raw request body, exactly as received: verify before parsing.
 if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {
   return new Response(null, { status: 401 });
 }
-const event = JSON.parse(body) as EventEnvelope;
+const event = JSON.parse(body) as IEventEnvelope;
 const webhookId = headers["webhook-id"]; // the event id, the same on every retry
 if (await alreadyHandled(webhookId)) return new Response(null, { status: 204 });
 await handle(event); // in one transaction with recording webhookId as handled, a unique key

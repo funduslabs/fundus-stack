@@ -1,10 +1,10 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
 import type { EmitEventInput } from "../interfaces/EmitEventInput.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 
 /**
- * Emits the `EventEnvelope` of a state change into the outbox, in the same
+ * Emits the `IEventEnvelope` of a state change into the outbox, in the same
  * transaction as the change (ADR G-0011 §8.2), with the transaction's
  * tenant and the audience of its realtime
  * delivery (`platformAudienceOf`). Returns the event.
@@ -12,6 +12,6 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 export function emitEvent<TType extends `platform.${string}`, TData>(
   transaction: TenantTransaction,
   input: EmitEventInput<TType, TData>,
-): Promise<EventEnvelope<TType, TData>> {
+): Promise<IEventEnvelope<TType, TData>> {
   return transaction.outbox.emitEvent(outboxTransactionOf(transaction), input);
 }

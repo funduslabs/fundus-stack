@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * The event a state change emits; id, source, tenant, time and audience
@@ -8,7 +8,7 @@ export interface EmitEventInput<TType extends string, TData> {
   /** Event type, `<slug>.<resource>.<event>` (§ 8.11). */
   readonly type: TType;
   /** Who caused the change. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** Small payload: ids and a summary. */
   readonly data: TData;
 }

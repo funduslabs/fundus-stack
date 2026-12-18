@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { Telemetry, TraceContext } from "@fundusstack/server";
 
 /**
@@ -16,7 +16,7 @@ export interface PollingWorkerInput {
   /** How long to wait after an idle round, in milliseconds. */
   readonly intervalMs: number;
   /** Where a failed round is reported (`warn`). */
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /** Which worker a failed round belongs to, e.g. `outbox`; the field `worker` of its log entry and the name of its spans. */
   readonly name: string;
   /** The tracer of the service; without it rounds still get trace ids, but no span is recorded. */

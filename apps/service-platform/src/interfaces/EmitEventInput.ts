@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * The event a state change emits; tenant, id and time are set by
@@ -8,7 +8,7 @@ export interface EmitEventInput<TType extends `platform.${string}`, TData> {
   /** Event type, `platform.<resource>.<event>` (e.g. `platform.user.deactivated`); listed in `x-fundus-events` of the operation. */
   readonly type: TType;
   /** Who caused the change. */
-  readonly actor: Actor;
+  readonly actor: IActor;
   /** Small payload: ids and a summary. */
   readonly data: TData;
 }

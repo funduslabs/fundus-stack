@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 
 /**
  * A product to disable for the transaction's tenant.
@@ -7,5 +7,5 @@ export interface DisableProductInput {
   /** The slug of the product. */
   readonly product: string;
   /** Who does it. */
-  readonly actor: Actor;
+  readonly actor: IActor;
 }

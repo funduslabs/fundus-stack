@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { Telemetry } from "@fundusstack/server";
 import type { Outbox } from "./Outbox.ts";
 import type { OutboxExecute } from "./OutboxExecute.ts";
@@ -19,7 +19,7 @@ export interface OutboxDispatcherInput<TUpdate, TFilter> {
   /** Where messages are delivered. */
   readonly targets: OutboxTargets<TUpdate, TFilter>;
   /** Where failures are reported (`warn`). */
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /**
    * The tracer of the service: every round and every message gets a span of
    * its own (policy § 10.7 (4)), an event's linked to the event's

@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/core";
 
 /**
  * A delivery of one event to one subscriber, to schedule: a tenant
@@ -8,7 +8,7 @@ export type NewWebhookDelivery = {
   /** Id. */
   readonly id: string;
   /** The event. */
-  readonly event: EventEnvelope;
+  readonly event: IEventEnvelope;
 } & (
   | {
       /** The tenant subscription. */

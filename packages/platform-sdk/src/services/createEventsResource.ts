@@ -1,5 +1,5 @@
 import type { ApiError } from "@fundusstack/api-client";
-import { type Actor, err, type IResult, ok } from "@fundusstack/core";
+import { type IActor, err, type IResult, ok } from "@fundusstack/core";
 import { createTransportFetch } from "./createTransportFetch.ts";
 import { platformError } from "../errors/platformError.ts";
 import { answerOf } from "./answerOf.ts";
@@ -70,7 +70,9 @@ function toEventsCreateDocument(
 }
 
 /** The actor without whatever else the object carries, such as a name. */
-function actorOf(actor: Actor): components["schemas"]["EventsCreateDocument"]["data"]["attributes"]["actor"] {
+function actorOf(
+  actor: IActor,
+): components["schemas"]["EventsCreateDocument"]["data"]["attributes"]["actor"] {
   const act = actor.act === undefined ? {} : { act: { sub: actor.act.sub } };
   return actor.type === "system" ? { type: "system", ...act } : { type: actor.type, id: actor.id, ...act };
 }

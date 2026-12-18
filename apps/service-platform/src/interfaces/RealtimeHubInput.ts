@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { PlatformConfig } from "./PlatformConfig.ts";
 
 /**
@@ -8,5 +8,5 @@ export interface RealtimeHubInput {
   /** The platform configuration (`valkey.url`). */
   readonly config: PlatformConfig;
   /** Where connection problems are logged. */
-  readonly logger: Logger;
+  readonly logger: ILogger;
 }

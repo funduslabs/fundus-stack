@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import { type AddressInfo, connect } from "node:net";
-import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
+import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
 import { defineHandler, H3, HTTPResponse } from "h3";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -74,8 +74,8 @@ function startCollector(): StubCollector {
 }
 
 /** An h3 app wired like a Nitro service with telemetry. */
-function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readonly entries: LogEntry[] } {
-  const entries: LogEntry[] = [];
+function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readonly entries: ILogEntry[] } {
+  const entries: ILogEntry[] = [];
   const application: HttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
@@ -324,7 +324,7 @@ describe("createTelemetry", () => {
     const taken = createServer();
     await new Promise<void>((resolve) => taken.listen(0, "127.0.0.1", resolve));
     cleanUps.push(() => new Promise((resolve) => taken.close(() => resolve())));
-    const entries: LogEntry[] = [];
+    const entries: ILogEntry[] = [];
     const telemetry = createTelemetry({
       config: { prometheus: { port: (taken.address() as AddressInfo).port, host: "127.0.0.1" } },
       build: { name: "demo", version: "1.2.3" },

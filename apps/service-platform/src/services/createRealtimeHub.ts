@@ -1,4 +1,4 @@
-import { attempt, type EventEnvelope } from "@fundusstack/core";
+import { attempt, type IEventEnvelope } from "@fundusstack/core";
 import { createValkeyConnection } from "./createValkeyConnection.ts";
 import type { RealtimeHub } from "../interfaces/RealtimeHub.ts";
 import type { RealtimeHubInput } from "../interfaces/RealtimeHubInput.ts";
@@ -24,7 +24,7 @@ export function createRealtimeHub(input: RealtimeHubInput): RealtimeHub {
   subscriber.on("pmessage", (_pattern: string, channel: string, message: string) => {
     const tenantListeners = listeners.get(channel.slice(realtimeChannelPrefix.length));
     if (tenantListeners === undefined) return;
-    const event = JSON.parse(message) as EventEnvelope;
+    const event = JSON.parse(message) as IEventEnvelope;
     for (const listener of tenantListeners) listener(event);
   });
   const subscribe = (): Promise<void> => {

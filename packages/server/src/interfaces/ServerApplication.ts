@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/core";
 import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
 import type { ReadinessCheck } from "./ReadinessCheck.ts";
@@ -11,7 +11,7 @@ import type { Telemetry } from "./Telemetry.ts";
  */
 export interface ServerApplication {
   /** The service logger; requests use a child with their ids. */
-  readonly logger: Logger;
+  readonly logger: ILogger;
   /** Name and version reported by `GET /api/<slug>/v<N>/version`. */
   readonly build: BuildInfo;
   /** Checks that `GET /api/<slug>/v<N>/health/ready` runs; all must pass. */
