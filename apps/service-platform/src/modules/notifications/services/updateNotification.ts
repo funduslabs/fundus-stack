@@ -1,8 +1,7 @@
-import { computeEtag } from "@fundusstack/server";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Notification } from "../interfaces/Notification.ts";
@@ -20,22 +19,25 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function updateNotification(
   context: RequestContext,
   input: UpdateNotificationRequest,
-): Promise<{ notification: Notification; reader: NotificationReader }> {
+): Promise<IResult<{ notification: Notification; reader: NotificationReader }, RequestError>> {
   const notificationId = input.path.id;
   const { id, attributes } = input.body.data;
-  assertDocumentId({ documentId: id, resourceId: notificationId });
-  return withTenantTransaction(context, {
+  const document = checkDocumentId({ documentId: id, resourceId: notificationId });
+  if (!document.isOk) return document;
+  return runTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
-      const key = { userId: reader.userId, notificationId, forUpdate: true };
+      if (!reader.isOk) return reader;
+      const key = { userId: reader.value.userId, notificationId, forUpdate: true };
       const current = await findNotification(transaction, key);
-      if (current === undefined) throw notFoundError("The notification");
-      const currentEtag = computeEtag(toNotificationResource(current, reader.language));
-      assertIfMatch({ ifMatch: input.headers["if-match"], currentEtag });
+      if (current === undefined) return err(notFoundError("The notification"));
+      const currentEtag = computeEtag(toNotificationResource(current, reader.value.language));
+      const fresh = checkIfMatch({ ifMatch: input.headers["if-match"], currentEtag });
+      if (!fresh.isOk) return fresh;
       const notification = { ...current, read: attributes.read ?? current.read };
       if (notification.read !== current.read) await setNotificationRead(transaction, notification);
-      return { notification, reader };
+      return ok({ notification, reader: reader.value });
     },
   });
 }

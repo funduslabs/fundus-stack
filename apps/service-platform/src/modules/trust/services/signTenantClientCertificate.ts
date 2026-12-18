@@ -1,5 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { signCertificateRequest } from "@fundusstack/mtls";
+import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { SignTenantClientCertificateInput } from "../../../interfaces/SignTenantClientCertificateInput.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
@@ -14,16 +15,17 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 export async function signTenantClientCertificate(
   context: ApplicationContext,
   input: SignTenantClientCertificateInput,
-): Promise<string> {
+): Promise<IResult<string, RequestError>> {
   const authority = await ensureTenantAuthority(context, input.tenantId);
+  if (!authority.isOk) return authority;
   const signed = await signCertificateRequest({
-    authority,
+    authority: authority.value,
     request: input.request,
     commonName: `tenant ${input.tenantId}`,
     uris: [`urn:fundus:tenant:${input.tenantId}`],
     usages: ["client"],
     validForMs: context.config.durations.tenantClientCertificate,
   });
-  if (!signed.isOk) throw new FundusError("invalid_request", signed.error.detail, { status: 400 });
-  return signed.value.certificate;
+  if (!signed.isOk) return err({ code: "invalid_request", detail: signed.error.detail, cause: signed.error });
+  return ok(signed.value.certificate);
 }

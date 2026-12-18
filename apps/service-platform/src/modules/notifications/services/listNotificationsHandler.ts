@@ -3,7 +3,9 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
 import { toNotificationResource } from "./toNotificationResource.ts";
@@ -13,10 +15,12 @@ import { listNotifications } from "./listNotifications.ts";
 export async function listNotificationsHandler(
   context: RequestContext,
   input: ListNotificationsRequest,
-): Promise<OperationResult> {
-  const { page, reader } = await listNotifications(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listNotifications(context, input.query);
+  if (!listed.isOk) return listed;
+  const { page, reader } = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((notification) =>
@@ -29,5 +33,5 @@ export async function listNotificationsHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

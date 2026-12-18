@@ -1,4 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
+import { jsonApiMediaType, toHttpError } from "@fundusstack/server";
 import { readValidatedHeaders } from "../../../../../../services/readValidatedHeaders.ts";
 import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
 import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
@@ -73,6 +73,8 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: notificationsUpdateDocumentSchema,
     });
-    return updateNotificationHandler(readRequestContext(event), { path, headers, body });
+    const result = await updateNotificationHandler(readRequestContext(event), { path, headers, body });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

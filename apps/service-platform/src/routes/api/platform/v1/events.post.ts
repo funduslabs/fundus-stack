@@ -1,4 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
+import { jsonApiMediaType, toHttpError } from "@fundusstack/server";
 import { readValidatedHeaders } from "../../../../services/readValidatedHeaders.ts";
 import { readValidatedQuery } from "../../../../services/readValidatedQuery.ts";
 import { readValidatedRequestBody } from "../../../../services/readValidatedRequestBody.ts";
@@ -80,6 +80,8 @@ export default defineHandler({
       contentType: jsonApiMediaType,
       schema: eventsCreateDocumentSchema,
     });
-    return publishEventHandler(readRequestContext(event), { headers, body });
+    const result = await publishEventHandler(readRequestContext(event), { headers, body });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

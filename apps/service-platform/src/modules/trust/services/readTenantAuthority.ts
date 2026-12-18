@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -13,12 +15,14 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
  * outside the organization, `403` for a member without it): the
  * certificate is public, whoever configures such a server needs it.
  */
-export async function readTenantAuthority(context: RequestContext): Promise<string> {
+export async function readTenantAuthority(context: RequestContext): Promise<IResult<string, RequestError>> {
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.view_directory" });
   const stored = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findTenantAuthority(transaction),
   });
-  return stored?.certificate ?? (await ensureTenantAuthority(context, tenantId)).certificate;
+  if (stored !== undefined) return ok(stored.certificate);
+  const authority = await ensureTenantAuthority(context, tenantId);
+  return authority.isOk ? ok(authority.value.certificate) : authority;
 }

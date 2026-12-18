@@ -1,5 +1,5 @@
 import type { ObjectReference } from "@fundusstack/authz";
-import type { EventAudience } from "@fundusstack/core";
+import { attempt, type EventAudience } from "@fundusstack/core";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -9,7 +9,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * principal of the tenant for `tenant`, the user or service account itself
  * for `user`, a member of the team or its subteams for `team`, and whoever
  * SpiceDB grants the permission on the resource (`<type>:<id>`) for
- * `permission`. A check SpiceDB refuses counts as no.
+ * `permission`. A check that fails counts as no, and is logged.
  */
 export async function isInAudience(context: RequestContext, entry: EventAudience): Promise<boolean> {
   if (entry.kind === "tenant") return true;
@@ -19,7 +19,10 @@ export async function isInAudience(context: RequestContext, entry: EventAudience
   const resource = entry.kind === "team" ? { type: "team", id: entry.id } : resourceOf(entry.resource);
   if (resource === undefined) return false;
   const permission = entry.kind === "team" ? "all_members" : entry.permission;
-  return hasResourcePermission(context, { resource, permission }).catch(() => false);
+  const allowed = await attempt(() => hasResourcePermission(context, { resource, permission }));
+  if (allowed.isOk) return allowed.value;
+  context.logger.warn("audience of an event not checked", { error: allowed.error });
+  return false;
 }
 
 /** Splits `<type>:<id>` at its first colon. */

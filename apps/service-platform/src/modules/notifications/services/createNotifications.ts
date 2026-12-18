@@ -1,4 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
@@ -22,23 +23,26 @@ import { receiversOf } from "./receiversOf.ts";
 export async function createNotifications(
   context: ApplicationContext,
   input: CreateNotificationsInput,
-): Promise<void> {
+): Promise<IResult<void, RequestError>> {
   const { event } = input;
   const product = serviceOfEventType(event.type);
-  if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) return;
+  if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) {
+    return ok(undefined);
+  }
   const template = await input.findNotificationTemplate(context, { product, eventType: event.type });
-  if (template === undefined) return;
-  if (!(await isProductEnabled(context, { tenantId: event.tenantId, product }))) return;
+  if (template === undefined) return ok(undefined);
+  if (!(await isProductEnabled(context, { tenantId: event.tenantId, product }))) return ok(undefined);
   const title = fillTemplate(template.title, event.data);
   const body = fillTemplate(template.body, event.data);
   const link = template.link === undefined ? null : fillLink(product, template.link, event.data);
   const userIds = await receiversOf(context, event);
+  if (!userIds.isOk) return userIds;
   const created = await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: (transaction) =>
       insertNotifications(
         transaction,
-        userIds.map((userId) => ({
+        userIds.value.map((userId) => ({
           id: createUuidV7(),
           userId,
           eventId: event.id,
@@ -50,4 +54,5 @@ export async function createNotifications(
       ),
   });
   await Promise.all(created.map((notification) => announceNotification(context, notification)));
+  return ok(undefined);
 }

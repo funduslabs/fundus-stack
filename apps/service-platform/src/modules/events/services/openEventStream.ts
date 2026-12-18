@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import { splitList } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
@@ -36,11 +37,14 @@ export async function openEventStream(
     tenantId,
     listener: (event) => {
       if (!matchesEventType(patterns, event.type)) return;
-      queue = queue
-        .then(async () => {
-          if (await reachesStream(context, event)) write(toServerSentEvent(event));
-        })
-        .catch(() => {});
+      queue = queue.then(async () => {
+        const reaches = await attempt(() => reachesStream(context, event));
+        if (!reaches.isOk) {
+          context.logger.warn("event not checked for a stream", { error: reaches.error });
+          return;
+        }
+        if (reaches.value) write(toServerSentEvent(event));
+      });
     },
   });
   let heartbeat: NodeJS.Timeout | undefined;
@@ -50,9 +54,10 @@ export async function openEventStream(
     stopListening();
   };
   const beat = async (): Promise<void> => {
-    const open = await input.isCredentialOpen(context).catch(() => false);
+    const open = await attempt(() => input.isCredentialOpen(context));
+    if (!open.isOk) context.logger.warn("credential of a stream not checked", { error: open.error });
     if (closed) return;
-    if (open) {
+    if (open.isOk && open.value) {
       write(": ping\n\n");
       return;
     }

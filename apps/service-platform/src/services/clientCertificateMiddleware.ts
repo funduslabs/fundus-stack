@@ -1,4 +1,5 @@
 import { FundusError } from "@fundusstack/core";
+import { toHttpError } from "@fundusstack/server";
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { Middleware } from "nitro/h3";
 import { z } from "zod";
@@ -52,5 +53,6 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
   const tenant = await findTenantById(context, { tenantId: body.data.tenantId });
   if (tenant?.status !== "active") throw new FundusError("not_found", "No such tenant.", { status: 404 });
   const certificate = await context.httpOperations.signTenantClientCertificate(context, body.data);
-  return Response.json({ certificate });
+  if (!certificate.isOk) throw toHttpError(certificate.error);
+  return Response.json({ certificate: certificate.value });
 };

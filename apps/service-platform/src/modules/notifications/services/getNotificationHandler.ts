@@ -4,7 +4,9 @@ import {
   createResourceDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetNotificationRequest } from "../interfaces/GetNotificationRequest.ts";
 import { toNotificationResource } from "./toNotificationResource.ts";
@@ -14,13 +16,15 @@ import { readNotification } from "./readNotification.ts";
 export async function getNotificationHandler(
   context: RequestContext,
   input: GetNotificationRequest,
-): Promise<OperationResult> {
-  const { notification, reader } = await readNotification(context, { notificationId: input.path.id });
+): Promise<IResult<OperationResult, RequestError>> {
+  const read = await readNotification(context, { notificationId: input.path.id });
+  if (!read.isOk) return read;
+  const { notification, reader } = read.value;
   const resource = toNotificationResource(notification, reader.language);
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     headers: { etag: computeEtag(resource) },
     document: createResourceDocument({ resource: applySparseFieldsets({ resource, fieldsets }) }),
-  };
+  });
 }
