@@ -59,10 +59,11 @@ async function refreshLockedProducts(
   const read = usePlatformConfig().products.map((config, index): RegisteredProduct => {
     const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
-      // The reason of a failed fetch quotes the error's message, so the error is logged instead.
+      // Neither the configured slug nor the reason, which quotes the manifest or an error's message, is
+      // logged (policy § 10.6 (1)); the operator reads both in the product's registry entry.
       context.logger.warn("a product manifest could not be used", {
-        product: config.slug,
-        ...(reading.error === undefined ? { reason: reading.reason } : { error: reading.error }),
+        status: reading.status,
+        ...(reading.error === undefined ? {} : { error: reading.error }),
       });
     }
     const outcome = registeredOutcomeOf({
@@ -103,6 +104,6 @@ function storedManifestOf(context: WorkContext, row: StoredProduct): (readonly [
     ? schemaFragmentProblemOf({ namespace: namespaceOf(row.slug), fragment: validated.data.schema })
     : "it no longer validates";
   if (validated.success && problem === undefined) return [[row.slug, validated.data]];
-  context.logger.warn("a stored product manifest is no longer used", { product: row.slug, reason: problem });
+  context.logger.warn("a stored product manifest is no longer used");
   return [];
 }

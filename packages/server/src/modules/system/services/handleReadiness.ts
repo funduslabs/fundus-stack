@@ -9,11 +9,14 @@ import { runReadinessCheck } from "./runReadinessCheck.ts";
  * `health-checks` `ready`, status `pass` and every check under `checks`.
  * Otherwise `503` with one error `unavailable` per failing check (its name
  * in `meta.check`) and every check under the document's `meta.checks`.
+ * Every failure is logged at `warn`.
  */
 export async function handleReadiness(
-  context: Pick<IServerApplication, "readinessChecks">,
+  context: Pick<IServerApplication, "readinessChecks" | "logger">,
 ): Promise<Response> {
-  const outcomes = await Promise.all(context.readinessChecks.map(runReadinessCheck));
+  const outcomes = await Promise.all(
+    context.readinessChecks.map((readinessCheck) => runReadinessCheck(readinessCheck, context.logger)),
+  );
   const checks = Object.fromEntries(
     context.readinessChecks.map((readinessCheck, index) => [readinessCheck.name, [outcomes[index]]]),
   );

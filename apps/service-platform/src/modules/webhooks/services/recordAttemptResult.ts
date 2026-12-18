@@ -5,6 +5,7 @@ import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { AttemptResultInput } from "../interfaces/AttemptResultInput.ts";
+import type { DeliveryAttemptRecord } from "../interfaces/DeliveryAttemptRecord.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { countSubscriptionFailure } from "../repositories/countSubscriptionFailure.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
@@ -23,7 +24,9 @@ const WORKER_ACTOR = { type: "system" } as const;
  * attempt after the backoff, or `dead` after `webhooks.maxAttempts`. A
  * failure counts against the subscription; at `webhooks.disableAfterFailures`
  * in a row it disables itself (`consecutive_failures`) and emits
- * `platform.webhook_subscription.disabled`.
+ * `platform.webhook_subscription.disabled`. A delivery that is `dead` is
+ * logged as an error, without its subscription's URL or the receiver's
+ * answer (policy § 10.4 (3)).
  *
  * @param context - The application, in the span of the attempt.
  * @param input - The delivery, its subscription, the claim and the outcome.
@@ -33,17 +36,33 @@ export async function recordAttemptResult(
   context: WorkContext,
   input: AttemptResultInput,
 ): Promise<IResult<void, IRequestError>> {
-  return runTenantTransaction(context, {
-    tenantId: input.target.delivery.tenantId,
+  const { delivery } = input.target;
+  const recorded = await runTenantTransaction(context, {
+    tenantId: delivery.tenantId,
     work: (transaction) => recordAttempt(transaction, input),
   });
+  if (!recorded.isOk) return recorded;
+  if (recorded.value === "dead") {
+    context.logger.error("tenant webhook delivery is dead", {
+      deliveryId: delivery.id,
+      tenantId: delivery.tenantId,
+      eventType: delivery.eventType,
+      responseStatus: input.outcome.responseStatus,
+      ...(input.outcome.cause === undefined ? {} : { error: input.outcome.cause }),
+    });
+  }
+  return ok(undefined);
 }
 
-/** Records the attempt in the transaction and counts or resets the failures of the locked subscription. */
+/**
+ * Records the attempt in the transaction and counts or resets the failures
+ * of the locked subscription; tells the status it recorded, none when the
+ * claim was taken over.
+ */
 async function recordAttempt(
   transaction: TenantTransaction,
   input: AttemptResultInput,
-): Promise<IResult<void, IRequestError>> {
+): Promise<IResult<DeliveryAttemptRecord["status"] | undefined, IRequestError>> {
   const { delivery } = input.target;
   const { claimToken, outcome } = input;
   const subscriptionId = input.target.subscription.id;
@@ -51,20 +70,23 @@ async function recordAttempt(
   const succeeded = outcome.error === null;
   const attempts = delivery.attempts + 1;
   const retry = !succeeded && attempts < usePlatformConfig().webhooks.maxAttempts;
+  const status = succeeded ? "succeeded" : retry ? "failed" : "dead";
   const recorded = await recordDeliveryAttempt(transaction, {
     deliveryId: delivery.id,
     claimToken,
-    status: succeeded ? "succeeded" : retry ? "failed" : "dead",
+    status,
     responseStatus: outcome.responseStatus,
     error: outcome.error,
     nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
   });
-  if (!recorded || subscription === undefined) return ok(undefined);
+  if (!recorded) return ok(undefined);
+  if (subscription === undefined) return ok(status);
   if (succeeded) {
     await resetSubscriptionFailures(transaction, { subscriptionId });
-    return ok(undefined);
+    return ok(status);
   }
-  return countFailure(transaction, subscription);
+  const counted = await countFailure(transaction, subscription);
+  return counted.isOk ? ok(status) : counted;
 }
 
 /** Counts a failure against the subscription and disables it at `webhooks.disableAfterFailures` in a row. */

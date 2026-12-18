@@ -2,8 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { StartStep } from "../interfaces/StartStep.ts";
 
 /**
- * Whether a start step has completed, for a readiness check: `err` with the
- * reason of its last attempt while it has not.
+ * Whether a start step has completed, for a readiness check: `err` while it
+ * has not. Why its last attempt failed is in the log, not in the detail,
+ * which anyone who asks sees (policy § 10.6 (3)).
  *
  * @param step - The start step.
  * @param description - What the step does, for the reason.
@@ -11,6 +12,5 @@ import type { StartStep } from "../interfaces/StartStep.ts";
  */
 export function stepDoneOf(step: StartStep, description: string): IResult<void, { readonly detail: string }> {
   if (step.done) return ok(undefined);
-  const reason = step.lastError === undefined ? "" : `: ${step.lastError}`;
-  return err({ detail: `${description} not done yet${reason}` });
+  return err({ detail: `${description} not done yet` });
 }
