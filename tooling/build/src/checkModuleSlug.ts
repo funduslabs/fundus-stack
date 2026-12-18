@@ -6,9 +6,6 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 /** Reserved for the platform as slug, namespace and event prefix. */
 const PLATFORM_SLUG = "platform";
 
-/** Module Federation name of the host `app-platform`. */
-export const HOST_NAME = "fundus_platform";
-
 /** A module slug, checked: kebab-case and not the platform's; `invalid_config` otherwise. */
 export function checkModuleSlug(slug: string): IResult<string, IError<"invalid_config">> {
   if (!SLUG_PATTERN.test(slug)) {

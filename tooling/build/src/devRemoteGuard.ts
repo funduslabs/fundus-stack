@@ -1,0 +1,34 @@
+import type { DevRemote } from "./DevRemote.ts";
+import type { ServerSetup } from "./ServerSetup.ts";
+
+/** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */
+const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
+
+/**
+ * Checks module asset requests before any built-in middleware (the proxy
+ * among them) sees them, like the platform does: only `GET` and `HEAD` of
+ * normalized paths, and without cookies or authorisation headers.
+ */
+export function devRemoteGuard(remotes: DevRemote[]): ServerSetup {
+  return ({ server }) => {
+    server.middlewares.use((request, response, next) => {
+      const path = (request.url ?? "").split("?")[0] ?? "";
+      if (!remotes.some(({ prefix }) => path.startsWith(prefix))) {
+        next();
+        return;
+      }
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        response.writeHead(405, { allow: "GET, HEAD" }).end();
+        return;
+      }
+      if (NON_NORMALIZED_PATH.test(path)) {
+        response.writeHead(400).end();
+        return;
+      }
+      delete request.headers.cookie;
+      delete request.headers.authorization;
+      delete request.headers["proxy-authorization"];
+      next();
+    });
+  };
+}
