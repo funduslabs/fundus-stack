@@ -101,7 +101,7 @@ in the log.
 
 ## Log entries
 
-Behind a trusted proxy (`server.trustedProxies`), the client address is the last address of `X-Forwarded-For` that is
+Behind a trusted proxy (`server.trustedProxies`: addresses, or networks in CIDR notation such as `10.0.0.0/8`), the client address is the last address of `X-Forwarded-For` that is
 not a trusted proxy, and the scheme of `RequestFields.url` is that of `X-Forwarded-Proto` (`http` or `https`): the
 proxy, such as `service-gateway` over mutual TLS, knows the scheme the client used. Both headers of any other peer are
 ignored.
