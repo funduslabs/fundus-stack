@@ -423,16 +423,6 @@
       }
     },
     {
-      "files": [
-        "packages/testing/src/services/defineFakePlatformSteps.ts",
-        "packages/testing/src/services/postRelationshipUpdates.ts",
-        "packages/testing/src/services/startFakePlatform.ts"
-      ],
-      "rules": {
-        "max-lines": "off"
-      }
-    },
-    {
       "files": ["packages/*/src/generated/**", "tooling/*/src/generated/**"],
       "rules": {
         "max-lines": "off"
