@@ -400,7 +400,8 @@
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
-        "packages/secrets/src/**"
+        "packages/secrets/src/**",
+        "packages/static-server/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
