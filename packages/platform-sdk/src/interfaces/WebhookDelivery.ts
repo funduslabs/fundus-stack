@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 
 /** One delivery of an event to a subscription (`webhook-deliveries`): status, attempts and the last response. */
 export type WebhookDelivery = { readonly id: string } & Readonly<

@@ -393,7 +393,7 @@ not the documented body is `internal` (`502`).
 
 ## Types
 
-`src/openapi/v1.ts` is generated, never edited:
+`src/generated/v1.ts` is generated, never edited:
 `pnpm --filter @fundusstack/platform-sdk openapi:export` regenerates it from
 the snapshot, and `pnpm openapi:check` fails when it is out of date.
 

@@ -19,7 +19,7 @@
       ]
     },
     "packages/platform-sdk": {
-      "ignore": ["src/openapi/v1.ts"]
+      "ignore": ["src/generated/v1.ts"]
     },
     "packages/ui": {
       "entry": ["playwright.config.ts", "test/**/*.spec.ts"],

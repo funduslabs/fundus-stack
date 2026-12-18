@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 
 /** A permission (`permissions`): its id (`<slug>.<name>`, e.g. `mcp-gateway.use`) and attributes. */
 export type Permission = { readonly id: string } & Readonly<components["schemas"]["PermissionsAttributes"]>;
