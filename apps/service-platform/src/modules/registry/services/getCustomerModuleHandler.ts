@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetCustomerModuleRequest } from "../interfaces/GetCustomerModuleRequest.ts";
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
@@ -10,11 +16,14 @@ import { readCustomerModule } from "./readCustomerModule.ts";
 export async function getCustomerModuleHandler(
   context: RequestContext,
   input: GetCustomerModuleRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const customerModule = await readCustomerModule(context, { customerModuleId: input.path.id });
-  return createResourceResult({
-    status: 200,
-    resource: toCustomerModuleResource(customerModule),
-    fieldsets: parseFieldsets(input.query),
-  });
+  if (!customerModule.isOk) return customerModule;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toCustomerModuleResource(customerModule.value),
+      fieldsets: parseFieldsets(input.query),
+    }),
+  );
 }

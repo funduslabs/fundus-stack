@@ -1,29 +1,30 @@
-import { parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import type { IResult } from "@fundusstack/core";
+import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CustomerModule } from "../interfaces/CustomerModule.ts";
 import type { ListCustomerModulesQuery } from "../interfaces/ListCustomerModulesQuery.ts";
 import { customerModuleSortValueOf } from "./customerModuleSortValueOf.ts";
 import { listCustomerModuleRows } from "../repositories/listCustomerModuleRows.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 
 /**
  * Lists the organization's customer modules, filtered by status, sorted
  * and paged; by default in the order of registration. Needs `platform.manage_modules` (else `403`).
+ *
+ * @param context - The request context.
+ * @param query - The filters, the sort and the page.
+ * @returns The page, or why the list was refused.
  */
 export async function listCustomerModules(
   context: RequestContext,
   query: ListCustomerModulesQuery,
-): Promise<ListPage<CustomerModule>> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_modules" }));
+): Promise<IResult<ListPage<CustomerModule>, RequestError>> {
+  const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
+  if (!tenantId.isOk) return tenantId;
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
-    tenantId,
+    tenantId: tenantId.value,
     work: (transaction) =>
       readListPage({
         query,

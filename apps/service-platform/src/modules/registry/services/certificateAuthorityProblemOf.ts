@@ -1,3 +1,4 @@
+import { attemptSync } from "@fundusstack/core";
 import { X509Certificate } from "node:crypto";
 
 /** One PEM block of a certificate. */
@@ -18,12 +19,9 @@ export function certificateAuthorityProblemOf(pem: string): string | undefined {
   if (pem.replace(CERTIFICATE_BLOCK, "").trim() !== "") return "The value holds more than PEM certificates.";
   if (blocks.length > MAX_CERTIFICATES) return `The value holds more than ${MAX_CERTIFICATES} certificates.`;
   for (const [index, block] of blocks.entries()) {
-    let certificate: X509Certificate;
-    try {
-      certificate = new X509Certificate(block);
-    } catch {
-      return `Certificate ${index + 1} cannot be read.`;
-    }
+    const parsed = attemptSync(() => new X509Certificate(block));
+    if (!parsed.isOk) return `Certificate ${index + 1} cannot be read.`;
+    const certificate = parsed.value;
     if (!certificate.ca) return `Certificate ${index + 1} is not a certificate authority.`;
     if (Date.parse(certificate.validTo) < Date.now()) return `Certificate ${index + 1} has expired.`;
   }

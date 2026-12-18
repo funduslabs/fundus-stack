@@ -1,13 +1,13 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `409` `customer_module_slug_taken` of a slug another customer
  * module of the organization has.
  */
-export function customerModuleSlugTakenError(): FundusError {
-  return new FundusError(
-    "customer_module_slug_taken",
-    "Another customer module of the organization has this slug.",
-    { status: 409, details: { source: { pointer: "/data/attributes/slug" } } },
-  );
+export function customerModuleSlugTakenError(): RequestError {
+  return {
+    code: "customer_module_slug_taken",
+    detail: "Another customer module of the organization has this slug.",
+    source: { pointer: "/data/attributes/slug" },
+  };
 }

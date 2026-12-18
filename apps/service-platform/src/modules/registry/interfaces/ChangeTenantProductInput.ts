@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { ActiveUsersCounter } from "./ActiveUsersCounter.ts";
 import type { TenantProductsUpdateDocument } from "./TenantProductsUpdateDocument.ts";
@@ -17,10 +19,10 @@ export interface ChangeTenantProductInput {
   /** Counts the active users of an enabled product. */
   readonly countActiveUsers: ActiveUsersCounter;
   /**
-   * Throws when the tenant of the transaction must not be changed any more,
+   * Fails when the tenant of the transaction must not be changed any more,
    * and holds it until the transaction ends.
    */
-  readonly assertChangeable: (transaction: TenantTransaction) => Promise<void>;
-  /** Throws unless the tenant of the transaction is in a state whose data may be deleted. */
-  readonly assertDeletable: (transaction: TenantTransaction) => Promise<void>;
+  readonly assertChangeable: (transaction: TenantTransaction) => Promise<IResult<void, RequestError>>;
+  /** Fails unless the tenant of the transaction is in a state whose data may be deleted. */
+  readonly assertDeletable: (transaction: TenantTransaction) => Promise<IResult<void, RequestError>>;
 }

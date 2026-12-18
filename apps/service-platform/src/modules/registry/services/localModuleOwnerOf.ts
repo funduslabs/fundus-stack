@@ -1,0 +1,28 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import type { LocalModuleOwner } from "../interfaces/LocalModuleOwner.ts";
+import { localModuleUserOf } from "./localModuleUserOf.ts";
+
+/**
+ * The tenant and the user of a request on local modules, after the checks
+ * every such operation makes: the caller holds `platform.develop_modules`
+ * (else `403` `permission_missing`) and is a signed-in user (else `403`
+ * `forbidden`, `localModuleUserOf`).
+ *
+ * @param context - The request context.
+ * @returns The tenant and the user, or why the request is refused.
+ */
+export async function localModuleOwnerOf(
+  context: RequestContext,
+): Promise<IResult<LocalModuleOwner, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  if (!permitted.isOk) return permitted;
+  const userId = localModuleUserOf(context);
+  if (!userId.isOk) return userId;
+  return ok({ tenantId: tenant.value.id, userId: userId.value });
+}

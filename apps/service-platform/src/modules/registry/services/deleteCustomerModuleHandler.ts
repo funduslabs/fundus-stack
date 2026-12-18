@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteCustomerModuleRequest } from "../interfaces/DeleteCustomerModuleRequest.ts";
 import { deleteCustomerModule } from "./deleteCustomerModule.ts";
@@ -9,10 +10,11 @@ import { deleteCustomerModule } from "./deleteCustomerModule.ts";
 export async function deleteCustomerModuleHandler(
   context: RequestContext,
   input: DeleteCustomerModuleRequest,
-): Promise<OperationResult> {
-  await deleteCustomerModule(context, {
+): Promise<IResult<OperationResult, RequestError>> {
+  const done = await deleteCustomerModule(context, {
     customerModuleId: input.path.id,
     ifMatch: input.headers["if-match"],
   });
-  return { status: 204 };
+  if (!done.isOk) return done;
+  return ok({ status: 204 });
 }

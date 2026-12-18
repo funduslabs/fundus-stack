@@ -1,6 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
-import { readValidatedPath } from "../../../../../services/readValidatedPath.ts";
-import { readValidatedQuery } from "../../../../../services/readValidatedQuery.ts";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery, toHttpError } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../services/operationResponses.ts";
@@ -9,7 +7,6 @@ import { gatewayRoutePathSchema } from "../../../../../modules/registry/schemas/
 import { gatewayRoutesDocumentSchema } from "../../../../../modules/registry/schemas/gatewayRoutesDocumentSchema.ts";
 import { getGatewayRouteHandler } from "../../../../../modules/registry/services/getGatewayRouteHandler.ts";
 import { getGatewayRouteQuerySchema } from "../../../../../modules/registry/schemas/getGatewayRouteQuerySchema.ts";
-import { orThrowHttpError } from "../../../../../services/orThrowHttpError.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -53,8 +50,14 @@ export default defineHandler({
     }),
   ],
   handler: async (event) => {
+    const context = readRequestContext(event);
+    if (!context.isOk) throw toHttpError(context.error);
     const path = await readValidatedPath(event, gatewayRoutePathSchema);
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: getGatewayRouteQuerySchema });
-    return getGatewayRouteHandler(orThrowHttpError(readRequestContext(event)), { path, query });
+    if (!query.isOk) throw toHttpError(query.error);
+    const result = await getGatewayRouteHandler(context.value, { path: path.value, query: query.value });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

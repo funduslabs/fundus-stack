@@ -1,5 +1,5 @@
-import { isUuid } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { isUuid, ok } from "@fundusstack/core";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
@@ -12,24 +12,26 @@ import { queuePublisherChange } from "./queuePublisherChange.ts";
  * events is deleted and `platform.customer_service.updated` is emitted.
  */
 export const unlinkDeletedServiceAccount: EventConsumer = async (context, event) => {
-  if (event.type !== "platform.service_account.deleted") return;
+  if (event.type !== "platform.service_account.deleted") return ok(undefined);
   const { serviceAccountId } = event.data as { readonly serviceAccountId?: unknown };
-  if (typeof serviceAccountId !== "string" || !isUuid(serviceAccountId)) return;
-  await withTenantTransaction(context, {
+  if (typeof serviceAccountId !== "string" || !isUuid(serviceAccountId)) return ok(undefined);
+  return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const current = await findCustomerServiceOfAccount(transaction, { serviceAccountId });
-      if (current === undefined) return;
-      await updateCustomerServiceRow(transaction, {
+      if (current === undefined) return ok(undefined);
+      const updated = await updateCustomerServiceRow(transaction, {
         customerServiceId: current.id,
         changes: { serviceAccountId: null },
       });
+      if (!updated.isOk) return updated;
       await queuePublisherChange(transaction, { from: serviceAccountId, to: null });
       await emitEvent(transaction, {
         type: "platform.customer_service.updated",
         actor: event.actor,
         data: { customerServiceId: current.id, slug: current.slug, changed: ["serviceAccount"] },
       });
+      return ok(undefined);
     },
   });
 };

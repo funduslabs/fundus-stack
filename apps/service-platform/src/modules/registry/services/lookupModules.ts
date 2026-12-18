@@ -1,3 +1,5 @@
+import { type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -5,7 +7,6 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ModuleLookupAnswer } from "../../../interfaces/ModuleLookupAnswer.ts";
 import { listEnabledLocalModuleRows } from "../repositories/listEnabledLocalModuleRows.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * The modules of the request's tenant and the active local modules of its
@@ -14,21 +15,32 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * A local module counts only for a user who holds `platform.develop_modules`
  * now, so that a revoked right ends it at once. It checks no permission to
  * answer; the caller (the lookup middleware) has authenticated the request.
+ *
+ * @param context - The request context with the tenant and the principal.
+ * @returns The answer, or why it could not be read.
  */
-export async function lookupModules(context: RequestContext): Promise<ModuleLookupAnswer> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+export async function lookupModules(
+  context: RequestContext,
+): Promise<IResult<ModuleLookupAnswer, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
   const modules = await modulesOfTenant(context, { tenantId });
   const principal = context.principal;
+  const developer =
+    principal?.type === "user"
+      ? await hasTenantPermission(context, { permission: "platform.develop_modules" })
+      : ok(false);
+  if (!developer.isOk) return developer;
   const localRows =
-    principal?.type === "user" &&
-    orThrowHttpError(await hasTenantPermission(context, { permission: "platform.develop_modules" }))
+    principal?.type === "user" && developer.value
       ? await withTenantTransaction(context, {
           tenantId,
           work: (transaction) => listEnabledLocalModuleRows(transaction, { userId: principal.id }),
         })
       : [];
-  return {
+  return ok({
     modules: modules.map((module) => ({ slug: module.slug, source: module.source, url: module.url })),
     localModules: localRows.map((row) => ({ slug: row.slug, url: row.url })),
-  };
+  });
 }

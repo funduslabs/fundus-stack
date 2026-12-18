@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { CreateCustomerServiceRequest } from "../interfaces/CreateCustomerServiceRequest.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
@@ -10,12 +11,13 @@ import { createCustomerService } from "./createCustomerService.ts";
 export async function createCustomerServiceHandler(
   context: RequestContext,
   input: CreateCustomerServiceRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const { attributes, relationships } = input.body.data;
   const serviceAccountId = relationships?.serviceAccount?.data?.id;
   const created = await createCustomerService(context, {
     ...attributes,
     ...(serviceAccountId === undefined ? {} : { serviceAccountId }),
   });
-  return createResourceResult({ status: 201, resource: toCustomerServiceResource(created) });
+  if (!created.isOk) return created;
+  return ok(createResourceResult({ status: 201, resource: toCustomerServiceResource(created.value) }));
 }

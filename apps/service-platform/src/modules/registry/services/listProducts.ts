@@ -1,6 +1,5 @@
-import { pageRowsInMemory } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { type ListPage, pageRowsInMemory, readListPage, type RequestError } from "@fundusstack/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -9,7 +8,6 @@ import { productSortValueOf } from "./productSortValueOf.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 import { productViewsOf } from "./productViewsOf.ts";
 import { usableProductsOf } from "./usableProductsOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Lists the products of the installation by name, each with whether it is
@@ -18,28 +16,44 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * no member. `filter[enabled]` keeps the enabled products (or, `false`, the
  * others); `filter[usable]` those the caller may use (`isProductUsable`),
  * or the others.
+ *
+ * @param context - The request context.
+ * @param query - The filters, the sort and the page.
+ * @returns The page, or why the list was refused.
  */
 export async function listProducts(
   context: RequestContext,
   query: ListProductsQuery,
-): Promise<ListPage<ProductView>> {
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.view_directory" }));
-  const views = await usableProductsOf(context, await productViewsOf(context));
-  const kept = await Promise.all(
-    views.map(
-      async (view) =>
-        (query["filter[enabled]"] === undefined || view.enabled === query["filter[enabled]"]) &&
-        (query["filter[usable]"] === undefined ||
-          (await isProductUsable(context, view)) === query["filter[usable]"]),
-    ),
-  );
-  const rows = views.filter((_view, index) => kept[index] === true);
+): Promise<IResult<ListPage<ProductView>, RequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
+  if (!permitted.isOk) return permitted;
+  const views = await productViewsOf(context);
+  if (!views.isOk) return views;
+  const usable = await usableProductsOf(context, views.value);
+  if (!usable.isOk) return usable;
+  const rows = await filteredProductsOf(context, { views: usable.value, query });
+  if (!rows.isOk) return rows;
   return readListPage({
     query,
     sortable: ["name"],
     defaultSort: [{ field: "name", direction: "ascending" }],
     timestampFields: [],
-    readRows: async (request) => pageRowsInMemory({ rows, request, valueOf: productSortValueOf }),
+    readRows: async (request) => pageRowsInMemory({ rows: rows.value, request, valueOf: productSortValueOf }),
     valueOf: productSortValueOf,
   });
+}
+
+/** The products that pass `filter[enabled]` and `filter[usable]`. */
+async function filteredProductsOf(
+  context: RequestContext,
+  input: { readonly views: readonly ProductView[]; readonly query: ListProductsQuery },
+): Promise<IResult<ProductView[], RequestError>> {
+  const enabled = input.query["filter[enabled]"];
+  const usable = input.query["filter[usable]"];
+  const views = input.views.filter((view) => enabled === undefined || view.enabled === enabled);
+  if (usable === undefined) return ok(views);
+  const checked = await Promise.all(views.map((view) => isProductUsable(context, view)));
+  const failed = checked.find((result) => !result.isOk);
+  if (failed !== undefined && !failed.isOk) return failed;
+  return ok(views.filter((_view, index) => checked[index]?.isOk === true && checked[index].value === usable));
 }

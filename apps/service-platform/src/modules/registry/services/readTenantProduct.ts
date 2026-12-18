@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ReadTenantProductInput } from "../interfaces/ReadTenantProductInput.ts";
 import type { TenantProductView } from "../interfaces/TenantProductView.ts";
@@ -9,19 +10,24 @@ import { withActiveUsers } from "./withActiveUsers.ts";
  * Reads one product of the installation for a tenant (operators): whether
  * it is enabled and, if it is, how many active users hold `<slug>.use`. An
  * unknown product is `404`; the caller checked the tenant.
+ *
+ * @param context - The request context.
+ * @param input - The tenant, the product and the counter of its users.
+ * @returns The product, or why it is not answered.
  */
 export async function readTenantProduct(
   context: RequestContext,
   input: ReadTenantProductInput,
-): Promise<TenantProductView> {
+): Promise<IResult<TenantProductView, RequestError>> {
   const view = (await tenantProductViewsOf(context, { tenantId: input.tenantId })).find(
     (candidate) => candidate.product.slug === input.product,
   );
-  if (view === undefined) throw new FundusError("not_found", "The product does not exist.", { status: 404 });
-  const [counted] = await withActiveUsers({
+  if (view === undefined) return err({ code: "not_found", detail: "The product does not exist." });
+  const counted = await withActiveUsers({
     tenantId: input.tenantId,
     views: [view],
     countActiveUsers: input.countActiveUsers,
   });
-  return counted ?? view;
+  if (!counted.isOk) return counted;
+  return ok(counted.value[0] ?? view);
 }

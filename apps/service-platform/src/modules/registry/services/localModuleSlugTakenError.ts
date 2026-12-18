@@ -1,12 +1,13 @@
-import { FundusError } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 
 /**
  * The `409` `local_module_slug_taken` of a slug another local module of the
  * same user has.
  */
-export function localModuleSlugTakenError(): FundusError {
-  return new FundusError("local_module_slug_taken", "You already have a local module with this slug.", {
-    status: 409,
-    details: { source: { pointer: "/data/attributes/slug" } },
-  });
+export function localModuleSlugTakenError(): RequestError {
+  return {
+    code: "local_module_slug_taken",
+    detail: "You already have a local module with this slug.",
+    source: { pointer: "/data/attributes/slug" },
+  };
 }

@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateGatewayRouteRequest } from "../interfaces/UpdateGatewayRouteRequest.ts";
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
@@ -11,11 +12,12 @@ import { updateGatewayRoute } from "./updateGatewayRoute.ts";
 export async function updateGatewayRouteHandler(
   context: RequestContext,
   input: UpdateGatewayRouteRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const gatewayRoute = await updateGatewayRoute(context, {
     gatewayRouteId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toGatewayRouteResource(gatewayRoute) });
+  if (!gatewayRoute.isOk) return gatewayRoute;
+  return ok(createResourceResult({ status: 200, resource: toGatewayRouteResource(gatewayRoute.value) }));
 }

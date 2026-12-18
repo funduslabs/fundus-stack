@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListLocalModulesRequest } from "../interfaces/ListLocalModulesRequest.ts";
@@ -15,10 +17,12 @@ import { listLocalModules } from "./listLocalModules.ts";
 export async function listLocalModulesHandler(
   context: RequestContext,
   input: ListLocalModulesRequest,
-): Promise<OperationResult> {
-  const page = await listLocalModules(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listLocalModules(context, input.query);
+  if (!listed.isOk) return listed;
+  const page = listed.value;
   const fieldsets = parseFieldsets(input.query);
-  return {
+  return ok({
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((localModule) =>
@@ -28,5 +32,5 @@ export async function listLocalModulesHandler(
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
-  };
+  });
 }

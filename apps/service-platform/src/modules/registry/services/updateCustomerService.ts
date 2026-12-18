@@ -1,29 +1,25 @@
-import { computeEtag, toHttpError } from "@fundusstack/server";
-import { assertDocumentId } from "../../../services/assertDocumentId.ts";
-import { assertIfMatch } from "../../../services/assertIfMatch.ts";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { checkDocumentId, checkIfMatch, computeEtag, type RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceChange } from "../interfaces/CustomerServiceChange.ts";
 import type { UpdateCustomerServiceInput } from "../interfaces/UpdateCustomerServiceInput.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
-import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { lockCustomerServiceAccounts } from "../repositories/lockCustomerServiceAccounts.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";
 import { assertCustomerServiceAccount } from "./assertCustomerServiceAccount.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
-import { customerServiceAccountTakenError } from "./customerServiceAccountTakenError.ts";
+import { claimCustomerServiceAccount } from "./claimCustomerServiceAccount.ts";
 import { customerServiceChangesOf } from "./customerServiceChangesOf.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 
 /**
  * Changes the name, the URL, the certificate authority, the status or the service
@@ -34,53 +30,68 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * used `422`, a stale `If-Match` `412`. The service account is checked as
  * at registration (`assertCustomerServiceAccount`); the one before loses the
  * right to deliver events.
+ *
+ * @param context - The request context.
+ * @param input - The service, the update document and `If-Match`.
+ * @returns The service as stored, or why the change was refused.
  */
 export async function updateCustomerService(
   context: RequestContext,
   input: UpdateCustomerServiceInput,
-): Promise<CustomerService> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
+): Promise<IResult<CustomerService, RequestError>> {
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
-  assertDocumentId({ documentId: input.document.data.id, resourceId: input.customerServiceId });
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_services" }));
-  assertCustomerServiceTarget(context, data.attributes ?? {});
-  if (serviceAccountId !== undefined) await assertCustomerServiceAccount(context, { serviceAccountId });
-  const change = await withTenantTransaction(context, {
-    tenantId,
-    work: async (transaction): Promise<CustomerServiceChange> => {
-      if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);
-      const current = await lockCustomerService(transaction, input);
-      if (current === undefined) return { kind: "not_found" };
-      assertIfMatch({
-        ifMatch: input.ifMatch,
-        currentEtag: computeEtag(toCustomerServiceResource(current)),
-      });
-      const plan = customerServiceChangesOf(current, data);
-      if (plan.changed.length === 0) return { kind: "done", customerService: current };
-      if (serviceAccountId !== undefined && plan.changed.includes("serviceAccount")) {
-        if ((await findCustomerServiceOfAccount(transaction, { serviceAccountId })) !== undefined) {
-          throw customerServiceAccountTakenError();
-        }
-      }
-      const customerService = await updateCustomerServiceRow(transaction, {
-        customerServiceId: current.id,
-        changes: plan.changes,
-      });
-      await queuePublisherChange(transaction, {
-        from: current.serviceAccountId,
-        to: customerService.serviceAccountId,
-      });
-      await emitEvent(transaction, {
-        type: "platform.customer_service.updated",
-        actor: principalActorOf(context),
-        data: { customerServiceId: current.id, slug: current.slug, changed: plan.changed },
-      });
-      await reserveQueuedRelationships(transaction);
-      return { kind: "done", customerService };
-    },
+  const document = checkDocumentId({ documentId: data.id, resourceId: input.customerServiceId });
+  if (!document.isOk) return document;
+  const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
+  if (!tenantId.isOk) return tenantId;
+  const target = assertCustomerServiceTarget(context, data.attributes ?? {});
+  if (!target.isOk) return target;
+  if (serviceAccountId !== undefined) {
+    const account = await assertCustomerServiceAccount(context, { serviceAccountId });
+    if (!account.isOk) return account;
+  }
+  const customerService = await runTenantTransaction(context, {
+    tenantId: tenantId.value,
+    work: (transaction) => changeCustomerService(context, transaction, input),
   });
-  if (change.kind === "not_found") throw toHttpError(notFoundError("The customer service"));
-  await applyQueuedRelationships(context, { tenantId });
-  return change.customerService;
+  if (!customerService.isOk) return customerService;
+  await applyQueuedRelationships(context, { tenantId: tenantId.value });
+  return customerService;
+}
+
+/** The change in the transaction of the tenant. */
+async function changeCustomerService(
+  context: RequestContext,
+  transaction: TenantTransaction,
+  input: UpdateCustomerServiceInput,
+): Promise<IResult<CustomerService, RequestError>> {
+  const { data } = input.document;
+  const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
+  if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);
+  const current = await lockCustomerService(transaction, input);
+  if (current === undefined) return err(notFoundError("The customer service"));
+  const currentEtag = computeEtag(toCustomerServiceResource(current));
+  const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
+  if (!fresh.isOk) return fresh;
+  const plan = customerServiceChangesOf(current, data);
+  if (plan.changed.length === 0) return ok(current);
+  if (plan.changed.includes("serviceAccount")) {
+    const claimed = await claimCustomerServiceAccount(transaction, serviceAccountId);
+    if (!claimed.isOk) return claimed;
+  }
+  const changes = plan.changes;
+  const updated = await updateCustomerServiceRow(transaction, { customerServiceId: current.id, changes });
+  if (!updated.isOk) return updated;
+  await queuePublisherChange(transaction, {
+    from: current.serviceAccountId,
+    to: updated.value.serviceAccountId,
+  });
+  await emitEvent(transaction, {
+    type: "platform.customer_service.updated",
+    actor: principalActorOf(context),
+    data: { customerServiceId: current.id, slug: current.slug, changed: plan.changed },
+  });
+  await reserveQueuedRelationships(transaction);
+  return updated;
 }
