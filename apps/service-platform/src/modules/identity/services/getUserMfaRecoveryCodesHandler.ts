@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRecoveryCodesRequest.ts";
 
 /**
- * `GET /auth/mfa-factors/{id}/codes`: how many recovery
+ * `GET /auth/mfa-factors/{id}/recovery-codes`: how many recovery
  * codes of the app are left.
  *
  * @param context - The context of the request.

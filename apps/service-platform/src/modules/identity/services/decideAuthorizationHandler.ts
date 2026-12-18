@@ -6,7 +6,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DecideAuthorizationRequest } from "../interfaces/DecideAuthorizationRequest.ts";
 
 /**
- * `POST /auth/authorizations/{id}/decision`: approves or denies; the
+ * `POST /auth/authorizations/{id}/decide`: approves or denies; the
  * browser goes on to `meta.redirectUri`.
  *
  * @param context - The request.

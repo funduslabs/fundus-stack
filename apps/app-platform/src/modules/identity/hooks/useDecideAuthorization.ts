@@ -7,7 +7,7 @@ import { sendJsonApi } from "../services/sendJsonApi.ts";
 
 /**
  * Approves or denies a pending authorization
- * (`POST /auth/authorizations/{id}/decision`) and answers where the
+ * (`POST /auth/authorizations/{id}/decide`) and answers where the
  * browser goes: the application's `redirect_uri` with the code, or with
  * `error=access_denied`. It must be the callback the consent screen showed,
  * so the browser never goes elsewhere; any other answer fails.
@@ -22,7 +22,7 @@ export function useDecideAuthorization(
     mutationFn: async ({ authorization, isApproved }) => {
       const document = await sendJsonApi<IAuthorizationDocument>(fetch, {
         method: "POST",
-        path: `/auth/authorizations/${encodeURIComponent(authorization.id)}/decision`,
+        path: `/auth/authorizations/${encodeURIComponent(authorization.id)}/decide`,
         body: { data: { type: "authorization-decisions", attributes: { approved: isApproved } } },
       });
       const redirectUri = document?.meta?.redirectUri;

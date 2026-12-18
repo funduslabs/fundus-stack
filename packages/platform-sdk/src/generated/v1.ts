@@ -120,7 +120,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/auth/authorizations/{id}/decision": {
+  "/api/platform/v1/auth/authorizations/{id}/decide": {
     parameters: {
       query?: never;
       header?: never;
@@ -184,7 +184,7 @@ export interface paths {
      * Stop a service from acting for you
      * @description Deletes the delegation and its SpiceDB relationships before it answers, so the `jwt-bearer` grant refuses the service at once. A JWT it got before stays valid until its `exp`, at most 60 seconds. Another user's delegation is 404.
      */
-    delete: operations["revokeDelegation"];
+    delete: operations["deleteDelegation"];
     options?: never;
     head?: never;
     patch?: never;
@@ -330,7 +330,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/auth/mfa-factors/{id}/codes": {
+  "/api/platform/v1/auth/mfa-factors/{id}/recovery-codes": {
     parameters: {
       query?: never;
       header?: never;
@@ -340,11 +340,27 @@ export interface paths {
     /** Count the unused recovery codes of an authenticator app */
     get: operations["getUserMfaRecoveryCodes"];
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/auth/mfa-factors/{id}/regenerate-recovery-codes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
     /**
      * Generate new recovery codes for an authenticator app
      * @description Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.
      */
-    post: operations["regenerateUserMfaRecoveryCodes"];
+    post: operations["regenerateRecoveryCodesMfaFactor"];
     delete?: never;
     options?: never;
     head?: never;
@@ -457,7 +473,7 @@ export interface paths {
      *     (RFC 6749 §3.1). Codes are valid for 60 seconds, single use and
      *     bound to the client, `redirect_uri`, the PKCE challenge, `resource`,
      *     `nonce` and the session. Consents are recorded at
-     *     `POST /auth/authorizations/{id}/decision`, so this operation emits
+     *     `POST /auth/authorizations/{id}/decide`, so this operation emits
      *     no event.
      */
     get: operations["authorize"];
@@ -748,7 +764,7 @@ export interface paths {
      * Enrol an authenticator app during sign-in
      * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
-    post: operations["enrollSignInMfa"];
+    post: operations["enrollMfaSignIn"];
     delete?: never;
     options?: never;
     head?: never;
@@ -768,7 +784,7 @@ export interface paths {
      * Send a new email code
      * @description Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the operator address.
      */
-    post: operations["resendSignInCode"];
+    post: operations["resendCodeSignIn"];
     delete?: never;
     options?: never;
     head?: never;
@@ -788,7 +804,7 @@ export interface paths {
      * Verify the code from the email
      * @description Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `platform.sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
-    post: operations["verifySignInEmailCode"];
+    post: operations["verifyEmailCodeSignIn"];
     delete?: never;
     options?: never;
     head?: never;
@@ -808,7 +824,7 @@ export interface paths {
      * Verify an authenticator code or a recovery code
      * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
-    post: operations["verifySignInMfa"];
+    post: operations["verifyMfaSignIn"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5237,7 +5253,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  revokeDelegation: {
+  deleteDelegation: {
     parameters: {
       query?: never;
       header?: {
@@ -5631,7 +5647,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  regenerateUserMfaRecoveryCodes: {
+  regenerateRecoveryCodesMfaFactor: {
     parameters: {
       query?: never;
       header?: never;
@@ -6201,7 +6217,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  enrollSignInMfa: {
+  enrollMfaSignIn: {
     parameters: {
       query?: never;
       header?: {
@@ -6244,7 +6260,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  resendSignInCode: {
+  resendCodeSignIn: {
     parameters: {
       query?: never;
       header?: {
@@ -6272,7 +6288,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  verifySignInEmailCode: {
+  verifyEmailCodeSignIn: {
     parameters: {
       query?: never;
       header?: {
@@ -6313,7 +6329,7 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  verifySignInMfa: {
+  verifyMfaSignIn: {
     parameters: {
       query?: never;
       header?: {

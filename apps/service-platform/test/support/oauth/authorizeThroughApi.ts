@@ -60,7 +60,7 @@ export async function authorizeThroughApi(
   if (authorizationId !== null) {
     const decided = await send({
       method: "POST",
-      path: `/api/platform/v1/auth/authorizations/${authorizationId}/decision`,
+      path: `/api/platform/v1/auth/authorizations/${authorizationId}/decide`,
       headers: { "content-type": "application/vnd.api+json" },
       body: JSON.stringify({ data: { type: "authorization-decisions", attributes: { approved: true } } }),
     });

@@ -265,7 +265,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
@@ -303,7 +303,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
@@ -344,7 +344,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
@@ -375,7 +375,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
@@ -406,7 +406,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     When 6 seconds pass
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
@@ -428,7 +428,7 @@ Feature: Tokens from the token endpoint
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
     When the request header "Content-Type" is "application/x-www-form-urlencoded"
@@ -547,7 +547,7 @@ Feature: Tokens from the token endpoint
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
     And I remember a client assertion of "app" for tenant "acme" as "first"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"

@@ -16,6 +16,6 @@ export function toRecoveryCodeSetResource(
     id: input.set.factorId,
     attributes: { remaining: input.set.remaining, createdAt: input.set.createdAt.toISOString() },
     relationships: { mfaFactor: { data: { type: "mfa-factors", id: input.factorId } } },
-    links: { self: `/api/platform/v1/organization/users/${input.userId}/mfa/${input.factorId}/codes` },
+    links: { self: `/api/platform/v1/auth/mfa-factors/${input.factorId}/recovery-codes` },
   };
 }

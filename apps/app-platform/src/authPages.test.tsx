@@ -453,7 +453,7 @@ describe("the consent screen", () => {
     const fetch = fetchAnswering({
       "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
         Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decide": () =>
         Response.json({
           ...authorization,
           meta: { redirectUri: "http://127.0.0.1:7777/callback?code=c&state=s" },
@@ -478,7 +478,7 @@ describe("the consent screen", () => {
     const fetch = fetchAnswering({
       "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
         Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decide": () =>
         Response.json({ ...authorization, meta: { redirectUri: "https://evil.example/callback?code=c" } }),
     });
     const { navigate } = await renderConsent(fetch);
@@ -499,7 +499,7 @@ describe("the consent screen", () => {
     const fetch = fetchAnswering({
       "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
         Response.json(withQuery),
-      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decide": () =>
         Response.json({
           ...withQuery,
           meta: { redirectUri: "http://127.0.0.1:7777/callback?tenant=b&code=c" },
@@ -530,7 +530,7 @@ describe("the consent screen", () => {
     const fetch = fetchAnswering({
       "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
         Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decide": () =>
         Response.json({ ...authorization, meta: { redirectUri: "javascript:alert(1)" } }),
     });
     const { navigate } = await renderConsent(fetch);

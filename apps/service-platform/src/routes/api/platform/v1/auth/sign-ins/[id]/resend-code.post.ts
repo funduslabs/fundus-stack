@@ -10,15 +10,15 @@ import { idempotency } from "../../../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
-import { resendSignInCodeHandler } from "../../../../../../../modules/identity/services/resendSignInCodeHandler.ts";
-import { resendSignInCodeHeadersSchema } from "../../../../../../../modules/identity/schemas/resendSignInCodeHeadersSchema.ts";
-import { resendSignInCodePathSchema } from "../../../../../../../modules/identity/schemas/resendSignInCodePathSchema.ts";
+import { resendCodeSignInHandler } from "../../../../../../../modules/identity/services/resendCodeSignInHandler.ts";
+import { resendCodeSignInHeadersSchema } from "../../../../../../../modules/identity/schemas/resendCodeSignInHeadersSchema.ts";
+import { resendCodeSignInPathSchema } from "../../../../../../../modules/identity/schemas/resendCodeSignInPathSchema.ts";
 import { signInsDocumentSchema } from "../../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "resendSignInCode",
+    operationId: "resendCodeSignIn",
     tags: ["auth"],
     summary: "Send a new email code",
     description:
@@ -54,7 +54,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "resendSignInCode",
+      operationId: "resendCodeSignIn",
       security: [],
     }),
     idempotency(),
@@ -65,13 +65,13 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, resendSignInCodePathSchema);
+    const path = await readValidatedPath(event, resendCodeSignInPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, resendSignInCodeHeadersSchema);
+    const headers = readValidatedHeaders(event, resendCodeSignInHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
-    const result = await resendSignInCodeHandler(context.value, { path: path.value, headers: headers.value });
+    const result = await resendCodeSignInHandler(context.value, { path: path.value, headers: headers.value });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

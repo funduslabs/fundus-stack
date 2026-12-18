@@ -36,7 +36,7 @@ Feature: An MCP client acts as a user in a product
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
       """
-    When "bob" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the redirect parameter "state" is "st"
     And I remember the redirect parameter "code" as "code"
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"

@@ -12,15 +12,15 @@ import { operationMiddleware } from "../../../../../../../services/operationMidd
 import { operationResponses } from "../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../services/readRequestContext.ts";
 import { signInsDocumentSchema } from "../../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
-import { verifySignInEmailCodeHandler } from "../../../../../../../modules/identity/services/verifySignInEmailCodeHandler.ts";
-import { verifySignInEmailCodeHeadersSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeHeadersSchema.ts";
-import { verifySignInEmailCodePathSchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodePathSchema.ts";
-import { verifySignInEmailCodeRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifySignInEmailCodeRequestBodySchema.ts";
+import { verifyEmailCodeSignInHandler } from "../../../../../../../modules/identity/services/verifyEmailCodeSignInHandler.ts";
+import { verifyEmailCodeSignInHeadersSchema } from "../../../../../../../modules/identity/schemas/verifyEmailCodeSignInHeadersSchema.ts";
+import { verifyEmailCodeSignInPathSchema } from "../../../../../../../modules/identity/schemas/verifyEmailCodeSignInPathSchema.ts";
+import { verifyEmailCodeSignInRequestBodySchema } from "../../../../../../../modules/identity/schemas/verifyEmailCodeSignInRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "verifySignInEmailCode",
+    operationId: "verifyEmailCodeSignIn",
     tags: ["auth"],
     summary: "Verify the code from the email",
     description:
@@ -87,7 +87,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "verifySignInEmailCode",
+      operationId: "verifyEmailCodeSignIn",
       security: [],
     }),
     idempotency({ replay: "conflict" }),
@@ -98,18 +98,18 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, verifySignInEmailCodePathSchema);
+    const path = await readValidatedPath(event, verifyEmailCodeSignInPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const headers = readValidatedHeaders(event, verifySignInEmailCodeHeadersSchema);
+    const headers = readValidatedHeaders(event, verifyEmailCodeSignInHeadersSchema);
     if (!headers.isOk) throw toHttpError(headers.error);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
-      schema: verifySignInEmailCodeRequestBodySchema,
+      schema: verifyEmailCodeSignInRequestBodySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await verifySignInEmailCodeHandler(context.value, {
+    const result = await verifyEmailCodeSignInHandler(context.value, {
       path: path.value,
       headers: headers.value,
       body: body.value,
