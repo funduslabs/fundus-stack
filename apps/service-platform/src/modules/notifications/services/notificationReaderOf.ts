@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -8,16 +9,14 @@ import type { NotificationReader } from "../interfaces/NotificationReader.ts";
 /**
  * The signed-in user, taken from the session alone and never from the path,
  * query or body, and the language they read in: theirs, else the
- * organization's default.
+ * organization's default. `403` `forbidden` for any other principal.
  */
 export async function notificationReaderOf(
   context: RequestContext,
   transaction: TenantTransaction,
-): Promise<NotificationReader> {
+): Promise<IResult<NotificationReader, RequestError>> {
   const userId = context.principal?.type === "user" ? context.principal.id : undefined;
-  if (userId === undefined) {
-    throw new FundusError("forbidden", "Only a user has notifications.", { status: 403 });
-  }
+  if (userId === undefined) return err({ code: "forbidden", detail: "Only a user has notifications." });
   const user = await findUserById(transaction, { userId });
-  return { userId, language: user?.locale ?? requestTenantOf(context).defaultLocale };
+  return ok({ userId, language: user?.locale ?? requestTenantOf(context).defaultLocale });
 }

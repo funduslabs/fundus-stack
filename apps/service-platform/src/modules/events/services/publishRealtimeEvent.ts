@@ -1,3 +1,4 @@
+import { attempt, ok } from "@fundusstack/core";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
@@ -10,8 +11,12 @@ import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
  * logged and does not hold back the outbox.
  */
 export const publishRealtimeEvent: EventConsumer = async (context, event) => {
-  if (event.audience === undefined || event.audience.length === 0 || isOperatorEvent(event)) return;
-  await context.realtime.publish(withoutTraceContext(event)).catch((error: unknown) => {
-    context.logger.warn("realtime event not published", { eventId: event.id, error });
-  });
+  if (event.audience === undefined || event.audience.length === 0 || isOperatorEvent(event)) {
+    return ok(undefined);
+  }
+  const published = await attempt(() => context.realtime.publish(withoutTraceContext(event)));
+  if (!published.isOk) {
+    context.logger.warn("realtime event not published", { eventId: event.id, error: published.error });
+  }
+  return ok(undefined);
 };

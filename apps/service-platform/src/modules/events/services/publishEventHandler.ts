@@ -1,4 +1,5 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceDocument, type OperationResult, type RequestError } from "@fundusstack/server";
 import { toEventResource } from "./toEventResource.ts";
 import { publishEvent } from "./publishEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -11,13 +12,14 @@ import type { PublishEventRequest } from "../interfaces/PublishEventRequest.ts";
 export async function publishEventHandler(
   context: RequestContext,
   input: PublishEventRequest,
-): Promise<OperationResult> {
+): Promise<IResult<OperationResult, RequestError>> {
   const intake = await publishEvent(context, {
     document: input.body,
     idempotencyKey: input.headers["idempotency-key"],
   });
-  return {
-    status: intake.kind === "accepted" ? 201 : 200,
-    document: createResourceDocument({ resource: toEventResource(intake.event) }),
-  };
+  if (!intake.isOk) return intake;
+  return ok({
+    status: intake.value.kind === "accepted" ? 201 : 200,
+    document: createResourceDocument({ resource: toEventResource(intake.value.event) }),
+  });
 }

@@ -1,4 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
+import { jsonApiMediaType, toHttpError } from "@fundusstack/server";
 import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
@@ -63,6 +63,8 @@ export default defineHandler({
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listNotificationsQuerySchema });
-    return listNotificationsHandler(readRequestContext(event), { query });
+    const result = await listNotificationsHandler(readRequestContext(event), { query });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });

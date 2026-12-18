@@ -1,13 +1,14 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import {
   createCertificateAuthority,
   readPrivateKey,
   revealPrivateKey,
   type ICertificateAuthority,
 } from "@fundusstack/mtls";
+import type { RequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";
@@ -21,33 +22,44 @@ const AUTHORITY_VALID_FOR_MS = 20 * 365 * 86_400_000;
  * the tenant is set up) and the same from then on: an ECDSA P-256 key,
  * stored encrypted with the data key of the tenant, and a self-signed
  * certificate. Replicas that create it at the same time agree on the one
- * stored first.
+ * stored first. `500` `internal` for a key that cannot be stored or read.
  */
 export async function ensureTenantAuthority(
   context: ApplicationContext,
   tenantId: string,
-): Promise<ICertificateAuthority> {
+): Promise<IResult<ICertificateAuthority, RequestError>> {
   const keyRing = await context.dataKeys.keyRingOf(tenantId);
   const associatedData = tenantAuthorityBindingOf(tenantId);
-  const stored = await withTenantTransaction(context, {
+  const stored = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
       const existing = await findTenantAuthority(transaction);
-      if (existing !== undefined) return existing;
+      if (existing !== undefined) return ok(existing);
       const created = await createCertificateAuthority({
         commonName: `Fundus tenant ${tenantId}`,
         validForMs: AUTHORITY_VALID_FOR_MS,
       });
       const pem = revealPrivateKey(created.privateKey);
-      if (!pem.isOk) throw new FundusError("internal", pem.error.detail);
+      if (!pem.isOk) return err({ code: "internal", detail: pem.error.detail, cause: pem.error });
       const privateKey = encryptSecret({ keyRing, plaintext: pem.value, associatedData });
       await insertTenantAuthority(transaction, { tenantId, certificate: created.certificate, privateKey });
-      return (
-        (await findTenantAuthority(transaction)) ?? { tenantId, certificate: created.certificate, privateKey }
+      return ok(
+        (await findTenantAuthority(transaction)) ?? {
+          tenantId,
+          certificate: created.certificate,
+          privateKey,
+        },
       );
     },
   });
-  const key = readPrivateKey(decryptSecret({ keyRing, ciphertext: stored.privateKey, associatedData }));
-  if (!key.isOk) throw new FundusError("internal", "The stored authority of the tenant cannot be read.");
-  return { certificate: stored.certificate, privateKey: key.value };
+  if (!stored.isOk) return stored;
+  const key = readPrivateKey(decryptSecret({ keyRing, ciphertext: stored.value.privateKey, associatedData }));
+  if (!key.isOk) {
+    return err({
+      code: "internal",
+      detail: "The stored authority of the tenant cannot be read.",
+      cause: key.error,
+    });
+  }
+  return ok({ certificate: stored.value.certificate, privateKey: key.value });
 }

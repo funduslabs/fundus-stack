@@ -1,6 +1,6 @@
-import { type ListPage, parseFilters } from "@fundusstack/server";
-import { readListPage } from "../../../services/readListPage.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { type IResult, ok } from "@fundusstack/core";
+import { type ListPage, parseFilters, readListPage, type RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
@@ -17,12 +17,14 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function listNotifications(
   context: RequestContext,
   query: ListNotificationsRequest["query"],
-): Promise<{ page: ListPage<Notification>; reader: NotificationReader }> {
+): Promise<IResult<{ page: ListPage<Notification>; reader: NotificationReader }, RequestError>> {
   const read = parseFilters(query)["read"]?.[0];
-  return withTenantTransaction(context, {
+  return runTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
+      if (!reader.isOk) return reader;
+      const { userId } = reader.value;
       const page = await readListPage({
         query,
         sortable: ["createdAt"],
@@ -30,13 +32,13 @@ export async function listNotifications(
         timestampFields: ["createdAt"],
         readRows: async (request) =>
           listNotificationRows(transaction, {
-            userId: reader.userId,
+            userId,
             read: read === undefined ? undefined : read === "true",
             ...request,
           }),
         valueOf: notificationSortValueOf,
       });
-      return { page, reader };
+      return page.isOk ? ok({ page: page.value, reader: reader.value }) : page;
     },
   });
 }

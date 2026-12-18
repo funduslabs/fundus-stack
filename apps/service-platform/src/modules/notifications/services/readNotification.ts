@@ -1,5 +1,7 @@
+import { err, ok, type IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { Notification } from "../interfaces/Notification.ts";
@@ -11,14 +13,15 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 export async function readNotification(
   context: RequestContext,
   input: { readonly notificationId: string },
-): Promise<{ notification: Notification; reader: NotificationReader }> {
-  return withTenantTransaction(context, {
+): Promise<IResult<{ notification: Notification; reader: NotificationReader }, RequestError>> {
+  return runTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const reader = await notificationReaderOf(context, transaction);
-      const notification = await findNotification(transaction, { userId: reader.userId, ...input });
-      if (notification === undefined) throw notFoundError("The notification");
-      return { notification, reader };
+      if (!reader.isOk) return reader;
+      const notification = await findNotification(transaction, { userId: reader.value.userId, ...input });
+      if (notification === undefined) return err(notFoundError("The notification"));
+      return ok({ notification, reader: reader.value });
     },
   });
 }

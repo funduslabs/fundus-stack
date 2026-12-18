@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "./ApplicationContext.ts";
 import type { RequestContext } from "./RequestContext.ts";
 import type { AuthenticateAccessTokenInput } from "./AuthenticateAccessTokenInput.ts";
@@ -64,5 +66,5 @@ export interface HttpOperations {
   readonly signTenantClientCertificate: (
     context: ApplicationContext,
     input: SignTenantClientCertificateInput,
-  ) => Promise<string>;
+  ) => Promise<IResult<string, RequestError>>;
 }

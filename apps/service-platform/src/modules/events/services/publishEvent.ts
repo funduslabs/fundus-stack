@@ -1,5 +1,5 @@
-import { createUuidV7, FundusError } from "@fundusstack/core";
-import { formatTraceparent } from "@fundusstack/server";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { formatTraceparent, type RequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -33,18 +33,19 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 export async function publishEvent(
   context: RequestContext,
   input: PublishEventInput,
-): Promise<Exclude<EventIntake, { kind: "conflict" }>> {
+): Promise<IResult<Exclude<EventIntake, { kind: "conflict" }>, RequestError>> {
   await assertTenantPermission(context, { permission: "platform.publish_events" });
   const tenantId = requestTenantOf(context).id;
   const subject = subjectOf(context);
-  if (subject === undefined) throw permissionMissingError();
+  if (subject === undefined) return err(permissionMissingError());
   const producer = await producingServiceOf(context, { serviceAccountId: subject.id });
-  if (producer === undefined) throw permissionMissingError();
+  if (producer === undefined) return err(permissionMissingError());
   const { attributes } = input.document.data;
   if (serviceOfEventType(attributes.type) !== producer) {
-    throw new FundusError("validation_failed", `An event type of ${producer} starts with its slug.`, {
-      status: 422,
-      details: { source: { pointer: "/data/attributes/type" } },
+    return err({
+      code: "validation_failed",
+      detail: `An event type of ${producer} starts with its slug.`,
+      source: { pointer: "/data/attributes/type" },
     });
   }
   const payload: ReceivedEventPayload = {
@@ -79,9 +80,7 @@ export async function publishEvent(
     },
   });
   if (intake.kind === "conflict") {
-    throw new FundusError("conflict", "Another event was delivered with this Idempotency-Key.", {
-      status: 409,
-    });
+    return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
   }
-  return intake;
+  return ok(intake);
 }

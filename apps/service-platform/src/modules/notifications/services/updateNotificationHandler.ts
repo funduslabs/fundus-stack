@@ -1,4 +1,5 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type OperationResult, type RequestError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { UpdateNotificationRequest } from "../interfaces/UpdateNotificationRequest.ts";
 import { toNotificationResource } from "./toNotificationResource.ts";
@@ -8,10 +9,14 @@ import { updateNotification } from "./updateNotification.ts";
 export async function updateNotificationHandler(
   context: RequestContext,
   input: UpdateNotificationRequest,
-): Promise<OperationResult> {
-  const { notification, reader } = await updateNotification(context, input);
-  return createResourceResult({
-    status: 200,
-    resource: toNotificationResource(notification, reader.language),
-  });
+): Promise<IResult<OperationResult, RequestError>> {
+  const updated = await updateNotification(context, input);
+  if (!updated.isOk) return updated;
+  const { notification, reader } = updated.value;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toNotificationResource(notification, reader.language),
+    }),
+  );
 }

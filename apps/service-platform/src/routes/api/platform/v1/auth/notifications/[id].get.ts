@@ -1,4 +1,4 @@
-import { jsonApiMediaType } from "@fundusstack/server";
+import { jsonApiMediaType, toHttpError } from "@fundusstack/server";
 import { readValidatedPath } from "../../../../../../services/readValidatedPath.ts";
 import { readValidatedQuery } from "../../../../../../services/readValidatedQuery.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
@@ -53,6 +53,8 @@ export default defineHandler({
   handler: async (event) => {
     const path = await readValidatedPath(event, notificationPathSchema);
     const query = await readValidatedQuery(event, { schema: getNotificationQuerySchema });
-    return getNotificationHandler(readRequestContext(event), { path, query });
+    const result = await getNotificationHandler(readRequestContext(event), { path, query });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
   },
 });
