@@ -42,7 +42,7 @@ export async function createUserMfaFactor(
   }
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
-  const ring = await mfaKeyRingOf(context, realm.value);
+  const ring = await mfaKeyRingOf(realm.value);
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   return runRealmTransaction(context, {
@@ -89,5 +89,5 @@ async function addFactor(
   });
   const principal = context.principal;
   const email = principal?.type === "user" ? principal.email : "";
-  return ok({ factor: factor.value, otpauthUri: toOtpauthUri(context, { email, secret }) });
+  return ok({ factor: factor.value, otpauthUri: toOtpauthUri({ email, secret }) });
 }

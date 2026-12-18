@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RevokeSessionsInput } from "../interfaces/RevokeSessionsInput.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
@@ -15,7 +15,7 @@ import { updateSession } from "../repositories/updateSession.ts";
  * @returns Nothing, or why a session could not be revoked.
  */
 export async function revokeOpenSessions(
-  _context: ApplicationContext,
+  _context: WorkContext,
   input: RevokeSessionsInput,
 ): Promise<IResult<void, RequestError>> {
   const now = new Date();

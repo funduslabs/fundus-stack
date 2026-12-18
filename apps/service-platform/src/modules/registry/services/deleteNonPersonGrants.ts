@@ -2,9 +2,9 @@ import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundu
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** The subjects a people-only relation no longer accepts. */
 const NON_PERSON_SUBJECTS = [
@@ -27,18 +27,16 @@ type NonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
  * of the direct assignments go at the next start
  * (`dropNonPersonAssignments` of access).
  *
- * @param context - The application context with SpiceDB.
  * @param products - The products whose schema is to be written.
  * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
 export async function deleteNonPersonGrants(
-  context: ApplicationContext,
   products: readonly RegisteredProduct[],
 ): Promise<IResult<void, RequestError>> {
   const known = products.filter((product) => product.manifest !== undefined);
   const peopleOnly = peopleOnlyPermissionIds({ products: known });
   if (peopleOnly.length === 0) return ok(undefined);
-  const schema = await readSchema(context);
+  const schema = await readSchema(useSpiceDb());
   const stored = schema.isOk ? schema.value : "";
   const filters = peopleOnly.flatMap((permission) => {
     const name = spiceDbPermissionNameOf(permission);
@@ -54,7 +52,7 @@ export async function deleteNonPersonGrants(
     );
   });
   for (const filter of filters) {
-    const deleted = await deleteRelationships(context, { filter });
+    const deleted = await deleteRelationships(useSpiceDb(), { filter });
     if (!deleted.isOk) return err(spiceDbFailure(deleted.error));
   }
   return ok(undefined);

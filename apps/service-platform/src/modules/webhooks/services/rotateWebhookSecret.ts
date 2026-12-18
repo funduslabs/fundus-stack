@@ -34,7 +34,7 @@ export async function rotateWebhookSecret(
   const tenantId = tenant.value.id;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
-  const secret = await createEncryptedSecret(context, { tenantId, subscriptionId: input.subscriptionId });
+  const secret = await createEncryptedSecret({ tenantId, subscriptionId: input.subscriptionId });
   if (!secret.isOk) return secret;
   const subscription = await runTenantTransaction(context, {
     tenantId,

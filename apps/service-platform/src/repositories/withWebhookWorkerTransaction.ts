@@ -1,5 +1,4 @@
 import { sql } from "drizzle-orm";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
 import { webhookWorkerSetting } from "../constants/webhookWorkerSetting.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
@@ -12,7 +11,6 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * transaction.
  */
 export function withWebhookWorkerTransaction<TResult>(
-  context: DatabaseContext,
   work: (database: PlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {

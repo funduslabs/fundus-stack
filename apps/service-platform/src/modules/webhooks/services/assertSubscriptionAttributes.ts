@@ -24,7 +24,7 @@ export async function assertSubscriptionAttributes(
 ): Promise<IResult<void, RequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
-  const target = assertWebhookTarget(context, attributes);
+  const target = assertWebhookTarget(attributes);
   if (!target.isOk) return target;
   return assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });
 }

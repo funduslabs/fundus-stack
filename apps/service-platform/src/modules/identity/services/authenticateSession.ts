@@ -32,8 +32,7 @@ export function authenticateSession(
         at,
       });
       if (session === undefined) return ok(undefined);
-      if (!(await isSessionSubjectActive(context, { transaction, realm: input.realm, session })))
-        return ok(undefined);
+      if (!(await isSessionSubjectActive({ transaction, realm: input.realm, session }))) return ok(undefined);
       const touched = await touchSession(context, { transaction, session, at });
       if (!touched.isOk) return touched;
       return ok(toPrincipal(input.realm, touched.value));

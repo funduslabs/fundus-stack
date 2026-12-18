@@ -41,7 +41,7 @@ export async function applyUserUpdate(
   });
   if (!fresh.isOk) return fresh;
   const changes = userChangesOf(user, input.document.data.attributes);
-  const checked = await checkUserChanges(context, { transaction, user, changes });
+  const checked = await checkUserChanges({ transaction, user, changes });
   if (!checked.isOk) return checked;
   if (Object.keys(changes).length === 0) return ok({ user, statusChanged: false });
   const updated = await updateUserRow(transaction, { userId: user.id, changes });

@@ -3,7 +3,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -11,25 +11,31 @@ import { tracedContextOf } from "./tracedContextOf.ts";
 import { internalError } from "./internalError.ts";
 import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
+import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
+import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
  * transaction under the `outbox_dispatcher` policy; events go to the
- * modules' event consumers in order, in the span of the message, which
+ * modules' event consumers (`consumers`) in order, in the span of the message, which
  * continues the trace of the span that published the event, relationship changes straight to
  * SpiceDB. Settings from `outbox` and `durations` of the configuration.
  */
-export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxDispatcher, RequestError> {
-  const { config } = context;
+export function outboxDispatcherOf(
+  context: WorkContext,
+  consumers: OutboxConsumers,
+): IResult<OutboxDispatcher, RequestError> {
+  const config = usePlatformConfig();
   const dispatcher = createOutboxDispatcher({
     outbox: usePlatformOutbox(),
     execute: (statement) =>
-      withOutboxDispatcherTransaction(context, (database) => executeStatement(database, statement)),
+      withOutboxDispatcherTransaction((database) => executeStatement(database, statement)),
     targets: {
       events: {
         [CONSUMERS_TARGET]: async ({ event, trace }) => {
           const traced = tracedContextOf(context, trace);
-          for (const consume of context.outboxConsumers.events) {
+          for (const consume of consumers.events) {
             const consumed = await consume(traced, event);
             if (consumed !== undefined && !consumed.isOk) return consumed;
           }
@@ -38,11 +44,11 @@ export function outboxDispatcherOf(context: ApplicationContext): IResult<OutboxD
       },
       relationships: {
         write: async ({ updates }) => {
-          const written = await writeRelationships(context, { updates });
+          const written = await writeRelationships(useSpiceDb(), { updates });
           return written.isOk ? ok(undefined) : err(spiceDbFailure(written.error));
         },
         delete: async ({ filter }) => {
-          const deleted = await deleteRelationships(context, { filter });
+          const deleted = await deleteRelationships(useSpiceDb(), { filter });
           return deleted.isOk ? ok(undefined) : err(spiceDbFailure(deleted.error));
         },
       },

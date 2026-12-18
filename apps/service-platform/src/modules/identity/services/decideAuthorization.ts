@@ -125,7 +125,7 @@ async function approve(
   const { transaction, authorization } = step;
   const remembered = await rememberConsents(context, step);
   if (!remembered.isOk) return remembered;
-  const code = await issueAuthorizationCode(context, { transaction, draft: authorization });
+  const code = await issueAuthorizationCode({ transaction, draft: authorization });
   if (!code.isOk) return code;
   const approved = await setAuthorizationStatus(transaction, { id: authorization.id, status: "approved" });
   if (!approved.isOk) return approved;

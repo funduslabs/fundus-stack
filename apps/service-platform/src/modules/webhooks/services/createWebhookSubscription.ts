@@ -31,7 +31,7 @@ export async function createWebhookSubscription(
   const checked = await assertSubscriptionAttributes(context, tenantId, input);
   if (!checked.isOk) return checked;
   const id = createUuidV7();
-  const secret = await createEncryptedSecret(context, { tenantId, subscriptionId: id });
+  const secret = await createEncryptedSecret({ tenantId, subscriptionId: id });
   if (!secret.isOk) return secret;
   const status = input.status ?? "active";
   const subscription = await runTenantTransaction(context, {

@@ -32,13 +32,13 @@ export async function createTenant(
   context: RequestContext,
   input: CreateTenantInput,
 ): Promise<IResult<Tenant, RequestError>> {
-  const host = hostOf(context, input);
+  const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<TenantWithOwner | undefined, RequestError>> =>
-      insertTenantWithOwner(context, {
+      insertTenantWithOwner({
         directory: input.directory,
         access: input.access,
         registry: input.registry,
@@ -58,7 +58,7 @@ export async function createTenant(
   });
   if (!creation.isOk) return creation;
   const created = creation.value;
-  if (created === undefined) return takenError(context, { slug: input.slug, host: host.value });
+  if (created === undefined) return takenError({ slug: input.slug, host: host.value });
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
@@ -67,14 +67,14 @@ export async function createTenant(
     ...created,
     ownerEmail: input.ownerEmail,
   });
-  return ok((await findTenantById(context, { tenantId })) ?? created.tenant);
+  return ok((await findTenantById({ tenantId })) ?? created.tenant);
 }
 
 /**
  * The address of the new tenant: the `host` the operator entered, or the
  * slug completed with `baseDomain`. The operator address belongs to no tenant.
  */
-function hostOf(context: RequestContext, input: CreateTenantInput): IResult<string, RequestError> {
+function hostOf(input: CreateTenantInput): IResult<string, RequestError> {
   const { baseDomain, operatorAddress } = usePlatformConfig();
   const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
   if (host === undefined) {
@@ -93,11 +93,11 @@ function hostOf(context: RequestContext, input: CreateTenantInput): IResult<stri
 }
 
 /** The `409` of a new tenant whose slug or address another tenant took. */
-async function takenError(
-  context: RequestContext,
-  input: { readonly slug: string; readonly host: string },
-): Promise<IResult<never, RequestError>> {
-  if ((await findTenantBySlug(context, input.slug)) === undefined) return err(hostTaken(input.host));
+async function takenError(input: {
+  readonly slug: string;
+  readonly host: string;
+}): Promise<IResult<never, RequestError>> {
+  if ((await findTenantBySlug(input.slug)) === undefined) return err(hostTaken(input.host));
   return err({
     code: "slug_taken",
     detail: `The slug ${input.slug} is taken.`,

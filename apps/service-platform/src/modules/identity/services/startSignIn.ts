@@ -14,6 +14,7 @@ import { partitionOf } from "../../../services/partitionOf.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per
@@ -29,11 +30,11 @@ export async function startSignIn(
   context: RequestContext,
   input: StartSignInInput,
 ): Promise<IResult<SignInOutcome, RequestError>> {
-  const { config } = context;
+  const config = usePlatformConfig();
   const realm = signInRealmFor(context, input.principalType);
   if (!realm.isOk) return realm;
   const email = input.email.toLowerCase();
-  const limited = await enforceRateLimit(context, {
+  const limited = await enforceRateLimit({
     policy: "sign-in-address",
     key: `sign-in:${partitionOf(realm.value)}:${email}`,
     limit: config.rateLimits.signInsPerAddress,
@@ -47,7 +48,7 @@ export async function startSignIn(
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,
     work: async (transaction) => {
-      const subjectId = await findSignInSubject(context, { transaction, realm: realm.value, email });
+      const subjectId = await findSignInSubject({ transaction, realm: realm.value, email });
       return insertSignIn(transaction, {
         id: createUuidV7(),
         principalType: realm.value.kind,

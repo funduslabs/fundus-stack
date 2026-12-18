@@ -2,7 +2,7 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { CreateSetupTenantInput } from "../interfaces/CreateSetupTenantInput.ts";
 import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
@@ -28,18 +28,18 @@ type SetupCreation = TenantWithOwner | "created" | "occupied" | "deleted";
  * it; a failure is logged, the command `send-owner-invitation` sends it
  * again.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The section `platform.setup` and the steps of the other modules.
  * @returns Nothing, or why the tenant could not be created.
  */
 export async function createSetupTenant(
-  context: ApplicationContext,
+  context: WorkContext,
   input: CreateSetupTenantInput,
 ): Promise<IResult<void, RequestError>> {
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
     tenantId,
-    work: (transaction) => createOnce(context, transaction, { ...input, tenantId }),
+    work: (transaction) => createOnce(transaction, { ...input, tenantId }),
   });
   if (!creation.isOk) return creation;
   const created = creation.value;
@@ -69,7 +69,6 @@ export async function createSetupTenant(
 
 /** In the transaction under the advisory lock: the new tenant, or why the installation gets none. */
 async function createOnce(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   input: CreateSetupTenantInput & { readonly tenantId: string },
 ): Promise<IResult<SetupCreation, RequestError>> {
@@ -77,7 +76,7 @@ async function createOnce(
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${setupLockKey})`);
   const state = await readSetupState(transaction);
   if (state !== "free") return ok(state);
-  const created = await insertTenantWithOwner(context, {
+  const created = await insertTenantWithOwner({
     directory: input.directory,
     access: input.access,
     registry: input.registry,

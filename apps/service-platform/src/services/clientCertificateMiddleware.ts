@@ -5,7 +5,7 @@ import type { H3Event, Middleware } from "nitro/h3";
 import { z } from "zod";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
-import { readRequestContext } from "./readRequestContext.ts";
+import { readOperationsContext } from "./readOperationsContext.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */
@@ -35,7 +35,7 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
 
 /** The answer to the gateway's request for a client certificate. */
 async function signForGateway(event: H3Event): Promise<IResult<Response, RequestError>> {
-  const context = readRequestContext(event);
+  const context = readOperationsContext(event);
   if (!context.isOk) return context;
   if (usePlatformConfig().http.tls === undefined) {
     return err({ code: "not_found", detail: "Client certificates need platform.http.tls." });
@@ -57,7 +57,7 @@ async function signForGateway(event: H3Event): Promise<IResult<Response, Request
   if (!body.success) {
     return err({ code: "invalid_request", detail: "The body must hold a tenant and a certificate request." });
   }
-  const tenant = await findTenantById(context.value, { tenantId: body.data.tenantId });
+  const tenant = await findTenantById({ tenantId: body.data.tenantId });
   if (tenant?.status !== "active") return err({ code: "not_found", detail: "No such tenant." });
   const certificate = await context.value.httpOperations.signTenantClientCertificate(
     context.value,

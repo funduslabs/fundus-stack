@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -34,7 +34,7 @@ const SESSION_REASON = "operator_access_reset";
  * @returns What the reset did, or why it was refused.
  */
 export async function resetOperatorAccess(
-  context: ApplicationContext,
+  context: WorkContext,
   input: OperatorAccessResetInput,
 ): Promise<IResult<OperatorAccessReset, RequestError>> {
   const email = input.email.toLowerCase();

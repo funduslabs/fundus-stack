@@ -80,7 +80,7 @@ async function storeInvitation(
   const unknown = teams.findIndex((id) => !existing.has(id));
   if (unknown !== -1) return err(unknownTeamError(unknown));
   const invitedBy = context.principal?.id ?? null;
-  const invited = await inviteUser(context, { transaction, email, roles: roles.value, teams, invitedBy });
+  const invited = await inviteUser({ transaction, email, roles: roles.value, teams, invitedBy });
   if (!invited.isOk) return invited;
   await emitEvent(transaction, {
     type: "platform.user.invited",

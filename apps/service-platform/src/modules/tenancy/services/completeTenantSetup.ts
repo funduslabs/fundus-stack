@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import type { CompleteTenantSetupInput } from "../interfaces/CompleteTenantSetupInput.ts";
 import { markTenantReady } from "./markTenantReady.ts";
@@ -14,12 +14,12 @@ import { markTenantReady } from "./markTenantReady.ts";
  * inside an outbox consumer, because `applyQueuedRelationships` waits for
  * messages of the consumer's own batch.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant.
  * @returns Whether the tenant is set up, or why marking it failed.
  */
 export async function completeTenantSetup(
-  context: ApplicationContext,
+  context: WorkContext,
   input: CompleteTenantSetupInput,
 ): Promise<IResult<boolean, RequestError>> {
   const { tenantId } = input;

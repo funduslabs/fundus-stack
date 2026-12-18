@@ -1,9 +1,9 @@
 import { createErrorHandler } from "@fundusstack/server";
 import { defineErrorHandler, type H3Event } from "nitro";
-import { readApplicationContext } from "./services/readApplicationContext.ts";
+import { useServerApplication } from "./clients/useServerApplication.ts";
 
 /** Writes every error as the route's error format (JSON:API by default). */
-const handleError = createErrorHandler({ applicationOf: readApplicationContext });
+const handleError = createErrorHandler({ applicationOf: () => useServerApplication() });
 
 /**
  * The Nitro `errorHandler` of the service: errors of file routes, route

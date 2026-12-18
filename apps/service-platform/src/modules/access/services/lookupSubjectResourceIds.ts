@@ -9,6 +9,7 @@ import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * The ids of the resources of a type a subject has a permission on (SpiceDB
@@ -30,7 +31,7 @@ export async function lookupSubjectResourceIds(
   if (!inTenant.isOk) return inTenant;
   if (inTenant.value[0] !== true) return ok([]);
   const customerType = customerResourceTypeOf(query["filter[type]"]);
-  const found = await lookupResources(context, {
+  const found = await lookupResources(useSpiceDb(), {
     resourceType: customerType === undefined ? query["filter[type]"] : "customer_resource",
     permission: query["filter[permission]"],
     subject,

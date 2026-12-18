@@ -37,7 +37,7 @@ export async function createCustomerService(
 ): Promise<IResult<CustomerService, RequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
-  const target = assertCustomerServiceTarget(context, input);
+  const target = assertCustomerServiceTarget(input);
   if (!target.isOk) return target;
   const serviceAccountId = input.serviceAccountId ?? null;
   if (serviceAccountId !== null) {

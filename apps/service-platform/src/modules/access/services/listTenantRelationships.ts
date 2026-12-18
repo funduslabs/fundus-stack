@@ -49,7 +49,7 @@ export async function listTenantRelationships(
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
   const consistency = consistencyOf(input.consistency);
-  const shown = await readShownRelationships(context, {
+  const shown = await readShownRelationships({
     filter: toInternalFilter({ tenantId, filter: asked }),
     consistency,
     tenantId,

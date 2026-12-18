@@ -1,5 +1,5 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { InternalAttemptResultInput } from "../interfaces/InternalAttemptResultInput.ts";
 import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";
@@ -12,7 +12,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * the operator. A replica whose claim was taken over records and logs nothing.
  */
 export async function recordInternalAttemptResult(
-  context: ApplicationContext,
+  context: WorkContext,
   input: InternalAttemptResultInput,
 ): Promise<void> {
   const { delivery, claimToken, outcome } = input;
@@ -29,7 +29,7 @@ export async function recordInternalAttemptResult(
         status,
         responseStatus: outcome.responseStatus,
         error: outcome.error,
-        nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(context, attempts)) : null,
+        nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
       }),
   });
   if (recorded && status === "dead") {

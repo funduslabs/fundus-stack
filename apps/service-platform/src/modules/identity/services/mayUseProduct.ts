@@ -18,7 +18,7 @@ export async function mayUseProduct(
   context: RequestContext,
   input: ProductUseInput,
 ): Promise<IResult<boolean, RequestError>> {
-  const product = findRegisteredProduct(context, input.product);
+  const product = findRegisteredProduct(input.product);
   if (product === undefined) return ok(false);
   const enabled = await isProductEnabled(context, {
     tenantId: input.principal.tenantId,

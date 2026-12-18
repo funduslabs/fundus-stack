@@ -1,13 +1,13 @@
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { manifestMaxBytes, validateManifest } from "@fundusstack/manifest";
 import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
 import { SERVICE_BUILD } from "../../../constants/SERVICE_BUILD.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
 
 /** A JSON media type: `application/json` or `…+json`, with any parameters. */
 const JSON_CONTENT_TYPE_PATTERN = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/iu;
@@ -23,11 +23,8 @@ const LISTED_PROBLEMS = 5;
  * malformed, invalid or does not fit (`manifestMismatchOf`); otherwise `available` with the manifest.
  * Never throws.
  */
-export async function readManifest(
-  context: ApplicationContext,
-  product: ProductConfig,
-): Promise<ManifestReading> {
-  const fetched = await attempt(() => fetchManifestText(context, product));
+export async function readManifest(product: ProductConfig): Promise<ManifestReading> {
+  const fetched = await attempt(() => fetchManifestText(product));
   if (!fetched.isOk) {
     const error = fetched.error;
     const message = error instanceof Error ? error.message : String(error);
@@ -59,10 +56,9 @@ export async function readManifest(
  * manifest. A failed fetch rejects; `readManifest` turns that into a reading.
  */
 async function fetchManifestText(
-  context: ApplicationContext,
   product: ProductConfig,
 ): Promise<IResult<string | undefined, ManifestReading>> {
-  const response = await request(context, manifestUrlOf(product));
+  const response = await request(manifestUrlOf(product));
   if (!response.ok) {
     await response.body?.cancel();
     return err({ status: "unreachable", reason: `the manifest answered ${response.status}` });
@@ -75,8 +71,8 @@ async function fetchManifestText(
 }
 
 /** `GET` of a manifest address, without credentials and following no redirect; over mutual TLS with `platform.http.tls`. */
-function request(context: ApplicationContext, url: string): Promise<Response> {
-  return context.internalFetch(url, {
+function request(url: string): Promise<Response> {
+  return useInternalFetch().fetch(url, {
     headers: { accept: "application/json" },
     redirect: "manual",
     signal: AbortSignal.timeout(usePlatformConfig().durations.manifestTimeout),

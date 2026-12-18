@@ -36,7 +36,7 @@ export async function resetTenantOwnerAccess(
   if (reset.value.kind === "reset") return tenant;
   const { token } = reset.value;
   const sent = await attempt(() =>
-    input.directory.sendInvitationMail(context, {
+    input.directory.sendInvitationMail({
       to: input.email.toLowerCase(),
       organizationName: name,
       host,

@@ -2,10 +2,11 @@ import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
 import { err, type EventAudience, type EventEnvelope, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { listEveryActiveUserId } from "../../../repositories/listEveryActiveUserId.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * The users an event's `audience` names, each once: active users of the
@@ -14,7 +15,7 @@ import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
  * of its subteams, a `permission` entry whoever SpiceDB grants it.
  */
 export async function receiversOf(
-  context: ApplicationContext,
+  context: WorkContext,
   event: EventEnvelope,
 ): Promise<IResult<string[], RequestError>> {
   const audience = event.audience ?? [];
@@ -22,7 +23,7 @@ export async function receiversOf(
   if (audience.some((entry) => entry.kind === "tenant")) {
     return ok(await withTenantTransaction(context, { tenantId, work: listEveryActiveUserId }));
   }
-  const named = await Promise.all(audience.map((entry) => userIdsOf(context, entry)));
+  const named = await Promise.all(audience.map((entry) => userIdsOf(entry)));
   const failed = named.find((result) => !result.isOk);
   if (failed !== undefined && !failed.isOk) return failed;
   const userIds = [...new Set(named.flatMap((result) => (result.isOk ? result.value : [])))];
@@ -39,16 +40,13 @@ export async function receiversOf(
  * unknown definition or permission) names nobody; every other failure is
  * returned, so the outbox tries the event again.
  */
-async function userIdsOf(
-  context: ApplicationContext,
-  entry: EventAudience,
-): Promise<IResult<string[], RequestError>> {
+async function userIdsOf(entry: EventAudience): Promise<IResult<string[], RequestError>> {
   if (entry.kind === "user") return ok([entry.id]);
   if (entry.kind === "tenant") return ok([]);
   const reference = entry.kind === "team" ? `team:${entry.id}` : entry.resource;
   const colon = reference.indexOf(":");
   if (colon <= 0) return ok([]);
-  const userIds = await lookupSubjects(context, {
+  const userIds = await lookupSubjects(useSpiceDb(), {
     resource: { type: reference.slice(0, colon), id: reference.slice(colon + 1) },
     permission: entry.kind === "team" ? "all_members" : entry.permission,
     subjectType: "user",

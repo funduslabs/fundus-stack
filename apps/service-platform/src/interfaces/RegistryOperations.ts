@@ -1,5 +1,4 @@
 import type { TenantTransaction } from "./TenantTransaction.ts";
-import type { ApplicationContext } from "./ApplicationContext.ts";
 
 /**
  * The steps of registry that tenancy runs when it creates a tenant.
@@ -8,5 +7,5 @@ import type { ApplicationContext } from "./ApplicationContext.ts";
  */
 export interface RegistryOperations {
   /** Queues the permissions of the installation's services for a new tenant. */
-  readonly queueServiceGrants: (context: ApplicationContext, transaction: TenantTransaction) => Promise<void>;
+  readonly queueServiceGrants: (transaction: TenantTransaction) => Promise<void>;
 }

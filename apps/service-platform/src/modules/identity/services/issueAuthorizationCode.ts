@@ -2,7 +2,6 @@ import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { IssueCodeInput } from "../interfaces/IssueCodeInput.ts";
 import { insertAuthorizationCode } from "../repositories/insertAuthorizationCode.ts";
 import { insertGrant } from "../repositories/insertGrant.ts";
@@ -15,14 +14,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * bound to the grant, `redirect_uri`, PKCE challenge and `nonce`. Records
  * the use of the user's consents.
  *
- * @param context - The request.
  * @param input - The transaction and the draft of the grant.
  * @returns The code in the clear, or why it could not be stored.
  */
-export async function issueAuthorizationCode(
-  context: RequestContext,
-  input: IssueCodeInput,
-): Promise<IResult<string, RequestError>> {
+export async function issueAuthorizationCode(input: IssueCodeInput): Promise<IResult<string, RequestError>> {
   const { transaction, draft } = input;
   const at = new Date();
   const grant = await insertGrant(transaction, {

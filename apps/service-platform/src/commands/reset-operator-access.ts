@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { resetOperatorAccess as resetAccess } from "../modules/identity/services/resetOperatorAccess.ts";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 
 /** How the command is called. */
 const USAGE = "Usage: reset-operator-access <email>";
@@ -17,7 +17,7 @@ const USAGE = "Usage: reset-operator-access <email>";
  * configured operator.
  */
 export default async function resetOperatorAccess(
-  context: ApplicationContext,
+  context: WorkContext,
   args: readonly string[],
 ): Promise<IResult<string, RequestError>> {
   const [address, ...rest] = args;

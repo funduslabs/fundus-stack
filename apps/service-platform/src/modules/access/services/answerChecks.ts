@@ -12,6 +12,7 @@ import { consistencyOf } from "./consistencyOf.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Answers permission checks in SpiceDB, one per check in order; nothing is
@@ -59,7 +60,7 @@ export async function answerChecks(
   );
   const permissions = input.checks.map((item) => item.permission);
   const checks = bulkChecksOf({ permissions, resources, subjects, inTenant });
-  const result = await checkBulkPermissions(context, { checks, consistency });
+  const result = await checkBulkPermissions(useSpiceDb(), { checks, consistency });
   if (!result.isOk) return err(spiceDbQuestionError(result.error));
   // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
   const enabled = await typesOfEnabledProducts(

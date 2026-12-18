@@ -40,7 +40,7 @@ export async function exchangeToken(
   const tenantId = unverifiedTenantOf(body.subject_token);
   if (tenantId === undefined) return err(invalidSubjectTokenError());
   if (context.tenant !== undefined && context.tenant.id !== tenantId) return err(invalidSubjectTokenError());
-  const tenant = await activeTenantOf(context, tenantId);
+  const tenant = await activeTenantOf(tenantId);
   if (!tenant.isOk) return err(invalidSubjectTokenError());
   const issuer = tenantIssuerOf(tenant.value);
   const claims = await verifyServiceJwt(context, {
@@ -54,7 +54,7 @@ export async function exchangeToken(
   const call = { service: service.value, tenantId, audience: body.audience, mayBeDisabled: false };
   const receiver = await assertReceiver(context, call);
   if (!receiver.isOk) return receiver;
-  const jwt = await signServiceJwt(context, {
+  const jwt = await signServiceJwt({
     issuer,
     audience: body.audience,
     subject: claims.sub,

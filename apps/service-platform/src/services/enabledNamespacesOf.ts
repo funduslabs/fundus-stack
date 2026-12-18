@@ -1,11 +1,11 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { EnabledNamespacesInput } from "../interfaces/EnabledNamespacesInput.ts";
 import { toEnabledRelationship } from "./toEnabledRelationship.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { useProductRegistry } from "../clients/useProductRegistry.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * Which of the namespaces belong to an installed product that is enabled
@@ -15,13 +15,12 @@ import { useProductRegistry } from "../clients/useProductRegistry.ts";
  * product that was just disabled is denied at once.
  */
 export async function enabledNamespacesOf(
-  context: ApplicationContext,
   input: EnabledNamespacesInput,
 ): Promise<IResult<ReadonlySet<string>, RequestError>> {
   const installed = useProductRegistry().products.filter((product) =>
     input.namespaces.includes(product.namespace),
   );
-  const result = await checkBulkPermissions(context, {
+  const result = await checkBulkPermissions(useSpiceDb(), {
     checks: installed.map((product) => {
       const enabled = toEnabledRelationship({ tenantId: input.tenantId, product: product.slug });
       return { resource: enabled.resource, permission: enabled.relation, subject: enabled.subject };

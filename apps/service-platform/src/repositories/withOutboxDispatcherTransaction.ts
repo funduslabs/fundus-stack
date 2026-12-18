@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import { outboxDispatcherSetting } from "../constants/outboxDispatcherSetting.ts";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
 import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
@@ -11,7 +10,6 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * repositories use it.
  */
 export function withOutboxDispatcherTransaction<TResult>(
-  context: DatabaseContext,
   work: (database: PlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {

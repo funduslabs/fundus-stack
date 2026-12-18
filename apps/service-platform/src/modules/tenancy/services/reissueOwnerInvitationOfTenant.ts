@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
@@ -14,13 +14,13 @@ import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvi
  * `platform.tenant.owner_invitation_resent`. A tenant that is being deleted
  * is `409`.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant, the actor and the steps of directory.
  * @returns The invitation with the token to mail, `undefined` when the owner
  * accepted it, or why it could not be reissued.
  */
 export function reissueOwnerInvitationOfTenant(
-  context: ApplicationContext,
+  context: WorkContext,
   input: ReissueOwnerInvitationInput,
 ): Promise<IResult<InvitedUser | undefined, RequestError>> {
   const { tenantId, actor } = input;
@@ -31,7 +31,7 @@ export function reissueOwnerInvitationOfTenant(
       if (!changeable.isOk) return changeable;
       const ownerRoleId = await ownerRoleIdOf(context, { transaction });
       if (!ownerRoleId.isOk) return ownerRoleId;
-      const reissued = await input.directory.reissueOwnerInvitation(context, {
+      const reissued = await input.directory.reissueOwnerInvitation({
         transaction,
         ownerRoleId: ownerRoleId.value,
       });

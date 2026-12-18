@@ -1,7 +1,6 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import { withSessionPurgeTransaction } from "../../../repositories/withSessionPurgeTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
-import { tracedContextOf } from "../../../services/tracedContextOf.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { deleteExpiredSessions } from "../repositories/deleteExpiredSessions.ts";
 import { deleteExpiredSignIns } from "../repositories/deleteExpiredSignIns.ts";
@@ -14,10 +13,10 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * `durations.sessionRetention`, then waits `durations.sessionPurge`. Every
  * replica runs one; deleting the same row twice does no harm.
  */
-export function startSessionPurgeWorker(context: ApplicationContext): BackgroundWorker {
+export function startSessionPurgeWorker(context: WorkContext): BackgroundWorker {
   return startPollingWorker({
-    runRound: async (trace) => {
-      await purgeExpired(tracedContextOf(context, trace));
+    runRound: async () => {
+      await purgeExpired();
       return "idle";
     },
     intervalMs: usePlatformConfig().durations.sessionPurge,
@@ -28,9 +27,9 @@ export function startSessionPurgeWorker(context: ApplicationContext): Background
 }
 
 /** One transaction for all partitions, so a round takes no longer with more tenants. */
-async function purgeExpired(context: ApplicationContext): Promise<void> {
+async function purgeExpired(): Promise<void> {
   const expiredBefore = new Date(Date.now() - usePlatformConfig().durations.sessionRetention);
-  await withSessionPurgeTransaction(context, async (database) => {
+  await withSessionPurgeTransaction(async (database) => {
     await deleteExpiredSessions(database, { expiredBefore });
     await deleteExpiredSignIns(database, { expiredBefore });
   });

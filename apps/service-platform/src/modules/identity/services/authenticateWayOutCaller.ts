@@ -25,7 +25,7 @@ export async function authenticateWayOutCaller(
 ): Promise<{ readonly tenantId: string } | undefined> {
   const tenantId = unverifiedTenantOf(token);
   if (tenantId === undefined) return undefined;
-  const tenant = await findTenantById(context, { tenantId });
+  const tenant = await findTenantById({ tenantId });
   if (tenant === undefined) return undefined;
   const claims = await verifyServiceJwt(context, {
     token,
@@ -36,7 +36,7 @@ export async function authenticateWayOutCaller(
   });
   if (claims === undefined) return undefined;
   const caller = claims.client_id;
-  if (caller !== platformSlug && findRegisteredProduct(context, caller) === undefined) return undefined;
+  if (caller !== platformSlug && findRegisteredProduct(caller) === undefined) return undefined;
   return { tenantId: tenant.id };
 }
 

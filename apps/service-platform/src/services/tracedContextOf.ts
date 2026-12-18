@@ -1,13 +1,13 @@
 import type { TraceContext } from "@fundusstack/server";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 
 /**
- * The application context inside a span outside a request (a round of a
+ * The context of work inside a span outside a request (a round of a
  * background job, the handling of an event, a delivery attempt): its log
  * entries name the span, and the events its tenant transactions emit carry
  * its `traceparent` (policy § 10.7 (3)).
  */
-export function tracedContextOf(context: ApplicationContext, trace: TraceContext): ApplicationContext {
+export function tracedContextOf(context: WorkContext, trace: TraceContext): WorkContext {
   return {
     ...context,
     trace,

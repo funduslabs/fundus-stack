@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { User } from "../../../interfaces/User.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -30,12 +30,12 @@ const SESSION_REASON = "owner_access_reset";
  * address who is no active owner is `409` `not_owner`; a tenant that is
  * being deleted is `409` `conflict`.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant, the address, the actor and the steps of the other modules.
  * @returns What the reset did, or why it is refused.
  */
 export async function resetOwnerAccessOfTenant(
-  context: ApplicationContext,
+  context: WorkContext,
   input: TenantOwnerAccessResetInput,
 ): Promise<IResult<OwnerAccessReset, RequestError>> {
   const { tenant } = input;
@@ -45,7 +45,7 @@ export async function resetOwnerAccessOfTenant(
     work: (transaction) => findUserByEmail(transaction, { email }),
   });
   if (user !== undefined) {
-    const owner = await isActiveTenantOwner(context, { tenantId: tenant.id, userId: user.id });
+    const owner = await isActiveTenantOwner({ tenantId: tenant.id, userId: user.id });
     if (!owner.isOk) return owner;
     if (!owner.value) {
       return err({
@@ -63,7 +63,7 @@ export async function resetOwnerAccessOfTenant(
 
 /** In the transaction of the tenant: resets or invites the owner and emits the event. */
 async function resetInTransaction(
-  context: ApplicationContext,
+  context: WorkContext,
   transaction: TenantTransaction,
   input: TenantOwnerAccessResetInput & { readonly user: User | undefined },
 ): Promise<IResult<OwnerAccessReset, RequestError>> {
@@ -91,7 +91,7 @@ async function resetInTransaction(
 
 /** Takes the active owner back to signing in with an email code alone. */
 async function resetOwner(
-  context: ApplicationContext,
+  context: WorkContext,
   input: TenantOwnerAccessResetInput & { readonly transaction: TenantTransaction; readonly userId: string },
 ): Promise<IResult<OwnerAccessReset, RequestError>> {
   const { transaction, userId, actor } = input;
@@ -106,19 +106,19 @@ async function resetOwner(
 
 /** Invites the address as a new owner of the transaction's tenant, or gives its open owner invitation a new link. */
 async function inviteOwner(
-  context: ApplicationContext,
+  context: WorkContext,
   input: OwnerInvitationInput,
 ): Promise<IResult<OwnerAccessReset, RequestError>> {
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (!ownerRoleId.isOk) return ownerRoleId;
-  const reissued = await input.directory.reissueOpenInvitation(context, {
+  const reissued = await input.directory.reissueOpenInvitation({
     ...input,
     roleId: ownerRoleId.value,
   });
   if (!reissued.isOk) return reissued;
   const invited =
     reissued.value === undefined
-      ? await input.directory.inviteUser(context, {
+      ? await input.directory.inviteUser({
           ...input,
           roles: [ownerRoleId.value],
           teams: [],

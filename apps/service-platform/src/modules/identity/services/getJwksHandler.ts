@@ -1,20 +1,16 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { OperationResult, RequestError } from "@fundusstack/server";
 import { publishedJwks } from "../../../services/publishedJwks.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * `GET /auth/oauth/jwks`: the public signing keys, cacheable for
  * `durations.jwksMaxAge`.
  *
- * @param context - The request.
  * @returns The answer, or why the keys could not be loaded.
  */
-export async function getJwksHandler(
-  context: RequestContext,
-): Promise<IResult<OperationResult, RequestError>> {
-  const keys = await publishedJwks(context);
+export async function getJwksHandler(): Promise<IResult<OperationResult, RequestError>> {
+  const keys = await publishedJwks();
   if (!keys.isOk) return keys;
   return ok({
     status: 200,

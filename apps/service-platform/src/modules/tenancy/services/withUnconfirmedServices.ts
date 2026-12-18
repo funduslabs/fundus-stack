@@ -11,7 +11,7 @@ export async function withUnconfirmedServices(context: RequestContext, tenant: T
   if (tenant.status !== "being_deleted") return tenant;
   const unconfirmedServices = await withTenantTransaction(context, {
     tenantId: tenant.id,
-    work: (transaction) => unconfirmedServicesOf(context, transaction),
+    work: (transaction) => unconfirmedServicesOf(transaction),
   });
   return { ...tenant, unconfirmedServices };
 }

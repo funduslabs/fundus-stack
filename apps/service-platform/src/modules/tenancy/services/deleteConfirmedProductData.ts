@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
@@ -31,23 +31,22 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * emits `platform.product.purge_due` again every 24 hours. Every step can be
  * repeated after a failure.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenant, the product and the writes of access.
  * @returns Whether it deleted, or why it failed.
  */
 export function deleteConfirmedProductData(
-  context: ApplicationContext,
+  context: WorkContext,
   input: DeleteConfirmedProductDataInput,
 ): Promise<IResult<boolean, RequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
-    work: (transaction) => deleteIfConfirmed(context, transaction, input),
+    work: (transaction) => deleteIfConfirmed(transaction, input),
   });
 }
 
 /** In the transaction that holds the tenant: deletes when everything holds, and tells whether it did. */
 async function deleteIfConfirmed(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   input: DeleteConfirmedProductDataInput,
 ): Promise<IResult<boolean, RequestError>> {
@@ -67,13 +66,13 @@ async function deleteIfConfirmed(
     }
     return ok(false);
   }
-  const installed = findRegisteredProduct(context, product);
+  const installed = findRegisteredProduct(product);
   // Without its manifest the platform cannot tell what the product's definitions are.
   if (installed?.manifest === undefined) {
     return err(internalError(`The manifest of the product ${product} is unknown.`));
   }
   if (await hasOpenRelationships(transaction)) return ok(false);
-  const access = await input.access.deleteProductAccess(context, { transaction, product: installed });
+  const access = await input.access.deleteProductAccess({ transaction, product: installed });
   if (!access.isOk) return access;
   await deleteGatewayRoutesOfService(transaction, { service: product });
   await deleteProductDeletion(transaction, { product });

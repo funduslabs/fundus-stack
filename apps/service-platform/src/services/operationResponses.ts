@@ -1,6 +1,6 @@
 import { respondToOperation, type ResponseDefinition, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { readApplicationContext } from "./readApplicationContext.ts";
+import { useServerApplication } from "../clients/useServerApplication.ts";
 
 /**
  * The last route middleware of every operation: `406` when `Accept` rules
@@ -14,7 +14,7 @@ export function operationResponses(responses: Readonly<Record<string, ResponseDe
   return async (event, next) => {
     const result = await respondToOperation(event, next, {
       responses,
-      applicationOf: readApplicationContext,
+      applicationOf: () => useServerApplication(),
     });
     if (!result.isOk) return toHttpError(result.error);
     return result.value;

@@ -17,7 +17,7 @@ export async function readTenant(
   context: RequestContext,
   input: TenantIdInput,
 ): Promise<IResult<Tenant, RequestError>> {
-  const tenant = await findTenantById(context, input);
+  const tenant = await findTenantById(input);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   return ok(await withUnconfirmedServices(context, tenant));
 }

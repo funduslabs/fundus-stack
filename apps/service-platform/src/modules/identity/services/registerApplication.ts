@@ -35,7 +35,7 @@ export async function registerApplication(
   context: RequestContext,
   request: ClientRegistrationRequest,
 ): Promise<IResult<RegisteredApplication, RequestError>> {
-  const refusal = metadataProblemOf(context, request);
+  const refusal = metadataProblemOf(request);
   if (refusal !== undefined) return err(refusal);
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -75,10 +75,7 @@ export async function registerApplication(
 }
 
 /** What is wrong with the client metadata, as its OAuth error; `undefined` when nothing is. */
-function metadataProblemOf(
-  context: RequestContext,
-  request: ClientRegistrationRequest,
-): RequestError | undefined {
+function metadataProblemOf(request: ClientRegistrationRequest): RequestError | undefined {
   for (const uri of request.redirect_uris) {
     const problem = redirectUriProblemOf(uri);
     if (problem !== undefined) return oauthError("invalid_redirect_uri", problem);

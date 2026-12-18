@@ -43,7 +43,7 @@ export async function authenticateProductJwt(
   if (claims === undefined) return undefined;
   context.identifyCaller(claims);
   const tenantId = input.tenant.id;
-  if (findRegisteredProduct(context, claims.sub) !== undefined) {
+  if (findRegisteredProduct(claims.sub) !== undefined) {
     return {
       type: "service_account",
       id: claims.sub,
@@ -51,7 +51,7 @@ export async function authenticateProductJwt(
       credential: { type: "serviceCredential", tokenId: claims.jti },
     };
   }
-  const credential = callerCredentialOf(context, claims);
+  const credential = callerCredentialOf(claims);
   if (credential === undefined || !isUuid(claims.sub)) return undefined;
   const subject = { subjectId: claims.sub, credential };
   return withTenantTransaction(context, {
@@ -68,11 +68,10 @@ export async function authenticateProductJwt(
  * `undefined` for another service.
  */
 function callerCredentialOf(
-  context: RequestContext,
   claims: PlatformJwtClaims,
 ): ExchangedJwtCredential | ProductJwtCredential | undefined {
   if (claims.act === undefined) return { type: "exchangedJwt", tokenId: claims.jti };
   const service = claims.act.sub;
-  if (findRegisteredProduct(context, service) === undefined) return undefined;
+  if (findRegisteredProduct(service) === undefined) return undefined;
   return { type: "productJwt", product: service, tokenId: claims.jti };
 }

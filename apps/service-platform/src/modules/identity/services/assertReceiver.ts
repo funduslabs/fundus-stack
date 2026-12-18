@@ -27,7 +27,7 @@ export async function assertReceiver(
   const { service, tenantId, audience } = input;
   // The platform and the way out of the gateway belong to the installation: no tenant enables them.
   const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;
-  const receiver = ofInstallation ? undefined : findRegisteredProduct(context, audience);
+  const receiver = ofInstallation ? undefined : findRegisteredProduct(audience);
   if (!ofInstallation && (receiver === undefined || receiver.slug === service.slug)) {
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }

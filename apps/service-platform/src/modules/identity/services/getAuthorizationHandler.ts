@@ -27,7 +27,7 @@ export async function getAuthorizationHandler(
   return ok(
     createResourceResult({
       status: 200,
-      resource: toAuthorizationResource(context, view.value),
+      resource: toAuthorizationResource(view.value),
       fieldsets: parseFieldsets(input.query),
     }),
   );

@@ -3,7 +3,6 @@ import type { RequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { VerifyClientAssertionInput } from "../interfaces/VerifyClientAssertionInput.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
 import { invalidClientError } from "./invalidClientError.ts";
@@ -19,12 +18,10 @@ const MAX_LIFETIME_SECONDS = 300;
  * the client, `aud` is one string naming the platform, `exp` is near, and
  * the `jti` was never used before.
  *
- * @param context - The request.
  * @param input - The assertion, its client and the accepted audiences.
  * @returns Nothing, or `invalid_client` when a check fails.
  */
 export async function verifyClientAssertion(
-  context: RequestContext,
   input: VerifyClientAssertionInput,
 ): Promise<IResult<void, RequestError>> {
   const verified = await verifiedClaimsOf(input);
@@ -36,7 +33,7 @@ export async function verifyClientAssertion(
     return err(invalidClientError());
   if (typeof jti !== "string" || jti === "") return err(invalidClientError());
   const digest = createHash("sha256").update(jti, "utf8").digest("base64url");
-  const isNew = await reserveAssertionId(context, {
+  const isNew = await reserveAssertionId({
     key: `${input.tenantId}:${input.clientId}:${digest}`,
     ttlMs: (exp - now + TOLERANCE_SECONDS + 1) * 1000,
   });

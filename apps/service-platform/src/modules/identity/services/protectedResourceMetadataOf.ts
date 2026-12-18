@@ -21,7 +21,7 @@ export function protectedResourceMetadataOf(
   context: RequestContext,
   input: ResourcePathInput,
 ): IResult<ProtectedResourceMetadata, RequestError> {
-  const resource = findOAuthResource(context, input);
+  const resource = findOAuthResource(input);
   if (resource === undefined) {
     return err({ code: "not_found", detail: "No product declares this path as an OAuth resource." });
   }

@@ -1,5 +1,5 @@
 import { attempt, createUuidV7 } from "@fundusstack/core";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { Notification } from "../interfaces/Notification.ts";
 import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 
@@ -9,10 +9,7 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
  * no event of the outbox, so no webhook receives it, and the client reads the
  * notification through the API. A failure is logged and dropped.
  */
-export async function announceNotification(
-  context: ApplicationContext,
-  notification: Notification,
-): Promise<void> {
+export async function announceNotification(context: WorkContext, notification: Notification): Promise<void> {
   const published = await attempt(() =>
     useRealtimeHub().publish({
       id: createUuidV7(),

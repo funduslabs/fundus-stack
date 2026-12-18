@@ -1,7 +1,7 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
 import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
@@ -21,7 +21,7 @@ import { receiversOf } from "./receiversOf.ts";
  * is the only way a notification is created.
  */
 export async function createNotifications(
-  context: ApplicationContext,
+  context: WorkContext,
   input: CreateNotificationsInput,
 ): Promise<IResult<void, RequestError>> {
   const { event } = input;
@@ -29,7 +29,7 @@ export async function createNotifications(
   if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) {
     return ok(undefined);
   }
-  const template = await input.findNotificationTemplate(context, { product, eventType: event.type });
+  const template = await input.findNotificationTemplate({ product, eventType: event.type });
   if (template === undefined) return ok(undefined);
   if (!(await isProductEnabled(context, { tenantId: event.tenantId, product }))) return ok(undefined);
   const title = fillTemplate(template.title, event.data);

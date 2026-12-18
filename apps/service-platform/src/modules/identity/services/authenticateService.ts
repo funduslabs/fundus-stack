@@ -33,7 +33,7 @@ export async function authenticateService(
   const read = readClientAuthentication(context, input.body);
   if (!read.isOk) return read;
   const presented = read.value;
-  const service = presented === undefined ? undefined : findRegisteredProduct(context, presented.clientId);
+  const service = presented === undefined ? undefined : findRegisteredProduct(presented.clientId);
   if (presented === undefined || service === undefined) return err(invalidClientError());
   if (presented.method === "client_secret_basic") {
     const expected = service.config.secret;
@@ -43,7 +43,7 @@ export async function authenticateService(
   }
   const jwks = service.config.jwks;
   if (presented.method !== "private_key_jwt" || jwks === undefined) return err(invalidClientError());
-  const verified = await verifyClientAssertion(context, {
+  const verified = await verifyClientAssertion({
     assertion: presented.assertion,
     clientId: service.slug,
     tenantId: INSTALLATION,

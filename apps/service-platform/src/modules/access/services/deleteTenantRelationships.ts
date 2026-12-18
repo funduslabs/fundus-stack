@@ -2,12 +2,12 @@ import { readSchema } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { TenantRelationshipsInput } from "../../../interfaces/TenantRelationshipsInput.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
 import { deleteMatchingRelationships } from "./deleteMatchingRelationships.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
 import { readTenantLinks } from "./readTenantLinks.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Deletes every relationship of a tenant for good, for its final deletion:
@@ -20,26 +20,24 @@ import { readTenantLinks } from "./readTenantLinks.ts";
  * objects again. A failed call of SpiceDB is returned, so the rows of the
  * tenant are never deleted over relationships that stayed.
  *
- * @param context - The application.
  * @param input - The tenant and the objects known to be its.
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`).
  */
 export async function deleteTenantRelationships(
-  context: ApplicationContext,
   input: TenantRelationshipsInput,
 ): Promise<IResult<void, RequestError>> {
   const { tenantId } = input;
-  const schema = await readSchema(context);
+  const schema = await readSchema(useSpiceDb());
   if (!schema.isOk) return err(spiceDbFailure(schema.error));
   const types = definitionNamesOf(schema.value);
-  const tenantLinks = await readTenantLinks(context, { tenantId, types });
+  const tenantLinks = await readTenantLinks({ tenantId, types });
   if (!tenantLinks.isOk) return tenantLinks;
   const owned = new Set([
     ...tenantLinks.value.owned,
     ...input.objects.map((object) => `${object.type}:${object.id}`),
   ]);
   for (const type of types) {
-    const deleted = await deleteMatchingRelationships(context, {
+    const deleted = await deleteMatchingRelationships({
       filter: { resourceType: type },
       isDoomed: ({ resource, relation, subject }) =>
         !(relation === "tenant" && subject.type === "tenant") &&
@@ -47,5 +45,5 @@ export async function deleteTenantRelationships(
     });
     if (!deleted.isOk) return deleted;
   }
-  return deleteRelationshipBatches(context, tenantLinks.value.links);
+  return deleteRelationshipBatches(tenantLinks.value.links);
 }

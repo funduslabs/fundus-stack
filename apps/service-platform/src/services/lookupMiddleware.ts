@@ -4,8 +4,8 @@ import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import { readRequestContext } from "./readRequestContext.ts";
+import type { OperationsContext } from "../interfaces/OperationsContext.ts";
+import { readOperationsContext } from "./readOperationsContext.ts";
 import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -21,14 +21,15 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * what the gateway needs of the request's tenant (and, for the modules, of
  * its user) and the member of the answer that holds it.
  */
-const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<IResult<object, RequestError>>>> =
-  {
-    "customer-services": async (context) => {
-      const services = await lookupCustomerServices(context);
-      return services.isOk ? ok({ services: services.value }) : services;
-    },
-    modules: (context) => context.httpOperations.lookupModules(context),
-  };
+const LOOKUPS: Readonly<
+  Record<string, (context: OperationsContext) => Promise<IResult<object, RequestError>>>
+> = {
+  "customer-services": async (context) => {
+    const services = await lookupCustomerServices(context);
+    return services.isOk ? ok({ services: services.value }) : services;
+  },
+  modules: (context) => context.httpOperations.lookupModules(context),
+};
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
 const WAY_OUT_LOOKUP = "way-out";
@@ -52,10 +53,10 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
 };
 
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
-async function lookupAddress(context: RequestContext): Promise<IResult<Response, RequestError>> {
+async function lookupAddress(context: OperationsContext): Promise<IResult<Response, RequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host)) return ok(Response.json({ address: "operator" }));
-  const tenant = await findTenantByHost(context, { host });
+  const tenant = await findTenantByHost({ host });
   const access = tenant === undefined ? undefined : ADDRESS_ACCESS[tenant.status];
   if (tenant === undefined || access === undefined) {
     return err({ code: "not_found", detail: `${context.url.hostname} is no address of this installation.` });
@@ -65,7 +66,7 @@ async function lookupAddress(context: RequestContext): Promise<IResult<Response,
 
 /** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
 async function lookupWayOutCaller(
-  context: RequestContext,
+  context: OperationsContext,
   request: Request,
 ): Promise<IResult<Response, RequestError>> {
   const token = readBearerToken(request);
@@ -127,7 +128,7 @@ async function answerLookup(event: H3Event, kind: string): Promise<IResult<Respo
       headers: { allow: "GET" },
     });
   }
-  const context = readRequestContext(event);
+  const context = readOperationsContext(event);
   if (!context.isOk) return context;
   const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
   if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context.value, event.req);

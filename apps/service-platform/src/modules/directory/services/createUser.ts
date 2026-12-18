@@ -123,6 +123,6 @@ async function storeUser(
 /** Mails the new user a welcome; a failure is logged, the user stays. */
 async function welcome(context: RequestContext, tenant: Tenant, user: User): Promise<void> {
   const mail = { to: user.email, organizationName: tenant.name, host: context.url.host };
-  const sent = await attempt(() => sendWelcomeMail(context, mail));
+  const sent = await attempt(() => sendWelcomeMail(mail));
   if (!sent.isOk) context.logger.error("welcome mail failed", { userId: user.id, error: sent.error });
 }

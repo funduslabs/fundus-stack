@@ -1,16 +1,15 @@
 import type { RequestFields } from "@fundusstack/server";
 import type { Principal } from "./Principal.ts";
 import type { Tenant } from "./Tenant.ts";
-import type { ApplicationContext } from "./ApplicationContext.ts";
 
 /**
- * The context every handler, service, repository, client and mapper gets as
- * its first argument: the application context plus what is known about the
- * current request (`RequestFields` of `@fundusstack/server`). Route
- * middleware add to it (the tenant, the principal); `readRequestContext`
- * reads it from the request.
+ * The context the functions of a request get as their first argument: what
+ * is known about the current request (`RequestFields` of
+ * `@fundusstack/server`). Route middleware add to it (the tenant, the
+ * principal); `readRequestContext` reads it from the request. The shared
+ * objects come from `clients/`.
  */
-export interface RequestContext extends ApplicationContext, RequestFields {
+export interface RequestContext extends RequestFields {
   /** Logger that adds `requestId`, `traceId`, `spanId` and, once known, the caller to every line. */
   readonly logger: RequestFields["logger"];
   /** The request span's trace context, from `traceparent` or newly created. */

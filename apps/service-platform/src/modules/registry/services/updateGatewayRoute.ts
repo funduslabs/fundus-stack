@@ -41,7 +41,7 @@ export async function updateGatewayRoute(
   const service = routingServiceOf(context);
   if (!service.isOk) return service;
   const { certificateAuthority, url } = data.attributes ?? {};
-  const target = assertCustomerServiceTarget(context, {
+  const target = assertCustomerServiceTarget({
     url,
     certificateAuthority: certificateAuthority ?? undefined,
   });

@@ -7,7 +7,7 @@ import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts
 import { internalError } from "../../../services/internalError.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { installationObject } from "../../../constants/installationObject.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -18,6 +18,7 @@ import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Brings SpiceDB and the identity data in line with `platform.operators`
@@ -45,12 +46,12 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param context - The context of the application.
  * @returns Nothing, or why the operators are not in line yet.
  */
-export async function syncOperators(context: ApplicationContext): Promise<IResult<void, RequestError>> {
+export async function syncOperators(context: WorkContext): Promise<IResult<void, RequestError>> {
   const configured = new Set(usePlatformConfig().operators.map((email) => operatorIdOf(email)));
   for (;;) {
     const outcome = await runTenantTransaction(context, {
       tenantId: operatorPartition,
-      work: (transaction) => queueOperatorChanges(context, transaction, configured),
+      work: (transaction) => queueOperatorChanges(transaction, configured),
     });
     if (!outcome.isOk) return outcome;
     if (outcome.value === "done") return ok(undefined);
@@ -70,14 +71,13 @@ export async function syncOperators(context: ApplicationContext): Promise<IResul
  * @returns `waiting` while changes of another replica are open, `queued` or `done`, or why SpiceDB could not be read.
  */
 async function queueOperatorChanges(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   configured: ReadonlySet<string>,
 ): Promise<IResult<"waiting" | "queued" | "done", RequestError>> {
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
   // SpiceDB does not show them yet, so they would be queued again.
   if (await hasOpenRelationships(transaction)) return ok("waiting");
-  const stored = await readRelationships(context, {
+  const stored = await readRelationships(useSpiceDb(), {
     filter: { resourceType: installationObject.type, resourceId: installationObject.id, relation: "member" },
     consistency: { kind: "full" },
   });

@@ -2,7 +2,7 @@ import { attempt, err, type IResult } from "@fundusstack/core";
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import { formatTraceparent } from "@fundusstack/server";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";
 import type { SignedRequest } from "../interfaces/SignedRequest.ts";
@@ -25,11 +25,11 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns How the attempt ended; a post that failed or threw is a failed attempt.
  */
 export async function postSignedDelivery(
-  context: ApplicationContext,
+  context: WorkContext,
   input: SignedPostInput,
 ): Promise<AttemptOutcome> {
   const request = signedRequestOf(context, input);
-  const sent = await attempt(() => post(context, input, request));
+  const sent = await attempt(() => post(input, request));
   const posted = sent.isOk ? sent.value : err(sent.error);
   if (!posted.isOk) {
     const failure: unknown = posted.error;
@@ -45,7 +45,7 @@ export async function postSignedDelivery(
 }
 
 /** The body and the signed headers of a delivery; only a service of the operator gets the trace context. */
-function signedRequestOf(context: ApplicationContext, input: SignedPostInput): SignedRequest {
+function signedRequestOf(context: WorkContext, input: SignedPostInput): SignedRequest {
   const internal = input.chosenBy === "operator";
   const body = JSON.stringify(internal ? input.event : withoutTraceContext(input.event));
   const timestamp = Math.floor(Date.now() / 1000);
@@ -62,14 +62,10 @@ function signedRequestOf(context: ApplicationContext, input: SignedPostInput): S
 }
 
 /** Posts directly, or through the way out for a tenant's endpoint with `platform.wayOut`. */
-async function post(
-  context: ApplicationContext,
-  input: SignedPostInput,
-  request: SignedRequest,
-): Promise<IResult<number, Error>> {
+async function post(input: SignedPostInput, request: SignedRequest): Promise<IResult<number, Error>> {
   const wayOutUrl = input.chosenBy === "tenant" ? usePlatformConfig().wayOut?.url : undefined;
   if (wayOutUrl !== undefined) {
-    return postThroughWayOut(context, { wayOutUrl, tenantId: input.tenantId, url: input.url, ...request });
+    return postThroughWayOut({ wayOutUrl, tenantId: input.tenantId, url: input.url, ...request });
   }
   return postWebhook({
     url: input.url,

@@ -1,6 +1,6 @@
 import type { EventEnvelope, IResult } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "./ApplicationContext.ts";
+import type { WorkContext } from "./WorkContext.ts";
 
 /**
  * Reacts to every event the outbox dispatcher works off, after the commit
@@ -9,6 +9,6 @@ import type { ApplicationContext } from "./ApplicationContext.ts";
  * The consumers that still reject return nothing until they return results (FUN-268).
  */
 export type EventConsumer = (
-  context: ApplicationContext,
+  context: WorkContext,
   event: EventEnvelope,
 ) => Promise<IResult<void, RequestError> | void>;

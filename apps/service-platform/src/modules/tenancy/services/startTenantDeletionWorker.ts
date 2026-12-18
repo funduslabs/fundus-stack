@@ -1,5 +1,5 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
 import { listTenantIdsBeingDeleted } from "../repositories/listTenantIdsBeingDeleted.ts";
@@ -15,7 +15,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * logged and tried again; it holds back no other.
  */
 export function startTenantDeletionWorker(
-  context: ApplicationContext,
+  context: WorkContext,
   input: TenantDeletionWorkerInput,
 ): BackgroundWorker {
   return startPollingWorker({
@@ -29,7 +29,7 @@ export function startTenantDeletionWorker(
 
 /** One round: deletes every tenant whose services all confirmed; one that fails is logged. */
 async function deleteConfirmedTenants(
-  context: ApplicationContext,
+  context: WorkContext,
   input: TenantDeletionWorkerInput,
 ): Promise<"idle"> {
   for (const tenantId of await listTenantIdsBeingDeleted()) {

@@ -35,7 +35,7 @@ export async function updateCustomerModule(
   if (!document.isOk) return document;
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
-  const url = assertCustomerModuleUrl(context, attributes.url);
+  const url = assertCustomerModuleUrl(attributes.url);
   if (!url.isOk) return url;
   return runTenantTransaction(context, {
     tenantId: tenantId.value,

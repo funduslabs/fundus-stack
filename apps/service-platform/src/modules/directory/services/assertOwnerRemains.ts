@@ -8,6 +8,7 @@ import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { lastOwnerError } from "./lastOwnerError.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Refuses with `409` `last_owner` unless the organization still has an
@@ -28,7 +29,7 @@ export async function assertOwnerRemains(
   if (!assignments.isOk) return assignments;
   const userIds = new Set<string>();
   for (const assignment of assignments.value) {
-    const owners = await ownersOf(context, assignment);
+    const owners = await ownersOf(assignment);
     if (!owners.isOk) return owners;
     for (const owner of owners.value) userIds.add(owner);
   }
@@ -37,13 +38,10 @@ export async function assertOwnerRemains(
 }
 
 /** The users an owner assignment makes owners: its user, or the members of its team. */
-async function ownersOf(
-  context: RequestContext,
-  assignment: Assignment,
-): Promise<IResult<string[], RequestError>> {
+async function ownersOf(assignment: Assignment): Promise<IResult<string[], RequestError>> {
   if (assignment.subjectType === "user") return ok([assignment.subjectId]);
   if (assignment.subjectType !== "team") return ok([]);
-  const members = await lookupSubjects(context, {
+  const members = await lookupSubjects(useSpiceDb(), {
     resource: { type: "team", id: assignment.subjectId },
     permission: assignment.includeSubteams ? "all_members" : "member",
     subjectType: "user",

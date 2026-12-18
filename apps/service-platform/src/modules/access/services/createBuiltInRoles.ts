@@ -1,7 +1,6 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
@@ -18,12 +17,10 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * organization inside its creating transaction (ids in this order), writes their SpiceDB
  * relationships through the outbox and emits `platform.role.created` for each.
  *
- * @param context - The application.
  * @param input - The transaction of the new tenant and the actor.
  * @returns The ids of the roles, or `500` `internal` when one exists already; the caller rolls its transaction back on it.
  */
 export async function createBuiltInRoles(
-  context: ApplicationContext,
   input: CreateBuiltInRolesInput,
 ): Promise<IResult<BuiltInRoles, RequestError>> {
   const ids: Record<string, string> = {};

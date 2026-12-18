@@ -1,8 +1,8 @@
 import { deleteRelationships, type DeleteRelationshipsInput, readSchema } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * SpiceDB names of platform permissions that are gone: `platform_manage_licenses`,
@@ -20,13 +20,10 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
  * Only relations the stored schema still has are deleted: SpiceDB refuses
  * a filter on an unknown relation, and a new installation has no schema.
  *
- * @param context - The application context with SpiceDB.
  * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
-export async function deleteRetiredRelationships(
-  context: ApplicationContext,
-): Promise<IResult<void, RequestError>> {
-  const schema = await readSchema(context);
+export async function deleteRetiredRelationships(): Promise<IResult<void, RequestError>> {
+  const schema = await readSchema(useSpiceDb());
   const stored = schema.isOk ? schema.value : "";
   const filters: DeleteRelationshipsInput["filter"][] = [
     ...[...stored.matchAll(/relation (licensed_\w+):/g)].map(([, relation]) => ({
@@ -41,7 +38,7 @@ export async function deleteRetiredRelationships(
     ]),
   ];
   for (const filter of filters) {
-    const deleted = await deleteRelationships(context, { filter });
+    const deleted = await deleteRelationships(useSpiceDb(), { filter });
     if (!deleted.isOk) return err(spiceDbFailure(deleted.error));
   }
   return ok(undefined);

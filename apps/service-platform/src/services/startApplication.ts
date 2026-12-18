@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
-import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../interfaces/WorkContext.ts";
 import type { PollingWorker } from "@fundusstack/events-server";
 import { startOutboxDispatcher } from "./startOutboxDispatcher.ts";
 import type { BackgroundWorker } from "../interfaces/BackgroundWorker.ts";
@@ -25,7 +25,7 @@ import { useStartState } from "../clients/useStartState.ts";
  * `durations.manifestRefresh`. The server answers meanwhile;
  * `GET /api/platform/v1/health/ready` fails until both steps are done.
  */
-export function startApplication(context: ApplicationContext, input: StartInput): RunningApplication {
+export function startApplication(context: WorkContext, input: StartInput): RunningApplication {
   const controller = new AbortController();
   const { signal } = controller;
   let dispatcher: PollingWorker | undefined;
@@ -40,7 +40,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
     },
   }).then(() => {
     if (signal.aborted) return;
-    const started = startOutboxDispatcher(context);
+    const started = startOutboxDispatcher(context, input.outboxConsumers);
     if (started.isOk) dispatcher = started.value;
     else context.logger.error("outbox dispatcher not started", { error: started.error });
     workers = input.workers.map((start) => start(context));
@@ -82,7 +82,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
 
 /** Reads the manifests again every `durations.manifestRefresh` until the service stops. */
 async function refreshPeriodically(
-  context: ApplicationContext,
+  context: WorkContext,
   options: { readonly input: StartInput; readonly signal: AbortSignal },
 ): Promise<void> {
   while (!options.signal.aborted) {

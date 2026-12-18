@@ -1,15 +1,11 @@
 import { sendMail } from "../../../services/sendMail.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { InvitationMailInput } from "../../../interfaces/InvitationMailInput.ts";
 
 /**
  * Sends the invitation mail with the link that accepts it. The token is in
  * the fragment, so it never reaches a server log.
  */
-export async function sendInvitationMail(
-  context: ApplicationContext,
-  input: InvitationMailInput,
-): Promise<void> {
+export async function sendInvitationMail(input: InvitationMailInput): Promise<void> {
   await sendMail({
     to: input.to,
     subject: `You are invited to ${input.organizationName}`,

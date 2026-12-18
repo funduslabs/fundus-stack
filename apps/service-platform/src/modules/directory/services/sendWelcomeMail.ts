@@ -1,12 +1,11 @@
 import { sendMail } from "../../../services/sendMail.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { WelcomeMailInput } from "../interfaces/WelcomeMailInput.ts";
 
 /**
  * Sends the welcome mail of a created user: there is no password; the user
  * signs in with a code mailed to the address.
  */
-export async function sendWelcomeMail(context: RequestContext, input: WelcomeMailInput): Promise<void> {
+export async function sendWelcomeMail(input: WelcomeMailInput): Promise<void> {
   await sendMail({
     to: input.to,
     subject: `Welcome to ${input.organizationName}`,

@@ -41,7 +41,7 @@ export async function assertDelegable(
 
 /** Whether the slug names a service of the installation that the tenant has enabled. */
 async function isEnabledService(context: RequestContext, tenantId: string, slug: string): Promise<boolean> {
-  if (findRegisteredProduct(context, slug) === undefined) return false;
+  if (findRegisteredProduct(slug) === undefined) return false;
   return isProductEnabled(context, { tenantId, product: slug });
 }
 

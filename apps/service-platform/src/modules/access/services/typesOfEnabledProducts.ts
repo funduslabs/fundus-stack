@@ -23,7 +23,7 @@ export async function typesOfEnabledProducts(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const namespaces = types.map((type) => (type.includes("/") ? type.slice(0, type.indexOf("/")) : undefined));
-  const enabled = await enabledNamespacesOf(context, {
+  const enabled = await enabledNamespacesOf({
     tenantId: tenant.value.id,
     namespaces: namespaces.filter((namespace) => namespace !== undefined),
   });

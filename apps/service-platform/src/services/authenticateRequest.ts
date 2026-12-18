@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import type { Principal } from "../interfaces/Principal.ts";
 import { invalidTokenError } from "../errors/invalidTokenError.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { OperationsContext } from "../interfaces/OperationsContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 
 /**
@@ -17,7 +17,7 @@ import { authenticateCredential } from "./authenticateCredential.ts";
  * answers `401` `invalid_token` with `WWW-Authenticate: Bearer` (RFC 6750).
  */
 export async function authenticateRequest(
-  context: RequestContext,
+  context: OperationsContext,
   security: readonly (readonly string[])[],
 ): Promise<IResult<Principal | undefined, RequestError>> {
   if (security.length === 0) return ok(undefined);

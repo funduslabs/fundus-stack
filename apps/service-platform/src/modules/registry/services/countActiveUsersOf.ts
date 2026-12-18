@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { holdersOfProduct } from "./holdersOfProduct.ts";
 import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
@@ -13,10 +13,10 @@ import type { TenantProductInput } from "../../../interfaces/TenantProductInput.
  * product, not who did.
  */
 export async function countActiveUsersOf(
-  context: ApplicationContext,
+  context: WorkContext,
   input: TenantProductInput,
 ): Promise<IResult<number, RequestError>> {
-  const holders = await holdersOfProduct(context, input);
+  const holders = await holdersOfProduct(input);
   if (!holders.isOk) return holders;
   const active = await withTenantTransaction(context, {
     tenantId: input.tenantId,

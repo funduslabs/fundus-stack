@@ -11,7 +11,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * `RateLimit` headers.
  */
 export async function enforceClientRateLimit(context: RequestContext): Promise<IResult<void, RequestError>> {
-  return enforceRateLimit(context, {
+  return enforceRateLimit({
     policy: "client",
     key: `client:${context.clientAddress}`,
     limit: usePlatformConfig().rateLimits.requestsPerClient,

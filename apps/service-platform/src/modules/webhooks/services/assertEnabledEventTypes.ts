@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { productOfEventType } from "../../../services/productOfEventType.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInput.ts";
@@ -16,7 +16,7 @@ import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInpu
  * @returns Nothing, or the `422`.
  */
 export async function assertEnabledEventTypes(
-  context: ApplicationContext,
+  context: WorkContext,
   input: EnabledEventTypesInput,
 ): Promise<IResult<void, RequestError>> {
   const eventTypes = input.eventTypes ?? [];

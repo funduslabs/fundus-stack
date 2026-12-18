@@ -8,6 +8,7 @@ import type { TenantPermissionsInput } from "../interfaces/TenantPermissionsInpu
 import { subjectOf } from "./subjectOf.ts";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
 /**
  * Which of several tenant-wide rights the request's principal holds, in
@@ -21,7 +22,7 @@ export async function heldTenantPermissions(
   const subject = subjectOf(context);
   const tenant = context.tenant;
   if (subject === undefined || tenant === undefined || input.permissions.length === 0) return ok(new Set());
-  const result = await checkBulkPermissions(context, {
+  const result = await checkBulkPermissions(useSpiceDb(), {
     checks: input.permissions.map((permission) => ({
       ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
       subject,

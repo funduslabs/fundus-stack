@@ -17,7 +17,7 @@ export function createSpiceDbReadinessCheck(): ReadinessCheck {
       const done = stepDoneOf(useStartState().spiceDbSchema, "the SpiceDB schema");
       if (!done.isOk) return done;
       const schema = await readSchema(
-        { spiceDb: useSpiceDb() },
+        useSpiceDb(),
         AbortSignal.timeout(usePlatformConfig().durations.readinessTimeout),
       );
       return schema.isOk ? ok(undefined) : err({ detail: schema.error.detail });

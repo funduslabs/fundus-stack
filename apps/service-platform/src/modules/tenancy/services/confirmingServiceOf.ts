@@ -15,7 +15,7 @@ export function confirmingServiceOf(context: RequestContext): IResult<Registered
   const principal = context.principal;
   const service =
     principal?.type === "service_account" && principal.credential.type === "serviceCredential"
-      ? findRegisteredProduct(context, principal.id)
+      ? findRegisteredProduct(principal.id)
       : undefined;
   if (service === undefined) {
     return err({ code: "forbidden", detail: "Only the credential of a service confirms a deletion." });

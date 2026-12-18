@@ -80,7 +80,7 @@ async function receiverOf(
   const audience = input.body.audience ?? "platform";
   if (audience === "platform") return ok(audience);
   const enabled =
-    findRegisteredProduct(context, audience) !== undefined &&
+    findRegisteredProduct(audience) !== undefined &&
     (await isProductEnabled(context, { tenantId: tenant.id, product: audience }));
   if (!enabled) return err(oauthError("invalid_target", "audience is not a product the tenant has enabled."));
   return ok(audience);

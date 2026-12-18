@@ -32,7 +32,7 @@ export async function createGatewayRoute(
   if (!tenant.isOk) return tenant;
   const service = routingServiceOf(context);
   if (!service.isOk) return service;
-  const target = assertCustomerServiceTarget(context, input);
+  const target = assertCustomerServiceTarget(input);
   if (!target.isOk) return target;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,

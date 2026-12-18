@@ -1,7 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -13,16 +12,12 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * address (`tenantUrlHostProblemOf`), or an entry of `eventTypes` that is no
  * event type or pattern.
  *
- * @param context - The application.
  * @param input - The URL and the event types, as far as they are given.
  * @returns Nothing, or the `422`.
  */
-export function assertWebhookTarget(
-  context: ApplicationContext,
-  input: WebhookTargetInput,
-): IResult<void, RequestError> {
+export function assertWebhookTarget(input: WebhookTargetInput): IResult<void, RequestError> {
   if (input.url !== undefined) {
-    const url = checkUrl(context, input.url);
+    const url = checkUrl(input.url);
     if (!url.isOk) return url;
   }
   const index = (input.eventTypes ?? []).findIndex((eventType) => !eventTypePattern.test(eventType));
@@ -33,7 +28,7 @@ export function assertWebhookTarget(
 }
 
 /** Checks the scheme and an IP literal host of an endpoint URL. */
-function checkUrl(context: ApplicationContext, value: string): IResult<void, RequestError> {
+function checkUrl(value: string): IResult<void, RequestError> {
   const url = new URL(value);
   const { allowHttp } = usePlatformConfig().webhooks;
   if (url.protocol !== "https:" && !(allowHttp && url.protocol === "http:")) {

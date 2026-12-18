@@ -45,7 +45,7 @@ export async function updateCustomerService(
   if (!document.isOk) return document;
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
-  const target = assertCustomerServiceTarget(context, data.attributes ?? {});
+  const target = assertCustomerServiceTarget(data.attributes ?? {});
   if (!target.isOk) return target;
   if (serviceAccountId !== undefined) {
     const account = await assertCustomerServiceAccount(context, { serviceAccountId });

@@ -94,7 +94,7 @@ async function signedWith(
   const issuer = tenantIssuerOf(tenant);
   const publicKey = credential.publicKey;
   const verified = await attempt(() =>
-    verifyClientAssertion(context, {
+    verifyClientAssertion({
       assertion: input.assertion,
       clientId: input.account.id,
       tenantId: tenant.id,

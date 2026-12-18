@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { AttemptResultInput } from "../interfaces/AttemptResultInput.ts";
@@ -30,18 +30,17 @@ const WORKER_ACTOR = { type: "system" } as const;
  * @returns Nothing, or why it could not be recorded.
  */
 export async function recordAttemptResult(
-  context: ApplicationContext,
+  context: WorkContext,
   input: AttemptResultInput,
 ): Promise<IResult<void, RequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.target.delivery.tenantId,
-    work: (transaction) => recordAttempt(context, transaction, input),
+    work: (transaction) => recordAttempt(transaction, input),
   });
 }
 
 /** Records the attempt in the transaction and counts or resets the failures of the locked subscription. */
 async function recordAttempt(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   input: AttemptResultInput,
 ): Promise<IResult<void, RequestError>> {
@@ -58,19 +57,18 @@ async function recordAttempt(
     status: succeeded ? "succeeded" : retry ? "failed" : "dead",
     responseStatus: outcome.responseStatus,
     error: outcome.error,
-    nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(context, attempts)) : null,
+    nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
   });
   if (!recorded || subscription === undefined) return ok(undefined);
   if (succeeded) {
     await resetSubscriptionFailures(transaction, { subscriptionId });
     return ok(undefined);
   }
-  return countFailure(context, transaction, subscription);
+  return countFailure(transaction, subscription);
 }
 
 /** Counts a failure against the subscription and disables it at `webhooks.disableAfterFailures` in a row. */
 async function countFailure(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   subscription: WebhookSubscription,
 ): Promise<IResult<void, RequestError>> {

@@ -9,6 +9,7 @@ import { toObjectReference } from "./toObjectReference.ts";
 import { assertTenantObjects } from "./assertTenantObjects.ts";
 import { relationshipConflictError } from "./relationshipConflictError.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Writes a checked batch of a product's relationship updates atomically
@@ -29,7 +30,7 @@ export async function writeTenantRelationships(
   const { updates, joining, tenantId } = input;
   for (const key of joining) {
     const resource = toObjectReference(key);
-    const owners = await readRelationships(context, {
+    const owners = await readRelationships(useSpiceDb(), {
       filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
       consistency: { kind: "full" },
     });
@@ -46,7 +47,7 @@ export async function writeTenantRelationships(
       .filter((object) => object.type !== "customer_resource" && !joining.has(`${object.type}:${object.id}`)),
   );
   if (!inTenant.isOk) return inTenant;
-  const written = await writeRelationships(context, {
+  const written = await writeRelationships(useSpiceDb(), {
     updates: [...updates, ...toCustomerTenantLinks({ tenantId, updates })],
   });
   if (written.isOk) return ok(written.value);

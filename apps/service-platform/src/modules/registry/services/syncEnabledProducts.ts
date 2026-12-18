@@ -3,7 +3,7 @@ import type { RequestError } from "@fundusstack/server";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
@@ -50,23 +50,22 @@ const TENANT_CONCURRENCY = 6;
  * which waits as long as the queue gets shorter), so `GET /api/platform/v1/health/ready` means
  * that SpiceDB is complete.
  *
- * @param context - The application context.
+ * @param context - The logger and span of the work.
  * @param input - The tenants and the steps of tenancy and access.
  * @returns Nothing, or why a tenant could not be brought together.
  */
 export async function syncEnabledProducts(
-  context: ApplicationContext,
+  context: WorkContext,
   input: SyncEnabledProductsInput,
 ): Promise<IResult<void, RequestError>> {
-  const found = await relationshipsOfProducts(context, useProductRegistry().products);
+  const found = await relationshipsOfProducts(useProductRegistry().products);
   if (!found.isOk) return found;
   const queue = [...input.tenantIds];
   const worker = async (): Promise<IResult<void, RequestError>> => {
     for (let tenantId = queue.shift(); tenantId !== undefined; tenantId = queue.shift()) {
       await withTenantTransaction(context, {
         tenantId,
-        work: (transaction) =>
-          syncTenant(context, transaction, { ...input, held: found.value.get(tenantId) }),
+        work: (transaction) => syncTenant(transaction, { ...input, held: found.value.get(tenantId) }),
       });
       if (!(await awaitQueuedRelationships(context, tenantId))) {
         return err(internalError(`The relationships of the products of tenant ${tenantId} are not applied.`));
@@ -80,7 +79,6 @@ export async function syncEnabledProducts(
 
 /** Enables, reads and queues the products of one tenant in its transaction, unless it may not be changed. */
 async function syncTenant(
-  context: ApplicationContext,
   transaction: TenantTransaction,
   input: SyncEnabledProductsInput & { readonly held: ReadonlySet<string> | undefined },
 ): Promise<void> {
@@ -93,8 +91,8 @@ async function syncTenant(
   const rows = await findEnabledProducts(transaction);
   const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
   const disabled = installed.filter((slug) => !enabled.includes(slug) && input.held?.has(slug) === true);
-  await input.dropNonPersonAssignments(context, { transaction });
-  await queueServiceGrants(context, transaction);
+  await input.dropNonPersonAssignments({ transaction });
+  await queueServiceGrants(transaction);
   await queueEnabledRelationships(transaction, { enabled, disabled });
   await reserveQueuedRelationships(transaction);
 }

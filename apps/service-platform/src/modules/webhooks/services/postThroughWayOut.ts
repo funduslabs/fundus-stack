@@ -1,6 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { createWayOutFetch } from "@fundusstack/server";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
@@ -12,17 +11,13 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * (policy § 9.5 (6)), over mutual TLS with `platform.http.tls`. A redirect is
  * not followed. The JWT for the gateway is signed before the call.
  *
- * @param context - The application.
  * @param input - The way out, the tenant and the request.
  * @returns The status of the endpoint's answer, or why there is none.
  */
-export async function postThroughWayOut(
-  context: ApplicationContext,
-  input: WayOutPostInput,
-): Promise<IResult<number, Error>> {
-  const tenant = await findTenantById(context, { tenantId: input.tenantId });
+export async function postThroughWayOut(input: WayOutPostInput): Promise<IResult<number, Error>> {
+  const tenant = await findTenantById({ tenantId: input.tenantId });
   if (tenant === undefined) return err(new Error("The tenant does not exist."));
-  const jwt = await signWayOutJwt(context, tenant);
+  const jwt = await signWayOutJwt(tenant);
   if (!jwt.isOk) return err(new Error(jwt.error.detail, { cause: jwt.error }));
   const send = createWayOutFetch({
     wayOutUrl: input.wayOutUrl,

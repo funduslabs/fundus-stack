@@ -2,9 +2,9 @@ import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { TenantLinks } from "../interfaces/TenantLinks.ts";
 import type { TenantLinksInput } from "../interfaces/TenantLinksInput.ts";
+import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** Definitions of the base schema without a relation `tenant`: their objects belong to no tenant. */
 const SHARED_DEFINITIONS: ReadonlySet<string> = new Set([
@@ -20,20 +20,16 @@ const SHARED_DEFINITIONS: ReadonlySet<string> = new Set([
  * of its relationships: an object is the tenant's when its relation `tenant`
  * names the tenant and no other one.
  *
- * @param context - The application.
  * @param input - The tenant and the definitions.
  * @returns The links, owned and foreign objects, or `500` `internal` when a read fails (`spiceDbFailure`).
  */
-export async function readTenantLinks(
-  context: ApplicationContext,
-  input: TenantLinksInput,
-): Promise<IResult<TenantLinks, RequestError>> {
+export async function readTenantLinks(input: TenantLinksInput): Promise<IResult<TenantLinks, RequestError>> {
   const { tenantId, types } = input;
   const links: StoredRelationship[] = [];
   const owned = new Set([`tenant:${tenantId}`]);
   const foreign = new Set<string>();
   for (const type of types.filter((name) => !SHARED_DEFINITIONS.has(name))) {
-    const tenants = await readRelationships(context, {
+    const tenants = await readRelationships(useSpiceDb(), {
       filter: { resourceType: type, relation: "tenant" },
       consistency: { kind: "full" },
     });

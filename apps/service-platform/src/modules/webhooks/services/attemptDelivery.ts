@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
+import type { WorkContext } from "../../../interfaces/WorkContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SubscriptionDeliveryTarget } from "../interfaces/SubscriptionDeliveryTarget.ts";
 import { readSubscriptionStatus } from "../repositories/readSubscriptionStatus.ts";
@@ -20,10 +20,10 @@ import { signingSecretsOf } from "./signingSecretsOf.ts";
  * @returns How the post went, `undefined` without a post, or why the secrets could not be read.
  */
 export async function attemptDelivery(
-  context: ApplicationContext,
+  context: WorkContext,
   target: SubscriptionDeliveryTarget,
 ): Promise<IResult<AttemptOutcome | undefined, RequestError>> {
-  const secrets = await signingSecretsOf(context, target.subscription);
+  const secrets = await signingSecretsOf(target.subscription);
   if (!secrets.isOk) return secrets;
   const status = await withTenantTransaction(context, {
     tenantId: target.delivery.tenantId,

@@ -26,5 +26,5 @@ export function productOfResource(
   const issuer = tenantIssuerOf(tenant.value);
   if (url === null || `${url.origin}/` !== issuer || `${url.origin}${url.pathname}` !== resource)
     return ok(undefined);
-  return ok(findOAuthResource(context, { path: url.pathname })?.product.slug);
+  return ok(findOAuthResource({ path: url.pathname })?.product.slug);
 }
