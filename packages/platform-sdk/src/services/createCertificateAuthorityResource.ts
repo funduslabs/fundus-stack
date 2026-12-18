@@ -1,14 +1,14 @@
 import { jsonApiAccept, signalOption } from "@fundusstack/api-client";
 import { readResource } from "./readResource.ts";
-import type { CertificateAuthority } from "../interfaces/CertificateAuthority.ts";
-import type { CertificateAuthorityResource } from "../interfaces/CertificateAuthorityResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
+import type { ICertificateAuthority } from "../interfaces/ICertificateAuthority.ts";
+import type { ICertificateAuthorityResource } from "../interfaces/ICertificateAuthorityResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 
 /** The certificate authority of the organisation (`/organization/certificate-authority`), read-only. */
-export function createCertificateAuthorityResource(api: PlatformApi): CertificateAuthorityResource {
+export function createCertificateAuthorityResource(api: IPlatformApi): ICertificateAuthorityResource {
   return {
     get: (options) =>
-      readResource<CertificateAuthority>(
+      readResource<ICertificateAuthority>(
         () =>
           api.GET("/api/platform/v1/organization/certificate-authority", {
             headers: jsonApiAccept,

@@ -1,4 +1,4 @@
-import type { CreateCustomerServiceInput } from "@fundusstack/platform-sdk";
+import type { ICreateCustomerServiceArgs } from "@fundusstack/platform-sdk";
 import type { ICustomerServiceDraft } from "../interfaces/ICustomerServiceDraft.ts";
 
 /**
@@ -7,7 +7,7 @@ import type { ICustomerServiceDraft } from "../interfaces/ICustomerServiceDraft.
  * @param draft The form as typed.
  * @returns What `customerServices.create` sends.
  */
-export function toCreateInput(draft: ICustomerServiceDraft): CreateCustomerServiceInput {
+export function toCreateInput(draft: ICustomerServiceDraft): ICreateCustomerServiceArgs {
   const name = draft.name.trim();
   return {
     slug: draft.slug.trim(),

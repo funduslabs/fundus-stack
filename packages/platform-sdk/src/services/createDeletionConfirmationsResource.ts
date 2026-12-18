@@ -2,16 +2,16 @@ import { jsonApiAccept, signalOption } from "@fundusstack/api-client";
 import { err, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { readResource } from "./readResource.ts";
-import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
-import type { DeletionConfirmationsResource } from "../interfaces/DeletionConfirmationsResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
+import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
+import type { IDeletionConfirmationsResource } from "../interfaces/IDeletionConfirmationsResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 
 /** The deletions the calling service confirms (`/deletion-confirmations`). */
-export function createDeletionConfirmationsResource(api: PlatformApi): DeletionConfirmationsResource {
+export function createDeletionConfirmationsResource(api: IPlatformApi): IDeletionConfirmationsResource {
   const operation = "GET /deletion-confirmations/{id}";
   return {
     get: async (eventType, options) => {
-      const read = await readResource<DeletionConfirmation>(
+      const read = await readResource<IDeletionConfirmation>(
         () =>
           api.GET("/api/platform/v1/deletion-confirmations/{id}", {
             params: { path: { id: eventType } },

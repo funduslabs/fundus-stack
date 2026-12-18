@@ -1,4 +1,4 @@
-import type { CreateCustomerServiceInput, VersionedCustomerService } from "@fundusstack/platform-sdk";
+import type { ICreateCustomerServiceArgs, IVersionedCustomerService } from "@fundusstack/platform-sdk";
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useInvalidateCustomerServices } from "./useInvalidateCustomerServices.ts";
@@ -9,9 +9,9 @@ import { useInvalidateCustomerServices } from "./useInvalidateCustomerServices.t
  * @returns The mutation, which returns the registered service.
  */
 export function useRegisterCustomerService(): UseMutationResult<
-  VersionedCustomerService,
+  IVersionedCustomerService,
   Error,
-  CreateCustomerServiceInput
+  ICreateCustomerServiceArgs
 > {
   const { client } = usePlatformClient();
   const invalidate = useInvalidateCustomerServices();

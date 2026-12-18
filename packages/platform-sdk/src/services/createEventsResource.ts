@@ -5,9 +5,9 @@ import { platformError } from "../errors/platformError.ts";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
-import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";
-import type { EventsResource } from "../interfaces/EventsResource.ts";
-import type { EventsResourceInput } from "../interfaces/EventsResourceInput.ts";
+import type { IDeliverableEvent } from "../interfaces/IDeliverableEvent.ts";
+import type { IEventsResource } from "../interfaces/IEventsResource.ts";
+import type { ICreateEventsResourceArgs } from "../interfaces/ICreateEventsResourceArgs.ts";
 import type { components } from "../generated/v1.ts";
 
 /**
@@ -21,7 +21,7 @@ import type { components } from "../generated/v1.ts";
  * goes with it, so the platform's handling links to it. The actor goes with `type`, `id` and
  * `act` only, since events carry ids, never names.
  */
-export function createEventsResource(input: EventsResourceInput): EventsResource {
+export function createEventsResource(input: ICreateEventsResourceArgs): IEventsResource {
   return {
     publish: async (event, options) => {
       const document = toEventsCreateDocument(event);
@@ -48,7 +48,7 @@ export function createEventsResource(input: EventsResourceInput): EventsResource
 
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */
 function toEventsCreateDocument(
-  event: DeliverableEvent,
+  event: IDeliverableEvent,
 ): IResult<components["schemas"]["EventsCreateDocument"], IApiError> {
   const data: unknown = event.data;
   if (!isRecord(data)) {

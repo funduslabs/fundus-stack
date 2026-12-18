@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { IServiceAccountStatus } from "../interfaces/IServiceAccountStatus.ts";
 
 /**
@@ -9,7 +9,7 @@ import type { IServiceAccountStatus } from "../interfaces/IServiceAccountStatus.
  * @returns `expired` once `expiresAt` has passed, else `suspended` or `active`.
  */
 export function serviceAccountStatus(
-  serviceAccount: ServiceAccount,
+  serviceAccount: IServiceAccount,
   now = new Date(),
 ): IServiceAccountStatus {
   const { expiresAt, status } = serviceAccount;

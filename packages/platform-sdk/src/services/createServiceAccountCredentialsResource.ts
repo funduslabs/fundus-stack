@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { type IApiError, jsonApiAccept } from "@fundusstack/api-client";
-import { jsonApiContent } from "../constants/jsonApiContent.ts";
+import { JSON_API_CONTENT } from "../constants/JSON_API_CONTENT.ts";
 import { answerOf } from "./answerOf.ts";
 import { listQuery } from "@fundusstack/api-client";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
@@ -11,25 +11,27 @@ import { sendWithoutContent } from "./sendWithoutContent.ts";
 import { signalOption } from "@fundusstack/api-client";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import type { IPageCursor } from "@fundusstack/api-client";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IRequestSettings } from "@fundusstack/api-client";
-import type { ServiceAccountCredentialsResource } from "../interfaces/ServiceAccountCredentialsResource.ts";
+import type { IServiceAccountCredentialsResource } from "../interfaces/IServiceAccountCredentialsResource.ts";
 
 /** The client secrets and public keys of service accounts (`/organization/service-accounts/{serviceAccountId}/service-account-credentials`). */
-export function createServiceAccountCredentialsResource(api: PlatformApi): ServiceAccountCredentialsResource {
+export function createServiceAccountCredentialsResource(
+  api: IPlatformApi,
+): IServiceAccountCredentialsResource {
   const listOperation = "GET /organization/service-accounts/{serviceAccountId}/service-account-credentials";
   const createOperation =
     "POST /organization/service-accounts/{serviceAccountId}/service-account-credentials";
   /** One page of the credentials of a service account. */
   const page = async (
     serviceAccountId: string,
-    input: (PageSizeInput & IRequestSettings) | undefined,
+    input: (IPageSize & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<ServiceAccountCredential>, IApiError>> => {
+  ): Promise<IResult<IPlatformPage<IServiceAccountCredential>, IApiError>> => {
     const checkedServiceAccountId = requireId(serviceAccountId, "service account");
     if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
     const query = listQuery(input, after);
@@ -49,7 +51,7 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
         ),
       listOperation,
       (value) =>
-        toResource<ServiceAccountCredential>(value, {
+        toResource<IServiceAccountCredential>(value, {
           operation: listOperation,
           type: "service-account-credentials",
         }),
@@ -57,7 +59,7 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
   };
   return {
     list: (serviceAccountId, input) => readPages((after) => page(serviceAccountId, input, after)),
-    page: (serviceAccountId, input?: PageSizeInput & IPageCursor & IRequestSettings) =>
+    page: (serviceAccountId, input?: IPageSize & IPageCursor & IRequestSettings) =>
       page(serviceAccountId, input, input?.after),
     create: async (input) => {
       const kind = input.kind ?? "secret";
@@ -68,7 +70,7 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
           "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials",
           {
             params: { path: { serviceAccountId: checkedServiceAccountId.value } },
-            headers: jsonApiContent,
+            headers: JSON_API_CONTENT,
             body: {
               data: {
                 type: "service-account-credentials",
@@ -88,7 +90,7 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
       const secret: unknown = data?.meta?.secret;
       if (kind === "secret" && (typeof secret !== "string" || secret === ""))
         return err(malformedAnswer(createOperation));
-      const credential = toResource<ServiceAccountCredential>(data?.data, {
+      const credential = toResource<IServiceAccountCredential>(data?.data, {
         operation: createOperation,
         type: "service-account-credentials",
       });

@@ -13,23 +13,23 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { requireId } from "./requireId.ts";
 import { toAssignee } from "./toAssignee.ts";
-import type { Assignee } from "../interfaces/Assignee.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { Role } from "../interfaces/Role.ts";
-import type { RolesResource } from "../interfaces/RolesResource.ts";
+import type { IAssignee } from "../interfaces/IAssignee.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
+import type { IRole } from "../interfaces/IRole.ts";
+import type { IRolesResource } from "../interfaces/IRolesResource.ts";
 
 /** The roles of the organisation (`/organization/roles`) and their assignees, read-only. */
-export function createRolesResource(api: PlatformApi): RolesResource {
+export function createRolesResource(api: IPlatformApi): IRolesResource {
   const operation = "GET /organization/roles";
   const assigneesOperation = "GET /organization/roles/{id}/relationships/assignees";
   /** One page of the direct assignees of a role. */
   const assigneesPage = async (
     id: string,
-    input: (PageSizeInput & IRequestSettings) | undefined,
+    input: (IPageSize & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<Assignee>, IApiError>> => {
+  ): Promise<IResult<IPlatformPage<IAssignee>, IApiError>> => {
     const checkedId = requireId(id, "role");
     if (!checkedId.isOk) return checkedId;
     const query = listQuery(input, after);
@@ -57,13 +57,13 @@ export function createRolesResource(api: PlatformApi): RolesResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<Role>(value, { operation, type: "roles" }),
+        (value) => toResource<IRole>(value, { operation, type: "roles" }),
       );
     }),
     get: async (id, options) => {
       const checkedId = requireId(id, "role");
       if (!checkedId.isOk) return checkedId;
-      return readResource<Role>(
+      return readResource<IRole>(
         () =>
           api.GET("/api/platform/v1/organization/roles/{id}", {
             params: { path: { id: checkedId.value } },

@@ -3,8 +3,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createLogger, type IEventEnvelope, type IResult, type ILogEntry, ok } from "@fundusstack/core";
 import {
   createServiceCredentials,
-  type DeleteRelationshipsInput,
-  type RelationshipUpdate,
+  type IRelationshipDeletion,
+  type IRelationshipUpdate,
 } from "@fundusstack/platform-sdk";
 import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fundusstack/testing";
 import { http, HttpResponse } from "msw";
@@ -33,7 +33,7 @@ function valueOf<TValue>(result: IResult<TValue, { readonly detail: string }>): 
 }
 
 /** `defineOutbox` of a valid input. */
-const defineOutbox = <TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
+const defineOutbox = <TUpdate = IRelationshipUpdate, TFilter = IRelationshipDeletion>(
   ...input: Parameters<typeof defineOutboxResult>
 ) => valueOf(defineOutboxResult<TUpdate, TFilter>(...input));
 

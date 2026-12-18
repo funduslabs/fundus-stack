@@ -1,9 +1,9 @@
-import type { Team } from "@fundusstack/platform-sdk";
+import type { ITeam } from "@fundusstack/platform-sdk";
 
 /** Props of `TeamItem` and `SubteamList` of `TeamList`. */
 export interface ITeamItemProps {
   /** The team. */
-  readonly team: Team;
+  readonly team: ITeam;
   /** Whether the team can show its subteams. */
   readonly isExpandable: boolean;
 }

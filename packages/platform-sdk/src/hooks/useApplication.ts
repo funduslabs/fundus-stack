@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { Application } from "../interfaces/Application.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -8,7 +8,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function useApplication(id: string | undefined): UseQueryResult<Application> {
+export function useApplication(id: string | undefined): UseQueryResult<IApplication> {
   return usePlatformItem({
     key: ["applications", "get"],
     id,

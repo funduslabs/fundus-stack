@@ -1,5 +1,5 @@
-import type { User } from "@fundusstack/platform-sdk";
-import type { PlatformPage } from "@fundusstack/platform-sdk";
+import type { IUser } from "@fundusstack/platform-sdk";
+import type { IPlatformPage } from "@fundusstack/platform-sdk";
 import type { IDataTableSort } from "@fundusstack/ui";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
@@ -20,7 +20,7 @@ export interface IUserList {
   /** Takes a new order; a column the platform cannot sort by keeps the old one. */
   readonly handleSortChange: (next: IDataTableSort | null) => void;
   /** The query of the users, page by page. */
-  readonly users: UseInfiniteQueryResult<InfiniteData<PlatformPage<User>, string | undefined>>;
+  readonly users: UseInfiniteQueryResult<InfiniteData<IPlatformPage<IUser>, string | undefined>>;
   /** The users of every page read so far. */
-  readonly rows: readonly User[];
+  readonly rows: readonly IUser[];
 }

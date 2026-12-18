@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { Permission } from "../interfaces/Permission.ts";
+import type { IPermission } from "../interfaces/IPermission.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -8,7 +8,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function usePermission(id: string | undefined): UseQueryResult<Permission> {
+export function usePermission(id: string | undefined): UseQueryResult<IPermission> {
   return usePlatformItem({
     key: ["permissions", "get"],
     id,

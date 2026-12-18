@@ -1,4 +1,4 @@
-import type { Assignee } from "@fundusstack/platform-sdk";
+import type { IAssignee } from "@fundusstack/platform-sdk";
 import type { IAccessKind } from "./IAccessKind.ts";
 import type { IAccessTarget } from "./IAccessTarget.ts";
 
@@ -9,7 +9,7 @@ export interface IUseAssigneeColumnsArgs {
   /** The role or permission. */
   readonly target: IAccessTarget;
   /** The assignees read so far, whose names are read. */
-  readonly assignees: readonly Assignee[];
+  readonly assignees: readonly IAssignee[];
   /** Whether the table has the remove action. */
   readonly canManage: boolean;
 }

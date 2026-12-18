@@ -7,7 +7,7 @@ import {
   createPlatformClient,
   createServiceCredentials,
   handleDeletionEvent,
-  type PlatformClient,
+  type IPlatformClient,
 } from "@fundusstack/platform-sdk";
 import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server";
 import postgres, { type TransactionSql } from "postgres";
@@ -75,7 +75,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   });
 
   /** A platform client with the product credential of a tenant. */
-  const asProduct = (tenantId: string): PlatformClient =>
+  const asProduct = (tenantId: string): IPlatformClient =>
     createPlatformClient({ platformUrl: input.platformUrl, transport: credentials.forTenant(tenantId) });
 
   /** Runs work in a transaction of one tenant, under row-level security. */

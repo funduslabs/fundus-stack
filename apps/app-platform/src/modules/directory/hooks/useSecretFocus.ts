@@ -1,4 +1,4 @@
-import type { CreatedServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { ICreatedServiceAccountCredential } from "@fundusstack/platform-sdk";
 import { type RefObject, useEffect, useRef } from "react";
 
 /**
@@ -9,7 +9,7 @@ import { type RefObject, useEffect, useRef } from "react";
  * @returns The ref of the field.
  */
 export function useSecretFocus(
-  created: CreatedServiceAccountCredential | undefined,
+  created: ICreatedServiceAccountCredential | undefined,
 ): RefObject<HTMLInputElement | null> {
   const secretField = useRef<HTMLInputElement>(null);
   useEffect(() => {

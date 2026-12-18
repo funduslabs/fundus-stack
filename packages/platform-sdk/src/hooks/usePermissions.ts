@@ -1,8 +1,8 @@
 import type { IListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { Permission } from "../interfaces/Permission.ts";
-import type { PermissionFilter } from "../interfaces/PermissionFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IPermission } from "../interfaces/IPermission.ts";
+import type { IPermissionFilter } from "../interfaces/IPermissionFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function usePermissions(
-  input?: IListSelection<PermissionFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Permission>, string | undefined>> {
+  input?: IListSelection<IPermissionFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IPermission>, string | undefined>> {
   return usePlatformList({
     key: ["permissions", "list"],
     input: input ?? {},

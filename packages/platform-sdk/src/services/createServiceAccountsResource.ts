@@ -1,14 +1,14 @@
 import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { SERVICE_ACCOUNT_PATH } from "../constants/SERVICE_ACCOUNT_PATH.ts";
-import { jsonApiContent } from "../constants/jsonApiContent.ts";
+import { JSON_API_CONTENT } from "../constants/JSON_API_CONTENT.ts";
 import { listOperations } from "./listOperations.ts";
 import { readLinkage } from "./readLinkage.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { requireId } from "./requireId.ts";
 import { sendWithoutContent } from "./sendWithoutContent.ts";
 import { toServiceAccount } from "./toServiceAccount.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { ServiceAccountsResource } from "../interfaces/ServiceAccountsResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IServiceAccountsResource } from "../interfaces/IServiceAccountsResource.ts";
 import { createServiceAccountCredentialsResource } from "./createServiceAccountCredentialsResource.ts";
 import { permissionLinkage } from "./permissionLinkage.ts";
 import { readServiceAccount } from "./readServiceAccount.ts";
@@ -24,7 +24,7 @@ import { serviceAccountRolesPage } from "./serviceAccountRolesPage.ts";
  * read, create, update, suspend and delete them, their client secrets and public keys, and the
  * roles and permissions given to them directly.
  */
-export function createServiceAccountsResource(api: PlatformApi): ServiceAccountsResource {
+export function createServiceAccountsResource(api: IPlatformApi): IServiceAccountsResource {
   const operation = "GET /organization/service-accounts";
   return {
     ...listOperations(async (input, after, signal) => {
@@ -52,7 +52,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
               ...(input.idempotencyKey === undefined
                 ? {}
                 : { params: { header: { "Idempotency-Key": input.idempotencyKey } } }),
-              headers: jsonApiContent,
+              headers: JSON_API_CONTENT,
               body: {
                 data: {
                   type: "service-accounts",
@@ -81,7 +81,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
           () =>
             api.PATCH(SERVICE_ACCOUNT_PATH, {
               params: { path: { id: id.value }, header: { "If-Match": etag.value } },
-              headers: jsonApiContent,
+              headers: JSON_API_CONTENT,
               body: { data: { type: "service-accounts", id: id.value, attributes: { ...changes } } },
             }),
           "PATCH /organization/service-accounts/{id}",
@@ -112,7 +112,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
       return sendWithoutContent(() =>
         api.POST(`${SERVICE_ACCOUNT_PATH}/relationships/roles`, {
           params: { path: { id: checkedServiceAccountId.value } },
-          headers: jsonApiContent,
+          headers: JSON_API_CONTENT,
           body: { data: linkage.value },
         }),
       );
@@ -125,7 +125,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
       return sendWithoutContent(() =>
         api.DELETE(`${SERVICE_ACCOUNT_PATH}/relationships/roles`, {
           params: { path: { id: checkedServiceAccountId.value } },
-          headers: jsonApiContent,
+          headers: JSON_API_CONTENT,
           body: { data: linkage.value },
         }),
       );
@@ -141,7 +141,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
       return sendWithoutContent(() =>
         api.POST(`${SERVICE_ACCOUNT_PATH}/relationships/permissions`, {
           params: { path: { id: checkedServiceAccountId.value } },
-          headers: jsonApiContent,
+          headers: JSON_API_CONTENT,
           body: { data: linkage.value },
         }),
       );
@@ -154,7 +154,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
       return sendWithoutContent(() =>
         api.DELETE(`${SERVICE_ACCOUNT_PATH}/relationships/permissions`, {
           params: { path: { id: checkedServiceAccountId.value } },
-          headers: jsonApiContent,
+          headers: JSON_API_CONTENT,
           body: { data: linkage.value },
         }),
       );

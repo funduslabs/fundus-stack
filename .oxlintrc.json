@@ -459,6 +459,7 @@
         "packages/events-server/src/**",
         "packages/manifest/src/**",
         "packages/mtls/src/**",
+        "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets/src/**",
         "packages/server/src/**",
@@ -477,6 +478,30 @@
         "fundus/module-state": "off",
         "fundus/names": "off",
         "fundus/types": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/platform-sdk/src/react.ts",
+        "packages/platform-sdk/src/hooks/**",
+        "packages/platform-sdk/src/providers/**",
+        "packages/*/src/generated/**"
+      ],
+      "rules": {
+        "fundus/names": "off",
+        "fundus/types": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/platform-sdk/src/interfaces/IAssignee.ts",
+        "packages/platform-sdk/src/interfaces/ICreateLocalModuleArgs.ts",
+        "packages/platform-sdk/src/interfaces/INotificationFilter.ts",
+        "packages/platform-sdk/src/interfaces/IUpdateLocalModuleArgs.ts",
+        "packages/platform-sdk/src/interfaces/IUpdateNotificationArgs.ts"
+      ],
+      "rules": {
+        "fundus/names": "off"
       }
     }
   ],

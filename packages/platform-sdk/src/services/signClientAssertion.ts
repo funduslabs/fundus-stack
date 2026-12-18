@@ -1,7 +1,7 @@
 import type { IApiError } from "@fundusstack/api-client";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
-import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
+import type { ISignClientAssertionArgs } from "../interfaces/ISignClientAssertionArgs.ts";
 
 /** How long an assertion is valid, in seconds; the platform takes at most 300. */
 const ASSERTION_SECONDS = 60;
@@ -17,7 +17,9 @@ const ASSERTION_SECONDS = 60;
  * @returns The assertion, or `bad_request` for a key of another algorithm and
  *   `internal` when signing fails.
  */
-export async function signClientAssertion(input: ClientAssertionInput): Promise<IResult<string, IApiError>> {
+export async function signClientAssertion(
+  input: ISignClientAssertionArgs,
+): Promise<IResult<string, IApiError>> {
   const signing = algorithmOf(input.privateKey);
   if (!signing.isOk) return signing;
   const { algorithm, signParams } = signing.value;

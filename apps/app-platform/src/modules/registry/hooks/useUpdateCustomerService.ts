@@ -1,4 +1,4 @@
-import type { VersionedCustomerService } from "@fundusstack/platform-sdk";
+import type { IVersionedCustomerService } from "@fundusstack/platform-sdk";
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import type { IUpdateCustomerServiceArgs } from "../interfaces/IUpdateCustomerServiceArgs.ts";
@@ -12,7 +12,7 @@ import { useInvalidateCustomerServices } from "./useInvalidateCustomerServices.t
  * @returns The mutation, which returns the changed service.
  */
 export function useUpdateCustomerService(): UseMutationResult<
-  VersionedCustomerService,
+  IVersionedCustomerService,
   Error,
   IUpdateCustomerServiceArgs
 > {

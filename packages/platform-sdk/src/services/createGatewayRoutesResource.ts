@@ -8,31 +8,31 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { GatewayRoute } from "../interfaces/GatewayRoute.ts";
-import type { GatewayRoutesResource } from "../interfaces/GatewayRoutesResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedGatewayRoute } from "../interfaces/VersionedGatewayRoute.ts";
+import type { IGatewayRoute } from "../interfaces/IGatewayRoute.ts";
+import type { IGatewayRoutesResource } from "../interfaces/IGatewayRoutesResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedGatewayRoute } from "../interfaces/IVersionedGatewayRoute.ts";
 
 /** The JSON:API type of a gateway route. */
 const TYPE = "gateway-routes";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
  * The gateway routes of the calling service (`/gateway-routes`): read,
  * register, change, switch and delete. Reads and changes return the `etag`
  * the next change needs.
  */
-export function createGatewayRoutesResource(api: PlatformApi): GatewayRoutesResource {
+export function createGatewayRoutesResource(api: IPlatformApi): IGatewayRoutesResource {
   const operation = "GET /gateway-routes";
-  const toGatewayRoute = (value: unknown, of: string): IResult<GatewayRoute, IApiError> =>
-    toResource<GatewayRoute>(value, { operation: of, type: TYPE });
+  const toGatewayRoute = (value: unknown, of: string): IResult<IGatewayRoute, IApiError> =>
+    toResource<IGatewayRoute>(value, { operation: of, type: TYPE });
   /** The route of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedGatewayRoute, IApiError> => {
+  ): IResult<IVersionedGatewayRoute, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const route = toGatewayRoute(answer.data, of);
     return route.isOk ? ok({ ...route.value, etag: answer.etag }) : route;
@@ -85,7 +85,7 @@ export function createGatewayRoutesResource(api: PlatformApi): GatewayRoutesReso
                 },
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,
@@ -101,7 +101,7 @@ export function createGatewayRoutesResource(api: PlatformApi): GatewayRoutesReso
           api.PATCH("/api/platform/v1/gateway-routes/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes } },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

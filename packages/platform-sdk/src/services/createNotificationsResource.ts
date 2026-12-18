@@ -12,21 +12,21 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { Notification } from "../interfaces/Notification.ts";
-import type { NotificationFilter } from "../interfaces/NotificationFilter.ts";
-import type { NotificationsResource } from "../interfaces/NotificationsResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedNotification } from "../interfaces/VersionedNotification.ts";
+import type { INotification } from "../interfaces/INotification.ts";
+import type { INotificationFilter } from "../interfaces/INotificationFilter.ts";
+import type { INotificationsResource } from "../interfaces/INotificationsResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedNotification } from "../interfaces/IVersionedNotification.ts";
 
 /** The JSON:API type of a notification. */
 const TYPE = "notifications";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /** The query of one page: `filter[read]` is written as `true` or `false`. */
 function notificationListQuery(
-  input: ISortedListSelection<NotificationFilter> | undefined,
+  input: ISortedListSelection<INotificationFilter> | undefined,
   after: string | undefined,
 ): IResult<Record<string, string | number>, IApiError> {
   const read = input?.filter?.read;
@@ -38,9 +38,9 @@ function notificationListQuery(
 function toVersioned(
   answer: { readonly data: unknown; readonly etag: string | null },
   operation: string,
-): IResult<VersionedNotification, IApiError> {
+): IResult<IVersionedNotification, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(operation));
-  const notification = toResource<Notification>(answer.data, { operation, type: TYPE });
+  const notification = toResource<INotification>(answer.data, { operation, type: TYPE });
   return notification.isOk ? ok({ ...notification.value, etag: answer.etag }) : notification;
 }
 
@@ -49,7 +49,7 @@ function toVersioned(
  * list, read one and mark it as read or unread. Session only: the client
  * needs the `moduleFetch` transport.
  */
-export function createNotificationsResource(api: PlatformApi): NotificationsResource {
+export function createNotificationsResource(api: IPlatformApi): INotificationsResource {
   const operation = "GET /auth/notifications";
   return {
     ...listOperations(async (input, after, signal) => {
@@ -63,7 +63,7 @@ export function createNotificationsResource(api: PlatformApi): NotificationsReso
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<Notification>(value, { operation, type: TYPE }),
+        (value) => toResource<INotification>(value, { operation, type: TYPE }),
       );
     }),
     get: async (id, options) => {
@@ -90,7 +90,7 @@ export function createNotificationsResource(api: PlatformApi): NotificationsReso
           api.PATCH("/api/platform/v1/auth/notifications/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes: { read } } },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

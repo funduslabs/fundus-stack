@@ -1,5 +1,5 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import type { Role } from "@fundusstack/platform-sdk";
+import type { IRole } from "@fundusstack/platform-sdk";
 import { Button, DataTable, Page, PageHeader } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
@@ -34,7 +34,7 @@ export function RolesPage(): JSX.Element {
   function handleCreate(): void {
     setIsCreating(true);
   }
-  function handleRowClick(role: Role): void {
+  function handleRowClick(role: IRole): void {
     void navigate({ to: `/organization/roles/${encodeURIComponent(role.id)}` });
   }
   const createButton = can(PLATFORM_PERMISSIONS.manageAccess) && (

@@ -1,4 +1,4 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 import type { IPermissionGroup } from "../interfaces/IPermissionGroup.ts";
 import { namespaceOf } from "./namespaceOf.ts";
 
@@ -9,8 +9,8 @@ import { namespaceOf } from "./namespaceOf.ts";
  * @param permissions The permissions in the catalogue's order.
  * @returns One group per namespace.
  */
-export function groupPermissions(permissions: readonly Permission[]): readonly IPermissionGroup[] {
-  const groups = new Map<string, readonly Permission[]>();
+export function groupPermissions(permissions: readonly IPermission[]): readonly IPermissionGroup[] {
+  const groups = new Map<string, readonly IPermission[]>();
   for (const permission of permissions) {
     const namespace = namespaceOf(permission);
     groups.set(namespace, [...(groups.get(namespace) ?? []), permission]);

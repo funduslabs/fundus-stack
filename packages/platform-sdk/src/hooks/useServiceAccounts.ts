@@ -1,8 +1,8 @@
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
-import type { ServiceAccountFilter } from "../interfaces/ServiceAccountFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
+import type { IServiceAccountFilter } from "../interfaces/IServiceAccountFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useServiceAccounts(
-  input?: ISortedListSelection<ServiceAccountFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<ServiceAccount>, string | undefined>> {
+  input?: ISortedListSelection<IServiceAccountFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IServiceAccount>, string | undefined>> {
   return usePlatformList({
     key: ["serviceAccounts", "list"],
     input: input ?? {},

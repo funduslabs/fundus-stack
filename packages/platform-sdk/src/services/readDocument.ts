@@ -3,16 +3,7 @@ import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import type { IApiError, IJsonApiAnswer } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-
-/** A JSON:API document with one resource, as answered. */
-interface DocumentAnswer {
-  /** The resource object in `data`, unread. */
-  readonly data: unknown;
-  /** `meta` of the document, if any. */
-  readonly meta: unknown;
-  /** The `ETag` of the answer, if any. */
-  readonly etag: string | null;
-}
+import type { IDocumentAnswer } from "../interfaces/IDocumentAnswer.ts";
 
 /**
  * Sends a request answered with one JSON:API resource and returns the
@@ -22,7 +13,7 @@ interface DocumentAnswer {
 export async function readDocument(
   request: () => Promise<IJsonApiAnswer>,
   operation: string,
-): Promise<IResult<DocumentAnswer, IApiError>> {
+): Promise<IResult<IDocumentAnswer, IApiError>> {
   const answer = await answerOf(request());
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;

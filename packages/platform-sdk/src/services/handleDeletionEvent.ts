@@ -2,9 +2,9 @@ import type { IApiError } from "@fundusstack/api-client";
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { createPlatformClient } from "./createPlatformClient.ts";
 import { platformError } from "../errors/platformError.ts";
-import type { DeletionEventInput } from "../interfaces/DeletionEventInput.ts";
-import type { DeletionOutcome } from "../interfaces/DeletionOutcome.ts";
-import type { PlatformClient } from "../interfaces/PlatformClient.ts";
+import type { IHandleDeletionEventArgs } from "../interfaces/IHandleDeletionEventArgs.ts";
+import type { IDeletionOutcome } from "../interfaces/IDeletionOutcome.ts";
+import type { IPlatformClient } from "../interfaces/IPlatformClient.ts";
 
 /**
  * Handles the events after which a service deletes data for good, and
@@ -28,8 +28,8 @@ import type { PlatformClient } from "../interfaces/PlatformClient.ts";
  * @returns What was done, or why it failed.
  */
 export async function handleDeletionEvent(
-  input: DeletionEventInput,
-): Promise<IResult<DeletionOutcome, IApiError>> {
+  input: IHandleDeletionEventArgs,
+): Promise<IResult<IDeletionOutcome, IApiError>> {
   const { event, serviceSlug } = input;
   if (event.type === "platform.tenant.purge_due") return handleTenantPurge(input, clientOf(input));
   if (event.type !== "platform.product.purge_due") return ok("ignored");
@@ -39,7 +39,7 @@ export async function handleDeletionEvent(
 }
 
 /** The client of the event's tenant with the service's own credential. */
-function clientOf(input: DeletionEventInput): PlatformClient {
+function clientOf(input: IHandleDeletionEventArgs): IPlatformClient {
   return createPlatformClient({
     platformUrl: input.platformUrl,
     transport: input.credentials.forTenant(input.event.tenantId),
@@ -49,9 +49,9 @@ function clientOf(input: DeletionEventInput): PlatformClient {
 
 /** Deletes and confirms the data of a tenant that is being deleted. */
 async function handleTenantPurge(
-  input: DeletionEventInput,
-  platform: PlatformClient,
-): Promise<IResult<DeletionOutcome, IApiError>> {
+  input: IHandleDeletionEventArgs,
+  platform: IPlatformClient,
+): Promise<IResult<IDeletionOutcome, IApiError>> {
   const deleted = await deleteDataOf(input);
   if (!deleted.isOk) return deleted;
   const confirmed = await platform.deletionConfirmations.confirm("platform.tenant.purge_due");
@@ -61,9 +61,9 @@ async function handleTenantPurge(
 
 /** Deletes and confirms the data of this product in a tenant, while the platform waits for it. */
 async function handleProductPurge(
-  input: DeletionEventInput,
-  platform: PlatformClient,
-): Promise<IResult<DeletionOutcome, IApiError>> {
+  input: IHandleDeletionEventArgs,
+  platform: IPlatformClient,
+): Promise<IResult<IDeletionOutcome, IApiError>> {
   const pending = await platform.deletionConfirmations.get("platform.product.purge_due");
   if (!pending.isOk) return isGone(pending.error) ? ok("notPending") : pending;
   if (pending.value.confirmedAt !== null) return ok("alreadyDone");
@@ -76,7 +76,7 @@ async function handleProductPurge(
 }
 
 /** Runs the service's deletion; what it returns or throws as failure becomes the error. */
-async function deleteDataOf(input: DeletionEventInput): Promise<IResult<void, IApiError>> {
+async function deleteDataOf(input: IHandleDeletionEventArgs): Promise<IResult<void, IApiError>> {
   const run = await attempt(() => input.deleteData(input.event.tenantId));
   const outcome = run.isOk ? run.value : run;
   if (outcome.isOk) return ok(undefined);

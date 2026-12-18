@@ -1,4 +1,4 @@
-import type { Application } from "@fundusstack/platform-sdk";
+import type { IApplication } from "@fundusstack/platform-sdk";
 import type { IDataTableColumn } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatTimestamp } from "../../../services/formatTimestamp.ts";
@@ -16,8 +16,8 @@ import { useRegistryText } from "./useRegistryText.ts";
  * @returns The columns.
  */
 export function useApplicationColumns(
-  onAction: (application: Application) => void,
-): IDataTableColumn<Application>[] {
+  onAction: (application: IApplication) => void,
+): IDataTableColumn<IApplication>[] {
   const t = useRegistryText();
   const { i18n } = useHost();
   const { language } = i18n;

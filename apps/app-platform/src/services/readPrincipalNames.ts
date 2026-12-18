@@ -1,5 +1,5 @@
 import { err } from "@fundusstack/core";
-import type { PlatformClient } from "@fundusstack/platform-sdk";
+import type { IPlatformClient } from "@fundusstack/platform-sdk";
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { IDS_PER_REQUEST } from "../constants/IDS_PER_REQUEST.ts";
 import type { IWantedPrincipals } from "../interfaces/IWantedPrincipals.ts";
@@ -14,7 +14,7 @@ import { chunksOf } from "./chunksOf.ts";
  * @returns The names by id.
  */
 export async function readPrincipalNames(
-  client: PlatformClient,
+  client: IPlatformClient,
   wanted: IWantedPrincipals,
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>();
@@ -36,7 +36,7 @@ export async function readPrincipalNames(
 
 /** Service accounts have no `filter[id]`: one request each, and one that is gone keeps its id. */
 async function readServiceAccountNames(
-  client: PlatformClient,
+  client: IPlatformClient,
   ids: readonly string[],
 ): Promise<[string, string][]> {
   const accounts = await Promise.all(

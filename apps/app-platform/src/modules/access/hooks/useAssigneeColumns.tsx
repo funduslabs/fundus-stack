@@ -1,4 +1,4 @@
-import type { Assignee } from "@fundusstack/platform-sdk";
+import type { IAssignee } from "@fundusstack/platform-sdk";
 import { Badge, type IDataTableColumn } from "@fundusstack/ui";
 import { PrincipalLink } from "../../../components/PrincipalLink.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -21,13 +21,13 @@ export function useAssigneeColumns({
   target,
   assignees,
   canManage,
-}: IUseAssigneeColumnsArgs): IDataTableColumn<Assignee>[] {
+}: IUseAssigneeColumnsArgs): IDataTableColumn<IAssignee>[] {
   const { i18n } = useHost();
   const t = useAccessText();
   const names = usePrincipalNames(assignees);
-  const nameOf = (assignee: Assignee): string => names.get(assignee.id) ?? assignee.id;
+  const nameOf = (assignee: IAssignee): string => names.get(assignee.id) ?? assignee.id;
   const remove = useRemoveColumn(useRemoveAssignee(kind, target, names), nameOf);
-  const columns: IDataTableColumn<Assignee>[] = [
+  const columns: IDataTableColumn<IAssignee>[] = [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),

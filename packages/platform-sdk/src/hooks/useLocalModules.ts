@@ -1,6 +1,6 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import { usePlatformList } from "./usePlatformList.ts";
 
@@ -12,7 +12,7 @@ import { usePlatformList } from "./usePlatformList.ts";
  */
 export function useLocalModules(
   input?: ISortedListSelection<object>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<LocalModule>, string | undefined>> {
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<ILocalModule>, string | undefined>> {
   return usePlatformList({
     key: ["localModules", "list"],
     input: input ?? {},

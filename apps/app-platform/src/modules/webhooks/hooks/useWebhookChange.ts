@@ -1,4 +1,4 @@
-import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
+import type { IVersionedWebhookSubscription } from "@fundusstack/platform-sdk";
 import { FundusError } from "@fundusstack/core";
 import { toast } from "@fundusstack/ui";
 import { useState } from "react";
@@ -13,7 +13,7 @@ import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
  * @param subscription The subscription as read.
  * @returns Whether changes wait, and what reports a failure.
  */
-export function useWebhookChange(subscription: VersionedWebhookSubscription): IWebhookChange {
+export function useWebhookChange(subscription: IVersionedWebhookSubscription): IWebhookChange {
   const t = useWebhooksText();
   const refresh = useRefreshWebhooks();
   const [rejectedEtag, setRejectedEtag] = useState<string>();

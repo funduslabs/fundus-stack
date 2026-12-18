@@ -1,4 +1,4 @@
-import type { WebhookSubscription } from "@fundusstack/platform-sdk";
+import type { IWebhookSubscription } from "@fundusstack/platform-sdk";
 import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useWebhooksText } from "./useWebhooksText.ts";
@@ -12,7 +12,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
  *
  * @returns The columns.
  */
-export function useWebhookColumns(): IDataTableColumn<WebhookSubscription>[] {
+export function useWebhookColumns(): IDataTableColumn<IWebhookSubscription>[] {
   const t = useWebhooksText();
   return [
     {

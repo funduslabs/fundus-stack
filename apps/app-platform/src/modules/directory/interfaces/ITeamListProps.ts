@@ -1,9 +1,9 @@
-import type { Team } from "@fundusstack/platform-sdk";
+import type { ITeam } from "@fundusstack/platform-sdk";
 
 /** Props of `TeamList`. */
 export interface ITeamListProps {
   /** The teams. */
-  readonly teams: readonly Team[];
+  readonly teams: readonly ITeam[];
   /** The accessible name of the list. */
   readonly label: string;
   /** Whether each team can show its subteams (not in search results, which are flat). */

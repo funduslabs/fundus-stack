@@ -1,9 +1,9 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 
 /** Props of `PermissionChecklist`. */
 export interface IPermissionChecklistProps {
   /** Every permission to show. */
-  readonly permissions: readonly Permission[];
+  readonly permissions: readonly IPermission[];
   /** The ids checked. */
   readonly selected: ReadonlySet<string>;
   /** Changes the ids checked. */

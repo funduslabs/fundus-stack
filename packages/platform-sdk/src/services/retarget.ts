@@ -1,10 +1,10 @@
-import type { RetargetInput } from "../interfaces/RetargetInput.ts";
+import type { IRetargetArgs } from "../interfaces/IRetargetArgs.ts";
 
 /**
  * The request with its path and query on the given origin: whatever origin
  * the client built it for (a path starting with `//`, say) is ignored.
  */
-export function retarget({ request, origin, headers, body }: RetargetInput): Request {
+export function retarget({ request, origin, headers, body }: IRetargetArgs): Request {
   const url = new URL(request.url);
   const target = new URL(origin);
   target.pathname = url.pathname;

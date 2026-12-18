@@ -1,5 +1,5 @@
 import { err } from "@fundusstack/core";
-import { createPlatformClient, type PlatformClient } from "@fundusstack/platform-sdk";
+import { createPlatformClient, type IPlatformClient } from "@fundusstack/platform-sdk";
 import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
 
 /**
@@ -12,7 +12,7 @@ export function platformClientOf(
   input: IPlatformTarget,
   tenantId: string,
   traceparent?: string,
-): PlatformClient {
+): IPlatformClient {
   const transport = input.credentials.forTenant(tenantId);
   return createPlatformClient({
     platformUrl: input.platformUrl,

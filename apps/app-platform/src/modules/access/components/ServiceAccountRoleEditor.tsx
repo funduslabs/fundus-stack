@@ -1,4 +1,4 @@
-import type { Role } from "@fundusstack/platform-sdk";
+import type { IRole } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
 import { AssignmentEditor } from "./AssignmentEditor.tsx";
 import type { IAssignedItem } from "../interfaces/IAssignedItem.ts";
@@ -18,7 +18,7 @@ export function ServiceAccountRoleEditor({
   canManage,
   isBusy,
   onChange,
-}: IServiceAccountEditorProps<Role>): JSX.Element {
+}: IServiceAccountEditorProps<IRole>): JSX.Element {
   const labels = useAssignmentEditorLabels("role");
   const roleNames = new Map(roles.map((role) => [role.id, role.name ?? role.id]));
   const items = assigned.map(({ id }) => ({ id, label: roleNames.get(id) ?? id }));

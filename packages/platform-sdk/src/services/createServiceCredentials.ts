@@ -5,12 +5,12 @@ import createClient from "openapi-fetch";
 import { internalOrigin } from "./internalOrigin.ts";
 import { reachPlatform } from "./reachPlatform.ts";
 import { readTokenClaims } from "./readTokenClaims.ts";
-import type { CachedCredential } from "../interfaces/CachedCredential.ts";
-import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
-import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
-import type { PlatformTransport } from "../interfaces/PlatformTransport.ts";
-import type { ServiceCredentials } from "../interfaces/ServiceCredentials.ts";
-import type { ServiceCredentialsInput } from "../interfaces/ServiceCredentialsInput.ts";
+import type { ICachedCredential } from "../interfaces/ICachedCredential.ts";
+import type { IRequestServiceCredentialArgs } from "../interfaces/IRequestServiceCredentialArgs.ts";
+import type { IPlatformCredential } from "../interfaces/IPlatformCredential.ts";
+import type { IPlatformTransport } from "../interfaces/IPlatformTransport.ts";
+import type { IServiceCredentials } from "../interfaces/IServiceCredentials.ts";
+import type { ICreateServiceCredentialsArgs } from "../interfaces/ICreateServiceCredentialsArgs.ts";
 import type { paths } from "../generated/v1.ts";
 import { requestServiceCredential } from "./requestServiceCredential.ts";
 
@@ -42,24 +42,24 @@ const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
  * `internalUrl` the token endpoint of the platform's internal address is
  * asked.
  */
-export function createServiceCredentials(input: ServiceCredentialsInput): ServiceCredentials {
+export function createServiceCredentials(input: ICreateServiceCredentialsArgs): IServiceCredentials {
   const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
   const baseUrl = internal?.isOk === true ? internal.value : input.platformUrl;
   const api = createClient<paths>({ baseUrl, fetch: reachPlatform(input.fetch) });
   const tokenEndpoint = `${new URL(baseUrl).origin}${TOKEN_PATH}`;
   const renewBeforeExpiry = input.renewBeforeExpiry ?? DEFAULT_RENEW_BEFORE_EXPIRY;
-  const cache = new Map<string, CachedCredential>();
+  const cache = new Map<string, ICachedCredential>();
 
   /** The cached credential under `key` while it is fresh, otherwise a new one from `grant`. */
   const credentialFor = (
     key: string,
-    request: Pick<CredentialRequestInput, "grant" | "tenantId">,
-  ): Promise<IResult<PlatformCredential, IApiError>> => {
+    request: Pick<IRequestServiceCredentialArgs, "grant" | "tenantId">,
+  ): Promise<IResult<IPlatformCredential, IApiError>> => {
     const cached = cache.get(key);
     if (cached !== undefined && (cached.renewAt === undefined || Date.now() < cached.renewAt))
       return cached.promise;
     const requestedAt = Date.now();
-    const entry: CachedCredential = {
+    const entry: ICachedCredential = {
       promise: requestServiceCredential({
         api,
         tokenEndpoint,
@@ -73,9 +73,15 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
           return issued;
         }
         const { credential, lifetime } = issued.value;
-        entry.credential = credential;
-        entry.renewAt = requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2);
-        entry.expiresAt = requestedAt + lifetime;
+        // The entry is readonly: a copy with the credential replaces it, unless a later request already did.
+        if (cache.get(key) === entry) {
+          cache.set(key, {
+            ...entry,
+            credential,
+            renewAt: requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2),
+            expiresAt: requestedAt + lifetime,
+          });
+        }
         return ok(credential);
       }),
     };
@@ -87,8 +93,8 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
   /** The transport of one cache key. */
   const transportOf = (
     key: string,
-    request: Pick<CredentialRequestInput, "grant" | "tenantId">,
-  ): PlatformTransport => ({
+    request: Pick<IRequestServiceCredentialArgs, "grant" | "tenantId">,
+  ): IPlatformTransport => ({
     credential: () => credentialFor(key, request),
     renew: (rejected) => {
       if (cache.get(key)?.credential?.token === rejected.token) cache.delete(key);
@@ -141,12 +147,12 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
 }
 
 /** A transport whose every credential fails with `error`, so nothing is sent. */
-function refusedTransport(error: IApiError): PlatformTransport {
+function refusedTransport(error: IApiError): IPlatformTransport {
   return { credential: async () => err(error) };
 }
 
 /** Removes the credentials that have expired, so tenants and requests no longer served do not pile up. */
-function dropExpired(cache: Map<string, CachedCredential>): void {
+function dropExpired(cache: Map<string, ICachedCredential>): void {
   const now = Date.now();
   for (const [key, cached] of cache) {
     if (cached.expiresAt !== undefined && cached.expiresAt <= now) cache.delete(key);

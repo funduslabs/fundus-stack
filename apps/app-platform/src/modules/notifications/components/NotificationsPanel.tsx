@@ -1,4 +1,4 @@
-import type { Notification } from "@fundusstack/platform-sdk";
+import type { INotification } from "@fundusstack/platform-sdk";
 import { Button, ScrollArea, toast } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
@@ -25,7 +25,7 @@ export function NotificationsPanel({ onClose }: INotificationsPanelProps): JSX.E
   const markingIds = mark.isPending ? mark.variables : [];
   const handleMarkRead = (ids: readonly string[]) =>
     mark.mutate(ids, { onError: () => toast(t("markFailed"), { variant: "error" }) });
-  const handleOpen = ({ id, read, link }: Notification) => {
+  const handleOpen = ({ id, read, link }: INotification) => {
     if (!read) handleMarkRead([id]);
     if (link === undefined) return;
     void navigate({ to: link });

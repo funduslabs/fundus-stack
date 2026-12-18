@@ -1,4 +1,4 @@
-import type { VersionedCustomerService } from "@fundusstack/platform-sdk";
+import type { IVersionedCustomerService } from "@fundusstack/platform-sdk";
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useInvalidateCustomerServices } from "./useInvalidateCustomerServices.ts";
@@ -11,7 +11,7 @@ import { useInvalidateCustomerServices } from "./useInvalidateCustomerServices.t
  */
 export function useRemoveCustomerService(
   onError: (error: Error) => void,
-): UseMutationResult<void, Error, Pick<VersionedCustomerService, "id" | "etag">> {
+): UseMutationResult<void, Error, Pick<IVersionedCustomerService, "id" | "etag">> {
   const { client } = usePlatformClient();
   const invalidate = useInvalidateCustomerServices();
   return useMutation({

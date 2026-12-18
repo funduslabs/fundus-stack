@@ -1,4 +1,4 @@
-import type { Role } from "@fundusstack/platform-sdk";
+import type { IRole } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { CATALOGUE_PAGE_SIZE } from "../constants/CATALOGUE_PAGE_SIZE.ts";
@@ -10,7 +10,7 @@ import { roleRank } from "../services/roleRank.ts";
  *
  * @returns The query of the roles.
  */
-export function useAllRoles(): UseQueryResult<readonly Role[]> {
+export function useAllRoles(): UseQueryResult<readonly IRole[]> {
   const { client, ...scope } = usePlatformClient();
   return useQuery({
     queryKey: platformQueryKey(scope, "roles", "all"),

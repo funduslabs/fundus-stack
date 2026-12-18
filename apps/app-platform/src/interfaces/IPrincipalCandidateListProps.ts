@@ -1,4 +1,4 @@
-import type { PlatformPage } from "@fundusstack/platform-sdk";
+import type { IPlatformPage } from "@fundusstack/platform-sdk";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { IPrincipalCandidate } from "./IPrincipalCandidate.ts";
 import type { IPrincipalPickerProps } from "./IPrincipalPickerProps.ts";
@@ -9,7 +9,7 @@ export interface IPrincipalCandidateListProps<TItem> extends Pick<
   "selected" | "onSelectedChange" | "excluded"
 > {
   /** The query of one kind of principals. */
-  readonly query: UseInfiniteQueryResult<InfiniteData<PlatformPage<TItem>, string | undefined>>;
+  readonly query: UseInfiniteQueryResult<InfiniteData<IPlatformPage<TItem>, string | undefined>>;
   /** The candidate of an item of the query. */
   readonly getCandidate: (item: TItem) => IPrincipalCandidate;
 }

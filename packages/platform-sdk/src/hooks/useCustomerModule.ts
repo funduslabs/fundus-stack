@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { VersionedCustomerModule } from "../interfaces/VersionedCustomerModule.ts";
+import type { IVersionedCustomerModule } from "../interfaces/IVersionedCustomerModule.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -9,7 +9,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function useCustomerModule(id: string | undefined): UseQueryResult<VersionedCustomerModule> {
+export function useCustomerModule(id: string | undefined): UseQueryResult<IVersionedCustomerModule> {
   return usePlatformItem({
     key: ["customerModules", "get"],
     id,

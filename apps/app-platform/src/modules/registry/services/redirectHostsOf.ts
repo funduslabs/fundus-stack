@@ -1,4 +1,4 @@
-import type { Application } from "@fundusstack/platform-sdk";
+import type { IApplication } from "@fundusstack/platform-sdk";
 import { hostOf } from "./hostOf.ts";
 
 /**
@@ -7,7 +7,7 @@ import { hostOf } from "./hostOf.ts";
  * @param application The application.
  * @returns Each host once, in the order of its redirect URIs.
  */
-export function redirectHostsOf(application: Pick<Application, "redirectUris">): string[] {
+export function redirectHostsOf(application: Pick<IApplication, "redirectUris">): string[] {
   const hosts = (application.redirectUris ?? []).flatMap((uri) => {
     const host = hostOf(uri);
     return host.isOk ? [host.value] : [];

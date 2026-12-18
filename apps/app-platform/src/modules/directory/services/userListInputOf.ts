@@ -1,4 +1,4 @@
-import type { ISortedListSelection, UserFilter } from "@fundusstack/platform-sdk";
+import type { ISortedListSelection, IUserFilter } from "@fundusstack/platform-sdk";
 import type { IUserListInputOfArgs } from "../interfaces/IUserListInputOfArgs.ts";
 import { MIN_SEARCH_LENGTH } from "../../../constants/MIN_SEARCH_LENGTH.ts";
 
@@ -12,7 +12,7 @@ export function userListInputOf({
   search,
   statuses,
   sort,
-}: IUserListInputOfArgs): ISortedListSelection<UserFilter> {
+}: IUserListInputOfArgs): ISortedListSelection<IUserFilter> {
   return {
     filter: {
       ...(search.length >= MIN_SEARCH_LENGTH ? { search } : {}),

@@ -1,5 +1,0 @@
-import type { components } from "../generated/v1.ts";
-
-/** An event after which a service deletes data for good and confirms it. */
-export type DeletionEventType =
-  components["schemas"]["DeletionConfirmationsCreateDocument"]["data"]["attributes"]["eventType"];

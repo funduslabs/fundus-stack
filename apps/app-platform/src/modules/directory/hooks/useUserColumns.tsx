@@ -1,4 +1,4 @@
-import type { User } from "@fundusstack/platform-sdk";
+import type { IUser } from "@fundusstack/platform-sdk";
 import { type IDataTableColumn, TableCellText } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -13,7 +13,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  *
  * @returns The columns.
  */
-export function useUserColumns(): IDataTableColumn<User>[] {
+export function useUserColumns(): IDataTableColumn<IUser>[] {
   const { i18n } = useHost();
   const t = useDirectoryText();
   return [

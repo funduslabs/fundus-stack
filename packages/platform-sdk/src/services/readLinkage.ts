@@ -1,7 +1,7 @@
 import type { IApiError } from "@fundusstack/api-client";
 import { type IResult, ok } from "@fundusstack/core";
-import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IDirectAssignment } from "../interfaces/IDirectAssignment.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { readPages } from "./readPages.ts";
 
 /**
@@ -12,9 +12,9 @@ import { readPages } from "./readPages.ts";
  * @returns The assignments, or the error of the first answer that failed.
  */
 export async function readLinkage(
-  readPage: (after: string | undefined) => Promise<IResult<PlatformPage<DirectAssignment>, IApiError>>,
-): Promise<IResult<readonly DirectAssignment[], IApiError>> {
-  const assignments: DirectAssignment[] = [];
+  readPage: (after: string | undefined) => Promise<IResult<IPlatformPage<IDirectAssignment>, IApiError>>,
+): Promise<IResult<readonly IDirectAssignment[], IApiError>> {
+  const assignments: IDirectAssignment[] = [];
   for await (const assignment of readPages(readPage)) {
     if (!assignment.isOk) return assignment;
     assignments.push(assignment.value);

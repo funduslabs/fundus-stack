@@ -1,4 +1,4 @@
-import type { PlatformPage } from "@fundusstack/platform-sdk";
+import type { IPlatformPage } from "@fundusstack/platform-sdk";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useEffect } from "react";
 
@@ -11,7 +11,7 @@ import { useEffect } from "react";
  * @returns The items read so far.
  */
 export function useAllItems<TItem>(
-  query: UseInfiniteQueryResult<InfiniteData<PlatformPage<TItem>, string | undefined>>,
+  query: UseInfiniteQueryResult<InfiniteData<IPlatformPage<TItem>, string | undefined>>,
 ): readonly TItem[] {
   const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
   useEffect(() => {

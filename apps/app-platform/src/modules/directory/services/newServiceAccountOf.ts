@@ -1,4 +1,4 @@
-import type { NewServiceAccount } from "@fundusstack/platform-sdk";
+import type { INewServiceAccount } from "@fundusstack/platform-sdk";
 import { expiryOf } from "../../../services/expiryOf.ts";
 import type { INewServiceAccountRequest } from "../interfaces/INewServiceAccountRequest.ts";
 
@@ -9,7 +9,10 @@ import type { INewServiceAccountRequest } from "../interfaces/INewServiceAccount
  * @param request The form as submitted and its idempotency key.
  * @returns The input of `serviceAccounts.create`.
  */
-export function newServiceAccountOf({ draft, idempotencyKey }: INewServiceAccountRequest): NewServiceAccount {
+export function newServiceAccountOf({
+  draft,
+  idempotencyKey,
+}: INewServiceAccountRequest): INewServiceAccount {
   return {
     name: draft.name.trim(),
     ...(draft.description.trim() === "" ? {} : { description: draft.description.trim() }),

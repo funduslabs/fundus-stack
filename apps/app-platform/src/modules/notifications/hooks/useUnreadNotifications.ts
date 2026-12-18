@@ -1,4 +1,4 @@
-import type { Notification, PlatformPage } from "@fundusstack/platform-sdk";
+import type { INotification, IPlatformPage } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { UNREAD_LIMIT } from "../constants/UNREAD_LIMIT.ts";
@@ -11,7 +11,7 @@ import { UNREAD_LIMIT } from "../constants/UNREAD_LIMIT.ts";
  *
  * @returns The query of the first page of unread notifications.
  */
-export function useUnreadNotifications(): UseQueryResult<PlatformPage<Notification>> {
+export function useUnreadNotifications(): UseQueryResult<IPlatformPage<INotification>> {
   const { client, ...scope } = usePlatformClient();
   return useQuery({
     queryKey: platformQueryKey(scope, "notifications", "unread"),

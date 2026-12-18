@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { ChangeEvent, FormEvent } from "react";
 import type { INewServiceAccountRequest } from "./INewServiceAccountRequest.ts";
@@ -11,7 +11,7 @@ export interface IServiceAccountForm {
   /** Whether the expiry is no day. */
   readonly isBadDate: boolean;
   /** The creation. */
-  readonly create: UseMutationResult<ServiceAccount, Error, INewServiceAccountRequest>;
+  readonly create: UseMutationResult<IServiceAccount, Error, INewServiceAccountRequest>;
   /** Takes the name from its field; every change makes a new submission. */
   readonly handleNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
   /** Takes the description from its field. */

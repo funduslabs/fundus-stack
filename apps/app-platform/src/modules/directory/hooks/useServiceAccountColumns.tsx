@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { IDataTableColumn } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
 import { PrincipalLink } from "../../../components/PrincipalLink.tsx";
@@ -15,7 +15,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  *
  * @returns The columns.
  */
-export function useServiceAccountColumns(): IDataTableColumn<ServiceAccount>[] {
+export function useServiceAccountColumns(): IDataTableColumn<IServiceAccount>[] {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const { nameOf } = useUserNames();

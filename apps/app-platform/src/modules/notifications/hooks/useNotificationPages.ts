@@ -1,4 +1,4 @@
-import type { Notification, PlatformPage } from "@fundusstack/platform-sdk";
+import type { INotification, IPlatformPage } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery } from "@tanstack/react-query";
 import { NOTIFICATION_PAGE_SIZE } from "../constants/NOTIFICATION_PAGE_SIZE.ts";
@@ -13,12 +13,12 @@ import { NOTIFICATION_PAGE_SIZE } from "../constants/NOTIFICATION_PAGE_SIZE.ts";
  */
 export function useNotificationPages(
   isEnabled: boolean,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Notification>, string | undefined>> {
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<INotification>, string | undefined>> {
   const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery<
-    PlatformPage<Notification>,
+    IPlatformPage<INotification>,
     Error,
-    InfiniteData<PlatformPage<Notification>, string | undefined>,
+    InfiniteData<IPlatformPage<INotification>, string | undefined>,
     readonly unknown[],
     string | undefined
   >({

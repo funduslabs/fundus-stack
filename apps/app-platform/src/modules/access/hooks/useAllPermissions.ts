@@ -1,4 +1,4 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { CATALOGUE_PAGE_SIZE } from "../constants/CATALOGUE_PAGE_SIZE.ts";
@@ -11,7 +11,7 @@ import { collectItems } from "../services/collectItems.ts";
  *
  * @returns The query of the permissions.
  */
-export function useAllPermissions(): UseQueryResult<readonly Permission[]> {
+export function useAllPermissions(): UseQueryResult<readonly IPermission[]> {
   const { client, ...scope } = usePlatformClient();
   return useQuery({
     queryKey: platformQueryKey(scope, "permissions", "all"),

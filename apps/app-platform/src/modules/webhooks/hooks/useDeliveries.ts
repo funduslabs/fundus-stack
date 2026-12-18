@@ -1,4 +1,4 @@
-import type { PlatformPage, WebhookDelivery } from "@fundusstack/platform-sdk";
+import type { IPlatformPage, IWebhookDelivery } from "@fundusstack/platform-sdk";
 import { useWebhookDeliveries } from "@fundusstack/platform-sdk/react";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 
@@ -11,6 +11,6 @@ import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query
  */
 export function useDeliveries(
   subscriptionId: string,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<WebhookDelivery>, string | undefined>> {
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IWebhookDelivery>, string | undefined>> {
   return useWebhookDeliveries({ filter: { subscription: [subscriptionId] } });
 }

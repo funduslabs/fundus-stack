@@ -1,10 +1,10 @@
-import type { CreatedServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { ICreatedServiceAccountCredential } from "@fundusstack/platform-sdk";
 import type { IClientCredentialInput } from "./IClientCredentialInput.ts";
 
 /** The creation of a client credential and the secret once created. */
 export interface IClientCredentialRequest {
   /** The created secret, kept only here, or `undefined`. */
-  readonly created: CreatedServiceAccountCredential | undefined;
+  readonly created: ICreatedServiceAccountCredential | undefined;
   /** Whether the credential is being created. */
   readonly isPending: boolean;
   /** The platform's refusal, or `null`. */

@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { useRef, useState } from "react";
 import { useReturnFocus } from "../../../hooks/useReturnFocus.ts";
 import type { IServiceAccountActions } from "../interfaces/IServiceAccountActions.ts";
@@ -13,7 +13,7 @@ import { useUpdateServiceAccount } from "./useUpdateServiceAccount.ts";
  * @param serviceAccount The account as shown.
  * @returns The changes and the question.
  */
-export function useServiceAccountActions(serviceAccount: ServiceAccount): IServiceAccountActions {
+export function useServiceAccountActions(serviceAccount: IServiceAccount): IServiceAccountActions {
   const [confirming, setConfirming] = useState<IServiceAccountConfirmation>(null);
   // "Suspend" becomes "Reactivate"; focus goes to whichever is shown.
   const statusButton = useRef<HTMLButtonElement>(null);

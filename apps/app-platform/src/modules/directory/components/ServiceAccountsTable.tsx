@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { DataTable, EmptyState } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
@@ -19,7 +19,7 @@ export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): 
   const t = useDirectoryText();
   const navigate = useNavigate();
   const columns = useServiceAccountColumns();
-  function handleRowClick(account: ServiceAccount): void {
+  function handleRowClick(account: IServiceAccount): void {
     void navigate({ to: `/organization/service-accounts/${account.id}` });
   }
   return (

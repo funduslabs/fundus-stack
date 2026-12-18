@@ -1,8 +1,8 @@
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamFilter } from "../interfaces/TeamFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamFilter } from "../interfaces/ITeamFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useTeams(
-  input?: ISortedListSelection<TeamFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Team>, string | undefined>> {
+  input?: ISortedListSelection<ITeamFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<ITeam>, string | undefined>> {
   return usePlatformList({
     key: ["teams", "list"],
     input: input ?? {},
