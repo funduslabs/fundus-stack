@@ -306,7 +306,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `appPlatformUrl`                   | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page)) |
 | `valkey.url`                       | —       | The platform's Valkey; without it no exchanged JWT is cached                          |
 | `logLevel`                         | `info`  | Minimum level of the JSON log lines                                                   |
-| `http.trustedProxies`              | `[]`    | Addresses whose `X-Forwarded-For` names the client                                    |
+| `http.trustedProxies`              | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client     |
 | `durations.forwardTimeout`         | `30s`   | Time for status and headers of an answer (at most `4m`)                               |
 | `durations.forwardIdleTimeout`     | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                          |
 | `durations.eventStreamIdleTimeout` | `75s`   | Silence that closes server-sent events (at most `4m`)                                 |

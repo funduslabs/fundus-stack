@@ -191,15 +191,16 @@ describe("Nitro middlewares and error handler", () => {
 
 describe("the scheme of a request", () => {
   /** An app whose only route answers the scheme of its request fields, behind the trusted proxy 10.0.0.1. */
-  function schemeApp(): H3 {
+  function schemeApp(trustedProxies: readonly string[] = ["10.0.0.1"]): H3 {
     const application: HttpApplication = {
       logger: createLogger({ service: { name: "service-test", version: "0.0.0" }, sink: () => {} }),
       idempotencyStore: createMemoryIdempotencyStore(),
-      server: { validateResponses: true, trustedProxies: ["10.0.0.1"] },
+      server: { validateResponses: true, trustedProxies },
     };
     const app = new H3();
     app.use(createRequestFieldsMiddleware({ applicationOf: () => application }));
     app.get("/scheme", (event) => orThrow(readRequestFields(event)).url.protocol);
+    app.get("/client", (event) => orThrow(readRequestFields(event)).clientAddress);
     return app;
   }
 
@@ -215,5 +216,27 @@ describe("the scheme of a request", () => {
     expect(await (await app.fetch(fromAddress("10.0.0.1"))).text()).toBe("http:");
     expect(await (await app.fetch(fromAddress("::ffff:10.0.0.1"))).text()).toBe("http:");
     expect(await (await app.fetch(fromAddress("10.0.0.2"))).text()).toBe("https:");
+  });
+
+  it("trusts every address of a trusted network in CIDR notation", async () => {
+    const app = schemeApp(["10.89.0.0/16", "fd00::/8", "not an address"]);
+    expect(await (await app.fetch(fromAddress("10.89.250.11"))).text()).toBe("http:");
+    expect(await (await app.fetch(fromAddress("::ffff:10.89.1.1"))).text()).toBe("http:");
+    expect(await (await app.fetch(fromAddress("fd12::1"))).text()).toBe("http:");
+    expect(await (await app.fetch(fromAddress("10.90.0.1"))).text()).toBe("https:");
+  });
+
+  it("takes the client address from X-Forwarded-For behind a trusted network, skipping its proxies", async () => {
+    const app = schemeApp(["10.89.0.0/16"]);
+    const request = new Request("https://localhost/client", {
+      headers: { "x-forwarded-for": "198.51.100.7, 10.89.0.5" },
+    });
+    Object.defineProperty(request, "ip", { value: "10.89.250.11" });
+    expect(await (await app.fetch(request)).text()).toBe("198.51.100.7");
+    const untrusted = new Request("https://localhost/client", {
+      headers: { "x-forwarded-for": "198.51.100.7" },
+    });
+    Object.defineProperty(untrusted, "ip", { value: "192.0.2.1" });
+    expect(await (await app.fetch(untrusted)).text()).toBe("192.0.2.1");
   });
 });
