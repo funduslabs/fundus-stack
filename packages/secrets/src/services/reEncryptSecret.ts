@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { decryptSecret } from "./decryptSecret.ts";
 import { encryptSecret } from "./encryptSecret.ts";
-import type { DecryptSecretInput } from "../interfaces/DecryptSecretInput.ts";
-import type { SecretError } from "../interfaces/SecretError.ts";
+import type { IDecryptSecret } from "../interfaces/IDecryptSecret.ts";
+import type { ISecretError } from "../interfaces/ISecretError.ts";
 import { needsReEncryption } from "./needsReEncryption.ts";
 
 /**
@@ -11,7 +11,7 @@ import { needsReEncryption } from "./needsReEncryption.ts";
  * already under the active key is returned unchanged, so a migration can
  * run it over every row repeatedly and write only what changed.
  */
-export function reEncryptSecret(input: DecryptSecretInput): IResult<string, SecretError> {
+export function reEncryptSecret(input: IDecryptSecret): IResult<string, ISecretError> {
   const needed = needsReEncryption(input);
   if (!needed.isOk) return needed;
   const plaintext = decryptSecret(input);

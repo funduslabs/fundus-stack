@@ -1,15 +1,15 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { DataKeysInput } from "../interfaces/DataKeysInput.ts";
-import type { KeyManagementError } from "../interfaces/KeyManagementError.ts";
+import type { ICreateDataKeysArgs } from "../interfaces/ICreateDataKeysArgs.ts";
+import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
 
 /**
  * Wraps every data key of these owners that uses an older master key with
  * the current one and returns how many it changed.
  */
 export async function rewrapDataKeys(
-  input: DataKeysInput,
+  input: ICreateDataKeysArgs,
   owners: readonly string[],
-): Promise<IResult<number, KeyManagementError>> {
+): Promise<IResult<number, IKeyManagementError>> {
   const { keyManagement, store } = input;
   let rewrapped = 0;
   for (const owner of owners) {

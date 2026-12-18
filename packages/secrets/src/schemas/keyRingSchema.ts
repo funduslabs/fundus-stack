@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createKeyRing } from "../services/createKeyRing.ts";
 import { keyRingProblemsOf } from "../services/keyRingProblemsOf.ts";
-import type { KeyRing } from "../interfaces/KeyRing.ts";
+import type { IKeyRing } from "../interfaces/IKeyRing.ts";
 
 /**
  * zod schema for a key ring in `fundus.config.yaml`: the id of the active
@@ -22,7 +22,7 @@ export const keyRingSchema: z.ZodPipe<
     keys: z.ZodRecord<z.ZodString, z.ZodString>;
   }>,
   z.ZodTransform<
-    KeyRing,
+    IKeyRing,
     {
       active: string;
       keys: Record<string, string>;

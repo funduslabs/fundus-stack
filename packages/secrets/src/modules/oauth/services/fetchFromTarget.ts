@@ -1,6 +1,6 @@
 import { err, type IError, type IResult } from "@fundusstack/core";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthWayOut } from "../interfaces/OAuthWayOut.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthWayOut } from "../interfaces/IOAuthWayOut.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /**
@@ -14,9 +14,9 @@ import { safeUrlOf } from "./safeUrlOf.ts";
  *   address, or why there is no answer.
  */
 export async function fetchFromTarget(
-  context: OAuthContext,
+  context: IOAuthContext,
   url: URL,
-  init: Parameters<OAuthWayOut>[1],
+  init: Parameters<IOAuthWayOut>[1],
 ): Promise<IResult<Response, IError>> {
   const answer = await context.wayOut(url, init);
   if (answer.isOk || answer.error.code !== "outbound_address_forbidden") return answer;

@@ -13,8 +13,8 @@ import {
   parseSecretReference,
   reEncryptSecret as reEncryptSecretResult,
   redactSecrets,
-  type SecretProvider,
-  type SecretReference,
+  type ISecretProvider,
+  type ISecretReference,
   secretReferenceSchema,
 } from "@fundusstack/secrets";
 import { unwrapped } from "./support/unwrapped.ts";
@@ -284,7 +284,7 @@ describe("secret references", () => {
 });
 
 describe("createSecretResolver", () => {
-  const vault: SecretProvider<"vault"> = {
+  const vault: ISecretProvider<"vault"> = {
     scheme: "vault",
     resolve: (reference, context) =>
       Promise.resolve({ value: `${context.tenantId}:${reference.path}:${reference.field}`, version: "3" }),
@@ -315,7 +315,7 @@ describe("createSecretResolver", () => {
 
   it("applies the grammar to parsed references too, before a provider sees them", async () => {
     let calls = 0;
-    const counting: SecretProvider<"vault"> = {
+    const counting: ISecretProvider<"vault"> = {
       scheme: "vault",
       resolve: () => {
         calls += 1;
@@ -332,7 +332,7 @@ describe("createSecretResolver", () => {
       { scheme: "other", mount: "kv" },
     ]) {
       await expect(
-        resolver.resolve(reference as unknown as SecretReference, { tenantId: "ten_a" }),
+        resolver.resolve(reference as unknown as ISecretReference, { tenantId: "ten_a" }),
       ).rejects.toMatchObject({ code: "invalid_secret_reference" });
     }
     expect(calls).toBe(0);

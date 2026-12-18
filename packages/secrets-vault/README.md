@@ -5,18 +5,18 @@ The HashiCorp Vault provider of
 references at runtime over Vault's HTTP API, so security teams keep secrets
 in their own Vault and nothing is copied into a deployable's configuration.
 
-| Export                      | Purpose                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------- |
-| `vaultConfigSchema`         | zod schema of one Vault in `fundus.config.yaml`; parses to a `VaultConfig`               |
-| `createVaultSecretProvider` | The `SecretProvider` of `vault://` plus `readDynamicSecret`, `renewLease`, `revokeLease` |
-| `VaultSecretProvider`       | Its type                                                                                 |
-| `VaultConfig`               | Address, namespace, auth, tenants, mounts, `cacheTtl`, `timeout`                         |
-| `VaultAuthConfig`           | `token`, `approle` (`roleId`, `secretId`) or `kubernetes` (`role`, `jwtFile`)            |
-| `VaultMountConfig`          | `kind: kv \| dynamic`, optional `pathPrefix` with `{tenantId}`                           |
-| `DynamicSecret`             | Every field of a dynamic secret and its `VaultLease` (`id`, `renewable`, `expiresAt`)    |
-| `DynamicSecretPath`         | `{ mount, path }` of a dynamic secret, e.g. `database`, `creds/readonly`                 |
-| `RenewLeaseInput`           | `{ leaseId, increment? }`, increment in milliseconds                                     |
-| `RevokeLeaseInput`          | `{ leaseId }`                                                                            |
+| Export                      | Purpose                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `vaultConfigSchema`         | zod schema of one Vault in `fundus.config.yaml`; parses to a `VaultConfig`                |
+| `createVaultSecretProvider` | The `ISecretProvider` of `vault://` plus `readDynamicSecret`, `renewLease`, `revokeLease` |
+| `VaultSecretProvider`       | Its type                                                                                  |
+| `VaultConfig`               | Address, namespace, auth, tenants, mounts, `cacheTtl`, `timeout`                          |
+| `VaultAuthConfig`           | `token`, `approle` (`roleId`, `secretId`) or `kubernetes` (`role`, `jwtFile`)             |
+| `VaultMountConfig`          | `kind: kv \| dynamic`, optional `pathPrefix` with `{tenantId}`                            |
+| `DynamicSecret`             | Every field of a dynamic secret and its `VaultLease` (`id`, `renewable`, `expiresAt`)     |
+| `DynamicSecretPath`         | `{ mount, path }` of a dynamic secret, e.g. `database`, `creds/readonly`                  |
+| `RenewLeaseInput`           | `{ leaseId, increment? }`, increment in milliseconds                                      |
+| `RevokeLeaseInput`          | `{ leaseId }`                                                                             |
 
 ## Configuration
 

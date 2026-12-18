@@ -1,28 +1,28 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import { isLoopbackHost } from "./isLoopbackHost.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /**
  * The URL a target named, after checking it may be called: HTTPS, no user
- * info, no fragment, no loopback host but with `allowLoopback` (plain HTTP
+ * info, no fragment, no loopback host but with `isLoopbackAllowed` (plain HTTP
  * included), and accepted by the product's `isAllowedUrl`. Anything else is
  * `oauth_url_forbidden`; `what` names the URL in the message, the details
  * hold only its origin. Every other address is the way out's to check, on
  * the address it connects to.
  */
 export function checkOAuthUrl(
-  context: OAuthContext,
+  context: IOAuthContext,
   text: string,
   what: string,
 ): IResult<URL, IError<"oauth_url_forbidden">> {
   const url = URL.parse(text);
   if (url === null) return forbidden(`The ${what} is not a URL.`, text);
-  const loopback = isLoopbackHost(url.hostname);
-  if (loopback && !context.allowLoopback) {
+  const isLoopback = isLoopbackHost(url.hostname);
+  if (isLoopback && !context.isLoopbackAllowed) {
     return forbidden(`The ${what} must not be a loopback address.`, text);
   }
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) {
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) {
     return forbidden(`The ${what} must use HTTPS.`, text);
   }
   if (url.username !== "" || url.password !== "" || url.hash !== "") {

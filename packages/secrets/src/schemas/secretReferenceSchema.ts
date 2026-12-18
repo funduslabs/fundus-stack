@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { parseSecretReference } from "../services/parseSecretReference.ts";
-import type { AzureKeyVaultSecretReference } from "../interfaces/AzureKeyVaultSecretReference.ts";
-import type { VaultSecretReference } from "../interfaces/VaultSecretReference.ts";
+import type { IAzureKeyVaultSecretReference } from "../interfaces/IAzureKeyVaultSecretReference.ts";
+import type { IVaultSecretReference } from "../interfaces/IVaultSecretReference.ts";
 
 /**
  * zod schema for a secret reference in configuration or API input, such
@@ -10,7 +10,7 @@ import type { VaultSecretReference } from "../interfaces/VaultSecretReference.ts
  */
 export const secretReferenceSchema: z.ZodPipe<
   z.ZodString,
-  z.ZodTransform<VaultSecretReference | AzureKeyVaultSecretReference, string>
+  z.ZodTransform<IVaultSecretReference | IAzureKeyVaultSecretReference, string>
 > = z.string().transform((text, context) => {
   const reference = parseSecretReference(text);
   if (reference === undefined) {

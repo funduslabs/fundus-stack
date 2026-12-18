@@ -3,9 +3,9 @@ import { accessTokenOf } from "./accessTokenOf.ts";
 import { completeAuthorization } from "./completeAuthorization.ts";
 import { discoverOAuthTarget } from "./discoverOAuthTarget.ts";
 import { encryptClientSecret } from "./encryptClientSecret.ts";
-import type { OAuthConnectionClient } from "../interfaces/OAuthConnectionClient.ts";
-import type { OAuthConnectionClientConfig } from "../interfaces/OAuthConnectionClientConfig.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
+import type { IOAuthConnectionClient } from "../interfaces/IOAuthConnectionClient.ts";
+import type { IOAuthConnectionClientConfig } from "../interfaces/IOAuthConnectionClientConfig.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import { readAuthorizationState } from "./readAuthorizationState.ts";
 import { reEncryptClientSecret } from "./reEncryptClientSecret.ts";
 import { reEncryptGrant } from "./reEncryptGrant.ts";
@@ -37,14 +37,14 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  * ```
  */
 export function createOAuthConnectionClient(
-  config: OAuthConnectionClientConfig,
-): IResult<OAuthConnectionClient, IError<"invalid_config">> {
+  config: IOAuthConnectionClientConfig,
+): IResult<IOAuthConnectionClient, IError<"invalid_config">> {
   const timeout = config.timeout ?? DEFAULT_TIMEOUT;
   const authorizationTtl = config.authorizationTtl ?? DEFAULT_AUTHORIZATION_TTL;
   if (!(timeout > 0) || !(authorizationTtl > 0)) {
     return err({ code: "invalid_config", detail: "timeout and authorizationTtl must be positive." });
   }
-  const context: OAuthContext = {
+  const context: IOAuthContext = {
     keyRing: config.keyRing,
     previousKeyRings: config.previousKeyRings ?? [],
     ...(config.secretResolver === undefined ? {} : { secretResolver: config.secretResolver }),
@@ -52,7 +52,7 @@ export function createOAuthConnectionClient(
     timeout,
     authorizationTtl,
     isAllowedUrl: config.isAllowedUrl,
-    allowLoopback: config.allowLoopback === true,
+    isLoopbackAllowed: config.isLoopbackAllowed === true,
   };
   return ok({
     discoverOAuthTarget: (input) => discoverOAuthTarget(context, input),

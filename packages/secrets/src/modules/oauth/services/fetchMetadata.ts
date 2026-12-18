@@ -1,6 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 
@@ -10,7 +10,7 @@ import { sendOAuthRequest } from "./sendOAuthRequest.ts";
  * answering is `oauth_discovery_failed`.
  */
 export async function fetchMetadata(
-  context: OAuthContext,
+  context: IOAuthContext,
   urls: readonly string[],
   signal: AbortSignal | undefined,
 ): Promise<IResult<unknown, IError>> {

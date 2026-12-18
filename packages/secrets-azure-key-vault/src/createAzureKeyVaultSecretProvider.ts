@@ -1,10 +1,10 @@
 import { FundusError } from "@fundusstack/core";
 import {
-  type AzureKeyVaultSecretReference,
+  type IAzureKeyVaultSecretReference,
   formatSecretReference,
   parseSecretReference,
-  type SecretProvider,
-  type SecretResolveContext,
+  type ISecretProvider,
+  type ISecretResolveContext,
 } from "@fundusstack/secrets";
 import { z } from "zod";
 import { authorizeSecret } from "./authorizeSecret.ts";
@@ -53,7 +53,7 @@ const secretResponseSchema = z.object({
  * const { value } = await resolver.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" });
  * ```
  */
-export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): SecretProvider<"azkv"> {
+export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): ISecretProvider<"azkv"> {
   const certificate =
     config.auth.method === "clientCertificate" ? loadClientCertificate(config.auth.certificate) : undefined;
   const tokens = createTokenSource(config, certificate);
@@ -95,9 +95,9 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
 
   /** Reads a secret, from the cache when it is fresh. */
   async function read(
-    reference: AzureKeyVaultSecretReference,
+    reference: IAzureKeyVaultSecretReference,
     vault: AzureVaultConfig,
-    context: SecretResolveContext,
+    context: ISecretResolveContext,
   ): Promise<KeyVaultSecret> {
     const subject = formatSecretReference(reference);
     const name = reference.secret.toLowerCase();

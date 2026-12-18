@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { KeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -50,7 +50,7 @@ export async function reauthenticateCurrentSession(
 /** Checks the code against the caller's active apps and confirms the session. */
 async function confirmInTransaction(
   context: RequestContext,
-  step: RealmTransactionStep & { readonly keyRing: KeyRing },
+  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: MfaCodeInput,
 ): Promise<IResult<ReauthenticationOutcome, RequestError>> {
   const { transaction, realm } = step;

@@ -1,8 +1,8 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthGrant } from "../interfaces/OAuthGrant.ts";
-import type { ReEncryptGrantInput } from "../interfaces/ReEncryptGrantInput.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
+import type { IReEncryptGrantArgs } from "../interfaces/IReEncryptGrantArgs.ts";
 import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
 
 /**
@@ -11,9 +11,9 @@ import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
  * tokens already are under it, so a migration writes only what changed.
  */
 export function reEncryptGrant(
-  context: OAuthContext,
-  input: ReEncryptGrantInput,
-): IResult<OAuthGrant, IError> {
+  context: IOAuthContext,
+  input: IReEncryptGrantArgs,
+): IResult<IOAuthGrant, IError> {
   const { grant } = input;
   const reEncrypt = (
     ciphertext: string,

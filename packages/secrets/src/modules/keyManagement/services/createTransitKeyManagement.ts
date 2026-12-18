@@ -2,9 +2,9 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { z } from "zod";
 import { authenticatedDataOf } from "../../../services/authenticatedDataOf.ts";
 import { dataKeyBindingOf } from "./dataKeyBindingOf.ts";
-import type { KeyManagement } from "../interfaces/KeyManagement.ts";
-import type { KeyManagementError } from "../interfaces/KeyManagementError.ts";
-import type { TransitKeyManagementConfig } from "../interfaces/TransitKeyManagementConfig.ts";
+import type { IKeyManagement } from "../interfaces/IKeyManagement.ts";
+import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
+import type { ITransitKeyManagementConfig } from "../interfaces/ITransitKeyManagementConfig.ts";
 import { transitRequest } from "./transitRequest.ts";
 
 const encryptedSchema = z.object({ ciphertext: z.string().startsWith("vault:v") });
@@ -18,8 +18,8 @@ const keySchema = z.object({ latest_version: z.number().int().positive() });
  * `<mount>/keys/<key>`.
  */
 export function createTransitKeyManagement(
-  config: Omit<TransitKeyManagementConfig, "type">,
-): IResult<KeyManagement, IError<"invalid_config">> {
+  config: Omit<ITransitKeyManagementConfig, "type">,
+): IResult<IKeyManagement, IError<"invalid_config">> {
   if ((config.token === undefined) === (config.tokenFile === undefined)) {
     return err({ code: "invalid_config", detail: "Transit key management needs either token or tokenFile." });
   }
@@ -60,7 +60,7 @@ export function createTransitKeyManagement(
 }
 
 /** The `503` of an answer of transit that is not the documented one. */
-function malformed(operation: string, cause: unknown): IResult<never, KeyManagementError> {
+function malformed(operation: string, cause: unknown): IResult<never, IKeyManagementError> {
   return err({
     code: "key_management_unavailable",
     detail: `Transit ${operation} answered an unexpected body.`,

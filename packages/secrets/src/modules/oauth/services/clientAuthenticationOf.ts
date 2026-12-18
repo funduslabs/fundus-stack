@@ -1,9 +1,9 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertClientOf } from "./assertClientOf.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
-import type { ClientAuthentication } from "../interfaces/ClientAuthentication.ts";
-import type { ClientAuthenticationInput } from "../interfaces/ClientAuthenticationInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
+import type { IClientAuthentication } from "../interfaces/IClientAuthentication.ts";
+import type { IClientAuthenticationOfArgs } from "../interfaces/IClientAuthenticationOfArgs.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
@@ -13,9 +13,9 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * binding to tenant, issuer and client.
  */
 export async function clientAuthenticationOf(
-  context: OAuthContext,
-  input: ClientAuthenticationInput,
-): Promise<IResult<ClientAuthentication, IError>> {
+  context: IOAuthContext,
+  input: IClientAuthenticationOfArgs,
+): Promise<IResult<IClientAuthentication, IError>> {
   const { client } = input;
   const checked = assertClientOf(input.target, client);
   if (!checked.isOk) return checked;
@@ -32,8 +32,8 @@ export async function clientAuthenticationOf(
 
 /** The client's plain secret. */
 async function clientSecretOf(
-  context: OAuthContext,
-  input: ClientAuthenticationInput,
+  context: IOAuthContext,
+  input: IClientAuthenticationOfArgs,
 ): Promise<IResult<string, IError>> {
   const secret = input.client.clientSecret;
   if (secret === undefined) {

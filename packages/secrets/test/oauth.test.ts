@@ -7,12 +7,12 @@ import {
   createKeyRing as createKeyRingResult,
   createOAuthConnectionClient as createOAuthConnectionClientResult,
   createSecretResolver as createSecretResolverResult,
-  type OAuthClientCredentials,
-  type OAuthConnectionClientConfig,
-  type OAuthGrant,
-  type OAuthTarget,
-  type OAuthWayOut,
-  type SecretProvider,
+  type IOAuthClientCredentials,
+  type IOAuthConnectionClientConfig,
+  type IOAuthGrant,
+  type IOAuthTarget,
+  type IOAuthWayOut,
+  type ISecretProvider,
 } from "@fundusstack/secrets";
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
 import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
@@ -216,13 +216,13 @@ function stubAuthorizationServer(options: StubOAuthOptions = {}) {
 type Stub = ReturnType<typeof stubAuthorizationServer>;
 
 /** A way out that calls the target directly, as the gateway would for an allowed address. */
-const directWayOut: OAuthWayOut = async (url, init) => ok(await fetch(url, init));
+const directWayOut: IOAuthWayOut = async (url, init) => ok(await fetch(url, init));
 
 /** A client with the test key ring, allowed to call the stub on loopback. */
-function oauthClient(overrides: Partial<OAuthConnectionClientConfig> = {}) {
+function oauthClient(overrides: Partial<IOAuthConnectionClientConfig> = {}) {
   return createOAuthConnectionClient({
     keyRing,
-    allowLoopback: true,
+    isLoopbackAllowed: true,
     isAllowedUrl: () => true,
     wayOut: directWayOut,
     ...overrides,
@@ -243,8 +243,8 @@ function stateStore() {
 function callbackOf(
   stub: Stub,
   oauth: ReturnType<typeof oauthClient>,
-  target: OAuthTarget,
-  client: OAuthClientCredentials,
+  target: IOAuthTarget,
+  client: IOAuthClientCredentials,
 ) {
   const { url } = oauth.startAuthorization({
     target,
@@ -266,7 +266,7 @@ function callbackOf(
 }
 
 /** Discovers the stub, registers a client and connects OWNER; returns everything the product would store. */
-async function connect(stub: Stub, overrides: Partial<OAuthConnectionClientConfig> = {}) {
+async function connect(stub: Stub, overrides: Partial<IOAuthConnectionClientConfig> = {}) {
   const oauth = oauthClient(overrides);
   const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
   const client = await oauth.registerClient({
@@ -311,7 +311,7 @@ describe("discoverOAuthTarget", () => {
       scopes: ["read", "write"],
       tokenEndpointAuthMethods: ["client_secret_basic", "client_secret_post", "none"],
       revocationEndpointAuthMethods: ["client_secret_basic"],
-      issParameterSupported: true,
+      isIssParameterSupported: true,
     });
     expect(stub.received.map((request) => request.path)).toEqual([
       "/.well-known/oauth-protected-resource/mcp",
@@ -463,7 +463,7 @@ describe("discoverOAuthTarget", () => {
   it("refuses plain HTTP, loopback by default and URLs the product forbids", async () => {
     const discover = (resource: string, client = oauthClient()) =>
       errorOf(() => client.discoverOAuthTarget({ resource }));
-    const strict = oauthClient({ allowLoopback: false });
+    const strict = oauthClient({ isLoopbackAllowed: false });
     expect(await discover("http://mcp.example.com/mcp")).toMatchObject({
       message: "The resource must use HTTPS.",
     });
@@ -493,7 +493,7 @@ describe("discoverOAuthTarget", () => {
   it("sends every call through the way out", async () => {
     const stub = stubAuthorizationServer();
     const redirects: string[] = [];
-    const wayOut: OAuthWayOut = async (url, init) => {
+    const wayOut: IOAuthWayOut = async (url, init) => {
       redirects.push(init.redirect);
       return ok(await fetch(url, init));
     };
@@ -514,7 +514,7 @@ describe("discoverOAuthTarget", () => {
       errorOf(() => client.discoverOAuthTarget({ resource }));
     const asked: string[] = [];
     const answering = (code: "bad_gateway" | "outbound_address_forbidden") => {
-      const wayOut: OAuthWayOut = async (url) => {
+      const wayOut: IOAuthWayOut = async (url) => {
         asked.push(url.host);
         return err({ code, detail: "No answer." });
       };
@@ -602,7 +602,7 @@ describe("registerClient", () => {
     const oauth = oauthClient();
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const { registrationEndpoint: _, ...withoutRegistration } = target;
-    const register = (registeredAt: OAuthTarget) =>
+    const register = (registeredAt: IOAuthTarget) =>
       errorOf(() =>
         oauth.registerClient({
           target: registeredAt,
@@ -803,7 +803,7 @@ describe("authorization code with PKCE", () => {
       await errorOf(() =>
         oauth.completeAuthorization({
           ...callback,
-          target: { ...target, issParameterSupported: false },
+          target: { ...target, isIssParameterSupported: false },
           parameters: { ...callback.parameters, iss: undefined },
         }),
       ),
@@ -847,7 +847,7 @@ describe("authorization code with PKCE", () => {
     const { oauth, target, client } = await connect(stub);
     const before = stub.tokenRequests();
     const callback = callbackOf(stub, oauth, target, client);
-    const complete = (overrides: Record<string, unknown>, targetOverrides: Partial<OAuthTarget> = {}) =>
+    const complete = (overrides: Record<string, unknown>, targetOverrides: Partial<IOAuthTarget> = {}) =>
       errorOf(() =>
         oauth.completeAuthorization({
           ...callback,
@@ -868,7 +868,7 @@ describe("authorization code with PKCE", () => {
           redirectUri: "https://gateway.example.com/connections/con_2/callback",
           parameters: { iss: undefined },
         },
-        { issParameterSupported: false },
+        { isIssParameterSupported: false },
       ),
     ).toMatchObject({ code: "oauth_callback_invalid" });
     expect(await complete({ parameters: { iss: "https://evil.example" } })).toMatchObject({
@@ -969,7 +969,7 @@ describe("tokens", () => {
         oauth.accessTokenOf({ grant, owner: OWNER, associatedData: { ...ROW, id: "con_2" } }),
       ),
     ).toMatchObject({ code: "secret_decryption_failed" });
-    const swapped: OAuthGrant = { ...grant, accessToken: grant.refreshToken as string };
+    const swapped: IOAuthGrant = { ...grant, accessToken: grant.refreshToken as string };
     expect(
       await errorOf(() => oauth.accessTokenOf({ grant: swapped, owner: OWNER, associatedData: ROW })),
     ).toMatchObject({
@@ -1007,7 +1007,7 @@ describe("tokens", () => {
     const stub = stubAuthorizationServer({ rotate: false });
     const { oauth, target, client, grant } = await connect(stub);
     expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
-      revoked: true,
+      isRevoked: true,
     });
     expect(stub.received.at(-1)?.form.get("token_type_hint")).toBe("refresh_token");
     expect([...stub.revoked][0]).toMatch(/^refresh-/);
@@ -1023,7 +1023,7 @@ describe("tokens", () => {
         owner: OWNER,
         associatedData: ROW,
       }),
-    ).toEqual({ revoked: false });
+    ).toEqual({ isRevoked: false });
   });
 
   it("authenticates at the revocation endpoint the way it accepts", async () => {
@@ -1033,7 +1033,7 @@ describe("tokens", () => {
     const { oauth, target, client, grant } = await connect(stub);
     expect(client.tokenEndpointAuthMethod).toBe("client_secret_basic");
     expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
-      revoked: true,
+      isRevoked: true,
     });
     const revocation = stub.received.at(-1);
     expect(revocation?.headers.authorization).toBeUndefined();
@@ -1047,7 +1047,7 @@ describe("tokens", () => {
       secretResolver: { resolve: () => Promise.resolve(ok({ value: "pre-registered-secret" })) },
     });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
-    const client: OAuthClientCredentials = {
+    const client: IOAuthClientCredentials = {
       issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
@@ -1055,7 +1055,7 @@ describe("tokens", () => {
     };
     const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
     expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
-      revoked: true,
+      isRevoked: true,
     });
     expect(stub.received.at(-1)?.headers.authorization).toMatch(/^Basic /);
   });
@@ -1080,7 +1080,7 @@ describe("tokens", () => {
 describe("pre-registered clients", () => {
   /** A resolver that records what it resolves. */
   function recordingResolver(resolved: string[]) {
-    const provider: SecretProvider<"vault"> = {
+    const provider: ISecretProvider<"vault"> = {
       scheme: "vault",
       resolve: (reference, { tenantId }) => {
         resolved.push(`${tenantId}:${reference.path}`);
@@ -1096,7 +1096,7 @@ describe("pre-registered clients", () => {
     const resolved: string[] = [];
     const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
-    const client: OAuthClientCredentials = {
+    const client: IOAuthClientCredentials = {
       issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
@@ -1113,7 +1113,7 @@ describe("pre-registered clients", () => {
     const resolved: string[] = [];
     const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
-    const client: OAuthClientCredentials = {
+    const client: IOAuthClientCredentials = {
       issuer: "https://auth.vendor.example",
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
@@ -1250,7 +1250,7 @@ describe("moving to other keys", () => {
       clientSecret: "pre-registered-secret",
     });
     expect(JSON.stringify(clientSecret)).not.toContain("pre-registered-secret");
-    const client: OAuthClientCredentials = {
+    const client: IOAuthClientCredentials = {
       issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",

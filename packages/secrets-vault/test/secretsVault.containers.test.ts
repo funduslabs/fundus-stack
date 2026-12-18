@@ -250,7 +250,7 @@ describe("dynamic secrets", () => {
       tenantId: "ten_b",
     });
     expect(resolved.value).toMatch(/^v-/);
-    expect(resolved.lease).toMatchObject({ renewable: true });
+    expect(resolved.lease).toMatchObject({ isRenewable: true });
     expect(resolved.expiresAt?.getTime()).toBeGreaterThan(Date.now());
     await provider.revokeLease({ leaseId: resolved.lease?.id ?? "" }, { tenantId: "ten_b" });
   });

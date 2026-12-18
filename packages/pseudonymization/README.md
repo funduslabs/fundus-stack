@@ -110,7 +110,7 @@ const pseudonymizer = created.value;
   key is written in the product's transaction, together with what it protects,
   and backed up and restored with it.
 - **Connections.** `dataKeys.keyRingOf` is called inside the product's
-  transaction, so the `DataKeyStore` needs a connection of its own: with the
+  transaction, so the `IDataKeyStore` needs a connection of its own: with the
   same pool, busy transactions can wait for each other.
 - **A missing key is never replaced** for a tenant that has mappings: the call
   fails with `pseudonym_key_missing`, because a new key would not fit them.

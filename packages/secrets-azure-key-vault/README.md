@@ -10,7 +10,7 @@ Only secrets are read; Key Vault keys and certificates are out of scope.
 | Export                              | Purpose                                                                                 |
 | ----------------------------------- | --------------------------------------------------------------------------------------- |
 | `azureKeyVaultConfigSchema`         | zod schema of the provider in `fundus.config.yaml`; parses to an `AzureKeyVaultConfig`  |
-| `createAzureKeyVaultSecretProvider` | The `SecretProvider` of `azkv://`                                                       |
+| `createAzureKeyVaultSecretProvider` | The `ISecretProvider` of `azkv://`                                                      |
 | `AzureKeyVaultConfig`               | Cloud, authority host, auth, vaults, `cacheTtl`, `timeout`                              |
 | `AzureKeyVaultAuthConfig`           | `workloadIdentity`, `managedIdentity`, `clientSecret` or `clientCertificate`            |
 | `AzureVaultConfig`                  | One allowed vault: `url`, `tenants`, optional `secretPrefix` with `{tenantId}--`        |

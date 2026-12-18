@@ -12,7 +12,7 @@ import { registryOperations } from "../modules/registry/services/registryOperati
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
 import { accessOperations } from "../modules/access/services/accessOperations.ts";
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
-import { installationKeyOwner } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { applySetup } from "../modules/tenancy/services/applySetup.ts";
 import { isTenantChangeable } from "../modules/tenancy/services/isTenantChangeable.ts";
 import { startDataDeletionWorker } from "../modules/tenancy/services/startDataDeletionWorker.ts";
@@ -144,7 +144,7 @@ export default definePlugin((nitroApp) => {
       }),
     syncOperators,
     rewrapDataKeys: async (context) => {
-      const owners = [installationKeyOwner, ...(await listTenantIds())];
+      const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds())];
       const rewrapped = await useDataKeys().rewrap(owners);
       if (!rewrapped.isOk) return err(rewrapped.error);
       if (rewrapped.value > 0) {

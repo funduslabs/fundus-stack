@@ -1,10 +1,10 @@
 import { attempt, err, type IError, type IResult, isErrorCode, ok } from "@fundusstack/core";
 import { formatSecretReference } from "./formatSecretReference.ts";
-import type { AnySecretProvider } from "../interfaces/AnySecretProvider.ts";
-import type { ResolvedSecret } from "../interfaces/ResolvedSecret.ts";
-import type { SecretProvider } from "../interfaces/SecretProvider.ts";
-import type { SecretReference } from "../interfaces/SecretReference.ts";
-import type { SecretResolver } from "../interfaces/SecretResolver.ts";
+import type { IAnySecretProvider } from "../interfaces/IAnySecretProvider.ts";
+import type { IResolvedSecret } from "../interfaces/IResolvedSecret.ts";
+import type { ISecretProvider } from "../interfaces/ISecretProvider.ts";
+import type { ISecretReference } from "../interfaces/ISecretReference.ts";
+import type { ISecretResolver } from "../interfaces/ISecretResolver.ts";
 import { parseSecretReference } from "./parseSecretReference.ts";
 
 /**
@@ -15,9 +15,9 @@ import { parseSecretReference } from "./parseSecretReference.ts";
  * `secret_provider_missing`. One provider per scheme.
  */
 export function createSecretResolver(
-  providers: readonly AnySecretProvider[],
-): IResult<SecretResolver, IError<"invalid_config">> {
-  const byScheme = new Map<string, AnySecretProvider>();
+  providers: readonly IAnySecretProvider[],
+): IResult<ISecretResolver, IError<"invalid_config">> {
+  const byScheme = new Map<string, IAnySecretProvider>();
   for (const provider of providers) {
     if (byScheme.has(provider.scheme)) {
       return err({
@@ -35,7 +35,7 @@ export function createSecretResolver(
           err({ code: "invalid_secret_reference", detail: "The secret reference is malformed." }),
         );
       }
-      const provider = byScheme.get(reference.scheme) as SecretProvider | undefined;
+      const provider = byScheme.get(reference.scheme) as ISecretProvider | undefined;
       if (provider === undefined) {
         return Promise.resolve(
           err({
@@ -50,14 +50,14 @@ export function createSecretResolver(
 }
 
 /** The text of a parsed reference, or an empty string for one of an unknown scheme. */
-function textOf(reference: SecretReference): string {
+function textOf(reference: ISecretReference): string {
   return reference.scheme === "vault" || reference.scheme === "azkv" ? formatSecretReference(reference) : "";
 }
 
 /** The result of a provider's resolution, which rejects on failure. */
 async function resolvedResultOf(
-  resolve: () => Promise<ResolvedSecret>,
-): Promise<IResult<ResolvedSecret, IError>> {
+  resolve: () => Promise<IResolvedSecret>,
+): Promise<IResult<IResolvedSecret, IError>> {
   const resolved = await attempt(resolve);
   if (resolved.isOk) return resolved;
   const { error } = resolved;

@@ -1,5 +1,5 @@
 import type { IError } from "@fundusstack/core";
-import type { OAuthResponse } from "../interfaces/OAuthResponse.ts";
+import type { IOAuthResponse } from "../interfaces/IOAuthResponse.ts";
 import { oauthErrorCodeOf } from "../services/oauthErrorCodeOf.ts";
 
 /**
@@ -8,7 +8,7 @@ import { oauthErrorCodeOf } from "../services/oauthErrorCodeOf.ts";
  * was revoked or expired, so the product marks the connection broken.
  * `invalid_client` and `unauthorized_client` are `oauth_client_invalid`.
  */
-export function tokenErrorOf(response: OAuthResponse, issuer: string): IError {
+export function tokenErrorOf(response: IOAuthResponse, issuer: string): IError {
   const error = oauthErrorCodeOf(response.body);
   const cause = { issuer, targetStatus: response.status, ...(error === undefined ? {} : { error }) };
   if (response.status >= 500)

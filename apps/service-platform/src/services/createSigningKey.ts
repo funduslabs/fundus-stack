@@ -1,7 +1,7 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { RequestError } from "@fundusstack/server";
 import { exportJWK, generateKeyPair } from "jose";
-import { type KeyRing } from "@fundusstack/secrets";
+import { type IKeyRing } from "@fundusstack/secrets";
 import { encryptSecret } from "./encryptSecret.ts";
 import type { NewSigningKey } from "../interfaces/NewSigningKey.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
@@ -12,7 +12,7 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  * key of the installation (`keyRing`), bound to the key's row.
  */
 export async function createSigningKey(
-  keyRing: KeyRing,
+  keyRing: IKeyRing,
   createdAt: Date,
 ): Promise<IResult<NewSigningKey, RequestError>> {
   const id = createUuidV7();

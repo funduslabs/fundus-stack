@@ -3,10 +3,10 @@ import { assertGrantOf } from "./assertGrantOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientAuthenticationOf } from "./clientAuthenticationOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
-import type { GrantInput } from "../interfaces/GrantInput.ts";
-import type { OAuthClientAuthMethod } from "../interfaces/OAuthClientAuthMethod.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { RevokeGrantResult } from "../interfaces/RevokeGrantResult.ts";
+import type { IGrantCall } from "../interfaces/IGrantCall.ts";
+import type { IOAuthClientAuthMethod } from "../interfaces/IOAuthClientAuthMethod.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IRevokeGrantResult } from "../interfaces/IRevokeGrantResult.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
@@ -16,17 +16,17 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * the access token when there is none. Whether related tokens end too is
  * the target's policy. The client authenticates the way the revocation
  * endpoint accepts, `client_secret_basic` when the server does not say
- * (RFC 8414 §2). `{ revoked: false }` when the target offers no
+ * (RFC 8414 §2). `{ isRevoked: false }` when the target offers no
  * revocation endpoint; the product deletes the stored grant either way.
  */
 export async function revokeGrant(
-  context: OAuthContext,
-  input: GrantInput,
-): Promise<IResult<RevokeGrantResult, IError>> {
+  context: IOAuthContext,
+  input: IGrantCall,
+): Promise<IResult<IRevokeGrantResult, IError>> {
   const checked = assertGrantOf(input);
   if (!checked.isOk) return checked;
   const { grant, target, client, owner } = input;
-  if (target.revocationEndpoint === undefined) return ok({ revoked: false });
+  if (target.revocationEndpoint === undefined) return ok({ isRevoked: false });
   const use = grant.refreshToken === undefined ? "oauth_access_token" : "oauth_refresh_token";
   const associatedData = grantAssociatedDataOf({
     ...grant,
@@ -74,11 +74,11 @@ export async function revokeGrant(
   });
   if (!response.isOk) return response;
   if (response.value.status !== 200) return err(tokenErrorOf(response.value, target.issuer));
-  return ok({ revoked: true });
+  return ok({ isRevoked: true });
 }
 
 /** Methods that send the client secret, tried when the client's own is not accepted. */
-const SECRET_METHODS: readonly OAuthClientAuthMethod[] = [
+const SECRET_METHODS: readonly IOAuthClientAuthMethod[] = [
   "client_secret_basic",
   "client_secret_post",
 ] as const;

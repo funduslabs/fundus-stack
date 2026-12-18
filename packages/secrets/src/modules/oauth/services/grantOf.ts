@@ -1,16 +1,16 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
-import type { GrantOfInput } from "../interfaces/GrantOfInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthGrant } from "../interfaces/OAuthGrant.ts";
+import type { IGrantOfArgs } from "../interfaces/IGrantOfArgs.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
 
 /**
  * The encrypted grant of a token response. On a refresh without a new
  * refresh token (no rotation) the previous one stays; so do the previous
  * scopes when the response names none.
  */
-export function grantOf(context: OAuthContext, input: GrantOfInput): IResult<OAuthGrant, IError> {
+export function grantOf(context: IOAuthContext, input: IGrantOfArgs): IResult<IOAuthGrant, IError> {
   const { tokens, previous } = input;
   const encrypt = (
     plaintext: string,

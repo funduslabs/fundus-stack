@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
-import type { KeyRing } from "../../../interfaces/KeyRing.ts";
-import type { KeyManagementError } from "../interfaces/KeyManagementError.ts";
-import type { DataKeys } from "../interfaces/DataKeys.ts";
-import type { DataKeysInput } from "../interfaces/DataKeysInput.ts";
+import type { IKeyRing } from "../../../interfaces/IKeyRing.ts";
+import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
+import type { IDataKeys } from "../interfaces/IDataKeys.ts";
+import type { ICreateDataKeysArgs } from "../interfaces/ICreateDataKeysArgs.ts";
 import { insertDataKey } from "./insertDataKey.ts";
 import { loadKeyRing } from "./loadKeyRing.ts";
 import { rewrapDataKeys } from "./rewrapDataKeys.ts";
@@ -12,10 +12,10 @@ import { rewrapDataKeys } from "./rewrapDataKeys.ts";
  * master key of `keyManagement` encrypts the data keys. Unwrapped keys are
  * cached in memory for `cacheTtlMs`.
  */
-export function createDataKeys(input: DataKeysInput): DataKeys {
+export function createDataKeys(input: ICreateDataKeysArgs): IDataKeys {
   const cache = new Map<
     string,
-    { readonly ring: Promise<IResult<KeyRing, KeyManagementError>>; readonly expiresAt: number }
+    { readonly ring: Promise<IResult<IKeyRing, IKeyManagementError>>; readonly expiresAt: number }
   >();
   return {
     keyRingOf: (owner) => {

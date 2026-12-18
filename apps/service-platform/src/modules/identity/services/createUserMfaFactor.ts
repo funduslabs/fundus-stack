@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { KeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
@@ -54,7 +54,7 @@ export async function createUserMfaFactor(
 /** Checks that the caller may add an app and stores it as pending. */
 async function addFactor(
   context: RequestContext,
-  step: RealmTransactionStep & { readonly keyRing: KeyRing },
+  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: CreateUserMfaFactorInput,
 ): Promise<IResult<CreatedMfaFactor, RequestError>> {
   const { transaction, realm } = step;

@@ -1,8 +1,8 @@
 import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { authorizationStateSchema } from "../schemas/authorizationStateSchema.ts";
-import type { AuthorizationStatePayload } from "../interfaces/AuthorizationStatePayload.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { ReadAuthorizationStateInput } from "../interfaces/ReadAuthorizationStateInput.ts";
+import type { IAuthorizationStatePayload } from "../interfaces/IAuthorizationStatePayload.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IReadAuthorizationState } from "../interfaces/IReadAuthorizationState.ts";
 import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
@@ -11,9 +11,9 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * person or tenant, or has expired is `oauth_state_invalid`.
  */
 export function openAuthorizationState(
-  context: OAuthContext,
-  input: ReadAuthorizationStateInput,
-): IResult<AuthorizationStatePayload, IError> {
+  context: IOAuthContext,
+  input: IReadAuthorizationState,
+): IResult<IAuthorizationStatePayload, IError> {
   const associatedData = stateAssociatedDataOf(input);
   if (!associatedData.isOk) return associatedData;
   const text = decryptWithKeyRings(context, {

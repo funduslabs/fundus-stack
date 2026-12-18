@@ -2,9 +2,9 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertClientOf } from "./assertClientOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
-import type { CompleteAuthorizationInput } from "../interfaces/CompleteAuthorizationInput.ts";
-import type { OAuthContext } from "../interfaces/OAuthContext.ts";
-import type { OAuthGrant } from "../interfaces/OAuthGrant.ts";
+import type { ICompleteAuthorizationArgs } from "../interfaces/ICompleteAuthorizationArgs.ts";
+import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
+import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
 import { oauthErrorCodeOf } from "./oauthErrorCodeOf.ts";
 import { openAuthorizationState } from "./openAuthorizationState.ts";
 import { requestTokens } from "./requestTokens.ts";
@@ -21,9 +21,9 @@ import { requestTokens } from "./requestTokens.ts";
  * is `oauth_authorization_denied`.
  */
 export async function completeAuthorization(
-  context: OAuthContext,
-  input: CompleteAuthorizationInput,
-): Promise<IResult<OAuthGrant, IError>> {
+  context: IOAuthContext,
+  input: ICompleteAuthorizationArgs,
+): Promise<IResult<IOAuthGrant, IError>> {
   const { target, client, owner } = input;
   const issuer = target.issuer;
   const checked = assertClientOf(target, client);
@@ -55,8 +55,8 @@ export async function completeAuthorization(
   }
   if (input.redirectUri !== started.ru)
     return callbackInvalid("The callback arrived at another redirect URI.");
-  const issRequired = started.isr || target.issParameterSupported;
-  if ((iss === undefined && issRequired) || (iss !== undefined && iss !== issuer)) {
+  const isIssRequired = started.isIssRequired || target.isIssParameterSupported;
+  if ((iss === undefined && isIssRequired) || (iss !== undefined && iss !== issuer)) {
     return callbackInvalid("The callback names another issuer.");
   }
   if (!(await input.consumeState(started.id, new Date(started.exp)))) {

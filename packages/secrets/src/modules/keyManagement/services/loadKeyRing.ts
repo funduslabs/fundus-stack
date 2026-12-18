@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import { createKeyRing } from "../../../services/createKeyRing.ts";
-import type { KeyRing } from "../../../interfaces/KeyRing.ts";
-import type { DataKeysInput } from "../interfaces/DataKeysInput.ts";
-import type { KeyManagementError } from "../interfaces/KeyManagementError.ts";
+import type { IKeyRing } from "../../../interfaces/IKeyRing.ts";
+import type { ICreateDataKeysArgs } from "../interfaces/ICreateDataKeysArgs.ts";
+import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
 import { insertDataKey } from "./insertDataKey.ts";
 
 /**
@@ -11,9 +11,9 @@ import { insertDataKey } from "./insertDataKey.ts";
  * had time to read (twice the cache lifetime old), else the oldest.
  */
 export async function loadKeyRing(
-  input: DataKeysInput,
+  input: ICreateDataKeysArgs,
   owner: string,
-): Promise<IResult<KeyRing, KeyManagementError>> {
+): Promise<IResult<IKeyRing, IKeyManagementError>> {
   let stored = await input.store.list(owner);
   if (stored.length === 0) {
     const inserted = await insertDataKey(input, { owner, version: 1 });

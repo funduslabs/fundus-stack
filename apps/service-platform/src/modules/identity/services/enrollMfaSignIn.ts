@@ -1,5 +1,5 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { KeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/secrets";
 import type { RequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
@@ -74,7 +74,7 @@ async function dropPendingFactor(step: RealmTransactionStep, signIn: SignIn): Pr
 
 /** Stores a new pending app with its encrypted secret and links it to the sign-in. */
 async function addPendingFactor(
-  step: RealmTransactionStep & { readonly keyRing: KeyRing },
+  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
   input: { readonly signIn: SignIn; readonly name: string; readonly secret: string },
 ): Promise<IResult<SignIn, RequestError>> {
   const subjectId = input.signIn.subjectId ?? "";

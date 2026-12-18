@@ -6,14 +6,14 @@
 import { describe, expect, it } from "vitest";
 import {
   createDataKeys as createDataKeysResult,
-  type DataKeyStore,
+  type IDataKeyStore,
   decryptSecret as decryptSecretResult,
   encryptSecret as encryptSecretResult,
-  installationKeyOwner,
-  type KeyManagement,
+  INSTALLATION_KEY_OWNER,
+  type IKeyManagement,
   needsReEncryption as needsReEncryptionResult,
   reEncryptSecret as reEncryptSecretResult,
-  type StoredDataKey,
+  type IStoredDataKey,
 } from "@fundusstack/secrets";
 import { unwrapped, valueOf } from "./support/unwrapped.ts";
 
@@ -35,14 +35,14 @@ const reEncryptSecret = unwrapped(reEncryptSecretResult);
 /** An implementation under test. */
 export interface KeyManagementUnderTest {
   /** Key management on the current master key. */
-  create(): KeyManagement;
+  create(): IKeyManagement;
   /** Rotates the master key and returns key management that wraps with the new one. */
-  rotateMasterKey(): Promise<KeyManagement>;
+  rotateMasterKey(): Promise<IKeyManagement>;
 }
 
 /** A data key store in memory. */
-function createMemoryStore(): DataKeyStore & { readonly rows: StoredDataKey[] } {
-  const rows: StoredDataKey[] = [];
+function createMemoryStore(): IDataKeyStore & { readonly rows: IStoredDataKey[] } {
+  const rows: IStoredDataKey[] = [];
   const indexOf = (owner: string, version: number): number =>
     rows.findIndex((row) => row.owner === owner && row.version === version);
   return {
@@ -77,13 +77,13 @@ export function describeDataKeys(name: string, underTest: () => KeyManagementUnd
       const { store, dataKeys } = setUp();
       const ringA = await dataKeys.keyRingOf("ten_a");
       const ringB = await dataKeys.keyRingOf("ten_b");
-      await dataKeys.keyRingOf(installationKeyOwner);
+      await dataKeys.keyRingOf(INSTALLATION_KEY_OWNER);
       const stored = encryptSecret({ keyRing: ringA, plaintext: "s3cret", associatedData: ROW });
       expect(decryptSecret({ keyRing: ringA, ciphertext: stored, associatedData: ROW })).toBe("s3cret");
       expect(() => decryptSecret({ keyRing: ringB, ciphertext: stored, associatedData: ROW })).toThrow(
         /cannot be decrypted/,
       );
-      expect(store.rows.map((row) => row.owner)).toEqual(["ten_a", "ten_b", installationKeyOwner]);
+      expect(store.rows.map((row) => row.owner)).toEqual(["ten_a", "ten_b", INSTALLATION_KEY_OWNER]);
       const dataKeysOf = await Promise.all(
         store.rows.map(async (row) => valueOf(await underTest().create().unwrapDataKey(row))),
       );

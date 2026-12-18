@@ -2,7 +2,7 @@ import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/c
 import { keyRingOf } from "./keyRingOf.ts";
 import type { RequestError } from "@fundusstack/server";
 import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";
-import { installationKeyOwner } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { decryptSecret } from "./decryptSecret.ts";
 import type { SignedJwt } from "../interfaces/SignedJwt.ts";
 import type { SigningKeyRow } from "../interfaces/SigningKeyRow.ts";
@@ -36,7 +36,7 @@ export async function signPlatformJwt(input: SignJwtInput): Promise<IResult<Sign
 async function privateKeyOf(row: SigningKeyRow): Promise<IResult<CryptoKey, RequestError>> {
   const cached = useSigningKeyCache().privateKeys.get(row.id);
   if (cached !== undefined) return ok(cached);
-  const keyRing = await keyRingOf(installationKeyOwner);
+  const keyRing = await keyRingOf(INSTALLATION_KEY_OWNER);
   if (!keyRing.isOk) return keyRing;
   const decrypted = decryptSecret({
     keyRing: keyRing.value,

@@ -1,8 +1,8 @@
 import { createDecipheriv } from "node:crypto";
 import { attemptSync, err, type IResult } from "@fundusstack/core";
 import { authenticatedDataOf } from "./authenticatedDataOf.ts";
-import type { DecryptSecretInput } from "../interfaces/DecryptSecretInput.ts";
-import type { SecretError } from "../interfaces/SecretError.ts";
+import type { IDecryptSecret } from "../interfaces/IDecryptSecret.ts";
+import type { ISecretError } from "../interfaces/ISecretError.ts";
 import { keyOf } from "./keyOf.ts";
 import { parseCiphertext } from "./parseCiphertext.ts";
 
@@ -12,7 +12,7 @@ import { parseCiphertext } from "./parseCiphertext.ts";
  * the key ring no longer holds that key, `secret_decryption_failed` when
  * the ciphertext was changed or the associated data differs.
  */
-export function decryptSecret(input: DecryptSecretInput): IResult<string, SecretError> {
+export function decryptSecret(input: IDecryptSecret): IResult<string, ISecretError> {
   const parts = parseCiphertext(input.ciphertext);
   if (!parts.isOk) return parts;
   const aad = authenticatedDataOf(parts.value.keyId, input.associatedData);
