@@ -4,7 +4,7 @@ import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
 
 /** The assignee types of `relationships/assignees`. */
-const ASSIGNEE_TYPES: ReadonlySet<unknown> = new Set(["users", "teams", "service-accounts"]);
+const ASSIGNEE_TYPES: readonly unknown[] = ["users", "teams", "service-accounts"] as const;
 
 /** A resource identifier of a `relationships/assignees` answer as an `Assignee`. */
 export function toAssignee(value: unknown, operation: string): IResult<Assignee, ApiError> {
@@ -12,7 +12,7 @@ export function toAssignee(value: unknown, operation: string): IResult<Assignee,
     typeof value !== "object" ||
     value === null ||
     !("type" in value) ||
-    !ASSIGNEE_TYPES.has(value.type) ||
+    !ASSIGNEE_TYPES.includes(value.type) ||
     !("id" in value) ||
     typeof value.id !== "string" ||
     value.id === ""

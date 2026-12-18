@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { internalAddresses } from "../constants/internalAddresses.ts";
+import { useInternalAddresses } from "../clients/useInternalAddresses.ts";
 
 /**
  * Whether a URL's hostname is an IP literal of a network that is not the
@@ -15,5 +15,5 @@ export function isInternalHost(hostname: string): boolean {
   if (host === "localhost" || host.endsWith(".localhost")) return true;
   const family = isIP(host);
   if (family === 0) return false;
-  return internalAddresses.internal.check(host, family === 4 ? "ipv4" : "ipv6");
+  return useInternalAddresses().internal.check(host, family === 4 ? "ipv4" : "ipv6");
 }

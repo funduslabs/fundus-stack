@@ -1,6 +1,6 @@
 import { createPrivateKey, X509Certificate } from "node:crypto";
 import { err, ok, type IError, type IResult } from "@fundusstack/core";
-import { clientKeyMaterial } from "../constants/clientKeyMaterial.ts";
+import { useClientKeyMaterial } from "../clients/useClientKeyMaterial.ts";
 import { createCertificateRequest } from "./createCertificateRequest.ts";
 import type { ICreateRenewingCertificateArgs } from "../interfaces/ICreateRenewingCertificateArgs.ts";
 import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
@@ -35,7 +35,7 @@ export async function requestClientCertificate(
     const validFrom = Date.parse(parsed.validFrom);
     const expiresAt = new Date(parsed.validTo);
     const certificate: IClientCertificate = Object.freeze({ version, certificate: answer.value, expiresAt });
-    clientKeyMaterial.set(certificate, pem.value);
+    useClientKeyMaterial().set(certificate, pem.value);
     const renewAt = validFrom + (expiresAt.getTime() - validFrom) * (args.renewAfter ?? 2 / 3);
     return ok({ certificate, renewAt });
   } catch (cause) {

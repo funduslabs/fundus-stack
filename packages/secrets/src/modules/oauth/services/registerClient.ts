@@ -11,7 +11,11 @@ import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
 
 /** Client authentication methods this client can use, most preferred first. */
-const AUTH_METHODS: readonly OAuthClientAuthMethod[] = ["client_secret_basic", "client_secret_post", "none"];
+const AUTH_METHODS: readonly OAuthClientAuthMethod[] = [
+  "client_secret_basic",
+  "client_secret_post",
+  "none",
+] as const;
 
 /**
  * Registers a client at the target (RFC 7591) for the code and refresh

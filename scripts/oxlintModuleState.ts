@@ -80,18 +80,20 @@ function isAsConst(node: Node): boolean {
   return name?.type === "Identifier" && name["name"] === "const";
 }
 
-/** Whether a node is a member of an `as const` array or object: a literal, an identifier, a function or such an array or object. */
+/** Whether a node is a member of an `as const` array or object: a literal, an identifier (also spread), a function or such an array or object. */
 function isConstMember(node: Node): boolean {
   const value = unwrapped(node);
+  if (value.type === "SpreadElement") return childOf(value, "argument")?.type === "Identifier";
   if (isLiteral(value) || value.type === "Identifier" || FUNCTIONS.has(value.type)) return true;
   if (isAsConst(value)) return isConstMember(childOf(value, "expression") ?? value);
   if (value.type === "ArrayExpression") return childrenOf(value, "elements").every(isConstMember);
   if (value.type === "ObjectExpression") {
-    return childrenOf(value, "properties").every(
-      (property) =>
-        property.type === "Property" &&
-        property["computed"] !== true &&
-        isConstMember(childOf(property, "value") ?? property),
+    return childrenOf(value, "properties").every((property) =>
+      property.type === "SpreadElement"
+        ? isConstMember(property)
+        : property.type === "Property" &&
+          property["computed"] !== true &&
+          isConstMember(childOf(property, "value") ?? property),
     );
   }
   return false;

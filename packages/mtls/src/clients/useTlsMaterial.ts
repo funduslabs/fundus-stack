@@ -1,3 +1,4 @@
+import { type IMemoized, memoize } from "@fundusstack/core";
 import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 
@@ -6,7 +7,6 @@ import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
  * outside the identity object so that it can be logged or serialised
  * without revealing the private key.
  */
-export const tlsMaterialOf: WeakMap<ITlsIdentity, () => ITlsMaterial> = new WeakMap<
-  ITlsIdentity,
-  () => ITlsMaterial
->();
+export const useTlsMaterial: IMemoized<WeakMap<ITlsIdentity, () => ITlsMaterial>> = memoize(
+  () => new WeakMap(),
+);

@@ -7,7 +7,7 @@ import type { OAuthResponse } from "../interfaces/OAuthResponse.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /** Largest response body read, decoded: 1 MiB. */
-const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_BODY_BYTES = 1_048_576;
 
 /**
  * Sends one request to a target with the configured timeout, through the

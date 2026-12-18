@@ -3,7 +3,7 @@ import { CLOCK_SKEW_MS } from "../constants/CLOCK_SKEW_MS.ts";
 import { endEntityExtensionsOf } from "./endEntityExtensionsOf.ts";
 import type { IIssueCertificateArgs } from "../interfaces/IIssueCertificateArgs.ts";
 import type { ISignedCertificate } from "../interfaces/ISignedCertificate.ts";
-import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
+import { usePrivateKeyMaterial } from "../clients/usePrivateKeyMaterial.ts";
 import { randomSerialNumber } from "./randomSerialNumber.ts";
 import { SIGNING_ALGORITHM } from "../constants/SIGNING_ALGORITHM.ts";
 import { signingKeyOf } from "./signingKeyOf.ts";
@@ -21,7 +21,7 @@ export async function signPublicKey(
   args: IIssueCertificateArgs,
   publicKey: CryptoKey,
 ): Promise<IResult<ISignedCertificate, IError>> {
-  const authorityKey = privateKeyMaterial.get(args.authority.privateKey);
+  const authorityKey = usePrivateKeyMaterial().get(args.authority.privateKey);
   if (authorityKey === undefined || args.usages.length === 0) {
     return err({
       code: "invalid_request",

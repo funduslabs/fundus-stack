@@ -11,7 +11,7 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   404: "not_found",
   409: "conflict",
   429: "rate_limited",
-};
+} as const;
 
 /**
  * Turns an error answer into an `ApiError` with the `code` and `detail` of

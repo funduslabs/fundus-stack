@@ -3,7 +3,7 @@ import type { IMtlsFetch } from "../interfaces/IMtlsFetch.ts";
 import type { IMtlsRequestInit } from "../interfaces/IMtlsRequestInit.ts";
 import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
-import { tlsMaterialOf } from "../constants/tlsMaterialOf.ts";
+import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 import { toResponseBody } from "./toResponseBody.ts";
 
 /**
@@ -18,7 +18,7 @@ import { toResponseBody } from "./toResponseBody.ts";
  * @returns The `fetch`, or `undefined` for an identity this package did not make.
  */
 export function createMtlsFetch(identity: ITlsIdentity): IMtlsFetch | undefined {
-  const material = tlsMaterialOf.get(identity);
+  const material = useTlsMaterial().get(identity);
   if (material === undefined) return undefined;
   const state = { version: identity.version(), dispatcher: dispatcherOf(material()) };
   const currentDispatcher = (): Agent => {

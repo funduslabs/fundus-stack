@@ -1,7 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { KeyRing } from "../interfaces/KeyRing.ts";
 import type { KeyRingConfig } from "../interfaces/KeyRingConfig.ts";
-import { keyMaterial } from "../constants/keyMaterial.ts";
+import { useKeyMaterial } from "../clients/useKeyMaterial.ts";
 import { keyRingProblemsOf } from "./keyRingProblemsOf.ts";
 
 /**
@@ -19,7 +19,7 @@ export function createKeyRing(config: KeyRingConfig): IResult<KeyRing, IError<"i
     activeKeyId: config.active,
     keyIds: Object.freeze(Object.keys(config.keys)),
   });
-  keyMaterial.set(
+  useKeyMaterial().set(
     keyRing,
     new Map(Object.entries(config.keys).map(([keyId, key]) => [keyId, Buffer.from(key, "base64")])),
   );

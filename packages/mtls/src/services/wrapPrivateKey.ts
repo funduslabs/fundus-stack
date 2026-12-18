@@ -1,6 +1,6 @@
 import type { KeyObject } from "node:crypto";
 import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
-import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
+import { usePrivateKeyMaterial } from "../clients/usePrivateKeyMaterial.ts";
 
 /**
  * Makes the private key object of this package for a key.
@@ -10,6 +10,6 @@ import { privateKeyMaterial } from "../constants/privateKeyMaterial.ts";
  */
 export function wrapPrivateKey(key: KeyObject): IPrivateKey {
   const privateKey: IPrivateKey = Object.freeze({ algorithm: "ECDSA P-256" });
-  privateKeyMaterial.set(privateKey, key);
+  usePrivateKeyMaterial().set(privateKey, key);
   return privateKey;
 }

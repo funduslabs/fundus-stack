@@ -1,6 +1,6 @@
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
 import { assignedRelationOf } from "./assignedRelationOf.ts";
-import { customerServiceDefinitions } from "../constants/customerServiceDefinitions.ts";
+import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
 import type { SchemaInput } from "../interfaces/SchemaInput.ts";
 import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
@@ -97,7 +97,7 @@ ${input.permissions.map((permission) => rolePermissionRelationOf(permission)).jo
 ${permissionNames.map((name) => `  permission grants_${name} = ${name} & assignee`).join("\n")}
 }
 
-${customerServiceDefinitions}
+${customerServiceDefinitions()}
 
 /** A user of one tenant; self is the user itself, which may always see itself. */
 definition user {

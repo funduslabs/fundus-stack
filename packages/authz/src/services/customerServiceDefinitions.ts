@@ -1,11 +1,14 @@
-import { ASSIGNEE_TYPES } from "./ASSIGNEE_TYPES.ts";
+import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
 
 /**
  * The definitions of the base schema for customer services, the same in
  * every tenant: their permissions as data (`customer_permission`) and their
  * resources (`customer_resource`), each object named by its tenant.
+ *
+ * @returns The definitions in the SpiceDB schema language.
  */
-export const customerServiceDefinitions: string = `/**
+export function customerServiceDefinitions(): string {
+  return `/**
  * A permission that a customer service of one tenant declares, \`<tenant>/<slug>/<name>\` (\`x-invoices.approve\`):
  * data instead of a permission of \`tenant\`, which is the same in every tenant.
  */
@@ -38,3 +41,4 @@ definition customer_resource {
   /** Read the resource: everyone who may edit it, its viewers, and those who view its parent. */
   permission view = (owner + editor + viewer + parent->view) & tenant->member
 }`;
+}

@@ -22,4 +22,4 @@ export const azureClouds: Readonly<
     vaultSuffix: "vault.azure.cn",
     audience: "https://vault.azure.cn",
   },
-};
+} as const;

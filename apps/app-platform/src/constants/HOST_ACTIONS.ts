@@ -1,5 +1,3 @@
-import { PLATFORM_PERMISSIONS } from "./PLATFORM_PERMISSIONS.ts";
-
 /**
  * The platform's actions in the command menu, each opening the dialog of
  * its page: the key of its label, the key of further words the search
@@ -25,7 +23,7 @@ export const HOST_ACTIONS = [
     icon: "users",
     path: "/organization/teams",
     action: "create",
-    permission: PLATFORM_PERMISSIONS.manageTeams,
+    permission: "platform.manage_teams",
   },
   {
     id: "create-role",
@@ -34,7 +32,7 @@ export const HOST_ACTIONS = [
     icon: "shield",
     path: "/organization/roles",
     action: "create",
-    permission: PLATFORM_PERMISSIONS.manageAccess,
+    permission: "platform.manage_access",
   },
   {
     id: "create-service-account",
@@ -52,6 +50,6 @@ export const HOST_ACTIONS = [
     icon: "webhook",
     path: "/organization/webhooks",
     action: "create",
-    permission: PLATFORM_PERMISSIONS.manageWebhooks,
+    permission: "platform.manage_webhooks",
   },
 ] as const;

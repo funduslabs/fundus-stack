@@ -2,9 +2,7 @@ import { MOCK_API_GLOBAL } from "../constants/MOCK_API_GLOBAL.ts";
 import type { IMockApi } from "../interfaces/IMockApi.ts";
 import type { IMockApiLoaderContext } from "../interfaces/IMockApiLoaderContext.ts";
 import { handlersOf } from "./handlersOf.ts";
-import { startWorker } from "./startWorker.ts";
-
-let started: Promise<IMockApi> | undefined;
+import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
 
 /**
  * A Storybook loader (`loaders` of `.storybook/preview.tsx`) that answers
@@ -18,7 +16,7 @@ let started: Promise<IMockApi> | undefined;
  */
 export async function mockApiLoader(context: IMockApiLoaderContext): Promise<{}> {
   const server: IMockApi | undefined = Reflect.get(globalThis, MOCK_API_GLOBAL);
-  const api = server ?? (await (started ??= startWorker()));
+  const api = server ?? (await useMockServiceWorker());
   api.resetHandlers();
   const handlers = handlersOf(context.parameters.mockApi);
   if (handlers.length > 0) api.use(...handlers);

@@ -7,7 +7,7 @@ const MILLISECONDS_PER_UNIT: Record<string, number> = {
   m: 60_000,
   h: 3_600_000,
   d: 86_400_000,
-};
+} as const;
 
 /**
  * Converts a duration written in `fundus.config.yaml` (`500ms`, `30s`, `10m`,

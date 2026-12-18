@@ -262,6 +262,8 @@ void describe("fundus/module-state", () => {
       "const NEGATIVE = -1;",
       'const METHODS = ["GET", "HEAD"] as const;',
       "const HANDLERS = { handler, nested: { size: 1 }, run: () => 1 } as const;",
+      'const WITH_TYPE = { ...HANDLERS, type: "json" } as const;',
+      'const ALL = [...METHODS, "POST"] as const;',
       "const double = (value: number): number => value * 2;",
       "const useClient = memoize(() => ({}));",
       "const userSchema = z.object({ id: z.string() }).strict();",

@@ -3,7 +3,7 @@
  * 7009, RFC 7591, RFC 8707, OpenID Connect). Anything else a target
  * sends is left out, as it could echo a credential.
  */
-const KNOWN_ERROR_CODES = new Set([
+const KNOWN_ERROR_CODES: readonly string[] = [
   "invalid_request",
   "invalid_client",
   "invalid_grant",
@@ -25,7 +25,7 @@ const KNOWN_ERROR_CODES = new Set([
   "interaction_required",
   "login_required",
   "consent_required",
-]);
+] as const;
 
 /**
  * The `error` of an OAuth error response or callback, or `undefined` when
@@ -34,5 +34,5 @@ const KNOWN_ERROR_CODES = new Set([
  */
 export function oauthErrorCodeOf(body: unknown): string | undefined {
   const error = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
-  return typeof error === "string" && KNOWN_ERROR_CODES.has(error) ? error : undefined;
+  return typeof error === "string" && KNOWN_ERROR_CODES.includes(error) ? error : undefined;
 }

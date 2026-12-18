@@ -1,6 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "playwright/test";
 import { MODULE_TESTS } from "../constants/MODULE_TESTS.ts";
 import type { IDefineModuleTestConfigArgs } from "../interfaces/IDefineModuleTestConfigArgs.ts";
+import { isContinuousIntegration } from "../config/isContinuousIntegration.ts";
 
 /**
  * The Playwright config of a frontend's or package's module tests: every
@@ -20,7 +21,7 @@ export function defineModuleTestConfig({
   storybookDir = "storybook-static",
 }: IDefineModuleTestConfigArgs): PlaywrightTestConfig {
   const baseURL = `http://127.0.0.1:${port}/`;
-  const isCi = process.env["CI"] !== undefined && process.env["CI"] !== "";
+  const isCi = isContinuousIntegration();
   return defineConfig({
     testDir: ".",
     testMatch: MODULE_TESTS,

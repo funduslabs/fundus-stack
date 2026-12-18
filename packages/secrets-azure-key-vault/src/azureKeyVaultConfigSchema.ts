@@ -4,7 +4,7 @@ import { azureClouds } from "./azureClouds.ts";
 import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
 
 /** Hosts plain HTTP is allowed to: a local identity endpoint or a test stub on the same machine. */
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const LOOPBACK_HOSTS: readonly string[] = ["localhost", "127.0.0.1", "[::1]"] as const;
 
 /**
  * Link-local IPv4 addresses: the instance metadata service (169.254.169.254)
@@ -40,7 +40,7 @@ const entraTenantSchema = z.string().regex(ENTRA_TENANT_PATTERN, "A tenant id (G
 const clientIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/, "A client id (GUID)");
 
 /** Whether plain HTTP may go to a host: loopback only. */
-const isLoopback = (hostname: string): boolean => LOOPBACK_HOSTS.has(hostname);
+const isLoopback = (hostname: string): boolean => LOOPBACK_HOSTS.includes(hostname);
 
 /**
  * Private IPv4 addresses (RFC 1918), where App Service has also placed its
@@ -51,7 +51,7 @@ const PRIVATE_PATTERN =
 
 /** Whether plain HTTP may go to a managed identity endpoint: loopback, link-local or private. */
 const isLocalIdentityHost = (hostname: string): boolean =>
-  LOOPBACK_HOSTS.has(hostname) || LINK_LOCAL_PATTERN.test(hostname) || PRIVATE_PATTERN.test(hostname);
+  LOOPBACK_HOSTS.includes(hostname) || LINK_LOCAL_PATTERN.test(hostname) || PRIVATE_PATTERN.test(hostname);
 
 /** Whether an identity endpoint is plain HTTP to a private address. */
 const isPlainPrivate = (endpoint: string): boolean => {

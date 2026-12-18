@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
-import { internalAddresses } from "../constants/internalAddresses.ts";
+import { useInternalAddresses } from "../clients/useInternalAddresses.ts";
 import type { OAuthContext } from "../interfaces/OAuthContext.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
@@ -27,8 +27,8 @@ export async function checkResolvedHost(
   }
   const refused = resolved.value.some(({ address, family }) => {
     const type = family === 6 ? "ipv6" : "ipv4";
-    if (context.allowLoopback && internalAddresses.loopback.check(address, type)) return false;
-    return internalAddresses.internal.check(address, type);
+    if (context.allowLoopback && useInternalAddresses().loopback.check(address, type)) return false;
+    return useInternalAddresses().internal.check(address, type);
   });
   if (!refused) return ok(undefined);
   return err({

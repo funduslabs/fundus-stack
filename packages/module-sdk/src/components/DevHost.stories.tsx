@@ -5,12 +5,15 @@ import { defineModule } from "../services/defineModule.ts";
 import { DevHost } from "./DevHost.tsx";
 
 /** The example configuration as its source declares it, without the range the build preset sets. */
-const { platform: _range, ...fromSource } = mcpGateway;
+function fromSource(): Omit<typeof mcpGateway, "platform"> {
+  const { platform: _range, ...declared } = mcpGateway;
+  return declared;
+}
 
 const meta: Meta<typeof DevHost> = {
   title: "Testing/DevHost",
   component: DevHost,
-  args: { slug: "mcp-gateway", load: () => Promise.resolve({ default: defineModule(fromSource) }) },
+  args: { slug: "mcp-gateway", load: () => Promise.resolve({ default: defineModule(fromSource()) }) },
   // The page is there only once the module is loaded, its pages are mounted and the router rendered the layout;
   // until then the story shows "Loading …" or nothing. Waiting here keeps tests and the a11y panel off that state.
   play: async ({ canvasElement }) => {
@@ -28,7 +31,7 @@ export const Default: IStory = {};
 
 /** A module for another platform version: the host's check refuses it. */
 export const DefectiveModule: IStory = {
-  args: { load: () => Promise.resolve({ default: defineModule({ ...fromSource, platform: "^0.1" }) }) },
+  args: { load: () => Promise.resolve({ default: defineModule({ ...fromSource(), platform: "^0.1" }) }) },
 };
 
 /** A module whose `./module` could not be loaded. */

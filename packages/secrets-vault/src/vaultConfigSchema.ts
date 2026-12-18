@@ -4,7 +4,7 @@ import type { VaultConfig } from "./interfaces/VaultConfig.ts";
 import { isVaultSegment } from "./isVaultSegment.ts";
 
 /** Hosts plain HTTP is allowed to, for a Vault agent or a dev server on the same machine. */
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const LOOPBACK_HOSTS: readonly string[] = ["localhost", "127.0.0.1", "[::1]"] as const;
 
 /** A path prefix: segments ending in `/`, where `{tenantId}` stands for the tenant. */
 const PATH_PREFIX_PATTERN = /^(?:(?:[A-Za-z0-9_.~@+=-]|\{tenantId\})+\/)+$/;
@@ -95,5 +95,5 @@ export const vaultConfigSchema: z.ZodType<VaultConfig> = z.object({
 function isAllowedAddress(address: string): boolean {
   const url = new URL(address);
   if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") return false;
-  return url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname));
+  return url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK_HOSTS.includes(url.hostname));
 }
