@@ -68,7 +68,7 @@ describe("startServiceProcess", () => {
     const starter = join(directory, "starter.ts");
     writeFileSync(
       starter,
-      `import { startServiceProcess } from ${JSON.stringify(join(import.meta.dirname, "../src/service/startServiceProcess.ts"))};
+      `import { startServiceProcess } from ${JSON.stringify(join(import.meta.dirname, "../src/services/startServiceProcess.ts"))};
 const service = await startServiceProcess(${JSON.stringify(await serviceInput(directory))});
 console.log(service.port);
 setInterval(() => {}, 1000);

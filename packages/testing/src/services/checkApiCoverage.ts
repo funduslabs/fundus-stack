@@ -1,0 +1,34 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { apiCallsDirectoryOf } from "./apiCallsDirectoryOf.ts";
+import { computeApiCoverage } from "./computeApiCoverage.ts";
+import { findGateFailures } from "./findGateFailures.ts";
+import { formatApiCoverageReport } from "./formatApiCoverageReport.ts";
+import type { CoverageGate } from "../interfaces/CoverageGate.ts";
+import type { ApiCoverageInput } from "../interfaces/ApiCoverageInput.ts";
+import { readApiCalls } from "./readApiCalls.ts";
+import { readApiOperations } from "./readApiOperations.ts";
+
+/**
+ * The API coverage gate (ADR G-0013 §3.4), run after Cucumber: compares
+ * the recorded calls with the operations and documented statuses of the
+ * `/_openapi.json` the run saved from the service (`saveOpenApiDocument`)
+ * and writes `api-coverage.json` to the coverage folder. The gate passed
+ * when every documented status of every operation was hit (`default` and
+ * ranges such as `4XX` are not counted; there is no exception list). Fails
+ * when the run saved no document.
+ *
+ * @param input - The coverage folder.
+ * @returns Whether the gate passed, and the report for the caller to print.
+ */
+export function checkApiCoverage(input: ApiCoverageInput): CoverageGate {
+  const calls = readApiCalls(apiCallsDirectoryOf(input.coverageDirectory));
+  const operations = readApiOperations(input.coverageDirectory);
+  if (!operations.isOk) {
+    return { passed: false, report: `API coverage gate: FAILED. ${operations.error.detail}` };
+  }
+  const coverage = computeApiCoverage(operations.value, calls);
+  mkdirSync(input.coverageDirectory, { recursive: true });
+  writeFileSync(join(input.coverageDirectory, "api-coverage.json"), `${JSON.stringify(coverage, null, 2)}\n`);
+  return { passed: findGateFailures(coverage).length === 0, report: formatApiCoverageReport(coverage) };
+}

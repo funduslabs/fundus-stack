@@ -1,6 +1,6 @@
-import type { FakeOrganization } from "../fakePlatform/interfaces/FakeOrganization.ts";
-import type { FakePlatform } from "../fakePlatform/interfaces/FakePlatform.ts";
-import type { FakePrincipal } from "../fakePlatform/interfaces/FakePrincipal.ts";
+import type { FakeOrganization } from "./FakeOrganization.ts";
+import type { FakePlatform } from "./FakePlatform.ts";
+import type { FakePrincipal } from "./FakePrincipal.ts";
 import type { ExchangeWorld } from "./ExchangeWorld.ts";
 
 /**
