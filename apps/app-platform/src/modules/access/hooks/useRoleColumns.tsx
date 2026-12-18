@@ -1,4 +1,4 @@
-import type { Role } from "@fundusstack/platform-sdk";
+import type { IRole } from "@fundusstack/platform-sdk";
 import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -10,7 +10,7 @@ import { useAccessText } from "./useAccessText.ts";
  *
  * @returns The columns.
  */
-export function useRoleColumns(): IDataTableColumn<Role>[] {
+export function useRoleColumns(): IDataTableColumn<IRole>[] {
   const { i18n } = useHost();
   const t = useAccessText();
   return [

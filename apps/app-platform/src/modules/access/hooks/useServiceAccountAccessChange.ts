@@ -1,4 +1,4 @@
-import type { AssignmentChange } from "@fundusstack/platform-sdk";
+import type { IAssignmentChange } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ export function useServiceAccountAccessChange(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ kind, action, id }: IServiceAccountAccessChange) => {
-      const input: AssignmentChange = { serviceAccountId, ids: [id] };
+      const input: IAssignmentChange = { serviceAccountId, ids: [id] };
       const accounts = client.serviceAccounts;
       if (kind === "roles") {
         return (action === "add" ? accounts.addRoles(input) : accounts.removeRoles(input)).then(valueOrThrow);

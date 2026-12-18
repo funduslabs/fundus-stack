@@ -1,9 +1,9 @@
-import type { Role } from "@fundusstack/platform-sdk";
+import type { IRole } from "@fundusstack/platform-sdk";
 
 /** Props of `RoleChoiceItem`. */
 export interface IRoleChoiceItemProps {
   /** The role. */
-  readonly role: Role;
+  readonly role: IRole;
   /** Whether the subject holds it directly already; shown checked and locked. */
   readonly isAssigned: boolean;
   /** The ids chosen. */

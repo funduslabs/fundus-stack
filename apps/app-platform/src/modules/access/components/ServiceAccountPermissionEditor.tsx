@@ -1,4 +1,4 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
 import { AssignmentEditor } from "./AssignmentEditor.tsx";
 import type { IAssignedItem } from "../interfaces/IAssignedItem.ts";
@@ -17,7 +17,7 @@ export function ServiceAccountPermissionEditor({
   canManage,
   isBusy,
   onChange,
-}: IServiceAccountEditorProps<Permission>): JSX.Element {
+}: IServiceAccountEditorProps<IPermission>): JSX.Element {
   const labels = useAssignmentEditorLabels("permission");
   const permissionsById = new Map(permissions.map((permission) => [permission.id, permission]));
   const items = assigned.map(({ id }): IAssignedItem => {

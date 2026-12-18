@@ -8,30 +8,30 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { LocalModulesResource } from "../interfaces/LocalModulesResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedLocalModule } from "../interfaces/VersionedLocalModule.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { ILocalModulesResource } from "../interfaces/ILocalModulesResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedLocalModule } from "../interfaces/IVersionedLocalModule.ts";
 
 /** The JSON:API type of a local module. */
 const TYPE = "local-modules";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
  * The local modules of the signed-in user (`/auth/local-modules`): list,
  * enter, change and delete. Writes return the `etag` the next change needs.
  */
-export function createLocalModulesResource(api: PlatformApi): LocalModulesResource {
+export function createLocalModulesResource(api: IPlatformApi): ILocalModulesResource {
   const operation = "GET /auth/local-modules";
   /** The local module of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedLocalModule, IApiError> => {
+  ): IResult<IVersionedLocalModule, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
-    const resource = toResource<LocalModule>(answer.data, { operation: of, type: TYPE });
+    const resource = toResource<ILocalModule>(answer.data, { operation: of, type: TYPE });
     return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
   };
   return {
@@ -46,7 +46,7 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<LocalModule>(value, { operation, type: TYPE }),
+        (value) => toResource<ILocalModule>(value, { operation, type: TYPE }),
       );
     }),
     create: async (input, options) => {
@@ -64,7 +64,7 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
                 },
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,
@@ -80,7 +80,7 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
           api.PATCH("/api/platform/v1/auth/local-modules/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes } },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

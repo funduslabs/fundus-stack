@@ -2,8 +2,8 @@ import { jsonApiAccept, signalOption, type IApiError } from "@fundusstack/api-cl
 import type { IResult } from "@fundusstack/core";
 import { SERVICE_ACCOUNT_PATH } from "../constants/SERVICE_ACCOUNT_PATH.ts";
 import { requireId } from "./requireId.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedServiceAccount } from "../interfaces/VersionedServiceAccount.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedServiceAccount } from "../interfaces/IVersionedServiceAccount.ts";
 import { readServiceAccount } from "./readServiceAccount.ts";
 
 /**
@@ -15,10 +15,10 @@ import { readServiceAccount } from "./readServiceAccount.ts";
  * @returns The service account with its `ETag`.
  */
 export async function readServiceAccountById(
-  api: PlatformApi,
+  api: IPlatformApi,
   id: string,
   signal?: AbortSignal,
-): Promise<IResult<VersionedServiceAccount, IApiError>> {
+): Promise<IResult<IVersionedServiceAccount, IApiError>> {
   const checkedId = requireId(id, "service account");
   if (!checkedId.isOk) return checkedId;
   return readServiceAccount(

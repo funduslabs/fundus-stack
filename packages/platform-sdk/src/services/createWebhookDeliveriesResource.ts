@@ -7,9 +7,9 @@ import { toResource } from "./toResource.ts";
 import { idempotencyHeader } from "./idempotencyHeader.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { WebhookDeliveriesResource } from "../interfaces/WebhookDeliveriesResource.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IWebhookDeliveriesResource } from "../interfaces/IWebhookDeliveriesResource.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 
 /** The JSON:API type of a delivery. */
 const TYPE = "webhook-deliveries";
@@ -18,8 +18,8 @@ const TYPE = "webhook-deliveries";
  * A `webhook-deliveries` resource as a delivery: its attributes, the id of
  * its subscription and of the delivery it repeats.
  */
-function toWebhookDelivery(value: unknown, operation: string): IResult<WebhookDelivery, IApiError> {
-  const delivery = toResource<Omit<WebhookDelivery, "subscriptionId" | "redeliveryOf">>(value, {
+function toWebhookDelivery(value: unknown, operation: string): IResult<IWebhookDelivery, IApiError> {
+  const delivery = toResource<Omit<IWebhookDelivery, "subscriptionId" | "redeliveryOf">>(value, {
     operation,
     type: TYPE,
   });
@@ -44,7 +44,7 @@ function relatedId(relationships: unknown, name: string): string | null | undefi
 }
 
 /** The delivery log of the organisation's webhooks (`/webhook-deliveries`) and redelivery. */
-export function createWebhookDeliveriesResource(api: PlatformApi): WebhookDeliveriesResource {
+export function createWebhookDeliveriesResource(api: IPlatformApi): IWebhookDeliveriesResource {
   const operation = "GET /webhook-deliveries";
   return {
     ...listOperations(async (input, after, signal) => {

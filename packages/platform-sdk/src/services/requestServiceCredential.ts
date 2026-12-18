@@ -3,10 +3,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import { answerOf } from "./answerOf.ts";
 import { readTokenClaims } from "./readTokenClaims.ts";
-import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
-import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
-import type { IssuedCredential } from "../interfaces/IssuedCredential.ts";
-import type { JwtBearerGrant } from "../interfaces/JwtBearerGrant.ts";
+import type { ISignClientAssertionArgs } from "../interfaces/ISignClientAssertionArgs.ts";
+import type { IRequestServiceCredentialArgs } from "../interfaces/IRequestServiceCredentialArgs.ts";
+import type { IIssuedCredential } from "../interfaces/IIssuedCredential.ts";
+import type { IJwtBearerGrant } from "../interfaces/IJwtBearerGrant.ts";
 import type { components } from "../generated/v1.ts";
 import { formEncode } from "./formEncode.ts";
 import { signClientAssertion } from "./signClientAssertion.ts";
@@ -23,8 +23,8 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
  * JWT for another tenant than the one expected is refused.
  */
 export async function requestServiceCredential(
-  input: CredentialRequestInput,
-): Promise<IResult<IssuedCredential, IApiError>> {
+  input: IRequestServiceCredentialArgs,
+): Promise<IResult<IIssuedCredential, IApiError>> {
   const { authentication } = input;
   const keyed =
     "privateKey" in authentication
@@ -84,11 +84,12 @@ export async function requestServiceCredential(
  * grant as it is.
  */
 async function signedGrantOf(
-  input: CredentialRequestInput,
-  keyed: ClientAssertionInput | undefined,
+  input: IRequestServiceCredentialArgs,
+  keyed: ISignClientAssertionArgs | undefined,
 ): Promise<
   IResult<
-    Exclude<CredentialRequestInput["grant"], JwtBearerGrant> | components["schemas"]["JwtBearerRequest"],
+    | Exclude<IRequestServiceCredentialArgs["grant"], IJwtBearerGrant>
+    | components["schemas"]["JwtBearerRequest"],
     IApiError
   >
 > {

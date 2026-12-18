@@ -2,9 +2,9 @@ import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client"
 import { listOperations } from "./listOperations.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
-import type { Module } from "../interfaces/Module.ts";
-import type { ModulesResource } from "../interfaces/ModulesResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
+import type { IModule } from "../interfaces/IModule.ts";
+import type { IModulesResource } from "../interfaces/IModulesResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 
 /** The JSON:API type of a module. */
 const TYPE = "modules";
@@ -13,7 +13,7 @@ const TYPE = "modules";
  * The modules of the user interface of the organisation in their fixed order
  * (`/organization/modules`), read-only.
  */
-export function createModulesResource(api: PlatformApi): ModulesResource {
+export function createModulesResource(api: IPlatformApi): IModulesResource {
   const operation = "GET /organization/modules";
   return listOperations(async (input, after, signal) => {
     const query = listQuery(input, after);
@@ -26,7 +26,7 @@ export function createModulesResource(api: PlatformApi): ModulesResource {
           ...signalOption(signal),
         }),
       operation,
-      (value) => toResource<Module>(value, { operation, type: TYPE }),
+      (value) => toResource<IModule>(value, { operation, type: TYPE }),
     );
   });
 }

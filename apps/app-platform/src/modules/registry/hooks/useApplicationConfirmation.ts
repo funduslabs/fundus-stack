@@ -1,4 +1,4 @@
-import type { Application } from "@fundusstack/platform-sdk";
+import type { IApplication } from "@fundusstack/platform-sdk";
 import { toast } from "@fundusstack/ui";
 import { useRef, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -27,7 +27,7 @@ export function useApplicationConfirmation(): IApplicationConfirmation {
   const setStatus = useSetApplicationStatus(refresh);
   const [confirmation, setConfirmation] = useState<IConfirmation>();
   const latestAction = useRef(0);
-  const ask = async (shown: Application): Promise<void> => {
+  const ask = async (shown: IApplication): Promise<void> => {
     latestAction.current += 1;
     const ticket = latestAction.current;
     const read = await readApplication(shown.id);

@@ -1,6 +1,6 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { Module } from "../interfaces/Module.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IModule } from "../interfaces/IModule.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import { usePlatformList } from "./usePlatformList.ts";
 
@@ -12,7 +12,7 @@ import { usePlatformList } from "./usePlatformList.ts";
  */
 export function useModules(
   input?: ISortedListSelection<object>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Module>, string | undefined>> {
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IModule>, string | undefined>> {
   return usePlatformList({
     key: ["modules", "list"],
     input: input ?? {},

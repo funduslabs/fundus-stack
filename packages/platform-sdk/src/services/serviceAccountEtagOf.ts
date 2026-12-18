@@ -2,8 +2,8 @@ import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { platformError } from "../errors/platformError.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
 import { readServiceAccountById } from "./readServiceAccountById.ts";
 import { sameRepresentation } from "./sameRepresentation.ts";
 
@@ -19,8 +19,8 @@ import { sameRepresentation } from "./sameRepresentation.ts";
  * @returns The `ETag` to send in `If-Match`.
  */
 export async function serviceAccountEtagOf(
-  api: PlatformApi,
-  expected: ServiceAccount,
+  api: IPlatformApi,
+  expected: IServiceAccount,
 ): Promise<IResult<string, IApiError>> {
   const current = await readServiceAccountById(api, expected.id);
   if (!current.isOk) return current;

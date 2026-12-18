@@ -1,4 +1,4 @@
-import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
+import type { IVersionedWebhookSubscription } from "@fundusstack/platform-sdk";
 import { useWebhookSubscription } from "@fundusstack/platform-sdk/react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
@@ -8,6 +8,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
  * @param subscriptionId The id of the subscription.
  * @returns The query of the subscription.
  */
-export function useWebhook(subscriptionId: string): UseQueryResult<VersionedWebhookSubscription> {
+export function useWebhook(subscriptionId: string): UseQueryResult<IVersionedWebhookSubscription> {
   return useWebhookSubscription(subscriptionId);
 }

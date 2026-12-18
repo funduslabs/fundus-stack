@@ -10,15 +10,15 @@ JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
 
-| Export                                | Purpose                                                                                   |
-| ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
-| `createServiceCredentials`            | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
-| `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
-| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `IModuleFetchTransport`       |
-| `paths`, `components`, `operations`   | The generated OpenAPI types                                                               |
-| `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                          |
-| `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                   |
+| Export                                  | Purpose                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
+| `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
+| `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
+| `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`      |
+| `paths`, `components`, `operations`     | The generated OpenAPI types                                                               |
+| `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                          |
+| `IConsistency`, `IPermissionCheck`, ... | Input and result types of the resources                                                   |
 
 The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 (see [React hooks](#react-hooks)).
@@ -267,7 +267,7 @@ credentials); every other credential is `403`. A route is off until it is switch
 
 ### Customer modules, local modules and the module list
 
-The user interface modules of the organisation (`Module federation` in the vault).
+The user interface modules of the organisation (`IModule federation` in the vault).
 
 | Call                                               | Operation                                                                                                      |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -332,7 +332,7 @@ out of caches (for example TanStack's mutation cache) once it was shown.
 
 ### Events
 
-`events.publish(event, { idempotencyKey? })` takes a `DeliverableEvent`: an `IEventEnvelope` with object
+`events.publish(event, { idempotencyKey? })` takes a `IDeliverableEvent`: an `IEventEnvelope` with object
 `data`, whose `type` starts with the product's slug. Every credential used for a
 delivery, a retry's included, must belong to the event's tenant, or nothing
 is sent; the actor goes with `type`, `id` and `act` only (events carry ids, not

@@ -4,9 +4,9 @@ import {
   type UseInfiniteQueryResult,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import type { Assignee } from "../interfaces/Assignee.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IAssignee } from "../interfaces/IAssignee.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { firstPageParam } from "../services/firstPageParam.ts";
 import { nextPageParam } from "../services/nextPageParam.ts";
 import { platformQueryKey } from "../services/platformQueryKey.ts";
@@ -22,8 +22,8 @@ import { valueOrThrow } from "../services/valueOrThrow.ts";
  */
 export function useRoleAssignees(
   id: string | undefined,
-  input?: PageSizeInput,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Assignee>, string | undefined>> {
+  input?: IPageSize,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IAssignee>, string | undefined>> {
   const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
     queryKey: platformQueryKey(scope, "roles", "assignees", id, input ?? {}),

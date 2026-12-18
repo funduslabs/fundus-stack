@@ -1,8 +1,8 @@
-import type { PlatformPage, ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IPlatformPage, IServiceAccount } from "@fundusstack/platform-sdk";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 
 /** Props of `ServiceAccountsTable`. */
 export interface IServiceAccountsTableProps {
   /** The query of the service accounts. */
-  readonly accounts: UseInfiniteQueryResult<InfiniteData<PlatformPage<ServiceAccount>, string | undefined>>;
+  readonly accounts: UseInfiniteQueryResult<InfiniteData<IPlatformPage<IServiceAccount>, string | undefined>>;
 }

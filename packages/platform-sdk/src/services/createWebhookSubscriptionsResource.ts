@@ -8,39 +8,39 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedWebhookSubscription } from "../interfaces/VersionedWebhookSubscription.ts";
-import type { WebhookSecret } from "../interfaces/WebhookSecret.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
-import type { WebhookSubscriptionsResource } from "../interfaces/WebhookSubscriptionsResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedWebhookSubscription } from "../interfaces/IVersionedWebhookSubscription.ts";
+import type { IWebhookSecret } from "../interfaces/IWebhookSecret.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
+import type { IWebhookSubscriptionsResource } from "../interfaces/IWebhookSubscriptionsResource.ts";
 
 /** The JSON:API type of a subscription. */
 const TYPE = "webhook-subscriptions";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
  * The webhook subscriptions of the organisation (`/webhook-subscriptions`):
  * read, create, change, rotate the secret and delete. Reads and changes
  * return the `etag` the next change needs.
  */
-export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSubscriptionsResource {
+export function createWebhookSubscriptionsResource(api: IPlatformApi): IWebhookSubscriptionsResource {
   const operation = "GET /webhook-subscriptions";
   /** The subscription of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedWebhookSubscription, IApiError> => {
+  ): IResult<IVersionedWebhookSubscription, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
-    const subscription = toResource<WebhookSubscription>(answer.data, { operation: of, type: TYPE });
+    const subscription = toResource<IWebhookSubscription>(answer.data, { operation: of, type: TYPE });
     return subscription.isOk ? ok({ ...subscription.value, etag: answer.etag }) : subscription;
   };
   /** The subscription and the secret of an answer that shows it once. */
   const toSecret = (
     answer: { readonly data: unknown; readonly meta: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<WebhookSecret, IApiError> => {
+  ): IResult<IWebhookSecret, IApiError> => {
     const { meta } = answer;
     if (typeof meta !== "object" || meta === null || !("secret" in meta) || typeof meta.secret !== "string") {
       return err(malformedAnswer(of));
@@ -60,7 +60,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<WebhookSubscription>(value, { operation, type: TYPE }),
+        (value) => toResource<IWebhookSubscription>(value, { operation, type: TYPE }),
       );
     }),
     get: async (id, options) => {
@@ -94,7 +94,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
                 },
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,
@@ -119,7 +119,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
                 },
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

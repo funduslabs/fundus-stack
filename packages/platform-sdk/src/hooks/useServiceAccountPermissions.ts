@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
+import type { IDirectAssignment } from "../interfaces/IDirectAssignment.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -10,7 +10,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  */
 export function useServiceAccountPermissions(
   id: string | undefined,
-): UseQueryResult<readonly DirectAssignment[]> {
+): UseQueryResult<readonly IDirectAssignment[]> {
   return usePlatformItem({
     key: ["serviceAccounts", "permissions"],
     id,

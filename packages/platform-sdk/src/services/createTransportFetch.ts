@@ -1,7 +1,7 @@
 import { type IApiError, type IFetchFunction, toErrorResponse } from "@fundusstack/api-client";
 import { attempt, err, type IResult, isErrorCode, ok } from "@fundusstack/core";
-import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
-import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";
+import type { IPlatformCredential } from "../interfaces/IPlatformCredential.ts";
+import type { ICreateTransportFetchArgs } from "../interfaces/ICreateTransportFetchArgs.ts";
 import { internalOrigin } from "./internalOrigin.ts";
 import { moduleOrigin } from "./moduleOrigin.ts";
 import { platformError } from "../errors/platformError.ts";
@@ -27,7 +27,7 @@ import { tenantOrigin } from "./tenantOrigin.ts";
  * @param input - The transport, platform URL, `fetch` and tenant of the client.
  * @returns The `fetch`.
  */
-export function createTransportFetch(input: TransportFetchInput): IFetchFunction {
+export function createTransportFetch(input: ICreateTransportFetchArgs): IFetchFunction {
   const { transport } = input;
   if ("tenantId" in input && (typeof input.tenantId !== "string" || input.tenantId === "")) {
     return refuseEvery(platformError("bad_request", "The request names no tenant."));
@@ -59,7 +59,7 @@ export function createTransportFetch(input: TransportFetchInput): IFetchFunction
   const send = reachPlatform(input.fetch);
   const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
   if (internal !== undefined && !internal.isOk) return refuseEvery(internal.error);
-  const credentialOf = async (): Promise<IResult<PlatformCredential, IApiError>> => {
+  const credentialOf = async (): Promise<IResult<IPlatformCredential, IApiError>> => {
     // A transport of the caller may still reject instead of returning its failure.
     const attempted = await attempt(() => transport.credential());
     if (!attempted.isOk) return err(failureOfCredential(attempted.error));
@@ -77,7 +77,7 @@ export function createTransportFetch(input: TransportFetchInput): IFetchFunction
   };
   return async (request) => {
     const body = request.body === null ? undefined : await request.arrayBuffer();
-    const sendWith = async (credential: PlatformCredential): Promise<Response> => {
+    const sendWith = async (credential: IPlatformCredential): Promise<Response> => {
       const headers = new Headers(request.headers);
       headers.set("authorization", `Bearer ${credential.token}`);
       const traceparent = input.traceparent?.();

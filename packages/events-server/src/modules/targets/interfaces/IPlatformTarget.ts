@@ -1,4 +1,4 @@
-import type { IFetchFunction, ServiceCredentials } from "@fundusstack/platform-sdk";
+import type { IFetchFunction, IServiceCredentials } from "@fundusstack/platform-sdk";
 
 /**
  * How a product reaches the platform from its outbox: with its own JWT for
@@ -8,7 +8,7 @@ export interface IPlatformTarget {
   /** The platform's base URL. */
   readonly platformUrl: string;
   /** The product's credentials (`createServiceCredentials`), created once per process. */
-  readonly credentials: Pick<ServiceCredentials, "forTenant">;
+  readonly credentials: Pick<IServiceCredentials, "forTenant">;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: IFetchFunction;
 }

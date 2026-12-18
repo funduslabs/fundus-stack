@@ -8,15 +8,15 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
 import { toCustomerService } from "./toCustomerService.ts";
-import type { CustomerServicesResource } from "../interfaces/CustomerServicesResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedCustomerService } from "../interfaces/VersionedCustomerService.ts";
+import type { ICustomerServicesResource } from "../interfaces/ICustomerServicesResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedCustomerService } from "../interfaces/IVersionedCustomerService.ts";
 
 /** The JSON:API type of a customer service. */
 const TYPE = "customer-services";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /** The relationship `serviceAccount` of a write; absent when the input leaves it alone. */
 function serviceAccountOf(
@@ -37,13 +37,13 @@ function serviceAccountOf(
  * read, register, change and delete. Reads and changes return the `etag` the
  * next change needs.
  */
-export function createCustomerServicesResource(api: PlatformApi): CustomerServicesResource {
+export function createCustomerServicesResource(api: IPlatformApi): ICustomerServicesResource {
   const operation = "GET /organization/customer-services";
   /** The customer service of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedCustomerService, IApiError> => {
+  ): IResult<IVersionedCustomerService, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
     const customerService = toCustomerService(answer.data, of);
     return customerService.isOk ? ok({ ...customerService.value, etag: answer.etag }) : customerService;
@@ -98,7 +98,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
                 ...serviceAccount.value,
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,
@@ -116,7 +116,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
           api.PATCH("/api/platform/v1/organization/customer-services/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes, ...serviceAccount.value } },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

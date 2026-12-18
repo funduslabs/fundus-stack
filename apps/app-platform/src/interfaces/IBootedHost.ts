@@ -1,6 +1,6 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IPlatformRuntime, PlatformEventStream } from "@fundusstack/module-sdk/host";
-import type { PlatformClient } from "@fundusstack/platform-sdk";
+import type { IPlatformClient } from "@fundusstack/platform-sdk";
 import type { QueryClient } from "@tanstack/react-query";
 import type { IAccess } from "./IAccess.ts";
 import type { ICreatedHostRouter } from "./ICreatedHostRouter.ts";
@@ -34,5 +34,5 @@ export interface IBootedHost {
   /** The router of the console. */
   readonly router: ICreatedHostRouter["router"];
   /** The client of the hooks of `@fundusstack/platform-sdk/react` in the host's own pages. */
-  readonly platformClient: PlatformClient;
+  readonly platformClient: IPlatformClient;
 }

@@ -1,4 +1,4 @@
-import type { ServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { IServiceAccountCredential } from "@fundusstack/platform-sdk";
 import type { IDataTableColumn } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDate } from "../../../services/formatDate.ts";
@@ -20,11 +20,11 @@ import { CREDENTIAL_KIND_TEXTS } from "../constants/CREDENTIAL_KIND_TEXTS.ts";
 export function useClientCredentialColumns(
   canManage: boolean,
   onRevoke: IClientCredentialsTableProps["onRevoke"],
-): IDataTableColumn<ServiceAccountCredential>[] {
+): IDataTableColumn<IServiceAccountCredential>[] {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const neverUsed = t("serviceAccountsCredentialsNeverUsed");
-  const columns: IDataTableColumn<ServiceAccountCredential>[] = [
+  const columns: IDataTableColumn<IServiceAccountCredential>[] = [
     {
       id: "name",
       header: t("serviceAccountsCredentialsColumnsName"),
@@ -52,6 +52,6 @@ export function useClientCredentialColumns(
     header: <span className="sr-only">{i18n.t("common.actions")}</span>,
     align: "end",
     cell: (credential) => <RevokeClientCredentialButton credential={credential} onRevoke={onRevoke} />,
-  } satisfies IDataTableColumn<ServiceAccountCredential>;
+  } satisfies IDataTableColumn<IServiceAccountCredential>;
   return [...columns, revoke];
 }

@@ -8,31 +8,31 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { CustomerModulesResource } from "../interfaces/CustomerModulesResource.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { VersionedCustomerModule } from "../interfaces/VersionedCustomerModule.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { ICustomerModulesResource } from "../interfaces/ICustomerModulesResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IVersionedCustomerModule } from "../interfaces/IVersionedCustomerModule.ts";
 
 /** The JSON:API type of a customer module. */
 const TYPE = "customer-modules";
 
 /** The headers of a JSON:API write. */
-const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
  * The customer modules of the organisation (`/organization/customer-modules`):
  * read, register, change and delete. Reads and changes return the `etag` the
  * next change needs.
  */
-export function createCustomerModulesResource(api: PlatformApi): CustomerModulesResource {
+export function createCustomerModulesResource(api: IPlatformApi): ICustomerModulesResource {
   const operation = "GET /organization/customer-modules";
   /** The customer module of an answer and its `etag`; an answer without `ETag` is malformed. */
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): IResult<VersionedCustomerModule, IApiError> => {
+  ): IResult<IVersionedCustomerModule, IApiError> => {
     if (answer.etag === null) return err(malformedAnswer(of));
-    const resource = toResource<CustomerModule>(answer.data, { operation: of, type: TYPE });
+    const resource = toResource<ICustomerModule>(answer.data, { operation: of, type: TYPE });
     return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
   };
   return {
@@ -47,7 +47,7 @@ export function createCustomerModulesResource(api: PlatformApi): CustomerModules
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<CustomerModule>(value, { operation, type: TYPE }),
+        (value) => toResource<ICustomerModule>(value, { operation, type: TYPE }),
       );
     }),
     get: async (id, options) => {
@@ -82,7 +82,7 @@ export function createCustomerModulesResource(api: PlatformApi): CustomerModules
                 },
               },
             },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,
@@ -98,7 +98,7 @@ export function createCustomerModulesResource(api: PlatformApi): CustomerModules
           api.PATCH("/api/platform/v1/organization/customer-modules/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes } },
-            headers: jsonApiWrite,
+            headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),
         of,

@@ -4,9 +4,9 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient as createResultClient,
-  type DeliverableEvent,
-  type PlatformCredential,
-  type PlatformTransport,
+  type IDeliverableEvent,
+  type IPlatformCredential,
+  type IPlatformTransport,
   createServiceCredentials,
   moduleFetch,
 } from "@fundusstack/platform-sdk";
@@ -154,7 +154,7 @@ function resourceOf(id: string): unknown {
  * A transport that sends `token` as it is, so the tests reach the client's
  * handling of a credential without a token request.
  */
-function bearerTransport(token: string): PlatformTransport {
+function bearerTransport(token: string): IPlatformTransport {
   const claims = claimsOf(token);
   const credential = { token, issuer: String(claims.iss), tenantId: String(claims.tenantId) };
   return { credential: async () => ok(credential) };
@@ -1190,7 +1190,7 @@ describe("authz", () => {
 
 describe("events", () => {
   /** An outbox event of tenant `01900000-0001-7413-8100-000000000000`, whose actor carries more than the envelope holds. */
-  const event: DeliverableEvent = {
+  const event: IDeliverableEvent = {
     id: "01900000-000c-7310-8000-000000000000",
     type: "mcp-gateway.virtual_server.created",
     tenantId: "01900000-0001-7413-8100-000000000000",
@@ -1199,7 +1199,7 @@ describe("events", () => {
       type: "user",
       id: "01900000-0000-7310-8000-000000000000",
       displayName: "Ada",
-    } as DeliverableEvent["actor"],
+    } as IDeliverableEvent["actor"],
     data: { virtualServerId: "vsv_1" },
   };
 
@@ -1300,7 +1300,7 @@ describe("events", () => {
 
   it("never delivers with a credential of another tenant, also on the retry", async () => {
     platform.answer(EVENTS, () => ({ status: 401 }));
-    const credentials: PlatformCredential[] = [
+    const credentials: IPlatformCredential[] = [
       "01900000-0001-7413-8100-000000000000",
       "01900000-0001-7423-8200-000000000000",
     ].map((tenantId) => ({
@@ -2780,7 +2780,7 @@ describe("module fetch", () => {
 
   it("does not deliver events from the browser", async () => {
     const { client } = moduleClient();
-    const event: DeliverableEvent = {
+    const event: IDeliverableEvent = {
       id: "01900000-000c-7310-8000-000000000000",
       type: "mcp-gateway.virtual_server.created",
       tenantId: "01900000-0001-7413-8100-000000000000",

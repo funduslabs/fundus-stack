@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { VersionedWebhookSubscription } from "../interfaces/VersionedWebhookSubscription.ts";
+import type { IVersionedWebhookSubscription } from "../interfaces/IVersionedWebhookSubscription.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -9,7 +9,9 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function useWebhookSubscription(id: string | undefined): UseQueryResult<VersionedWebhookSubscription> {
+export function useWebhookSubscription(
+  id: string | undefined,
+): UseQueryResult<IVersionedWebhookSubscription> {
   return usePlatformItem({
     key: ["webhookSubscriptions", "get"],
     id,

@@ -1,6 +1,6 @@
 import { ok } from "@fundusstack/core";
 import { formatTraceparent } from "@fundusstack/server";
-import type { DeliverableEvent } from "@fundusstack/platform-sdk";
+import type { IDeliverableEvent } from "@fundusstack/platform-sdk";
 import type { IEventTarget } from "../../../interfaces/IEventTarget.ts";
 import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
 import { platformClientOf } from "./platformClientOf.ts";
@@ -18,7 +18,7 @@ import { platformClientOf } from "./platformClientOf.ts";
 export function platformEventTarget(input: IPlatformTarget): IEventTarget {
   return async ({ event, messageId, trace }) => {
     const published = await platformClientOf(input, event.tenantId, formatTraceparent(trace)).events.publish(
-      event as DeliverableEvent,
+      event as IDeliverableEvent,
       {
         idempotencyKey: messageId,
       },

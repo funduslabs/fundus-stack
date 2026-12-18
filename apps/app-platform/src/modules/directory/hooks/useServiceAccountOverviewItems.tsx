@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { useUser } from "@fundusstack/platform-sdk/react";
 import { Code, CopyButton, type IDescriptionListItem } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -13,7 +13,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  * @param serviceAccount The account.
  * @returns The entries of the description list.
  */
-export function useServiceAccountOverviewItems(serviceAccount: ServiceAccount): IDescriptionListItem[] {
+export function useServiceAccountOverviewItems(serviceAccount: IServiceAccount): IDescriptionListItem[] {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const owner = useUser(serviceAccount.ownerId);

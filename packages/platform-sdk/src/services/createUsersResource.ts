@@ -4,12 +4,12 @@ import { readResource } from "./readResource.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { requireId } from "./requireId.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { User } from "../interfaces/User.ts";
-import type { UsersResource } from "../interfaces/UsersResource.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IUser } from "../interfaces/IUser.ts";
+import type { IUsersResource } from "../interfaces/IUsersResource.ts";
 
 /** The users of the organisation (`/organization/users`), read-only. */
-export function createUsersResource(api: PlatformApi): UsersResource {
+export function createUsersResource(api: IPlatformApi): IUsersResource {
   const operation = "GET /organization/users";
   return {
     ...listOperations(async (input, after, signal) => {
@@ -23,13 +23,13 @@ export function createUsersResource(api: PlatformApi): UsersResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<User>(value, { operation, type: "users" }),
+        (value) => toResource<IUser>(value, { operation, type: "users" }),
       );
     }),
     get: async (id, options) => {
       const checkedId = requireId(id, "user");
       if (!checkedId.isOk) return checkedId;
-      return readResource<User>(
+      return readResource<IUser>(
         () =>
           api.GET("/api/platform/v1/organization/users/{id}", {
             params: { path: { id: checkedId.value } },

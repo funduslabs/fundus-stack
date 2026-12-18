@@ -1,5 +1,5 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import type { WebhookSecret } from "@fundusstack/platform-sdk";
+import type { IWebhookSecret } from "@fundusstack/platform-sdk";
 import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
@@ -24,7 +24,7 @@ export function WebhookList(): JSX.Element {
   useRequestedAction("create", () => setIsCreating(true));
   const addButton = useRef<HTMLButtonElement>(null);
   const [created, setCreated] = useState<ICreatedWebhook>();
-  const handleCreated = ({ subscription, secret }: WebhookSecret): void => {
+  const handleCreated = ({ subscription, secret }: IWebhookSecret): void => {
     setIsCreating(false);
     setCreated({ id: subscription.id, secret });
   };

@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  * @returns The mutation.
  */
 export function useDeleteServiceAccount(
-  serviceAccount: ServiceAccount,
+  serviceAccount: IServiceAccount,
   onFailed: () => void,
 ): UseMutationResult<void, Error, void> {
   const { i18n } = useHost();

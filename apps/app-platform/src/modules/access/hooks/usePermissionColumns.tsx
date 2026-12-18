@@ -1,4 +1,4 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -9,7 +9,7 @@ import { useAccessText } from "./useAccessText.ts";
  *
  * @returns The columns.
  */
-export function usePermissionColumns(): IDataTableColumn<Permission>[] {
+export function usePermissionColumns(): IDataTableColumn<IPermission>[] {
   const { i18n } = useHost();
   const t = useAccessText();
   return [

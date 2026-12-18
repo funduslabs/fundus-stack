@@ -1,4 +1,4 @@
-import type { Application } from "@fundusstack/platform-sdk";
+import type { IApplication } from "@fundusstack/platform-sdk";
 import type { IApplicationAction } from "../interfaces/IApplicationAction.ts";
 
 /**
@@ -7,6 +7,6 @@ import type { IApplicationAction } from "../interfaces/IApplicationAction.ts";
  * @param status The status of the application.
  * @returns `unblock` for a blocked application, else `block`.
  */
-export function applicationActionOf(status: Application["status"]): IApplicationAction {
+export function applicationActionOf(status: IApplication["status"]): IApplicationAction {
   return status === "blocked" ? "unblock" : "block";
 }

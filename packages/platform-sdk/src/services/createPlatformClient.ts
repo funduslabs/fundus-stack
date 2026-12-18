@@ -3,8 +3,8 @@ import { createAuthzResource } from "./createAuthzResource.ts";
 import { createDeletionConfirmationsResource } from "./createDeletionConfirmationsResource.ts";
 import { createEventsResource } from "./createEventsResource.ts";
 import { createTransportFetch } from "./createTransportFetch.ts";
-import type { PlatformClient } from "../interfaces/PlatformClient.ts";
-import type { PlatformClientInput } from "../interfaces/PlatformClientInput.ts";
+import type { IPlatformClient } from "../interfaces/IPlatformClient.ts";
+import type { ICreatePlatformClientArgs } from "../interfaces/ICreatePlatformClientArgs.ts";
 import type { paths } from "../generated/v1.ts";
 import { createApplicationsResource } from "./createApplicationsResource.ts";
 import { createCertificateAuthorityResource } from "./createCertificateAuthorityResource.ts";
@@ -30,7 +30,7 @@ import { createWebhookSubscriptionsResource } from "./createWebhookSubscriptions
  * credential's tenant, or with `internalUrl` to the platform's internal
  * address; errors are `FundusError`s.
  */
-export function createPlatformClient(input: PlatformClientInput): PlatformClient {
+export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatformClient {
   const transport = {
     platformUrl: input.platformUrl,
     transport: input.transport,

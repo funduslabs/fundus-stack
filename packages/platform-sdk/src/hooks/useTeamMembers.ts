@@ -4,9 +4,9 @@ import {
   type UseInfiniteQueryResult,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { firstPageParam } from "../services/firstPageParam.ts";
 import { nextPageParam } from "../services/nextPageParam.ts";
 import { platformQueryKey } from "../services/platformQueryKey.ts";
@@ -22,8 +22,8 @@ import { valueOrThrow } from "../services/valueOrThrow.ts";
  */
 export function useTeamMembers(
   id: string | undefined,
-  input?: PageSizeInput,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<TeamMember>, string | undefined>> {
+  input?: IPageSize,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<ITeamMember>, string | undefined>> {
   const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
     queryKey: platformQueryKey(scope, "teams", "members", id, input ?? {}),

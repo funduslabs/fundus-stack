@@ -1,4 +1,4 @@
-import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
+import type { IVersionedWebhookSubscription } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,9 +15,9 @@ import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
  * @returns The mutation.
  */
 export function useSetWebhookStatus(
-  subscription: VersionedWebhookSubscription,
+  subscription: IVersionedWebhookSubscription,
   onError: (error: Error) => void,
-): UseMutationResult<VersionedWebhookSubscription, Error, IWebhookStatus> {
+): UseMutationResult<IVersionedWebhookSubscription, Error, IWebhookStatus> {
   const t = useWebhooksText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();

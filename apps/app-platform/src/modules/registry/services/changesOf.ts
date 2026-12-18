@@ -1,4 +1,4 @@
-import type { CustomerService, UpdateCustomerServiceInput } from "@fundusstack/platform-sdk";
+import type { ICustomerService, IUpdateCustomerServiceArgs } from "@fundusstack/platform-sdk";
 import type { ICustomerServiceDraft } from "../interfaces/ICustomerServiceDraft.ts";
 
 /**
@@ -10,9 +10,9 @@ import type { ICustomerServiceDraft } from "../interfaces/ICustomerServiceDraft.
  * @returns The changes without the `etag`.
  */
 export function changesOf(
-  service: CustomerService,
+  service: ICustomerService,
   draft: ICustomerServiceDraft,
-): Omit<UpdateCustomerServiceInput, "etag"> {
+): Omit<IUpdateCustomerServiceArgs, "etag"> {
   const name = draft.name.trim();
   const url = draft.url.trim();
   const certificateAuthority = draft.certificateAuthority.trim();

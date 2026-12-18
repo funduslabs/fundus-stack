@@ -1,4 +1,4 @@
-import type { Assignee } from "@fundusstack/platform-sdk";
+import type { IAssignee } from "@fundusstack/platform-sdk";
 import type { IAccessKind } from "./IAccessKind.ts";
 import type { IAccessTarget } from "./IAccessTarget.ts";
 
@@ -9,7 +9,7 @@ export interface IAssignToDialogProps {
   /** The role or permission. */
   readonly target: IAccessTarget;
   /** Who holds it directly already; they cannot be chosen again. */
-  readonly assigned: readonly Assignee[];
+  readonly assigned: readonly IAssignee[];
   /** Whether the dialog is open. */
   readonly open: boolean;
   /** Opens or closes the dialog. */

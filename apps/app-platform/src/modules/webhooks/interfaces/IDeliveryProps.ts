@@ -1,7 +1,7 @@
-import type { WebhookDelivery } from "@fundusstack/platform-sdk";
+import type { IWebhookDelivery } from "@fundusstack/platform-sdk";
 
 /** Props of a cell of the delivery log. */
 export interface IDeliveryProps {
   /** The delivery of the row. */
-  readonly delivery: WebhookDelivery;
+  readonly delivery: IWebhookDelivery;
 }

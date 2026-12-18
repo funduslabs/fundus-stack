@@ -1,4 +1,4 @@
-import type { User } from "@fundusstack/platform-sdk";
+import type { IUser } from "@fundusstack/platform-sdk";
 import { DataTable, EmptyState } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Users } from "lucide-react";
@@ -17,7 +17,7 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
   const t = useDirectoryText();
   const navigate = useNavigate();
   const columns = useUserColumns();
-  function handleRowClick(user: User): void {
+  function handleRowClick(user: IUser): void {
     void navigate({ to: `/organization/users/${user.id}` });
   }
   return (

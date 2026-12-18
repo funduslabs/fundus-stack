@@ -1,5 +1,5 @@
 import { ok } from "@fundusstack/core";
-import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
+import type { IRelationshipDeletion, IRelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { IRelationshipTarget } from "../../../interfaces/IRelationshipTarget.ts";
 import type { IPlatformRelationshipTargetArgs } from "../interfaces/IPlatformRelationshipTargetArgs.ts";
 import type { IWrittenZedToken } from "../interfaces/IWrittenZedToken.ts";
@@ -14,7 +14,7 @@ import { platformClientOf } from "./platformClientOf.ts";
  */
 export function platformRelationshipTarget(
   input: IPlatformRelationshipTargetArgs,
-): IRelationshipTarget<RelationshipUpdate, DeleteRelationshipsInput> {
+): IRelationshipTarget<IRelationshipUpdate, IRelationshipDeletion> {
   return {
     write: async (delivery) => {
       const written = await platformClientOf(input, delivery.tenantId).authz.updateRelationships({

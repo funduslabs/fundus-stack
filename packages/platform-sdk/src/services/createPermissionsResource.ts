@@ -13,23 +13,23 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { requirePermissionId } from "./requirePermissionId.ts";
 import { toAssignee } from "./toAssignee.ts";
-import type { Assignee } from "../interfaces/Assignee.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { Permission } from "../interfaces/Permission.ts";
-import type { PermissionsResource } from "../interfaces/PermissionsResource.ts";
+import type { IAssignee } from "../interfaces/IAssignee.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
+import type { IPermission } from "../interfaces/IPermission.ts";
+import type { IPermissionsResource } from "../interfaces/IPermissionsResource.ts";
 
 /** The permissions of the platform and every installed product (`/organization/permissions`) and their assignees, read-only. */
-export function createPermissionsResource(api: PlatformApi): PermissionsResource {
+export function createPermissionsResource(api: IPlatformApi): IPermissionsResource {
   const operation = "GET /organization/permissions";
   const assigneesOperation = "GET /organization/permissions/{id}/relationships/assignees";
   /** One page of the direct assignees of a permission. */
   const assigneesPage = async (
     id: string,
-    input: (PageSizeInput & IRequestSettings) | undefined,
+    input: (IPageSize & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<Assignee>, IApiError>> => {
+  ): Promise<IResult<IPlatformPage<IAssignee>, IApiError>> => {
     const checkedId = requirePermissionId(id);
     if (!checkedId.isOk) return checkedId;
     const query = listQuery(input, after);
@@ -57,13 +57,13 @@ export function createPermissionsResource(api: PlatformApi): PermissionsResource
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<Permission>(value, { operation, type: "permissions" }),
+        (value) => toResource<IPermission>(value, { operation, type: "permissions" }),
       );
     }),
     get: async (id, options) => {
       const checkedId = requirePermissionId(id);
       if (!checkedId.isOk) return checkedId;
-      return readResource<Permission>(
+      return readResource<IPermission>(
         () =>
           api.GET("/api/platform/v1/organization/permissions/{id}", {
             params: { path: { id: checkedId.value } },

@@ -1,4 +1,4 @@
-import type { PlatformClient } from "@fundusstack/platform-sdk";
+import type { IPlatformClient } from "@fundusstack/platform-sdk";
 import type { IEntityHit } from "./IEntityHit.ts";
 import type { IHostI18n } from "./IHostI18n.ts";
 
@@ -14,7 +14,7 @@ export interface IEntitySearch {
   readonly permission: string;
   /** At most `HITS` objects matching `text` (two characters or more). */
   readonly find: (
-    client: PlatformClient,
+    client: IPlatformClient,
     text: string,
     signal: AbortSignal,
   ) => Promise<readonly IEntityHit[]>;

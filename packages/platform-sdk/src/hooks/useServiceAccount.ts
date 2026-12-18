@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -8,7 +8,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function useServiceAccount(id: string | undefined): UseQueryResult<ServiceAccount> {
+export function useServiceAccount(id: string | undefined): UseQueryResult<IServiceAccount> {
   return usePlatformItem({
     key: ["serviceAccounts", "get"],
     id,

@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { Role } from "../interfaces/Role.ts";
+import type { IRole } from "../interfaces/IRole.ts";
 import { usePlatformItem } from "./usePlatformItem.ts";
 
 /**
@@ -8,7 +8,7 @@ import { usePlatformItem } from "./usePlatformItem.ts";
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @returns The query of the resource.
  */
-export function useRole(id: string | undefined): UseQueryResult<Role> {
+export function useRole(id: string | undefined): UseQueryResult<IRole> {
   return usePlatformItem({
     key: ["roles", "get"],
     id,

@@ -4,9 +4,9 @@ import {
   type UseInfiniteQueryResult,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { firstPageParam } from "../services/firstPageParam.ts";
 import { nextPageParam } from "../services/nextPageParam.ts";
 import { platformQueryKey } from "../services/platformQueryKey.ts";
@@ -22,8 +22,8 @@ import { valueOrThrow } from "../services/valueOrThrow.ts";
  */
 export function useServiceAccountCredentials(
   id: string | undefined,
-  input?: PageSizeInput,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<ServiceAccountCredential>, string | undefined>> {
+  input?: IPageSize,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IServiceAccountCredential>, string | undefined>> {
   const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
     queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", id, input ?? {}),

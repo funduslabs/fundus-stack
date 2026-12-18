@@ -1,4 +1,4 @@
-import type { Assignee, PlatformPage } from "@fundusstack/platform-sdk";
+import type { IAssignee, IPlatformPage } from "@fundusstack/platform-sdk";
 import { usePermissionAssignees, useRoleAssignees } from "@fundusstack/platform-sdk/react";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
@@ -13,7 +13,7 @@ import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 export function useAssignees(
   kind: IAccessKind,
   targetId: string,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Assignee>, string | undefined>> {
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IAssignee>, string | undefined>> {
   const roleAssignees = useRoleAssignees(kind === "roles" ? targetId : undefined);
   const permissionAssignees = usePermissionAssignees(kind === "permissions" ? targetId : undefined);
   return kind === "roles" ? roleAssignees : permissionAssignees;

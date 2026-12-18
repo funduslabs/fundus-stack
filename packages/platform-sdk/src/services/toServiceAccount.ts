@@ -1,11 +1,11 @@
 import type { IApiError } from "@fundusstack/api-client";
 import { type IResult, ok } from "@fundusstack/core";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
 import { toResource } from "./toResource.ts";
 
 /** A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked. */
-export function toServiceAccount(value: unknown, operation: string): IResult<ServiceAccount, IApiError> {
-  const serviceAccount = toResource<ServiceAccount>(value, { operation, type: "service-accounts" });
+export function toServiceAccount(value: unknown, operation: string): IResult<IServiceAccount, IApiError> {
+  const serviceAccount = toResource<IServiceAccount>(value, { operation, type: "service-accounts" });
   if (!serviceAccount.isOk) return serviceAccount;
   const ownerId = ownerIdOf(value);
   return ok(ownerId === undefined ? serviceAccount.value : { ...serviceAccount.value, ownerId });

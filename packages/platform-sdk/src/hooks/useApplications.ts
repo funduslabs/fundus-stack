@@ -1,8 +1,8 @@
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { Application } from "../interfaces/Application.ts";
-import type { ApplicationFilter } from "../interfaces/ApplicationFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IApplicationFilter } from "../interfaces/IApplicationFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useApplications(
-  input?: ISortedListSelection<ApplicationFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Application>, string | undefined>> {
+  input?: ISortedListSelection<IApplicationFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IApplication>, string | undefined>> {
   return usePlatformList({
     key: ["applications", "list"],
     input: input ?? {},

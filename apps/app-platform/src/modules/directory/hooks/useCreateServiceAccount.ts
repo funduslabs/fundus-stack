@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  */
 export function useCreateServiceAccount(
   onCreated: () => void,
-): UseMutationResult<ServiceAccount, Error, INewServiceAccountRequest> {
+): UseMutationResult<IServiceAccount, Error, INewServiceAccountRequest> {
   const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();

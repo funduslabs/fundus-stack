@@ -4,13 +4,13 @@ import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toServiceAccount } from "./toServiceAccount.ts";
-import type { VersionedServiceAccount } from "../interfaces/VersionedServiceAccount.ts";
+import type { IVersionedServiceAccount } from "../interfaces/IVersionedServiceAccount.ts";
 
 /** Sends a request answered with one service account and returns it with the answer's `ETag`. */
 export async function readServiceAccount(
   request: () => Promise<IJsonApiAnswer>,
   operation: string,
-): Promise<IResult<VersionedServiceAccount, IApiError>> {
+): Promise<IResult<IVersionedServiceAccount, IApiError>> {
   const answered = await answerOf(request());
   if (!answered.isOk) return answered;
   const { data, error, response } = answered.value;

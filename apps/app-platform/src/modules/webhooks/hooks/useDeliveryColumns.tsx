@@ -1,4 +1,4 @@
-import type { WebhookDelivery } from "@fundusstack/platform-sdk";
+import type { IWebhookDelivery } from "@fundusstack/platform-sdk";
 import type { IDataTableColumn } from "@fundusstack/ui";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import { DeliveryEvent } from "../components/DeliveryEvent.tsx";
@@ -20,7 +20,7 @@ import { useFormatTime } from "./useFormatTime.ts";
 export function useDeliveryColumns(
   isActive: boolean,
   redelivery: IRedelivery,
-): IDataTableColumn<WebhookDelivery>[] {
+): IDataTableColumn<IWebhookDelivery>[] {
   const t = useWebhooksText();
   const formatTime = useFormatTime();
   return [
@@ -65,7 +65,7 @@ export function useDeliveryColumns(
 function timeColumns(
   t: IWebhooksTranslate,
   formatTime: (timestamp: string | null | undefined) => string,
-): IDataTableColumn<WebhookDelivery>[] {
+): IDataTableColumn<IWebhookDelivery>[] {
   return [
     {
       id: "lastAttempt",

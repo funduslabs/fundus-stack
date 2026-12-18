@@ -1,7 +1,7 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { CustomerModuleFilter } from "../interfaces/CustomerModuleFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { ICustomerModuleFilter } from "../interfaces/ICustomerModuleFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import { usePlatformList } from "./usePlatformList.ts";
 
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useCustomerModules(
-  input?: ISortedListSelection<CustomerModuleFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<CustomerModule>, string | undefined>> {
+  input?: ISortedListSelection<ICustomerModuleFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<ICustomerModule>, string | undefined>> {
   return usePlatformList({
     key: ["customerModules", "list"],
     input: input ?? {},

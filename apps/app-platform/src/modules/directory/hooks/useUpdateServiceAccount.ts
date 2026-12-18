@@ -1,4 +1,4 @@
-import type { ServiceAccount, ServiceAccountChanges } from "@fundusstack/platform-sdk";
+import type { IServiceAccount, IServiceAccountChanges } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,16 +16,16 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  * @returns The mutation, which takes the changes.
  */
 export function useUpdateServiceAccount(
-  serviceAccount: ServiceAccount,
+  serviceAccount: IServiceAccount,
   onSettled: () => void,
-): UseMutationResult<ServiceAccount, Error, ServiceAccountChanges> {
+): UseMutationResult<IServiceAccount, Error, IServiceAccountChanges> {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const itemKey = platformQueryKey(scope, "serviceAccounts", "get", serviceAccount.id);
   return useMutation({
-    mutationFn: (changes: ServiceAccountChanges) =>
+    mutationFn: (changes: IServiceAccountChanges) =>
       client.serviceAccounts.update({ serviceAccount, changes }).then(valueOrThrow),
     onSuccess: async (updated) => {
       // A read still on its way would show the account as it was.

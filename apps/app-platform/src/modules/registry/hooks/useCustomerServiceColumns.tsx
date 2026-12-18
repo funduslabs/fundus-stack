@@ -1,4 +1,4 @@
-import type { CustomerService } from "@fundusstack/platform-sdk";
+import type { ICustomerService } from "@fundusstack/platform-sdk";
 import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { CustomerServiceStatusBadge } from "../components/CustomerServiceStatusBadge.tsx";
@@ -11,7 +11,7 @@ import { useRegistryText } from "./useRegistryText.ts";
  *
  * @returns The columns.
  */
-export function useCustomerServiceColumns(): IDataTableColumn<CustomerService>[] {
+export function useCustomerServiceColumns(): IDataTableColumn<ICustomerService>[] {
   const t = useRegistryText();
   return [
     {

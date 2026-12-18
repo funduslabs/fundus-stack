@@ -1,4 +1,4 @@
-import type { ServiceAccount, ServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { IServiceAccount, IServiceAccountCredential } from "@fundusstack/platform-sdk";
 import { useRef, useState } from "react";
 import { useReturnFocus } from "../../../hooks/useReturnFocus.ts";
 import type { IClientCredentialDialogs } from "../interfaces/IClientCredentialDialogs.ts";
@@ -11,9 +11,9 @@ import { useRevokeClientCredential } from "./useRevokeClientCredential.ts";
  * @param serviceAccount The account.
  * @returns The dialogs' state.
  */
-export function useClientCredentialDialogs(serviceAccount: ServiceAccount): IClientCredentialDialogs {
+export function useClientCredentialDialogs(serviceAccount: IServiceAccount): IClientCredentialDialogs {
   const [creating, setCreating] = useState<ICredentialKind | null>(null);
-  const [revoking, setRevoking] = useState<ServiceAccountCredential | null>(null);
+  const [revoking, setRevoking] = useState<IServiceAccountCredential | null>(null);
   const createButton = useRef<HTMLButtonElement>(null);
   // A revoked credential's row is gone; focus goes to "Create secret".
   const returnFocus = useReturnFocus(createButton);

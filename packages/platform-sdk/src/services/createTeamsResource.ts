@@ -13,22 +13,22 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { requireId } from "./requireId.ts";
 import { toTeamMember } from "./toTeamMember.ts";
-import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
-import type { PlatformApi } from "../interfaces/PlatformApi.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
-import type { TeamsResource } from "../interfaces/TeamsResource.ts";
+import type { IPageSize } from "../interfaces/IPageSize.ts";
+import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
+import type { ITeamsResource } from "../interfaces/ITeamsResource.ts";
 
 /** The teams of the organisation (`/organization/teams`) and their members, read-only. */
-export function createTeamsResource(api: PlatformApi): TeamsResource {
+export function createTeamsResource(api: IPlatformApi): ITeamsResource {
   const operation = "GET /organization/teams";
   /** One page of the direct members of a team. */
   const membersPage = async (
     id: string,
-    input: (PageSizeInput & IRequestSettings) | undefined,
+    input: (IPageSize & IRequestSettings) | undefined,
     after: string | undefined,
-  ): Promise<IResult<PlatformPage<TeamMember>, IApiError>> => {
+  ): Promise<IResult<IPlatformPage<ITeamMember>, IApiError>> => {
     const checkedId = requireId(id, "team");
     if (!checkedId.isOk) return checkedId;
     const query = listQuery(input, after);
@@ -56,13 +56,13 @@ export function createTeamsResource(api: PlatformApi): TeamsResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<Team>(value, { operation, type: "teams" }),
+        (value) => toResource<ITeam>(value, { operation, type: "teams" }),
       );
     }),
     get: async (id, options) => {
       const checkedId = requireId(id, "team");
       if (!checkedId.isOk) return checkedId;
-      return readResource<Team>(
+      return readResource<ITeam>(
         () =>
           api.GET("/api/platform/v1/organization/teams/{id}", {
             params: { path: { id: checkedId.value } },

@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";
@@ -15,7 +15,7 @@ import { ServiceAccountAccess } from "./ServiceAccountAccess.tsx";
 export function ServiceAccountAccessSection({
   serviceAccount,
 }: {
-  readonly serviceAccount: ServiceAccount;
+  readonly serviceAccount: IServiceAccount;
 }): JSX.Element | null {
   const canView = useHolds(PLATFORM_PERMISSIONS.viewAccess);
   const canManage = useHolds(PLATFORM_PERMISSIONS.manageAccess);

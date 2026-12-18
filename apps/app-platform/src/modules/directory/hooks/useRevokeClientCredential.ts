@@ -1,4 +1,4 @@
-import type { ServiceAccount, ServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { IServiceAccount, IServiceAccountCredential } from "@fundusstack/platform-sdk";
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
@@ -16,15 +16,15 @@ import { useRefreshClientCredentials } from "./useRefreshClientCredentials.ts";
  * @returns The mutation, which takes the credential.
  */
 export function useRevokeClientCredential(
-  serviceAccount: ServiceAccount,
+  serviceAccount: IServiceAccount,
   onSettled: () => void,
-): UseMutationResult<void, Error, ServiceAccountCredential> {
+): UseMutationResult<void, Error, IServiceAccountCredential> {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const { client } = usePlatformClient();
   const refresh = useRefreshClientCredentials(serviceAccount.id);
   return useMutation({
-    mutationFn: (credential: ServiceAccountCredential) =>
+    mutationFn: (credential: IServiceAccountCredential) =>
       client.serviceAccounts.credentials
         .revoke({ serviceAccountId: serviceAccount.id, credentialId: credential.id })
         .then(valueOrThrow),

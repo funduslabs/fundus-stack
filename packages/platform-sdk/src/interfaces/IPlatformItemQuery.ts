@@ -1,6 +1,6 @@
 import type { IApiError, IRequestSettings } from "@fundusstack/api-client";
 import type { IResult } from "@fundusstack/core";
-import type { PlatformClient } from "./PlatformClient.ts";
+import type { IPlatformClient } from "./IPlatformClient.ts";
 
 /** What `usePlatformItem` reads. */
 export interface IPlatformItemQuery<TItem> {
@@ -10,7 +10,7 @@ export interface IPlatformItemQuery<TItem> {
   readonly id: string | undefined;
   /** Reads the item. */
   readonly read: (
-    client: PlatformClient,
+    client: IPlatformClient,
     id: string,
     options: IRequestSettings,
   ) => Promise<IResult<TItem, IApiError>>;

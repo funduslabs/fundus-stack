@@ -1,4 +1,4 @@
-import type { ApplicationFilter, ISortedListSelection } from "@fundusstack/platform-sdk";
+import type { IApplicationFilter, ISortedListSelection } from "@fundusstack/platform-sdk";
 import { MIN_SEARCH_LENGTH } from "../../../constants/MIN_SEARCH_LENGTH.ts";
 import { APPLICATIONS_PAGE_SIZE } from "../constants/APPLICATIONS_PAGE_SIZE.ts";
 import type { IApplicationList } from "../interfaces/IApplicationList.ts";
@@ -18,11 +18,11 @@ export function applicationListInputOf({
 }: IApplicationListInputOfArgs): IApplicationList {
   // The platform searches from two characters on.
   const isSearching = query.length >= MIN_SEARCH_LENGTH;
-  const filter: ApplicationFilter = {
+  const filter: IApplicationFilter = {
     ...(statuses.length === 0 ? {} : { status: statuses }),
     ...(isSearching ? { search: query } : {}),
   };
-  const input: ISortedListSelection<ApplicationFilter> = {
+  const input: ISortedListSelection<IApplicationFilter> = {
     filter,
     pageSize: APPLICATIONS_PAGE_SIZE,
     ...(sort === null ? {} : { sort: `${sort.direction === "desc" ? "-" : ""}${sort.columnId}` }),

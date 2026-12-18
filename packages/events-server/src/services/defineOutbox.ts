@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IEventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
-import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
+import type { IRelationshipDeletion, IRelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { IOutbox } from "../interfaces/IOutbox.ts";
 import type { IDefineOutboxArgs } from "../interfaces/IDefineOutboxArgs.ts";
 import type { IOutboxPayload } from "../interfaces/IOutboxPayload.ts";
@@ -26,7 +26,7 @@ const DEFAULT_RESERVATION_MS = 60_000;
  * @returns The outbox, or `invalid_config` for a table name that is no plain
  *   `<schema>.<table>`, no event target or two targets with the same name.
  */
-export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
+export function defineOutbox<TUpdate = IRelationshipUpdate, TFilter = IRelationshipDeletion>(
   input: IDefineOutboxArgs,
 ): IResult<IOutbox<TUpdate, TFilter>, IError<"invalid_config">> {
   const checked = checkedTableName(input.table);

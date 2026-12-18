@@ -1,9 +1,9 @@
-import type { PlatformClient } from "./PlatformClient.ts";
+import type { IPlatformClient } from "./IPlatformClient.ts";
 
 /** The platform client the hooks use, and whose answers their cache holds. */
 export interface IPlatformClientScope {
   /** A client with `moduleFetch(usePlatform().fetch)` in a module. */
-  readonly client: PlatformClient;
+  readonly client: IPlatformClient;
   /** The tenant of the session. */
   readonly tenantId: string;
   /**

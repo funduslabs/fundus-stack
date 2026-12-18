@@ -1,8 +1,8 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { ISortedListSelection } from "@fundusstack/api-client";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
-import type { WebhookDeliveryFilter } from "../interfaces/WebhookDeliveryFilter.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
+import type { IWebhookDeliveryFilter } from "../interfaces/IWebhookDeliveryFilter.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useWebhookDeliveries(
-  input?: ISortedListSelection<WebhookDeliveryFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<WebhookDelivery>, string | undefined>> {
+  input?: ISortedListSelection<IWebhookDeliveryFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IWebhookDelivery>, string | undefined>> {
   return usePlatformList({
     key: ["webhookDeliveries", "list"],
     input: input ?? {},

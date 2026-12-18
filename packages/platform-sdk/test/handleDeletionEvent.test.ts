@@ -4,7 +4,7 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createServiceCredentials,
-  type DeletionEventInput,
+  type IHandleDeletionEventArgs,
   handleDeletionEvent,
 } from "@fundusstack/platform-sdk";
 
@@ -76,7 +76,7 @@ const waiting = () => HttpResponse.json(confirmation(null));
 function handle(
   type: string,
   data: Record<string, unknown>,
-  deleteData: DeletionEventInput["deleteData"] = async () => ok(undefined),
+  deleteData: IHandleDeletionEventArgs["deleteData"] = async () => ok(undefined),
 ) {
   const event: IEventEnvelope = {
     id: "01900000-0003-7413-8100-000000000000",
@@ -102,9 +102,9 @@ function handle(
   });
 }
 
-const tenantPurge = (deleteData?: DeletionEventInput["deleteData"]) =>
+const tenantPurge = (deleteData?: IHandleDeletionEventArgs["deleteData"]) =>
   handle("platform.tenant.purge_due", { tenantId: TENANT }, deleteData);
-const productPurge = (productId = "notes", deleteData?: DeletionEventInput["deleteData"]) =>
+const productPurge = (productId = "notes", deleteData?: IHandleDeletionEventArgs["deleteData"]) =>
   handle("platform.product.purge_due", { tenantId: TENANT, productId }, deleteData);
 
 describe("handleDeletionEvent", () => {

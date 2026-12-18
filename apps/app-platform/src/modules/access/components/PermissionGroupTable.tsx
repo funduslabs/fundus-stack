@@ -1,4 +1,4 @@
-import type { Permission } from "@fundusstack/platform-sdk";
+import type { IPermission } from "@fundusstack/platform-sdk";
 import { DataTable, PageSection } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
@@ -16,7 +16,7 @@ export function PermissionGroupTable({ group }: IPermissionGroupTableProps): JSX
   const navigate = useNavigate();
   const namespaceName = useNamespaceName();
   const columns = usePermissionColumns();
-  function handleRowClick(permission: Permission): void {
+  function handleRowClick(permission: IPermission): void {
     void navigate({ to: `/organization/permissions/${encodeURIComponent(permission.id)}` });
   }
   return (

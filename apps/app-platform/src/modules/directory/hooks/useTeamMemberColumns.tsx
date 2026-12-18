@@ -1,4 +1,4 @@
-import type { TeamMember } from "@fundusstack/platform-sdk";
+import type { ITeamMember } from "@fundusstack/platform-sdk";
 import { Badge, type IDataTableColumn } from "@fundusstack/ui";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
@@ -17,14 +17,14 @@ export function useTeamMemberColumns({
   team,
   canManage,
   nameOf,
-}: IUseTeamMemberColumnsArgs): IDataTableColumn<TeamMember>[] {
+}: IUseTeamMemberColumnsArgs): IDataTableColumn<ITeamMember>[] {
   const { i18n } = useHost();
   const remove = useRemoveTeamMember(nameOf);
   const onError = useWriteErrorToast();
-  function handleRemove(member: TeamMember): void {
+  function handleRemove(member: ITeamMember): void {
     remove.mutate({ teamId: team.id, members: [member] }, { onError });
   }
-  const columns: IDataTableColumn<TeamMember>[] = [
+  const columns: IDataTableColumn<ITeamMember>[] = [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),
@@ -49,6 +49,6 @@ export function useTeamMemberColumns({
         onRemove={handleRemove}
       />
     ),
-  } satisfies IDataTableColumn<TeamMember>;
+  } satisfies IDataTableColumn<ITeamMember>;
   return [...columns, removeColumn];
 }

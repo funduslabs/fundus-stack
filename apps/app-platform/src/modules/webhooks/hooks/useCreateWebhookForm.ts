@@ -1,4 +1,4 @@
-import type { WebhookSecret } from "@fundusstack/platform-sdk";
+import type { IWebhookSecret } from "@fundusstack/platform-sdk";
 import { type FormEvent, useState } from "react";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import { EMPTY_WEBHOOK_DRAFT } from "../constants/EMPTY_WEBHOOK_DRAFT.ts";
@@ -19,7 +19,7 @@ import { useWebhookFieldErrors } from "./useWebhookFieldErrors.ts";
  * @param onCreated Gets the created subscription and its secret, shown only once.
  * @returns The state of the form.
  */
-export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void): ICreateWebhookForm {
+export function useCreateWebhookForm(onCreated: (created: IWebhookSecret) => void): ICreateWebhookForm {
   const t = useWebhooksText();
   const [draft, setDraft] = useState<IWebhookDraft>(EMPTY_WEBHOOK_DRAFT);
   const fields = useWebhookFieldErrors();
@@ -34,7 +34,7 @@ export function useCreateWebhookForm(onCreated: (created: WebhookSecret) => void
     if (found === undefined) setFailure(error instanceof Error ? error.message : String(error));
     else fields.showErrors(found);
   };
-  const handleCreated = (created: WebhookSecret): void => {
+  const handleCreated = (created: IWebhookSecret): void => {
     reset();
     onCreated(created);
   };

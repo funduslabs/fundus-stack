@@ -1,8 +1,8 @@
 import type { ISortedListSelection } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { Role } from "../interfaces/Role.ts";
-import type { RoleFilter } from "../interfaces/RoleFilter.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { IRole } from "../interfaces/IRole.ts";
+import type { IRoleFilter } from "../interfaces/IRoleFilter.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
 /**
@@ -12,8 +12,8 @@ import { usePlatformList } from "./usePlatformList.ts";
  * @returns The infinite query: one page per request, `fetchNextPage()` reads the next.
  */
 export function useRoles(
-  input?: ISortedListSelection<RoleFilter>,
-): UseInfiniteQueryResult<InfiniteData<PlatformPage<Role>, string | undefined>> {
+  input?: ISortedListSelection<IRoleFilter>,
+): UseInfiniteQueryResult<InfiniteData<IPlatformPage<IRole>, string | undefined>> {
   return usePlatformList({
     key: ["roles", "list"],
     input: input ?? {},

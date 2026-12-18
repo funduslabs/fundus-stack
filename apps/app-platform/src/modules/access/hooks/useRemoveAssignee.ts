@@ -1,4 +1,4 @@
-import type { Assignee } from "@fundusstack/platform-sdk";
+import type { IAssignee } from "@fundusstack/platform-sdk";
 import { CHANGES } from "../../../constants/CHANGES.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
@@ -20,7 +20,7 @@ export function useRemoveAssignee(
   kind: IAccessKind,
   target: IAccessTarget,
   names: ReadonlyMap<string, string>,
-): IRemoval<Assignee> {
+): IRemoval<IAssignee> {
   const t = useAccessText();
   const onError = useWriteErrorToast();
   const write = useOrganizationWrite({

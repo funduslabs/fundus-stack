@@ -1,7 +1,7 @@
-import type { ServiceAccountCredential } from "@fundusstack/platform-sdk";
+import type { IServiceAccountCredential } from "@fundusstack/platform-sdk";
 
 /** Props of `ClientCredentialName`. */
 export interface IClientCredentialNameProps {
   /** The credential. */
-  readonly credential: ServiceAccountCredential;
+  readonly credential: IServiceAccountCredential;
 }
