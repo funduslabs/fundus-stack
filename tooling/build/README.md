@@ -10,7 +10,7 @@ Packages until the modules of other repositories move to `@fundusstack/module-sd
 | ------------------------------------- | ------------------------------------------------------------------- |
 | `defineHostConfig(options?, config?)` | Rsbuild config of the host, as an `IResult`                         |
 | `HOST_NAME`                           | `fundus_platform`                                                   |
-| `SharedSingletonPackage`              | A package of `SHARED_SINGLETONS` of `@fundusstack/module-sdk/build` |
+| `ISharedSingletonPackage`             | A package of `SHARED_SINGLETONS` of `@fundusstack/module-sdk/build` |
 
 ## The host
 

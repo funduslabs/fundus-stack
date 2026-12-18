@@ -1,9 +1,9 @@
 import type { ProxyOptions } from "@rsbuild/core";
 
-import type { DevRemote } from "../interfaces/DevRemote.ts";
+import type { IDevRemote } from "../interfaces/IDevRemote.ts";
 
 /** Forwards `/_modules/<slug>/` to a remote's dev server, which may not set cookies. */
-export function devRemoteProxy({ prefix, target }: DevRemote): ProxyOptions {
+export function devRemoteProxy({ prefix, target }: IDevRemote): ProxyOptions {
   return {
     pathFilter: (path) => path.startsWith(prefix),
     target,

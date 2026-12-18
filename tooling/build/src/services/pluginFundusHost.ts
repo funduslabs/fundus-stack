@@ -1,7 +1,7 @@
 import type { ModuleFederationOptions } from "@module-federation/rsbuild-plugin";
 import type { RsbuildConfig, RsbuildPlugin } from "@rsbuild/core";
 
-import type { DevRemote } from "../interfaces/DevRemote.ts";
+import type { IDevRemote } from "../interfaces/IDevRemote.ts";
 import { devRemoteGuard } from "./devRemoteGuard.ts";
 import { devRemoteProxy } from "./devRemoteProxy.ts";
 import { checkFederationBeforeBuild } from "./checkFederationBeforeBuild.ts";
@@ -14,7 +14,7 @@ import { proxyList } from "./proxyList.ts";
 export function pluginFundusHost(
   fixed: RsbuildConfig,
   federation: ModuleFederationOptions & { name: string },
-  remotes: DevRemote[],
+  remotes: readonly IDevRemote[],
 ): RsbuildPlugin {
   return {
     name: "fundus:host",

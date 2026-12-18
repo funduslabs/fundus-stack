@@ -1,9 +1,9 @@
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import { describe, expect, it } from "vitest";
 
-import { type SharedSingletonPackage, defineHostConfig } from "@fundusstack/build";
+import { type ISharedSingletonPackage, defineHostConfig } from "@fundusstack/build";
 
-const ALL = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
+const ALL = Object.keys(SHARED_SINGLETONS) as ISharedSingletonPackage[];
 
 describe("defineHostConfig", () => {
   it("rejects a dev remote that is not a module slug", () => {
