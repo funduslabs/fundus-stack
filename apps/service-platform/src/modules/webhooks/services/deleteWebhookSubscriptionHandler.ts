@@ -1,4 +1,5 @@
-import type { OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import type { OperationResult, RequestError } from "@fundusstack/server";
 import { deleteWebhookSubscription } from "./deleteWebhookSubscription.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebhookSubscriptionRequest.ts";
@@ -6,14 +7,18 @@ import type { DeleteWebhookSubscriptionRequest } from "../interfaces/DeleteWebho
 /**
  * `DELETE /webhook/subscriptions/{id}`: deletes a subscription and its
  * delivery log.
+ *
+ * @param context - The request.
+ * @param input - The validated request.
+ * @returns The `204`, or why it was refused.
  */
 export async function deleteWebhookSubscriptionHandler(
   context: RequestContext,
   input: DeleteWebhookSubscriptionRequest,
-): Promise<OperationResult> {
-  await deleteWebhookSubscription(context, {
+): Promise<IResult<OperationResult, RequestError>> {
+  const deleted = await deleteWebhookSubscription(context, {
     subscriptionId: input.path.id,
     ifMatch: input.headers["if-match"],
   });
-  return { status: 204 };
+  return deleted.isOk ? ok({ status: 204 }) : deleted;
 }

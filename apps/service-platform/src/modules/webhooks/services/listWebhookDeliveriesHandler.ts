@@ -1,8 +1,10 @@
+import { type IResult, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
+  type RequestError,
 } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { listWebhookDeliveries } from "./listWebhookDeliveries.ts";
@@ -11,12 +13,18 @@ import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeli
 
 /**
  * `GET /webhook/deliveries`: a page of the delivery log.
+ *
+ * @param context - The request.
+ * @param input - The validated request.
+ * @returns The `200`, or why it was refused.
  */
 export async function listWebhookDeliveriesHandler(
   context: RequestContext,
   input: ListWebhookDeliveriesRequest,
-): Promise<OperationResult> {
-  const { page, included } = await listWebhookDeliveries(context, input.query);
+): Promise<IResult<OperationResult, RequestError>> {
+  const listed = await listWebhookDeliveries(context, input.query);
+  if (!listed.isOk) return listed;
+  const { page, included } = listed.value;
   const fieldsets = parseFieldsets(input.query);
   const document = createCollectionDocument({
     resources: page.rows.map((delivery) =>
@@ -26,5 +34,5 @@ export async function listWebhookDeliveriesHandler(
     ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
     ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
   });
-  return { status: 200, document: included.length === 0 ? document : { ...document, included } };
+  return ok({ status: 200, document: included.length === 0 ? document : { ...document, included } });
 }

@@ -1,3 +1,6 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { internalError } from "../../../services/internalError.ts";
 import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
 import type { NewWebhookSubscription } from "../interfaces/NewWebhookSubscription.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
@@ -9,11 +12,11 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 export async function insertWebhookSubscription(
   transaction: TenantTransaction,
   input: NewWebhookSubscription,
-): Promise<WebhookSubscription> {
+): Promise<IResult<WebhookSubscription, RequestError>> {
   const [subscription] = await transaction.database
     .insert(webhooksSubscription)
     .values({ tenantId: transaction.tenantId, ...input })
     .returning();
-  if (subscription === undefined) throw new Error("The webhook subscription was not inserted.");
-  return subscription;
+  if (subscription === undefined) return err(internalError("The webhook subscription was not inserted."));
+  return ok(subscription);
 }

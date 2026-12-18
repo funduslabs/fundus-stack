@@ -4,12 +4,11 @@ import type { ApplicationContext } from "../../../interfaces/ApplicationContext.
 import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
 
 /**
  * Posts a delivery to a tenant's endpoint through the way out of the gateway
  * (policy § 9.5 (6)), over mutual TLS with `platform.http.tls`. A redirect is
- * not followed.
+ * not followed. The JWT for the gateway is signed before the call.
  *
  * @param context - The application.
  * @param input - The way out, the tenant and the request.
@@ -21,9 +20,11 @@ export async function postThroughWayOut(
 ): Promise<IResult<number, Error>> {
   const tenant = await findTenantById(context, { tenantId: input.tenantId });
   if (tenant === undefined) return err(new Error("The tenant does not exist."));
+  const jwt = await signWayOutJwt(context, tenant);
+  if (!jwt.isOk) return err(new Error(jwt.error.detail, { cause: jwt.error }));
   const send = createWayOutFetch({
     wayOutUrl: input.wayOutUrl,
-    token: async () => orThrowHttpError(await signWayOutJwt(context, tenant)).token,
+    token: async () => jwt.value.token,
     fetch: context.internalFetch,
   });
   const answer = await send(input.url, {

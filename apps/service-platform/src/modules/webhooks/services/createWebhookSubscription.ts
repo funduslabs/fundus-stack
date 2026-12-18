@@ -1,8 +1,6 @@
-import { createWebhookSecret } from "@fundusstack/events-server";
-import { createUuidV7 } from "@fundusstack/core";
-import { encryptSecret } from "../../../services/encryptSecret.ts";
-import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -10,32 +8,35 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { CreatedWebhookSubscription } from "../interfaces/CreatedWebhookSubscription.ts";
 import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhookSubscriptionInput.ts";
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
-import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
-import { assertWebhookTarget } from "./assertWebhookTarget.ts";
-import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { assertSubscriptionAttributes } from "./assertSubscriptionAttributes.ts";
+import { createEncryptedSecret } from "./createEncryptedSecret.ts";
 
 /**
  * Subscribes an endpoint of the organization to event types with a new
  * signing secret and emits `platform.webhook_subscription.created`. Needs
  * `platform.manage_webhooks` (`403`); an unusable URL (see
  * `assertWebhookTarget`) or event type is `422`.
+ *
+ * @param context - The request.
+ * @param input - The attributes of the new subscription.
+ * @returns The subscription and its plain secret, or why it was refused.
  */
 export async function createWebhookSubscription(
   context: RequestContext,
   input: CreateWebhookSubscriptionInput,
-): Promise<CreatedWebhookSubscription> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  orThrowHttpError(await assertTenantPermission(context, { permission: "platform.manage_webhooks" }));
-  assertWebhookTarget(context, input);
-  await assertEnabledEventTypes(context, { tenantId, eventTypes: input.eventTypes });
-  const secret = createWebhookSecret();
+): Promise<IResult<CreatedWebhookSubscription, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const checked = await assertSubscriptionAttributes(context, tenantId, input);
+  if (!checked.isOk) return checked;
+  const id = createUuidV7();
+  const secret = await createEncryptedSecret(context, { tenantId, subscriptionId: id });
+  if (!secret.isOk) return secret;
   const status = input.status ?? "active";
-  const keyRing = await context.dataKeys.keyRingOf(tenantId);
-  const subscription = await withTenantTransaction(context, {
+  const subscription = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      const id = createUuidV7();
       const created = await insertWebhookSubscription(transaction, {
         id,
         url: input.url,
@@ -43,21 +44,18 @@ export async function createWebhookSubscription(
         eventTypes: input.eventTypes,
         status,
         disabledReason: status === "disabled" ? "manual" : null,
-        secret: orThrowHttpError(
-          encryptSecret({
-            keyRing,
-            plaintext: secret,
-            associatedData: webhookSecretBindingOf(tenantId, id),
-          }),
-        ),
+        secret: secret.value.encrypted,
       });
+      if (!created.isOk) return created;
       await emitEvent(transaction, {
         type: "platform.webhook_subscription.created",
         actor: principalActorOf(context),
-        data: { webhookSubscriptionId: created.id },
+        data: { webhookSubscriptionId: created.value.id },
       });
       return created;
     },
   });
-  return { subscription, secret };
+  return subscription.isOk
+    ? ok({ subscription: subscription.value, secret: secret.value.secret })
+    : subscription;
 }

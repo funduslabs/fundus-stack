@@ -1,4 +1,10 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/core";
+import {
+  createResourceResult,
+  parseFieldsets,
+  type OperationResult,
+  type RequestError,
+} from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { readWebhookDelivery } from "./readWebhookDelivery.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -7,19 +13,27 @@ import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDelivery
 /**
  * `GET /webhook/deliveries/{id}`: one delivery, with its subscription when
  * `include=subscription`.
+ *
+ * @param context - The request.
+ * @param input - The validated request.
+ * @returns The `200`, or why it was refused.
  */
 export async function getWebhookDeliveryHandler(
   context: RequestContext,
   input: GetWebhookDeliveryRequest,
-): Promise<OperationResult> {
-  const { delivery, included } = await readWebhookDelivery(context, {
+): Promise<IResult<OperationResult, RequestError>> {
+  const read = await readWebhookDelivery(context, {
     deliveryId: input.path.id,
     include: input.query.include,
   });
-  return createResourceResult({
-    status: 200,
-    resource: toWebhookDeliveryResource(context, delivery),
-    fieldsets: parseFieldsets(input.query),
-    ...(included.length === 0 ? {} : { included }),
-  });
+  if (!read.isOk) return read;
+  const { delivery, included } = read.value;
+  return ok(
+    createResourceResult({
+      status: 200,
+      resource: toWebhookDeliveryResource(context, delivery),
+      fieldsets: parseFieldsets(input.query),
+      ...(included.length === 0 ? {} : { included }),
+    }),
+  );
 }

@@ -1,7 +1,9 @@
+import { attempt, err } from "@fundusstack/core";
 import { startPollingWorker } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
+import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
 import { claimDueDeliveries } from "../repositories/claimDueDeliveries.ts";
 import { purgeExpiredDeliveries } from "../repositories/purgeExpiredDeliveries.ts";
 import { deliverClaimedDelivery } from "./deliverClaimedDelivery.ts";
@@ -29,22 +31,26 @@ export function startWebhookDeliveryWorker(context: ApplicationContext): Backgro
 
 /** Deletes deliveries past the retention; a failure is logged and retried after the next idle round. */
 async function purgeDeliveries(context: ApplicationContext): Promise<void> {
-  await purgeExpiredDeliveries(context, { createdBefore: deliveryRetentionStartOf(context) }).catch(
-    (error: unknown) => {
-      context.logger.warn("purging webhook deliveries failed", { error });
-    },
+  const purged = await attempt(() =>
+    purgeExpiredDeliveries(context, { createdBefore: deliveryRetentionStartOf(context) }),
   );
+  if (!purged.isOk) context.logger.warn("purging webhook deliveries failed", { error: purged.error });
 }
 
 /** Claims one round of due deliveries and attempts them; returns how many it claimed. */
 async function runRound(context: ApplicationContext): Promise<number> {
   const deliveries = await claimDueDeliveries(context, { limit: context.config.webhooks.concurrency });
-  await Promise.all(
-    deliveries.map((delivery) =>
-      deliverClaimedDelivery(context, delivery).catch((error: unknown) => {
-        context.logger.warn("webhook delivery failed", { deliveryId: delivery.id, error });
-      }),
-    ),
-  );
+  await Promise.all(deliveries.map((delivery) => deliver(context, delivery)));
   return deliveries.length;
+}
+
+/**
+ * Attempts one claimed delivery; a failure, returned or thrown, is logged,
+ * and the delivery is attempted again once its claim runs out.
+ */
+async function deliver(context: ApplicationContext, delivery: ClaimedDelivery): Promise<void> {
+  const delivered = await attempt(() => deliverClaimedDelivery(context, delivery));
+  const outcome = delivered.isOk ? delivered.value : err(delivered.error);
+  if (!outcome.isOk)
+    context.logger.warn("webhook delivery failed", { deliveryId: delivery.id, error: outcome.error });
 }

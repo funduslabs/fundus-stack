@@ -1,20 +1,17 @@
-import { toHttpError } from "@fundusstack/server";
-import { createWebhookSecret } from "@fundusstack/events-server";
-import { encryptSecret } from "../../../services/encryptSecret.ts";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { RotatedWebhookSecret } from "../interfaces/RotatedWebhookSecret.ts";
 import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
-import { canManageWebhooks } from "./canManageWebhooks.ts";
-import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
-import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
+import { createEncryptedSecret } from "./createEncryptedSecret.ts";
 
 /**
  * Gives a subscription a new signing secret and emits
@@ -22,34 +19,36 @@ import { orThrowHttpError } from "../../../services/orThrowHttpError.ts";
  * signing alongside for `durations.webhookSecretOverlap`; one replaced
  * before stops at once. Needs
  * `platform.manage_webhooks` (`403`); a missing subscription is `404`.
+ *
+ * @param context - The request.
+ * @param input - The subscription.
+ * @returns The subscription and its new plain secret, or why the rotation was refused.
  */
 export async function rotateWebhookSecret(
   context: RequestContext,
   input: SubscriptionIdInput,
-): Promise<RotatedWebhookSecret> {
-  const tenantId = orThrowHttpError(requestTenantOf(context)).id;
-  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
-  const secret = createWebhookSecret();
-  const keyRing = await context.dataKeys.keyRingOf(tenantId);
-  const subscription = await withTenantTransaction(context, {
+): Promise<IResult<RotatedWebhookSecret, RequestError>> {
+  const tenant = requestTenantOf(context);
+  if (!tenant.isOk) return tenant;
+  const tenantId = tenant.value.id;
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  if (!permitted.isOk) return permitted;
+  const secret = await createEncryptedSecret(context, { tenantId, subscriptionId: input.subscriptionId });
+  if (!secret.isOk) return secret;
+  const subscription = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
       const current = await lockWebhookSubscription(transaction, input);
-      if (current === undefined) return undefined;
+      if (current === undefined) return err(notFoundError("The webhook subscription"));
       const rotated = await updateWebhookSubscriptionRow(transaction, {
         subscriptionId: current.id,
         changes: {
-          secret: orThrowHttpError(
-            encryptSecret({
-              keyRing,
-              plaintext: secret,
-              associatedData: webhookSecretBindingOf(tenantId, current.id),
-            }),
-          ),
+          secret: secret.value.encrypted,
           previousSecret: current.secret,
           previousSecretExpiresAt: new Date(Date.now() + context.config.durations.webhookSecretOverlap),
         },
       });
+      if (!rotated.isOk) return rotated;
       await emitEvent(transaction, {
         type: "platform.webhook_subscription.secret_rotated",
         actor: principalActorOf(context),
@@ -58,6 +57,7 @@ export async function rotateWebhookSecret(
       return rotated;
     },
   });
-  if (subscription === undefined) throw toHttpError(notFoundError("The webhook subscription"));
-  return { subscription, secret };
+  return subscription.isOk
+    ? ok({ subscription: subscription.value, secret: secret.value.secret })
+    : subscription;
 }

@@ -1,30 +1,42 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
 import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
 
 /**
- * Throws `422` `validation_failed` with the pointer of the first member a
+ * Fails with `422` `validation_failed` and the pointer of the first member a
  * subscription cannot use: a URL that is not `https` (or `http` when
  * `platform.webhooks.allowHttp` is on), a URL whose host is a forbidden IP
  * address (`tenantUrlHostProblemOf`), or an entry of `eventTypes` that is no
  * event type or pattern.
+ *
+ * @param context - The application.
+ * @param input - The URL and the event types, as far as they are given.
+ * @returns Nothing, or the `422`.
  */
-export function assertWebhookTarget(context: ApplicationContext, input: WebhookTargetInput): void {
-  if (input.url !== undefined) assertUrl(context, input.url);
+export function assertWebhookTarget(
+  context: ApplicationContext,
+  input: WebhookTargetInput,
+): IResult<void, RequestError> {
+  if (input.url !== undefined) {
+    const url = checkUrl(context, input.url);
+    if (!url.isOk) return url;
+  }
   const index = (input.eventTypes ?? []).findIndex((eventType) => !eventTypePattern.test(eventType));
   if (index !== -1) {
-    throw invalid(`/data/attributes/eventTypes/${index}`, "Not an event type, a namespace with .* or *.");
+    return invalid(`/data/attributes/eventTypes/${index}`, "Not an event type, a namespace with .* or *.");
   }
+  return ok(undefined);
 }
 
 /** Checks the scheme and an IP literal host of an endpoint URL. */
-function assertUrl(context: ApplicationContext, value: string): void {
+function checkUrl(context: ApplicationContext, value: string): IResult<void, RequestError> {
   const url = new URL(value);
   const { allowHttp } = context.config.webhooks;
   if (url.protocol !== "https:" && !(allowHttp && url.protocol === "http:")) {
-    throw invalid(
+    return invalid(
       "/data/attributes/url",
       allowHttp ? "The URL must be http or https." : "The URL must be https.",
     );
@@ -33,10 +45,10 @@ function assertUrl(context: ApplicationContext, value: string): void {
     url,
     throughGateway: context.config.wayOut !== undefined,
   });
-  if (problem !== undefined) throw invalid("/data/attributes/url", problem);
+  return problem === undefined ? ok(undefined) : invalid("/data/attributes/url", problem);
 }
 
 /** The `422` of one member. */
-function invalid(pointer: string, detail: string): FundusError {
-  return new FundusError("validation_failed", detail, { status: 422, details: { source: { pointer } } });
+function invalid(pointer: string, detail: string): IResult<never, RequestError> {
+  return err({ code: "validation_failed", detail, source: { pointer } });
 }
