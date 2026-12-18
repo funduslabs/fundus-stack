@@ -6,7 +6,7 @@ const TRANSLATING_PREFIXES: readonly (readonly number[])[] = [
   [0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0xffff, 0],
   [0x64, 0xff9b, 0, 0, 0, 0],
-];
+] as const;
 
 /**
  * The IPv4 address an IPv6 address carries in its low 32 bits, for the

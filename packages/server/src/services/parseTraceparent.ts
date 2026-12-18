@@ -1,8 +1,8 @@
 import type { Traceparent } from "../interfaces/Traceparent.ts";
 
 const TRACEPARENT_PATTERN = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
-const INVALID_TRACE_ID = "0".repeat(32);
-const INVALID_SPAN_ID = "0".repeat(16);
+const INVALID_TRACE_ID = "00000000000000000000000000000000";
+const INVALID_SPAN_ID = "0000000000000000";
 
 /**
  * Reads a W3C `traceparent` header (version `00`); `undefined` when it is

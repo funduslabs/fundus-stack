@@ -7,9 +7,6 @@ import type { Telemetry } from "../interfaces/Telemetry.ts";
 import { remoteSpanContextOf } from "./remoteSpanContextOf.ts";
 import { traceContextOf } from "./traceContextOf.ts";
 
-/** The OpenTelemetry span kinds of {@link SpanInput}. */
-const KINDS = { internal: SpanKind.INTERNAL, consumer: SpanKind.CONSUMER, producer: SpanKind.PRODUCER };
-
 /**
  * Runs work outside a request in a span of its own (policy § 10.7 (4)): a
  * round of a background job, the handling of an event or other message, a
@@ -39,7 +36,7 @@ export function runInSpan<TResult>(
   const span = telemetry.tracer.startSpan(
     input.name,
     {
-      kind: KINDS[input.kind ?? "internal"],
+      kind: spanKindOf(input.kind ?? "internal"),
       links,
       ...(input.attributes === undefined ? {} : { attributes: input.attributes }),
     },
@@ -63,4 +60,9 @@ export function runInSpan<TResult>(
 /** Whether a value is a failed `IResult` of `@fundusstack/core`. */
 function isFailedResult(value: unknown): boolean {
   return typeof value === "object" && value !== null && "isOk" in value && value.isOk === false;
+}
+
+/** The span kind of OpenTelemetry for a kind of work. */
+function spanKindOf(kind: "internal" | "consumer" | "producer"): SpanKind {
+  return { internal: SpanKind.INTERNAL, consumer: SpanKind.CONSUMER, producer: SpanKind.PRODUCER }[kind];
 }

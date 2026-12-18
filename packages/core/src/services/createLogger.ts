@@ -5,7 +5,7 @@ import type { LoggerOptions } from "../interfaces/LoggerOptions.ts";
 import type { LogLevel } from "../interfaces/LogLevel.ts";
 import { describeError } from "./describeError.ts";
 
-const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
+const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 } as const;
 
 /** One JSON line on stdout, for every level (policy § 10.2 (2)). */
 const defaultSink = (entry: LogEntry): void => {

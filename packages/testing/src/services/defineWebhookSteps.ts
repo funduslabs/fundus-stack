@@ -12,7 +12,7 @@ const SIGNATURES: Readonly<Record<string, WebhookDeliveryInput["signature"]>> = 
   "without a signature": "none",
   "signed with another secret": "other_secret",
   "signed ten minutes ago": "stale",
-};
+} as const;
 
 /**
  * Registers the steps of the webhook feature (ADR G-0011 §8.3): the

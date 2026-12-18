@@ -20,4 +20,4 @@ export const alwaysForbiddenNetworks: readonly string[] = [
   "100.100.100.200/32",
   "192.0.0.192/32",
   "168.63.129.16/32",
-];
+] as const;

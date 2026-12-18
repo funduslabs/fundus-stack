@@ -1,30 +1,11 @@
-import { randomInt } from "node:crypto";
 import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { attemptSync } from "@fundusstack/core";
-
-/**
- * The ports handed out: below the ephemeral ranges of Linux (32768–60999)
- * and macOS (49152–65535), from which the operating system picks the port
- * of a `listen(0)`, an outgoing connection or a published container port.
- * A port of the ephemeral range that was free a moment ago can be handed
- * to one of those before the caller binds it, and the caller's server then
- * fails while the other one answers its requests.
- */
-const FIRST_PORT = 20_000;
-const LAST_PORT = 32_767;
-
-/** Where the processes on this machine claim ports: one file per port, holding the id of the process. */
-const CLAIMS = join(tmpdir(), "fundus-test-ports");
-
-/** The ports this process claimed, and the port it tries next, from a random start so processes rarely meet. */
-const state = { claimed: new Set<number>(), next: randomInt(FIRST_PORT, LAST_PORT + 1) };
-
-process.once("exit", () => {
-  for (const port of state.claimed) rmSync(join(CLAIMS, String(port)), { force: true });
-});
+import { useClaimedPorts } from "../clients/useClaimedPorts.ts";
+import { FIRST_PORT } from "../constants/FIRST_PORT.ts";
+import { LAST_PORT } from "../constants/LAST_PORT.ts";
+import { portClaimsDirectory } from "./portClaimsDirectory.ts";
 
 /**
  * A port on which nothing listens, for a server the caller starts. No other
@@ -35,10 +16,11 @@ process.once("exit", () => {
  * @returns The port.
  */
 export async function findFreePort(): Promise<number> {
-  mkdirSync(CLAIMS, { recursive: true });
+  mkdirSync(portClaimsDirectory(), { recursive: true });
   for (let tried = 0; tried <= LAST_PORT - FIRST_PORT; tried += 1) {
-    const port = state.next;
-    state.next = port === LAST_PORT ? FIRST_PORT : port + 1;
+    const ports = useClaimedPorts();
+    const port = ports.next;
+    ports.next = port === LAST_PORT ? FIRST_PORT : port + 1;
     // A claimed port on which something else listens stays claimed, so it is not tried again.
     if (claim(port) && (await isBindable(port))) return port;
   }
@@ -47,7 +29,7 @@ export async function findFreePort(): Promise<number> {
 
 /** Claims a port for this process, unless a running process holds it. */
 function claim(port: number): boolean {
-  const file = join(CLAIMS, String(port));
+  const file = join(portClaimsDirectory(), String(port));
   if (create(file)) return remember(port);
   if (isHeld(ownerOf(file))) return false;
   // The claim of a process that ended without releasing it. Moving it is atomic, so only one process takes it over.
@@ -70,7 +52,7 @@ function create(file: string): boolean {
 
 /** Records a claimed port, to release it at exit. */
 function remember(port: number): true {
-  state.claimed.add(port);
+  useClaimedPorts().claimed.add(port);
   return true;
 }
 

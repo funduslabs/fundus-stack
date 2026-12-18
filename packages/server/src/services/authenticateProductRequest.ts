@@ -13,7 +13,7 @@ const UNAUTHENTICATED: RequestError = {
   code: "unauthenticated",
   detail: "A valid platform JWT is required.",
   headers: { "www-authenticate": "Bearer" },
-};
+} as const;
 
 /**
  * Lets only requests with a valid platform JWT into a product (ADR G-0011

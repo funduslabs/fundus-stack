@@ -7,7 +7,7 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
   ">": "&gt;",
   '"': "&quot;",
   "'": "&#39;",
-};
+} as const;
 
 /**
  * The HTML error page of a browser endpoint (the OAuth authorization

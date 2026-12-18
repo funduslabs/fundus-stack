@@ -13,7 +13,7 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
 
 /** Request headers the proxy does not pass on. */
-const DROPPED_REQUEST_HEADERS = new Set([
+const DROPPED_REQUEST_HEADERS: readonly string[] = [
   "host",
   "cookie",
   "authorization",
@@ -30,7 +30,7 @@ const DROPPED_REQUEST_HEADERS = new Set([
   "x-forwarded-for",
   "x-forwarded-host",
   "x-forwarded-proto",
-]);
+] as const;
 
 /**
  * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): a path
@@ -83,7 +83,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<IResult<void,
   const target = new URL(`${state.productUrl.replace(/\/+$/u, "")}${input.path}${input.url.search}`);
   const headers: Record<string, string | string[]> = {};
   for (const [name, value] of Object.entries(input.request.headers)) {
-    if (value !== undefined && !DROPPED_REQUEST_HEADERS.has(name)) headers[name] = value;
+    if (value !== undefined && !DROPPED_REQUEST_HEADERS.includes(name)) headers[name] = value;
   }
   headers["authorization"] = `Bearer ${jwt.value}`;
   headers["traceparent"] = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
