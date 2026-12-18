@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.18.1
+
+### Patch Changes
+
+- 2fc5dd9: The source files lie in the folders of 07 Code style § 7.2 (`constants/`, `interfaces/`, `schemas/`, `services/`), and the contract features in `contract/` instead of `src/contract/features/`. The public API, the subpath `./contract/*.feature` included, is unchanged.
+- 6b23679: The fake platform and its steps are split into files of one export each, none over 200 lines (07 Code style § 7.3). The public API and the behaviour are unchanged.
+
 ## 0.18.0
 
 ### Minor Changes
