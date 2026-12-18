@@ -12,7 +12,7 @@
     "openapi:check": "pnpm openapi:export && git diff --exit-code -- openapi/v1.json && test -z \"$(git ls-files --others --exclude-standard -- openapi/v1.json)\"",
     "db:generate": "drizzle-kit generate && oxfmt migrations",
     "typecheck": "tsc --noEmit",
-    "test:features": "node scripts/resetCoverage.ts && cucumber-js && c8 report && node scripts/checkApiCoverage.ts && node scripts/checkContractCoverage.ts",
+    "test:features": "node scripts/resetCoverage.ts && node scripts/runFeatures.ts && node scripts/checkApiCoverage.ts && node scripts/checkContractCoverage.ts",
     "config:check": "node scripts/checkConfig.ts"
   },
   "dependencies": {
@@ -46,7 +46,6 @@
     "@types/node": "catalog:",
     "@types/nodemailer": "catalog:",
     "@types/react": "catalog:",
-    "c8": "catalog:",
     "drizzle-kit": "catalog:",
     "jsdom": "catalog:",
     "oxfmt": "catalog:",

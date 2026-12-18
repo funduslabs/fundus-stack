@@ -1,5 +1,6 @@
 import type { IMtlsFetch } from "@fundusstack/mtls";
-import type { ServiceProcess } from "@fundusstack/testing";
+import type { IServiceContainer } from "@fundusstack/testing";
+import type { StartedNetwork } from "testcontainers";
 import type { OtlpCollector } from "../../stubs/interfaces/OtlpCollector.ts";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
@@ -14,11 +15,13 @@ import type { TestIdentity } from "./TestIdentity.ts";
  */
 export interface TestEnvironment extends StartedContainers {
   /** The entry of the installation under test: `service-gateway` on the public port, which every request passes. */
-  readonly service: ServiceProcess;
+  readonly service: IServiceContainer;
   /** The way out of the gateway, on a port of its own that only services call. */
   readonly wayOutUrl: string;
+  /** The same way out, as the test process reaches it on its published port. */
+  readonly localWayOutUrl: string;
   /** `service-platform` behind the gateway, on a port of its own, reached over mutual TLS only. */
-  readonly platform: ServiceProcess;
+  readonly platform: IServiceContainer;
   /** The run's internal authority, with the certificates of the platform, the gateway and the stub product. */
   readonly certificates: InternalCertificates;
   /** A `fetch` over mutual TLS with the platform's certificate, as a service calls the way out or the stub product. */
@@ -41,8 +44,16 @@ export interface TestEnvironment extends StartedContainers {
   readonly configFile: string;
   /** Folder of the run's files: config files and service logs. */
   readonly runDirectory: string;
-  /** Folder where service processes write V8 coverage. */
-  readonly v8CoverageDirectory: string;
+  /** The network of the run, where the services' containers reach each other and the data stores by name. */
+  readonly network: StartedNetwork;
+  /**
+   * The networks of the proxies the services trust: the subnet of `network`,
+   * where the gateways are, and Docker's bridges (`172.16.0.0/12`), from whose
+   * gateway addresses the published ports' proxy connects.
+   */
+  readonly trustedNetworks: readonly string[];
+  /** The private address of this machine where the stubs of the run listen, reachable from the containers. */
+  readonly hostAddress: string;
   /** The harness operator and the operator pool. */
   readonly identity: TestIdentity;
 }

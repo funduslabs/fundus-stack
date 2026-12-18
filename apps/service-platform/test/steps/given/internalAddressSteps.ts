@@ -43,7 +43,7 @@ Given(
         ],
       }),
       runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+      network: environment.network,
     });
     await waitUntil(
       async () => {

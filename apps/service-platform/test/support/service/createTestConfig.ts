@@ -12,16 +12,21 @@ import { testProducts } from "./testProducts.ts";
  * address and the base domain on the test operator address and the port of the
  * service, the public scheme `http`, the PostgreSQL roles, SpiceDB and Mailpit
  * of the run, the harness operator and a pool of operator addresses for
- * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
- * has its own address), small rate limits, a longest token lifetime, the
+ * scenarios, `X-Forwarded-For` trusted from the run's network (every test
+ * client has its own address), the data stores by their names on that network, small rate limits, a longest token lifetime, the
  * test products (`testProducts`) served by the stub product, short
  * durations so that expiry, key rotation
  * and retries can be tested by waiting, response validation on, and,
  * when given, the Prometheus endpoint and an OTLP export every 200 ms.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
-  const { postgres } = input;
+  // The service runs in a container on the run's network, where the data stores have names of their own.
+  const postgres = { ...input.postgres, ...input.postgres.network };
   const database = input.database ?? postgres.database;
+  const smtp = input.mailpit.network ?? {
+    smtpHost: input.mailpit.smtpHost,
+    smtpPort: input.mailpit.smtpPort,
+  };
   return {
     platform: {
       logLevel: "info",
@@ -35,14 +40,17 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         url: postgresUrl({ endpoint: postgres, role: postgres.application, database }),
         ownerUrl: postgresUrl({ endpoint: postgres, role: postgres.owner, database }),
       },
-      spiceDb: { url: input.spiceDb.url, presharedKey: input.spiceDb.presharedKey },
-      http: { validateResponses: true, trustedProxies: ["127.0.0.1", "::1"] },
+      spiceDb: {
+        url: input.spiceDb.networkUrl ?? input.spiceDb.url,
+        presharedKey: input.spiceDb.presharedKey,
+      },
+      http: { validateResponses: true, trustedProxies: [...input.trustedNetworks, "127.0.0.1", "::1"] },
       ...(input.telemetry === undefined
         ? {}
         : {
             telemetry: {
               otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },
-              prometheus: { port: input.telemetry.prometheusPort, host: "127.0.0.1" },
+              prometheus: { port: input.telemetry.prometheusPort, host: "0.0.0.0" },
             },
           }),
       operators:
@@ -54,14 +62,11 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       mail: {
         from: "Fundus Test <no-reply@platform.test>",
         // nodemailer resolves host names through DNS, which does not know `localhost` everywhere.
-        smtp: {
-          host: input.mailpit.smtpHost.replace(/^localhost$/u, "127.0.0.1"),
-          port: input.mailpit.smtpPort,
-        },
+        smtp: { host: smtp.smtpHost.replace(/^localhost$/u, "127.0.0.1"), port: smtp.smtpPort },
       },
       mfa: { issuer: "Fundus Test" },
       keyManagement: { type: "file", active: "test", keys: { test: testMasterKeyFile() } },
-      valkey: { url: input.valkey.url },
+      valkey: { url: input.valkey.networkUrl ?? input.valkey.url },
       wayOut: { url: input.wayOutUrl },
       webhooks: { maxAttempts: 3, disableAfterFailures: 5, allowHttp: true },
       internalSubscribers: testInternalSubscribers(input.stubProduct.url),

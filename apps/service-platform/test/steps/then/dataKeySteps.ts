@@ -81,7 +81,7 @@ When(
         setting: { path: ["platform", "keyManagement"], value: { type: "file", active: "next", keys } },
       }),
       runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+      network: environment.network,
     });
   },
 );

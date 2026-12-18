@@ -15,6 +15,6 @@ export function testWayOut(input: {
   readonly port: number;
   readonly host?: string;
   readonly blockPrivateNetworks?: boolean;
-}): Readonly<Record<string, unknown>> {
+}): Readonly<Record<string, unknown>> & { readonly port: number } {
   return { clusterNetworks: [CLUSTER_NETWORK], blockedNetworks: [BLOCKED_NETWORK], ...input };
 }

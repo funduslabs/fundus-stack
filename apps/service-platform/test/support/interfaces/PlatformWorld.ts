@@ -1,5 +1,5 @@
 import type { Server } from "node:net";
-import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
+import type { HttpExchange, IServiceContainer, MailMessage } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
@@ -83,7 +83,7 @@ export interface PlatformWorld extends IWorld {
   /** Whether the scenario is tagged `@replica` and so may start service processes of its own. */
   startsReplicas: boolean;
   /** Extra service processes the scenario started, stopped after it. */
-  replicas: ServiceProcess[];
+  replicas: IServiceContainer[];
   /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
   hostServers: { readonly stop: () => Promise<void> }[];
   /** Mail servers of the scenario's own, closed after it. */

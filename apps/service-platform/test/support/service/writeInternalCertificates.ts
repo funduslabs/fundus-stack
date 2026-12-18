@@ -7,6 +7,8 @@ import {
   type ICertificateAuthority,
   type ICertificateUsage,
 } from "@fundusstack/mtls";
+import { privateAddressOfHost } from "../wayOut/privateAddressOfHost.ts";
+import { networkDomain } from "./networkDomain.ts";
 import type { InternalCertificates } from "../interfaces/InternalCertificates.ts";
 
 /** How long the certificates of a scenario are valid. */
@@ -56,7 +58,10 @@ export async function writeInternalCertificates(directory: string): Promise<Inte
   };
 }
 
-/** Issues a certificate for `localhost` and writes it and its key as `<name>.crt` and `<name>.key`. */
+/**
+ * Issues a certificate for `localhost`, every container of the run's network
+ * (`*.test.internal`) and the private address of this machine, where the
+ * stubs listen, and writes it and its key as `<name>.crt` and `<name>.key`. */
 async function writeIssued(input: {
   readonly authority: ICertificateAuthority;
   readonly directory: string;
@@ -67,7 +72,8 @@ async function writeIssued(input: {
     authority: input.authority,
     commonName: input.name,
     usages: input.usages,
-    dnsNames: ["localhost"],
+    dnsNames: ["localhost", `*.${networkDomain}`],
+    ipAddresses: [privateAddressOfHost(), "127.0.0.1"],
     validForMs: VALID_FOR_MS,
   });
   if (!issued.isOk) throw new Error(issued.error.detail);

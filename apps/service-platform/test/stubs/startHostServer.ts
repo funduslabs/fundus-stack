@@ -1,5 +1,6 @@
 import { createLogger } from "@fundusstack/core";
 import { staticServerConfigSchema, startStaticServer } from "@fundusstack/static-server";
+import { privateAddressOfHost } from "../support/wayOut/privateAddressOfHost.ts";
 
 /**
  * Starts the image of `app-platform` as the tests need it: the server of
@@ -22,7 +23,8 @@ export async function startHostServer(input: {
   const config = staticServerConfigSchema.parse({
     logLevel: "error",
     directory: input.directory,
-    host: "127.0.0.1",
+    // The private address of this machine, which the gateways' containers reach.
+    host: privateAddressOfHost(),
     fallback: "index.html",
     immutablePrefix: "/static/",
     ...(input.tls === undefined ? {} : { tls: input.tls }),
@@ -33,9 +35,8 @@ export async function startHostServer(input: {
     logger: createLogger({ level: "error", service: { name: "app-platform", version: "test" } }),
   });
   if (!server.isOk) throw new Error(server.error.detail);
-  const { port } = new URL(server.value.url);
   return {
-    url: input.tls === undefined ? server.value.url : `https://localhost:${port}`,
+    url: server.value.url,
     stop: server.value.close,
   };
 }

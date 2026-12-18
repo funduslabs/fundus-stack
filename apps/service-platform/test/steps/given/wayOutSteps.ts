@@ -102,15 +102,15 @@ Given("a gateway whose way out blocks private networks", async function (this: P
     appPlatformUrl: environment.hostServer.url,
     name: `private-${this.scenarioId}-gateway`,
     port: await findFreePort(),
-    platformPort: environment.platform.port,
-    platformUrl: `https://localhost:${environment.platform.port}`,
+    platformUrl: `https://${environment.platform.host}:${environment.platform.port}`,
     tls: internalTlsOf(environment.runDirectory).gateway,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort, blockPrivateNetworks: true }),
-    valkeyUrl: environment.valkey.url,
+    valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
+    trustedNetworks: environment.trustedNetworks,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
+    network: environment.network,
   });
   this.replicas.push(gateway);
   await waitForReadiness(gateway.port);

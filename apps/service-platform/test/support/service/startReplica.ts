@@ -1,5 +1,5 @@
 import { ok } from "node:assert/strict";
-import type { ServiceProcess } from "@fundusstack/testing";
+import type { IServiceContainer } from "@fundusstack/testing";
 import type { PlatformProcessInput } from "../interfaces/PlatformProcessInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { REPLICA_TAG } from "../replicaTag.ts";
@@ -13,7 +13,7 @@ import { startService } from "./startService.ts";
 export async function startReplica(
   world: PlatformWorld,
   input: PlatformProcessInput,
-): Promise<ServiceProcess> {
+): Promise<IServiceContainer> {
   ok(world.startsReplicas, `A scenario that starts a replica needs the tag ${REPLICA_TAG}.`);
   const replica = await startService(input);
   world.replicas.push(replica);

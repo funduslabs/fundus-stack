@@ -1,28 +1,29 @@
-import { type ServiceProcess, startServiceProcess } from "@fundusstack/testing";
-import { appDirectory } from "../appDirectory.ts";
+import { type IServiceContainer, startServiceContainer } from "@fundusstack/testing";
 import { join } from "node:path";
+import { filesOfConfig } from "./filesOfConfig.ts";
+import { imageOf } from "./imageOf.ts";
 import { internalDirectoryOf } from "./internalDirectoryOf.ts";
+import { networkDomain } from "./networkDomain.ts";
 import type { PlatformProcessInput } from "../interfaces/PlatformProcessInput.ts";
-import { serviceEntry } from "./serviceEntry.ts";
 
 /**
- * Starts service-platform as a real process from its build output, in its
- * app folder with the test config, trusting
- * the run's internal authority, and waits until it is live.
+ * Starts a container of the run's image of service-platform on the run's
+ * network with the test config and the files it names, trusting the run's
+ * internal authority, and waits until it is live.
  */
-export function startService(input: PlatformProcessInput): Promise<ServiceProcess> {
-  return startServiceProcess({
-    entry: serviceEntry,
-    workingDirectory: appDirectory,
+export function startService(input: PlatformProcessInput): Promise<IServiceContainer> {
+  const authorityFile = join(internalDirectoryOf(input.runDirectory), "ca.crt");
+  return startServiceContainer({
+    image: imageOf("platform"),
+    network: input.network,
     port: input.port,
-    environment: {
-      FUNDUS_CONFIG: input.configFile,
-      NODE_EXTRA_CA_CERTS: join(internalDirectoryOf(input.runDirectory), "ca.crt"),
-    },
+    ...(input.extraPorts === undefined ? {} : { extraPorts: input.extraPorts }),
+    environment: { FUNDUS_CONFIG: input.configFile, NODE_EXTRA_CA_CERTS: authorityFile },
+    files: [...filesOfConfig(input.configFile), authorityFile],
     runDirectory: input.runDirectory,
     livenessPath: "/api/platform/v1/health/live",
-    v8CoverageDirectory: input.v8CoverageDirectory,
-    ...(input.name === undefined ? {} : { name: input.name }),
+    domain: networkDomain,
+    name: input.name ?? "service",
     ...(input.isTls === true ? { isTls: true } : {}),
   });
 }
