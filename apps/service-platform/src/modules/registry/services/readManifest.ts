@@ -6,6 +6,8 @@ import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
+import { SERVICE_BUILD } from "../../../constants/SERVICE_BUILD.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** A JSON media type: `application/json` or `…+json`, with any parameters. */
 const JSON_CONTENT_TYPE_PATTERN = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/iu;
@@ -46,7 +48,7 @@ export async function readManifest(
       reason: `the manifest is invalid: ${problems.slice(0, LISTED_PROBLEMS).join("; ")}`,
     };
   }
-  const mismatch = manifestMismatchOf(product, validated.value, context.build.version);
+  const mismatch = manifestMismatchOf(product, validated.value, SERVICE_BUILD.version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
   return { status: "available", manifest: validated.value };
 }
@@ -77,6 +79,6 @@ function request(context: ApplicationContext, url: string): Promise<Response> {
   return context.internalFetch(url, {
     headers: { accept: "application/json" },
     redirect: "manual",
-    signal: AbortSignal.timeout(context.config.durations.manifestTimeout),
+    signal: AbortSignal.timeout(usePlatformConfig().durations.manifestTimeout),
   });
 }

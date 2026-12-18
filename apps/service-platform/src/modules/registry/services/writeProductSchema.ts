@@ -11,6 +11,7 @@ import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Writes the SpiceDB schema composed for the products, when it differs
@@ -54,7 +55,7 @@ async function writeChanged(
   products: readonly RegisteredProduct[],
 ): Promise<IResult<void, RequestError>> {
   const schema = schemaOf(products);
-  if (schema === context.registry.schema) return ok(undefined);
+  if (schema === useProductRegistry().schema) return ok(undefined);
   const retired = await deleteRetiredRelationships(context);
   if (!retired.isOk) return retired;
   const grants = await deleteNonPersonGrants(context, products);
@@ -64,7 +65,7 @@ async function writeChanged(
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   const relationships = updates.length > 0 ? await writeRelationships(context, { updates }) : ok("");
   if (!relationships.isOk) return err(spiceDbFailure(relationships.error));
-  context.registry.schema = schema;
+  useProductRegistry().schema = schema;
   return ok(undefined);
 }
 

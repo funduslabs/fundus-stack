@@ -13,6 +13,8 @@ import { enableProducts } from "./enableProducts.ts";
 import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
 import { queueServiceGrants } from "./queueServiceGrants.ts";
 import { relationshipsOfProducts } from "./relationshipsOfProducts.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /** The actor of the events of what the platform enables at its start. */
 const START_ACTOR = { type: "system" } as const;
@@ -56,7 +58,7 @@ export async function syncEnabledProducts(
   context: ApplicationContext,
   input: SyncEnabledProductsInput,
 ): Promise<IResult<void, RequestError>> {
-  const found = await relationshipsOfProducts(context, context.registry.products);
+  const found = await relationshipsOfProducts(context, useProductRegistry().products);
   if (!found.isOk) return found;
   const queue = [...input.tenantIds];
   const worker = async (): Promise<IResult<void, RequestError>> => {
@@ -83,9 +85,9 @@ async function syncTenant(
   input: SyncEnabledProductsInput & { readonly held: ReadonlySet<string> | undefined },
 ): Promise<void> {
   if (!(await input.isTenantChangeable(transaction))) return;
-  const installed = context.registry.products.map((product) => product.slug);
+  const installed = useProductRegistry().products.map((product) => product.slug);
   await lockTenantProducts(transaction);
-  if (context.config.operators.length === 0) {
+  if (usePlatformConfig().operators.length === 0) {
     await enableProducts(transaction, { products: installed, actor: START_ACTOR });
   }
   const rows = await findEnabledProducts(transaction);

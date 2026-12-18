@@ -5,6 +5,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
+import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Every installed product with whether it is enabled for the organization.
@@ -20,5 +21,5 @@ export async function productViewsOf(context: RequestContext): Promise<IResult<P
     work: (transaction) => findEnabledProducts(transaction),
   });
   const slugs = new Set(enabled.map((row) => row.product));
-  return ok(context.registry.products.map((product) => ({ product, enabled: slugs.has(product.slug) })));
+  return ok(useProductRegistry().products.map((product) => ({ product, enabled: slugs.has(product.slug) })));
 }
