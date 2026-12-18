@@ -1,5 +1,5 @@
 import { jsonApiAccept, signalOption } from "@fundusstack/api-client";
-import { readResource } from "../http/platformJsonApi.ts";
+import { readResource } from "../http/readResource.ts";
 import type { CertificateAuthority } from "../interfaces/CertificateAuthority.ts";
 import type { CertificateAuthorityResource } from "../interfaces/CertificateAuthorityResource.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";

@@ -1,6 +1,7 @@
 import { jsonApiAccept, signalOption } from "@fundusstack/api-client";
 import { err, ok } from "@fundusstack/core";
-import { malformedAnswer, readResource } from "../http/platformJsonApi.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
+import { readResource } from "../http/readResource.ts";
 import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
 import type { DeletionConfirmationsResource } from "../interfaces/DeletionConfirmationsResource.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";

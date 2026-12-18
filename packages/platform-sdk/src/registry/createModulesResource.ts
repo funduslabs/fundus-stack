@@ -1,5 +1,7 @@
 import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
-import { listOperations, readResourcePage, toResource } from "../http/platformJsonApi.ts";
+import { listOperations } from "../http/listOperations.ts";
+import { readResourcePage } from "../http/readResourcePage.ts";
+import { toResource } from "../http/toResource.ts";
 import type { Module } from "../interfaces/Module.ts";
 import type { ModulesResource } from "../interfaces/ModulesResource.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";

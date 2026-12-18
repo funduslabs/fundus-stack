@@ -2,15 +2,13 @@ import { type ApiError, jsonApiAccept } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../http/platformError.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
-import {
-  answerOf,
-  malformedAnswer,
-  readDocument,
-  readPages,
-  readResourcePage,
-  toPlatformError,
-  toResource,
-} from "../http/platformJsonApi.ts";
+import { answerOf } from "../http/answerOf.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
+import { readPlatformDocument } from "../http/readPlatformDocument.ts";
+import { readPages } from "../http/readPages.ts";
+import { readResourcePage } from "../http/readResourcePage.ts";
+import { toPlatformError } from "../http/toPlatformError.ts";
+import { toResource } from "../http/toResource.ts";
 import { jsonApiContent } from "../http/jsonApiContent.ts";
 import { readZedToken } from "../http/readZedToken.ts";
 import type { AuthzResource } from "../interfaces/AuthzResource.ts";
@@ -53,7 +51,7 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
       permission,
       ...(subject === undefined ? {} : { subject }),
     }));
-    const results = await readDocument(
+    const results = await readPlatformDocument(
       () =>
         aboutSubjects
           ? api.POST("/api/platform/v1/authz/subject-evaluations", {

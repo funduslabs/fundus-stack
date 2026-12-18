@@ -1,7 +1,7 @@
 import type { ApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
-import { malformedAnswer } from "./platformJsonApi.ts";
+import { malformedAnswer } from "./malformedAnswer.ts";
 
 /** A resource identifier of a `relationships/roles` or `/permissions` answer as a `DirectAssignment`. */
 export function toDirectAssignment(

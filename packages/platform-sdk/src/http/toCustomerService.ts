@@ -1,7 +1,7 @@
 import type { ApiError } from "@fundusstack/api-client";
 import { type IResult, ok } from "@fundusstack/core";
 import type { CustomerService } from "../interfaces/CustomerService.ts";
-import { toResource } from "./platformJsonApi.ts";
+import { toResource } from "./toResource.ts";
 
 /** A customer service with the id of its `serviceAccount` relationship. */
 export function toCustomerService(value: unknown, operation: string): IResult<CustomerService, ApiError> {

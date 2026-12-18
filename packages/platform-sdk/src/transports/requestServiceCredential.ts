@@ -1,7 +1,7 @@
 import type { ApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../http/platformError.ts";
-import { answerOf } from "../http/platformJsonApi.ts";
+import { answerOf } from "../http/answerOf.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
 import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";

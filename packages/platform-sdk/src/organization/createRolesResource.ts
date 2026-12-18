@@ -6,13 +6,11 @@ import {
   type RequestOptions,
   signalOption,
 } from "@fundusstack/api-client";
-import {
-  listOperations,
-  readPages,
-  readResource,
-  readResourcePage,
-  toResource,
-} from "../http/platformJsonApi.ts";
+import { listOperations } from "../http/listOperations.ts";
+import { readPages } from "../http/readPages.ts";
+import { readResource } from "../http/readResource.ts";
+import { readResourcePage } from "../http/readResourcePage.ts";
+import { toResource } from "../http/toResource.ts";
 import { requireId } from "../http/requireId.ts";
 import { toAssignee } from "../http/toAssignee.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";

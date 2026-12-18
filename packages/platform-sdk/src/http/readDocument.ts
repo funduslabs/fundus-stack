@@ -1,4 +1,6 @@
-import { answerOf, malformedAnswer, toPlatformError } from "./platformJsonApi.ts";
+import { answerOf } from "./answerOf.ts";
+import { malformedAnswer } from "./malformedAnswer.ts";
+import { toPlatformError } from "./toPlatformError.ts";
 import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 
