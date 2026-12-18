@@ -1,7 +1,9 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 import type { PseudonymSql } from "./interfaces/PseudonymSql.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { checkNotPurged } from "./services/checkNotPurged.ts";
+import { keyVersionsOf } from "./services/keyVersionsOf.ts";
 
 /**
  * The tenant's active key versions, read `FOR SHARE` so a rotation cannot
@@ -25,19 +27,4 @@ export async function activeKeyVersions(
   }
   const notPurged = checkNotPurged(row);
   return notPurged.isOk ? ok(keyVersionsOf(row)) : notPurged;
-}
-
-/** A key versions row as `KeyVersions`. */
-export function keyVersionsOf(row: Readonly<Record<string, unknown>> | undefined): KeyVersions {
-  const current = Number(row?.["current_version"]);
-  const previous = row?.["previous_version"];
-  return previous === null || previous === undefined ? { current } : { current, previous: Number(previous) };
-}
-
-/** Throws `tenant_purged` (409) while a tenant purge has not finished. */
-export function checkNotPurged(
-  row: Readonly<Record<string, unknown>> | undefined,
-): IResult<void, IError<"tenant_purged">> {
-  if (row?.["purged_at"] === null || row?.["purged_at"] === undefined) return ok(undefined);
-  return err({ code: "tenant_purged", detail: "The tenant's pseudonymization data is being purged." });
 }

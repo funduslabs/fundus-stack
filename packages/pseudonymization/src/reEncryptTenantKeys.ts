@@ -3,7 +3,7 @@ import { reEncryptSecret } from "@fundusstack/secrets";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { SqlPseudonymKeysInput } from "./interfaces/SqlPseudonymKeysInput.ts";
 import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
-import { namesOf } from "./tableNamesOf.ts";
+import { namesOf } from "./services/namesOf.ts";
 import { tenantKeyAssociatedData } from "./tenantKeyAssociatedData.ts";
 
 /** `SqlPseudonymKeys.reEncryptKeys`: moves the stored keys of a tenant to its active data key. */

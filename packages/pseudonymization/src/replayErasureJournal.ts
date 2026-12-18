@@ -6,7 +6,7 @@ import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
-import { decryptSubject } from "./subjectCipher.ts";
+import { decryptSubject } from "./decryptSubject.ts";
 
 /** Mapping rows read per page. */
 const PAGE_SIZE = 500;

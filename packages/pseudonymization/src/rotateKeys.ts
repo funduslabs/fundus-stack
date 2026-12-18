@@ -1,5 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import { activeKeyVersions, keyVersionsOf } from "./activeKeyVersions.ts";
+import { activeKeyVersions } from "./activeKeyVersions.ts";
+import { keyVersionsOf } from "./services/keyVersionsOf.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyRotationProgress } from "./interfaces/KeyRotationProgress.ts";
 import type { RotateKeysInput } from "./interfaces/RotateKeysInput.ts";
@@ -7,7 +8,8 @@ import { lockSubject } from "./lockSubject.ts";
 import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
-import { decryptSubject, encryptSubject } from "./subjectCipher.ts";
+import { decryptSubject } from "./decryptSubject.ts";
+import { encryptSubject } from "./encryptSubject.ts";
 
 /** Default rows per step. */
 const DEFAULT_BATCH_SIZE = 100;

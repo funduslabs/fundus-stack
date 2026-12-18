@@ -1,5 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import { checkNotPurged, keyVersionsOf } from "./activeKeyVersions.ts";
+import { checkNotPurged } from "./services/checkNotPurged.ts";
+import { keyVersionsOf } from "./services/keyVersionsOf.ts";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 
 /**

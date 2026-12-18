@@ -1,6 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { PseudonymMigrationInput } from "./interfaces/PseudonymMigrationInput.ts";
-import { checkName, tableNamesOf } from "./tableNamesOf.ts";
+import { checkName } from "./services/checkName.ts";
+import { tableNamesOf } from "./tableNamesOf.ts";
 import { tenantIsolationSql } from "./tenantIsolationSql.ts";
 
 /**

@@ -1,13 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import { checkNotPurged } from "./activeKeyVersions.ts";
+import { checkNotPurged } from "./services/checkNotPurged.ts";
 import { checkKeyVersion } from "./checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { findTenantKey } from "./findTenantKey.ts";
 import { insertTenantKey } from "./insertTenantKey.ts";
 import type { ImportPseudonymKeyInput } from "./interfaces/ImportPseudonymKeyInput.ts";
 import type { SqlPseudonymKeysInput } from "./interfaces/SqlPseudonymKeysInput.ts";
-import { namesOf } from "./tableNamesOf.ts";
+import { namesOf } from "./services/namesOf.ts";
 
 /** Bytes of a tenant key. */
 const KEY_BYTES = 32;
