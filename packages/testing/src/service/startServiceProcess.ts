@@ -11,10 +11,21 @@ import { stopProcess } from "./stopProcess.ts";
 const START_TIMEOUT_MS = 30_000;
 
 /**
+ * A module the service imports first that ends it once the process that
+ * started it is gone. A test run that is killed cannot stop its services,
+ * and they would keep dialling the ports of the run, which `findFreePort`
+ * hands to the next run.
+ */
+const EXIT_WITH_PARENT = `data:text/javascript,${encodeURIComponent(
+  "const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) process.exit(1); }, 1000).unref();",
+)}`;
+
+/**
  * Starts a service as a real process from its build output (ADR G-0013
  * §3.3), with its logs in a file, source maps and V8 coverage on, and
  * waits until `/health/live` answers `200`. Fails with the log when it
- * exits early or does not become live.
+ * exits early or does not become live. The process ends by itself when the
+ * caller's process is gone.
  */
 export async function startServiceProcess(input: ServiceProcessInput): Promise<ServiceProcess> {
   if (!existsSync(input.entry))
@@ -28,7 +39,7 @@ export async function startServiceProcess(input: ServiceProcessInput): Promise<S
       ...input.environment,
       PORT: String(input.port),
       NODE_V8_COVERAGE: input.v8CoverageDirectory,
-      NODE_OPTIONS: "--enable-source-maps",
+      NODE_OPTIONS: `--enable-source-maps --import=${EXIT_WITH_PARENT}`,
     },
     stdio: ["ignore", log, log],
   });
