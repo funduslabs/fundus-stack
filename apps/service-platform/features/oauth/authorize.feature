@@ -27,7 +27,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect has the parameter "authorization"
     And the response matches the documented schema
 
-  Scenario: A remembered consent goes straight back with a code, state and iss
+  Scenario: A remembered consent goes straight back with a code, state and iss, which the application redeems
     Given "alice" signed in to the application "mcp" with the scope "openid email" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&state=s%20%2B1" to tenant "acme"
     Then the response status is 302
@@ -35,6 +35,15 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect has the parameter "code"
     And the redirect parameter "state" is "s +1"
     And the redirect parameter "iss" is "http://{acme.host}/"
+    Given I remember the redirect parameter "code" as "code"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the response has the value "/access_token"
 
   Scenario: prompt=consent asks again
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"

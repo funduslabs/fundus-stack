@@ -54,6 +54,7 @@ Feature: Enrol an authenticator app during sign-in
       """
     And I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/verify-mfa" to tenant "acme"
     And the response status is 200
+    And the response has the value "/meta/secret/9"
     And I send GET "/api/platform/v1/auth/me" to tenant "acme"
     And I remember the response value "/data/id" as "bobId"
     When I send GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"

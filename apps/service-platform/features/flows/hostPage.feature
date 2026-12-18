@@ -6,7 +6,9 @@ Feature: The host page on the tenant origin
   allows scripts, styles and connections of the tenant origin only. Style
   elements that libraries add at runtime need the nonce the page carries; a
   fresh one for every answer. The router of the host handles the path. The
-  API keeps its JSON answers.
+  API keeps its JSON answers. One scenario signs in with Chromium (Playwright)
+  to see that the built host runs under the policy; the screens themselves are
+  module tests of `app-platform`.
 
   Background:
     Given a tenant "acme"
@@ -76,3 +78,11 @@ Feature: The host page on the tenant origin
     Given the request header "Host" is "nobody-{scenario}.platform.test"
     When I send GET "/notes"
     Then the response status is 404
+
+  Scenario: The sign-in and the console run under the policy in a real browser
+    Given an organization "globex" with the owner "gina"
+    When "gina" opens "/" of tenant "globex" in a real browser
+    Then the real browser shows the heading "Sign in to Fundus"
+    When "gina" signs in with the code from the email in the real browser
+    Then the real browser shows the heading "Welcome, gina"
+    And the real browser reported no Content Security Policy violation

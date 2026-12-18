@@ -47,6 +47,8 @@ Feature: Block or unblock an application
     And the webhook receiver receives a delivery of "platform.application.unblocked"
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"
     Then the response lists 0 resources
+    When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
+    Then the response status is 401
 
   Scenario: The same status changes nothing
     Given the request header "If-Match" is "*"
