@@ -4,6 +4,7 @@ import type { RequestError } from "@fundusstack/server";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { SignTenantClientCertificateInput } from "../../../interfaces/SignTenantClientCertificateInput.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Signs the gateway's request for a client certificate of a tenant with
@@ -24,7 +25,7 @@ export async function signTenantClientCertificate(
     commonName: `tenant ${input.tenantId}`,
     uris: [`urn:fundus:tenant:${input.tenantId}`],
     usages: ["client"],
-    validForMs: context.config.durations.tenantClientCertificate,
+    validForMs: usePlatformConfig().durations.tenantClientCertificate,
   });
   if (!signed.isOk) return err({ code: "invalid_request", detail: signed.error.detail, cause: signed.error });
   return ok(signed.value.certificate);
