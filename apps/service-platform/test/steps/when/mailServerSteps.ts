@@ -3,7 +3,7 @@
  * with another mail server.
  */
 import { Given } from "@cucumber/cucumber";
-import { startRefusingMailServer } from "../../stubs/startRefusingMailServer.ts";
+import { startMailpit } from "@fundusstack/testing";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
 
@@ -11,13 +11,23 @@ Given(
   "the requests of the scenario go to a replica whose mail server refuses every recipient",
   { timeout: 60_000 },
   async function (this: PlatformWorld) {
-    const mailServer = await startRefusingMailServer();
-    this.mailServers.push(mailServer.server);
+    const mailServer = await startMailpit({
+      network: this.environment.network,
+      name: `refusing-mailpit-${this.scenarioId}`,
+      refusesRecipients: true,
+    });
+    this.mailServers.push(mailServer.container);
     await startReplicaBehindGateway(this, {
       name: `refused-mail-${this.scenarioId}`,
       config: {
         settings: [
-          { path: ["platform", "mail", "smtp"], value: { host: mailServer.host, port: mailServer.port } },
+          {
+            path: ["platform", "mail", "smtp"],
+            value: {
+              host: mailServer.endpoint.network?.smtpHost,
+              port: mailServer.endpoint.network?.smtpPort,
+            },
+          },
         ],
       },
     });

@@ -1,5 +1,4 @@
 import { useDatabase } from "@fundusstack/testing";
-import { closeServer } from "../stubs/closeServer.ts";
 import { claimOutboxAtCommit } from "./database/claimOutboxAtCommit.ts";
 import { restoreOperators } from "./identity/restoreOperators.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
@@ -27,9 +26,8 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
     operation: "touch",
     relationships: world.removedRelationships,
   });
-  await Promise.all(world.jwksServers.map((jwks) => closeServer(jwks.server)));
-  // Their clients, the stopped replicas, are gone, so no connection keeps them open.
-  for (const server of world.mailServers) server.close();
+  await Promise.all(world.jwksServers.map((jwks) => jwks.container.stop()));
+  await Promise.all(world.mailServers.map((server) => server.stop()));
   if (world.operatorsReconfigured) {
     await restoreOperators(world.environment, { resetHarness: world.harnessOperatorErased });
   }

@@ -17,9 +17,9 @@ import { requireTenant } from "../../support/requireTenant.ts";
 import { internalTlsOf } from "../../support/service/internalTlsOf.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
-import { privateAddressOfHost } from "../../support/wayOut/privateAddressOfHost.ts";
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
-import { startTargetServer } from "../../stubs/startTargetServer.ts";
+import { startTargetServer } from "../../support/containers/startTargetServer.ts";
+import { hostOf } from "../../support/service/hostOf.ts";
 
 Given(
   "the service {string} holds a JWT for {string} of {string}",
@@ -53,7 +53,10 @@ function remember(world: PlatformWorld, server: Awaited<ReturnType<typeof startT
 }
 
 Given("a server of a customer at a private address", async function (this: PlatformWorld) {
-  remember(this, await startTargetServer({ address: privateAddressOfHost() }));
+  remember(
+    this,
+    await startTargetServer({ name: `target-${this.scenarioId}`, network: this.environment.network }),
+  );
 });
 
 Given(
@@ -69,14 +72,14 @@ Given(
         }),
       { timeoutMs: 15_000, description: `the authority of tenant ${tenantId}` },
     );
-    const address = privateAddressOfHost();
+    const name = `target-${this.scenarioId}`;
     const validForMs = 86_400_000;
     const authority = await createCertificateAuthority({ commonName: "Public", validForMs });
     const issued = await issueCertificate({
       authority,
       commonName: "customer",
       usages: ["server"],
-      ipAddresses: [address],
+      dnsNames: [hostOf(name)],
       validForMs,
     });
     ok(issued.isOk, "No certificate for the customer's server.");
@@ -84,14 +87,8 @@ Given(
     ok(key.isOk, "No key for the customer's server.");
     this.publicAuthorityFile = join(this.environment.runDirectory, `public-${this.scenarioId}.crt`);
     writeFileSync(this.publicAuthorityFile, authority.certificate);
-    const tls = {
-      cert: issued.value.certificate,
-      key: key.value,
-      ca: trusted,
-      requestCert: true,
-      rejectUnauthorized: true,
-    };
-    remember(this, await startTargetServer({ address, tls }));
+    const tls = { certificate: issued.value.certificate, key: key.value, authority: trusted };
+    remember(this, await startTargetServer({ name, network: this.environment.network, tls }));
   },
 );
 

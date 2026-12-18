@@ -1,9 +1,9 @@
-import type { Server } from "node:http";
+import type { StartedTestContainer } from "testcontainers";
 
-/** An HTTP server that serves the public keys of one application. */
+/** A server in a container that serves the public keys of one application. */
 export interface JwksServer {
-  /** URL of the JWKS. */
+  /** URL of the JWKS on the run's network. */
   readonly url: string;
-  /** The server, closed after the scenario. */
-  readonly server: Server;
+  /** The container, stopped after the scenario. */
+  readonly container: StartedTestContainer;
 }

@@ -1,4 +1,3 @@
-import type { Server } from "node:net";
 import type { HttpExchange, IServiceContainer, MailMessage } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
@@ -19,8 +18,8 @@ import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 import type { InternalCertificates } from "./InternalCertificates.ts";
 import type { ServiceTls } from "./ServiceTls.ts";
-import type { CustomerServer } from "../../stubs/interfaces/CustomerServer.ts";
-import type { TargetServer } from "../../stubs/interfaces/TargetServer.ts";
+import type { CustomerServer } from "./CustomerServer.ts";
+import type { TargetServer } from "./TargetServer.ts";
 import type { ICreateWayOutFetchArgs } from "@fundusstack/server";
 
 /**
@@ -86,8 +85,8 @@ export interface PlatformWorld extends IWorld {
   replicas: IServiceContainer[];
   /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
   hostServers: { readonly stop: () => Promise<void> }[];
-  /** Mail servers of the scenario's own, closed after it. */
-  mailServers: Server[];
+  /** Mail servers of the scenario's own (Mailpit containers), stopped after it. */
+  mailServers: StartedTestContainer[];
   /** The config file of the self-hosted installation the scenario started. */
   installationConfigFile?: string;
   /** How the last server command ended. */
@@ -103,7 +102,7 @@ export interface PlatformWorld extends IWorld {
   /** A server of a customer service on every address of this machine, loopback included, which the gateway must never reach. */
   internalCustomerServer?: CustomerServer;
   /** A server at a private address that closes every connection: a target the gateway cannot reach. */
-  closingServer?: Server;
+  closingServer?: StartedTestContainer;
   /** The internal authority of a scenario whose platform and gateway connect over mutual TLS, and the port of that platform. */
   internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
   /** The server of a customer that the scenario calls through the way out, closed after it. */

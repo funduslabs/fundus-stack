@@ -18,7 +18,7 @@ Feature: Log entries of a failed request
     Then the response status is 201
     And the replica logs "invitation mail failed" once at the level "error" with the caller "alice" of the organization "acme"
     And the log of the replica does not contain "carol.{scenario}@mail.test"
-    And the log of the replica does not contain "Recipient address rejected"
+    And the log of the replica does not contain "Chaos recipient error"
 
   Scenario: The gateway names the caller of a product call that fails
     Given the product "notes" is enabled for the organization "acme"

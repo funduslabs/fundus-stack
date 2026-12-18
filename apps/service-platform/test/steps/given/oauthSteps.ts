@@ -7,7 +7,7 @@ import { type CryptoKey, importJWK } from "jose";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { authorizeThroughApi } from "../../support/oauth/authorizeThroughApi.ts";
 import { blockApplicationThroughApi } from "../../support/oauth/blockApplicationThroughApi.ts";
-import { startJwksServer } from "../../stubs/startJwksServer.ts";
+import { startJwksServer } from "../../support/containers/startJwksServer.ts";
 import { createClientKey } from "../../support/oauth/createClientKey.ts";
 import { signClientAssertion } from "../../support/oauth/signClientAssertion.ts";
 import { createPkceVerifier } from "../../support/oauth/createPkceVerifier.ts";
@@ -44,7 +44,11 @@ Given(
   async function (this: PlatformWorld, name: string, tenant: string) {
     const key = await createClientKey();
     this.clientKeys.set(name, key);
-    const jwks = await startJwksServer([key.publicJwk]);
+    const jwks = await startJwksServer({
+      keys: [key.publicJwk],
+      name: `jwks-${this.scenarioId}-${this.jwksServers.length}`,
+      network: this.environment.network,
+    });
     this.jwksServers.push(jwks);
     const keys = { jwks_uri: jwks.url };
     await registerApplicationThroughApi(this, { name, tenant, authMethod: "private_key_jwt", keys });
