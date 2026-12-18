@@ -13,6 +13,7 @@ import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSub
 import { updateSession } from "../repositories/updateSession.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { sql } from "drizzle-orm";
 
 /** `reason` of the sessions the reset revokes. */
 const SESSION_REASON = "operator_access_reset";
@@ -65,7 +66,10 @@ async function revokeSessionsOf(
   operatorId: string,
 ): Promise<IResult<number, RequestError>> {
   const now = new Date();
-  const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId: operatorId, createdUntil: now });
+  const sessions = await lockOpenSessionsOfSubject(transaction, {
+    subjectId: operatorId,
+    createdUntil: sql`now()`,
+  });
   const revocable = sessions.filter((session) => session.expiresAt > now);
   for (const session of revocable) {
     const revoked = await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });

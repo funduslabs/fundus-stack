@@ -3,6 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { revokeServiceAccountTokensOfTenant } from "../repositories/revokeServiceAccountTokensOfTenant.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /**
  * Outbox consumer of a new address of a tenant: revokes the access tokens its
@@ -14,7 +15,7 @@ export const revokeServiceAccountTokensOfMovedTenant: EventConsumer = async (con
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: (transaction) =>
-      revokeServiceAccountTokensOfTenant(transaction, { createdUntil: new Date(event.occurredAt) }),
+      revokeServiceAccountTokensOfTenant(transaction, { createdUntil: eventCutoffOf(event) }),
   });
   return ok(undefined);
 };

@@ -9,6 +9,7 @@ import { listOperatorSubjectIds } from "../repositories/listOperatorSubjectIds.t
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { pseudonymiseSessionRows } from "../repositories/pseudonymiseSessionRows.ts";
 import { updateSession } from "../repositories/updateSession.ts";
+import { sql } from "drizzle-orm";
 
 /**
  * Erases what the identity module knows about every operator that is no
@@ -44,7 +45,7 @@ async function revokeOperatorSessions(
   subjectId: string,
 ): Promise<IResult<void, RequestError>> {
   const now = new Date();
-  const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId, createdUntil: now });
+  const sessions = await lockOpenSessionsOfSubject(transaction, { subjectId, createdUntil: sql`now()` });
   for (const session of sessions) {
     const revoked = await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: now } });
     if (!revoked.isOk) return revoked;

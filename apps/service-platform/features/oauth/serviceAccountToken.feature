@@ -222,6 +222,39 @@ Feature: Service accounts sign in with client credentials
     And "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
 
+  Scenario: A secret and token created right before the suspension end with it
+    The end of the credentials is decided on the database's clock alone, so a
+    credential created a moment before the suspension never counts as created
+    after it, however the clocks of the replicas and the database differ.
+    Given "alice" signed in the service account "robot" in "acme" with a new client secret
+    And the request header "If-Match" is "*"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "service-accounts", "id": "{robot.id}", "attributes": { "status": "suspended" } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
+    And the request header "If-Match" is "*"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "service-accounts", "id": "{robot.id}", "attributes": { "status": "active" } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
+    When 1 seconds pass
+    And "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
+    Then the response status is 401
+    Given I remember the HTTP Basic credentials of the service account "robot" as "basic"
+    And the request header "Authorization" is "{basic}"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=client_credentials
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+
   Scenario: An expired service account is refused
     Given I remember the time in 2 seconds as "soon"
     And the request header "If-Match" is "*"

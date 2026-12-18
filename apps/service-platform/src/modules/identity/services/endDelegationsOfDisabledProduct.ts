@@ -3,6 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /**
  * Outbox consumer of `platform.product.disabled`: ends every delegation to
@@ -23,7 +24,7 @@ export const endDelegationsOfDisabledProduct: EventConsumer = async (context, ev
     work: async (transaction) => {
       const ended = await deleteDelegationRows(transaction, {
         service: productId,
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       for (const delegation of ended) {
         await endDelegation(transaction, {

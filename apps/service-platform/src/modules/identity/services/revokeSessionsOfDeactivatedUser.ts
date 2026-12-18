@@ -4,6 +4,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /** The events that end a user's sessions, and the `reason` of their `platform.session.revoked`. */
 const REASONS: Readonly<Record<string, string>> = {
@@ -28,7 +29,7 @@ export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, ev
     work: async (transaction) => {
       const sessions = await lockOpenSessionsOfSubject(transaction, {
         subjectId: userId,
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       for (const session of sessions) {
         const revoked = await updateSession(transaction, {

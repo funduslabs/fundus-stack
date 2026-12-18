@@ -6,6 +6,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenSessionsOfTenant } from "../repositories/lockOpenSessionsOfTenant.ts";
 import { updateSession } from "../repositories/updateSession.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /**
  * Outbox consumer of the suspension of a tenant and of a new address of it:
@@ -24,7 +25,7 @@ export const revokeSessionsOfTenant: EventConsumer = async (context, event) => {
     tenantId: event.tenantId,
     work: async (transaction) => {
       const sessions = await lockOpenSessionsOfTenant(transaction, {
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       for (const session of sessions) {
         const revoked = await updateSession(transaction, {

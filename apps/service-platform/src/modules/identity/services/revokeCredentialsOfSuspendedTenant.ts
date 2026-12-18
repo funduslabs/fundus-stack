@@ -4,6 +4,7 @@ import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenCredentialsOfTenant } from "../repositories/lockOpenCredentialsOfTenant.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /**
  * Outbox consumer of the suspension of a tenant: revokes every credential of
@@ -17,7 +18,7 @@ export const revokeCredentialsOfSuspendedTenant: EventConsumer = async (context,
     tenantId: event.tenantId,
     work: async (transaction) => {
       const credentials = await lockOpenCredentialsOfTenant(transaction, {
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       return endServiceAccountCredentials({
         transaction,
