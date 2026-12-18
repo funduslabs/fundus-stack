@@ -5,7 +5,7 @@ import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { findRequestState } from "./findRequestState.ts";
 
 /**
- * The request fields of a request (request id, trace, loggers, client
+ * The request fields of a request (trace, loggers, client
  * address).
  *
  * @param event - The event of the request.

@@ -25,12 +25,12 @@ function stubOf(world: PlatformWorld): StubPlatform {
 
 /**
  * The requests the gateway forwarded to the stub platform; each carries the
- * gateway's request id. Others come from outside the scenario: a process on
+ * client's address in `x-forwarded-for`. Others come from outside the scenario: a process on
  * the machine that probes every new loopback port (`GET /`) reaches the
  * stub's port too.
  */
 function forwardedTo(world: PlatformWorld): readonly SentRequest[] {
-  return stubOf(world).requests.filter((request) => request.headers["x-request-id"] !== undefined);
+  return stubOf(world).requests.filter((request) => request.headers["x-forwarded-for"] !== undefined);
 }
 
 /** A header of the request the gateway forwarded to the stub platform last. */

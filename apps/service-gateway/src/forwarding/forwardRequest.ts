@@ -20,7 +20,6 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
   "content-length",
   "traceparent",
   "tracestate",
-  "x-request-id",
   "x-forwarded-for",
 ] as const;
 
@@ -30,13 +29,12 @@ const DROPPED_RESPONSE_HEADERS: readonly string[] = [
   "keep-alive",
   "transfer-encoding",
   "upgrade",
-  "x-request-id",
   "traceresponse",
 ] as const;
 
 /**
  * Forwards the request to a service: the same method, host, query and body,
- * the trace context and request id of the gateway, and the address of the
+ * the trace context of the gateway, and the address of the
  * client. Request and answer are streamed, not buffered (Streamable HTTP
  * and server-sent events). A service that cannot be reached is `502`
  * `bad_gateway`, one that sends no status and headers within
@@ -60,7 +58,6 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
     if (!DROPPED_REQUEST_HEADERS.includes(name) && input.withhold?.has(name) !== true) headers[name] = value;
   });
   headers["traceparent"] = formatTraceparent(fields.trace);
-  headers["x-request-id"] = fields.requestId;
   headers["x-forwarded-for"] = fields.clientAddress;
   headers["x-forwarded-host"] = fields.url.host;
   headers["x-forwarded-proto"] = fields.url.protocol.replace(":", "");

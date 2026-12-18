@@ -7,7 +7,7 @@ import type { IRequestFields } from "./IRequestFields.ts";
  * `describeOperation` middleware says about the operation.
  */
 export interface IRequestState {
-  /** Request id, trace context, logger, arrival time and client address. */
+  /** Trace context, logger, arrival time and client address. */
   readonly fields: IRequestFields;
   /** The `operationId` of the route, for the error log, the request metrics and the `Idempotency-Key` scope. */
   readonly operationId?: string;

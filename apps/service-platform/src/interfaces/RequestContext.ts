@@ -10,7 +10,7 @@ import type { Tenant } from "./Tenant.ts";
  * objects come from `clients/`.
  */
 export interface RequestContext extends IRequestFields {
-  /** Logger that adds `requestId`, `traceId`, `spanId` and, once known, the caller to every line. */
+  /** Logger that adds `traceId`, `spanId` and, once known, the caller to every line. */
   readonly logger: IRequestFields["logger"];
   /** The request span's trace context, from `traceparent` or newly created. */
   readonly trace: IRequestFields["trace"];

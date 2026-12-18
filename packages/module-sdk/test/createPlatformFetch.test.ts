@@ -9,13 +9,12 @@ function recorder(answer: (request: Request) => Response = () => Response.json({
       sent.push(request);
       return answer(request);
     },
-    requestId: () => "req_1",
   });
   return { fetch, sent };
 }
 
 describe("createPlatformFetch", () => {
-  it("sends relative paths to the page's origin with the session, a request id and traceparent", async () => {
+  it("sends relative paths to the page's origin with the session and a traceparent", async () => {
     const { fetch, sent } = recorder();
     const response = await fetch("/api/mcp-gateway/v1/servers?page[size]=5", { method: "GET" });
     expect(response.status).toBe(200);
@@ -23,16 +22,15 @@ describe("createPlatformFetch", () => {
     expect(request?.url).toBe(`${location.origin}/api/mcp-gateway/v1/servers?page[size]=5`);
     expect(request?.credentials).toBe("same-origin");
     expect(request?.redirect).toBe("error");
-    expect(request?.headers.get("x-request-id")).toBe("req_1");
+    expect(request?.headers.has("x-request-id")).toBe(false);
     expect(request?.headers.get("traceparent")).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
   });
 
-  it("keeps a traceparent and request id the caller set", async () => {
+  it("keeps a traceparent the caller set", async () => {
     const { fetch, sent } = recorder();
     const traceparent = `00-${"a".repeat(32)}-${"b".repeat(16)}-01`;
-    await fetch("/x", { headers: { traceparent, "x-request-id": "mine" } });
+    await fetch("/x", { headers: { traceparent } });
     expect(sent[0]?.headers.get("traceparent")).toBe(traceparent);
-    expect(sent[0]?.headers.get("x-request-id")).toBe("mine");
   });
 
   it("takes a Request of the page's origin, as @fundusstack/platform-sdk sends", async () => {
@@ -174,8 +172,8 @@ describe("createPlatformFetch", () => {
   });
 });
 
-describe("the default request id", () => {
-  it("is a random UUID without crypto.randomUUID (pages outside a secure context)", async () => {
+describe("the default traceparent", () => {
+  it("is random without crypto.randomUUID (pages outside a secure context)", async () => {
     vi.stubGlobal("crypto", { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
     try {
       let sent: Request | undefined;
@@ -186,9 +184,7 @@ describe("the default request id", () => {
         },
       });
       await fetch("/api/platform/v1/organization");
-      expect(sent?.headers.get("x-request-id")).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
-      );
+      expect(sent?.headers.get("traceparent")).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/u);
     } finally {
       vi.unstubAllGlobals();
     }

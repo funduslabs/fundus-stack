@@ -428,14 +428,14 @@ function ServerList() {
 const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(platform.fetch) });
 ```
 
-| Member          | What it is                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `principal`     | `{ id, type, displayName }` of the signed-in user; no email address or token                                                                                                    |
-| `tenant`        | `{ id, name }`                                                                                                                                                                  |
-| `module`        | `{ slug, name, version }` of the calling module                                                                                                                                 |
-| `permissions`   | `has(permission)` for tenant-wide permissions (`mcp-gateway.approve_servers`); hiding only, the service enforces                                                                |
-| `fetch`         | Relative paths of the tenant origin only, session cookie, `x-request-id` and `traceparent`, no redirects, no `Authorization` or `Cookie` header; errors thrown as `FundusError` |
-| `notifications` | `toast({ title, description?, tone? })`, tones `neutral`, `info`, `success`, `warning`, `danger`                                                                                |
+| Member          | What it is                                                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `principal`     | `{ id, type, displayName }` of the signed-in user; no email address or token                                                                                    |
+| `tenant`        | `{ id, name }`                                                                                                                                                  |
+| `module`        | `{ slug, name, version }` of the calling module                                                                                                                 |
+| `permissions`   | `has(permission)` for tenant-wide permissions (`mcp-gateway.approve_servers`); hiding only, the service enforces                                                |
+| `fetch`         | Relative paths of the tenant origin only, session cookie and `traceparent`, no redirects, no `Authorization` or `Cookie` header; errors thrown as `FundusError` |
+| `notifications` | `toast({ title, description?, tone? })`, tones `neutral`, `info`, `success`, `warning`, `danger`                                                                |
 
 How a module builds and loads its translations is up to it; the SDK only
 tells it the language (`useLanguage`) and the theme (`useTheme`).

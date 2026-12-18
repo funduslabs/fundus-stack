@@ -1,6 +1,6 @@
 import type { Middleware } from "h3";
 import { createRequestFields } from "./createRequestFields.ts";
-import { setRequestHeaders } from "./setRequestHeaders.ts";
+import { setTraceResponse } from "./setTraceResponse.ts";
 import { startRequestSpan } from "./startRequestSpan.ts";
 import type { ICreateRequestFieldsMiddlewareArgs } from "../interfaces/ICreateRequestFieldsMiddlewareArgs.ts";
 import type { IRequestState } from "../interfaces/IRequestState.ts";
@@ -9,10 +9,10 @@ import { runMeasured } from "./runMeasured.ts";
 
 /**
  * Creates the first Nitro middleware of a service: it creates the request
- * fields (request id and trace context from the headers, a logger that
- * carries both, arrival time, client address), keeps them on the event,
- * and returns `X-Request-Id` and `traceresponse` on the response. Error
- * responses get both from the error handler. With telemetry in the
+ * fields (trace context from `traceparent`, a logger that carries it,
+ * arrival time, client address), keeps them on the event, and returns
+ * `traceresponse` on the response. Error responses get it from the error
+ * handler. With telemetry in the
  * application context, the request runs in a server span whose ids are
  * the trace context, and its duration is recorded per operation.
  */
@@ -28,8 +28,8 @@ export function createRequestFieldsMiddleware(input: ICreateRequestFieldsMiddlew
       telemetry === undefined || requestSpan === undefined
         ? await next()
         : await runMeasured({ event, next, telemetry, requestSpan });
-    setRequestHeaders(event.res.headers, fields);
-    setRequestHeaders(event.res.errHeaders, fields);
+    setTraceResponse(event.res.headers, fields);
+    setTraceResponse(event.res.errHeaders, fields);
     return result;
   };
 }

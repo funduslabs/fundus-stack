@@ -3,7 +3,7 @@ import { WAY_OUT_HEADERS } from "@fundusstack/server";
 /**
  * Request headers that never leave the installation: those of one
  * connection, those of the way out itself (the JWT of the service first) and
- * the trace context and request id, which would tell the target about the
+ * the trace context, which would tell the target about the
  * installation (policy § 10.7).
  */
 function heldBack(): readonly string[] {
@@ -20,7 +20,6 @@ function heldBack(): readonly string[] {
     "host",
     "traceparent",
     "tracestate",
-    "x-request-id",
     WAY_OUT_HEADERS.url,
     WAY_OUT_HEADERS.privateNetworks,
   ];

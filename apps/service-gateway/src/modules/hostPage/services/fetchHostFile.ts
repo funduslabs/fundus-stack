@@ -20,7 +20,6 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
 export async function fetchHostFile(args: IServeHostPageArgs): Promise<IResult<Response, IRequestError>> {
   const { fields } = args;
   const headers = new Headers({
-    "x-request-id": fields.requestId,
     traceparent: formatTraceparent(fields.trace),
     // The length of the page changes with its nonce; the bytes are passed on as they come.
     "accept-encoding": "identity",

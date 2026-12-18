@@ -8,7 +8,7 @@ with the platform JWT, and the `Idempotency-Key` store in Valkey.
 
 Routing, validation with zod, middleware order and the OpenAPI document
 are Nitro and h3 features; this package only adds what every Fundus
-service answers the same way (request ids, error formats,
+service answers the same way (trace context, error formats,
 `Idempotency-Key`, JSON:API). Every building block takes the application
 context of the event from the service (`applicationOf`).
 
@@ -30,7 +30,7 @@ plugin) and extends `IServerApplication`:
 
 | Field              | Purpose                                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `logger`           | The service logger; every request gets a child with `requestId`, `traceId` and `spanId`                                      |
+| `logger`           | The service logger; every request gets a child with `traceId` and `spanId`                                                   |
 | `build`            | `IBuildInfo` reported by `/version`                                                                                          |
 | `readinessChecks`  | `IReadinessCheck`s run by `/health/ready`                                                                                    |
 | `idempotencyStore` | `IIdempotencyStore` shared by every replica (`createValkeyIdempotencyStore`; `createMemoryIdempotencyStore` for one)         |
@@ -60,16 +60,16 @@ The error handler also answers a thrown `Error` with a registry code, `status` a
 
 ## Nitro middlewares and error handler
 
-| Export                          | Kind                    | Purpose                                                                                                               |
-| ------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address and URL; `X-Request-Id` and `traceresponse` on the response |
-| `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                        |
-| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors     |
-| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `IRequestError`                                   |
-| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them     |
+| Export                          | Kind                    | Purpose                                                                                                            |
+| ------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `createRequestFieldsMiddleware` | Nitro middleware, first | Trace context, request logger, client address and URL; `traceresponse` on the response                             |
+| `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                     |
+| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `traceresponse`; logs server errors |
+| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `IRequestError`                                |
+| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them  |
 
 ```ts
-// src/middleware/01.requestId.ts
+// src/middleware/01.requestFields.ts
 export default defineMiddleware(createRequestFieldsMiddleware({ applicationOf: readApplicationContext }));
 // src/middleware/02.errors.ts
 export default defineMiddleware(createErrorMiddleware({ applicationOf: readApplicationContext }));
@@ -108,7 +108,7 @@ ignored.
 
 The error handler logs every server error (`5xx` but `501`) once, as `request failed` with `code`, `operationId`
 and `error` (the `name`, `code` and stack trace of the cause); client errors are not logged. A function that throws
-does not log. `IRequestFields.logger` carries `requestId`, `traceId` and `spanId` and, once whatever authenticates
+does not log. `IRequestFields.logger` carries `traceId` and `spanId` and, once whatever authenticates
 the request calls `IRequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
 fields see them too. `authenticateProductRequest` calls it.
 
