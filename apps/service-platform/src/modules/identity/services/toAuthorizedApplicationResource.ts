@@ -41,7 +41,7 @@ export function toAuthorizedApplicationResource(
       products: { data: authorized.access.map((consent) => ({ type: "products", id: consent.product })) },
     },
     links: {
-      self: `/api/platform/v1/organization/users/${authorized.userId}/applications/${application.id}`,
+      self: `/api/platform/v1/organization/users/${authorized.userId}/authorized-applications/${application.id}`,
     },
   };
 }

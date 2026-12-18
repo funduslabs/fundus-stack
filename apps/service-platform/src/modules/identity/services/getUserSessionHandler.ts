@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserSessionRequest } from "../interfaces/GetUserSessionRequest.ts";
 
 /**
- * `GET /organization/users/{id}/sessions/{sessionId}`: one session of a user that has not ended, with its `ETag`.
+ * `GET /organization/users/{userId}/sessions/{id}`: one session of a user that has not ended, with its `ETag`.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -21,7 +21,7 @@ export async function getUserSessionHandler(
   context: RequestContext,
   input: GetUserSessionRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
-  const found = await readUserSession(context, { userId: input.path.id, sessionId: input.path.sessionId });
+  const found = await readUserSession(context, { userId: input.path.userId, sessionId: input.path.id });
   if (!found.isOk) return found;
   return ok(
     createResourceResult({

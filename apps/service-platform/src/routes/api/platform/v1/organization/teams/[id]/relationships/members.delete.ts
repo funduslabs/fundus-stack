@@ -9,14 +9,14 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../../../services/readRequestContext.ts";
-import { removeTeamMembersHandler } from "../../../../../../../../modules/directory/services/removeTeamMembersHandler.ts";
-import { removeTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/removeTeamMembersPathSchema.ts";
+import { deleteTeamMembersHandler } from "../../../../../../../../modules/directory/services/deleteTeamMembersHandler.ts";
+import { deleteTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/deleteTeamMembersPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { toManySchema } from "../../../../../../../../schemas/toManySchema.ts";
 
 defineRouteMeta({
   openAPI: {
-    operationId: "removeTeamMembers",
+    operationId: "deleteTeamMembers",
     tags: ["teams"],
     summary: "Remove members from a team",
     description:
@@ -44,7 +44,7 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
-      operationId: "removeTeamMembers",
+      operationId: "deleteTeamMembers",
       security: [["productJwt"]],
     }),
     operationResponses({ "204": {} }),
@@ -52,7 +52,7 @@ export default defineHandler({
   handler: async (event) => {
     const context = readRequestContext(event);
     if (!context.isOk) throw toHttpError(context.error);
-    const path = await readValidatedPath(event, removeTeamMembersPathSchema);
+    const path = await readValidatedPath(event, deleteTeamMembersPathSchema);
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: emptyQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
@@ -61,7 +61,7 @@ export default defineHandler({
       schema: toManySchema,
     });
     if (!body.isOk) throw toHttpError(body.error);
-    const result = await removeTeamMembersHandler(context.value, { path: path.value, body: body.value });
+    const result = await deleteTeamMembersHandler(context.value, { path: path.value, body: body.value });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

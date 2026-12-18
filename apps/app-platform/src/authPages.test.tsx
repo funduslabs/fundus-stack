@@ -673,7 +673,7 @@ describe("my applications", () => {
     language: "en",
   };
   const listPath =
-    "/api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/applications?page[size]=100&sort=-authorizedAt";
+    "/api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/authorized-applications?page[size]=100&sort=-authorizedAt";
 
   it("lists the applications the user allowed and revokes one", async () => {
     let revoked = false;
@@ -754,7 +754,7 @@ describe("my applications", () => {
     });
     expect(await screen.findByText("No applications yet")).toBeTruthy();
     expect(requests).toContain(
-      "DELETE /api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/applications/01900000-0011-7310-8000-000000000000",
+      "DELETE /api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/authorized-applications/01900000-0011-7310-8000-000000000000",
     );
   });
 });

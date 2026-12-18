@@ -1,6 +1,6 @@
 import type { IAuthorizedApplication } from "./IAuthorizedApplication.ts";
 
-/** A page of `GET /organization/users/{id}/applications`. */
+/** A page of `GET /organization/users/{userId}/authorized-applications`. */
 export interface IAuthorizedApplicationsPage {
   /** The applications of the page. */
   readonly data: readonly IAuthorizedApplication[];

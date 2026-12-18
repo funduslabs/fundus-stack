@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { ListUserApplicationsRequest } from "../interfaces/ListUserApplicationsRequest.ts";
 
 /**
- * `GET /organization/users/{id}/applications`: a page of the applications
+ * `GET /organization/users/{userId}/authorized-applications`: a page of the applications
  * the user has authorised.
  *
  * @param context - The context of the request.
@@ -23,7 +23,7 @@ export async function listUserApplicationsHandler(
   context: RequestContext,
   input: ListUserApplicationsRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
-  const listed = await listUserApplications(context, { userId: input.path.id, query: input.query });
+  const listed = await listUserApplications(context, { userId: input.path.userId, query: input.query });
   if (!listed.isOk) return listed;
   const page = listed.value;
   const fieldsets = parseFieldsets(input.query);

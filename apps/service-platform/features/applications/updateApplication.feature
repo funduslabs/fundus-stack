@@ -45,7 +45,7 @@ Feature: Block or unblock an application
     When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 200
     And the webhook receiver receives a delivery of "platform.application.unblocked"
-    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications" to tenant "acme"
     Then the response lists 0 resources
 
   Scenario: The same status changes nothing

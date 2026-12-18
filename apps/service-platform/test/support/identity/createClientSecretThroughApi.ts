@@ -6,7 +6,7 @@ import { requireTenant } from "../requireTenant.ts";
 
 /**
  * Creates a client secret for a service account through
- * `POST /organization/service-accounts/{id}/credentials`. Remembers
+ * `POST /organization/service-accounts/{serviceAccountId}/service-account-credentials`. Remembers
  * `{<alias>.secret}` and `{<alias>.credentialId}`.
  */
 export async function createClientSecretThroughApi(
@@ -20,7 +20,7 @@ export async function createClientSecretThroughApi(
     client: requirePrincipal(world, input.creator).client,
     method: "POST",
     host: requireTenant(world, input.tenant).host,
-    path: `/api/platform/v1/organization/service-accounts/${id}/credentials`,
+    path: `/api/platform/v1/organization/service-accounts/${id}/service-account-credentials`,
     body: {
       data: {
         type: "service-account-credentials",

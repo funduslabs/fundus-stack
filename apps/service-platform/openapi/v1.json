@@ -2182,7 +2182,7 @@
         },
         "operationId": "revokeToken",
         "summary": "Revoke an access or refresh token (RFC 7009)",
-        "description": "Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{id}/applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.",
+        "description": "Revoking a refresh token revokes the grant: the refresh token and every access token issued from it. The consent stays; the user revokes it under `/organization/users/{userId}/authorized-applications`. Answers 200 for unknown or already revoked tokens, so tokens cannot be probed. Product credential JWTs cannot be revoked; they expire after five minutes.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7473,314 +7473,6 @@
         ]
       }
     },
-    "/api/platform/v1/organization/service-accounts/{id}/credentials": {
-      "get": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`."
-          },
-          {
-            "name": "fields[service-account-credentials]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccountCredentialsListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listServiceAccountCredentials",
-        "summary": "List a service account's client secrets and public keys",
-        "description": "Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts"
-      },
-      "post": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "type": "object",
-                          "properties": {
-                            "secret": {
-                              "type": "string",
-                              "description": "Shown exactly once; only for a `secret`."
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "createServiceAccountCredential",
-        "summary": "Create a client secret or register a public key for a service account",
-        "description": "A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ServiceAccountCredentialsCreateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["platform.service_account_credential.created"]
-      }
-    },
-    "/api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}": {
-      "delete": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "credentialId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/IfMatchWhenSent"
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "412": {
-            "$ref": "#/components/responses/PreconditionFailed"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "revokeServiceAccountCredential",
-        "summary": "Revoke a client secret or public key of a service account",
-        "description": "Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-ends-access": true,
-        "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["platform.service_account_credential.revoked"]
-      },
-      "get": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "credentialId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "fields[service-account-credentials]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            },
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "getServiceAccountCredential",
-        "summary": "Get a service account's client secret or public key",
-        "description": "Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts"
-      }
-    },
     "/api/platform/v1/organization/service-accounts/{id}/relationships/permissions": {
       "delete": {
         "tags": ["service-accounts"],
@@ -7806,7 +7498,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeServiceAccountPermissions",
+        "operationId": "deleteServiceAccountPermissions",
         "summary": "Take permissions from a service account",
         "description": "Removes the permissions; permissions the subject holds another way stay.",
         "servers": [
@@ -7984,7 +7676,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeServiceAccountRoles",
+        "operationId": "deleteServiceAccountRoles",
         "summary": "Take roles from a service account",
         "description": "Removes the roles; permissions the subject holds another way stay. Taking `owner` from a service account never leaves the organization without an owner, since only users count as its owners.",
         "servers": [
@@ -8135,6 +7827,324 @@
         ],
         "x-fundus-permission": "platform.manage_access",
         "x-fundus-events": ["platform.role.assigned"]
+      }
+    },
+    "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials": {
+      "get": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`."
+          },
+          {
+            "name": "fields[service-account-credentials]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccountCredentialsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listServiceAccountCredentials",
+        "summary": "List a service account's client secrets and public keys",
+        "description": "Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts"
+      },
+      "post": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "name": "serviceAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "secret": {
+                              "type": "string",
+                              "description": "Shown exactly once; only for a `secret`."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createServiceAccountCredential",
+        "summary": "Create a client secret or register a public key for a service account",
+        "description": "A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceAccountCredentialsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts",
+        "x-fundus-events": ["platform.service_account_credential.created"]
+      }
+    },
+    "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}": {
+      "delete": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "name": "serviceAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteServiceAccountCredential",
+        "summary": "Revoke a client secret or public key of a service account",
+        "description": "Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-ends-access": true,
+        "x-fundus-permission": "platform.manage_service_accounts",
+        "x-fundus-events": ["platform.service_account_credential.revoked"]
+      },
+      "get": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "name": "serviceAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[service-account-credentials]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getServiceAccountCredential",
+        "summary": "Get a service account's client secret or public key",
+        "description": "Needs `platform.manage_service_accounts` (403). An unknown account, and a credential of another account or one revoked, are 404. The secret is never returned.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts"
       }
     },
     "/api/platform/v1/organization/teams": {
@@ -8567,7 +8577,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeTeamMembers",
+        "operationId": "deleteTeamMembers",
         "summary": "Remove members from a team",
         "description": "Members not in the team are ignored. Emits one `platform.team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
         "servers": [
@@ -8741,7 +8751,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeTeamPermissions",
+        "operationId": "deleteTeamPermissions",
         "summary": "Take permissions from a team",
         "description": "Removes the permissions; permissions the subject holds another way stay.",
         "servers": [
@@ -8922,7 +8932,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeTeamRoles",
+        "operationId": "deleteTeamRoles",
         "summary": "Take roles from a team",
         "description": "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`).",
         "servers": [
@@ -9464,7 +9474,7 @@
         },
         "operationId": "updateUser",
         "summary": "Update a user, deactivate or reactivate",
-        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `breakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{id}/sessions`) and tokens.",
+        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `breakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9494,418 +9504,6 @@
         "x-fundus-events": ["platform.user.updated", "platform.user.deactivated", "platform.user.reactivated"]
       }
     },
-    "/api/platform/v1/organization/users/{id}/applications": {
-      "get": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "filter[application]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "filter[product]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Product slug; comma-separated values match any."
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `name`, `authorizedAt`, `lastUsedAt`."
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `application`, `products`."
-          },
-          {
-            "name": "fields[authorized-applications]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthorizedApplicationsListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listUserApplications",
-        "summary": "List the applications a user has authorised",
-        "description": "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-credential": "forwarded",
-        "x-fundus-permission": "user#view_credentials"
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/applications/{applicationId}": {
-      "delete": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/IfMatchWhenSent"
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "412": {
-            "$ref": "#/components/responses/PreconditionFailed"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "revokeUserApplication",
-        "summary": "Revoke an application's access and its tokens",
-        "description": "Revokes the user's consents for this application in every product, and its access and refresh tokens, at once. The application must ask for consent again. Blocking an application for the whole organization is `PATCH /organization/applications/{id}`.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-ends-access": true,
-        "x-fundus-credential": "forwarded",
-        "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["platform.authorized_application.revoked"]
-      },
-      "get": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `application`, `products`."
-          },
-          {
-            "name": "fields[authorized-applications]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            },
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthorizedApplicationsDocument"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "getUserApplication",
-        "summary": "Get an application a user has authorised",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-credential": "forwarded",
-        "x-fundus-permission": "user#view_credentials"
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/mfa": {
-      "get": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "fields[mfa-factors]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaFactorsListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listUserMfaFactors",
-        "summary": "List a user's authenticator apps",
-        "description": "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-credential": "forwarded",
-        "x-fundus-permission": "platform.manage_users"
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/reset": {
-      "post": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "mfaId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UsersDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "resetUserMfaFactor",
-        "summary": "Reset one of a user's authenticator apps",
-        "description": "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-credential": "forwarded",
-        "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["platform.user.mfa_reset"]
-      }
-    },
     "/api/platform/v1/organization/users/{id}/relationships/permissions": {
       "delete": {
         "tags": ["users"],
@@ -9931,7 +9529,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeUserPermissions",
+        "operationId": "deleteUserPermissions",
         "summary": "Take permissions from a user",
         "description": "Removes the permissions; permissions the subject holds another way stay.",
         "servers": [
@@ -10112,7 +9710,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "removeUserRoles",
+        "operationId": "deleteUserRoles",
         "summary": "Take roles from a user",
         "description": "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`).",
         "servers": [
@@ -10265,12 +9863,439 @@
         "x-fundus-events": ["platform.role.assigned"]
       }
     },
-    "/api/platform/v1/organization/users/{id}/sessions": {
+    "/api/platform/v1/organization/users/{userId}/authorized-applications": {
+      "get": {
+        "tags": ["users"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[application]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated values match any."
+          },
+          {
+            "name": "filter[product]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product slug; comma-separated values match any."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `name`, `authorizedAt`, `lastUsedAt`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Relationships: `application`, `products`."
+          },
+          {
+            "name": "fields[authorized-applications]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedApplicationsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listUserApplications",
+        "summary": "List the applications a user has authorised",
+        "description": "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "user#view_credentials"
+      }
+    },
+    "/api/platform/v1/organization/users/{userId}/authorized-applications/{id}": {
       "delete": {
         "tags": ["users"],
         "parameters": [
           {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
             "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteUserApplication",
+        "summary": "Revoke an application's access and its tokens",
+        "description": "Revokes the user's consents for this application in every product, and its access and refresh tokens, at once. The application must ask for consent again. Blocking an application for the whole organization is `PATCH /organization/applications/{id}`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-ends-access": true,
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "user#manage_credentials",
+        "x-fundus-events": ["platform.authorized_application.revoked"]
+      },
+      "get": {
+        "tags": ["users"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Relationships: `application`, `products`."
+          },
+          {
+            "name": "fields[authorized-applications]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedApplicationsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getUserApplication",
+        "summary": "Get an application a user has authorised",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "user#view_credentials"
+      }
+    },
+    "/api/platform/v1/organization/users/{userId}/mfa-factors": {
+      "get": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[mfa-factors]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaFactorsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listUserMfaFactors",
+        "summary": "List a user's authenticator apps",
+        "description": "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "platform.manage_users"
+      }
+    },
+    "/api/platform/v1/organization/users/{userId}/mfa-factors/{id}/reset": {
+      "post": {
+        "tags": ["users"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "resetUserMfaFactor",
+        "summary": "Reset one of a user's authenticator apps",
+        "description": "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-credential": "forwarded",
+        "x-fundus-permission": "platform.manage_users",
+        "x-fundus-events": ["platform.user.mfa_reset"]
+      }
+    },
+    "/api/platform/v1/organization/users/{userId}/sessions": {
+      "delete": {
+        "tags": ["users"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
           }
         ],
         "responses": {
@@ -10290,7 +10315,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "revokeUserSessions",
+        "operationId": "deleteUserSessions",
         "summary": "Revoke all of a user's sessions",
         "description": "Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also \"sign out other devices\". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `platform.session.revoked` per session.",
         "servers": [
@@ -10322,7 +10347,12 @@
         "tags": ["users"],
         "parameters": [
           {
-            "$ref": "#/components/parameters/Id"
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
           },
           {
             "$ref": "#/components/parameters/PageSize"
@@ -10404,20 +10434,20 @@
         "x-fundus-permission": "user#view_credentials"
       }
     },
-    "/api/platform/v1/organization/users/{id}/sessions/{sessionId}": {
+    "/api/platform/v1/organization/users/{userId}/sessions/{id}": {
       "delete": {
         "tags": ["users"],
         "parameters": [
           {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "sessionId",
+            "name": "userId",
             "in": "path",
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
           },
           {
             "$ref": "#/components/parameters/IfMatchWhenSent"
@@ -10443,7 +10473,7 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
-        "operationId": "revokeUserSession",
+        "operationId": "deleteUserSession",
         "summary": "Revoke one session",
         "description": "Revokes the session at once; the browser is signed out at its next request. Revoking your own current session is the same as `DELETE /auth/sessions/current`.",
         "servers": [
@@ -10476,15 +10506,15 @@
         "tags": ["users"],
         "parameters": [
           {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "sessionId",
+            "name": "userId",
             "in": "path",
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
           },
           {
             "name": "fields[sessions]",

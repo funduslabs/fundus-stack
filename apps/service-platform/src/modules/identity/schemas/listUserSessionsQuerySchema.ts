@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `listUserSessions` (GET /organization/users/{id}/sessions).
+ * Query parameters of `listUserSessions` (GET /organization/users/{userId}/sessions).
  */
 export const listUserSessionsQuerySchema = z.object({
   /**

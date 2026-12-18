@@ -12,7 +12,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetUserApplicationRequest } from "../interfaces/GetUserApplicationRequest.ts";
 
 /**
- * `GET /organization/users/{id}/applications/{applicationId}`: one
+ * `GET /organization/users/{userId}/authorized-applications/{id}`: one
  * application the user has authorised. `include` is validated and not yet
  * answered.
  *
@@ -27,8 +27,8 @@ export async function getUserApplicationHandler(
   const include = parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   if (!include.isOk) return include;
   const authorized = await readUserApplication(context, {
-    userId: input.path.id,
-    applicationId: input.path.applicationId,
+    userId: input.path.userId,
+    applicationId: input.path.id,
   });
   if (!authorized.isOk) return authorized;
   return ok(

@@ -10,7 +10,7 @@ import { useRefreshClientCredentials } from "./useRefreshClientCredentials.ts";
 
 /**
  * Creates a client credential of a service account
- * (`POST /organization/service-accounts/{id}/credentials`). The secret stays
+ * (`POST /organization/service-accounts/{serviceAccountId}/service-account-credentials`). The secret stays
  * with the dialog: the mutation runs on a query client of the dialog's
  * own, dropped with it, never on the shared one, whose cache would keep the
  * answer and with it the secret after the dialog is gone.

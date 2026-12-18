@@ -21,7 +21,7 @@ Feature: OAuth stays inside its organization
     Examples:
       | path                                                                            |
       | /api/platform/v1/organization/applications/{garyApp.clientId}                   |
-      | /api/platform/v1/organization/users/{gary.id}/applications/{garyApp.clientId}   |
+      | /api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyApp.clientId}   |
       | /api/platform/v1/auth/authorizations/{garyAuthorization}                        |
 
   Scenario Outline: Changing another organization's OAuth resources is not found
@@ -40,13 +40,13 @@ Feature: OAuth stays inside its organization
       | POST   | /api/platform/v1/auth/authorizations/{garyAuthorization}/decide             | { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }                    |
 
   Scenario: Revoking another organization's authorisation is not found
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{gary.id}/applications/{garyApp.clientId}" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyApp.clientId}" to tenant "acme"
     Then the resource of the other organization is not found
 
   Scenario: Lists leave out the other organization
     When "alice" sends GET "/api/platform/v1/organization/applications" to tenant "acme"
     Then the response does not list the resource "{garyApp.clientId}"
-    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/applications" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/authorized-applications" to tenant "acme"
     Then the response lists nothing of the other organization
 
   Scenario: Tokens and applications of another organization are unknown on this host

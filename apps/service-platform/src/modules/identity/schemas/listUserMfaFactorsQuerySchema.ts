@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Query parameters of `listUserMfaFactors` (GET /organization/users/{id}/mfa).
+ * Query parameters of `listUserMfaFactors` (GET /organization/users/{userId}/mfa-factors).
  */
 export const listUserMfaFactorsQuerySchema = z.object({
   /**

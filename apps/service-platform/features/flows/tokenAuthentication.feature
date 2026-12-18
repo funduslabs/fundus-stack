@@ -85,9 +85,9 @@ Feature: Access tokens act as their service account everywhere
     Then the response status is 401
     When "robot" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 401
-    When "robot" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
+    When "robot" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa-factors" to tenant "acme"
     Then the response status is 401
-    When "robot" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset" to tenant "acme"
+    When "robot" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/reset" to tenant "acme"
     Then the response status is 401
 
   Scenario: Identity: a service account is no user

@@ -15,7 +15,7 @@ export function ResetMfaButton({ userId, name, act, factor }: IResetMfaButtonPro
   function handleConfirm(): void {
     act.mutate({
       method: "POST",
-      path: `${userApiPathOf(userId)}/mfa/${factor.id}/reset`,
+      path: `${userApiPathOf(userId)}/mfa-factors/${factor.id}/reset`,
       done: t("credentialsResetDone", { name }),
     });
   }

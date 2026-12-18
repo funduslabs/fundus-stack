@@ -6,7 +6,7 @@ import { userApiPathOf } from "../services/userApiPathOf.ts";
 
 /**
  * A user's browser sessions, the most recently active first
- * (`GET /organization/users/{id}/sessions`).
+ * (`GET /organization/users/{userId}/sessions`).
  *
  * @param userId The user's id.
  * @returns The infinite query of the sessions.

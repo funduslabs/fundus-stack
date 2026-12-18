@@ -14,7 +14,7 @@ import { usePlatformClient } from "./usePlatformClient.ts";
 import { valueOrThrow } from "../services/valueOrThrow.ts";
 
 /**
- * The client secrets and public keys of a service account that are not revoked, page by page (`GET /organization/service-accounts/{id}/credentials`); waits while the id is `undefined`.
+ * The client secrets and public keys of a service account that are not revoked, page by page (`GET /organization/service-accounts/{serviceAccountId}/service-account-credentials`); waits while the id is `undefined`.
  *
  * @param id The id of the resource; the query waits while it is `undefined`.
  * @param input The filter, sort and page size of the list.

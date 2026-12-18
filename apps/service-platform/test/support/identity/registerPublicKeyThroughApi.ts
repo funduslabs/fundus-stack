@@ -7,7 +7,7 @@ import { requireTenant } from "../requireTenant.ts";
 
 /**
  * Registers a new public key for a service account through
- * `POST /organization/service-accounts/{id}/credentials` and keeps the key
+ * `POST /organization/service-accounts/{serviceAccountId}/service-account-credentials` and keeps the key
  * pair as the one of the client `<alias>`, so that assertions can be signed.
  * Remembers `{<alias>.clientId}` and `{<alias>.keyId}`.
  */
@@ -23,7 +23,7 @@ export async function registerPublicKeyThroughApi(
     client: requirePrincipal(world, input.creator).client,
     method: "POST",
     host: requireTenant(world, input.tenant).host,
-    path: `/api/platform/v1/organization/service-accounts/${id}/credentials`,
+    path: `/api/platform/v1/organization/service-accounts/${id}/service-account-credentials`,
     body: {
       data: {
         type: "service-account-credentials",

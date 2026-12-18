@@ -142,7 +142,7 @@ function answerTo(url: URL): unknown {
     return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
   if (path === "/roles/01900000-0002-7310-8000-000000000000/relationships/assignees")
     return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
-  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/credentials") {
+  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/service-account-credentials") {
     return {
       data: [
         {

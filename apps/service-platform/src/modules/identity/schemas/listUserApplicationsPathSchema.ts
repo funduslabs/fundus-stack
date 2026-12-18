@@ -2,8 +2,8 @@ import { z } from "zod";
 import { idSchema } from "../../../schemas/idSchema.ts";
 
 /**
- * Path parameters of `listUserApplications` (GET /organization/users/{id}/applications).
+ * Path parameters of `listUserApplications` (GET /organization/users/{userId}/authorized-applications).
  */
 export const listUserApplicationsPathSchema = z.object({
-  id: idSchema,
+  userId: idSchema,
 });

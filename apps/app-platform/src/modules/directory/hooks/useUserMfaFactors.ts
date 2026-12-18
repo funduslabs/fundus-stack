@@ -5,7 +5,7 @@ import type { IMfaFactorAttributes } from "../interfaces/IMfaFactorAttributes.ts
 import { userApiPathOf } from "../services/userApiPathOf.ts";
 
 /**
- * A user's authenticator apps (`GET /organization/users/{id}/mfa`).
+ * A user's authenticator apps (`GET /organization/users/{userId}/mfa-factors`).
  *
  * @param userId The user's id.
  * @returns The infinite query of the apps.
@@ -13,5 +13,8 @@ import { userApiPathOf } from "../services/userApiPathOf.ts";
 export function useUserMfaFactors(
   userId: string,
 ): UseInfiniteQueryResult<InfiniteData<IReadCollection<IMfaFactorAttributes>, string>> {
-  return useCollection<IMfaFactorAttributes>(["users", userId, "mfa"], `${userApiPathOf(userId)}/mfa`);
+  return useCollection<IMfaFactorAttributes>(
+    ["users", userId, "mfa"],
+    `${userApiPathOf(userId)}/mfa-factors`,
+  );
 }

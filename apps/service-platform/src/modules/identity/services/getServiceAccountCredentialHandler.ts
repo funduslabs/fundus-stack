@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import type { GetServiceAccountCredentialRequest } from "../interfaces/GetServiceAccountCredentialRequest.ts";
 
 /**
- * `GET /organization/service-accounts/{id}/credentials/{credentialId}`: one client secret or public key of a service account, never its secret, with its `ETag`.
+ * `GET /organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}`: one client secret or public key of a service account, never its secret, with its `ETag`.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -22,8 +22,8 @@ export async function getServiceAccountCredentialHandler(
   input: GetServiceAccountCredentialRequest,
 ): Promise<IResult<OperationResult, RequestError>> {
   const found = await readServiceAccountCredential(context, {
-    serviceAccountId: input.path.id,
-    credentialId: input.path.credentialId,
+    serviceAccountId: input.path.serviceAccountId,
+    credentialId: input.path.id,
   });
   if (!found.isOk) return found;
   return ok(
