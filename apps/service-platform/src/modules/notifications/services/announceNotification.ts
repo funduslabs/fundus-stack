@@ -1,6 +1,7 @@
 import { attempt, createUuidV7 } from "@fundusstack/core";
 import type { ApplicationContext } from "../../../interfaces/ApplicationContext.ts";
 import type { Notification } from "../interfaces/Notification.ts";
+import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 
 /**
  * Tells the receiver's open event streams that there is a new notification.
@@ -13,7 +14,7 @@ export async function announceNotification(
   notification: Notification,
 ): Promise<void> {
   const published = await attempt(() =>
-    context.realtime.publish({
+    useRealtimeHub().publish({
       id: createUuidV7(),
       type: "platform.notification.created",
       tenantId: notification.tenantId,
