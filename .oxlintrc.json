@@ -430,19 +430,6 @@
       }
     },
     {
-      "files": ["apps/service-platform/src/routes/_openapi/**"],
-      "rules": {
-        "fundus/file-layout": "off",
-        "fundus/one-export": "off"
-      }
-    },
-    {
-      "files": ["apps/service-platform/src/routes/_openapi/**"],
-      "rules": {
-        "max-lines": "off"
-      }
-    },
-    {
       "files": ["apps/service-platform/src/**/*.ts"],
       "rules": {
         "fundus/no-throw": "error",
