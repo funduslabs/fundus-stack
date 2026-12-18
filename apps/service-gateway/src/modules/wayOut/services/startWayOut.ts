@@ -1,5 +1,5 @@
 import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/core";
-import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerOptions } from "@fundusstack/mtls";
+import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
 import http from "node:http";
 import https from "node:https";
 import { toNodeHandler } from "nitro/h3";
@@ -47,7 +47,7 @@ export function startWayOut(
 function serverTlsOf(input: {
   readonly config: GatewayConfig;
   readonly logger: ILogger;
-}): IResult<IMtlsServerOptions | undefined, IError<"invalid_config">> {
+}): IResult<IMtlsServerSettings | undefined, IError<"invalid_config">> {
   if (input.config.tls === undefined) return ok(undefined);
   const identity = loadTlsIdentity({
     files: input.config.tls,

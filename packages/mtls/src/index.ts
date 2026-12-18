@@ -27,7 +27,7 @@ export type { ILoadTlsIdentityArgs } from "./interfaces/ILoadTlsIdentityArgs.ts"
 export type { IMtlsAgent } from "./interfaces/IMtlsAgent.ts";
 export type { IMtlsFetch } from "./interfaces/IMtlsFetch.ts";
 export type { IMtlsRequestInit } from "./interfaces/IMtlsRequestInit.ts";
-export type { IMtlsServerOptions } from "./interfaces/IMtlsServerOptions.ts";
+export type { IMtlsServerSettings } from "./interfaces/IMtlsServerSettings.ts";
 export type { IPrivateKey } from "./interfaces/IPrivateKey.ts";
 export type { IRenewingCertificate } from "./interfaces/IRenewingCertificate.ts";
 export type { ISignCertificateRequestArgs } from "./interfaces/ISignCertificateRequestArgs.ts";
