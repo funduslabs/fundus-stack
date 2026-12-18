@@ -5,6 +5,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { RevokeSessionsInput } from "../interfaces/RevokeSessionsInput.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
+import { sql } from "drizzle-orm";
 
 /**
  * Revokes every session of a user that has not ended yet, except the one
@@ -21,7 +22,7 @@ export async function revokeOpenSessions(
   const now = new Date();
   const sessions = await lockOpenSessionsOfSubject(input.transaction, {
     subjectId: input.userId,
-    createdUntil: now,
+    createdUntil: sql`now()`,
   });
   const revocable = sessions.filter(
     (session) => session.expiresAt > now && session.id !== input.keepSessionId,

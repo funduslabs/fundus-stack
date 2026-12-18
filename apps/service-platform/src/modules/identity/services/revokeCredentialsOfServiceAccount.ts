@@ -3,6 +3,7 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /** The events that end the credentials of a service account, and why. */
 const REASONS: Readonly<Record<string, string>> = {
@@ -28,7 +29,7 @@ export const revokeCredentialsOfServiceAccount: EventConsumer = async (context, 
     work: async (transaction) => {
       const credentials = await lockOpenCredentialsOfServiceAccount(transaction, {
         serviceAccountId,
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       return endServiceAccountCredentials({ transaction, credentials, actor: event.actor, reason });
     },

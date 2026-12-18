@@ -3,6 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /** The events whose user's delegations end, and the `reason` of their `platform.delegation.revoked`. */
 const REASONS: Readonly<Record<string, string>> = {
@@ -27,7 +28,7 @@ export const endDelegationsOfRemovedUser: EventConsumer = async (context, event)
     work: async (transaction) => {
       const ended = await deleteDelegationRows(transaction, {
         userId,
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
       });
       for (const delegation of ended) {
         await endDelegation(transaction, { delegation, reason, actor: event.actor });

@@ -4,6 +4,7 @@ import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressCh
 import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
 import { revokeGrantsCreatedUntil } from "../repositories/revokeGrantsCreatedUntil.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
+import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
 
 /**
  * Outbox consumer of a new address of a tenant: revokes its OAuth grants and
@@ -16,7 +17,7 @@ export const revokeGrantsOfMovedTenant: EventConsumer = async (context, event) =
     tenantId: event.tenantId,
     work: async (transaction) => {
       const grantIds = await revokeGrantsCreatedUntil(transaction, {
-        createdUntil: new Date(event.occurredAt),
+        createdUntil: eventCutoffOf(event),
         reason: "tenant_address_changed",
       });
       await revokeTokensOfGrants(transaction, { grantIds, at: new Date() });
