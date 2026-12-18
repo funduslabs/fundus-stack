@@ -1,5 +1,14 @@
 # @fundusstack/events-server
 
+## 0.8.9
+
+### Patch Changes
+
+- 280a6b6: The source files lie in the folders of 07 Code style § 7.2 (`modules/targets/`, `modules/webhooks/`; the outbox and workers in `constants/`, `interfaces/`, `services/`). The public API is unchanged.
+- Updated dependencies [2147adf]
+  - @fundusstack/server@0.18.0
+  - @fundusstack/platform-sdk@0.22.0
+
 ## 0.8.8
 
 ### Patch Changes
