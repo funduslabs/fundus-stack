@@ -1,11 +1,12 @@
 /**
  * @file Cucumber hooks: one environment per Cucumber process (containers,
  * stubs, service), a fresh world per scenario, and the last exchanges and
- * the service log of a failed scenario printed to stderr (the progress
- * formatter does not show attachments), and whatever a scenario changed in
- * the shared environment undone after it. At most one scenario tagged
- * `@replica` runs at a time: the workers share the memory of one machine,
- * and replicas that several workers start at once are its highest peaks.
+ * the logs of the services and its replicas of a failed scenario printed
+ * to stderr (the progress formatter does not show attachments), and
+ * whatever a scenario changed in the shared environment undone after it.
+ * At most one scenario tagged `@replica` runs at a time: the workers share
+ * the memory of one machine, and replicas that several workers start at
+ * once are its highest peaks.
  */
 import { formatExchange } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
@@ -66,13 +67,15 @@ Before(function (this: PlatformWorld, { pickle }) {
 After(function (this: PlatformWorld, { result }) {
   if (result?.status !== Status.FAILED || environment === undefined) return;
   const exchanges = this.exchanges.slice(-3).map(formatExchange);
-  const log = [environment.platform, environment.service]
+  const log = [environment.platform, environment.service, ...this.replicas]
     .map((service) =>
       readFileSync(service.logFile, "utf8").trimEnd().split("\n").slice(-LOG_LINES).join("\n"),
     )
     .join("\n\n");
   console.error(
-    ["", "Last exchanges:", ...exchanges, "", `Service log (last ${LOG_LINES} lines):`, log].join("\n\n"),
+    ["", "Last exchanges:", ...exchanges, "", `Service logs (last ${LOG_LINES} lines each):`, log].join(
+      "\n\n",
+    ),
   );
 });
 

@@ -12,8 +12,11 @@ const VALID_FOR_MS = 86_400_000;
  * Starts the server of a customer service: a server certificate of an
  * authority of its own, and a handshake that refuses every client without a
  * certificate of the tenant's authority (`trusted`), as a customer's server
- * does. It answers `200` with what it received and counts the connections
- * it accepts, also those that never become a request.
+ * does. It answers `200` with what it received and records the clients
+ * whose handshake it completed, also those that never send a request. It
+ * does not count bare connections: on a developer's machine, tools probe
+ * every port that opens on loopback (an IDE that detects servers), and
+ * those probes present no certificate of the tenant.
  *
  * @param input - The authority of the tenant's client certificates, and the
  *   address to listen on: a private address of this machine, which the
@@ -42,10 +45,10 @@ export async function startCustomerServer(input: {
   const key = revealPrivateKey(issued.value.privateKey);
   if (!key.isOk) throw new Error(key.error.detail);
   const state: {
-    connections: number;
+    clients: string[];
     requests: number;
     last?: ReturnType<CustomerServer["lastRequest"]>;
-  } = { connections: 0, requests: 0 };
+  } = { clients: [], requests: 0 };
   const server = createServer(
     {
       cert: issued.value.certificate,
@@ -74,9 +77,9 @@ export async function startCustomerServer(input: {
       });
     },
   );
-  // Counted before the handshake: a connection the handshake refuses was still opened.
-  server.on("connection", () => {
-    state.connections += 1;
+  // Recorded before any request: a client that completes the handshake has reached the server.
+  server.on("secureConnection", (socket: TLSSocket) => {
+    state.clients.push(String(socket.getPeerCertificate().subject?.CN ?? ""));
   });
   // Without an address Node listens on `::` with IPv4 as well, or on `0.0.0.0` without IPv6.
   await new Promise<void>((resolve) =>
@@ -89,7 +92,7 @@ export async function startCustomerServer(input: {
     authority: authority.certificate,
     lastRequest: () => state.last,
     requests: () => state.requests,
-    connections: () => state.connections,
+    clients: () => [...state.clients],
     close: () =>
       new Promise((resolve) => {
         server.closeAllConnections();

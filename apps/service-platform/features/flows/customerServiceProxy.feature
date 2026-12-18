@@ -52,7 +52,7 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
       | x-nat64   | https://[64:ff9b::10.213.0.5]/ |
       | x-blocked | https://192.0.2.1/             |
     Then each answered 502 "bad_gateway", and the gateway refused its address before connecting
-    And the customer server on every address received no connection
+    And no client of "acme" reached the customer server on every address
 
   Scenario: A host name that resolves to an internal address is refused on the address dialled (DNS rebinding)
     The URL names no address, so nothing about it is refused before the
@@ -65,7 +65,7 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
       | slug    | url                              |
       | x-named | https://localhost:{internalPort} |
     Then each answered 502 "bad_gateway", and the gateway refused its address before connecting
-    And the customer server on every address received no connection
+    And no client of "acme" reached the customer server on every address
 
   Scenario: The customer service of another tenant does not exist
     When "gary" sends GET "/api/x-orders/v1/orders" to tenant "globex"
