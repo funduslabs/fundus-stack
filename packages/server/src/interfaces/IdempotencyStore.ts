@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/core";
-import type { RequestError } from "../jsonApi/interfaces/RequestError.ts";
+import type { RequestError } from "./RequestError.ts";
 import type { IdempotencyRecord } from "./IdempotencyRecord.ts";
 
 /**

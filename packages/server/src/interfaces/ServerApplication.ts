@@ -3,7 +3,7 @@ import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
 import type { ReadinessCheck } from "./ReadinessCheck.ts";
 import type { ServerSettings } from "./ServerSettings.ts";
-import type { Telemetry } from "../telemetry/interfaces/Telemetry.ts";
+import type { Telemetry } from "./Telemetry.ts";
 
 /**
  * What the HTTP layer needs from the application context a service creates
