@@ -15,7 +15,7 @@ export async function callThroughWayOut(world: PlatformWorld, url: string, init:
   const transport = world.wayOut?.fetch ?? world.environment.internalFetch;
   let raw: Response | undefined;
   const send = createWayOutFetch({
-    wayOutUrl: world.wayOut?.url ?? world.environment.wayOutUrl,
+    wayOutUrl: world.wayOut?.url ?? world.environment.localWayOutUrl,
     token: async () => world.values.get("wayOutToken") ?? "",
     fetch: async (to, sent) => {
       raw = await transport(to, sent);

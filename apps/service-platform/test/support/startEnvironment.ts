@@ -1,7 +1,8 @@
 import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
 import { findFreePort, saveOpenApiDocument } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { Network } from "testcontainers";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startOtlpCollector } from "../stubs/startOtlpCollector.ts";
@@ -11,6 +12,9 @@ import { startWebhookReceiver } from "../stubs/startWebhookReceiver.ts";
 import { startContainers } from "./containers/startContainers.ts";
 import { buildSampleRemote } from "./modules/buildSampleRemote.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
+import { subnetOf } from "./containers/subnetOf.ts";
+import { hostOf } from "./service/hostOf.ts";
+import { privateAddressOfHost } from "./wayOut/privateAddressOfHost.ts";
 import { createTestClient } from "./createTestClient.ts";
 import { harnessOperatorEmail } from "./identity/harnessOperatorEmail.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
@@ -25,28 +29,34 @@ import { writeTestConfig } from "./service/writeTestConfig.ts";
 import { testWayOut } from "./wayOut/testWayOut.ts";
 import { testBaseHost } from "./testBaseHost.ts";
 
+/** The address range of Docker's bridge networks, whose gateways forward the published ports. */
+const DOCKER_BRIDGES = "172.16.0.0/12";
+
 /**
- * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
- * Mailpit containers (empty), the build of the sample remote, the run's
- * internal authority, the stub product, the image of `app-platform`, the webhook receiver and the stub OTLP collector, then the service as a real process with a generated test
- * `fundus.config.yaml`, waits until it has migrated the database and
- * written the SpiceDB schema, then `service-gateway` in front of it on the
- * public port (`service`), and saves the platform's published OpenAPI
- * document for the API coverage gate. The platform, the gateway and the stub product
- * connect over mutual TLS, as in an installation: the platform knows the
- * gateway only by its certificate (`tls_client_auth`).
+ * Starts everything a test run needs: a network of its own, the PostgreSQL,
+ * SpiceDB, Valkey and Mailpit containers (empty) on it, the build of the
+ * sample remote, the run's internal authority, the stub product, the image
+ * of `app-platform`, the webhook receiver and the stub OTLP collector on the
+ * private address of this machine, then the run's image of the service as a
+ * container on the network with a generated test `fundus.config.yaml`,
+ * waits until it has migrated the database and written the SpiceDB schema,
+ * then the image of `service-gateway` in front of it on the public port
+ * (`service`), and saves the platform's published OpenAPI document for the
+ * API coverage gate. The platform, the gateway and the stub product connect
+ * over mutual TLS, as in an installation: the platform knows the gateway
+ * only by its certificate (`tls_client_auth`).
  */
 export async function startEnvironment(): Promise<TestEnvironment> {
   const runDirectory = mkdtempSync(join(tmpdir(), "fundus-service-platform-test-"));
-  const v8CoverageDirectory = join(coverageDirectory, "v8");
-  mkdirSync(v8CoverageDirectory, { recursive: true });
+  const network = await new Network().start();
+  const trustedNetworks = [await subnetOf(network), DOCKER_BRIDGES];
   const servicePort = await findFreePort();
   const platformPort = await findFreePort();
   const prometheusPort = await findFreePort();
   const gatewayPrometheusPort = await findFreePort();
   const wayOutPort = await findFreePort();
   const [containers, moduleDirectory, webhookReceiver, otlpCollector, certificates] = await Promise.all([
-    startContainers(),
+    startContainers(network),
     buildSampleRemote(runDirectory),
     startWebhookReceiver(),
     startOtlpCollector(),
@@ -59,9 +69,11 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const plainHostServer = await startHostServer({ directory: hostDirectory() });
   const stubProduct = await startStubProduct({ servicePort, moduleDirectory, tls: certificates.product });
   const tls = internalTlsOf(runDirectory);
+  const wayOutUrl = `https://${hostOf("gateway")}:${wayOutPort}`;
   const configFile = writeTestConfig({
     ...containers,
-    wayOutUrl: `https://localhost:${wayOutPort}`,
+    trustedNetworks,
+    wayOutUrl,
     stubProduct,
     servicePort,
     telemetry: { prometheusPort, otlpEndpoint: otlpCollector.url },
@@ -71,23 +83,25 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const platform = await startService({
     port: platformPort,
     configFile,
+    extraPorts: [prometheusPort],
     runDirectory,
-    v8CoverageDirectory,
+    network,
+    name: "platform",
     isTls: true,
   });
   await waitForReadiness(platform.port, undefined, certificates.authorityFile);
   const service = await startGateway({
     port: servicePort,
-    platformPort,
-    platformUrl: `https://localhost:${platformPort}`,
+    platformUrl: `https://${platform.host}:${platformPort}`,
     appPlatformUrl: hostServer.url,
     tls: tls.gateway,
-    valkeyUrl: containers.valkey.url,
+    valkeyUrl: containers.valkey.networkUrl ?? containers.valkey.url,
+    trustedNetworks,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort }),
     telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint: otlpCollector.url },
     runDirectory,
-    v8CoverageDirectory,
+    network,
   });
   await waitForReadiness(service.port);
   // The gateway serves only the addresses of the installation: the operator address reaches the published document.
@@ -114,7 +128,8 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     platform,
     certificates,
     internalFetch: internalFetch.fetch,
-    wayOutUrl: `https://localhost:${wayOutPort}`,
+    wayOutUrl,
+    localWayOutUrl: `https://localhost:${wayOutPort}`,
     stubProduct,
     hostServer,
     plainHostServer,
@@ -124,7 +139,9 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     gatewayMetricsUrl: `http://127.0.0.1:${gatewayPrometheusPort}/metrics`,
     configFile,
     runDirectory,
-    v8CoverageDirectory,
+    network,
+    trustedNetworks,
+    hostAddress: privateAddressOfHost(),
     identity: operators,
   };
 }

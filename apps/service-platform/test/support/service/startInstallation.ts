@@ -1,6 +1,8 @@
 import { findFreePort } from "@fundusstack/testing";
+import { ok } from "node:assert/strict";
 import type { InstallationInput } from "../interfaces/InstallationInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
+import { hostOf } from "./hostOf.ts";
 import { internalTlsOf } from "./internalTlsOf.ts";
 import { startGateway } from "./startGateway.ts";
 import { startReplica } from "./startReplica.ts";
@@ -33,13 +35,13 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     (_value, index) => `setup-${world.scenarioId}-${start}-${index + 1}`,
   );
   const wayOutPort = await findFreePort();
-  const wayOutUrl = `https://localhost:${wayOutPort}`;
+  const gatewayName = `setup-${world.scenarioId}-${start}-gateway`;
   const tls = internalTlsOf(environment.runDirectory);
   const replicas = await Promise.all(
     names.map(async (name) => {
       const configFile = writeTestConfig({
         ...environment,
-        wayOutUrl,
+        wayOutUrl: `https://${hostOf(gatewayName)}:${wayOutPort}`,
         servicePort: environment.service.port,
         operatorSetup: "no-operators",
         ...(world.database === undefined ? {} : { database: world.database }),
@@ -67,7 +69,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
         port: await findFreePort(),
         configFile,
         runDirectory: environment.runDirectory,
-        v8CoverageDirectory: environment.v8CoverageDirectory,
+        network: environment.network,
         isTls: true,
       });
     }),
@@ -75,23 +77,24 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   await Promise.all(
     replicas.map((replica) => waitForReadiness(replica.port, READY_TIMEOUT_MS, tls.platform.authorityFile)),
   );
-  const platformPort = replicas.at(-1)?.port ?? 0;
+  const platform = replicas.at(-1);
+  ok(platform, "An installation needs a replica.");
   const gateway = await startGateway({
     appPlatformUrl: environment.hostServer.url,
-    name: `setup-${world.scenarioId}-${start}-gateway`,
+    name: gatewayName,
     port: await findFreePort(),
-    platformPort,
-    platformUrl: `https://localhost:${platformPort}`,
+    platformUrl: `https://${platform.host}:${platform.port}`,
     tls: tls.gateway,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort }),
-    valkeyUrl: environment.valkey.url,
+    valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
+    trustedNetworks: environment.trustedNetworks,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
+    network: environment.network,
   });
   world.replicas.push(gateway);
   await waitForReadiness(gateway.port);
   world.environment = { ...environment, service: gateway };
-  world.wayOut = { url: wayOutUrl };
+  world.wayOut = { url: `https://localhost:${wayOutPort}` };
 }

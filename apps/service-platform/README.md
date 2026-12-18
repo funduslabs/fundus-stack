@@ -342,18 +342,22 @@ authenticator apps), `src/modules/directory/` (users, invitations) and
 
 ## Testing
 
-No unit tests: Cucumber features drive the built service
-through its public API.
+No unit tests: Cucumber features drive the service's image, built from its
+`Dockerfile`, through its public API (policy 06 § 6.3).
 
 ```bash
 pnpm exec playwright install chromium   # once: the browser of the sign-in features
-pnpm test              # turbo builds first; needs Docker (Testcontainers)
+pnpm test:features     # builds the images first; needs Docker (Testcontainers)
 ```
 
-`pnpm test` resets `coverage/`, runs `cucumber-js`, prints the line coverage
-of the service process (`c8 report`, not a gate) and runs the API coverage
-gate and the contract coverage. It is part of `pnpm check` and CI; the first run pulls the container
-images, later runs start in a few seconds.
+`pnpm test:features` resets `coverage/`, builds the images of
+`service-platform` and `service-gateway` once from their Dockerfiles
+(`scripts/runFeatures.ts`), runs `cucumber-js` against them, removes the
+images again (also after a failure), and runs the API coverage gate and the
+contract coverage. Images named in `SERVICE_PLATFORM_IMAGE` and
+`SERVICE_GATEWAY_IMAGE` are used as they are and kept, for repeated runs of a
+few features. It is part of `pnpm check`; the first run pulls the container
+images.
 
 | Path                            | Contents                                                                                                                                    |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -366,19 +370,26 @@ images, later runs start in a few seconds.
 | `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                          |
 | `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                       |
 | `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                       |
-| `scripts/`                      | `resetCoverage.ts` before Cucumber; the API coverage gate and contract coverage after it                                                    |
+| `scripts/`                      | `resetCoverage.ts` and `runFeatures.ts` (images, Cucumber); the API coverage gate and contract coverage after it                            |
 
-Containers (SpiceDB, Valkey, Mailpit, pinned images), the service process,
+Containers (SpiceDB, Valkey, Mailpit, pinned images), the service's container,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
 and the coverage gate come from `@fundusstack/testing`.
 
-Each Cucumber process starts PostgreSQL (with an owner and an application
-role, like an operator creates them), SpiceDB (in-memory datastore),
-Valkey and Mailpit with `GenericContainer`, the three stubs on 127.0.0.1, and
-the service from `.output/` with a generated test `fundus.config.yaml`
-(short durations, response validation on, the Prometheus endpoint on a free
-port and OTLP export to the stub collector every 200 ms;
-`test/support/service/createTestConfig.ts`). Requests reach tenant hosts
+Each Cucumber process creates a Docker network of its own and starts
+PostgreSQL (with an owner and an application role, like an operator creates
+them), SpiceDB (in-memory datastore), Valkey and Mailpit on it with
+`GenericContainer`, the stubs on the private address of the machine (which
+the containers reach), and the image of the service as the container
+`platform.test.internal` with a generated test `fundus.config.yaml` and the
+files it names copied in (short durations, response validation on, the data
+stores by their names on the network, the Prometheus endpoint on a free port
+and OTLP export to the stub collector every 200 ms;
+`test/support/service/createTestConfig.ts`), then the image of
+`service-gateway` in front of it. Every container publishes its ports on the
+same ports of the host, and the run's certificates name `*.test.internal`,
+so replicas and gateways of a scenario are containers too; server commands
+run in a container of the image (`runServerCommand`). Requests reach tenant hosts
 (`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
 tenants and mail addresses; the stubs are cleared before each scenario.
 Tenants are created through `POST /tenants` by a harness operator that signs
@@ -393,7 +404,8 @@ reads a cookie or an opaque token. Operators of a
 scenario (`Given "olga" is signed in as an operator`) come from a pool of
 addresses in the test configuration, so each signs in for the first time.
 Every client of a scenario (the scenario's own "I", each principal) has its
-own cookies and client address (`X-Forwarded-For`, trusted from 127.0.0.1),
+own cookies and client address (`X-Forwarded-For`, trusted from the run's
+network and Docker's bridges, whose gateways forward the published ports),
 so the small test rate limits apply per client. The end-to-end scenarios of
 the host (`features/flows/moduleHost.feature`) open the build of
 `app-platform` (turbo builds it before the features) in jsdom on the
@@ -413,7 +425,7 @@ failed scenario prints its last exchanges and the service log.
 core, at most four, and each worker starts its own environment.
 `CUCUMBER_PARALLEL` overrides the number. The workers are threads of one
 process and share the memory of the machine, so a scenario that starts
-service processes of its own (replicas, about 250 MB each) is tagged
+service containers of its own (replicas, about 250 MB each) is tagged
 `@replica`, and at most one of those runs at a time; `startReplica` refuses
 to start one for a scenario without the tag.
 

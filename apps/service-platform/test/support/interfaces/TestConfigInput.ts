@@ -22,6 +22,8 @@ export interface TestConfigInput {
   readonly stubProduct: { readonly url: string };
   /** The way out of the gateway (`platform.wayOut.url`). */
   readonly wayOutUrl: string;
+  /** The networks whose gateways and proxies the service trusts (`http.trustedProxies`). */
+  readonly trustedNetworks: readonly string[];
   /** Port of the service under test: tenant addresses and the operator address carry it, as `localhost:3000` does. */
   readonly servicePort: number;
   /** `no-operators`: no operator is configured; `no-address`: operators, but no operator address. All configured when absent. */

@@ -17,7 +17,7 @@ Given(
       name: `refused-mail-${this.scenarioId}`,
       config: {
         settings: [
-          { path: ["platform", "mail", "smtp"], value: { host: "127.0.0.1", port: mailServer.port } },
+          { path: ["platform", "mail", "smtp"], value: { host: mailServer.host, port: mailServer.port } },
         ],
       },
     });

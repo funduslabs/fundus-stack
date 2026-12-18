@@ -28,7 +28,7 @@ Given(
     const name = `mtls-${this.scenarioId}`;
     const certificates = await writeInternalCertificates(join(environment.runDirectory, name));
     const port = await findFreePort();
-    await startReplica(this, {
+    const platform = await startReplica(this, {
       name,
       port,
       isTls: true,
@@ -44,7 +44,7 @@ Given(
         },
       }),
       runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+      network: environment.network,
     });
     await waitUntil(
       async () => {
@@ -73,13 +73,13 @@ Given(
         : { environment: { NODE_EXTRA_CA_CERTS: this.publicAuthorityFile } }),
       name: `${name}-gateway`,
       port: await findFreePort(),
-      platformPort: port,
-      platformUrl: `https://localhost:${port}`,
+      platformUrl: `https://${platform.host}:${port}`,
       tls: { ...certificates.gateway, authorityFile: certificates.authorityFile },
-      valkeyUrl: environment.valkey.url,
+      valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
+      trustedNetworks: environment.trustedNetworks,
       telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
       runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+      network: environment.network,
     });
     this.replicas.push(gateway);
     await waitForReadiness(gateway.port);

@@ -1,15 +1,21 @@
 import { createServer, type Server } from "node:net";
 import type { AddressInfo } from "node:net";
+import { privateAddressOfHost } from "../support/wayOut/privateAddressOfHost.ts";
 
 /** The recipient of an `RCPT TO` command. */
 const RECIPIENT = /<([^>]*)>/u;
 
 /**
- * Starts an SMTP server on a free port of 127.0.0.1 that refuses every
+ * Starts an SMTP server on a free port of the private address of this
+ * machine, which the platform's container reaches, that refuses every
  * recipient and, as real mail servers do, repeats the address in its
  * answer.
  */
-export async function startRefusingMailServer(): Promise<{ readonly server: Server; readonly port: number }> {
+export async function startRefusingMailServer(): Promise<{
+  readonly server: Server;
+  readonly host: string;
+  readonly port: number;
+}> {
   const server = createServer((socket) => {
     socket.setEncoding("utf8");
     socket.on("error", () => socket.destroy());
@@ -24,6 +30,7 @@ export async function startRefusingMailServer(): Promise<{ readonly server: Serv
       }
     });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { server, port: (server.address() as AddressInfo).port };
+  const host = privateAddressOfHost();
+  await new Promise<void>((resolve) => server.listen(0, host, resolve));
+  return { server, host, port: (server.address() as AddressInfo).port };
 }

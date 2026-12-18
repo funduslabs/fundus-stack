@@ -92,7 +92,7 @@ When(
           setting: { path: ["platform", "setup"], value: { address, organisation, ownerEmail } },
         }),
         runDirectory: environment.runDirectory,
-        v8CoverageDirectory: environment.v8CoverageDirectory,
+        network: environment.network,
       });
     } catch (error) {
       this.startFailure = error instanceof Error ? error.message : String(error);
@@ -160,7 +160,7 @@ When(
       args,
       // Without an installation of its own, the scenario runs the command beside the service of the run.
       configFile: this.installationConfigFile ?? this.environment.configFile,
-      v8CoverageDirectory: this.environment.v8CoverageDirectory,
+      network: this.environment.network,
     });
   },
 );

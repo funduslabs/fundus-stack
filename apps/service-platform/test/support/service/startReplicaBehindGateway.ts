@@ -1,4 +1,4 @@
-import { findFreePort, type ServiceProcess } from "@fundusstack/testing";
+import { findFreePort, type IServiceContainer } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../interfaces/WriteTestConfigInput.ts";
 import { internalTlsOf } from "./internalTlsOf.ts";
@@ -27,7 +27,7 @@ export async function startReplicaBehindGateway(
     /** How long the replica may take to become ready. */
     readonly readyTimeoutMs?: number;
   },
-): Promise<ServiceProcess> {
+): Promise<IServiceContainer> {
   const { environment } = world;
   const tls = internalTlsOf(environment.runDirectory);
   const port = await findFreePort();
@@ -48,20 +48,20 @@ export async function startReplicaBehindGateway(
       ],
     }),
     runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
+    network: environment.network,
   });
   await waitForReadiness(port, input.readyTimeoutMs, tls.platform.authorityFile);
   const gateway = await startGateway({
     appPlatformUrl: environment.hostServer.url,
     name: `${input.name}-gateway`,
     port: await findFreePort(),
-    platformPort: port,
-    platformUrl: `https://localhost:${port}`,
+    platformUrl: `https://${replica.host}:${port}`,
     tls: tls.gateway,
-    valkeyUrl: environment.valkey.url,
+    valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
+    trustedNetworks: environment.trustedNetworks,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
+    network: environment.network,
   });
   world.replicas.unshift(gateway);
   await waitForReadiness(gateway.port);

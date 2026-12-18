@@ -25,11 +25,12 @@ Given("a gateway in front of a stub platform", async function (this: PlatformWor
     appPlatformUrl: environment.plainHostServer.url,
     name: `stub-${this.scenarioId}-gateway`,
     port: await findFreePort(),
-    platformPort: Number(new URL(platform.url).port),
-    valkeyUrl: environment.valkey.url,
+    platformUrl: platform.url,
+    valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
+    trustedNetworks: environment.trustedNetworks,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
-    v8CoverageDirectory: environment.v8CoverageDirectory,
+    network: environment.network,
   });
   this.replicas.push(gateway);
   await waitForReadiness(gateway.port);

@@ -6,6 +6,7 @@ import { createServer } from "node:https";
 import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
+import { privateAddressOfHost } from "../support/wayOut/privateAddressOfHost.ts";
 import { answerAsMcpServer } from "./answerAsMcpServer.ts";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
@@ -146,9 +147,10 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       })
       .end(JSON.stringify({ ok: true, path: received.path, body: received.body ?? "" }));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  // The certificate names `localhost`.
-  const url = `https://localhost:${(server.address() as AddressInfo).port}`;
+  // On the private address of this machine, which the platform's container reaches and its certificate names.
+  const address = privateAddressOfHost();
+  await new Promise<void>((resolve) => server.listen(0, address, resolve));
+  const url = `https://${address}:${(server.address() as AddressInfo).port}`;
   return {
     url,
     requests: () => recorded,

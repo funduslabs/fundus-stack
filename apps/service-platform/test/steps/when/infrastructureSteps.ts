@@ -85,7 +85,7 @@ async function startReplicas(
           fileName: `${name}.yaml`,
         }),
         runDirectory: environment.runDirectory,
-        v8CoverageDirectory: environment.v8CoverageDirectory,
+        network: environment.network,
       }),
     ),
   );
@@ -213,7 +213,7 @@ async function startWithSetting(
         setting,
       }),
       runDirectory: environment.runDirectory,
-      v8CoverageDirectory: environment.v8CoverageDirectory,
+      network: environment.network,
     });
   } catch (error) {
     world.startFailure = error instanceof Error ? error.message : String(error);
