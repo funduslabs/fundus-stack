@@ -398,6 +398,7 @@
         "packages/authz/src/**",
         "packages/config/src/**",
         "packages/events-server/src/**",
+        "packages/manifest/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
