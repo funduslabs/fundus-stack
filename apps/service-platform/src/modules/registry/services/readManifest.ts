@@ -5,7 +5,7 @@ import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
-import { SERVICE_BUILD } from "../../../constants/SERVICE_BUILD.ts";
+import { serviceBuild } from "../../../services/serviceBuild.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
 
@@ -45,7 +45,7 @@ export async function readManifest(product: ProductConfig): Promise<ManifestRead
       reason: `the manifest is invalid: ${problems.slice(0, LISTED_PROBLEMS).join("; ")}`,
     };
   }
-  const mismatch = manifestMismatchOf(product, validated.value, SERVICE_BUILD.version);
+  const mismatch = manifestMismatchOf(product, validated.value, serviceBuild().version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
   return { status: "available", manifest: validated.value };
 }

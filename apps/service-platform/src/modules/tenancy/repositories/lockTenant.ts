@@ -10,7 +10,7 @@ import { tenantColumns } from "../../../repositories/tenantColumns.ts";
  */
 export async function lockTenant(transaction: TenantTransaction): Promise<Tenant | undefined> {
   const [tenant] = await transaction.database
-    .select(tenantColumns)
+    .select(tenantColumns())
     .from(tenancyTenant)
     .where(eq(tenancyTenant.id, transaction.tenantId))
     .limit(1)

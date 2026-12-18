@@ -9,7 +9,7 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 import { applicationSortColumns } from "./applicationSortColumns.ts";
 
 /** Sort fields whose cursor values are timestamps. */
-const TIMESTAMP_FIELDS: readonly string[] = ["registeredAt", "lastUsedAt"];
+const TIMESTAMP_FIELDS: readonly string[] = ["registeredAt", "lastUsedAt"] as const;
 
 /**
  * Reads the applications of the transaction's tenant that match the
@@ -19,7 +19,7 @@ export async function listApplicationRows(
   transaction: TenantTransaction,
   input: ApplicationListQuery,
 ): Promise<Application[]> {
-  const columns = input.sort.map((field) => applicationSortColumns[field.field as ApplicationSortField]);
+  const columns = input.sort.map((field) => applicationSortColumns()[field.field as ApplicationSortField]);
   const after =
     input.cursor === undefined
       ? undefined

@@ -15,7 +15,7 @@ export async function listInvitationRows(
   transaction: TenantTransaction,
   input: InvitationListQuery,
 ): Promise<Invitation[]> {
-  const columns = input.sort.map((field) => invitationSortColumns[field.field as InvitationSortField]);
+  const columns = input.sort.map((field) => invitationSortColumns()[field.field as InvitationSortField]);
   const after =
     input.cursor === undefined
       ? undefined

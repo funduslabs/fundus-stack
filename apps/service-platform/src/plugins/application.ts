@@ -91,7 +91,7 @@ const outboxConsumers: OutboxConsumers = {
     publishRealtimeEvent,
     (context, event) => createNotifications(context, { event, findNotificationTemplate }),
   ],
-};
+} as const;
 
 /**
  * What the HTTP layer runs of the modules, put on every request event
@@ -109,7 +109,7 @@ const httpOperations: HttpOperations = {
   authenticateWayOutCaller,
   lookupModules,
   signTenantClientCertificate,
-};
+} as const;
 
 /**
  * The one Nitro plugin of the service: creates the shared objects of

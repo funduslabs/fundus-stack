@@ -2,7 +2,7 @@ import { isOriginOfHost, readCookie, sessionCookieNames, toHttpError } from "@fu
 import type { Middleware } from "nitro/h3";
 
 /** Methods that change nothing and need no `Origin`. */
-const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
 
 /**
  * The cross-site request forgery check of policy 09 § 9.4 (2): every request
@@ -15,7 +15,7 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  */
 export const originMiddleware: Middleware = async (event, next) => {
   const request = event.req;
-  if (SAFE_METHODS.has(request.method)) return next();
+  if (SAFE_METHODS.includes(request.method)) return next();
   const hasSession = Object.values(sessionCookieNames).some(
     (name) => readCookie(request, name) !== undefined,
   );

@@ -14,7 +14,7 @@ export async function listNotificationRows(
   transaction: TenantTransaction,
   input: NotificationListQuery,
 ): Promise<Notification[]> {
-  const columns = input.sort.map((field) => notificationSortColumns[field.field] as SQL);
+  const columns = input.sort.map((field) => notificationSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

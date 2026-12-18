@@ -20,19 +20,26 @@ import sendOwnerInvitation from "./commands/send-owner-invitation.ts";
 import type { ServerCommand } from "./interfaces/ServerCommand.ts";
 
 /** The commands by name. */
-const commands = new Map<string, ServerCommand>([
-  ["reset-operator-access", resetOperatorAccess],
-  ["reset-owner-access", resetOwnerAccess],
-  ["send-owner-invitation", sendOwnerInvitation],
-]);
+const COMMANDS = {
+  "reset-operator-access": resetOperatorAccess,
+  "reset-owner-access": resetOwnerAccess,
+  "send-owner-invitation": sendOwnerInvitation,
+} as const;
 
-const name = process.argv[2] ?? "";
-const command = commands.get(name);
-if (command === undefined) {
-  process.stderr.write(`Unknown command "${name}". Commands: ${[...commands.keys()].join(", ")}\n`);
-  process.exitCode = 1;
-} else {
-  const outcome = await runCommand(command);
+await runCommandLine(process.argv.slice(2));
+
+/** Runs the command the first argument names with the arguments after it and prints what it did. */
+async function runCommandLine(args: readonly string[]): Promise<void> {
+  const [name = "", ...rest] = args;
+  const command: ServerCommand | undefined = Object.hasOwn(COMMANDS, name)
+    ? COMMANDS[name as keyof typeof COMMANDS]
+    : undefined;
+  if (command === undefined) {
+    process.stderr.write(`Unknown command "${name}". Commands: ${Object.keys(COMMANDS).join(", ")}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  const outcome = await runCommand(command, rest);
   if (outcome.isOk) process.stdout.write(`${outcome.value}\n`);
   else {
     process.stderr.write(`${outcome.error.detail}\n`);
@@ -41,8 +48,11 @@ if (command === undefined) {
 }
 
 /** Runs a command with the service logger, then closes the connections the command opened. */
-async function runCommand(command: ServerCommand): Promise<IResult<string, RequestError>> {
-  const ran = await attempt(() => command({ logger: useLogger() }, process.argv.slice(3)));
+async function runCommand(
+  command: ServerCommand,
+  args: readonly string[],
+): Promise<IResult<string, RequestError>> {
+  const ran = await attempt(() => command({ logger: useLogger() }, args));
   await closeClients();
   if (ran.isOk) return ran.value;
   return err({

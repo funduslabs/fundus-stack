@@ -15,7 +15,7 @@ export async function listOpenCredentialRows(
   transaction: TenantTransaction,
   input: SubjectListQuery,
 ): Promise<ServiceAccountCredential[]> {
-  const columns = input.sort.map((field) => credentialSortColumns[field.field as CredentialSortField]);
+  const columns = input.sort.map((field) => credentialSortColumns()[field.field as CredentialSortField]);
   const after =
     input.cursor === undefined
       ? undefined

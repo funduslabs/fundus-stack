@@ -5,9 +5,13 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 /**
  * The sort expressions of service accounts; timestamps are compared in
  * milliseconds, the precision of cursors.
+ *
+ * @returns The expressions by field.
  */
-export const serviceAccountSortColumns: Readonly<Record<ServiceAccountSortField, SQL>> = {
-  name: sql`${directoryServiceAccount.name}`,
-  createdAt: sql`date_trunc('milliseconds', ${directoryServiceAccount.createdAt})`,
-  id: sql`${directoryServiceAccount.id}::text`,
-};
+export function serviceAccountSortColumns(): Readonly<Record<ServiceAccountSortField, SQL>> {
+  return {
+    name: sql`${directoryServiceAccount.name}`,
+    createdAt: sql`date_trunc('milliseconds', ${directoryServiceAccount.createdAt})`,
+    id: sql`${directoryServiceAccount.id}::text`,
+  };
+}

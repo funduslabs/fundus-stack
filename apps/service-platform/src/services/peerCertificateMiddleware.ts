@@ -4,10 +4,10 @@ import type { Middleware } from "nitro/h3";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** What a peer without a client certificate may still ask: the health checks of the kubelet. */
-const HEALTH_PATHS: ReadonlySet<string> = new Set([
+const HEALTH_PATHS: readonly string[] = [
   "/api/platform/v1/health/live",
   "/api/platform/v1/health/ready",
-]);
+] as const;
 
 /**
  * Mutual TLS inside the installation: with `platform.http.tls` every
@@ -22,7 +22,7 @@ const HEALTH_PATHS: ReadonlySet<string> = new Set([
  */
 export const peerCertificateMiddleware: Middleware = async (event, next) => {
   if (usePlatformConfig().http.tls === undefined) return next();
-  const isProbe = HEALTH_PATHS.has(event.url.pathname) && ["GET", "HEAD"].includes(event.req.method);
+  const isProbe = HEALTH_PATHS.includes(event.url.pathname) && ["GET", "HEAD"].includes(event.req.method);
   if (isProbe || isAuthorizedPeer(event.req.runtime?.node?.req.socket)) return next();
   return toHttpError({ code: "forbidden", detail: "A client certificate of the installation is required." });
 };

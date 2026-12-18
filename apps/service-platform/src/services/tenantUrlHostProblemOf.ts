@@ -3,9 +3,6 @@ import { createAddressGuard } from "@fundusstack/server";
 import { isIP } from "node:net";
 import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
 
-/** What no installation reaches: loopback, link-local and metadata addresses. */
-const ALWAYS_REFUSED = createAddressGuard();
-
 /**
  * What is wrong with the host of a URL that a tenant entered (a webhook
  * endpoint, a customer service, a customer module), or `undefined` when it
@@ -24,7 +21,9 @@ export function tenantUrlHostProblemOf(
 ): string | undefined {
   const host = input.url.hostname.replace(/^\[(.*)\]$/u, "$1");
   if (input.throughGateway) {
-    return ALWAYS_REFUSED.isOk && !ALWAYS_REFUSED.value.checkHostAllowed(host).isOk
+    // What no installation reaches: loopback, link-local and metadata addresses.
+    const alwaysRefused = createAddressGuard();
+    return alwaysRefused.isOk && !alwaysRefused.value.checkHostAllowed(host).isOk
       ? "The URL names a loopback, link-local or metadata address."
       : undefined;
   }

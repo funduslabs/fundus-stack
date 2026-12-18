@@ -1,0 +1,12 @@
+import type { BuildInfo } from "@fundusstack/server";
+import packageJson from "../../package.json" with { type: "json" };
+
+/**
+ * The name and version of the service and the API versions it serves, for
+ * logs, telemetry, `/version` and the manifests' platform range.
+ *
+ * @returns The build of the service.
+ */
+export function serviceBuild(): BuildInfo {
+  return { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] };
+}

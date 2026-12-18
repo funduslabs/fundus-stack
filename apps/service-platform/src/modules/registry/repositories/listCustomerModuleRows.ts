@@ -14,7 +14,7 @@ export async function listCustomerModuleRows(
   transaction: TenantTransaction,
   input: CustomerModuleListQuery,
 ): Promise<CustomerModule[]> {
-  const columns = input.sort.map((field) => customerModuleSortColumns[field.field] as SQL);
+  const columns = input.sort.map((field) => customerModuleSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

@@ -1,6 +1,6 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
 import { createTelemetry, type Telemetry } from "@fundusstack/server";
-import { SERVICE_BUILD } from "../constants/SERVICE_BUILD.ts";
+import { serviceBuild } from "../services/serviceBuild.ts";
 import { useLogger } from "./useLogger.ts";
 import { usePlatformConfig } from "./usePlatformConfig.ts";
 
@@ -10,5 +10,5 @@ import { usePlatformConfig } from "./usePlatformConfig.ts";
  * server command never calls it: the Prometheus port belongs to the service.
  */
 export const useTelemetry: IMemoized<Telemetry> = memoize(() =>
-  createTelemetry({ config: usePlatformConfig().telemetry, build: SERVICE_BUILD, logger: useLogger() }),
+  createTelemetry({ config: usePlatformConfig().telemetry, build: serviceBuild(), logger: useLogger() }),
 );

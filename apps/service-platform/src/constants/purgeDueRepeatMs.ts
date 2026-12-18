@@ -3,4 +3,4 @@
  * services have not confirmed: a delivery that ran out of attempts would
  * otherwise leave the deletion waiting for good.
  */
-export const purgeDueRepeatMs = 24 * 60 * 60 * 1000;
+export const purgeDueRepeatMs = 86_400_000;

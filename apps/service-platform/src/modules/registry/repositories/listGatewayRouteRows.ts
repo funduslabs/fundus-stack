@@ -14,7 +14,7 @@ export async function listGatewayRouteRows(
   transaction: TenantTransaction,
   input: GatewayRouteListQuery,
 ): Promise<GatewayRoute[]> {
-  const columns = input.sort.map((field) => gatewayRouteSortColumns[field.field] as SQL);
+  const columns = input.sort.map((field) => gatewayRouteSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

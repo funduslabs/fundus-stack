@@ -14,7 +14,7 @@ export async function listCustomerServiceRows(
   transaction: TenantTransaction,
   input: CustomerServiceListQuery,
 ): Promise<CustomerService[]> {
-  const columns = input.sort.map((field) => customerServiceSortColumns[field.field] as SQL);
+  const columns = input.sort.map((field) => customerServiceSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

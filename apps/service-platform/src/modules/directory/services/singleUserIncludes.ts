@@ -6,4 +6,4 @@ export const singleUserIncludes: readonly string[] = [
   "roles",
   "permissions",
   "effectivePermissions",
-];
+] as const;

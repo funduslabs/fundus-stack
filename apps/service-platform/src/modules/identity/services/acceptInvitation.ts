@@ -19,7 +19,7 @@ const invalidToken: RequestError = {
   code: "validation_failed",
   detail: "The invitation is not valid.",
   source: { pointer: "/data/attributes/token" },
-};
+} as const;
 
 /**
  * Accepts an invitation on its tenant host and signs the new user in

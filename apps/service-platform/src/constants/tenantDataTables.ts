@@ -43,4 +43,4 @@ export const tenantDataTables: readonly TenantDataTable[] = [
   { table: "data_key" },
   { table: "tenancy_deletion_confirmation" },
   { table: "outbox_message" },
-];
+] as const;

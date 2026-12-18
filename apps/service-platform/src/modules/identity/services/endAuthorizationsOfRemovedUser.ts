@@ -7,7 +7,7 @@ import { endAuthorizations } from "./endAuthorizations.ts";
 const REMOVALS: Readonly<Record<string, string>> = {
   "platform.user.deactivated": "user_deactivated",
   "platform.user.deleted": "user_deleted",
-};
+} as const;
 
 /**
  * Outbox consumer of `platform.user.deactivated` and `platform.user.deleted`: deletes the

@@ -7,4 +7,4 @@ export const singleServiceAccountIncludes: readonly string[] = [
   "roles",
   "permissions",
   "effectivePermissions",
-];
+] as const;

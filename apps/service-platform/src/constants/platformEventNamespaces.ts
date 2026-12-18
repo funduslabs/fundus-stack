@@ -4,7 +4,7 @@
  * slug may use one as its namespace, so a filter such as `platform.user.*` only
  * ever means platform events. `platform` is reserved as well.
  */
-export const platformEventNamespaces: ReadonlySet<string> = new Set([
+export const platformEventNamespaces: readonly string[] = [
   "application",
   "authorized_application",
   "invitation",
@@ -23,4 +23,4 @@ export const platformEventNamespaces: ReadonlySet<string> = new Set([
   "token",
   "user",
   "webhook_subscription",
-]);
+] as const;

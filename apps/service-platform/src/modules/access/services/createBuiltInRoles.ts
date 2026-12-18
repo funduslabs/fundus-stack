@@ -25,7 +25,7 @@ export async function createBuiltInRoles(
 ): Promise<IResult<BuiltInRoles, RequestError>> {
   const ids: Record<string, string> = {};
   const createdAt = Date.now();
-  for (const [index, definition] of builtInRoleDefinitions.entries()) {
+  for (const [index, definition] of builtInRoleDefinitions().entries()) {
     const row = await insertRole(input.transaction, {
       // One millisecond apart, so the ids keep the definitions' order among rows created at the same time.
       id: createUuidV7(createdAt + index),

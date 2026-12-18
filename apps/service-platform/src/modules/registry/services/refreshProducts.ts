@@ -16,7 +16,7 @@ import { registryRefreshLockKey } from "../constants/registryRefreshLockKey.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
-import { SERVICE_BUILD } from "../../../constants/SERVICE_BUILD.ts";
+import { serviceBuild } from "../../../services/serviceBuild.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -70,7 +70,7 @@ async function refreshLockedProducts(
       reading,
       stored: stored.get(config.slug),
       previous: rows.find((row) => row.slug === config.slug),
-      platformVersion: SERVICE_BUILD.version,
+      platformVersion: serviceBuild().version,
     });
     return { slug: config.slug, namespace: namespaceOf(config.slug), config, ...outcome };
   });

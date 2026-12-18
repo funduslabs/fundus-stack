@@ -5,9 +5,13 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 /**
  * The sort expressions of invitations; timestamps in milliseconds, the
  * precision of cursors.
+ *
+ * @returns The expressions by field.
  */
-export const invitationSortColumns: Readonly<Record<InvitationSortField, SQL>> = {
-  createdAt: sql`date_trunc('milliseconds', ${directoryInvitation.createdAt})`,
-  expiresAt: sql`date_trunc('milliseconds', ${directoryInvitation.expiresAt})`,
-  id: sql`${directoryInvitation.id}::text`,
-};
+export function invitationSortColumns(): Readonly<Record<InvitationSortField, SQL>> {
+  return {
+    createdAt: sql`date_trunc('milliseconds', ${directoryInvitation.createdAt})`,
+    expiresAt: sql`date_trunc('milliseconds', ${directoryInvitation.expiresAt})`,
+    id: sql`${directoryInvitation.id}::text`,
+  };
+}

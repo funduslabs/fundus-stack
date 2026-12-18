@@ -13,7 +13,7 @@ import { teamSortColumns } from "./teamSortColumns.ts";
  */
 export async function listTeamRows(transaction: TenantTransaction, input: TeamListQuery): Promise<Team[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => teamSortColumns[field.field as TeamSortField]);
+  const columns = input.sort.map((field) => teamSortColumns()[field.field as TeamSortField]);
   const after =
     input.cursor === undefined
       ? undefined

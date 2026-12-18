@@ -18,7 +18,7 @@ export async function listServiceAccountRows(
 ): Promise<ServiceAccount[]> {
   if (input.visibleIds.length === 0) return [];
   const columns = input.sort.map(
-    (field) => serviceAccountSortColumns[field.field as ServiceAccountSortField],
+    (field) => serviceAccountSortColumns()[field.field as ServiceAccountSortField],
   );
   const after =
     input.cursor === undefined

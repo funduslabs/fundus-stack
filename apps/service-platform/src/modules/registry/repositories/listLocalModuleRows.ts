@@ -14,7 +14,7 @@ export async function listLocalModuleRows(
   transaction: TenantTransaction,
   input: LocalModuleListQuery,
 ): Promise<LocalModule[]> {
-  const columns = input.sort.map((field) => localModuleSortColumns[field.field] as SQL);
+  const columns = input.sort.map((field) => localModuleSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

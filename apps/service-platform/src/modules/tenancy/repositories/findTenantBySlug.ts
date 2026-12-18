@@ -9,7 +9,7 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
  */
 export async function findTenantBySlug(slug: string): Promise<Tenant | undefined> {
   const [tenant] = await useDatabase()
-    .select(tenantColumns)
+    .select(tenantColumns())
     .from(tenancyTenant)
     .where(eq(tenancyTenant.slug, slug))
     .limit(1);

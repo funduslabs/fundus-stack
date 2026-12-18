@@ -6,7 +6,9 @@ import type { TeamMemberListQuery } from "../interfaces/TeamMemberListQuery.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /** The order of members: by kind and id, written `user:<id>`, the cursor value. */
-const MEMBER_KEY: SQL = sql`${directoryTeamMember.memberType} || ':' || ${directoryTeamMember.memberId}`;
+function memberKey(): SQL {
+  return sql`${directoryTeamMember.memberType} || ':' || ${directoryTeamMember.memberId}`;
+}
 
 /**
  * Reads the members of a team in the order of their kind and id, starting
@@ -21,7 +23,7 @@ export async function listTeamMemberRows(
       ? undefined
       : keysetCondition(
           input.sort.map((field, index) => ({
-            column: MEMBER_KEY,
+            column: memberKey(),
             direction: field.direction,
             value: input.cursor?.[index],
           })),
@@ -36,6 +38,6 @@ export async function listTeamMemberRows(
         after,
       ),
     )
-    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(MEMBER_KEY)))
+    .orderBy(...input.sort.map((field) => (field.direction === "ascending" ? asc : desc)(memberKey())))
     .limit(input.limit);
 }

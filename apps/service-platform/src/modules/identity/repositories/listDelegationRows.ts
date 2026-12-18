@@ -6,10 +6,12 @@ import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /** The sort expressions of delegations: creation time in milliseconds, then the id. */
-const COLUMNS: Readonly<Record<string, SQL>> = {
-  createdAt: sql`date_trunc('milliseconds', ${identityDelegation.createdAt})`,
-  id: sql`${identityDelegation.id}::text`,
-};
+function delegationColumns(): Readonly<Record<string, SQL>> {
+  return {
+    createdAt: sql`date_trunc('milliseconds', ${identityDelegation.createdAt})`,
+    id: sql`${identityDelegation.id}::text`,
+  };
+}
 
 /**
  * Reads the delegations of a user that have not expired, in the sort
@@ -19,7 +21,7 @@ export async function listDelegationRows(
   transaction: TenantTransaction,
   input: SubjectListQuery,
 ): Promise<Delegation[]> {
-  const columns = input.sort.map((field) => COLUMNS[field.field] as SQL);
+  const columns = input.sort.map((field) => delegationColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined
       ? undefined

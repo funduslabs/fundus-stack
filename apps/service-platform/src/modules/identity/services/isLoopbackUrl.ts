@@ -1,5 +1,5 @@
 /** Host names of the loopback interface (RFC 8252 §7.3). */
-const LOOPBACK_HOSTS: readonly string[] = ["127.0.0.1", "[::1]", "localhost"];
+const LOOPBACK_HOSTS: readonly string[] = ["127.0.0.1", "[::1]", "localhost"] as const;
 
 /**
  * Whether a URL is a loopback redirect URI of a native client

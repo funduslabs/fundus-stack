@@ -8,7 +8,7 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
 import { userSortColumns } from "./userSortColumns.ts";
 
 /** Sort fields whose cursor values are timestamps. */
-const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"];
+const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as const;
 
 /**
  * Reads the visible users of the transaction's tenant that match the
@@ -16,7 +16,7 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"];
  */
 export async function listUserRows(transaction: TenantTransaction, input: UserListQuery): Promise<User[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => userSortColumns[field.field as UserSortField]);
+  const columns = input.sort.map((field) => userSortColumns()[field.field as UserSortField]);
   const after =
     input.cursor === undefined
       ? undefined

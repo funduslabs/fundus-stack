@@ -12,7 +12,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  */
 export async function findTenantByHost(input: FindTenantByHostInput): Promise<Tenant | undefined> {
   const [tenant] = await useDatabase()
-    .select(tenantColumns)
+    .select(tenantColumns())
     .from(tenancyTenant)
     .where(eq(tenancyTenant.host, input.host))
     .limit(1);

@@ -5,4 +5,4 @@ import type { Consistency } from "@fundusstack/authz";
  * ZedTokens are stored with resources (ADR G-0011 §7.4.9): a check right
  * after a membership change must see it.
  */
-export const authorizationConsistency: Consistency = { kind: "full" };
+export const authorizationConsistency: Consistency = { kind: "full" } as const;
