@@ -392,6 +392,20 @@
       }
     },
     {
+      "files": ["packages/config/src/**"],
+      "rules": {
+        "fundus/file-layout": "error",
+        "fundus/one-export": "error",
+        "fundus/no-module-import": "error",
+        "max-lines": [
+          "error",
+          {
+            "max": 200
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/service-platform/src/routes/_openapi/**"],
       "rules": {
         "fundus/file-layout": "off",
