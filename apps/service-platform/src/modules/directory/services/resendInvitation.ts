@@ -15,6 +15,7 @@ import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
 import { mailInvitation } from "./mailInvitation.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Sends a pending or expired invitation again with a new link and a new
@@ -48,7 +49,7 @@ export async function resendInvitation(
         changes: {
           status: "pending",
           tokenHash: hashToken(token),
-          expiresAt: new Date(Date.now() + context.config.durations.invitation),
+          expiresAt: new Date(Date.now() + usePlatformConfig().durations.invitation),
         },
       });
       if (!updated.isOk) return updated;
