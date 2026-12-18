@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -24,6 +25,6 @@ export async function readUserSession(context: RequestContext, input: UserSessio
     session.subjectId === input.userId &&
     session.revokedAt === null &&
     session.expiresAt > new Date();
-  if (!open) throw notFoundError("The session");
+  if (!open) throw toHttpError(notFoundError("The session"));
   return session;
 }

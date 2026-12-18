@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -99,7 +100,7 @@ export async function decideAuthorization(
       return { kind: "done", authorization: approved, application, redirectUri: back({ code }) };
     },
   });
-  if (decision.kind === "not_found") throw notFoundError("The authorization");
+  if (decision.kind === "not_found") throw toHttpError(notFoundError("The authorization"));
   if (decision.kind === "conflict") {
     throw new FundusError("conflict", "The authorization was decided already.", { status: 409 });
   }

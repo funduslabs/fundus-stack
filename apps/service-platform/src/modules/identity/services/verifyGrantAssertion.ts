@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { isUuid } from "@fundusstack/core";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
@@ -79,5 +80,5 @@ function tenantOf(context: RequestContext, claims: JWTPayload): string {
 
 /** The one answer to every assertion that is not accepted. */
 function refused(): Error {
-  return oauthError("invalid_grant", "The assertion is not valid for this service.");
+  return toHttpError(oauthError("invalid_grant", "The assertion is not valid for this service."));
 }

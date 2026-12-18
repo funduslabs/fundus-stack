@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -43,5 +43,5 @@ export async function deleteGatewayRoute(
       return true;
     },
   });
-  if (!deleted) throw notFoundError("The gateway route");
+  if (!deleted) throw toHttpError(notFoundError("The gateway route"));
 }

@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -33,5 +33,5 @@ export async function deleteLocalModule(
       return true;
     },
   });
-  if (!deleted) throw notFoundError("The local module");
+  if (!deleted) throw toHttpError(notFoundError("The local module"));
 }

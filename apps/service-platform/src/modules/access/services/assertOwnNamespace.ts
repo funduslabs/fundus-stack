@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { NamespaceTypesInput } from "../interfaces/NamespaceTypesInput.ts";
 
@@ -11,6 +12,6 @@ export function assertOwnNamespace(input: NamespaceTypesInput): void {
     (type) => !input.namespaces.some((namespace) => type.startsWith(`${namespace}/`)),
   );
   if (foreign !== undefined) {
-    throw permissionNotHeldError(`You may not change or read the relationships of ${foreign}.`);
+    throw toHttpError(permissionNotHeldError(`You may not change or read the relationships of ${foreign}.`));
   }
 }

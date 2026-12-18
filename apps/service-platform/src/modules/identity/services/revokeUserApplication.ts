@@ -7,7 +7,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { UserApplicationInput } from "../interfaces/UserApplicationInput.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
 
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
@@ -39,5 +39,5 @@ export async function revokeUserApplication(
     work: (transaction) =>
       endAuthorizations({ transaction, ...input, reason: "revoked", actor: principalActorOf(context) }),
   });
-  if (ended.consents.length === 0) throw notFoundError("The authorized application");
+  if (ended.consents.length === 0) throw toHttpError(notFoundError("The authorized application"));
 }

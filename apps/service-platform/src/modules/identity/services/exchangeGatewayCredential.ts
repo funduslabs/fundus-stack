@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
@@ -23,7 +24,6 @@ import { servesOperators } from "./servesOperators.ts";
 
 /** The `subject_token_type` of a session ID, which only the gateway presents. */
 const SESSION_ID_TOKEN_TYPE = "urn:fundus:params:oauth:token-type:session_id";
-
 /** Prefix of the access tokens of service accounts. */
 const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
 
@@ -58,7 +58,7 @@ export async function exchangeGatewayCredential(
   const { body } = input;
   const presented = readClientAuthentication(context, body);
   if (presented?.method !== "none" || input.peerName !== GATEWAY_NAME) {
-    throw oauthError("invalid_client", "Client authentication failed.");
+    throw toHttpError(oauthError("invalid_client", "Client authentication failed."));
   }
   const tenant = context.tenant;
   if (tenant === undefined) return exchangeOperatorSession(context, body);
@@ -104,7 +104,7 @@ async function exchangeOperatorSession(
   });
   if (principal?.type !== "operator") throw refusedSubject();
   if (body.audience !== "platform") {
-    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+    throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   context.identifyCaller({ sub: principal.id });
   const jwt = await signServiceJwt(context, {
@@ -177,12 +177,12 @@ async function assertGatewayReceiver(
   const route = gatewayRouteAudienceOf(input.audience);
   if (route !== undefined) {
     if ((await lookupGatewayRoute(context, route)) !== undefined) return;
-    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+    throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   if (isCustomerServiceSlug(input.audience)) {
     const services = await lookupCustomerServices(context);
     if (services.some((service) => service.slug === input.audience && service.status === "active")) return;
-    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+    throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   const receiver = findRegisteredProduct(context, input.audience);
   if (
@@ -191,10 +191,10 @@ async function assertGatewayReceiver(
   ) {
     return;
   }
-  throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+  throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
 }
 
 /** The one answer to every `subject_token` that is not accepted. */
 function refusedSubject(): Error {
-  return oauthError("invalid_grant", "The subject_token is not valid for this service.");
+  return toHttpError(oauthError("invalid_grant", "The subject_token is not valid for this service."));
 }

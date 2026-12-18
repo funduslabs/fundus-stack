@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { ServiceAccountRefusal } from "../interfaces/ServiceAccountRefusal.ts";
@@ -6,8 +7,8 @@ import type { ServiceAccountRefusal } from "../interfaces/ServiceAccountRefusal.
  * The error of a refused service account change: `404` for a missing account, `409` for a taken name, `422` for an owner that is no
  * active user or an expiry that has passed.
  */
-export function serviceAccountRefusalError(refusal: ServiceAccountRefusal): FundusError {
-  if (refusal.kind === "not_found") return notFoundError("The service account");
+export function serviceAccountRefusalError(refusal: ServiceAccountRefusal): Error {
+  if (refusal.kind === "not_found") return toHttpError(notFoundError("The service account"));
   if (refusal.kind === "name_taken") {
     return new FundusError("name_taken", "Another service account of the organization has this name.", {
       status: 409,

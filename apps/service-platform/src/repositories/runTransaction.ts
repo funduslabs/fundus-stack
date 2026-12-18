@@ -1,0 +1,33 @@
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "@fundusstack/server";
+import type { PlatformDatabase } from "../interfaces/PlatformDatabase.ts";
+import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
+import { requestErrorOf } from "../services/requestErrorOf.ts";
+
+/**
+ * Runs work in a transaction of the database: it commits when the work
+ * returns `ok(…)` and rolls back when it returns `err(…)`, whose error is
+ * then the result. A failed query or anything else the work throws rolls
+ * back too and is the cause of a `500` `internal` (`requestErrorOf`).
+ *
+ * @param database - The pool of the application role.
+ * @param work - The reads and writes.
+ * @returns The value of the work, or why it failed.
+ */
+export async function runTransaction<TValue, TError extends RequestError>(
+  database: PlatformDatabase,
+  work: (transaction: PlatformTransaction) => Promise<IResult<TValue, TError>>,
+): Promise<IResult<TValue, TError | RequestError>> {
+  // The refusal of the work, kept here because Drizzle rolls back only on a thrown error.
+  const outcome: { refusal?: TError } = {};
+  const committed = await attempt(() =>
+    database.transaction(async (transaction) => {
+      const result = await work(transaction);
+      if (result.isOk) return result.value;
+      outcome.refusal = result.error;
+      return transaction.rollback();
+    }),
+  );
+  if (committed.isOk) return ok(committed.value);
+  return err(outcome.refusal ?? requestErrorOf(committed.error));
+}

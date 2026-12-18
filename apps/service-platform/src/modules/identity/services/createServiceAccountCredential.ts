@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createUuidV7 } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
@@ -40,7 +41,7 @@ export async function createServiceAccountCredential(
     tenantId,
     work: async (transaction): Promise<CredentialCreation> => {
       const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
-      if (serviceAccount === undefined) throw notFoundError("The service account");
+      if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
       const open = await findOpenCredentials(transaction, { serviceAccountId });
       if (open.length >= MAX_OPEN_CREDENTIALS) return { kind: "limit_reached" };
       const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;

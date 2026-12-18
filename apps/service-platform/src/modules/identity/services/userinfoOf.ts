@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -17,13 +18,13 @@ export async function userinfoOf(context: RequestContext): Promise<UserinfoClaim
     principal.credential.type !== "oauthAccessToken" ||
     !principal.credential.claims.includes("openid")
   ) {
-    throw invalidTokenError("The access token is not from a grant with openid.");
+    throw toHttpError(invalidTokenError("The access token is not from a grant with openid."));
   }
   const { claims } = principal.credential;
   const user = await withTenantTransaction(context, {
     tenantId: principal.tenantId,
     work: (transaction) => findUserById(transaction, { userId: principal.id }),
   });
-  if (user === undefined) throw invalidTokenError("The user no longer exists.");
+  if (user === undefined) throw toHttpError(invalidTokenError("The user no longer exists."));
   return { sub: user.id, tenantId: principal.tenantId, ...userinfoClaimsOf({ user, claims }) };
 }

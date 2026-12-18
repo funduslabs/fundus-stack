@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -17,7 +18,7 @@ export async function checkInvitationRoles(
 ): Promise<string[]> {
   if (input.entries.length === 0) return [];
   if (!(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
-    throw permissionNotHeldError("Inviting with roles needs platform.manage_access.");
+    throw toHttpError(permissionNotHeldError("Inviting with roles needs platform.manage_access."));
   }
   const resolved = await resolveAssignmentTargets(context, {
     transaction: input.transaction,

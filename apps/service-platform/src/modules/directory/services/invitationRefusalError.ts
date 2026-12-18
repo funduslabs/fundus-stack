@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { InvitationRefusal } from "../interfaces/InvitationRefusal.ts";
@@ -5,8 +6,8 @@ import type { InvitationRefusal } from "../interfaces/InvitationRefusal.ts";
 /**
  * The error of a refused invitation change: `404` for a missing invitation, `422` for an unknown team, `409` for the rest.
  */
-export function invitationRefusalError(refusal: InvitationRefusal): FundusError {
-  if (refusal.kind === "not_found") return notFoundError("The invitation");
+export function invitationRefusalError(refusal: InvitationRefusal): Error {
+  if (refusal.kind === "not_found") return toHttpError(notFoundError("The invitation"));
   if (refusal.kind === "unknown_team") {
     return new FundusError("validation_failed", "The team does not exist.", {
       status: 422,

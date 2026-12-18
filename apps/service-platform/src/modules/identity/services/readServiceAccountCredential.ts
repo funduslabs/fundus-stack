@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -22,9 +23,9 @@ export async function readServiceAccountCredential(
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const account = await findServiceAccountById(transaction, { serviceAccountId: input.serviceAccountId });
-      if (account === undefined) throw notFoundError("The service account");
+      if (account === undefined) throw toHttpError(notFoundError("The service account"));
       const credential = await findOpenCredential(transaction, input);
-      if (credential === undefined) throw notFoundError("The credential");
+      if (credential === undefined) throw toHttpError(notFoundError("The credential"));
       return credential;
     },
   });

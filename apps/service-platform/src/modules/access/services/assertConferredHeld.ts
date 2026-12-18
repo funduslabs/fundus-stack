@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { heldTenantPermissions } from "../../../services/heldTenantPermissions.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
@@ -21,9 +22,11 @@ export async function assertConferredHeld(
   const held = await heldTenantPermissions(context, { permissions: needed });
   const missing = needed.filter((permission) => !held.has(permission));
   if (missing.length === 0) return;
-  throw permissionNotHeldError(
-    missing.includes("owner")
-      ? "Only owners give or take the owner role."
-      : `You do not hold ${missing.join(", ")}.`,
+  throw toHttpError(
+    permissionNotHeldError(
+      missing.includes("owner")
+        ? "Only owners give or take the owner role."
+        : `You do not hold ${missing.join(", ")}.`,
+    ),
   );
 }

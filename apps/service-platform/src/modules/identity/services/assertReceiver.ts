@@ -1,4 +1,4 @@
-import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import { WAY_OUT_AUDIENCE, toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -25,13 +25,13 @@ export async function assertReceiver(context: RequestContext, input: ReceiverInp
   const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;
   const receiver = ofInstallation ? undefined : findRegisteredProduct(context, audience);
   if (!ofInstallation && (receiver === undefined || receiver.slug === service.slug)) {
-    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+    throw toHttpError(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   const enabled = await isProductEnabled(context, { tenantId, product: service.slug });
   if (!enabled && !(audience === "platform" && input.mayBeDisabled)) {
-    throw oauthError("invalid_target", "this product is not enabled for the tenant");
+    throw toHttpError(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {
-    throw oauthError("invalid_target", "audience is not enabled for the tenant");
+    throw toHttpError(oauthError("invalid_target", "audience is not enabled for the tenant"));
   }
 }

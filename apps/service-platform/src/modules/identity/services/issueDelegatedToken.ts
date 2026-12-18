@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
@@ -32,7 +33,7 @@ export async function issueDelegatedToken(
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (readClientAuthentication(context, body)?.method !== "private_key_jwt") {
-    throw oauthError("unauthorized_client", "The jwt-bearer grant needs private_key_jwt.");
+    throw toHttpError(oauthError("unauthorized_client", "The jwt-bearer grant needs private_key_jwt."));
   }
   const { userId, tenantId } = await verifyGrantAssertion(context, { assertion: body.assertion, service });
   const tenant = await activeTenantOf(context, tenantId);

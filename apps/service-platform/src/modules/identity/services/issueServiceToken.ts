@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
@@ -33,10 +34,11 @@ export async function issueServiceToken(
   const service = await authenticateService(context, { body });
   const named = body.resource === undefined ? undefined : TENANT_RESOURCE.exec(body.resource)?.[1];
   if (context.tenant !== undefined && named !== undefined && named !== context.tenant.id) {
-    throw oauthError("invalid_target", "resource names another tenant than the host.");
+    throw toHttpError(oauthError("invalid_target", "resource names another tenant than the host."));
   }
   const tenantId = named ?? context.tenant?.id;
-  if (tenantId === undefined) throw oauthError("invalid_request", "resource must name the tenant here.");
+  if (tenantId === undefined)
+    throw toHttpError(oauthError("invalid_request", "resource must name the tenant here."));
   const audience = body.audience ?? "platform";
   const tenant = await activeTenantOf(context, tenantId, { beingDeleted: audience === "platform" });
   await assertReceiver(context, { service, tenantId, audience, mayBeDisabled: true });

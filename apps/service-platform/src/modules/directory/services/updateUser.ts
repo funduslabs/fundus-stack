@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -30,8 +31,8 @@ export async function updateUser(context: RequestContext, input: UpdateUserInput
 }
 
 /** The error of a refused change. */
-function refusalOf(update: Exclude<UserUpdate, { kind: "updated" }>): FundusError {
-  if (update.kind === "not_found") return notFoundError("The user");
+function refusalOf(update: Exclude<UserUpdate, { kind: "updated" }>): Error {
+  if (update.kind === "not_found") return toHttpError(notFoundError("The user"));
   if (update.kind === "last_owner") {
     return new FundusError("last_owner", "The organization must keep an active owner.", {
       status: 409,

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { authorizationConsistency } from "../../../constants/authorizationConsistency.ts";
 import { unwrapSpiceDb } from "../../../services/unwrapSpiceDb.ts";
@@ -39,5 +40,5 @@ export async function assertDelegated(context: RequestContext, input: DelegatedC
 
 /** The one answer to every call that no delegation allows. */
 function refused(): Error {
-  return oauthError("invalid_grant", "The user does not delegate this to the service.");
+  return toHttpError(oauthError("invalid_grant", "The user does not delegate this to the service."));
 }

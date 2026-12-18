@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -21,6 +22,6 @@ export async function readGatewayRoute(
     tenantId,
     work: (transaction) => findGatewayRoute(transaction, { service, ...input }),
   });
-  if (gatewayRoute === undefined) throw notFoundError("The gateway route");
+  if (gatewayRoute === undefined) throw toHttpError(notFoundError("The gateway route"));
   return gatewayRoute;
 }

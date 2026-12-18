@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { SubjectReference } from "@fundusstack/authz";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -20,6 +21,8 @@ export async function assertTenantObjects(
   });
   const outside = named.find((_object, index) => inTenant[index] !== true);
   if (outside !== undefined) {
-    throw permissionNotHeldError(`${outside.type}:${outside.id} does not belong to the organization.`);
+    throw toHttpError(
+      permissionNotHeldError(`${outside.type}:${outside.id} does not belong to the organization.`),
+    );
   }
 }

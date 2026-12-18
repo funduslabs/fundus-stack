@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
@@ -25,7 +26,7 @@ export async function redeliverWebhook(
   input: DeliveryIdInput,
 ): Promise<WebhookDelivery> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw permissionMissingError();
+  if (!(await canManageWebhooks(context))) throw toHttpError(permissionMissingError());
   const redelivery = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<Redelivery> => {
@@ -48,7 +49,7 @@ export async function redeliverWebhook(
       return { kind: "done", delivery };
     },
   });
-  if (redelivery.kind === "not_found") throw notFoundError("The webhook delivery");
+  if (redelivery.kind === "not_found") throw toHttpError(notFoundError("The webhook delivery"));
   if (redelivery.kind === "subscription_disabled") {
     throw new FundusError("subscription_disabled", "The subscription of this delivery is disabled.", {
       status: 409,

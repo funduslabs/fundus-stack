@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { createUuidV7 } from "@fundusstack/core";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
@@ -35,7 +36,7 @@ export async function issueServiceAccountToken(
   const { body, account } = input;
   const credential = await authenticateServiceAccountClient(context, { body, account });
   if (body.resource !== undefined && body.resource !== `urn:fundus:tenant:${tenant.id}`) {
-    throw oauthError("invalid_target", "resource names another tenant than the host.");
+    throw toHttpError(oauthError("invalid_target", "resource names another tenant than the host."));
   }
   const audience = body.audience ?? "platform";
   if (audience !== "platform") {
@@ -44,7 +45,7 @@ export async function issueServiceAccountToken(
       product === undefined ||
       !(await isProductEnabled(context, { tenantId: tenant.id, product: audience }))
     ) {
-      throw oauthError("invalid_target", "audience is not a product the tenant has enabled.");
+      throw toHttpError(oauthError("invalid_target", "audience is not a product the tenant has enabled."));
     }
   }
   const secret = `${ACCESS_TOKEN_PREFIX}${createOpaqueToken()}`;

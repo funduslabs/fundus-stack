@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -33,7 +33,7 @@ export async function deleteServiceAccount(
     tenantId,
     work: async (transaction) => {
       const serviceAccount = await loadManageableServiceAccount(context, { ...input, transaction });
-      if (serviceAccount === undefined) throw notFoundError("The service account");
+      if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
       assertIfMatch({
         ifMatch: input.ifMatch,
         currentEtag: computeEtag(toServiceAccountResource(context, serviceAccount)),

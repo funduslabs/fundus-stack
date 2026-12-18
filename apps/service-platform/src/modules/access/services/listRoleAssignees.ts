@@ -1,4 +1,4 @@
-import type { ListPage } from "@fundusstack/server";
+import { toHttpError, type ListPage } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -24,7 +24,7 @@ export async function listRoleAssignees(
     tenantId,
     work: async (transaction) => {
       const [role] = await findRoleRows(transaction, { roleIds: [input.targetId] });
-      if (role === undefined) throw notFoundError("The role");
+      if (role === undefined) throw toHttpError(notFoundError("The role"));
       return readAssigneePage(context, { transaction, kind: "role", targetId: role.id, query: input.query });
     },
   });

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { hasTenantPermission } from "./hasTenantPermission.ts";
 import type { TenantPermissionInput } from "../interfaces/TenantPermissionInput.ts";
@@ -13,5 +14,5 @@ export async function assertTenantPermission(
   context: RequestContext,
   input: TenantPermissionInput,
 ): Promise<void> {
-  if (!(await hasTenantPermission(context, input))) throw permissionMissingError();
+  if (!(await hasTenantPermission(context, input))) throw toHttpError(permissionMissingError());
 }

@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
@@ -14,7 +15,7 @@ export async function readPermittedUser(context: RequestContext, input: UserPerm
   const user = await readExistingUser(context, { userId: input.userId });
   const resource = { type: "user", id: user.id };
   if (!(await hasResourcePermission(context, { resource, permission: input.permission }))) {
-    throw permissionMissingError();
+    throw toHttpError(permissionMissingError());
   }
   return user;
 }

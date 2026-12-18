@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -14,6 +15,6 @@ export async function readDelegation(context: RequestContext, input: DelegationI
     tenantId: requestTenantOf(context).id,
     work: (transaction) => findDelegationById(transaction, input),
   });
-  if (delegation === undefined) throw notFoundError("The delegation");
+  if (delegation === undefined) throw toHttpError(notFoundError("The delegation"));
   return delegation;
 }

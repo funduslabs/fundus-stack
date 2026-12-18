@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { checkPermission } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -39,7 +40,7 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
     realm: userRealmOf(context),
     work: async (transaction) => {
       const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
-      if (factor === undefined) throw notFoundError("The authenticator app");
+      if (factor === undefined) throw toHttpError(notFoundError("The authenticator app"));
       await deleteMfaFactor(transaction, { factorId: factor.id });
       await syncUserMfaEnabled(context, { transaction, userId: input.userId });
       await revokeOpenSessions(context, {
@@ -54,7 +55,7 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
         data: { userId: input.userId, factorId: factor.id },
       });
       const user = await findUserById(transaction, { userId: input.userId });
-      if (user === undefined) throw notFoundError("The user");
+      if (user === undefined) throw toHttpError(notFoundError("The user"));
       return user;
     },
   });
@@ -71,5 +72,5 @@ async function assertMayResetOwner(context: RequestContext, userId: string): Pro
     }),
   );
   if (!target.allowed || (await hasTenantPermission(context, { permission: "owner" }))) return;
-  throw permissionNotHeldError("Only owners reset the authenticator apps of an owner.");
+  throw toHttpError(permissionNotHeldError("Only owners reset the authenticator apps of an owner."));
 }

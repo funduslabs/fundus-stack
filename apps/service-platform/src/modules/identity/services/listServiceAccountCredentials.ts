@@ -1,5 +1,5 @@
 import { readListPage } from "../../../services/readListPage.ts";
-import type { ListPage } from "@fundusstack/server";
+import { toHttpError, type ListPage } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
@@ -26,7 +26,7 @@ export async function listServiceAccountCredentials(
     work: async (transaction) => {
       const { serviceAccountId } = input;
       const account = await findServiceAccountById(transaction, { serviceAccountId });
-      if (account === undefined) throw notFoundError("The service account");
+      if (account === undefined) throw toHttpError(notFoundError("The service account"));
       return readListPage({
         query: input.query,
         sortable: ["createdAt", "lastUsedAt"],

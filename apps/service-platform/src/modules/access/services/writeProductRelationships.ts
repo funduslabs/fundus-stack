@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import type { RelationshipUpdate } from "@fundusstack/authz";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -79,7 +80,7 @@ export async function writeProductRelationships(
       ({ relationship }) => relationship.subject.type !== "tenant" || relationship.subject.id !== tenantId,
     )
   ) {
-    throw permissionNotHeldError("A tenant relation must name the organization of the token.");
+    throw toHttpError(permissionNotHeldError("A tenant relation must name the organization of the token."));
   }
   const joining = new Set(
     tenantLinks
@@ -96,7 +97,7 @@ export async function writeProductRelationships(
         }),
       );
       if (owners.some((owner) => owner.subject.id !== tenantId)) {
-        throw permissionNotHeldError(`${key} belongs to another organization.`);
+        throw toHttpError(permissionNotHeldError(`${key} belongs to another organization.`));
       }
     }
     // The id of a customer_resource object names the token's tenant, so it belongs to it by construction.

@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -79,7 +79,7 @@ export async function updateCustomerService(
       return { kind: "done", customerService };
     },
   });
-  if (change.kind === "not_found") throw notFoundError("The customer service");
+  if (change.kind === "not_found") throw toHttpError(notFoundError("The customer service"));
   await applyQueuedRelationships(context, { tenantId });
   return change.customerService;
 }

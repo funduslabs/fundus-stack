@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -22,6 +23,6 @@ export async function readCustomerService(
     tenantId,
     work: (transaction) => findCustomerService(transaction, input),
   });
-  if (customerService === undefined) throw notFoundError("The customer service");
+  if (customerService === undefined) throw toHttpError(notFoundError("The customer service"));
   return customerService;
 }

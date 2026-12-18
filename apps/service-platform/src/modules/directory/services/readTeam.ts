@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -18,6 +19,6 @@ export async function readTeam(context: RequestContext, input: TeamIdInput): Pro
     tenantId,
     work: (transaction) => findTeamById(transaction, input),
   });
-  if (team === undefined) throw notFoundError("The team");
+  if (team === undefined) throw toHttpError(notFoundError("The team"));
   return team;
 }

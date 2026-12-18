@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
@@ -22,10 +23,10 @@ export async function readServiceAccount(
     tenantId,
     work: (transaction) => findServiceAccountById(transaction, input),
   });
-  if (serviceAccount === undefined) throw notFoundError("The service account");
+  if (serviceAccount === undefined) throw toHttpError(notFoundError("The service account"));
   const resource = { type: "service_account", id: serviceAccount.id };
   if (!(await hasResourcePermission(context, { resource, permission: "view" }))) {
-    throw permissionMissingError();
+    throw toHttpError(permissionMissingError());
   }
   return serviceAccount;
 }

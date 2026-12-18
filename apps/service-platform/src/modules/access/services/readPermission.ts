@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -16,6 +17,6 @@ export async function readPermission(
 ): Promise<PermissionDefinition> {
   await assertTenantPermission(context, { permission: "platform.view_directory" });
   const permission = await findTenantPermission(context, { permissionId: input.permissionId });
-  if (permission === undefined) throw notFoundError("The permission");
+  if (permission === undefined) throw toHttpError(notFoundError("The permission"));
   return permission;
 }

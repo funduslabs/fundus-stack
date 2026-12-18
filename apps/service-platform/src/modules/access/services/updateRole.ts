@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -42,7 +42,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
     tenantId,
     work: async (transaction): Promise<RoleUpdate> => {
       const role = await lockManageableRole(context, { transaction, roleId: input.roleId });
-      if (role === undefined) throw notFoundError("The role");
+      if (role === undefined) throw toHttpError(notFoundError("The role"));
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toRoleResource(context, role)) });
       const changes = await roleChangesOf(context, { transaction, role, document: input.document });
       assertRoleChangeAllowed(role, input.document, changes);
@@ -60,7 +60,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
         throw roleNameTakenError();
       }
       const row = await updateRoleRow(transaction, { roleId: role.id, ...changes });
-      if (row === undefined) throw notFoundError("The role");
+      if (row === undefined) throw toHttpError(notFoundError("The role"));
       await insertRolePermissions(transaction, { roleId: role.id, permissionIds: changes.added });
       await deleteRolePermissions(transaction, { roleId: role.id, permissionIds: changes.removed });
       const peopleOnlyIds = peopleOnlyPermissionIds(context);

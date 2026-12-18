@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import type { Principal } from "../interfaces/Principal.ts";
 import { invalidTokenError } from "../errors/invalidTokenError.ts";
@@ -23,7 +24,7 @@ export async function authenticateRequest(
   const schemes = new Set(security.flat());
   const principal = await authenticateCredential(context, schemes);
   if (principal === undefined && schemes.size === 1 && schemes.has("oauthAccessToken")) {
-    throw invalidTokenError("A valid OAuth access token is required.");
+    throw toHttpError(invalidTokenError("A valid OAuth access token is required."));
   }
   if (principal === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });

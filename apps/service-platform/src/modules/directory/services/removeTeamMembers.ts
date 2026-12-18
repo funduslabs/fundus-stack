@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -27,7 +28,7 @@ export async function removeTeamMembers(
     tenantId,
     work: async (transaction) => {
       const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
-      if (team === undefined) throw notFoundError("The team");
+      if (team === undefined) throw toHttpError(notFoundError("The team"));
       const members = (input.document.data ?? [])
         .map((identifier) => toTeamMemberReference(identifier))
         .filter((reference) => reference !== undefined);

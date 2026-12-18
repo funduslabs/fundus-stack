@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -30,7 +30,7 @@ export async function updateApplication(
   input: UpdateApplicationInput,
 ): Promise<Application> {
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
-  if (!(await canManageApplications(context))) throw permissionMissingError();
+  if (!(await canManageApplications(context))) throw toHttpError(permissionMissingError());
   const update = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction): Promise<ApplicationUpdate> => {
@@ -60,6 +60,6 @@ export async function updateApplication(
       return { kind: "done", application };
     },
   });
-  if (update.kind === "not_found") throw notFoundError("The application");
+  if (update.kind === "not_found") throw toHttpError(notFoundError("The application"));
   return update.application;
 }

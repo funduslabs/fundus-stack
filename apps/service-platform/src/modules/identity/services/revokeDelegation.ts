@@ -8,7 +8,7 @@ import type { DelegationIdInput } from "../interfaces/DelegationIdInput.ts";
 import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { endDelegation } from "./endDelegation.ts";
 
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
@@ -29,7 +29,7 @@ export async function revokeDelegation(
     tenantId,
     work: async (transaction) => {
       const delegation = await deleteDelegationRow(transaction, input);
-      if (delegation === undefined) throw notFoundError("The delegation");
+      if (delegation === undefined) throw toHttpError(notFoundError("The delegation"));
       // A mismatch throws and rolls the deletion back.
       if (input.ifMatch !== undefined) {
         assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toDelegationResource(delegation)) });

@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -52,6 +52,6 @@ export async function updateLocalModule(
       });
     },
   });
-  if (updated === undefined) throw notFoundError("The local module");
+  if (updated === undefined) throw toHttpError(notFoundError("The local module"));
   return updated;
 }

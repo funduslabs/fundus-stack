@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
@@ -33,7 +33,7 @@ export async function deleteRole(context: RequestContext, input: DeleteRoleInput
     tenantId,
     work: async (transaction) => {
       const role = await lockManageableRole(context, { transaction, roleId: input.roleId });
-      if (role === undefined) throw notFoundError("The role");
+      if (role === undefined) throw toHttpError(notFoundError("The role"));
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toRoleResource(context, role)) });
       if (role.builtIn !== null) throw builtInRoleError("Built-in roles cannot be deleted.", "/data");
       await assertConferredHeld(context, { permissionIds: role.permissionIds, owner: false });

@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertDocumentId } from "../../../services/assertDocumentId.ts";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -57,6 +57,6 @@ export async function updateCustomerModule(
       return { kind: "done", customerModule };
     },
   });
-  if (change.kind === "not_found") throw notFoundError("The customer module");
+  if (change.kind === "not_found") throw toHttpError(notFoundError("The customer module"));
   return change.customerModule;
 }

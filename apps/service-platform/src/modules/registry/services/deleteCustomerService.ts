@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag, toHttpError } from "@fundusstack/server";
 import { assertIfMatch } from "../../../services/assertIfMatch.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
@@ -50,6 +50,6 @@ export async function deleteCustomerService(
       return true;
     },
   });
-  if (!deleted) throw notFoundError("The customer service");
+  if (!deleted) throw toHttpError(notFoundError("The customer service"));
   await applyQueuedRelationships(context, { tenantId });
 }

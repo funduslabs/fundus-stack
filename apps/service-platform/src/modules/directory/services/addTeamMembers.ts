@@ -1,3 +1,4 @@
+import { toHttpError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { RequestContext } from "../../../interfaces/RequestContext.ts";
@@ -29,7 +30,7 @@ export async function addTeamMembers(context: RequestContext, input: AddTeamMemb
     tenantId,
     work: async (transaction) => {
       const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
-      if (team === undefined) throw notFoundError("The team");
+      if (team === undefined) throw toHttpError(notFoundError("The team"));
       // A new member gets what the team confers: nobody gives more than they hold.
       const ancestorIds = await listAncestorTeamIds(transaction, { teamId: team.id });
       await input.access.assertTeamAccessHeld(context, { transaction, teamId: team.id, ancestorIds });
