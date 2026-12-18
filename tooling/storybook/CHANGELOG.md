@@ -1,5 +1,11 @@
 # @fundusstack/storybook
 
+## 0.6.0
+
+### Minor Changes
+
+- 9ae7445: Breaking: names and types follow 07 Code style § 7.6 and § 7.7. Every exported interface is named `I<Name>` (`IMockApi`, `IMockApiHandlers`, `IStorybookPreview`, …); `ExpectAccessibleOptions` is `IExpectAccessibleArgs` and `ModuleTestConfigOptions` is `IDefineModuleTestConfigArgs`.
+
 ## 0.5.4
 
 ### Patch Changes
