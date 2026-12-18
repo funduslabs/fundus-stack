@@ -1,4 +1,4 @@
-import type { SubjectReference } from "./interfaces/SubjectReference.ts";
+import type { SubjectReference } from "../interfaces/SubjectReference.ts";
 import { toApiObject } from "./toApiObject.ts";
 
 /**

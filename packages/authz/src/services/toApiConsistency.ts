@@ -1,4 +1,4 @@
-import type { Consistency } from "./interfaces/Consistency.ts";
+import type { Consistency } from "../interfaces/Consistency.ts";
 
 /**
  * Turns a consistency into the `consistency` member of SpiceDB's HTTP API.

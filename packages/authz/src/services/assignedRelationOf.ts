@@ -1,5 +1,5 @@
-import { ASSIGNEE_TYPES } from "./assigneeTypes.ts";
-import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
+import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
+import type { SchemaPermission } from "../interfaces/SchemaPermission.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 
 /** The `tenant` relation of the subjects a permission is given to directly: only users for a people-only one. */

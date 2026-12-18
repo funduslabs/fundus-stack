@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
-import type { SpiceDbRequestInput } from "./interfaces/SpiceDbRequestInput.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { SpiceDbRequestInput } from "../interfaces/SpiceDbRequestInput.ts";
 
 /**
  * Calls one endpoint of SpiceDB's HTTP API with the preshared key.

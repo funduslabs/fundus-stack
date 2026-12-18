@@ -1,7 +1,7 @@
-import { ASSIGNEE_TYPES } from "./assigneeTypes.ts";
+import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
 import { assignedRelationOf } from "./assignedRelationOf.ts";
-import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
-import type { SchemaInput } from "./interfaces/SchemaInput.ts";
+import { customerServiceDefinitions } from "../constants/customerServiceDefinitions.ts";
+import type { SchemaInput } from "../interfaces/SchemaInput.ts";
 import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 import { tenantPermissionOf } from "./tenantPermissionOf.ts";

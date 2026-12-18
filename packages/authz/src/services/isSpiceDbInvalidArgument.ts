@@ -1,4 +1,4 @@
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
 
 /**
  * Whether an error is SpiceDB refusing the request itself (`400`: unknown

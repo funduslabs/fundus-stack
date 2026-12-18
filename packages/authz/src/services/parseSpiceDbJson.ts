@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
 
 /**
  * Parses one JSON value of an answer of SpiceDB.

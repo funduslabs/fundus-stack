@@ -1,13 +1,13 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { hasPermission } from "./hasPermission.ts";
-import type { CheckPermissionInput } from "./interfaces/CheckPermissionInput.ts";
-import type { CheckPermissionResult } from "./interfaces/CheckPermissionResult.ts";
-import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
-import type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
-import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
+import { hasPermission } from "../services/hasPermission.ts";
+import type { CheckPermissionInput } from "../interfaces/CheckPermissionInput.ts";
+import type { CheckPermissionResult } from "../interfaces/CheckPermissionResult.ts";
+import type { SpiceDbContext } from "../interfaces/SpiceDbContext.ts";
+import type { SpiceDbError } from "../interfaces/SpiceDbError.ts";
+import type { ZedTokenResponse } from "../interfaces/ZedTokenResponse.ts";
 import { postSpiceDb } from "./postSpiceDb.ts";
-import { toApiCheck } from "./toApiCheck.ts";
-import { toApiConsistency } from "./toApiConsistency.ts";
+import { toApiCheck } from "../services/toApiCheck.ts";
+import { toApiConsistency } from "../services/toApiConsistency.ts";
 
 /**
  * Asks SpiceDB whether a subject has a permission on a resource.
