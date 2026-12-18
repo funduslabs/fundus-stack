@@ -1,28 +1,20 @@
-import { ok, partialDeepStrictEqual, strictEqual } from "node:assert/strict";
+import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isDeepStrictEqual } from "node:util";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { readRelationships, type Relationship, type SpiceDbError } from "@fundusstack/authz";
-import { attemptSync, createUuidV7, type IResult, ok as okResult } from "@fundusstack/core";
-import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
-import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
-import { fakePlatformErrorHeader } from "../constants/fakePlatformErrorHeader.ts";
 import { parseRelationship } from "./parseRelationship.ts";
 import { interpolate } from "./interpolate.ts";
-import { sendHttpRequest } from "./sendHttpRequest.ts";
 import type { FakePlatformStepsInput } from "../interfaces/FakePlatformStepsInput.ts";
-import type { EventWaitInput } from "../interfaces/EventWaitInput.ts";
 import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
-import type { OrganizationStepInput } from "../interfaces/OrganizationStepInput.ts";
-import type { PrincipalStepInput } from "../interfaces/PrincipalStepInput.ts";
-import type { ProductCallStepInput } from "../interfaces/ProductCallStepInput.ts";
-import { waitUntil } from "./waitUntil.ts";
-
-/** Default of `eventTimeoutMs`. */
-const DEFAULT_EVENT_TIMEOUT_MS = 10_000;
-
-/** How long `the platform received no event` watches for a late delivery, in milliseconds. */
-const QUIET_PERIOD_MS = 500;
+import { DEFAULT_EVENT_TIMEOUT_MS } from "../constants/DEFAULT_EVENT_TIMEOUT_MS.ts";
+import { QUIET_PERIOD_MS } from "../constants/QUIET_PERIOD_MS.ts";
+import { addOrganization } from "./addOrganization.ts";
+import { addPrincipal } from "./addPrincipal.ts";
+import { callProduct } from "./callProduct.ts";
+import { recorderOf } from "./recorderOf.ts";
+import { waitForEvent } from "./waitForEvent.ts";
+import { relationshipExists } from "./relationshipExists.ts";
+import { requireOrganization } from "./requireOrganization.ts";
+import { requirePrincipal } from "./requirePrincipal.ts";
 
 /**
  * Registers the generic steps of a product's features against the fake
@@ -165,134 +157,4 @@ export function defineFakePlatformSteps(input: FakePlatformStepsInput = {}): voi
     if (!exists.isOk) throw new Error(exists.error.detail);
     ok(!exists.value, `SpiceDB has the relationship ${text}.`);
   });
-}
-
-/** Creates a named organisation, after checking that the step names the product under test. */
-async function addOrganization(world: FakePlatformWorld, input: OrganizationStepInput): Promise<void> {
-  requireProduct(world, input.product);
-  const organization = await world.fakePlatform.addOrganization(input.enabled);
-  world.organizations.set(input.name, organization);
-  world.values.set(input.name, organization.tenantId);
-}
-
-/** Creates a named user or service account of a named organisation. */
-async function addPrincipal(world: FakePlatformWorld, input: PrincipalStepInput): Promise<void> {
-  const principal = await world.fakePlatform.addPrincipal({
-    tenantId: requireOrganization(world, input.organization),
-    type: input.type,
-  });
-  world.principals.set(input.name, principal);
-  world.values.set(input.name, principal.id);
-}
-
-/**
- * Calls the product through the fake platform's proxy as a named
- * principal: `/api/<slug><path>` with its token (or a token of an
- * application acting for it, remembered as the application's name),
- * a JSON:API body when given; records the exchange, and the call for the
- * API coverage gate when the product answered it (not a refusal of the
- * fake platform).
- */
-async function callProduct(world: FakePlatformWorld, input: ProductCallStepInput): Promise<void> {
-  requireProduct(world, input.product);
-  const principal = requirePrincipal(world, input.name);
-  let token = principal.token;
-  if (input.application !== undefined) {
-    const applicationId = world.values.get(input.application) ?? createUuidV7();
-    world.values.set(input.application, applicationId);
-    token = world.fakePlatform.issueAccessToken({ principalId: principal.id, applicationId });
-  }
-  const path = interpolate(input.path, world.values);
-  const body = input.body === undefined ? undefined : interpolate(input.body, world.values);
-  const request = {
-    method: input.method,
-    host: new URL(world.fakePlatform.url).host,
-    path: `/api/${world.fakePlatform.productSlug}${path}`,
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: "application/vnd.api+json, application/json",
-      ...(body === undefined ? {} : { "content-type": "application/vnd.api+json" }),
-    },
-    ...(body === undefined ? {} : { body }),
-  };
-  const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  const fromProduct = response.headers[fakePlatformErrorHeader] === undefined;
-  const operation = fromProduct
-    ? input.recordApiCall?.({
-        method: input.method,
-        path: world.fakePlatform.productPathOf(path),
-        status: response.status,
-      })
-    : undefined;
-  world.exchanges.push({ request, response, ...(operation === undefined ? {} : { operation }) });
-}
-
-/** The `recordApiCall` option of a call, if set. */
-function recorderOf(input: FakePlatformStepsInput): Pick<ProductCallStepInput, "recordApiCall"> {
-  return input.recordApiCall === undefined ? {} : { recordApiCall: input.recordApiCall };
-}
-
-/** Waits for an event of a type, optionally containing a shape. */
-async function waitForEvent(world: FakePlatformWorld, input: EventWaitInput): Promise<ReceivedPlatformEvent> {
-  return waitUntil(
-    () =>
-      world.fakePlatform
-        .receivedEvents()
-        .find(
-          (event) => event.type === input.type && (input.shape === undefined || contains(event, input.shape)),
-        ),
-    {
-      timeoutMs: input.timeoutMs,
-      description: `the event ${input.type}${input.shape === undefined ? "" : ` with ${JSON.stringify(input.shape)}`}; received ${JSON.stringify(world.fakePlatform.receivedEvents())}`,
-    },
-  );
-}
-
-/** Whether a value contains a shape (`partialDeepStrictEqual`). */
-function contains(value: unknown, shape: unknown): boolean {
-  return attemptSync(() => partialDeepStrictEqual(value, shape)).isOk;
-}
-
-/** Whether SpiceDB holds exactly this relationship. */
-async function relationshipExists(
-  world: FakePlatformWorld,
-  relationship: Relationship,
-): Promise<IResult<boolean, SpiceDbError>> {
-  const found = await readRelationships(
-    { spiceDb: world.fakePlatform.spiceDb },
-    {
-      filter: {
-        resourceType: relationship.resource.type,
-        resourceId: relationship.resource.id,
-        relation: relationship.relation,
-        subject: relationship.subject,
-      },
-      consistency: { kind: "full" },
-    },
-  );
-  if (!found.isOk) return found;
-  return okResult(found.value.some((stored) => isDeepStrictEqual(stored.subject, relationship.subject)));
-}
-
-/** Fails unless a step names the product under test. */
-function requireProduct(world: FakePlatformWorld, product: string): void {
-  strictEqual(
-    product,
-    world.fakePlatform.productSlug,
-    `The fake platform plays ${world.fakePlatform.productSlug}.`,
-  );
-}
-
-/** The tenant id of a named organisation. */
-function requireOrganization(world: FakePlatformWorld, name: string): string {
-  const organization = world.organizations.get(name);
-  ok(organization, `No organization is called ${name}.`);
-  return organization.tenantId;
-}
-
-/** A named principal. */
-function requirePrincipal(world: FakePlatformWorld, name: string): FakePrincipal {
-  const principal = world.principals.get(name);
-  ok(principal, `No user or service account is called ${name}.`);
-  return principal;
 }

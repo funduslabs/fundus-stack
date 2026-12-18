@@ -1,0 +1,24 @@
+import { composeSchema } from "@fundusstack/authz";
+import type { FundusManifest } from "@fundusstack/manifest";
+import { platformPermissions } from "../constants/platformPermissions.ts";
+
+/**
+ * The SpiceDB schema of the fake platform: the base schema with the
+ * platform's permissions, the product's permissions and its fragment.
+ *
+ * @param manifest - The validated manifest of the product.
+ * @param namespace - The namespace of the product's definitions.
+ * @returns The schema to write.
+ */
+export function fakePlatformSchemaOf(manifest: FundusManifest, namespace: string): string {
+  return composeSchema({
+    permissions: [
+      ...platformPermissions.map((id) => ({ id, namespace: "platform" })),
+      ...["use", ...manifest.permissions.map((permission) => permission.name)].map((name) => ({
+        id: `${manifest.slug}.${name}`,
+        namespace: manifest.slug,
+      })),
+    ],
+    products: [{ namespace, fragment: manifest.schema }],
+  });
+}
