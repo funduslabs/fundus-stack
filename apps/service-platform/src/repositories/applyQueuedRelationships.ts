@@ -8,12 +8,14 @@ import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
  * authorised with them. Services call it after `withTenantTransaction`
  * when they queued relationships, which they reserve in the transaction
  * (`reserveQueuedRelationships`), so no dispatcher batch holds them. Messages the outbox dispatcher has
- * claimed meanwhile are waited for (at most two seconds), so a permission
+ * claimed meanwhile are waited for until it delivered them or its lease
+ * (`durations.outboxLease`) ran out, then applied here, so a permission
  * given or taken applies to the next request. What fails stays in the
- * outbox for the dispatcher. Never fails; tells whether everything was
- * applied.
+ * outbox for the dispatcher and is logged, because the caller's next
+ * request may be refused until the dispatcher has applied it. Never fails;
+ * tells whether everything was applied.
  */
-export function applyQueuedRelationships(
+export async function applyQueuedRelationships(
   context: WorkContext,
   input: IApplyQueuedRelationshipsArgs,
 ): Promise<IQueuedRelationshipsOutcome> {
@@ -21,7 +23,10 @@ export function applyQueuedRelationships(
   const dispatcher = outboxDispatcherOf(context, { events: [] });
   if (!dispatcher.isOk) {
     context.logger.error("outbox dispatcher not created", { error: dispatcher.error });
-    return Promise.resolve({ isApplied: false });
+    return { isApplied: false };
   }
-  return dispatcher.value.applyQueuedRelationships(input);
+  const outcome = await dispatcher.value.applyQueuedRelationships(input);
+  if (!outcome.isApplied)
+    context.logger.warn("queued relationships not applied", { tenantId: input.tenantId });
+  return outcome;
 }

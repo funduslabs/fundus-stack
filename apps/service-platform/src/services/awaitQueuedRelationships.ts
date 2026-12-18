@@ -5,8 +5,8 @@ import { withTenantTransaction } from "../repositories/withTenantTransaction.ts"
 
 /**
  * Waits until the relationship changes queued for a tenant are applied, for
- * a step at the start of a replica. A request waits at most two seconds
- * (`applyQueuedRelationships`); a replica that starts while others apply a
+ * a step at the start of a replica. A request waits at most one outbox
+ * lease (`applyQueuedRelationships`); a replica that starts while others apply a
  * long queue of the same tenant one change after the other keeps waiting as
  * long as the queue gets shorter. `false` once a wait ends without progress:
  * SpiceDB fails, or a change waits in backoff.
