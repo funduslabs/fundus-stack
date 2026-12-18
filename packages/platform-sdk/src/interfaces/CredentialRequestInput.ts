@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 import type { JwtBearerGrant } from "./JwtBearerGrant.ts";
 import type { PlatformApi } from "./PlatformApi.ts";
 import type { ServiceClientAuthentication } from "./ServiceClientAuthentication.ts";

@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 
 /**
  * A client secret or public key of a service account (`service-account-credentials`): its id and

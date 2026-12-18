@@ -23,8 +23,8 @@ export {
   type RequestOptions,
   type SortedListInput,
 } from "@fundusstack/api-client";
-export { createPlatformClient } from "./createPlatformClient.ts";
-export { handleDeletionEvent } from "./deletion/handleDeletionEvent.ts";
+export { createPlatformClient } from "./services/createPlatformClient.ts";
+export { handleDeletionEvent } from "./services/handleDeletionEvent.ts";
 export type { DeletionConfirmation } from "./interfaces/DeletionConfirmation.ts";
 export type { DeletionConfirmationsResource } from "./interfaces/DeletionConfirmationsResource.ts";
 export type { DeletionEventInput } from "./interfaces/DeletionEventInput.ts";
@@ -112,7 +112,7 @@ export type { WebhookSecret } from "./interfaces/WebhookSecret.ts";
 export type { WebhookSubscription } from "./interfaces/WebhookSubscription.ts";
 export type { WebhookSubscriptionFilter } from "./interfaces/WebhookSubscriptionFilter.ts";
 export type { WebhookSubscriptionsResource } from "./interfaces/WebhookSubscriptionsResource.ts";
-export type { components, operations, paths } from "./openapi/v1.ts";
+export type { components, operations, paths } from "./generated/v1.ts";
 export type { CreateCustomerModuleInput } from "./interfaces/CreateCustomerModuleInput.ts";
 export type { CreateLocalModuleInput } from "./interfaces/CreateLocalModuleInput.ts";
 export type { CustomerModule } from "./interfaces/CustomerModule.ts";
@@ -131,4 +131,4 @@ export type { UpdateNotificationInput } from "./interfaces/UpdateNotificationInp
 export type { VersionedCustomerModule } from "./interfaces/VersionedCustomerModule.ts";
 export type { VersionedLocalModule } from "./interfaces/VersionedLocalModule.ts";
 export type { VersionedNotification } from "./interfaces/VersionedNotification.ts";
-export { createServiceCredentials } from "./transports/createServiceCredentials.ts";
+export { createServiceCredentials } from "./services/createServiceCredentials.ts";

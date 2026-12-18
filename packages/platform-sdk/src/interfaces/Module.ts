@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 
 /** A module of the user interface in the module list (`modules`); its `id` is the slug. */
 export type Module = { readonly id: string } & Readonly<components["schemas"]["ModulesAttributes"]>;

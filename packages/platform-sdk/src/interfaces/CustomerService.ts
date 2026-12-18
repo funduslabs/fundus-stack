@@ -1,4 +1,4 @@
-import type { components } from "../openapi/v1.ts";
+import type { components } from "../generated/v1.ts";
 
 /** A customer service of the organisation (`customer-services`). */
 export type CustomerService = {
