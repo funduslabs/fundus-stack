@@ -10,6 +10,9 @@ const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
  * `service-platform`, over mutual TLS with the gateway's certificate of the
  * internal authority, which the platform requires, and resolves with the
  * certificate its authority signed.
+ *
+ * @param input - The configuration with the address of the platform, the transport, the tenant and the PEM certificate request.
+ * @returns The signed PEM certificate, or `bad_gateway` when the platform cannot be reached or signs none.
  */
 export async function requestTenantCertificate(input: {
   readonly config: IGatewayConfig;

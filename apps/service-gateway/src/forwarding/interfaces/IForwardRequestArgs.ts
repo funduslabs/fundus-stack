@@ -7,6 +7,7 @@ import type { IInternalTransport } from "../../transport/interfaces/IInternalTra
 export interface IForwardRequestArgs {
   /** The request as the gateway received it. */
   readonly fields: IRequestFields;
+  /** The timeouts of the gateway, among them how long a forwarded request may take. */
   readonly durations: IGatewayConfig["durations"];
   /** How the service is reached: over mutual TLS with `gateway.tls`, which refuses a plain `http:` base. */
   readonly transport: IInternalTransport;

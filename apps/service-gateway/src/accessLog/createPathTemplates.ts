@@ -17,6 +17,9 @@ const FRESH_MS = 60_000;
  * again every minute. While one cannot be read, the last one holds; before
  * the first read it has no templates, and the request is logged with its
  * fallback path.
+ *
+ * @param input - The configuration with the timeout of a read, the logger for failed reads and the transport to the services.
+ * @returns The lookup of the path template of a request.
  */
 export function createPathTemplates(input: {
   readonly config: IGatewayConfig;

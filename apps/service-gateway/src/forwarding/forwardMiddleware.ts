@@ -75,6 +75,10 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * serves the request and the tenant of the caller once they are known
  * (`recordAccessTarget`): the platform's for the platform, the product's for
  * a product, none for a customer service, whose server a tenant entered.
+ *
+ * @param event - The request to forward.
+ * @param next - Handles the gateway's own paths.
+ * @returns The answer of the service, or the gateway's own answer.
  */
 export const forwardMiddleware: Middleware = async (event, next) => {
   if (OWN_PATHS.includes(event.url.pathname)) return next();

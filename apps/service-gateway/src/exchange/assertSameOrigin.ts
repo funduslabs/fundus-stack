@@ -11,6 +11,8 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * session cookie, valid or not, is `403` `forbidden` unless its `Origin` is
  * the origin of the requested host. It comes before the gateway replaces the
  * cookie, after which the service behind it could not tell.
+ *
+ * @param fields - The request with its method, cookies, `Origin` and requested host.
  */
 export function assertSameOrigin(fields: IRequestFields): void {
   const { headers, method } = fields.request;

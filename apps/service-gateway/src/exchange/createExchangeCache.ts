@@ -12,6 +12,9 @@ import type { IExchangeCacheContext } from "./interfaces/IExchangeCacheContext.t
  * a miss: the platform is asked, which decides anyway. Without `valkey.url`
  * nothing is cached, and no revocation is seen: an event stream then ends
  * only when the platform ends it.
+ *
+ * @param input - The address of the Valkey (`valkey.url`), if any, and the logger for failed reads and writes.
+ * @returns The cache; one that keeps nothing and sees no revocation without a Valkey.
  */
 export function createExchangeCache(input: {
   readonly url: string | undefined;

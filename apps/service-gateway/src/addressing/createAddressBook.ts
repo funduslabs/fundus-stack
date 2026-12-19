@@ -20,6 +20,9 @@ const MAX_ENTRIES = 10_000;
  * address therefore reaches the gateway within that time; the platform
  * decides on every request anyway. An answer of the platform other than `200` and `404` is not
  * kept and is `502`.
+ *
+ * @param input - The configuration with the address of the platform and the cache duration, and the transport to it.
+ * @returns The lookup of the address of a request, `undefined` for a host that is none.
  */
 export function createAddressBook(input: {
   readonly config: IGatewayConfig;

@@ -28,6 +28,9 @@ import { requestTenantCertificate } from "./requestTenantCertificate.ts";
  * cluster's and blocked networks are refused on the address dialled. Until
  * the guard is created, no server of a tenant is reached. A new guard, after the protected addresses changed,
  * retires the agents of the old one.
+ *
+ * @param input - The configuration, the internal transport to the platform, the logger for failed renewals and the address guard.
+ * @returns The source of the agent for a tenant and server authority; it throws `502` while no guarded agent can be made.
  */
 export function createTenantTransport(input: {
   readonly config: IGatewayConfig;

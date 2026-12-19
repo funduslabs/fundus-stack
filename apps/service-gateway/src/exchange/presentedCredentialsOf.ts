@@ -12,6 +12,10 @@ const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
  * exchanges for a JWT, in the order it tries them: the user session, the
  * operator session (not to a product), the access token of a service
  * account, and to a product an OAuth access token.
+ *
+ * @param request - The request with its cookies and `Authorization`.
+ * @param receiver - Whether the request goes to the platform or to a product, which take different credentials.
+ * @returns The credentials in that order; empty when the request carries none.
  */
 export function presentedCredentialsOf(
   request: Request,

@@ -43,6 +43,9 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
  * For the access log it records the OpenAPI document of a product, and the
  * tenant of the caller; none for a customer service or a route, whose server
  * a tenant entered.
+ *
+ * @param input - The request, its raw path and the slug of the service it calls.
+ * @returns The answer of the receiver, or the platform's answer to a call that may not go on.
  */
 export async function forwardProductCall(input: IForwardProductCallArgs): Promise<Response> {
   const { event, fields, rawPath, service } = input;

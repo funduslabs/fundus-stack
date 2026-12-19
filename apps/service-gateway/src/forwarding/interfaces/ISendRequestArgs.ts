@@ -11,7 +11,9 @@ export interface ISendRequestArgs {
   readonly base: URL;
   /** Path and query below the base. */
   readonly path: string;
+  /** The HTTP method to send. */
   readonly method: string;
+  /** The headers to send, already without the hop-by-hop and withheld ones. */
   readonly headers: Readonly<Record<string, string>>;
   /** The body, or `null` without one. */
   readonly body: ReadableStream<Uint8Array> | null;

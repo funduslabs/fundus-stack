@@ -51,6 +51,9 @@ const DROPPED_RESPONSE_HEADERS: readonly string[] = [
  * keep the `Host` of the client for `service-platform`, and passes the
  * encoding of the answer on as it is. With `gateway.tls` every request goes
  * over mutual TLS (`input.transport`) and an `http:` base is `502`.
+ *
+ * @param input - The request, the service it goes to, the transport and the headers to set or withhold.
+ * @returns The answer of the service; throws `499`, `502` or `504` when there is none.
  */
 export async function forwardRequest(input: IForwardRequestArgs): Promise<Response> {
   const headers = requestHeadersOf(input);
