@@ -5,7 +5,7 @@ import { checkedTableName } from "./checkedTableName.ts";
 /**
  * The SQL that creates a product's outbox table and its indexes, for the
  * product to copy into its own migrations (it owns the table, its
- * row-level security and its grants; ADR G-0011 §7.4). The columns are
+ * row-level security and its grants). The columns are
  * what `defineOutbox` and `createOutboxDispatcher` read and write.
  *
  * @param input - The table name.

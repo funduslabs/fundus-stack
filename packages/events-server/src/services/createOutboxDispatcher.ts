@@ -15,7 +15,7 @@ import { purgeProcessedMessages } from "./purgeProcessedMessages.ts";
 import { claimMessagesStatement } from "./claimMessagesStatement.ts";
 
 /**
- * Creates the dispatcher of an outbox (ADR G-0011 §8.3). Every replica runs
+ * Creates the dispatcher of an outbox. Every replica runs
  * one: it claims due messages with a lease and `FOR UPDATE SKIP LOCKED`, so
  * replicas never work on the same message at once, delivers them in commit
  * order to their targets (relationship changes of a tenant strictly one
@@ -25,6 +25,9 @@ import { claimMessagesStatement } from "./claimMessagesStatement.ts";
  * delivered in a span of its own; an event's continues the trace of the
  * span that published it. Every event target of
  * the outbox needs a target here.
+ *
+ * @param input - The outbox, its targets, the database access, the logger and the optional tuning of batches, retries and retention.
+ * @returns The dispatcher, or `invalid_config` when an event target of the outbox has no target in `targets`.
  */
 export function createOutboxDispatcher<TUpdate, TFilter>(
   input: ICreateOutboxDispatcherArgs<TUpdate, TFilter>,

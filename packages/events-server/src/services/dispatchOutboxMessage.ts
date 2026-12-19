@@ -8,6 +8,9 @@ import type { IOutboxHandling } from "../interfaces/IOutboxHandling.ts";
  * chooses). Never throws, so one message cannot stop a batch. Of the
  * failure only its name and code are stored, never its message (policy
  * § 10.6 (3)).
+ *
+ * @param handling - How the service works off the message and records the outcome.
+ * @param message - The claimed message to work off.
  */
 export async function dispatchOutboxMessage<TMessage extends IClaimedMessage>(
   handling: IOutboxHandling<TMessage>,

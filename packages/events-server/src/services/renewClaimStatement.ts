@@ -6,6 +6,11 @@ import type { IClaimReference } from "../interfaces/IClaimReference.ts";
  * its lease has not run out, and extends the lease. Returns a row only
  * then; without it the replica must not deliver, since another one may
  * already have claimed the message again.
+ *
+ * @param table - The name of the outbox table.
+ * @param claim - The message and the claim token the replica holds.
+ * @param leaseMs - The new lease length, in milliseconds from now.
+ * @returns The SQL statement with its values.
  */
 export function renewClaimStatement(
   table: string,

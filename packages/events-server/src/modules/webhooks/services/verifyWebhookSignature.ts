@@ -10,6 +10,9 @@ const DEFAULT_TOLERANCE_SECONDS = 300;
  * `webhook-timestamp` (within the tolerance) and at least one `v1,<base64>`
  * signature in `webhook-signature` that is the HMAC-SHA256 of
  * `<id>.<timestamp>.<body>` with the secret.
+ *
+ * @param input - The received headers and body, the signing secret and the tolerance for the timestamp.
+ * @returns `true` when the delivery is authentic and recent, `false` otherwise.
  */
 export function verifyWebhookSignature(input: IVerifyWebhookSignatureArgs): boolean {
   const { headers, body } = input;

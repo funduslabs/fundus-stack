@@ -16,6 +16,6 @@ export interface IDefineOutboxArgs {
    * due again once it ends.
    */
   readonly reservationMs?: number;
-  /** The realtime audience of an event (ADR G-0011 §8.7); without it events have none. */
+  /** The realtime audience of an event; without it events have none. */
   readonly audienceOf?: (event: IEventEnvelope) => readonly IEventAudience[] | undefined;
 }

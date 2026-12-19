@@ -14,6 +14,9 @@ import { platformClientOf } from "./platformClientOf.ts";
  * own, so the platform continues the trace of the span that published it. A `409` (same key, other content)
  * and an event the platform never accepts (`data` not an object, refused
  * here; actor type `service`, refused by the SDK) fail until the message is `dead`.
+ *
+ * @param input - The platform URL and the product credentials.
+ * @returns The target that delivers an event to the platform.
  */
 export function platformEventTarget(input: IPlatformTarget): IEventTarget {
   return async ({ event, messageId, trace }) => {

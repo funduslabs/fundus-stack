@@ -1,6 +1,6 @@
 /**
  * The ZedToken of a relationship change the platform applied, for the
- * product to store with its resource (ADR G-0011 §7.4.9).
+ * product to store with its resource.
  */
 export interface IWrittenZedToken {
   /** Tenant of the change. */

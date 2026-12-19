@@ -8,6 +8,10 @@ const MAX_ERROR_LENGTH = 2000;
  * Records a failed attempt: the message is due again after the delay, or
  * `dead` after the last attempt; like `markProcessedStatement` only while
  * the claim is the latest.
+ *
+ * @param table - The name of the outbox table.
+ * @param input - The claim, the error text, the delay before the next attempt and whether this was the last attempt.
+ * @returns The SQL statement with its values.
  */
 export function markFailedStatement(table: string, input: IMarkFailedStatementArgs): IOutboxStatement {
   return {

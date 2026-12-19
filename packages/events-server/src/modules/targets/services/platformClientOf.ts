@@ -7,6 +7,11 @@ import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
  * credential is checked to belong to that tenant before it is used, also
  * one from a custom `credentials`, so a message never acts in another
  * tenant. With `traceparent` every request sends it.
+ *
+ * @param input - The platform URL and the product credentials.
+ * @param tenantId - The tenant the client acts in.
+ * @param traceparent - The W3C `traceparent` header value to send with every request; none is sent when absent.
+ * @returns The platform client of that tenant.
  */
 export function platformClientOf(
   input: IPlatformTarget,

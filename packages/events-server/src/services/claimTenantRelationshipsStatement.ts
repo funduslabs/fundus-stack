@@ -7,6 +7,11 @@ import type { IClaim } from "../interfaces/IClaim.ts";
  * like `claimMessagesStatement`, including those reserved for the request
  * that queued them; by `claimableCondition` that is at most the oldest
  * pending one.
+ *
+ * @param table - The name of the outbox table.
+ * @param tenantId - The tenant whose relationship messages are claimed.
+ * @param input - How long the replica holds the messages and how many it claims at most.
+ * @returns The SQL statement with its values.
  */
 export function claimTenantRelationshipsStatement(
   table: string,

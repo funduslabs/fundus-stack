@@ -6,11 +6,14 @@ import type { IWrittenZedToken } from "../interfaces/IWrittenZedToken.ts";
 import { platformClientOf } from "./platformClientOf.ts";
 
 /**
- * The relationship target of a product (ADR G-0011 §7.4.10): queued
+ * The relationship target of a product: queued
  * updates go to `POST /authz/relationship-updates` (the message id
  * as `Idempotency-Key`), deletes to `DELETE /authz/relationships`, with the
  * product credential of the message's tenant. The returned ZedToken goes
- * to `onZedToken`, so the product stores it with its resource (§7.4.9).
+ * to `onZedToken`, so the product stores it with its resource.
+ *
+ * @param input - The platform and its credentials, as for any platform target, and the `onZedToken` callback.
+ * @returns The target that writes and deletes relationships on the platform.
  */
 export function platformRelationshipTarget(
   input: IPlatformRelationshipTargetArgs,

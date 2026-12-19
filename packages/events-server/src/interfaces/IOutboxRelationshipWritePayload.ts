@@ -1,6 +1,6 @@
 /**
  * An outbox message with the SpiceDB relationship updates of a state
- * change (ADR G-0011 §7.4.10).
+ * change.
  */
 export interface IOutboxRelationshipWritePayload<TUpdate> {
   /** Kind of the message. */

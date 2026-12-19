@@ -9,6 +9,9 @@ const MAPPED_IPV4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/iu;
  * Whether a webhook endpoint must not be reached at this address: a
  * private, loopback, link-local or otherwise reserved address
  * (`usePrivateAddresses`) that `allowed` does not list.
+ *
+ * @param input - The resolved IP address of the endpoint and the addresses that are allowed despite being reserved.
+ * @returns `true` when the address is reserved and not allowed, `false` when the endpoint may be reached.
  */
 export function isForbiddenAddress(input: IIsForbiddenAddressArgs): boolean {
   const address = MAPPED_IPV4.exec(input.address)?.[1] ?? input.address;
