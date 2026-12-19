@@ -1,5 +1,15 @@
 # @fundusstack/secrets-vault
 
+## 0.2.16
+
+### Patch Changes
+
+- 149fd9d: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc, and drop citations of old decisions from the comments. No change to the code.
+- Updated dependencies [149fd9d]
+  - @fundusstack/config@0.4.3
+  - @fundusstack/core@0.10.4
+
 ## 0.2.15
 
 ### Patch Changes
