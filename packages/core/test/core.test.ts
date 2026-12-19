@@ -204,6 +204,21 @@ describe("createLogger", () => {
     expect(entries[1]?.["other"]).toEqual(entries[0]?.["error"]);
     expect(entries[2]?.["error"]).toEqual(entries[0]?.["error"]);
   });
+
+  it("writes of a failed result's error only its code, and of its cause what it writes of an error", () => {
+    const entries: ILogEntry[] = [];
+    const logger = createLogger({ service, sink: (entry) => entries.push(entry) });
+    const cause = new TypeError("no route to hunter2.example.com");
+    logger.warn("failed", { error: { code: "unavailable", detail: "hunter2 refused", cause } });
+    logger.warn("failed", { error: { detail: "hunter2" } });
+    expect(JSON.stringify(entries)).not.toContain("hunter2");
+    expect(entries[0]?.["error"]).toEqual({
+      name: "object",
+      code: "unavailable",
+      cause: { name: "TypeError", stack: expect.stringMatching(/^ {4}at /u) },
+    });
+    expect(entries[1]?.["error"]).toEqual({ name: "object" });
+  });
 });
 
 describe("eventEnvelopeSchema", () => {

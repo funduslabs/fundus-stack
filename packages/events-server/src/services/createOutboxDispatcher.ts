@@ -107,7 +107,8 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
             }),
           );
         },
-        logger,
+        // The kind, target and event type say which consumer failed; all are names in code.
+        logger: logger.child(failureFieldsOf(message)),
         maxAttempts: settings.maxAttempts,
       },
       message,
@@ -162,4 +163,17 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
         ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
       }),
   });
+}
+
+/** What a log entry of a failed message says about it: its kind and, of an event, the target and the type. */
+function failureFieldsOf<TUpdate, TFilter>(
+  message: IOutboxMessage<TUpdate, TFilter>,
+): Record<string, string> {
+  const { payload } = message;
+  if (payload.kind !== "event") return { kind: payload.kind };
+  return {
+    kind: payload.kind,
+    eventType: payload.event.type,
+    ...(payload.target === undefined ? {} : { eventTarget: payload.target }),
+  };
 }
