@@ -28,7 +28,7 @@ export function defineSystemSteps(options: IContractSteps): void {
   });
 
   When("the contract tests call {string}", async function (this: IExchangeWorld, operationId: string) {
-    const sent = await callOperation(this, options, operationId, {});
+    const sent = await callOperation(this, options, { operationId, headers: {} });
     if (!sent.isOk) throw new Error(sent.error.detail);
   });
 
@@ -36,7 +36,7 @@ export function defineSystemSteps(options: IContractSteps): void {
     "the contract tests call {string} with a trace context",
     async function (this: IExchangeWorld, operationId: string) {
       const traceparent = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
-      const sent = await callOperation(this, options, operationId, { traceparent });
+      const sent = await callOperation(this, options, { operationId, headers: { traceparent } });
       if (!sent.isOk) throw new Error(sent.error.detail);
     },
   );
@@ -55,9 +55,9 @@ export function defineSystemSteps(options: IContractSteps): void {
 async function callOperation(
   world: IExchangeWorld,
   options: IContractSteps,
-  operationId: string,
-  headers: Readonly<Record<string, string>>,
+  call: { readonly operationId: string; readonly headers: Readonly<Record<string, string>> },
 ): Promise<IResult<IHttpExchange, IError<"invalid_config" | "not_found">>> {
+  const { operationId, headers } = call;
   const operation = operationNamed(options.coverageDirectory, operationId);
   if (!operation.isOk) return operation;
   return sendContractRequest({

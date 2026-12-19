@@ -20,11 +20,9 @@ const MAX_PAGE_SIZE = 200;
  */
 export function pageOf<TValue>(input: IPageOfArgs<TValue>): IResult<IFakePage<TValue>, IFakeError> {
   const query = input.url.searchParams;
-  const sizeParameter = query.get("page[size]");
-  const size = sizeParameter === null ? DEFAULT_PAGE_SIZE : Number(sizeParameter);
-  if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) {
-    return err(refused("page[size]", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`));
-  }
+  const read = pageSizeOf(query.get("page[size]"));
+  if (!read.isOk) return read;
+  const size = read.value;
   const after = query.get("page[after]");
   const before = query.get("page[before]");
   if (after !== null && before !== null) {
@@ -38,22 +36,37 @@ export function pageOf<TValue>(input: IPageOfArgs<TValue>): IResult<IFakePage<TV
   const items = before === null ? rest.slice(0, size) : rest.slice(-size);
   const hasNext = before !== null || rest.length > size;
   const hasPrevious = before === null ? after !== null : rest.length > size;
-  const link = (parameter: string, item: TValue | undefined): string | null => {
-    if (item === undefined) return null;
-    const url = new URL(input.url);
-    url.searchParams.delete("page[after]");
-    url.searchParams.delete("page[before]");
-    url.searchParams.set(parameter, input.keyOf(item));
-    return `${url.pathname}${url.search}`;
-  };
   return ok({
     items,
     links: {
       self: `${input.url.pathname}${input.url.search}`,
-      next: hasNext ? link("page[after]", items.at(-1)) : null,
-      prev: hasPrevious ? link("page[before]", items[0]) : null,
+      next: hasNext ? linkOf(input, "page[after]", items.at(-1)) : null,
+      prev: hasPrevious ? linkOf(input, "page[before]", items[0]) : null,
     },
   });
+}
+
+/** The `page[size]` of a request, the default without one; `400` when it is not 1 to 200. */
+function pageSizeOf(parameter: string | null): IResult<number, IFakeError> {
+  const size = parameter === null ? DEFAULT_PAGE_SIZE : Number(parameter);
+  if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) {
+    return err(refused("page[size]", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`));
+  }
+  return ok(size);
+}
+
+/** The link to the page after or before `item`, the request's URL with that cursor alone; `null` without an item. */
+function linkOf<TValue>(
+  input: IPageOfArgs<TValue>,
+  parameter: string,
+  item: TValue | undefined,
+): string | null {
+  if (item === undefined) return null;
+  const url = new URL(input.url);
+  url.searchParams.delete("page[after]");
+  url.searchParams.delete("page[before]");
+  url.searchParams.set(parameter, input.keyOf(item));
+  return `${url.pathname}${url.search}`;
 }
 
 /** `400` `invalid_request` for a query parameter. */

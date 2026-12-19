@@ -163,6 +163,7 @@
         "packages/secrets/src/**",
         "packages/server/src/**",
         "packages/static-server/src/**",
+        "packages/testing/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
       ],
@@ -277,6 +278,7 @@
         "packages/testing/src/services/checkApiCoverage.ts",
         "packages/testing/src/services/checkContractCoverage.ts",
         "packages/testing/src/services/createApiCallRecorder.ts",
+        "packages/testing/src/services/createFakePlatform.ts",
         "packages/testing/src/services/createServiceDatabase.ts",
         "packages/testing/src/services/deleteMail.ts",
         "packages/testing/src/services/findFreePort.ts",
@@ -287,12 +289,14 @@
         "packages/testing/src/services/requireLastExchange.ts",
         "packages/testing/src/services/saveOpenApiDocument.ts",
         "packages/testing/src/services/searchMails.ts",
+        "packages/testing/src/services/setFakeProductEnabled.ts",
         "packages/testing/src/services/startFakePlatform.ts",
         "packages/testing/src/services/startPostgres.ts",
         "packages/testing/src/services/startServiceContainer.ts",
         "packages/testing/src/services/startOtelCollector.ts",
         "packages/testing/src/services/startMailpit.ts",
         "packages/testing/src/services/startServiceProcess.ts",
+        "packages/testing/src/services/valueOrThrow.ts",
         "packages/testing/src/services/waitUntil.ts"
       ],
       "rules": {

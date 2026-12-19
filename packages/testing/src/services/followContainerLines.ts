@@ -26,6 +26,6 @@ export async function followContainerLines(args: {
     for (const line of lines) args.onLine(line);
   });
   return () => {
-    (stream as NodeJS.ReadableStream & { destroy?: () => void }).destroy?.();
+    if ("destroy" in stream && typeof stream.destroy === "function") stream.destroy();
   };
 }

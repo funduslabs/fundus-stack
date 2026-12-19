@@ -19,6 +19,6 @@ export function readContractRecords<TValue>(coverageDirectory: string, kind: "pr
       readFileSync(join(directory, file), "utf8")
         .split("\n")
         .filter((line) => line !== "")
-        .map((line) => JSON.parse(line) as TValue),
+        .map((line): TValue => JSON.parse(line)),
     );
 }

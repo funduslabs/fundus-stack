@@ -1,6 +1,8 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
 import { toValidationSchema } from "../schemas/toValidationSchema.ts";
+import { fieldOf } from "./fieldOf.ts";
+import { isJsonObject } from "./isJsonObject.ts";
 
 /** A reference into a shared schema after `toValidationSchema`: `#/$defs/<name>~1<pointer>`. */
 const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
@@ -18,13 +20,13 @@ const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
 export function definitionsOf(
   document: IOpenApiDocument,
 ): IResult<Readonly<Record<string, unknown>>, IError<"invalid_config">> {
-  const definitions = toValidationSchema(document.components?.schemas ?? {}) as Record<string, unknown>;
+  const converted = toValidationSchema(document.components?.schemas ?? {});
+  const definitions: Record<string, unknown> = isJsonObject(converted) ? converted : {};
   const text = JSON.stringify([definitions, document.paths]);
   for (const [, encoded = ""] of text.matchAll(NESTED_REFERENCE)) {
     const pointer = encoded.split("~1");
     const target = pointer.reduce<unknown>(
-      (current, segment) =>
-        (current as Record<string, unknown> | undefined)?.[segment === "oneOf" ? "anyOf" : segment],
+      (current, segment) => fieldOf(current, segment === "oneOf" ? "anyOf" : segment),
       definitions,
     );
     if (target === undefined) {

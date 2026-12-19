@@ -1,6 +1,7 @@
 import { attempt, createUuidV7, err, ok, type IResult } from "@fundusstack/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
+import type { IIdempotentRelationshipWrite } from "../interfaces/IIdempotentRelationshipWrite.ts";
 import type { IIdempotentWrite } from "../interfaces/IIdempotentWrite.ts";
 import { checkCallerPermission } from "./checkCallerPermission.ts";
 import { authenticateCaller } from "./authenticateCaller.ts";
@@ -33,11 +34,10 @@ export async function postRelationshipUpdates(input: IFakeRequest): Promise<IRes
   const authenticated = await authenticateCaller(input);
   if (!authenticated.isOk) return authenticated;
   const caller = authenticated.value;
-  const { state } = input;
   const query = readAuthzQuery(input.url, []);
   if (!query.isOk) return query;
   const permitted = await checkCallerPermission({
-    state,
+    state: input.state,
     caller,
     permission: "platform_write_relationships",
   });
@@ -46,6 +46,19 @@ export async function postRelationshipUpdates(input: IFakeRequest): Promise<IRes
   if (!read.isOk) return read;
   const { text, attributes } = read.value;
   const id = createUuidV7();
+  const key = idempotencyKeyOf(input);
+  if (!key.isOk) return key;
+  if (key.value === undefined || key.value === "") {
+    const zedToken = await writeTenantRelationships(input, { caller, attributes });
+    if (!zedToken.isOk) return zedToken;
+    sendRelationshipUpdates(input, { id, zedToken: zedToken.value });
+    return ok(undefined);
+  }
+  return writeOnce(input, { caller, attributes, text, id, storeKey: `${caller.tenantId}:${key.value}` });
+}
+
+/** The `Idempotency-Key` of the request, if any; `400` when it is too long. */
+function idempotencyKeyOf(input: IFakeRequest): IResult<string | undefined, IFakeError> {
   const header = input.request.headers["idempotency-key"];
   const key = Array.isArray(header) ? header[0] : header;
   if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
@@ -55,35 +68,27 @@ export async function postRelationshipUpdates(input: IFakeRequest): Promise<IRes
       source: { header: "Idempotency-Key" },
     });
   }
-  if (key === undefined || key === "") {
-    const zedToken = await writeTenantRelationships(input, { caller, attributes });
-    if (!zedToken.isOk) return zedToken;
-    sendRelationshipUpdates(input, { id, zedToken: zedToken.value });
-    return ok(undefined);
-  }
-  const storeKey = `${caller.tenantId}:${key}`;
+  return ok(key);
+}
+
+/**
+ * Writes a batch sent with an `Idempotency-Key` once: a retry with the same
+ * body gets the first answer again, the key with another body is `422`, and
+ * while the first still runs `409`.
+ */
+async function writeOnce(
+  input: IFakeRequest,
+  batch: IIdempotentRelationshipWrite,
+): Promise<IResult<void, IFakeError>> {
+  const { state } = input;
+  const { storeKey } = batch;
   const stored = state.idempotentWrites.get(storeKey);
-  if (stored !== undefined) {
-    if (stored.fingerprint !== text) {
-      return err({
-        code: "idempotency_key_reused",
-        detail: "This Idempotency-Key was used for a different request.",
-        source: { header: "Idempotency-Key" },
-      });
-    }
-    if (stored.zedToken === undefined) {
-      return err({
-        code: "idempotency_key_in_use",
-        detail: "A request with this Idempotency-Key is still running.",
-        source: { header: "Idempotency-Key" },
-      });
-    }
-    sendRelationshipUpdates(input, { id: stored.id, zedToken: stored.zedToken });
-    return ok(undefined);
-  }
-  const write: IIdempotentWrite = { fingerprint: text, id };
+  if (stored !== undefined) return answerAgain(input, { stored, text: batch.text });
+  const write: IIdempotentWrite = { fingerprint: batch.text, id: batch.id };
   state.idempotentWrites.set(storeKey, write);
-  const written = await attempt(() => writeTenantRelationships(input, { caller, attributes }));
+  const written = await attempt(() =>
+    writeTenantRelationships(input, { caller: batch.caller, attributes: batch.attributes }),
+  );
   // A failed write may be retried with the same key.
   if (!written.isOk) {
     state.idempotentWrites.delete(storeKey);
@@ -94,6 +99,30 @@ export async function postRelationshipUpdates(input: IFakeRequest): Promise<IRes
     return written.value;
   }
   state.idempotentWrites.set(storeKey, { ...write, zedToken: written.value.value });
-  sendRelationshipUpdates(input, { id, zedToken: written.value.value });
+  sendRelationshipUpdates(input, { id: batch.id, zedToken: written.value.value });
+  return ok(undefined);
+}
+
+/** Answers a retry of a stored write again; `422` for another body, `409` while the first still runs. */
+function answerAgain(
+  input: IFakeRequest,
+  retry: { readonly stored: IIdempotentWrite; readonly text: string },
+): IResult<void, IFakeError> {
+  const { stored } = retry;
+  if (stored.fingerprint !== retry.text) {
+    return err({
+      code: "idempotency_key_reused",
+      detail: "This Idempotency-Key was used for a different request.",
+      source: { header: "Idempotency-Key" },
+    });
+  }
+  if (stored.zedToken === undefined) {
+    return err({
+      code: "idempotency_key_in_use",
+      detail: "A request with this Idempotency-Key is still running.",
+      source: { header: "Idempotency-Key" },
+    });
+  }
+  sendRelationshipUpdates(input, { id: stored.id, zedToken: stored.zedToken });
   return ok(undefined);
 }

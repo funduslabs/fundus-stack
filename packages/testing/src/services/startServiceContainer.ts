@@ -35,30 +35,18 @@ export async function startServiceContainer(args: IStartServiceContainerArgs): P
   const logFile = join(args.runDirectory, `${name}.log`);
   const log = createWriteStream(logFile, { flags: "a" });
   let logStream: Readable | undefined;
-  const liveness = Wait.forHttp(args.livenessPath ?? "/health/live", args.port, {
-    abortOnContainerExit: true,
-  }).forStatusCode(200);
   let exitCode: number | undefined;
   try {
-    const container = await new GenericContainer(args.image)
-      .withNetwork(args.network)
-      .withNetworkAliases(host)
-      .withExposedPorts(
-        ...[args.port, ...(args.extraPorts ?? [])].map((port) => ({ container: port, host: port })),
-      )
-      .withEnvironment({ ...args.environment, PORT: String(args.port) })
-      .withCopyFilesToContainer(containerFilesOf(args.files))
-      .withLogConsumer((stream) => {
+    const container = await serviceContainerOf(args, {
+      host,
+      onLogStream: (stream) => {
         logStream = stream;
         stream.pipe(log);
-      })
-      .withWaitStrategy(
-        recordExitCode(args.isTls === true ? liveness.usingTls().allowInsecure() : liveness, (code) => {
-          exitCode = code;
-        }),
-      )
-      .withStartupTimeout(START_TIMEOUT_MS)
-      .start();
+      },
+      onExit: (code) => {
+        exitCode = code;
+      },
+    }).start();
     return {
       port: args.port,
       host,
@@ -74,6 +62,38 @@ export async function startServiceContainer(args: IStartServiceContainerArgs): P
     const exit = exitCode === undefined ? reason : `${name} exited with code ${exitCode}: ${reason}`;
     throw new Error(`${exit}\nService log:\n${await flushedLog(logStream, logFile)}`, { cause: error });
   }
+}
+
+/**
+ * The container of the service, not yet started: on the run's network under
+ * its host, with its ports, environment and files, its log handed to
+ * `onLogStream`, waiting for its liveness path, its exit code handed to
+ * `onExit` when it exits early.
+ */
+function serviceContainerOf(
+  args: IStartServiceContainerArgs,
+  run: {
+    readonly host: string;
+    readonly onLogStream: (stream: Readable) => void;
+    readonly onExit: (code: number | undefined) => void;
+  },
+): GenericContainer {
+  const liveness = Wait.forHttp(args.livenessPath ?? "/health/live", args.port, {
+    abortOnContainerExit: true,
+  }).forStatusCode(200);
+  return new GenericContainer(args.image)
+    .withNetwork(args.network)
+    .withNetworkAliases(run.host)
+    .withExposedPorts(
+      ...[args.port, ...(args.extraPorts ?? [])].map((port) => ({ container: port, host: port })),
+    )
+    .withEnvironment({ ...args.environment, PORT: String(args.port) })
+    .withCopyFilesToContainer(containerFilesOf(args.files))
+    .withLogConsumer(run.onLogStream)
+    .withWaitStrategy(
+      recordExitCode(args.isTls === true ? liveness.usingTls().allowInsecure() : liveness, run.onExit),
+    )
+    .withStartupTimeout(START_TIMEOUT_MS);
 }
 
 /** The log file once the container's log stream has ended, or after a short wait. */

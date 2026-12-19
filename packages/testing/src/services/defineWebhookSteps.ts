@@ -1,5 +1,6 @@
 import { ok, strictEqual } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
+import { type IError, type IResult, ok as okResult } from "@fundusstack/core";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
 import { writeContractState } from "./writeContractState.ts";
@@ -30,39 +31,14 @@ export function defineWebhookSteps(options: IContractSteps): void {
     async function (this: IExchangeWorld, wording: string) {
       const signature = SIGNATURES[wording];
       ok(signature, `Unknown signature "${wording}"; use one of: ${Object.keys(SIGNATURES).join(", ")}`);
-      const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
-      if (!endpoint.isOk) throw new Error(endpoint.error.detail);
-      const event = endpoint.value(this).event();
-      const exchange = await postWebhookDelivery({
-        world: this,
-        options,
-        id: event.id,
-        body: JSON.stringify(event),
-        signature,
-      });
-      if (!exchange.isOk) throw new Error(exchange.error.detail);
-      writeContractState(this, { sweep: [exchange.value] });
+      const posted = await postDelivery(this, options, signature);
+      if (!posted.isOk) throw new Error(posted.error.detail);
     },
   );
 
   When("a signed webhook delivery is posted to the service twice", async function (this: IExchangeWorld) {
-    const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
-    if (!endpoint.isOk) throw new Error(endpoint.error.detail);
-    const event = endpoint.value(this).event();
-    const delivery = {
-      world: this,
-      options,
-      id: event.id,
-      body: JSON.stringify(event),
-      signature: "valid",
-    } as const;
-    const now = Math.floor(Date.now() / 1000);
-    // The retry is signed anew, as a sender signs every attempt: only webhook-id stays the same.
-    const first = await postWebhookDelivery({ ...delivery, timestamp: now - 1 });
-    if (!first.isOk) throw new Error(first.error.detail);
-    const retry = await postWebhookDelivery({ ...delivery, timestamp: now });
-    if (!retry.isOk) throw new Error(retry.error.detail);
-    writeContractState(this, { sweep: [first.value, retry.value] });
+    const posted = await postDeliveryTwice(this, options);
+    if (!posted.isOk) throw new Error(posted.error.detail);
   });
 
   Then("the service accepted every delivery", function (this: IExchangeWorld) {
@@ -85,4 +61,50 @@ export function defineWebhookSteps(options: IContractSteps): void {
       strictEqual(count, expected, `The delivery ${id} was processed ${count} times.`);
     },
   );
+}
+
+/** Posts the endpoint's event once with `signature` and keeps the exchange as the sweep. */
+async function postDelivery(
+  world: IExchangeWorld,
+  options: IContractSteps,
+  signature: IPostWebhookDeliveryArgs["signature"],
+): Promise<IResult<void, IError<"invalid_config" | "not_found">>> {
+  const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
+  if (!endpoint.isOk) return endpoint;
+  const event = endpoint.value(world).event();
+  const exchange = await postWebhookDelivery({
+    world,
+    options,
+    id: event.id,
+    body: JSON.stringify(event),
+    signature,
+  });
+  if (!exchange.isOk) return exchange;
+  writeContractState(world, { sweep: [exchange.value] });
+  return okResult(undefined);
+}
+
+/** Posts the endpoint's event with a valid signature twice, signed anew, and keeps both exchanges as the sweep. */
+async function postDeliveryTwice(
+  world: IExchangeWorld,
+  options: IContractSteps,
+): Promise<IResult<void, IError<"invalid_config" | "not_found">>> {
+  const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
+  if (!endpoint.isOk) return endpoint;
+  const event = endpoint.value(world).event();
+  const delivery = {
+    world,
+    options,
+    id: event.id,
+    body: JSON.stringify(event),
+    signature: "valid",
+  } as const;
+  const now = Math.floor(Date.now() / 1000);
+  // The retry is signed anew, as a sender signs every attempt: only webhook-id stays the same.
+  const first = await postWebhookDelivery({ ...delivery, timestamp: now - 1 });
+  if (!first.isOk) return first;
+  const retry = await postWebhookDelivery({ ...delivery, timestamp: now });
+  if (!retry.isOk) return retry;
+  writeContractState(world, { sweep: [first.value, retry.value] });
+  return okResult(undefined);
 }

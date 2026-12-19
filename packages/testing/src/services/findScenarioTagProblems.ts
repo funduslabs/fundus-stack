@@ -15,23 +15,30 @@ import { scenarioTagsOf } from "./scenarioTagsOf.ts";
 export function findScenarioTagProblems(args: IFindScenarioTagProblemsArgs): string[] {
   const required = requiredScenarioTagsOf(args.documents);
   const pending = args.pending ?? {};
+  const tagged = args.features.flatMap((feature) =>
+    scenarioTagsOf(feature.text).map(({ tag, line }) => ({ tag, where: `${feature.path}:${line}` })),
+  );
   const carried = new Map<string, string>();
-  const problems: string[] = [];
-  for (const feature of args.features) {
-    for (const { tag, line } of scenarioTagsOf(feature.text)) {
-      if (!carried.has(tag)) carried.set(tag, `${feature.path}:${line}`);
-      if (!required.has(tag))
-        problems.push(`${feature.path}:${line}: ${tag} names nothing the OpenAPI documents describe.`);
-    }
-  }
-  for (const tag of [...required].toSorted()) {
-    const where = carried.get(tag);
-    if (where === undefined && !Object.hasOwn(pending, tag)) problems.push(`No scenario is tagged ${tag}.`);
-    if (where !== undefined && Object.hasOwn(pending, tag))
-      problems.push(`${where}: ${tag} is tagged now; remove it from the pending tags.`);
-  }
-  for (const tag of Object.keys(pending).toSorted())
-    if (!required.has(tag))
-      problems.push(`The pending tag ${tag} names nothing the OpenAPI documents describe.`);
-  return problems;
+  for (const { tag, where } of tagged) if (!carried.has(tag)) carried.set(tag, where);
+  return [
+    ...tagged
+      .filter(({ tag }) => !required.has(tag))
+      .map(({ tag, where }) => `${where}: ${tag} names nothing the OpenAPI documents describe.`),
+    ...[...required]
+      .toSorted()
+      .flatMap((tag) => requiredTagProblemsOf(tag, carried.get(tag), Object.hasOwn(pending, tag))),
+    ...Object.keys(pending)
+      .toSorted()
+      .filter((tag) => !required.has(tag))
+      .map((tag) => `The pending tag ${tag} names nothing the OpenAPI documents describe.`),
+  ];
+}
+
+/**
+ * The problem of a required tag: no scenario carries it and it is not
+ * pending, or a scenario carries it at `where` although it is still pending.
+ */
+function requiredTagProblemsOf(tag: string, where: string | undefined, isPending: boolean): string[] {
+  if (where === undefined) return isPending ? [] : [`No scenario is tagged ${tag}.`];
+  return isPending ? [`${where}: ${tag} is tagged now; remove it from the pending tags.`] : [];
 }

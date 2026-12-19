@@ -29,6 +29,26 @@ export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFa
   const { state } = input;
   const permitted = await checkCallerPermission({ state, caller, permission: "platform_publish_events" });
   if (!permitted.isOk) return permitted;
+  const idempotencyKey = idempotencyKeyOf(input);
+  if (!idempotencyKey.isOk) return idempotencyKey;
+  const event = await readEvent(input, { tenantId: caller.tenantId, idempotencyKey: idempotencyKey.value });
+  if (!event.isOk) return event;
+  const key = receivedEventKeyOf(caller.tenantId, idempotencyKey.value);
+  const earlier = state.events.get(key);
+  if (earlier !== undefined && !sameContent(earlier, event.value)) {
+    return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
+  }
+  if (earlier === undefined) state.events.set(key, event.value);
+  const { id, idempotencyKey: _key, traceparent: _trace, ...shown } = earlier ?? event.value;
+  sendJson(input.response, {
+    status: earlier === undefined ? 201 : 200,
+    body: { data: { type: "events", id, attributes: shown } },
+  });
+  return ok(undefined);
+}
+
+/** The `Idempotency-Key` of the request, the id of the outbox entry; `400` without one or for one too long. */
+function idempotencyKeyOf(input: IFakeRequest): IResult<string, IFakeError> {
   const idempotencyKey = input.request.headers["idempotency-key"];
   if (typeof idempotencyKey !== "string" || idempotencyKey === "" || idempotencyKey.length > 255) {
     return err({
@@ -37,6 +57,19 @@ export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFa
       source: { header: "Idempotency-Key" },
     });
   }
+  return ok(idempotencyKey);
+}
+
+/**
+ * The event of the request's `EventsCreateDocument` as the fake platform
+ * records it; `400` for another body, `422` for a type that does not start
+ * with the product's slug.
+ */
+async function readEvent(
+  input: IFakeRequest,
+  delivery: { readonly tenantId: string; readonly idempotencyKey: string },
+): Promise<IResult<IReceivedPlatformEvent, IFakeError>> {
+  const { state } = input;
   const body = await readJsonBody(input.request);
   if (!body.isOk) return body;
   const parsed = eventsCreateDocumentSchema.safeParse(body.value);
@@ -57,30 +90,18 @@ export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFa
       source: { pointer: "/data/attributes/type" },
     });
   }
-  const event: IReceivedPlatformEvent = {
+  return ok({
     id: createUuidV7(),
-    idempotencyKey,
+    idempotencyKey: delivery.idempotencyKey,
     type,
-    tenantId: caller.tenantId,
+    tenantId: delivery.tenantId,
     actor: attributes.actor,
     occurredAt,
     data: attributes.data,
     ...(audience === undefined ? {} : { audience }),
     ...(traceparent === undefined ? {} : { traceparent }),
     receivedAt: new Date().toISOString(),
-  };
-  const key = receivedEventKeyOf(caller.tenantId, idempotencyKey);
-  const earlier = state.events.get(key);
-  if (earlier !== undefined && !sameContent(earlier, event)) {
-    return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
-  }
-  if (earlier === undefined) state.events.set(key, event);
-  const { id, idempotencyKey: _key, traceparent: _trace, ...shown } = earlier ?? event;
-  sendJson(input.response, {
-    status: earlier === undefined ? 201 : 200,
-    body: { data: { type: "events", id, attributes: shown } },
   });
-  return ok(undefined);
 }
 
 /** Whether two deliveries carry the same event. */

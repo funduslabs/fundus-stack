@@ -2,6 +2,7 @@ import type { IExportedMetricPoint } from "../interfaces/IExportedMetricPoint.ts
 import type { IExportedSpan } from "../interfaces/IExportedSpan.ts";
 import type { IOtlpAttribute } from "../interfaces/IOtlpAttribute.ts";
 import type { IOtlpExport } from "../interfaces/IOtlpExport.ts";
+import type { IOtlpMetric } from "../interfaces/IOtlpMetric.ts";
 
 /** The resource attribute the collector adds to every export: the receiver it arrived at. */
 const RECEIVER_ATTRIBUTE = "fundus.test.receiver";
@@ -19,30 +20,31 @@ export function otlpRecordsOf(
   line: string,
   receiver?: number,
 ): { readonly spans: IExportedSpan[]; readonly metricPoints: IExportedMetricPoint[] } {
-  const spans: IExportedSpan[] = [];
-  const metricPoints: IExportedMetricPoint[] = [];
-  if (!line.startsWith('{"resource')) return { spans, metricPoints };
-  const exported = JSON.parse(line) as IOtlpExport;
+  if (!line.startsWith('{"resource')) return { spans: [], metricPoints: [] };
+  // The collector's own output, read as far as the tests need it and not checked further.
+  const exported: IOtlpExport = JSON.parse(line);
   const isOfReceiver = (attributes: readonly IOtlpAttribute[] | undefined): boolean =>
     receiver === undefined ||
     (attributes ?? []).some(
       (attribute) =>
         attribute.key === RECEIVER_ATTRIBUTE && attribute.value["stringValue"] === String(receiver),
     );
-  for (const resource of exported.resourceSpans ?? []) {
-    if (!isOfReceiver(resource.resource?.attributes)) continue;
-    for (const scope of resource.scopeSpans ?? []) spans.push(...(scope.spans ?? []));
-  }
-  for (const resource of exported.resourceMetrics ?? []) {
-    if (!isOfReceiver(resource.resource?.attributes)) continue;
-    for (const scope of resource.scopeMetrics ?? [])
-      for (const metric of scope.metrics ?? [])
-        for (const point of [
-          ...(metric.histogram?.dataPoints ?? []),
-          ...(metric.sum?.dataPoints ?? []),
-          ...(metric.gauge?.dataPoints ?? []),
-        ])
-          metricPoints.push({ name: metric.name, attributes: point.attributes ?? [] });
-  }
-  return { spans, metricPoints };
+  return {
+    spans: (exported.resourceSpans ?? [])
+      .filter((resource) => isOfReceiver(resource.resource?.attributes))
+      .flatMap((resource) => (resource.scopeSpans ?? []).flatMap((scope) => scope.spans ?? [])),
+    metricPoints: (exported.resourceMetrics ?? [])
+      .filter((resource) => isOfReceiver(resource.resource?.attributes))
+      .flatMap((resource) => (resource.scopeMetrics ?? []).flatMap((scope) => scope.metrics ?? []))
+      .flatMap(metricPointsOf),
+  };
+}
+
+/** The points of one metric, of a histogram, a sum or a gauge, each with the metric's name. */
+function metricPointsOf(metric: IOtlpMetric): IExportedMetricPoint[] {
+  return [
+    ...(metric.histogram?.dataPoints ?? []),
+    ...(metric.sum?.dataPoints ?? []),
+    ...(metric.gauge?.dataPoints ?? []),
+  ].map((point) => ({ name: metric.name, attributes: point.attributes ?? [] }));
 }

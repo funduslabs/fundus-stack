@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
+import { isJsonObject } from "./isJsonObject.ts";
 import { parseJsonObject } from "./parseJsonObject.ts";
 import { readBody } from "./readBody.ts";
 
@@ -47,10 +48,10 @@ function member(
   pointer: string,
 ): IResult<Record<string, unknown>, IFakeError> {
   const value = of[name];
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isJsonObject(value)) {
     return err(invalid(pointer, `${name} must be an object.`));
   }
-  return ok(value as Record<string, unknown>);
+  return ok(value);
 }
 
 /** `400` `invalid_request` at a pointer. */

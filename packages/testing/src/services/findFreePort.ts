@@ -3,6 +3,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { attemptSync } from "@fundusstack/core";
 import { useClaimedPorts } from "../clients/useClaimedPorts.ts";
+import { fieldOf } from "./fieldOf.ts";
 import { FIRST_PORT } from "../constants/FIRST_PORT.ts";
 import { LAST_PORT } from "../constants/LAST_PORT.ts";
 import { portClaimsDirectory } from "./portClaimsDirectory.ts";
@@ -68,7 +69,7 @@ function ownerOf(file: string): number | undefined {
 function isHeld(pid: number | undefined): boolean {
   if (pid === undefined) return true;
   const signalled = attemptSync(() => process.kill(pid, 0));
-  return signalled.isOk || (signalled.error as { readonly code?: string }).code === "EPERM";
+  return signalled.isOk || fieldOf(signalled.error, "code") === "EPERM";
 }
 
 /** Whether a server can listen on the port on every address. */

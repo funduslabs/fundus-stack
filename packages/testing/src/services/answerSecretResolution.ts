@@ -1,25 +1,19 @@
 import { attemptSync } from "@fundusstack/core";
 import { decodeJwt } from "jose";
-import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.ts";
+import type { IAnswerSecretResolutionArgs } from "../interfaces/IAnswerSecretResolutionArgs.ts";
 import type { ISecretResolutionAnswer } from "../interfaces/ISecretResolutionAnswer.ts";
+import { fieldOf } from "./fieldOf.ts";
 
 /**
  * The answer to `POST /secret-resolutions`, as the contract of the secret
  * provider describes it. The tenant is the claim `tenantId` of the bearer
  * token; the signature is not verified.
  *
- * @param authorization - The `Authorization` header of the request, if any.
- * @param text - The raw request body, which names the secret reference.
- * @param secrets - The stored secrets, keyed by the JSON of `[tenantId, reference]`.
- * @param recordResolution - Called with every authenticated, well-formed request, before the lookup.
+ * @param input - The `Authorization` header and raw body of the request, the stored secrets keyed by the JSON of `[tenantId, reference]`, and the callback that records every authenticated, well-formed request before the lookup.
  * @returns The status and body: `200` with the secret, or `401`, `400` or `404` with an error document.
  */
-export function answerSecretResolution(
-  authorization: string | undefined,
-  text: string,
-  secrets: ReadonlyMap<string, string>,
-  recordResolution: (resolution: IFakeSecretResolution) => void,
-): ISecretResolutionAnswer {
+export function answerSecretResolution(input: IAnswerSecretResolutionArgs): ISecretResolutionAnswer {
+  const { authorization, text, secrets, recordResolution } = input;
   const tenantId = tenantOf(authorization);
   if (tenantId === undefined) return errorOf(401, "unauthenticated", "No service token of a tenant.");
   const reference = referenceOf(text);
@@ -45,11 +39,9 @@ function tenantOf(authorization: string | undefined): string | undefined {
 }
 
 function referenceOf(text: string): string | undefined {
-  const parsed = attemptSync(
-    () => JSON.parse(text) as { data?: { type?: unknown; attributes?: { reference?: unknown } } } | null,
-  );
-  const data = parsed.isOk ? parsed.value?.data : undefined;
-  const reference = data?.attributes?.reference;
-  if (data?.type !== "secret-resolutions" || typeof reference !== "string") return undefined;
+  const parsed = attemptSync((): unknown => JSON.parse(text));
+  const data = parsed.isOk ? fieldOf(parsed.value, "data") : undefined;
+  const reference = fieldOf(fieldOf(data, "attributes"), "reference");
+  if (fieldOf(data, "type") !== "secret-resolutions" || typeof reference !== "string") return undefined;
   return reference.startsWith("vault://") ? reference : undefined;
 }

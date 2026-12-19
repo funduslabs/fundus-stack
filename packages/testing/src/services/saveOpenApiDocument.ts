@@ -2,8 +2,8 @@ import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { threadId } from "node:worker_threads";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
-import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
 import type { ISaveOpenApiDocumentArgs } from "../interfaces/ISaveOpenApiDocumentArgs.ts";
+import { openApiDocumentOf } from "./openApiDocumentOf.ts";
 import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
 
 /**
@@ -21,8 +21,8 @@ export async function saveOpenApiDocument(input: ISaveOpenApiDocumentArgs): Prom
   const path = input.path ?? "/_openapi.json";
   const answer = await getJson({ port: input.port, path, host: input.host ?? `127.0.0.1:${input.port}` });
   if (answer.status !== 200) throw new Error(`GET ${path} answered ${answer.status}.`);
-  const document = answer.body as IOpenApiDocument;
-  const operations = apiOperationsOf(document);
+  const document = answer.body;
+  const operations = apiOperationsOf(openApiDocumentOf(document));
   if (!operations.isOk) throw new Error(operations.error.detail);
   mkdirSync(input.coverageDirectory, { recursive: true });
   const documentPath = openApiDocumentPathOf(input.coverageDirectory);
