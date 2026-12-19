@@ -256,7 +256,8 @@ function isServiceFile(file: SourceFile): boolean {
 function exportProblem(file: SourceFile, statements: readonly Node[]): string | undefined {
   const name = file.parts.at(-1) ?? "";
   if (statements.some(isReExport)) return `Only an entry file may re-export (07 Code style § 7.3 (7)).`;
-  const names = statements.flatMap(exportedNames);
+  // The overload signatures of a function and its implementation export one name.
+  const names = [...new Set(statements.flatMap(exportedNames))];
   if (file.isService && file.parts.length === 1 && name === "commands.ts") {
     return names.length === 0 ? undefined : `src/commands.ts must have no export (07 Code style § 7.4 (7)).`;
   }

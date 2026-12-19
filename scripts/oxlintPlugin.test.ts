@@ -205,6 +205,13 @@ void describe("fundus/one-export", () => {
     deepStrictEqual(lines("service-x/src/services/none.ts", "const none = 1;\n"), [1]);
   });
 
+  void it("counts the overloads of a function as one export", () => {
+    const overloads =
+      "export function copy(value: string): string;\nexport function copy(value: number): number;\n" +
+      "export function copy(value: string | number): string | number {\n  return value;\n}\n";
+    deepStrictEqual(lines("service-x/src/services/copy.ts", overloads), []);
+  });
+
   void it("forbids re-exports outside entry files", () => {
     deepStrictEqual(
       lines("service-x/src/modules/billing/index.ts", 'export { pay } from "./pay.ts";\n'),
