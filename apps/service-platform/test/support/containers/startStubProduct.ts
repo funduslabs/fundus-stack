@@ -35,7 +35,8 @@ interface Entry {
  * Starts the stub product (`test/containers/stubProduct/server.ts`, policy
  * 06 § 6.3 (10)) in a container on the run's network, at
  * `https://stub-product.test.internal:8443` with the run's product
- * certificate, the build of the sample remote copied in. Its port is also
+ * certificate, the build of the sample remote copied in, forwarding
+ * `…/mcp` to the run's MCP server. Its port is also
  * published on a free port of the host, where the test calls it over
  * mutual TLS (`localUrl`). Its records arrive with its log. The platform
  * JWT of each request is verified here, as a product does, and a request
@@ -45,6 +46,7 @@ export async function startStubProduct(input: {
   readonly network: StartedNetwork;
   readonly servicePort: number;
   readonly moduleDirectory: string;
+  readonly mcpServerUrl: string;
   readonly tls: { readonly certificateFile: string; readonly privateKeyFile: string };
 }): Promise<StubProduct> {
   let entries: Entry[] = [];
@@ -99,6 +101,7 @@ export async function startStubProduct(input: {
       TLS_CERT: "/app/tls/product.crt",
       TLS_KEY: "/app/tls/product.key",
       MODULE_DIRECTORY: "/app/module",
+      MCP_SERVER_URL: input.mcpServerUrl,
       PLATFORM_VERSION: packageJson.version,
       FORWARD_TIMEOUT_MS: String(FORWARD_TIMEOUT_MS),
       EVENT_STREAM_IDLE_TIMEOUT_MS: String(EVENT_STREAM_IDLE_TIMEOUT_MS),

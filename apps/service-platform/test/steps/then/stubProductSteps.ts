@@ -1,7 +1,8 @@
 /**
  * @file `Then` steps on what the stub product received and the platform
  * JWT it verified against the platform's JWKS, which a product may forward
- * to the platform (`I remember the platform JWT as …`).
+ * to the platform (`I remember the platform JWT as …`). A step on a request
+ * the stub product received takes the latest one of that method and path.
  */
 import { interpolate, waitUntil } from "@fundusstack/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
@@ -18,7 +19,7 @@ Then(
       () =>
         this.environment.stubProduct
           .requests()
-          .find((candidate) => candidate.method === method && candidate.path === expectedPath),
+          .findLast((candidate) => candidate.method === method && candidate.path === expectedPath),
       { timeoutMs: 5_000, description: `the stub product to receive ${method} ${expectedPath}` },
     );
     this.lastProductRequest = request;

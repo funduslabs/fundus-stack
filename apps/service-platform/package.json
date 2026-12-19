@@ -39,6 +39,8 @@
     "@fundusstack/static-server": "workspace:*",
     "@fundusstack/testing": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
+    "@modelcontextprotocol/node": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/core": "catalog:",
     "@tanstack/react-query": "catalog:",
