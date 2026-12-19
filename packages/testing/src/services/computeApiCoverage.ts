@@ -30,7 +30,7 @@ export function computeApiCoverage(
     const documented = Object.keys(operation.responses).filter((status) => COUNTED_STATUS.test(status));
     const hit = documented.filter((status) => statuses.has(status));
     const missing = documented.filter((status) => !statuses.has(status));
-    const succeeded = hit.some((status) => status.startsWith("2") || status.startsWith("3"));
+    const hasSucceeded = hit.some((status) => status.startsWith("2") || status.startsWith("3"));
     return {
       operationId: operation.operationId,
       method: operation.method,
@@ -42,7 +42,7 @@ export function computeApiCoverage(
         .filter((status) => !documented.includes(status) && status !== NOT_IMPLEMENTED)
         .toSorted(),
       isNotImplemented: statuses.has(NOT_IMPLEMENTED),
-      state: missing.length === 0 ? "complete" : succeeded ? "implemented" : "pending",
+      state: missing.length === 0 ? "complete" : hasSucceeded ? "implemented" : "pending",
     };
   });
   return {

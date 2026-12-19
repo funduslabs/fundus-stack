@@ -33,9 +33,9 @@ export function checkContractCoverage(input: ICheckContractCoverageArgs): ICover
     probes: readContractRecords<IIsolationProbe>(input.coverageDirectory, "probes"),
     events: readContractRecords<IOutboxEventCheck>(input.coverageDirectory, "events"),
   });
-  const passed = coverage.unprobedOperations.length === 0 && coverage.operationsWithoutEvents.length === 0;
+  const hasPassed = coverage.unprobedOperations.length === 0 && coverage.operationsWithoutEvents.length === 0;
   const report = [
-    `Contract coverage: ${passed ? "passed" : "FAILED"}.`,
+    `Contract coverage: ${hasPassed ? "passed" : "FAILED"}.`,
     `  Two-tenant probes: ${coverage.probedOperations.length} of ${coverage.probedOperations.length + coverage.unprobedOperations.length} tenant resource operations.`,
     ...coverage.unprobedOperations.map((operationId) => `    not probed from another tenant: ${operationId}`),
     `  Outbox events: ${coverage.operationsWithEvents.length} of ${coverage.operationsWithEvents.length + coverage.operationsWithoutEvents.length} operations seen writing a declared event.`,
@@ -48,5 +48,5 @@ export function checkContractCoverage(input: ICheckContractCoverageArgs): ICover
     join(input.coverageDirectory, "contract-coverage.json"),
     `${JSON.stringify(coverage, null, 2)}\n`,
   );
-  return { hasPassed: passed, report };
+  return { hasPassed, report };
 }
