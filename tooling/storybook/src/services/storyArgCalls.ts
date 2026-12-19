@@ -1,6 +1,5 @@
 import type { Page } from "playwright/test";
 
-import type { IStorybookMock } from "../interfaces/IStorybookMock.ts";
 import type { IStorybookPreview } from "../interfaces/IStorybookPreview.ts";
 
 /**
@@ -25,11 +24,12 @@ export async function storyArgCalls(page: Page, name: string): Promise<unknown[]
     const preview: IStorybookPreview | undefined = window.__STORYBOOK_PREVIEW__;
     const render = preview?.storyRenders.at(-1);
     const arg = render === undefined ? undefined : preview?.storyStoreValue?.args.get(render.id)?.[argName];
-    const calls = (arg as Partial<IStorybookMock> | undefined)?.mock?.calls;
+    const calls: unknown = Reflect.get(Object(Reflect.get(Object(arg), "mock")), "calls");
     if (calls === undefined)
       throw new Error(`the arg ${argName} of the open story is no fn() of storybook/test`);
-    return JSON.parse(
+    const copy: unknown[][] = JSON.parse(
       JSON.stringify(calls, (_key, value: unknown) => (value instanceof Set ? [...value] : value)),
-    ) as unknown[][];
+    );
+    return copy;
   }, name);
 }

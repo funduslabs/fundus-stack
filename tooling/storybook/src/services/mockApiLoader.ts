@@ -10,10 +10,12 @@ import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
  * handlers. A request below `/api/` that no handler answers gets a warning
  * in Storybook and fails the test in Vitest.
  */
-export async function mockApiLoader(context: { readonly parameters: Record<string, unknown> }): Promise<{}> {
+export async function mockApiLoader(context: {
+  readonly parameters: { readonly mockApi?: IMockApiParameter };
+}): Promise<{}> {
   const api = globalThis.fundusMockApi ?? (await useMockServiceWorker());
   api.resetHandlers();
-  const handlers = handlersOf(context.parameters["mockApi"] as IMockApiParameter | undefined);
+  const handlers = handlersOf(context.parameters.mockApi);
   if (handlers.length > 0) api.use(...handlers);
   return {};
 }
