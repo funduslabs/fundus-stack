@@ -1,9 +1,10 @@
+import type { z } from "zod";
+import type { reauthenticateCurrentSessionRequestBodySchema } from "../schemas/reauthenticateCurrentSessionRequestBodySchema.ts";
+
 /**
- * An authenticator code or a recovery code, exactly one of them.
+ * An authenticator code or a recovery code, exactly one of them: the
+ * attributes of a reauthentication or an MFA sign-in step.
  */
-export interface IMfaCode {
-  /** A 6-digit code of an authenticator app. */
-  readonly code?: string | undefined;
-  /** A recovery code. */
-  readonly recoveryCode?: string | undefined;
-}
+export interface IMfaCode extends Readonly<
+  z.infer<typeof reauthenticateCurrentSessionRequestBodySchema>["data"]["attributes"]
+> {}

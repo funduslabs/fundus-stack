@@ -2,7 +2,7 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { type IRequestError, toHttpError } from "@fundusstack/server";
 import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { H3Event, Middleware } from "nitro/h3";
-import { z } from "zod";
+import { signTenantClientCertificateRequestSchema } from "../schemas/signTenantClientCertificateRequestSchema.ts";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
@@ -10,9 +10,6 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */
 const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
-
-/** The body of a certificate request: the tenant and one PEM of at most 8 KiB. */
-const requestBodySchema = z.object({ tenantId: z.uuid(), request: z.string().min(1).max(8192) });
 
 /**
  * The authority of the tenants for `service-gateway`: `POST
@@ -53,7 +50,7 @@ async function signForGateway(event: H3Event): Promise<IResult<Response, IReques
     });
   }
   const json = await attempt<unknown>(() => event.req.json());
-  const body = requestBodySchema.safeParse(json.isOk ? json.value : undefined);
+  const body = signTenantClientCertificateRequestSchema.safeParse(json.isOk ? json.value : undefined);
   if (!body.success) {
     return err({ code: "invalid_request", detail: "The body must hold a tenant and a certificate request." });
   }
