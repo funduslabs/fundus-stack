@@ -14,12 +14,12 @@ import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
 import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
-import type { INotification } from "../interfaces/INotification.ts";
 import type { INotificationFilter } from "../interfaces/INotificationFilter.ts";
 import type { INotificationsResource } from "../interfaces/INotificationsResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateNotificationArgs } from "../interfaces/IUpdateNotificationArgs.ts";
 import type { IVersionedNotification } from "../interfaces/IVersionedNotification.ts";
+import { notificationSchema } from "../schemas/notificationSchema.ts";
 
 /** The JSON:API type of a notification. */
 const TYPE = "notifications";
@@ -43,7 +43,7 @@ function toVersioned(
   operation: string,
 ): IResult<IVersionedNotification, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(operation));
-  const notification = toResource<INotification>(answer.data, { operation, type: TYPE });
+  const notification = toResource(answer.data, { operation, type: TYPE, schema: notificationSchema });
   return notification.isOk ? ok({ ...notification.value, etag: answer.etag }) : notification;
 }
 
@@ -69,7 +69,7 @@ export function createNotificationsResource(api: IPlatformApi): INotificationsRe
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<INotification>(value, { operation, type: TYPE }),
+        (value) => toResource(value, { operation, type: TYPE, schema: notificationSchema }),
       );
     }),
     get: (id, options) => getNotification(api, id, options),

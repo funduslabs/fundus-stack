@@ -9,6 +9,7 @@ import { JSON_API_CONTENT } from "../constants/JSON_API_CONTENT.ts";
 import type { IEvaluateArgs } from "../interfaces/IEvaluateArgs.ts";
 import type { IEvaluation } from "../interfaces/IEvaluation.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import { evaluationSchema } from "../schemas/evaluationSchema.ts";
 
 /** Most checks of one evaluation. */
 const MAX_CHECKS = 500;
@@ -82,7 +83,7 @@ function readEvaluation(
           }),
     operation,
     (value) => {
-      const evaluation = toResource<IEvaluation>(value, { operation, type });
+      const evaluation = toResource(value, { operation, type, schema: evaluationSchema });
       return evaluation.isOk ? ok(evaluation.value.results) : evaluation;
     },
   );

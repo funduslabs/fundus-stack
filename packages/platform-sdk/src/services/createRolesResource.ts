@@ -19,6 +19,7 @@ import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
 import type { IRole } from "../interfaces/IRole.ts";
 import type { IRolesResource } from "../interfaces/IRolesResource.ts";
+import { roleSchema } from "../schemas/roleSchema.ts";
 
 /**
  * The roles of the organisation (`/organization/roles`) and their assignees, read-only.
@@ -40,7 +41,7 @@ export function createRolesResource(api: IPlatformApi): IRolesResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<IRole>(value, { operation, type: "roles" }),
+        (value) => toResource(value, { operation, type: "roles", schema: roleSchema }),
       );
     }),
     get: (id, options) => getRole(api, id, options),
@@ -57,14 +58,14 @@ async function getRole(
 ): Promise<IResult<IRole, IApiError>> {
   const checkedId = requireId(id, "role");
   if (!checkedId.isOk) return checkedId;
-  return readResource<IRole>(
+  return readResource(
     () =>
       api.GET("/api/platform/v1/organization/roles/{id}", {
         params: { path: { id: checkedId.value } },
         headers: jsonApiAccept,
         ...signalOption(options?.signal),
       }),
-    { operation: "GET /organization/roles/{id}", type: "roles" },
+    { operation: "GET /organization/roles/{id}", type: "roles", schema: roleSchema },
   );
 }
 

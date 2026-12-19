@@ -20,6 +20,7 @@ import type { IGatewayRoutesResource } from "../interfaces/IGatewayRoutesResourc
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateGatewayRouteArgs } from "../interfaces/IUpdateGatewayRouteArgs.ts";
 import type { IVersionedGatewayRoute } from "../interfaces/IVersionedGatewayRoute.ts";
+import { gatewayRouteSchema } from "../schemas/gatewayRouteSchema.ts";
 
 /** The JSON:API type of a gateway route. */
 const TYPE = "gateway-routes";
@@ -61,7 +62,7 @@ export function createGatewayRoutesResource(api: IPlatformApi): IGatewayRoutesRe
 
 /** A `gateway-routes` resource object as a route. */
 function toGatewayRoute(value: unknown, of: string): IResult<IGatewayRoute, IApiError> {
-  return toResource<IGatewayRoute>(value, { operation: of, type: TYPE });
+  return toResource(value, { operation: of, type: TYPE, schema: gatewayRouteSchema });
 }
 
 /** The route of an answer and its `etag`; an answer without `ETag` is malformed. */

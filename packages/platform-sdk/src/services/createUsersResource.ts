@@ -5,8 +5,8 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { requireId } from "./requireId.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
-import type { IUser } from "../interfaces/IUser.ts";
 import type { IUsersResource } from "../interfaces/IUsersResource.ts";
+import { userSchema } from "../schemas/userSchema.ts";
 
 /**
  * The users of the organisation (`/organization/users`), read-only.
@@ -28,20 +28,20 @@ export function createUsersResource(api: IPlatformApi): IUsersResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<IUser>(value, { operation, type: "users" }),
+        (value) => toResource(value, { operation, type: "users", schema: userSchema }),
       );
     }),
     get: async (id, options) => {
       const checkedId = requireId(id, "user");
       if (!checkedId.isOk) return checkedId;
-      return readResource<IUser>(
+      return readResource(
         () =>
           api.GET("/api/platform/v1/organization/users/{id}", {
             params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
-        { operation: "GET /organization/users/{id}", type: "users" },
+        { operation: "GET /organization/users/{id}", type: "users", schema: userSchema },
       );
     },
   };

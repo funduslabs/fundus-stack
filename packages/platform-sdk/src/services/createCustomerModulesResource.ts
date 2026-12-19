@@ -15,11 +15,11 @@ import { requireId } from "./requireId.ts";
 import { sendWithoutContent } from "./sendWithoutContent.ts";
 import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
 import type { ICreateCustomerModuleArgs } from "../interfaces/ICreateCustomerModuleArgs.ts";
-import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 import type { ICustomerModulesResource } from "../interfaces/ICustomerModulesResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateCustomerModuleArgs } from "../interfaces/IUpdateCustomerModuleArgs.ts";
 import type { IVersionedCustomerModule } from "../interfaces/IVersionedCustomerModule.ts";
+import { customerModuleSchema } from "../schemas/customerModuleSchema.ts";
 
 /** The JSON:API type of a customer module. */
 const TYPE = "customer-modules";
@@ -49,7 +49,7 @@ export function createCustomerModulesResource(api: IPlatformApi): ICustomerModul
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<ICustomerModule>(value, { operation, type: TYPE }),
+        (value) => toResource(value, { operation, type: TYPE, schema: customerModuleSchema }),
       );
     }),
     get: (id, options) => getCustomerModule(api, id, options),
@@ -65,7 +65,7 @@ function toVersioned(
   of: string,
 ): IResult<IVersionedCustomerModule, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(of));
-  const resource = toResource<ICustomerModule>(answer.data, { operation: of, type: TYPE });
+  const resource = toResource(answer.data, { operation: of, type: TYPE, schema: customerModuleSchema });
   return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
 }
 

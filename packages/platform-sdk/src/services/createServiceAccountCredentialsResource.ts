@@ -22,6 +22,7 @@ import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
 import type { IRequestSettings } from "@fundusstack/api-client";
 import type { IServiceAccountCredentialsResource } from "../interfaces/IServiceAccountCredentialsResource.ts";
+import { serviceAccountCredentialSchema } from "../schemas/serviceAccountCredentialSchema.ts";
 
 /** The operation of `create`. */
 const CREATE_OPERATION = "POST /organization/service-accounts/{serviceAccountId}/service-account-credentials";
@@ -70,9 +71,10 @@ async function credentialsPage(
       ),
     listOperation,
     (value) =>
-      toResource<IServiceAccountCredential>(value, {
+      toResource(value, {
         operation: listOperation,
         type: "service-account-credentials",
+        schema: serviceAccountCredentialSchema,
       }),
   );
 }
@@ -119,9 +121,10 @@ function toCreatedCredential(
   if (kind === "secret" && (typeof secret !== "string" || secret === "")) {
     return err(malformedAnswer(CREATE_OPERATION));
   }
-  const credential = toResource<IServiceAccountCredential>(value, {
+  const credential = toResource(value, {
     operation: CREATE_OPERATION,
     type: "service-account-credentials",
+    schema: serviceAccountCredentialSchema,
   });
   if (!credential.isOk) return credential;
   return ok({

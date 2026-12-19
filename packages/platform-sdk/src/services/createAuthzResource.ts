@@ -20,6 +20,8 @@ import type { IRelationshipDeletion } from "../interfaces/IRelationshipDeletion.
 import type { IRelationshipFilter } from "../interfaces/IRelationshipFilter.ts";
 import type { IRelationshipsWritten } from "../interfaces/IRelationshipsWritten.ts";
 import type { IUpdateRelationshipsArgs } from "../interfaces/IUpdateRelationshipsArgs.ts";
+import { relationshipSchema } from "../schemas/relationshipSchema.ts";
+import { authzResourceSchema } from "../schemas/authzResourceSchema.ts";
 
 /** The operations, as errors about their answers name them. */
 const LIST_RESOURCES = "GET /authz/resources";
@@ -83,7 +85,7 @@ function resourcesPage(
           }),
     operation,
     (value) => {
-      const resource = toResource<{ id: string }>(value, { operation, type });
+      const resource = toResource(value, { operation, type, schema: authzResourceSchema });
       return resource.isOk ? ok(resource.value.id) : resource;
     },
   );
@@ -151,15 +153,13 @@ async function deleteRelationships(
   return readZedToken(response);
 }
 
-/** A `relationships` resource as the relationship it describes; its id repeats its attributes. */
+/** A `relationships` resource as the relationship it describes; its id, which repeats its attributes, is dropped. */
 function toRelationship(value: unknown): IResult<IRelationship, IApiError> {
-  const resource = toResource<IRelationship & { id: string }>(value, {
+  return toResource(value, {
     operation: LIST_RELATIONSHIPS,
     type: "relationships",
+    schema: relationshipSchema,
   });
-  if (!resource.isOk) return resource;
-  const { id: _id, ...relationship } = resource.value;
-  return ok(relationship);
 }
 
 /** The `filter[…]` query parameters of a relationship filter. */

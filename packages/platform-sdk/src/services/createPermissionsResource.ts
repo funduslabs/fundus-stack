@@ -19,6 +19,7 @@ import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IPermission } from "../interfaces/IPermission.ts";
 import type { IPermissionsResource } from "../interfaces/IPermissionsResource.ts";
 import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
+import { permissionSchema } from "../schemas/permissionSchema.ts";
 
 /**
  * The permissions of the platform and every installed product (`/organization/permissions`) and their assignees, read-only.
@@ -40,7 +41,7 @@ export function createPermissionsResource(api: IPlatformApi): IPermissionsResour
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<IPermission>(value, { operation, type: "permissions" }),
+        (value) => toResource(value, { operation, type: "permissions", schema: permissionSchema }),
       );
     }),
     get: (id, options) => getPermission(api, id, options),
@@ -57,14 +58,14 @@ async function getPermission(
 ): Promise<IResult<IPermission, IApiError>> {
   const checkedId = requirePermissionId(id);
   if (!checkedId.isOk) return checkedId;
-  return readResource<IPermission>(
+  return readResource(
     () =>
       api.GET("/api/platform/v1/organization/permissions/{id}", {
         params: { path: { id: checkedId.value } },
         headers: jsonApiAccept,
         ...signalOption(options?.signal),
       }),
-    { operation: "GET /organization/permissions/{id}", type: "permissions" },
+    { operation: "GET /organization/permissions/{id}", type: "permissions", schema: permissionSchema },
   );
 }
 
