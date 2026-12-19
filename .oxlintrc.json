@@ -145,7 +145,7 @@
       }
     },
     {
-      "files": ["apps/service-platform/src/**", "packages/api-client/src/**"],
+      "files": ["packages/api-client/src/**"],
       "rules": {
         "max-params": [
           "error",
@@ -202,6 +202,7 @@
     {
       "files": [
         "apps/service-gateway/src/**",
+        "apps/service-platform/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
