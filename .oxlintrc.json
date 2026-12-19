@@ -279,6 +279,7 @@
         "packages/secrets/src/**",
         "packages/server/src/**",
         "packages/static-server/src/**",
+        "packages/testing/src/**",
         "packages/ui/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
