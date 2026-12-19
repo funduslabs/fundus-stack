@@ -17,35 +17,47 @@ export function checkReidentificationApproval(
   approval: IApprovalRequest,
   input: IApprovalCheck,
 ): IResult<void, IError<"reidentification_not_approved">> {
-  const { requester } = approval;
-  const approvers = new Set(
-    approval.decisions
-      .filter((decision) => decision.outcome === "approved" && !decision.isByRequester)
-      .filter((decision) => isPerson(decision.approver) && !isSame(decision.approver, requester))
-      .map((decision) => JSON.stringify([decision.approver.type, decision.approver.id])),
-  );
-  const problem =
-    approval.tenantId !== input.tenantId
-      ? "belongs to another tenant"
-      : approval.subject.type !== REIDENTIFICATION_SUBJECT_TYPE || approval.subject.id !== input.pseudonym
-        ? "is not about this pseudonym"
-        : !isApprovedAt(approval, input.now)
-          ? "is not approved"
-          : approval.policy.separation !== "four_eyes"
-            ? "is not a four-eyes approval"
-            : approvers.size < Math.max(1, approval.policy.requiredApprovals)
-              ? "lacks approvals by other people than the requester"
-              : !isSame(input.requester, requester) || !isPerson(requester) || !isPerson(input.requester)
-                ? "was requested by someone else"
-                : !isFresh(approval.closedAt, input)
-                  ? "is too old or from before a restore"
-                  : undefined;
+  const problem = scopeProblemOf(approval, input) ?? decisionProblemOf(approval, input);
   if (problem === undefined) return ok(undefined);
   return err({
     code: "reidentification_not_approved",
     detail: `The re-identification approval ${problem}.`,
     cause: { approvalId: approval.id },
   });
+}
+
+/** What makes the approval not one for this re-identification: tenant, subject, status or policy. */
+function scopeProblemOf(approval: IApprovalRequest, input: IApprovalCheck): string | undefined {
+  if (approval.tenantId !== input.tenantId) return "belongs to another tenant";
+  if (approval.subject.type !== REIDENTIFICATION_SUBJECT_TYPE || approval.subject.id !== input.pseudonym) {
+    return "is not about this pseudonym";
+  }
+  if (!isApprovedAt(approval, input.now)) return "is not approved";
+  if (approval.policy.separation !== "four_eyes") return "is not a four-eyes approval";
+  return undefined;
+}
+
+/** What makes the approval's decisions insufficient: approvers, requester or age. */
+function decisionProblemOf(approval: IApprovalRequest, input: IApprovalCheck): string | undefined {
+  const { requester } = approval;
+  if (approversOf(approval).size < Math.max(1, approval.policy.requiredApprovals)) {
+    return "lacks approvals by other people than the requester";
+  }
+  if (!isSame(input.requester, requester) || !isPerson(requester) || !isPerson(input.requester)) {
+    return "was requested by someone else";
+  }
+  if (!isFresh(approval.closedAt, input)) return "is too old or from before a restore";
+  return undefined;
+}
+
+/** The people other than the requester who approved, each once. */
+function approversOf(approval: IApprovalRequest): ReadonlySet<string> {
+  return new Set(
+    approval.decisions
+      .filter((decision) => decision.outcome === "approved" && !decision.isByRequester)
+      .filter((decision) => isPerson(decision.approver) && !isSame(decision.approver, approval.requester))
+      .map((decision) => JSON.stringify([decision.approver.type, decision.approver.id])),
+  );
 }
 
 /** Same principal: type and id. */

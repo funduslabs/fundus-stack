@@ -55,7 +55,7 @@ export async function forgetSubject(
   if (!versions.isOk) return ok({ isDeleted: false });
   const lookups = await subjectLookups(context, versions.value, input);
   if (!lookups.isOk) return lookups;
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  await lockSubject({ sql, scope: context.names.lockScope, tenantId, lookup: lookups.value.current });
   const journaled = await journalSubject(context, input);
   if (!journaled.isOk) return journaled;
   const placeholders = lookups.value.all.map((_, index) => `$${index + 2}`).join(", ");

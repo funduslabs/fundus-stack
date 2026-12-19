@@ -41,18 +41,8 @@ export async function reidentifyPseudonym(
   const userId = await linkedUserOf(context, input);
   if (!userId.isOk) return userId;
   // Claimed last, after the locks, so it cannot wait on a lock held by its own claimer.
-  const used = await sql.query(
-    `insert into ${context.names.reidentification} (tenant_id, approval_id) values ($1, $2)
-     on conflict do nothing returning approval_id`,
-    [tenantId, approval.id],
-  );
-  if (used.length === 0) {
-    return err({
-      code: "approval_already_used",
-      detail: "This approval was already used for a re-identification.",
-      cause: { approvalId: approval.id },
-    });
-  }
+  const claimed = await claimApproval(context, input);
+  if (!claimed.isOk) return claimed;
   const event = {
     id: createUuidV7(),
     type: `${context.slug}.pseudonym.reidentified`,
@@ -62,6 +52,24 @@ export async function reidentifyPseudonym(
     data: { approvalId: approval.id },
   };
   return ok({ userId: userId.value, event });
+}
+
+/** Records the approval as used; one used before is `approval_already_used`. */
+async function claimApproval(
+  context: IPseudonymizerContext,
+  { sql, tenantId, approval }: IReidentifyPseudonymArgs,
+): Promise<IResult<void, IError<"approval_already_used">>> {
+  const used = await sql.query(
+    `insert into ${context.names.reidentification} (tenant_id, approval_id) values ($1, $2)
+     on conflict do nothing returning approval_id`,
+    [tenantId, approval.id],
+  );
+  if (used.length > 0) return ok(undefined);
+  return err({
+    code: "approval_already_used",
+    detail: "This approval was already used for a re-identification.",
+    cause: { approvalId: approval.id },
+  });
 }
 
 /**
@@ -89,7 +97,7 @@ async function linkedUserOf(
   const subject = { sql, tenantId, userId: userId.value };
   const lookups = await subjectLookups(context, versions.value, subject);
   if (!lookups.isOk) return lookups;
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  await lockSubject({ sql, scope: context.names.lockScope, tenantId, lookup: lookups.value.current });
   const [still] = await sql.query(
     `select 1 from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
     [tenantId, pseudonym],

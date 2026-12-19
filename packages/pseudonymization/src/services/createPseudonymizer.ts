@@ -30,20 +30,8 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 export function createPseudonymizer(
   input: ICreatePseudonymizerArgs,
 ): IResult<IPseudonymizer, IError<"invalid_config">> {
-  const initialKeyVersion = input.initialKeyVersion ?? 1;
-  if (!Number.isSafeInteger(initialKeyVersion) || initialKeyVersion < 1) {
-    return err({ code: "invalid_config", detail: "initialKeyVersion is an integer of at least 1." });
-  }
-  const approvalMaxAgeMs = input.approvalMaxAgeMs ?? DEFAULT_APPROVAL_MAX_AGE_MS;
-  if (!Number.isSafeInteger(approvalMaxAgeMs) || approvalMaxAgeMs < 1) {
-    return err({ code: "invalid_config", detail: "approvalMaxAgeMs is an integer of at least 1." });
-  }
-  if (input.approvalsValidFrom !== undefined && Number.isNaN(input.approvalsValidFrom.getTime())) {
-    return err({ code: "invalid_config", detail: "approvalsValidFrom is not a valid time." });
-  }
-  if (!SLUG_PATTERN.test(input.slug)) {
-    return err({ code: "invalid_config", detail: `slug must match ${SLUG_PATTERN}.` });
-  }
+  const options = optionsOf(input);
+  if (!options.isOk) return options;
   const names = tableNamesOf(input.tables);
   if (!names.isOk) return names;
   const context: IPseudonymizerContext = {
@@ -51,9 +39,8 @@ export function createPseudonymizer(
     keys: input.keys,
     journal: input.journal,
     slug: input.slug,
-    initialKeyVersion,
     approvalsValidFrom: input.approvalsValidFrom,
-    approvalMaxAgeMs,
+    ...options.value,
   };
   return ok({
     assign: (work) => assignPseudonym(context, work),
@@ -69,4 +56,25 @@ export function createPseudonymizer(
     purgeTenant: (work) => purgeTenant(context, work),
     finishTenantPurge: (work) => finishTenantPurge(context, work),
   });
+}
+
+/** The initial key version and the approvals' maximum age, with their defaults; bad options are `invalid_config`. */
+function optionsOf(
+  input: ICreatePseudonymizerArgs,
+): IResult<Pick<IPseudonymizerContext, "initialKeyVersion" | "approvalMaxAgeMs">, IError<"invalid_config">> {
+  const initialKeyVersion = input.initialKeyVersion ?? 1;
+  if (!Number.isSafeInteger(initialKeyVersion) || initialKeyVersion < 1) {
+    return err({ code: "invalid_config", detail: "initialKeyVersion is an integer of at least 1." });
+  }
+  const approvalMaxAgeMs = input.approvalMaxAgeMs ?? DEFAULT_APPROVAL_MAX_AGE_MS;
+  if (!Number.isSafeInteger(approvalMaxAgeMs) || approvalMaxAgeMs < 1) {
+    return err({ code: "invalid_config", detail: "approvalMaxAgeMs is an integer of at least 1." });
+  }
+  if (input.approvalsValidFrom !== undefined && Number.isNaN(input.approvalsValidFrom.getTime())) {
+    return err({ code: "invalid_config", detail: "approvalsValidFrom is not a valid time." });
+  }
+  if (!SLUG_PATTERN.test(input.slug)) {
+    return err({ code: "invalid_config", detail: `slug must match ${SLUG_PATTERN}.` });
+  }
+  return ok({ initialKeyVersion, approvalMaxAgeMs });
 }
