@@ -14,6 +14,10 @@ const TRANSLATING_PREFIXES: readonly (readonly number[])[] = [
  * `169.254.169.254`): IPv4-mapped, IPv4-compatible, IPv4-translated, the NAT64 well-known
  * prefix `64:ff9b::/96` and the network-specific `nat64Prefixes` (their
  * first 96 bits as hextets). Else `undefined`.
+ *
+ * @param ipv6 - The IPv6 address as text.
+ * @param nat64Prefixes - The network-specific NAT64 prefixes, each as the hextets of its first 96 bits.
+ * @returns The embedded IPv4 address in dotted notation, or `undefined` when the address carries none.
  */
 export function embeddedIpv4Of(
   ipv6: string,

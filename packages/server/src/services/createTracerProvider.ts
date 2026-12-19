@@ -13,6 +13,9 @@ import { otlpSignalUrl } from "./otlpSignalUrl.ts";
  * sampling decision and sample new traces by `sampleRatio`. They are
  * exported in batches over OTLP when configured; otherwise they only set
  * the trace ids of the request and are dropped when they end.
+ *
+ * @param input - The resource that describes the service and the OTLP configuration, if any.
+ * @returns The tracer provider, which the caller shuts down.
  */
 export function createTracerProvider(input: ICreateTracerProviderArgs): TracerProvider {
   const spanProcessors =

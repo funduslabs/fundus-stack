@@ -6,6 +6,7 @@ import type { H3Event } from "h3";
  * `/**:path` is `/{path}`, as Nitro writes the document. Never the path of
  * the request, so it holds no id (policy § 10.6 (2), § 10.8 (1)).
  *
+ * @param event - The event of the request.
  * @returns The template, or `undefined` when no route matched.
  */
 export function routeTemplateOf(event: H3Event): string | undefined {

@@ -3,6 +3,9 @@ import type { ISerializeCookieArgs } from "../interfaces/ISerializeCookieArgs.ts
 /**
  * Writes a `Set-Cookie` value. Every cookie of the service is `HttpOnly` and
  * `Secure` and has no `Domain`, so it stays with the origin that set it.
+ *
+ * @param input - The name, value, path and lifetime of the cookie.
+ * @returns The value for a `Set-Cookie` header.
  */
 export function serializeCookie(input: ISerializeCookieArgs): string {
   return [

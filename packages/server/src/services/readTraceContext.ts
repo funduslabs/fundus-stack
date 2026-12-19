@@ -6,6 +6,9 @@ import { parseTraceparent } from "./parseTraceparent.ts";
  * Continues the caller's trace from a valid W3C `traceparent` header, or
  * starts a new one. The request always gets its own span id. Used when the
  * service has no telemetry; with telemetry the request span sets the ids.
+ *
+ * @param traceparent - The value of the `traceparent` header, or `null` when the request has none.
+ * @returns The trace context of the request: the caller's trace id (or a new one) and a new span id.
  */
 export function readTraceContext(traceparent: string | null): ITraceContext {
   const spanId = randomBytes(8).toString("hex");

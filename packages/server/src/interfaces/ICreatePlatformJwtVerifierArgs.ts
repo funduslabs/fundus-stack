@@ -19,8 +19,7 @@ export interface ICreatePlatformJwtVerifierArgs {
   /**
    * How long the JWKS is used before it is read again, in milliseconds
    * (default 5 minutes). Must not exceed the platform's
-   * `durations.jwksMaxAge`, which the key rotation overlap is based on
-   * (ADR G-0012 §4).
+   * `durations.jwksMaxAge`, which the key rotation overlap is based on.
    */
   readonly jwksMaxAgeMs?: number;
   /**

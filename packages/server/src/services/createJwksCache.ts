@@ -16,6 +16,9 @@ const EXPIRED_RETRY_MS = 1_000;
  * are older than `maxAgeMs` and cannot be read again, nothing verifies
  * (`unavailable`), so a product never trusts keys the platform may have
  * retired.
+ *
+ * @param input - The JWKS URL, how to read it and how long and how often the keys are read.
+ * @returns The cache, whose `keyOf` finds the key of a `kid`.
  */
 export function createJwksCache(input: ICreateJwksCacheArgs): IJwksCache {
   let state = emptyState();

@@ -10,6 +10,9 @@ const MAX_EXPORT_TIMEOUT_MS = 30_000;
  * Creates the meter provider of the service with a reader for each way
  * out: pulled by Prometheus from its endpoint, and, when configured,
  * pushed over OTLP every `exportInterval`.
+ *
+ * @param input - The resource that describes the service, the OTLP configuration if any and the Prometheus exporter.
+ * @returns The meter provider, which the caller shuts down.
  */
 export function createMeterProvider(input: ICreateMeterProviderArgs): MeterProvider {
   const readers: IMetricReader[] = [input.prometheus];

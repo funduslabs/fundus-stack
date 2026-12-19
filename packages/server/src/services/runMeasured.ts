@@ -10,6 +10,9 @@ import { routeTemplateOf } from "./routeTemplateOf.ts";
  * the `operationId` and path template of the route it described. The middleware of
  * `createErrorMiddleware` comes after it, so an error reaches it as the
  * error response.
+ *
+ * @param input - The event, the request span, the telemetry and the function that runs the rest of the request.
+ * @returns What the rest of the request returned.
  */
 export async function runMeasured(input: IRunMeasuredArgs): Promise<unknown> {
   const end = (status: number): void => {

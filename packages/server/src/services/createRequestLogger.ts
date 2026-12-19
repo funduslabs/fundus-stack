@@ -5,6 +5,9 @@ import type { IRequestLogger } from "../interfaces/IRequestLogger.ts";
  * Creates the logger of one request: it logs as `base` until the caller is
  * known, and with `sub`, `tenantId` and `act` from then on, also for
  * whoever already holds it.
+ *
+ * @param base - The logger entries go through until the caller is known.
+ * @returns The logger and `identifyCaller`, which adds the caller to every later entry.
  */
 export function createRequestLogger(base: ILogger): IRequestLogger {
   let current = base;

@@ -1,6 +1,6 @@
 /**
  * @file Public API of `@fundusstack/server`: the HTTP layer of a Fundus
- * service on Nitro file routing and h3 (ADR G-0013 §2, §7).
+ * service on Nitro file routing and h3.
  */
 export { createRequestFieldsMiddleware } from "./services/createRequestFieldsMiddleware.ts";
 export { createErrorMiddleware } from "./services/createErrorMiddleware.ts";

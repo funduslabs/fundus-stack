@@ -9,6 +9,7 @@ import type { ILogProcessErrorsArgs } from "../interfaces/ILogProcessErrorsArgs.
  * plugin; `nitro.config.ts` replaces Nitro's own handlers (README). The
  * process keeps running, as with Nitro's handlers.
  *
+ * @param input - The logger of the service and the process whose events are listened to.
  * @returns A function that removes the handlers again (tests).
  */
 export function logProcessErrors(input: ILogProcessErrorsArgs): () => void {

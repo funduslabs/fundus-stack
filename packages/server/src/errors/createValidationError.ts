@@ -8,6 +8,9 @@ import type { IValidationIssue } from "../interfaces/IValidationIssue.ts";
  * Creates the `400` `invalid_request` error for a request that does not match
  * its schema, with one error object per issue and its
  * `source.pointer`, `source.parameter` or `source.header`.
+ *
+ * @param input - The validation issues and the part of the request they belong to.
+ * @returns The `invalid_request` (`400`) error.
  */
 export function createValidationError(input: ICreateValidationErrorArgs): IRequestError {
   const errors: IErrorDetail[] = input.issues.map((issue) => ({

@@ -9,6 +9,9 @@ import type { ICheckOperationResultArgs } from "../interfaces/ICheckOperationRes
  * problem in `log`, for the one log entry of the error handler.
  * Runs only when the server setting
  * `shouldValidateResponses` is on (the test configuration).
+ *
+ * @param input - The operation with its documented responses and the result the handler returned.
+ * @returns Nothing when the result matches, or `invalid_response` (`500`) naming the mismatch in `log`.
  */
 export function checkOperationResult(input: ICheckOperationResultArgs): IResult<void, IRequestError> {
   const { result } = input;

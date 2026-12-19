@@ -11,6 +11,9 @@ const METRICS_PATH = "/metrics";
  * meant for a loopback or private scrape network. A port it cannot listen
  * on ends the process with exit code 1, as a taken service port does:
  * every service must expose its metrics (policy § 10.2 (1)).
+ *
+ * @param input - The Prometheus exporter, the port and address to listen on and the logger.
+ * @returns The URL the endpoint listens on and a function that closes it.
  */
 export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServer {
   const server = createServer((request, response) => {

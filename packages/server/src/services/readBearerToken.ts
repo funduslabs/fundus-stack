@@ -8,6 +8,7 @@ const BEARER = /^Bearer +([\w.~+/-]+=*)$/iu;
  * @param request - The request.
  * @param name - The header to read; `proxy-authorization` (RFC 9110 §11.7)
  *   where `Authorization` is meant for somebody else, as on the way out.
+ * @returns The token without the `Bearer` scheme, or `undefined` when the header is missing or has another form.
  */
 export function readBearerToken(
   request: Request,

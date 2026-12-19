@@ -8,6 +8,9 @@ import type { ICreateResourceResultArgs } from "../interfaces/ICreateResourceRes
  * The handler result of one resource: the document with the requested
  * sparse fieldsets, and the strong `ETag` of the whole resource, so the tag
  * of a `GET` with `fields[…]` still matches `If-Match` of a later `PATCH`.
+ *
+ * @param input - The resource, the requested fieldsets and the status of the response.
+ * @returns The operation result with the document and the `ETag` header.
  */
 export function createResourceResult(input: ICreateResourceResultArgs): IOperationResult {
   const shown =

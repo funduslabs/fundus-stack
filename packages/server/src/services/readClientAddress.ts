@@ -8,6 +8,9 @@ import { socketAddressOf } from "./socketAddressOf.ts";
  * socket is a trusted proxy (`platform.http.trustedProxies`, addresses or
  * networks in CIDR notation), the last
  * address in `X-Forwarded-For` that is not a trusted proxy.
+ *
+ * @param input - The request, the address of its socket and the trusted proxies.
+ * @returns The address of the client.
  */
 export function readClientAddress(input: IProxiedRequest): string {
   const socket = socketAddressOf(input.request);

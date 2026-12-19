@@ -14,6 +14,9 @@ import { readCursorValues } from "./readCursorValues.ts";
  * pagination profile: parses `sort` and `page[…]`, asks the repository for
  * one row more than the page (backwards for `page[before]`), and returns
  * the rows with the cursors of the next and previous page.
+ *
+ * @param input - The query, the sortable fields, the page size limits and the function that reads rows.
+ * @returns The page with its cursors, or `invalid_request` (`400`) for a bad `sort`, `page[…]` or cursor.
  */
 export async function readListPage<TRow>(
   input: IReadListPageArgs<TRow>,

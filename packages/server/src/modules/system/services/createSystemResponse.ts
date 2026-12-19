@@ -6,6 +6,9 @@ import type { ICreateSystemResponseArgs } from "../interfaces/ICreateSystemRespo
 /**
  * A JSON:API response of health or version: the document, `no-store`, and
  * the strong `ETag` of its resource when it has one.
+ *
+ * @param input - The document, the status and whether the response carries an `ETag`.
+ * @returns The JSON:API response with `Cache-Control: no-store` and, when the resource has one, its `ETag`.
  */
 export function createSystemResponse(input: ICreateSystemResponseArgs): Response {
   const resource = "data" in input.body ? input.body.data : undefined;

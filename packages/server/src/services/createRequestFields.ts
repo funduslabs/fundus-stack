@@ -13,6 +13,11 @@ import { readRequestUrl } from "./readRequestUrl.ts";
  * scheme a trusted proxy names.
  * The trace context is the one of the request span when there is one,
  * otherwise it is read from `traceparent`.
+ *
+ * @param application - The logger and the server settings (trusted proxies) of the service.
+ * @param request - The incoming request.
+ * @param trace - The trace context of the request; read from its `traceparent` header by default.
+ * @returns The fields of the request, which `readRequestFields` hands to the routes.
  */
 export function createRequestFields(
   application: Pick<IHttpApplication, "logger" | "server">,

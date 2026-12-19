@@ -6,6 +6,9 @@ import { isIP } from "node:net";
  * `forbidden` list of `createAddressGuard`: a service resolves the hosts of
  * its own infrastructure at start and again periodically. Fails when a host
  * cannot be resolved.
+ *
+ * @param hosts - The host names or IP literals to resolve.
+ * @returns Every IPv4 and IPv6 address of the hosts, without duplicates.
  */
 export async function resolveHostAddresses(hosts: readonly string[]): Promise<string[]> {
   const resolved = await Promise.all(
