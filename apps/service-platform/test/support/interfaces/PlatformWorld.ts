@@ -2,7 +2,6 @@ import type { IHttpExchange, IServiceContainer, IMailMessage } from "@fundusstac
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
-import type { StubPlatform } from "../../stubs/interfaces/StubPlatform.ts";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "./WebhookDelivery.ts";
 import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
@@ -53,8 +52,6 @@ export interface PlatformWorld extends IWorld {
   recordExchange: (exchange: IHttpExchange) => void;
   /** The mail the last mail step found. */
   lastMail?: IMailMessage;
-  /** The stub platform behind a gateway of the scenario's own, closed after it. */
-  stubPlatform?: StubPlatform;
   /** The stub product request the last stub step found. */
   lastProductRequest?: ProductRequest;
   /** The webhook delivery the last receiver step found. */

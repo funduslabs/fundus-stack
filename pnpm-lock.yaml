@@ -424,15 +424,27 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@cucumber/cucumber':
+        specifier: 'catalog:'
+        version: 13.3.0
+      '@fundusstack/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      testcontainers:
+        specifier: 'catalog:'
+        version: 12.2.2(bare-buffer@3.7.3)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
 
   apps/service-platform:
     dependencies:
@@ -12444,7 +12456,7 @@ snapshots:
       ssh2: 1.17.0
       tar-fs: 3.1.4(bare-buffer@3.7.3)
       tmp: 0.2.7
-      undici: 8.13.1
+      undici: 8.14.1
     transitivePeerDependencies:
       - bare-abort-controller
       - bare-buffer

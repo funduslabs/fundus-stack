@@ -9,7 +9,8 @@
     "build": "nitro build",
     "config:check": "node scripts/checkConfig.ts",
     "start": "node .output/server/index.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:features": "node scripts/runFeatures.ts"
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
@@ -22,8 +23,12 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@cucumber/cucumber": "catalog:",
+    "@fundusstack/testing": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "testcontainers": "catalog:",
+    "typescript": "catalog:",
+    "yaml": "catalog:"
   }
 }

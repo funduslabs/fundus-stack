@@ -66,14 +66,11 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
   const otlpEndpoint = shared.otelCollector.networkUrls[workerNumber()] ?? "";
-  const [hostServer, plainHostServer] = await Promise.all([
-    startAppPlatform({
-      network,
-      name: "app-platform",
-      tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
-    }),
-    startAppPlatform({ network, name: "app-platform-plain" }),
-  ]);
+  const hostServer = await startAppPlatform({
+    network,
+    name: "app-platform",
+    tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
+  });
   const stubProduct = await startStubProduct({
     network,
     servicePort,
@@ -145,7 +142,6 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     localWayOutUrl: `https://localhost:${wayOutPort}`,
     stubProduct,
     hostServer,
-    plainHostServer,
     webhookReceiver,
     otlpCollector,
     otlpEndpoint,
