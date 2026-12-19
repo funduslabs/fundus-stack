@@ -9,7 +9,7 @@ import { LoginStepContent } from "./LoginStepContent.tsx";
 import { RestartButton } from "./RestartButton.tsx";
 
 /**
- * The one sign-in screen of the Fundus Stack (ADR 0014): email, the 6-digit
+ * The one sign-in screen of the Fundus Stack: email, the 6-digit
  * email code, then MFA or its enrolment and the recovery codes. Controlled
  * and presentational: the host calls the platform's sign-in API and passes
  * the current `step`. Secrets are rendered from props only and never stored.

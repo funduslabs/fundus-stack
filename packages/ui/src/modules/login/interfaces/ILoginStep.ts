@@ -1,6 +1,6 @@
 /**
  * Where the sign-in stands. The host maps the status of the platform's
- * `/auth/sign-ins` API one to one (ADR 0014); the screen invents no state.
+ * `/auth/sign-ins` API one to one; the screen invents no state.
  */
 export type ILoginStep =
   /** No sign-in yet, or one that `failed` or `expired` (pass `error`). */
