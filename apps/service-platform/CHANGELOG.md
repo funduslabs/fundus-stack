@@ -1,5 +1,11 @@
 # @fundusstack/service-platform
 
+## 0.48.3
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/api-client`, `@fundusstack/platform-sdk`.
+
 ## 0.48.2
 
 ### Patch Changes
