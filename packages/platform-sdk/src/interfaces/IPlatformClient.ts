@@ -17,7 +17,7 @@ import type { IUsersResource } from "./IUsersResource.ts";
 import type { IWebhookDeliveriesResource } from "./IWebhookDeliveriesResource.ts";
 import type { IWebhookSubscriptionsResource } from "./IWebhookSubscriptionsResource.ts";
 
-/** A domain-shaped client of the platform API (ADR G-0012 §11.2). */
+/** A domain-shaped client of the platform API. */
 export interface IPlatformClient {
   /** The authorisation API, `/authz/*`. */
   readonly authz: IAuthzResource;

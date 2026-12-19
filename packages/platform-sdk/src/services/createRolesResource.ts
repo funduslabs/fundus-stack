@@ -20,7 +20,12 @@ import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRe
 import type { IRole } from "../interfaces/IRole.ts";
 import type { IRolesResource } from "../interfaces/IRolesResource.ts";
 
-/** The roles of the organisation (`/organization/roles`) and their assignees, read-only. */
+/**
+ * The roles of the organisation (`/organization/roles`) and their assignees, read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The roles resource.
+ */
 export function createRolesResource(api: IPlatformApi): IRolesResource {
   const operation = "GET /organization/roles";
   return {

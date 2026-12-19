@@ -28,6 +28,9 @@ import { serviceAccountRolesPage } from "./serviceAccountRolesPage.ts";
  * The service accounts of the organisation (`/organization/service-accounts`):
  * read, create, update, suspend and delete them, their client secrets and public keys, and the
  * roles and permissions given to them directly.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The service accounts resource.
  */
 export function createServiceAccountsResource(api: IPlatformApi): IServiceAccountsResource {
   const operation = "GET /organization/service-accounts";

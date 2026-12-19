@@ -8,7 +8,12 @@ import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUser } from "../interfaces/IUser.ts";
 import type { IUsersResource } from "../interfaces/IUsersResource.ts";
 
-/** The users of the organisation (`/organization/users`), read-only. */
+/**
+ * The users of the organisation (`/organization/users`), read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The users resource.
+ */
 export function createUsersResource(api: IPlatformApi): IUsersResource {
   const operation = "GET /organization/users";
   return {

@@ -21,6 +21,9 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
  * `client_secret_basic` or `private_key_jwt` (§ 9.7 (4)), and for the
  * jwt-bearer grant the assertion for the user signed with the same key. A
  * JWT for another tenant than the one expected is refused.
+ *
+ * @param input - The token endpoint, the grant, the service's key and secret, and the tenant the JWT must be for.
+ * @returns The issued credential, or the error of the token request, such as `unauthenticated` for another tenant.
  */
 export async function requestServiceCredential(
   input: IRequestServiceCredentialArgs,

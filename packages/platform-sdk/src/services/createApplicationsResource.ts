@@ -8,7 +8,12 @@ import type { IApplication } from "../interfaces/IApplication.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IApplicationsResource } from "../interfaces/IApplicationsResource.ts";
 
-/** The OAuth applications of the organisation (`/organization/applications`), read-only. */
+/**
+ * The OAuth applications of the organisation (`/organization/applications`), read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The applications resource.
+ */
 export function createApplicationsResource(api: IPlatformApi): IApplicationsResource {
   const operation = "GET /organization/applications";
   return {

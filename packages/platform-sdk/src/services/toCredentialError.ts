@@ -16,6 +16,10 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
  * secret or key, `invalid_target`: the service is not enabled for the tenant),
  * anything else like any platform error. `Retry-After` goes to
  * `retryAfter`, the OAuth error to `errors`.
+ *
+ * @param response - The error answer of the token endpoint, for its status and `Retry-After`.
+ * @param body - The parsed body of the answer, of unknown shape.
+ * @returns The `ApiError` whose code follows the OAuth error, or the platform error for any other body.
  */
 export function toCredentialError(response: Response, body: unknown): IApiError {
   if (typeof body !== "object" || body === null || !("error" in body) || typeof body.error !== "string") {

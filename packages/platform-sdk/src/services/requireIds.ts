@@ -2,7 +2,13 @@ import type { IApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 
-/** Refuses an empty list of ids and checks each with `requireOne` before it is sent. */
+/**
+ * Refuses an empty list of ids and checks each with `requireOne` before it is sent.
+ *
+ * @param ids - The ids to send.
+ * @param requireOne - The check of a single id, which returns the id or the error that refuses it.
+ * @returns A copy of the ids, or `bad_request` for an empty list, or the first error of `requireOne`.
+ */
 export function requireIds(
   ids: readonly string[],
   requireOne: (id: string) => IResult<string, IApiError>,

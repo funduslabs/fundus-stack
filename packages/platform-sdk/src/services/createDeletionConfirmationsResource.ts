@@ -6,7 +6,12 @@ import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.
 import type { IDeletionConfirmationsResource } from "../interfaces/IDeletionConfirmationsResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 
-/** The deletions the calling service confirms (`/deletion-confirmations`). */
+/**
+ * The deletions the calling service confirms (`/deletion-confirmations`).
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The deletion confirmations resource.
+ */
 export function createDeletionConfirmationsResource(api: IPlatformApi): IDeletionConfirmationsResource {
   const operation = "GET /deletion-confirmations/{id}";
   return {

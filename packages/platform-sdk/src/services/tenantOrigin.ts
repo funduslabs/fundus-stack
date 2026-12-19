@@ -9,6 +9,10 @@ import { platformError } from "../errors/platformError.ts";
  * address unrelated to the platform's is refused until the SDK learns the
  * addresses of tenants. Anything else is refused, so a token never leaves the
  * platform.
+ *
+ * @param platformUrl - The URL of the platform, whose scheme and host the tenant must share.
+ * @param issuer - The `iss` claim of the credential, the URL of the tenant.
+ * @returns The tenant's origin, or `unauthenticated` when the issuer is not a tenant of the platform.
  */
 export function tenantOrigin(platformUrl: string, issuer: string): IResult<string, IApiError> {
   const platform = new URL(platformUrl);

@@ -3,7 +3,12 @@ import { type IResult, ok } from "@fundusstack/core";
 import { requireIds } from "./requireIds.ts";
 import { requirePermissionId } from "./requirePermissionId.ts";
 
-/** The resource identifiers of permissions, each id checked. */
+/**
+ * The resource identifiers of permissions, each id checked.
+ *
+ * @param ids - The permission ids to send; at least one.
+ * @returns The `permissions` resource identifiers, or `bad_request` for an empty list or a malformed id.
+ */
 export function permissionLinkage(
   ids: readonly string[],
 ): IResult<{ type: "permissions"; id: string }[], IApiError> {

@@ -30,6 +30,9 @@ const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+
 /**
  * The local modules of the signed-in user (`/auth/local-modules`): list,
  * enter, change and delete. Writes return the `etag` the next change needs.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The local modules resource.
  */
 export function createLocalModulesResource(api: IPlatformApi): ILocalModulesResource {
   const operation = "GET /auth/local-modules";

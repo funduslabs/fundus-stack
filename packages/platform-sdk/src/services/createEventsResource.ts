@@ -21,6 +21,9 @@ import type { components } from "../generated/v1.ts";
  * delivered. The event's `traceparent` (of the span that published it)
  * goes with it, so the platform's handling links to it. The actor goes with `type`, `id` and
  * `act` only, since events carry ids, never names.
+ *
+ * @param input - The platform's URL, the credentials to deliver with and the retry settings.
+ * @returns The events resource, whose `publish` delivers one event.
  */
 export function createEventsResource(input: ICreateEventsResourceArgs): IEventsResource {
   return {

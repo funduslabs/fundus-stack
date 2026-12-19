@@ -26,7 +26,12 @@ import type { IServiceAccountCredentialsResource } from "../interfaces/IServiceA
 /** The operation of `create`. */
 const CREATE_OPERATION = "POST /organization/service-accounts/{serviceAccountId}/service-account-credentials";
 
-/** The client secrets and public keys of service accounts (`/organization/service-accounts/{serviceAccountId}/service-account-credentials`). */
+/**
+ * The client secrets and public keys of service accounts (`/organization/service-accounts/{serviceAccountId}/service-account-credentials`).
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The service account credentials resource.
+ */
 export function createServiceAccountCredentialsResource(
   api: IPlatformApi,
 ): IServiceAccountCredentialsResource {

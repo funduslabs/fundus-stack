@@ -7,6 +7,9 @@ import type { ITokenClaims } from "../interfaces/ITokenClaims.ts";
  * Reads `iss` and `tenantId` from the payload of a platform JWT without
  * verifying it: the token comes from the platform (or was verified by the
  * product when it received it), and the platform verifies it on every call.
+ *
+ * @param token - The platform JWT in its compact form.
+ * @returns The issuer and tenant id, or `unauthenticated` when the payload lacks either.
  */
 export function readTokenClaims(token: string): IResult<ITokenClaims, IApiError> {
   const payload = token.split(".")[1];

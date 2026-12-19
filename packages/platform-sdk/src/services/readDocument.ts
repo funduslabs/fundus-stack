@@ -9,6 +9,10 @@ import type { IDocumentAnswer } from "../interfaces/IDocumentAnswer.ts";
  * Sends a request answered with one JSON:API resource and returns the
  * resource object unread, the document's `meta` and the `ETag`, for
  * resources whose relationships, meta or version matter.
+ *
+ * @param request - Starts the request; it is called once.
+ * @param operation - The operation that is answered, named in the error for a malformed document.
+ * @returns The resource object, the meta and the ETag (`null` when absent), or the error of the request or answer.
  */
 export async function readDocument(
   request: () => Promise<IJsonApiAnswer>,

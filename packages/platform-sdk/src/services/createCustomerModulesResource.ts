@@ -31,6 +31,9 @@ const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+
  * The customer modules of the organisation (`/organization/customer-modules`):
  * read, register, change and delete. Reads and changes return the `etag` the
  * next change needs.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The customer modules resource.
  */
 export function createCustomerModulesResource(api: IPlatformApi): ICustomerModulesResource {
   const operation = "GET /organization/customer-modules";
