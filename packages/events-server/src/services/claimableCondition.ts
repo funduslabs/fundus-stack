@@ -6,7 +6,11 @@
  * relationship message also waits while an older relationship message of
  * its tenant is pending, even one in backoff, so relationship changes reach
  * SpiceDB in the order they were queued and a retried grant never
- * overtakes a later revoke.
+ * overtakes a later revoke. An event waits while an older relationship
+ * message of its tenant is held, by a replica that claimed it or by the
+ * request that reserved it, so its consumers see the relationships queued
+ * before it; one in backoff does not hold it up. An older one in the same
+ * batch is not held yet, and is delivered first.
  */
 export function claimableCondition(table: string, input: { readonly isReserved?: boolean } = {}): string {
   const unheld =
@@ -20,5 +24,11 @@ export function claimableCondition(table: string, input: { readonly isReserved?:
       where earlier.tenant_id = candidate.tenant_id and earlier.status = 'pending'
         and earlier.payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
         and earlier.position < candidate.position
+    ))
+    and (candidate.payload->>'kind' <> 'event' or not exists (
+      select 1 from ${table} held
+      where held.tenant_id = candidate.tenant_id and held.status = 'pending'
+        and held.payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
+        and held.position < candidate.position and held.locked_until > now()
     ))`;
 }
