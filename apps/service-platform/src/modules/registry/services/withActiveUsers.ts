@@ -6,7 +6,8 @@ import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 /**
  * The views with the number of active users who hold `<slug>.use` for
  * every product that is enabled (`countActiveUsers`); the others stay as
- * they are.
+ * they are. An enabled product without a manifest that ever fitted has no
+ * permission in the SpiceDB schema, so nobody holds `<slug>.use`: `0`.
  *
  * @param input - The tenant, the views and the counter.
  * @returns The views, or why a number could not be counted.
@@ -19,6 +20,7 @@ export async function withActiveUsers(input: {
   const counted = await Promise.all(
     input.views.map(async (view): Promise<IResult<ITenantProductView, IRequestError>> => {
       if (view.enabledAt === undefined) return ok(view);
+      if (view.product.manifest === undefined) return ok({ ...view, activeUsers: 0 });
       const activeUsers = await input.countActiveUsers({
         tenantId: input.tenantId,
         product: view.product.slug,
