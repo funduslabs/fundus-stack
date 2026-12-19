@@ -1,6 +1,6 @@
 import { writeRelationships, type ISpiceDbContext, type ISpiceDbError } from "@fundusstack/authz";
 import type { IResult } from "@fundusstack/core";
-import type { ProductEnabledInput } from "../interfaces/ProductEnabledInput.ts";
+import type { IWriteProductEnabledArgs } from "../interfaces/IWriteProductEnabledArgs.ts";
 
 /**
  * Writes or deletes the relationships of an organisation that has the product
@@ -13,7 +13,7 @@ import type { ProductEnabledInput } from "../interfaces/ProductEnabledInput.ts";
  */
 export function writeProductEnabled(
   context: ISpiceDbContext,
-  input: ProductEnabledInput,
+  input: IWriteProductEnabledArgs,
 ): Promise<IResult<string, ISpiceDbError>> {
   const tenant = { type: "tenant", id: input.tenantId };
   const service = { type: "service_account", id: input.slug };

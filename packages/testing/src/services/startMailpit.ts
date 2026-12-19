@@ -1,8 +1,8 @@
 import { GenericContainer, Wait } from "testcontainers";
-import type { MailpitEndpoint } from "../interfaces/MailpitEndpoint.ts";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
-import { containerImages } from "../constants/containerImages.ts";
-import type { IMailpitArgs } from "../interfaces/IMailpitArgs.ts";
+import type { IMailpitEndpoint } from "../interfaces/IMailpitEndpoint.ts";
+import type { IStartedContainer } from "../interfaces/IStartedContainer.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
+import type { IStartMailpitArgs } from "../interfaces/IStartMailpitArgs.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** SMTP port inside the container. */
@@ -22,10 +22,12 @@ const REFUSE_RECIPIENTS = { Recipient: { ErrorCode: 550, Probability: 100 } } as
  * it from its HTTP API. With `refusesRecipients` it answers every
  * recipient with `550`.
  */
-export async function startMailpit(input: IMailpitArgs = {}): Promise<StartedContainer<MailpitEndpoint>> {
+export async function startMailpit(
+  input: IStartMailpitArgs = {},
+): Promise<IStartedContainer<IMailpitEndpoint>> {
   const name = input.name ?? NETWORK_NAME;
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.mailpit),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.mailpit),
     input.network,
     name,
   )

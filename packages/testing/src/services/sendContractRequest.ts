@@ -1,7 +1,7 @@
 import { type IError, type IResult, ok } from "@fundusstack/core";
 import { sendHttpRequest } from "./sendHttpRequest.ts";
-import type { HttpExchange } from "../interfaces/HttpExchange.ts";
-import type { ContractRequestInput } from "../interfaces/ContractRequestInput.ts";
+import type { IHttpExchange } from "../interfaces/IHttpExchange.ts";
+import type { IContractRequest } from "../interfaces/IContractRequest.ts";
 import { operationOf } from "./operationOf.ts";
 
 /**
@@ -11,8 +11,8 @@ import { operationOf } from "./operationOf.ts";
  * Fails when the saved OpenAPI document cannot be read (`operationOf`).
  */
 export async function sendContractRequest(
-  input: ContractRequestInput,
-): Promise<IResult<HttpExchange, IError<"invalid_config" | "not_found">>> {
+  input: IContractRequest,
+): Promise<IResult<IHttpExchange, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
   const headers = input.headers ?? {};
   const response = await sendHttpRequest({
@@ -32,7 +32,7 @@ export async function sendContractRequest(
   const found = addressed === undefined ? operationOf(input) : ok(addressed);
   if (!found.isOk) return found;
   const operation = found.value;
-  const exchange: HttpExchange = {
+  const exchange: IHttpExchange = {
     request: {
       method: input.method,
       host: input.host,

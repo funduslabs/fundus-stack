@@ -1,4 +1,4 @@
-import type { SpiceDbEndpoint } from "@fundusstack/testing";
+import type { ISpiceDbEndpoint } from "@fundusstack/testing";
 import { callTestSpiceDb } from "./callTestSpiceDb.ts";
 
 /** One line of the streamed answer of `ReadRelationships`. */
@@ -17,7 +17,7 @@ interface ReadRelationshipsLine {
  * `type:id#relation@type:id` with the ids of resource and subject, sorted.
  */
 export async function readTestRelationships(
-  endpoint: SpiceDbEndpoint,
+  endpoint: ISpiceDbEndpoint,
 ): Promise<{ readonly text: string; readonly ids: readonly string[] }[]> {
   const schema = await callTestSpiceDb(endpoint, { path: "/v1/schema/read", body: {} });
   const types = [...String(schema["schemaText"]).matchAll(/^\s*definition\s+([a-z0-9_/]+)/gmu)].map((match) =>

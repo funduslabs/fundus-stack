@@ -1,12 +1,12 @@
 import { findGateFailures } from "./findGateFailures.ts";
 import { formatOperationLine } from "./formatOperationLine.ts";
-import type { ApiCoverage } from "../interfaces/ApiCoverage.ts";
+import type { IApiCoverage } from "../interfaces/IApiCoverage.ts";
 
 /**
  * The text report of the gate: totals, the operations that fail it,
  * statuses received that the document does not list, and the verdict.
  */
-export function formatApiCoverageReport(coverage: ApiCoverage): string {
+export function formatApiCoverageReport(coverage: IApiCoverage): string {
   const { operations, documentedStatuses, hitStatuses } = coverage;
   const complete = operations.filter((operation) => operation.state === "complete");
   const failures = findGateFailures(coverage);

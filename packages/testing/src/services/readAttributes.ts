@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseJsonObject } from "./parseJsonObject.ts";
 import { readBody } from "./readBody.ts";
 
@@ -17,7 +17,7 @@ const JSON_API = "application/vnd.api+json";
 export async function readAttributes(
   request: IncomingMessage,
   type: string,
-): Promise<IResult<{ readonly text: string; readonly attributes: Record<string, unknown> }, FakeError>> {
+): Promise<IResult<{ readonly text: string; readonly attributes: Record<string, unknown> }, IFakeError>> {
   const text = await readBody(request);
   const essence = (request.headers["content-type"] ?? "").split(";")[0]?.trim().toLowerCase();
   if (text !== "" && essence !== JSON_API) {
@@ -41,7 +41,7 @@ function member(
   of: Record<string, unknown>,
   name: string,
   pointer: string,
-): IResult<Record<string, unknown>, FakeError> {
+): IResult<Record<string, unknown>, IFakeError> {
   const value = of[name];
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return err(invalid(pointer, `${name} must be an object.`));
@@ -50,6 +50,6 @@ function member(
 }
 
 /** `400` `invalid_request` at a pointer. */
-function invalid(pointer: string, detail: string): FakeError {
+function invalid(pointer: string, detail: string): IFakeError {
   return { code: "invalid_request", detail, source: { pointer } };
 }

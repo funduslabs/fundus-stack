@@ -1,6 +1,6 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
 import { err, ok, type IResult } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
 import { MAX_UPDATES } from "../constants/MAX_UPDATES.ts";
@@ -10,7 +10,7 @@ import { TIMESTAMP_PATTERN } from "../constants/TIMESTAMP_PATTERN.ts";
 import { invalidRelationshipUpdate } from "../errors/invalidRelationshipUpdate.ts";
 
 /** The updates of the body; `400` when they are not 1 to 1000 valid updates. */
-export function toRelationshipUpdates(value: unknown): IResult<IRelationshipUpdate[], FakeError> {
+export function toRelationshipUpdates(value: unknown): IResult<IRelationshipUpdate[], IFakeError> {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
     return err(
       invalidRelationshipUpdate("/data/attributes/updates", `updates must hold 1 to ${MAX_UPDATES} updates.`),

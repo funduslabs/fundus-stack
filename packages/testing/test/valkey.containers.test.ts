@@ -1,12 +1,12 @@
 import { once } from "node:events";
 import { connect } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type StartedContainer, startValkey, type ValkeyEndpoint } from "@fundusstack/testing";
+import { type IStartedContainer, startValkey, type IValkeyEndpoint } from "@fundusstack/testing";
 
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-let valkey: StartedContainer<ValkeyEndpoint>;
+let valkey: IStartedContainer<IValkeyEndpoint>;
 
 beforeAll(async () => {
   valkey = await startValkey();

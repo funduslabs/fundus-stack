@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /**
  * `400` `invalid_request` with `source.parameter` when a query parameter
@@ -9,7 +9,7 @@ import type { FakeError } from "../interfaces/FakeError.ts";
 export function checkQueryPattern(
   query: URLSearchParams,
   input: { readonly name: string; readonly pattern: RegExp; readonly required: boolean },
-): IResult<void, FakeError> {
+): IResult<void, IFakeError> {
   const value = query.get(input.name);
   if (value === null ? !input.required : input.pattern.test(value)) return ok(undefined);
   return err({

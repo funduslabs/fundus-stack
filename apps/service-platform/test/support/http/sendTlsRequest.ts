@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
-import type { HttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing";
 
 /**
  * Sends a request (`GET` unless another method is given) over HTTPS to
@@ -16,7 +16,7 @@ export function sendTlsRequest(input: {
   readonly body?: string;
   readonly authorityFile: string;
   readonly client?: { readonly certificateFile: string; readonly privateKeyFile: string };
-}): Promise<HttpExchange> {
+}): Promise<IHttpExchange> {
   const { client } = input;
   return new Promise((resolve, reject) => {
     const method = input.method ?? "GET";

@@ -1,7 +1,7 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { TenantObjectsInput } from "../interfaces/TenantObjectsInput.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IObjectsInTenantArgs } from "../interfaces/IObjectsInTenantArgs.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 
 /**
@@ -10,7 +10,7 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * has one). Wildcards (`user:*`) belong to every tenant, since every
  * permission ends with `& tenant->member`.
  */
-export async function objectsInTenant(input: TenantObjectsInput): Promise<IResult<boolean[], FakeError>> {
+export async function objectsInTenant(input: IObjectsInTenantArgs): Promise<IResult<boolean[], IFakeError>> {
   const asked = input.objects.filter((object) => object.type !== "tenant" && object.id !== "*");
   const result =
     asked.length === 0

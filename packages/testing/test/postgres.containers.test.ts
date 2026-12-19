@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createServiceDatabase,
-  type PostgresEndpoint,
+  type IPostgresEndpoint,
   postgresUrl,
   queryAsTenant,
-  type StartedContainer,
+  type IStartedContainer,
   startPostgres,
   useDatabase,
 } from "@fundusstack/testing";
@@ -12,7 +12,7 @@ import {
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-let postgres: StartedContainer<PostgresEndpoint>;
+let postgres: IStartedContainer<IPostgresEndpoint>;
 
 beforeAll(async () => {
   postgres = await startPostgres({ database: "service" });

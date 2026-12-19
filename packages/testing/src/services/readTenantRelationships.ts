@@ -1,7 +1,7 @@
 import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { TenantRelationshipsInput } from "../interfaces/TenantRelationshipsInput.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IReadTenantRelationshipsArgs } from "../interfaces/IReadTenantRelationshipsArgs.ts";
 import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
 import { checkOwnNamespace } from "./checkOwnNamespace.ts";
@@ -16,8 +16,8 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * every definition of the product's fragment is read.
  */
 export async function readTenantRelationships(
-  input: TenantRelationshipsInput,
-): Promise<IResult<IRelationship[], FakeError>> {
+  input: IReadTenantRelationshipsArgs,
+): Promise<IResult<IRelationship[], IFakeError>> {
   const { state, query } = input;
   const pattern = checkQueryPattern(query, {
     name: "filter[resourceType]",

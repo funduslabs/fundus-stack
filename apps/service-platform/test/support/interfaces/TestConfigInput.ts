@@ -1,8 +1,8 @@
 import type {
-  MailpitEndpoint,
-  PostgresEndpoint,
-  SpiceDbEndpoint,
-  ValkeyEndpoint,
+  IMailpitEndpoint,
+  IPostgresEndpoint,
+  ISpiceDbEndpoint,
+  IValkeyEndpoint,
 } from "@fundusstack/testing";
 import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 
@@ -11,13 +11,13 @@ import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
  */
 export interface TestConfigInput {
   /** The PostgreSQL of the run. */
-  readonly postgres: PostgresEndpoint;
+  readonly postgres: IPostgresEndpoint;
   /** The Mailpit of the run, the service's SMTP server. */
-  readonly mailpit: MailpitEndpoint;
+  readonly mailpit: IMailpitEndpoint;
   /** The SpiceDB of the run. */
-  readonly spiceDb: SpiceDbEndpoint;
+  readonly spiceDb: ISpiceDbEndpoint;
   /** The Valkey of the run, for realtime fan-out. */
-  readonly valkey: ValkeyEndpoint;
+  readonly valkey: IValkeyEndpoint;
   /** The stub product, the origin of the test products. */
   readonly stubProduct: { readonly url: string };
   /** The way out of the gateway (`platform.wayOut.url`). */

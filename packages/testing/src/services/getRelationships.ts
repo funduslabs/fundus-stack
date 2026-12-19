@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { fieldsetOf } from "./fieldsetOf.ts";
 import { formatRelationship } from "./formatRelationship.ts";
 import { parseConsistency } from "./parseConsistency.ts";
@@ -19,7 +19,7 @@ import { sendJson } from "./sendJson.ts";
  * (`403`): the product's own JWT, or a user granted `platform.view_access`,
  * who reads more namespaces on the platform than here.
  */
-export async function getRelationships(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function getRelationships(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);
   if (!caller.isOk) return caller;
   const permitted = await checkCallerPermission({

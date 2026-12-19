@@ -1,8 +1,8 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { readTableSecurity } from "./readTableSecurity.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { moduleBoundaryProblemsOf } from "./moduleBoundaryProblemsOf.ts";
 import { requireOption } from "./requireOption.ts";
 
@@ -12,10 +12,10 @@ import { requireOption } from "./requireOption.ts";
  * module's files other than its `index.ts` or names another module's
  * tables, which are read from the service's schema.
  */
-export function defineModuleSteps(options: ContractStepsInput): void {
+export function defineModuleSteps(options: IContractSteps): void {
   Then(
     "no internal module reaches into the files or tables of another",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       const modules = requireOption(options.modules, "modules");
       if (!modules.isOk) throw new Error(modules.error.detail);
       const databaseOption = requireOption(options.database, "database");

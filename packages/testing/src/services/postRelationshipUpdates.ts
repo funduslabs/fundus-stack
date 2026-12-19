@@ -1,7 +1,7 @@
 import { attempt, createUuidV7, err, ok, type IResult } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
-import type { IdempotentWrite } from "../interfaces/IdempotentWrite.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
+import type { IIdempotentWrite } from "../interfaces/IIdempotentWrite.ts";
 import { checkCallerPermission } from "./checkCallerPermission.ts";
 import { authenticateCaller } from "./authenticateCaller.ts";
 import { readAttributes } from "./readAttributes.ts";
@@ -26,7 +26,7 @@ import { writeTenantRelationships } from "./writeTenantRelationships.ts";
  * answer again; the key with another body is `422`, while the first still
  * runs `409`.
  */
-export async function postRelationshipUpdates(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function postRelationshipUpdates(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateCaller(input);
   if (!authenticated.isOk) return authenticated;
   const caller = authenticated.value;
@@ -78,7 +78,7 @@ export async function postRelationshipUpdates(input: FakeRequest): Promise<IResu
     sendRelationshipUpdates(input, { id: stored.id, zedToken: stored.zedToken });
     return ok(undefined);
   }
-  const write: IdempotentWrite = { fingerprint: text, id };
+  const write: IIdempotentWrite = { fingerprint: text, id };
   state.idempotentWrites.set(storeKey, write);
   const written = await attempt(() => writeTenantRelationships(input, { caller, attributes }));
   // A failed write may be retried with the same key.

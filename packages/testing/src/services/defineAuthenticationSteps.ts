@@ -1,9 +1,9 @@
 import { ok } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
 import { forgeToken } from "./forgeToken.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { sweepCredentialOperations } from "./sweepCredentialOperations.ts";
 
 /**
@@ -11,10 +11,10 @@ import { sweepCredentialOperations } from "./sweepCredentialOperations.ts";
  * requires credentials is called without them, with a malformed bearer
  * token and with a JWT signed by an unknown key, and must answer `401`.
  */
-export function defineAuthenticationSteps(options: ContractStepsInput): void {
+export function defineAuthenticationSteps(options: IContractSteps): void {
   When(
     "every operation that requires credentials is called without credentials",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       const swept = await sweepCredentialOperations({ world: this, options });
       if (!swept.isOk) throw new Error(swept.error.detail);
     },
@@ -22,7 +22,7 @@ export function defineAuthenticationSteps(options: ContractStepsInput): void {
 
   When(
     "every operation that requires credentials is called with the bearer token {string}",
-    async function (this: ExchangeWorld, token: string) {
+    async function (this: IExchangeWorld, token: string) {
       const swept = await sweepCredentialOperations({
         world: this,
         options,
@@ -34,7 +34,7 @@ export function defineAuthenticationSteps(options: ContractStepsInput): void {
 
   When(
     "every operation that requires credentials is called with a JWT signed by an unknown key",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       const token = await forgeToken(options.service(this));
       const swept = await sweepCredentialOperations({
         world: this,
@@ -45,7 +45,7 @@ export function defineAuthenticationSteps(options: ContractStepsInput): void {
     },
   );
 
-  Then("every one of them answered {int}", function (this: ExchangeWorld, status: number) {
+  Then("every one of them answered {int}", function (this: IExchangeWorld, status: number) {
     const { sweep } = contractStateOf(this);
     ok(sweep.length > 0, "No operation was called; a When step must come first.");
     const wrong = sweep

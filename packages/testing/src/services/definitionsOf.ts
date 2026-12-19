@@ -1,5 +1,5 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { OpenApiDocument } from "../interfaces/OpenApiDocument.ts";
+import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
 import { toValidationSchema } from "../schemas/toValidationSchema.ts";
 
 /** A reference into a shared schema after `toValidationSchema`: `#/$defs/<name>~1<pointer>`. */
@@ -13,7 +13,7 @@ const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
  * reference that points nowhere.
  */
 export function definitionsOf(
-  document: OpenApiDocument,
+  document: IOpenApiDocument,
 ): IResult<Readonly<Record<string, unknown>>, IError<"invalid_config">> {
   const definitions = toValidationSchema(document.components?.schemas ?? {}) as Record<string, unknown>;
   const text = JSON.stringify([definitions, document.paths]);

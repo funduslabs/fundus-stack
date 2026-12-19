@@ -1,7 +1,7 @@
-import type { ApiCall } from "../interfaces/ApiCall.ts";
-import type { ApiCoverage } from "../interfaces/ApiCoverage.ts";
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
-import type { OperationCoverage } from "../interfaces/OperationCoverage.ts";
+import type { IApiCall } from "../interfaces/IApiCall.ts";
+import type { IApiCoverage } from "../interfaces/IApiCoverage.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
+import type { IOperationCoverage } from "../interfaces/IOperationCoverage.ts";
 
 /** A status code the gate counts; `default` and ranges like `4XX` are not counted. */
 const COUNTED_STATUS = /^\d{3}$/;
@@ -15,9 +15,9 @@ const NOT_IMPLEMENTED = "501";
  * the document does not list, and whether the operation is built yet.
  */
 export function computeApiCoverage(
-  operations: readonly ApiOperation[],
-  calls: readonly ApiCall[],
-): ApiCoverage {
+  operations: readonly IApiOperation[],
+  calls: readonly IApiCall[],
+): IApiCoverage {
   const received = new Map<string, Set<string>>();
   for (const call of calls) {
     if (call.operationId === undefined) continue;
@@ -25,7 +25,7 @@ export function computeApiCoverage(
     statuses.add(String(call.status));
     received.set(call.operationId, statuses);
   }
-  const coverage = operations.map((operation): OperationCoverage => {
+  const coverage = operations.map((operation): IOperationCoverage => {
     const statuses = received.get(operation.operationId) ?? new Set<string>();
     const documented = Object.keys(operation.responses).filter((status) => COUNTED_STATUS.test(status));
     const hit = documented.filter((status) => statuses.has(status));

@@ -1,10 +1,10 @@
-import type { MailpitEndpoint } from "../interfaces/MailpitEndpoint.ts";
+import type { IMailpitEndpoint } from "../interfaces/IMailpitEndpoint.ts";
 
 /**
  * Deletes one message from Mailpit, so the next wait for a mail to the
  * same address finds only newer ones.
  */
-export async function deleteMail(mailpit: MailpitEndpoint, id: string): Promise<void> {
+export async function deleteMail(mailpit: IMailpitEndpoint, id: string): Promise<void> {
   const response = await fetch(new URL("/api/v1/messages", mailpit.apiUrl), {
     method: "DELETE",
     headers: { "content-type": "application/json" },

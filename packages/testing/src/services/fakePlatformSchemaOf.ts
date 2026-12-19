@@ -1,6 +1,6 @@
 import { composeSchema } from "@fundusstack/authz";
 import type { IFundusManifest } from "@fundusstack/manifest";
-import { platformPermissions } from "../constants/platformPermissions.ts";
+import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
 /**
  * The SpiceDB schema of the fake platform: the base schema with the
@@ -13,7 +13,7 @@ import { platformPermissions } from "../constants/platformPermissions.ts";
 export function fakePlatformSchemaOf(manifest: IFundusManifest, namespace: string): string {
   return composeSchema({
     permissions: [
-      ...platformPermissions.map((id) => ({ id, namespace: "platform" })),
+      ...PLATFORM_PERMISSIONS.map((id) => ({ id, namespace: "platform" })),
       ...["use", ...manifest.permissions.map((permission) => permission.name)].map((name) => ({
         id: `${manifest.slug}.${name}`,
         namespace: manifest.slug,

@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { existsSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ServiceProcess } from "../interfaces/ServiceProcess.ts";
-import type { ServiceProcessInput } from "../interfaces/ServiceProcessInput.ts";
+import type { IServiceProcess } from "../interfaces/IServiceProcess.ts";
+import type { IStartServiceProcessArgs } from "../interfaces/IStartServiceProcessArgs.ts";
 import { waitUntil } from "./waitUntil.ts";
 import { probeLiveness } from "./probeLiveness.ts";
 import { stopProcess } from "./stopProcess.ts";
@@ -31,7 +31,7 @@ function exitWithParent(): string {
  * exits early or does not become live. The process ends by itself when the
  * caller's process is gone.
  */
-export async function startServiceProcess(input: ServiceProcessInput): Promise<ServiceProcess> {
+export async function startServiceProcess(input: IStartServiceProcessArgs): Promise<IServiceProcess> {
   if (!existsSync(input.entry))
     throw new Error(`${input.entry} is missing; run pnpm build first (pnpm test does).`);
   const logFile = join(input.runDirectory, `${input.name ?? "service"}.log`);

@@ -1,7 +1,7 @@
 import { type IConsistency, lookupResources, type ISubjectReference } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { ResourcesAnswerInput } from "../interfaces/ResourcesAnswerInput.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IAnswerAuthorizedResourcesArgs } from "../interfaces/IAnswerAuthorizedResourcesArgs.ts";
 import { fieldsetOf } from "./fieldsetOf.ts";
 import { parseConsistency } from "./parseConsistency.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
@@ -22,8 +22,8 @@ import { subjectOfCaller } from "./subjectOfCaller.ts";
  * of the product's while the tenant has not enabled it.
  */
 export async function answerAuthorizedResources(
-  input: ResourcesAnswerInput,
-): Promise<IResult<void, FakeError>> {
+  input: IAnswerAuthorizedResourcesArgs,
+): Promise<IResult<void, IFakeError>> {
   const { caller, type } = input;
   const aboutSubjects = type === "subject-resources";
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
@@ -74,14 +74,14 @@ export async function answerAuthorizedResources(
 
 /** The ids of the resources of the tenant the subject has the permission on; none for a subject of another tenant. */
 async function authorizedIdsOf(
-  input: ResourcesAnswerInput,
+  input: IAnswerAuthorizedResourcesArgs,
   lookup: {
     readonly resourceType: string;
     readonly permission: string;
     readonly subject: ISubjectReference;
     readonly consistency: IConsistency;
   },
-): Promise<IResult<string[], FakeError>> {
+): Promise<IResult<string[], IFakeError>> {
   const { caller } = input;
   const { resourceType, consistency } = lookup;
   const member = await objectsInTenant({

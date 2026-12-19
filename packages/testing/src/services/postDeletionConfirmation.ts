@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { z } from "zod";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { authenticateService } from "./authenticateService.ts";
 import { deletionConfirmationResource } from "./deletionConfirmationResource.ts";
 import { readJsonBody } from "./readJsonBody.ts";
@@ -19,7 +19,7 @@ const createDocumentSchema = z.object({
  * its data. `201` the first time, `200` afterwards, `409` `conflict` when no
  * such deletion runs, as on the platform.
  */
-export async function postDeletionConfirmation(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function postDeletionConfirmation(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateService(input);
   if (!authenticated.isOk) return authenticated;
   const body = await readJsonBody(input.request);

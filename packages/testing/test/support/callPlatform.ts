@@ -1,8 +1,8 @@
-import { interpolate, sendHttpRequest, type FakePlatformWorld } from "@fundusstack/testing";
+import { interpolate, sendHttpRequest, type IFakePlatformWorld } from "@fundusstack/testing";
 import type { PlatformCall } from "./interfaces/PlatformCall.ts";
 
 /** Sends a request to the fake platform's API with a bearer token and records the exchange. */
-export async function callPlatform(world: FakePlatformWorld, input: PlatformCall): Promise<void> {
+export async function callPlatform(world: IFakePlatformWorld, input: PlatformCall): Promise<void> {
   const body = input.body === undefined ? undefined : interpolate(input.body, world.values);
   const request = {
     method: input.method,

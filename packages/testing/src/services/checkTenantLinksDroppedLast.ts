@@ -1,6 +1,6 @@
 import { readRelationships, type IRelationship, type ISpiceDbContext } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { formatRelationship } from "./formatRelationship.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 
@@ -14,7 +14,7 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
 export async function checkTenantLinksDroppedLast(
   state: ISpiceDbContext,
   deleted: readonly IRelationship[],
-): Promise<IResult<void, FakeError>> {
+): Promise<IResult<void, IFakeError>> {
   const gone = new Set(deleted.map((relationship) => formatRelationship(relationship)));
   const unlinked = deleted.filter((relationship) => relationship.relation === "tenant");
   for (const link of unlinked) {

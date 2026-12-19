@@ -1,8 +1,8 @@
-import type { FakeTenant } from "../interfaces/FakeTenant.ts";
+import type { IFakeTenant } from "../interfaces/IFakeTenant.ts";
 
 /**
  * Whether the product is enabled for an organisation.
  */
-export function hasEnabledProduct(tenant: FakeTenant | undefined): boolean {
+export function hasEnabledProduct(tenant: IFakeTenant | undefined): boolean {
   return tenant?.enabled === true;
 }

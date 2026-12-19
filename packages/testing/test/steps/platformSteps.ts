@@ -5,7 +5,7 @@ import {
   interpolate,
   requireLastExchange,
   sendHttpRequest,
-  type FakePlatformWorld,
+  type IFakePlatformWorld,
 } from "@fundusstack/testing";
 import { callPlatform } from "../support/callPlatform.ts";
 import { exchangeProductJwt } from "../support/exchangeProductJwt.ts";
@@ -14,7 +14,13 @@ import { sampleClientSecret } from "../support/sampleClientSecret.ts";
 
 When(
   "the product calls {word} {string} on the platform for {string} with:",
-  async function (this: FakePlatformWorld, method: string, path: string, organization: string, body: string) {
+  async function (
+    this: IFakePlatformWorld,
+    method: string,
+    path: string,
+    organization: string,
+    body: string,
+  ) {
     const token = await requestProductCredential({
       fakePlatform: this.fakePlatform,
       clientSecret: sampleClientSecret,
@@ -27,7 +33,7 @@ When(
 When(
   "the product calls {word} {string} on the platform as {string} for {string} with:",
   async function (
-    this: FakePlatformWorld,
+    this: IFakePlatformWorld,
     method: string,
     path: string,
     contentType: string,
@@ -45,7 +51,7 @@ When(
 
 When(
   "the product calls {word} {string} on the platform for {string}",
-  async function (this: FakePlatformWorld, method: string, path: string, organization: string) {
+  async function (this: IFakePlatformWorld, method: string, path: string, organization: string) {
     const token = await requestProductCredential({
       fakePlatform: this.fakePlatform,
       clientSecret: sampleClientSecret,
@@ -57,25 +63,25 @@ When(
 
 When(
   "the product calls {word} {string} on the platform with the JWT of {string} and:",
-  async function (this: FakePlatformWorld, method: string, path: string, name: string, body: string) {
+  async function (this: IFakePlatformWorld, method: string, path: string, name: string, body: string) {
     await callPlatform(this, { method, path, token: await exchangedJwtOf(this, name), body });
   },
 );
 
 When(
   "the product calls {word} {string} on the platform with the JWT of {string}",
-  async function (this: FakePlatformWorld, method: string, path: string, name: string) {
+  async function (this: IFakePlatformWorld, method: string, path: string, name: string) {
     await callPlatform(this, { method, path, token: await exchangedJwtOf(this, name) });
   },
 );
 
-Given("the product holds a JWT of {string}", async function (this: FakePlatformWorld, name: string) {
+Given("the product holds a JWT of {string}", async function (this: IFakePlatformWorld, name: string) {
   await exchangedJwtOf(this, name);
 });
 
 When(
   "the product sends on the JWT it received for {string} with {word} {string}",
-  async function (this: FakePlatformWorld, name: string, method: string, path: string) {
+  async function (this: IFakePlatformWorld, name: string, method: string, path: string) {
     await callPlatform(this, { method, path, token: await receivedJwtOf(this, name) });
   },
 );
@@ -83,7 +89,7 @@ When(
 When(
   "the product calls {word} {string} on the platform with the key {string} for {string} with:",
   async function (
-    this: FakePlatformWorld,
+    this: IFakePlatformWorld,
     method: string,
     path: string,
     key: string,
@@ -101,7 +107,7 @@ When(
 
 Then(
   "the product gets no credential for {string}",
-  async function (this: FakePlatformWorld, organization: string) {
+  async function (this: IFakePlatformWorld, organization: string) {
     const refusal = await requestProductCredential({
       fakePlatform: this.fakePlatform,
       clientSecret: sampleClientSecret,
@@ -116,7 +122,7 @@ Then(
 
 Given(
   "{int} notebooks of {string} exist",
-  async function (this: FakePlatformWorld, count: number, organization: string) {
+  async function (this: IFakePlatformWorld, count: number, organization: string) {
     const tenantId = interpolate(`{${organization}}`, this.values);
     await this.fakePlatform.writeRelationships(
       Array.from({ length: count }, (_notebook, index) => ({
@@ -130,7 +136,7 @@ Given(
 
 When(
   "the products of {string} and {string} claim {string} at the same time",
-  async function (this: FakePlatformWorld, first: string, second: string, resource: string) {
+  async function (this: IFakePlatformWorld, first: string, second: string, resource: string) {
     const claims = [first, second].map(async (organization) => {
       const tenantId = interpolate(`{${organization}}`, this.values);
       const token = await requestProductCredential({
@@ -163,7 +169,7 @@ When(
 
 Then(
   "the last two responses came over different connections to the product",
-  function (this: FakePlatformWorld) {
+  function (this: IFakePlatformWorld) {
     const connections = this.exchanges
       .slice(-2)
       .map((exchange) => exchange.response.headers["x-sample-connection"]);
@@ -176,14 +182,14 @@ Then(
   },
 );
 
-Then("exactly one of the last two responses is {int}", function (this: FakePlatformWorld, status: number) {
+Then("exactly one of the last two responses is {int}", function (this: IFakePlatformWorld, status: number) {
   const statuses = this.exchanges.slice(-2).map((exchange) => exchange.response.status);
   strictEqual(statuses.filter((value) => value === status).length, 1, `Got ${statuses.join(", ")}.`);
 });
 
 When(
   "the product exchanges the JWT of {string} for a JWT of {string}",
-  async function (this: FakePlatformWorld, name: string, audience: string) {
+  async function (this: IFakePlatformWorld, name: string, audience: string) {
     const principal = this.principals.get(name);
     if (principal === undefined) throw new Error(`No principal ${name}.`);
     const subjectToken = await this.fakePlatform.mintProductJwt({ principalId: principal.id });
@@ -198,7 +204,7 @@ When(
 
 When(
   "the product exchanges its own JWT for {string} for a JWT of {string}",
-  async function (this: FakePlatformWorld, organization: string, audience: string) {
+  async function (this: IFakePlatformWorld, organization: string, audience: string) {
     const subjectToken = await requestProductCredential({
       fakePlatform: this.fakePlatform,
       clientSecret: sampleClientSecret,
@@ -215,7 +221,7 @@ When(
 
 When(
   "the product asks for its own JWT for {string} for a JWT of {string}",
-  async function (this: FakePlatformWorld, organization: string, audience: string) {
+  async function (this: IFakePlatformWorld, organization: string, audience: string) {
     await sendTokenRequest(this, {
       grant_type: "client_credentials",
       resource: `urn:fundus:tenant:${interpolate(`{${organization}}`, this.values)}`,
@@ -226,7 +232,7 @@ When(
 
 Then(
   "the issued JWT has the claim {string} {string}",
-  function (this: FakePlatformWorld, name: string, expected: string) {
+  function (this: IFakePlatformWorld, name: string, expected: string) {
     const claim = issuedClaimsOf(this)[name];
     strictEqual(
       typeof claim === "string" ? claim : JSON.stringify(claim),
@@ -235,19 +241,19 @@ Then(
   },
 );
 
-Then("the issued JWT has no claim {string}", function (this: FakePlatformWorld, name: string) {
+Then("the issued JWT has no claim {string}", function (this: IFakePlatformWorld, name: string) {
   strictEqual(issuedClaimsOf(this)[name], undefined);
 });
 
 When(
   "the product calls {word} {string} on the platform with the issued JWT and:",
-  async function (this: FakePlatformWorld, method: string, path: string, body: string) {
+  async function (this: IFakePlatformWorld, method: string, path: string, body: string) {
     await callPlatform(this, { method, path, token: issuedTokenOf(this), body });
   },
 );
 
 /** Sends a form to the fake platform's token endpoint as the sample product and records the exchange. */
-async function sendTokenRequest(world: FakePlatformWorld, form: Record<string, string>): Promise<void> {
+async function sendTokenRequest(world: IFakePlatformWorld, form: Record<string, string>): Promise<void> {
   const request = {
     method: "POST",
     host: new URL(world.fakePlatform.url).host,
@@ -263,7 +269,7 @@ async function sendTokenRequest(world: FakePlatformWorld, form: Record<string, s
 }
 
 /** The access token of the last response, which must be a token response. */
-function issuedTokenOf(world: FakePlatformWorld): string {
+function issuedTokenOf(world: IFakePlatformWorld): string {
   const token = (requireLastExchange(world).response.json as { readonly access_token?: unknown } | undefined)
     ?.access_token;
   if (typeof token !== "string") throw new Error("The last response issued no token.");
@@ -271,12 +277,12 @@ function issuedTokenOf(world: FakePlatformWorld): string {
 }
 
 /** The claims of the access token of the last response. */
-function issuedClaimsOf(world: FakePlatformWorld): Readonly<Record<string, unknown>> {
+function issuedClaimsOf(world: IFakePlatformWorld): Readonly<Record<string, unknown>> {
   return decodeJwt(issuedTokenOf(world));
 }
 
 /** A JWT the fake platform's proxy minted for the sample product for the principal `name`. */
-async function receivedJwtOf(world: FakePlatformWorld, name: string): Promise<string> {
+async function receivedJwtOf(world: IFakePlatformWorld, name: string): Promise<string> {
   const principal = world.principals.get(name);
   if (principal === undefined) throw new Error(`No principal ${name}.`);
   return world.fakePlatform.mintProductJwt({ principalId: principal.id });
@@ -287,7 +293,7 @@ async function receivedJwtOf(world: FakePlatformWorld, name: string): Promise<st
  * exchange, exchanged once per scenario so it outlives a later change of the
  * organisation.
  */
-async function exchangedJwtOf(world: FakePlatformWorld, name: string): Promise<string> {
+async function exchangedJwtOf(world: IFakePlatformWorld, name: string): Promise<string> {
   const key = `exchanged JWT of ${name}`;
   const held = world.values.get(key);
   if (held !== undefined) return held;

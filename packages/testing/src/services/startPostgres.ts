@@ -1,10 +1,10 @@
 import { GenericContainer, Wait } from "testcontainers";
-import type { PostgresEndpoint } from "../interfaces/PostgresEndpoint.ts";
-import type { PostgresInput } from "../interfaces/PostgresInput.ts";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
+import type { IPostgresEndpoint } from "../interfaces/IPostgresEndpoint.ts";
+import type { IStartPostgresArgs } from "../interfaces/IStartPostgresArgs.ts";
+import type { IStartedContainer } from "../interfaces/IStartedContainer.ts";
 import { createServiceDatabase } from "./createServiceDatabase.ts";
 import { postgresUrl } from "./postgresUrl.ts";
-import { containerImages } from "../constants/containerImages.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** Port PostgreSQL listens on inside the container. */
@@ -22,9 +22,11 @@ const SUPERUSER = { user: "postgres", password: "postgres" } as const;
  * databases, e.g. one per product next to the platform, are created with
  * `createServiceDatabase` on the endpoint's `url`.
  */
-export async function startPostgres(input: PostgresInput): Promise<StartedContainer<PostgresEndpoint>> {
+export async function startPostgres(
+  input: IStartPostgresArgs,
+): Promise<IStartedContainer<IPostgresEndpoint>> {
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.postgres),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.postgres),
     input.network,
     input.name ?? NETWORK_NAME,
   )

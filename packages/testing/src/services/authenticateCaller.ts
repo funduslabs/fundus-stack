@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { JWTPayload } from "jose";
-import type { FakeCaller } from "../interfaces/FakeCaller.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeCaller } from "../interfaces/IFakeCaller.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 
 /** Matches `Authorization: Bearer <token>`. */
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
@@ -15,7 +15,7 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
  * token from before `reset` no longer works. Anything else is `401`, the JWT
  * the product received (`aud: <slug>`) too: a service never sends it on.
  */
-export async function authenticateCaller(input: FakeRequest): Promise<IResult<FakeCaller, FakeError>> {
+export async function authenticateCaller(input: IFakeRequest): Promise<IResult<IFakeCaller, IFakeError>> {
   const { state } = input;
   const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
   const slug = state.manifest.slug;
@@ -38,7 +38,7 @@ export async function authenticateCaller(input: FakeRequest): Promise<IResult<Fa
 }
 
 /** The tenant and subject of a verified JWT whose `sub` the fake platform knows in its `tenantId`. */
-function principalOf(state: FakeRequest["state"], claims: JWTPayload | undefined): FakeCaller | undefined {
+function principalOf(state: IFakeRequest["state"], claims: JWTPayload | undefined): IFakeCaller | undefined {
   const principal = claims?.sub === undefined ? undefined : state.principals.get(claims.sub);
   if (principal === undefined || claims?.["tenantId"] !== principal.tenantId) return undefined;
   if (!state.tenants.has(principal.tenantId)) return undefined;

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkApiCoverage,
   createApiCallRecorder,
-  type ExchangeWorld,
+  type IExchangeWorld,
   findFreePort,
   formatExchange,
   interpolate,
@@ -191,7 +191,7 @@ describe("HTTP exchanges", () => {
       expect(response.status).toBe(200);
       expect(response.cookies).toEqual(["a=1", "b=2"]);
       expect(readJsonPointer(response.json, "/host")).toBe("acme.demo.test");
-      const world: ExchangeWorld = {
+      const world: IExchangeWorld = {
         exchanges: [
           { request: { method: "GET", host: "acme.demo.test", path: "/things", headers: {} }, response },
         ],

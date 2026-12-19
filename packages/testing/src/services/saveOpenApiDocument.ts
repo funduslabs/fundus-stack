@@ -2,8 +2,8 @@ import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { threadId } from "node:worker_threads";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
-import type { OpenApiDocument } from "../interfaces/OpenApiDocument.ts";
-import type { OpenApiDocumentInput } from "../interfaces/OpenApiDocumentInput.ts";
+import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
+import type { ISaveOpenApiDocumentArgs } from "../interfaces/ISaveOpenApiDocumentArgs.ts";
 import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
 
 /**
@@ -15,11 +15,11 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
  * `operationId`. Writes through a temporary file, so parallel Cucumber
  * workers never read a half-written document.
  */
-export async function saveOpenApiDocument(input: OpenApiDocumentInput): Promise<void> {
+export async function saveOpenApiDocument(input: ISaveOpenApiDocumentArgs): Promise<void> {
   const path = input.path ?? "/_openapi.json";
   const answer = await getJson({ port: input.port, path, host: input.host ?? `127.0.0.1:${input.port}` });
   if (answer.status !== 200) throw new Error(`GET ${path} answered ${answer.status}.`);
-  const document = answer.body as OpenApiDocument;
+  const document = answer.body as IOpenApiDocument;
   const operations = apiOperationsOf(document);
   if (!operations.isOk) throw new Error(operations.error.detail);
   mkdirSync(input.coverageDirectory, { recursive: true });

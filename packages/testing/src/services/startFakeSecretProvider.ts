@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { answerSecretResolution } from "./answerSecretResolution.ts";
-import type { FakeSecretProvider } from "../interfaces/FakeSecretProvider.ts";
-import type { FakeSecretProviderInput } from "../interfaces/FakeSecretProviderInput.ts";
-import type { FakeSecretResolution } from "../interfaces/FakeSecretResolution.ts";
+import type { IFakeSecretProvider } from "../interfaces/IFakeSecretProvider.ts";
+import type { IStartFakeSecretProviderArgs } from "../interfaces/IStartFakeSecretProviderArgs.ts";
+import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.ts";
 
 /**
  * Starts a secret provider on 127.0.0.1 for a service's tests, holding
@@ -17,15 +17,15 @@ import type { FakeSecretResolution } from "../interfaces/FakeSecretResolution.ts
  * ```
  */
 export async function startFakeSecretProvider(
-  input: FakeSecretProviderInput = {},
-): Promise<FakeSecretProvider> {
+  input: IStartFakeSecretProviderArgs = {},
+): Promise<IFakeSecretProvider> {
   const secrets = new Map<string, string>();
   for (const [tenantId, ofTenant] of Object.entries(input.secrets ?? {})) {
     for (const [reference, secret] of Object.entries(ofTenant)) {
       secrets.set(JSON.stringify([tenantId, reference]), secret);
     }
   }
-  const resolutions: FakeSecretResolution[] = [];
+  const resolutions: IFakeSecretResolution[] = [];
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));

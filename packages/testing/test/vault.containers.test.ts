@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type StartedContainer, startVault, type VaultEndpoint } from "@fundusstack/testing";
+import { type IStartedContainer, startVault, type IVaultEndpoint } from "@fundusstack/testing";
 
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-let vault: StartedContainer<VaultEndpoint>;
+let vault: IStartedContainer<IVaultEndpoint>;
 
 beforeAll(async () => {
   vault = await startVault();

@@ -1,6 +1,6 @@
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { useDatabase } from "./useDatabase.ts";
-import type { OutboxObservationInput } from "../interfaces/OutboxObservationInput.ts";
+import type { IReadOutboxEventTypesArgs } from "../interfaces/IReadOutboxEventTypesArgs.ts";
 
 /** How long reading the outbox may take before the step's events count as unseen. */
 const TIMEOUT_MS = 5_000;
@@ -14,7 +14,7 @@ const TIMEOUT_MS = 5_000;
  * unseen, and the contract gate reports missing evidence.
  */
 export async function readOutboxEventTypes(
-  input: OutboxObservationInput,
+  input: IReadOutboxEventTypesArgs,
 ): Promise<IResult<Set<string>, IError<"database_unavailable" | "gateway_timeout">>> {
   const read = useDatabase(input.outbox.url, async (sql) => {
     await sql`select set_config('statement_timeout', ${String(TIMEOUT_MS)}, false)`;

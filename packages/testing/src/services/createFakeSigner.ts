@@ -1,13 +1,13 @@
 import { attempt, createUuidV7 } from "@fundusstack/core";
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify, SignJWT } from "jose";
-import type { FakeSigner } from "../interfaces/FakeSigner.ts";
+import type { IFakeSigner } from "../interfaces/IFakeSigner.ts";
 
 /**
  * Generates the fake platform's RS256 key pair and returns how to sign
  * with it and verify its tokens; the public key is the one entry of the
  * JWKS, with its `kid` in every token's header.
  */
-export async function createFakeSigner(issuer: () => string): Promise<FakeSigner> {
+export async function createFakeSigner(issuer: () => string): Promise<IFakeSigner> {
   const keyId = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);

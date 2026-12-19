@@ -1,5 +1,5 @@
 import { decodeJwt, generateKeyPair, SignJWT } from "jose";
-import type { ContractService } from "../interfaces/ContractService.ts";
+import type { IContractService } from "../interfaces/IContractService.ts";
 
 /** Lifetime of a forged token, in seconds. */
 const LIFETIME_SECONDS = 300;
@@ -10,7 +10,7 @@ const LIFETIME_SECONDS = 300;
  * offers one (`validToken`), so only the signature is wrong; otherwise
  * plausible claims of its own.
  */
-export async function forgeToken(service: ContractService): Promise<string> {
+export async function forgeToken(service: IContractService): Promise<string> {
   const { privateKey } = await generateKeyPair("RS256");
   const now = Math.floor(Date.now() / 1000);
   const claims =

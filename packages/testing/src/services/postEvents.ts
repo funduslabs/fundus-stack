@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
-import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
+import type { IReceivedPlatformEvent } from "../interfaces/IReceivedPlatformEvent.ts";
 import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";
 import { checkCallerPermission } from "./checkCallerPermission.ts";
 import { authenticateCaller } from "./authenticateCaller.ts";
@@ -18,7 +18,7 @@ import { sendJson } from "./sendJson.ts";
  * key is recorded (`201`); the same key with the same content again is `200`,
  * with other content `409`.
  */
-export async function postEvents(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateCaller(input);
   if (!authenticated.isOk) return authenticated;
   const caller = authenticated.value;
@@ -53,7 +53,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
       source: { pointer: "/data/attributes/type" },
     });
   }
-  const event: ReceivedPlatformEvent = {
+  const event: IReceivedPlatformEvent = {
     id: createUuidV7(),
     idempotencyKey,
     type,
@@ -81,7 +81,7 @@ export async function postEvents(input: FakeRequest): Promise<IResult<void, Fake
 }
 
 /** Whether two deliveries carry the same event. */
-function sameContent(left: ReceivedPlatformEvent, right: ReceivedPlatformEvent): boolean {
+function sameContent(left: IReceivedPlatformEvent, right: IReceivedPlatformEvent): boolean {
   const { id: _leftId, receivedAt: _left, traceparent: _leftTrace, ...leftContent } = left;
   const { id: _rightId, receivedAt: _right, traceparent: _rightTrace, ...rightContent } = right;
   return isDeepStrictEqual(leftContent, rightContent);

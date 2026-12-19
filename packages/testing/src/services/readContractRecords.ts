@@ -6,7 +6,7 @@ import { contractDirectoryOf } from "./contractDirectoryOf.ts";
  * Every record of one kind (`probes` or `events`) the run's processes
  * wrote, in no particular order.
  */
-export function readContractRecords<T>(coverageDirectory: string, kind: "probes" | "events"): T[] {
+export function readContractRecords<TValue>(coverageDirectory: string, kind: "probes" | "events"): TValue[] {
   const directory = contractDirectoryOf(coverageDirectory);
   if (!existsSync(directory)) return [];
   return readdirSync(directory)
@@ -15,6 +15,6 @@ export function readContractRecords<T>(coverageDirectory: string, kind: "probes"
       readFileSync(join(directory, file), "utf8")
         .split("\n")
         .filter((line) => line !== "")
-        .map((line) => JSON.parse(line) as T),
+        .map((line) => JSON.parse(line) as TValue),
     );
 }

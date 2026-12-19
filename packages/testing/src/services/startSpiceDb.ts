@@ -1,8 +1,8 @@
 import { GenericContainer, Wait } from "testcontainers";
-import type { SpiceDbEndpoint } from "../interfaces/SpiceDbEndpoint.ts";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
-import { containerImages } from "../constants/containerImages.ts";
-import type { ContainerImageInput } from "../interfaces/ContainerImageInput.ts";
+import type { ISpiceDbEndpoint } from "../interfaces/ISpiceDbEndpoint.ts";
+import type { IStartedContainer } from "../interfaces/IStartedContainer.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
+import type { IContainerImage } from "../interfaces/IContainerImage.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** Port of SpiceDB's HTTP API inside the container. */
@@ -19,10 +19,10 @@ const PRESHARED_KEY = "fundus-test-key";
  * service writes its schema at start.
  */
 export async function startSpiceDb(
-  input: ContainerImageInput = {},
-): Promise<StartedContainer<SpiceDbEndpoint>> {
+  input: IContainerImage = {},
+): Promise<IStartedContainer<ISpiceDbEndpoint>> {
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.spiceDb),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.spiceDb),
     input.network,
     input.name ?? NETWORK_NAME,
   )

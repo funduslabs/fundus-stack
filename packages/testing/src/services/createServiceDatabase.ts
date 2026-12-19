@@ -1,5 +1,5 @@
-import type { ServiceDatabase } from "../interfaces/ServiceDatabase.ts";
-import type { ServiceDatabaseInput } from "../interfaces/ServiceDatabaseInput.ts";
+import type { IServiceDatabase } from "../interfaces/IServiceDatabase.ts";
+import type { ICreateServiceDatabaseArgs } from "../interfaces/ICreateServiceDatabaseArgs.ts";
 import { useDatabase } from "./useDatabase.ts";
 
 /** A database name that is also safe as the start of the role names. */
@@ -16,7 +16,7 @@ const DATABASE_NAME_PATTERN = /^[a-z][a-z0-9_]{0,50}$/u;
  * creates its schema, runs its migrations and grants the application role
  * its rights itself.
  */
-export async function createServiceDatabase(input: ServiceDatabaseInput): Promise<ServiceDatabase> {
+export async function createServiceDatabase(input: ICreateServiceDatabaseArgs): Promise<IServiceDatabase> {
   const { database } = input;
   if (!DATABASE_NAME_PATTERN.test(database)) {
     throw new Error(`The database name ${database} must match ${DATABASE_NAME_PATTERN}.`);

@@ -8,10 +8,10 @@ import {
 } from "@fundusstack/authz";
 import { createUuidV7, type IResult } from "@fundusstack/core";
 import { namespaceOf, validateManifest } from "@fundusstack/manifest";
-import type { FakePlatform } from "../interfaces/FakePlatform.ts";
-import type { FakePlatformInput } from "../interfaces/FakePlatformInput.ts";
-import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
-import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
+import type { IFakePlatform } from "../interfaces/IFakePlatform.ts";
+import type { IStartFakePlatformArgs } from "../interfaces/IStartFakePlatformArgs.ts";
+import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
+import type { IFakePrincipal } from "../interfaces/IFakePrincipal.ts";
 import { createFakeSigner } from "./createFakeSigner.ts";
 import { deletionEventOf } from "./deletionEventOf.ts";
 import { fakePlatformSchemaOf } from "./fakePlatformSchemaOf.ts";
@@ -39,7 +39,7 @@ import { writeProductEnabled } from "./writeProductEnabled.ts";
  * forwards to the product with a fresh product JWT. The manifest must be valid and its fragment follow ADR
  * G-0011 §7.2, as the platform demands.
  */
-export async function startFakePlatform(input: FakePlatformInput): Promise<FakePlatform> {
+export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<IFakePlatform> {
   const validated = validateManifest(input.manifest);
   if (!validated.isOk) throw validated.error;
   const manifest = validated.value;
@@ -50,7 +50,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   const ownSpiceDb = input.spiceDb === undefined ? await startSpiceDb() : undefined;
   const spiceDb = input.spiceDb ?? ownSpiceDb?.endpoint;
   if (spiceDb === undefined) throw new Error("No SpiceDB.");
-  const state: FakePlatformState = {
+  const state: IFakePlatformState = {
     spiceDb,
     manifest,
     namespace,
@@ -134,7 +134,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       if (!state.tenants.has(principalInput.tenantId))
         throw new Error(`No organization ${principalInput.tenantId}.`);
       const id = createUuidV7();
-      const principal: FakePrincipal = {
+      const principal: IFakePrincipal = {
         id,
         type: principalInput.type,
         tenantId: principalInput.tenantId,

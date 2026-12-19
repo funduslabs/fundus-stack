@@ -8,7 +8,7 @@
  * metadata and the deletion confirmations (their parameter is an event type),
  * whose ids are the same in every organization.
  */
-import { type ApiOperation, checkContractCoverage } from "@fundusstack/testing";
+import { type IApiOperation, checkContractCoverage } from "@fundusstack/testing";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
 /** Paths whose parameter names something every organization shares. */
@@ -20,7 +20,7 @@ const SHARED_PATHS = [
 ];
 
 /** Whether an operation addresses a resource of one organization by path. */
-const isTenantResourceOperation = (operation: ApiOperation): boolean =>
+const isTenantResourceOperation = (operation: IApiOperation): boolean =>
   operation.servers.includes("https://{tenantHost}") &&
   operation.path.includes("{") &&
   !SHARED_PATHS.some((prefix) => operation.path.startsWith(prefix));

@@ -1,4 +1,4 @@
-import type { SentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { closeServer } from "./closeServer.ts";
@@ -43,8 +43,8 @@ function jwtOf(number: number): string {
  * other request, and records what it receives.
  */
 export async function startStubPlatform(): Promise<StubPlatform> {
-  const requests: SentRequest[] = [];
-  const exchanges: SentRequest[] = [];
+  const requests: ISentRequest[] = [];
+  const exchanges: ISentRequest[] = [];
   const issued: string[] = [];
   const server = createServer((incoming, response) => {
     void (async () => {

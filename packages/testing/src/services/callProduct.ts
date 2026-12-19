@@ -1,9 +1,9 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { fakePlatformErrorHeader } from "../constants/fakePlatformErrorHeader.ts";
+import { FAKE_PLATFORM_ERROR_HEADER } from "../constants/FAKE_PLATFORM_ERROR_HEADER.ts";
 import { interpolate } from "./interpolate.ts";
 import { sendHttpRequest } from "./sendHttpRequest.ts";
-import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
-import type { ProductCallStepInput } from "../interfaces/ProductCallStepInput.ts";
+import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
+import type { ICallProductArgs } from "../interfaces/ICallProductArgs.ts";
 import { requireProduct } from "./requireProduct.ts";
 import { requirePrincipal } from "./requirePrincipal.ts";
 
@@ -15,7 +15,7 @@ import { requirePrincipal } from "./requirePrincipal.ts";
  * API coverage gate when the product answered it (not a refusal of the
  * fake platform).
  */
-export async function callProduct(world: FakePlatformWorld, input: ProductCallStepInput): Promise<void> {
+export async function callProduct(world: IFakePlatformWorld, input: ICallProductArgs): Promise<void> {
   requireProduct(world, input.product);
   const principal = requirePrincipal(world, input.name);
   let token = principal.token;
@@ -38,7 +38,7 @@ export async function callProduct(world: FakePlatformWorld, input: ProductCallSt
     ...(body === undefined ? {} : { body }),
   };
   const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  const fromProduct = response.headers[fakePlatformErrorHeader] === undefined;
+  const fromProduct = response.headers[FAKE_PLATFORM_ERROR_HEADER] === undefined;
   const operation = fromProduct
     ? input.recordApiCall?.({
         method: input.method,

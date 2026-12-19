@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type SpiceDbEndpoint, type StartedContainer, startSpiceDb } from "@fundusstack/testing";
+import { type ISpiceDbEndpoint, type IStartedContainer, startSpiceDb } from "@fundusstack/testing";
 
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-let spiceDb: StartedContainer<SpiceDbEndpoint>;
+let spiceDb: IStartedContainer<ISpiceDbEndpoint>;
 
 beforeAll(async () => {
   spiceDb = await startSpiceDb();

@@ -1,5 +1,5 @@
 import { formatExchange } from "@fundusstack/testing";
-import type { HttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing";
 import { createTestClient } from "../createTestClient.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { FlowRequest } from "../interfaces/FlowRequest.ts";
@@ -27,7 +27,7 @@ export async function authorizeThroughApi(
   const clientId = world.values.get(`${input.application}.clientId`) ?? "";
   const redirectUri = world.values.get(`${input.application}.redirectUri`) ?? "";
   const verifier = createPkceVerifier();
-  const send = async (request: FlowRequest): Promise<HttpExchange> => {
+  const send = async (request: FlowRequest): Promise<IHttpExchange> => {
     const exchange = await sendClientRequest({
       port: world.environment.service.port,
       client: request.client ?? user.client,

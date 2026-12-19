@@ -1,8 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { attemptSync, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 import { readBody } from "./readBody.ts";
 import { sendJson } from "./sendJson.ts";
@@ -55,7 +55,7 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
  * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
  * `aud`. Errors follow RFC 6749 §5.2.
  */
-export async function postToken(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function postToken(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const { state, response } = input;
   const form = new URLSearchParams(await readBody(input.request));
   const client = clientOf(input.request.headers.authorization);
@@ -119,7 +119,7 @@ export async function postToken(input: FakeRequest): Promise<IResult<void, FakeE
 
 /** `sub` and `tenantId` of the product's JWT for itself, or the OAuth error. */
 function clientCredentialsClaims(
-  state: FakePlatformState,
+  state: IFakePlatformState,
   form: URLSearchParams,
 ): Readonly<Record<string, unknown>> | "invalid_target" {
   const tenantId = TENANT_RESOURCE.exec(form.get("resource") ?? "")?.[1];
@@ -133,7 +133,7 @@ function clientCredentialsClaims(
 
 /** `sub`, `tenantId` and `act` of an exchanged JWT, or the OAuth error. */
 async function exchangedClaims(
-  state: FakePlatformState,
+  state: IFakePlatformState,
   form: URLSearchParams,
 ): Promise<Readonly<Record<string, unknown>> | "invalid_grant" | "invalid_target"> {
   const subjectToken = form.get("subject_token");
@@ -149,7 +149,7 @@ async function exchangedClaims(
 }
 
 /** Answers `400` with an OAuth error. */
-function refuse(response: FakeRequest["response"], error: string, description: string): void {
+function refuse(response: IFakeRequest["response"], error: string, description: string): void {
   sendJson(response, {
     status: 400,
     contentType: "application/json",

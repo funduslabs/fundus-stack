@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { WaitOptions } from "../interfaces/WaitOptions.ts";
+import type { IWaitUntilArgs } from "../interfaces/IWaitUntilArgs.ts";
 
 /** Pause between two attempts, in milliseconds. */
 const POLL_INTERVAL_MS = 100;
@@ -10,10 +10,10 @@ const POLL_INTERVAL_MS = 100;
  * things that happen asynchronously: mails, webhook deliveries, a process
  * becoming healthy.
  */
-export async function waitUntil<T>(
-  attempt: () => Promise<T | undefined> | T | undefined,
-  options: WaitOptions,
-): Promise<T> {
+export async function waitUntil<TValue>(
+  attempt: () => Promise<TValue | undefined> | TValue | undefined,
+  options: IWaitUntilArgs,
+): Promise<TValue> {
   const deadline = Date.now() + options.timeoutMs;
   for (;;) {
     const value = await attempt();

@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
 import { readRelationships, type IRelationship, type ISpiceDbError } from "@fundusstack/authz";
 import { ok as okResult, type IResult } from "@fundusstack/core";
-import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
+import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
 
 /** Whether SpiceDB holds exactly this relationship. */
 export async function relationshipExists(
-  world: FakePlatformWorld,
+  world: IFakePlatformWorld,
   relationship: IRelationship,
 ): Promise<IResult<boolean, ISpiceDbError>> {
   const found = await readRelationships(

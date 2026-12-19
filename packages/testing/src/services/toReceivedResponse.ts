@@ -1,5 +1,5 @@
-import type { IncomingResponseInput } from "../interfaces/IncomingResponseInput.ts";
-import type { ReceivedResponse } from "../interfaces/ReceivedResponse.ts";
+import type { IToReceivedResponseArgs } from "../interfaces/IToReceivedResponseArgs.ts";
+import type { IReceivedResponse } from "../interfaces/IReceivedResponse.ts";
 
 /** Content types whose body is parsed as JSON: `application/json`, `application/vnd.api+json` and the like. */
 const JSON_CONTENT_TYPE = /^application\/([\w.-]+\+)?json\b/i;
@@ -8,7 +8,7 @@ const JSON_CONTENT_TYPE = /^application\/([\w.-]+\+)?json\b/i;
  * Turns a `node:http` response into what the steps assert on: status,
  * headers, cookies, text and, for JSON content types, the parsed body.
  */
-export function toReceivedResponse(input: IncomingResponseInput): ReceivedResponse {
+export function toReceivedResponse(input: IToReceivedResponseArgs): IReceivedResponse {
   const { incoming, body } = input;
   const headers = Object.fromEntries(
     Object.entries(incoming.headers)

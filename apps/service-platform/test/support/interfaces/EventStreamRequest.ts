@@ -1,4 +1,4 @@
-import type { SentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing";
 
 /**
  * A request that opens an event stream.
@@ -7,5 +7,5 @@ export interface EventStreamRequest {
   /** Port of the service. */
   readonly port: number;
   /** The request, with the client's headers. */
-  readonly request: SentRequest;
+  readonly request: ISentRequest;
 }

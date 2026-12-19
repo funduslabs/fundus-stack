@@ -1,5 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
-import { type ContractStepsInput, postgresUrl, useDatabase } from "@fundusstack/testing";
+import { type IContractSteps, postgresUrl, useDatabase } from "@fundusstack/testing";
 import { sampleWebhookSecret } from "../sampleProduct/sampleWebhookSecret.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
 import { recordApiCall } from "./recordApiCall.ts";
@@ -13,7 +13,7 @@ const MESSAGE_CATALOGS = new URL("../sampleProduct/locales", import.meta.url).pa
  * directly on 127.0.0.1, its tables live in the schema `notes`, and its
  * webhook endpoint records each delivery in `notes_received_webhook`.
  */
-export const sampleContractOptions: ContractStepsInput = {
+export const sampleContractOptions: IContractSteps = {
   coverageDirectory,
   recordApiCall,
   service: () => {

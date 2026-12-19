@@ -1,4 +1,4 @@
-import type { TablePolicy } from "../interfaces/TablePolicy.ts";
+import type { ITablePolicy } from "../interfaces/ITablePolicy.ts";
 
 /**
  * The row's tenant compared with the transaction's, for a `uuid` column
@@ -22,7 +22,7 @@ const isBound = (expression: string | null): boolean =>
  * dispatcher's policy is). A policy without `WITH CHECK` checks writes
  * with `USING`.
  */
-export function policyProblemOf(policy: TablePolicy): string | undefined {
+export function policyProblemOf(policy: ITablePolicy): string | undefined {
   const reads = ["ALL", "SELECT", "UPDATE", "DELETE"].includes(policy.command);
   const writes = ["ALL", "INSERT", "UPDATE"].includes(policy.command);
   if (reads && !isBound(policy.using)) {
