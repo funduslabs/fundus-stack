@@ -1,5 +1,20 @@
 # @fundusstack/module-platform
 
+## 0.16.0
+
+### Minor Changes
+
+- 810447a: The customer services page shows the state of each service's manifest (not read yet, valid, invalid, cannot be
+  fetched) in its own column, with the platform's reason when it is invalid or cannot be fetched. A service's page has
+  a "Manifest" section with the state, the reason and when the manifest was last fetched. Products and customer
+  services share the `StatusReason` line that shows the platform's reason.
+
+### Patch Changes
+
+- Updated dependencies [2586641]
+  - @fundusstack/platform-sdk@0.28.2
+  - @fundusstack/module-sdk@0.52.1
+
 ## 0.15.63
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @fundusstack/service-platform
 
+## 0.52.1
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/platform-sdk`.
+
 ## 0.52.0
 
 ### Minor Changes
