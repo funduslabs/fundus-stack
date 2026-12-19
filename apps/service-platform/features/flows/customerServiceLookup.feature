@@ -2,6 +2,9 @@ Feature: The gateway looks up the customer services of a tenant
   `service-gateway` asks for the customer services of the tenant of a request
   with the header `X-Fundus-Lookup: customer-services`: where each is, the
   certificate authority of its server certificate and whether it is active.
+  A service whose manifest the platform has not read (these services have no
+  reachable server) is `disabled` until it has a valid one
+  (`customerServiceManifest.feature`).
   The answer needs the valid credential of the call the gateway routes and
   holds only the services of the tenant of that credential, whatever the
   host. Only the gateway asks:
@@ -35,7 +38,7 @@ Feature: The gateway looks up the customer services of a tenant
     Then the response status is 200
     And the response value "/services/0/slug" is "x-invoices"
     And the response value "/services/0/url" is "https://invoices.acme.example.com"
-    And the response value "/services/0/status" is "active"
+    And the response value "/services/0/status" is "disabled"
     And the response has the value "/services/0/certificateAuthority"
     And the response value "/services/1/slug" is "x-orders"
     And the response value "/services/1/status" is "disabled"

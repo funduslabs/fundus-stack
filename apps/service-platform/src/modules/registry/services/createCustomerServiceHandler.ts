@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICreateCustomerServiceRequest } from "../interfaces/ICreateCustomerServiceRequest.ts";
-import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { toCustomerServiceResult } from "./toCustomerServiceResult.ts";
 import { createCustomerService } from "./createCustomerService.ts";
 
 /**
@@ -23,5 +23,5 @@ export async function createCustomerServiceHandler(
     ...(serviceAccountId === undefined ? {} : { serviceAccountId }),
   });
   if (!created.isOk) return created;
-  return ok(createResourceResult({ status: 201, resource: toCustomerServiceResource(created.value) }));
+  return ok(toCustomerServiceResult({ status: 201, customerService: created.value }));
 }

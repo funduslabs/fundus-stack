@@ -5,7 +5,7 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The admission of a call to a customer service (`/api/x-<name>/…`) of the
- * tenant of the host: `404` unless the tenant registered an active service
+ * tenant of the host: `404` unless the tenant registered an active service with a valid manifest
  * of that slug, exactly like a product that does not exist, so a service
  * of another tenant is never found. Otherwise the answer names the service's
  * address (`base`), the path below it with the query, the tenant

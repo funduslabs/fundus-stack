@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IUpdateCustomerServiceRequest } from "../interfaces/IUpdateCustomerServiceRequest.ts";
-import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { toCustomerServiceResult } from "./toCustomerServiceResult.ts";
 import { updateCustomerService } from "./updateCustomerService.ts";
 
 /**
@@ -23,7 +23,5 @@ export async function updateCustomerServiceHandler(
     ifMatch: input.headers["if-match"],
   });
   if (!customerService.isOk) return customerService;
-  return ok(
-    createResourceResult({ status: 200, resource: toCustomerServiceResource(customerService.value) }),
-  );
+  return ok(toCustomerServiceResult({ status: 200, customerService: customerService.value }));
 }

@@ -8,6 +8,9 @@ export interface ICustomerServiceLookupEntry {
   readonly url: string;
   /** PEM of the certificate authority of the server certificate. */
   readonly certificateAuthority: string;
-  /** `active`, or `disabled`: the gateway forwards no call to a disabled service. */
+  /**
+   * `active`, or `disabled`: the gateway forwards no call to a disabled service, nor to one that has no valid
+   * manifest yet.
+   */
   readonly status: "active" | "disabled";
 }
