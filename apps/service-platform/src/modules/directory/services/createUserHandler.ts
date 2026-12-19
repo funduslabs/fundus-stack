@@ -7,6 +7,10 @@ import type { ICreateUserRequest } from "../interfaces/ICreateUserRequest.ts";
 
 /**
  * `POST /organization/users`: creates an active user with its roles and teams.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The document of the new user and the caller's access.
+ * @returns The `201` answer with the user, or why it was not created.
  */
 export async function createUserHandler(
   context: IRequestContext,

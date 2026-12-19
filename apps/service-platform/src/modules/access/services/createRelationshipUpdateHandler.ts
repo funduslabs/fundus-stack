@@ -8,6 +8,10 @@ import type { ICreateRelationshipUpdateRequest } from "../interfaces/ICreateRela
  * `POST /authz/relationship-updates`: atomic relationship changes of a
  * product in its own namespace and tenant. The batch is one resource,
  * which is not stored; the ZedToken of the write is in the header.
+ *
+ * @param context - The request, whose calling product and tenant limit what may be written.
+ * @param input - The validated request, whose body holds the batch of updates.
+ * @returns The `201` answer with `Fundus-ZedToken`, or why the batch was refused.
  */
 export async function createRelationshipUpdateHandler(
   context: IRequestContext,

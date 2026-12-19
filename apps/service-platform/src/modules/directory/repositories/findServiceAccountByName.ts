@@ -6,6 +6,10 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 
 /**
  * Finds the service account of the transaction's tenant with a name.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The name, unique within the tenant.
+ * @returns The service account, or `undefined` when none has that name.
  */
 export async function findServiceAccountByName(
   transaction: ITenantTransaction,

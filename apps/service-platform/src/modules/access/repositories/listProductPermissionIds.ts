@@ -7,6 +7,10 @@ import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 /**
  * The ids of the permissions of a product that the transaction's tenant has
  * given to a role or directly to a subject.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The product whose name prefixes the permission ids.
+ * @returns Each such id once, empty when the tenant uses none.
  */
 export async function listProductPermissionIds(
   transaction: ITenantTransaction,

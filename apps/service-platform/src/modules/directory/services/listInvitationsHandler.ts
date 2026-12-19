@@ -13,6 +13,10 @@ import type { IListInvitationsRequest } from "../interfaces/IListInvitationsRequ
 
 /**
  * `GET /organization/invitations`: a page of the organization's invitations.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The filter, sort, page and `fields` parameters.
+ * @returns The `200` answer with the page, or why the query was refused.
  */
 export async function listInvitationsHandler(
   context: IRequestContext,

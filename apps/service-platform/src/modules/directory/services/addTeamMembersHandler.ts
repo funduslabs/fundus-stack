@@ -6,6 +6,10 @@ import type { IAddTeamMembersRequest } from "../interfaces/IAddTeamMembersReques
 
 /**
  * `POST /organization/teams/{id}/relationships/members`: adds members.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, the users and service accounts to add and the caller's access.
+ * @returns The `204` answer, or why the members were not added.
  */
 export async function addTeamMembersHandler(
   context: IRequestContext,

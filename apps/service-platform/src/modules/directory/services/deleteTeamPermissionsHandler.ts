@@ -6,6 +6,10 @@ import type { IDeleteTeamPermissionsRequest } from "../interfaces/IDeleteTeamPer
 
 /**
  * `DELETE /organization/teams/{id}/relationships/permissions`: takes permissions from a team.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, the permissions to take and the caller's access.
+ * @returns The `204` answer, or why the permissions were not taken.
  */
 export async function deleteTeamPermissionsHandler(
   context: IRequestContext,

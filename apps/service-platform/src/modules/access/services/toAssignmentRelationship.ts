@@ -9,6 +9,9 @@ import { toAssigneeSubject } from "./toAssigneeSubject.ts";
  * `tenant#assigned_<permission>` for a permission, and
  * `customer_permission:<object>#assignee` for a permission of a customer
  * service.
+ *
+ * @param input - The assignment and the id of the tenant's built-in `owner` role, which maps to `tenant#owner`.
+ * @returns The relationship that grants what the assignment gives.
  */
 export function toAssignmentRelationship(input: IToAssignmentRelationshipArgs): IRelationship {
   const { assignment } = input;

@@ -7,6 +7,10 @@ import type { ICreateTeamRequest } from "../interfaces/ICreateTeamRequest.ts";
 
 /**
  * `POST /organization/teams`: creates a team or subteam.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The document of the new team, with its parent for a subteam.
+ * @returns The `201` answer with the team, or why it was not created.
  */
 export async function createTeamHandler(
   context: IRequestContext,

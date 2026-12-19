@@ -6,6 +6,8 @@ import type { ISendInvitationMailArgs } from "../../../interfaces/ISendInvitatio
  * Sends the invitation mail with the link that accepts it. The token is in
  * the fragment, so it never reaches a server log. The link takes the scheme
  * of the public addresses (`publicScheme`), like every issuer.
+ *
+ * @param input - The recipient, the organization's name and host, and the token for the link.
  */
 export async function sendInvitationMail(input: ISendInvitationMailArgs): Promise<void> {
   const { publicScheme } = usePlatformConfig();

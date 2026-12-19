@@ -6,6 +6,10 @@ import type { IDeleteUserPermissionsRequest } from "../interfaces/IDeleteUserPer
 
 /**
  * `DELETE /organization/users/{id}/relationships/permissions`: takes permissions from a user.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, the permissions to take and the caller's access.
+ * @returns The `204` answer, or why the permissions were not taken.
  */
 export async function deleteUserPermissionsHandler(
   context: IRequestContext,

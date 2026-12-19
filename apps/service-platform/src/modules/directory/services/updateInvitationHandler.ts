@@ -7,6 +7,10 @@ import type { IUpdateInvitationRequest } from "../interfaces/IUpdateInvitationRe
 
 /**
  * `PATCH /organization/invitations/{id}`: revokes an invitation.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the invitation, the change document and its expected version (`If-Match`).
+ * @returns The `200` answer with the revoked invitation, or why it was not changed.
  */
 export async function updateInvitationHandler(
   context: IRequestContext,

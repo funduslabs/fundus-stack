@@ -7,6 +7,10 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 /**
  * The active service accounts of an owner that were last changed before
  * the owner was deactivated, locked until the transaction ends.
+ *
+ * @param transaction - The transaction that holds the locks.
+ * @param input - The id of the owner and when it was deactivated.
+ * @returns The locked service accounts; empty when the owner has none active.
  */
 export async function lockActiveServiceAccountsOfOwner(
   transaction: ITenantTransaction,

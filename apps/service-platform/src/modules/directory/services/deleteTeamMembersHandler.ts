@@ -6,6 +6,10 @@ import type { IDeleteTeamMembersRequest } from "../interfaces/IDeleteTeamMembers
 
 /**
  * `DELETE /organization/teams/{id}/relationships/members`: removes members.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team and the users and service accounts to remove.
+ * @returns The `204` answer, or why the members were not removed.
  */
 export async function deleteTeamMembersHandler(
   context: IRequestContext,

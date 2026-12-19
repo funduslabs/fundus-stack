@@ -5,6 +5,10 @@ import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * The teams each user or service account is a direct member of, by its id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - Whether the members are users or service accounts, and their ids.
+ * @returns The sorted team ids by member id; a member in no team has no entry.
  */
 export async function findTeamIdsOfMembers(
   transaction: ITenantTransaction,

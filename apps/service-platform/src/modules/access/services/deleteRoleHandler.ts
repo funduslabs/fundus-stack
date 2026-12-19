@@ -6,6 +6,10 @@ import type { IDeleteRoleRequest } from "../interfaces/IDeleteRoleRequest.ts";
 
 /**
  * `DELETE /organization/roles/{id}`: deletes a custom role and its assignments.
+ *
+ * @param context - The request, whose tenant holds the role and whose caller is the actor.
+ * @param input - The validated request: the role id and the `If-Match` version.
+ * @returns The `204` answer, or why the role was not deleted.
  */
 export async function deleteRoleHandler(
   context: IRequestContext,

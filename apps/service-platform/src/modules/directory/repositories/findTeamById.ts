@@ -6,6 +6,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Finds a team of the transaction's tenant by id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The id of the team.
+ * @returns The team, or `undefined` when the tenant has none with that id.
  */
 export async function findTeamById(
   transaction: ITenantTransaction,

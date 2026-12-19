@@ -4,7 +4,7 @@ import type { IBuiltInRoleDefinition } from "../interfaces/IBuiltInRoleDefinitio
 
 /**
  * Name, description and initial permissions of the built-in roles of a new
- * organization (ADR 0010): `owner` holds every permission and has no rows,
+ * organization: `owner` holds every permission and has no rows,
  * `admin` every platform permission, `member` what
  * every active user may do.
  *

@@ -6,6 +6,10 @@ import type { IAddUserRolesRequest } from "../interfaces/IAddUserRolesRequest.ts
 
 /**
  * `POST /organization/users/{id}/relationships/roles`: gives roles to a user, additively.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, the roles to give and the caller's access.
+ * @returns The `204` answer, or why the roles were not given.
  */
 export async function addUserRolesHandler(
   context: IRequestContext,

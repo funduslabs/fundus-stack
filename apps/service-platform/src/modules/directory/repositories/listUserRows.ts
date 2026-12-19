@@ -13,6 +13,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as con
 /**
  * Reads the visible users of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction whose tenant is read.
+ * @param input - The ids the caller may see, the filters, sort order, cursor and page size.
+ * @returns At most `limit` users; empty when the caller sees none.
  */
 export async function listUserRows(transaction: ITenantTransaction, input: IUserListQuery): Promise<IUser[]> {
   if (input.visibleIds.length === 0) return [];

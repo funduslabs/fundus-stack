@@ -23,7 +23,7 @@ import { lastOwnerError } from "./lastOwnerError.ts";
 import { removeMemberships } from "./removeMemberships.ts";
 
 /**
- * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row and
+ * Deletes a user (GDPR erasure): pseudonymises its row and
  * its invitations, erases its sign-in data (authenticator apps, sign-ins,
  * the personal data of sessions and tokens), removes its roles and permissions (`*.unassigned`), team memberships
  * (`platform.team.member_removed`) and SpiceDB relationships, and emits

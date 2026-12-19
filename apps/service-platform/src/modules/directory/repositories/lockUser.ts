@@ -7,6 +7,10 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
 /**
  * Finds a user of the transaction's tenant and locks it until the
  * transaction ends, so a change compares and writes the same version.
+ *
+ * @param transaction - The transaction that holds the lock.
+ * @param input - The id of the user.
+ * @returns The locked user, or `undefined` when the tenant has none with that id.
  */
 export async function lockUser(transaction: ITenantTransaction, input: IUserId): Promise<IUser | undefined> {
   const [user] = await transaction.database

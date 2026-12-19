@@ -6,6 +6,9 @@ import type { IToTeamParentUpdatesArgs } from "../interfaces/IToTeamParentUpdate
  * and the parent's `team#subteam` deleted, the new ones written. The
  * parent's link lets assignments with subteams reach their members
  * (`team#all_members`).
+ *
+ * @param input - The id of the team, and the old and new parent's id (`null` for none).
+ * @returns The relationship updates; empty when the team had and gets no parent.
  */
 export function toTeamParentUpdates(input: IToTeamParentUpdatesArgs): IRelationshipUpdate[] {
   const team = { type: "team", id: input.teamId };

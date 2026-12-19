@@ -7,6 +7,10 @@ import { accessAssignment } from "../../../tables/accessAssignment.ts";
 /**
  * Deletes the direct assignments of these permissions to service accounts
  * and teams in the transaction's tenant and returns them.
+ *
+ * @param transaction - The transaction of the tenant whose assignments are deleted.
+ * @param input - The ids of the permissions that only users may hold.
+ * @returns The deleted assignments, empty when there were none.
  */
 export async function deleteNonPersonAssignmentRows(
   transaction: ITenantTransaction,

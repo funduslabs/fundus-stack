@@ -14,6 +14,10 @@ import type { IListAuthorizedResourcesRequest } from "../interfaces/IListAuthori
  * `GET /authz/resources`: a page of the resources a subject has a
  * permission on. SpiceDB alone identifies them, so their id is its object
  * id (policy 08 § 8.7 (1)).
+ *
+ * @param context - The request, whose tenant and caller the lookup runs for and whose URL the page links use.
+ * @param input - The validated request: type, permission, cursor, fieldsets and `Fundus-Consistency`.
+ * @returns The `200` answer with the page, or why it could not be read.
  */
 export async function listAuthorizedResourcesHandler(
   context: IRequestContext,

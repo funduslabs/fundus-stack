@@ -10,6 +10,9 @@ import { deleteMemberships } from "../repositories/deleteMemberships.ts";
  * Removes a member that goes away (a deleted service account) from every
  * team, with its `team#member` relationships and one `platform.team.member_removed`
  * per team.
+ *
+ * @param context - The request, whose principal is the events' actor.
+ * @param input - The transaction to write in, and the member's kind and id.
  */
 export async function removeMemberships(
   context: IRequestContext,

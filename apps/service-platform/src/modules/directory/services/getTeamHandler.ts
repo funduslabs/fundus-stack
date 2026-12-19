@@ -15,6 +15,10 @@ import type { IGetTeamRequest } from "../interfaces/IGetTeamRequest.ts";
 /**
  * `GET /organization/teams/{id}`: one team. `include` is checked and
  * accepted; included resources follow with the relationships' owners.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team and the `include` and `fields` parameters.
+ * @returns The `200` answer with the team, or why it cannot be read.
  */
 export async function getTeamHandler(
   context: IRequestContext,

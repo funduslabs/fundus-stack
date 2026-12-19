@@ -6,6 +6,10 @@ import type { IAddServiceAccountRolesRequest } from "../interfaces/IAddServiceAc
 
 /**
  * `POST /organization/service-accounts/{id}/relationships/roles`: gives roles to a service account, additively.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, the roles to give and the caller's access.
+ * @returns The `204` answer, or why the roles were not given.
  */
 export async function addServiceAccountRolesHandler(
   context: IRequestContext,

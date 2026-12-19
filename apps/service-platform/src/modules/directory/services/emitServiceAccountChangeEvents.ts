@@ -7,6 +7,9 @@ import type { IEmitServiceAccountChangeEventsArgs } from "../interfaces/IEmitSer
  * Emits the events of a service account change: `platform.service_account.updated`
  * with the names of the changed attributes, and `platform.service_account.suspended`
  * or `platform.service_account.reactivated` when the status changed.
+ *
+ * @param context - The request, whose principal is the events' actor.
+ * @param input - The transaction to write the events in, the service account and the changes applied to it.
  */
 export async function emitServiceAccountChangeEvents(
   context: IRequestContext,

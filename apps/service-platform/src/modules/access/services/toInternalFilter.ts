@@ -9,6 +9,9 @@ import { toInternalObject } from "./toInternalObject.ts";
  * resource type of a customer service (`x-invoices/invoice`) reads the
  * `customer_resource` objects of the tenant below its prefix, or the one
  * object of `resourceId`; a subject of one is its `customer_resource`.
+ *
+ * @param input - The filter as the authorisation API states it and the tenant to read in.
+ * @returns The filter to read SpiceDB with.
  */
 export function toInternalFilter(input: IToInternalFilterArgs): IReadRelationshipsFilter {
   const { tenantId, filter } = input;

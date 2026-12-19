@@ -6,6 +6,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds a pending invitation of an address that has not expired.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The address the invitation was sent to.
+ * @returns The open invitation, or `undefined` when the address has none.
  */
 export async function findOpenInvitationByEmail(
   transaction: ITenantTransaction,

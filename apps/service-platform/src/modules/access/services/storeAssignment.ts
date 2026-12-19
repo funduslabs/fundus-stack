@@ -11,6 +11,9 @@ import { assignmentEventData } from "./assignmentEventData.ts";
  * its SpiceDB relationship (replacing the previous one) through the outbox
  * and emits `platform.role.assigned` or `platform.permission.assigned`. Nothing happens when
  * the subject already holds it with the same options.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction, the kind, target and subject, the id of the `owner` role and the actor.
  */
 export async function storeAssignment(_context: IRequestContext, input: IStoreAssignmentArgs): Promise<void> {
   const change = await upsertAssignment(input.transaction, {

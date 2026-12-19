@@ -6,6 +6,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 /**
  * Lists a team and every team above it, up to the top-level team, with a
  * recursive query. The trees are acyclic, so it ends.
+ *
+ * @param transaction - The transaction whose tenant owns the team.
+ * @param input - The id of the team to start from.
+ * @returns The ids of the team and its ancestors; empty when the team does not exist.
  */
 export async function listAncestorTeamIds(
   transaction: ITenantTransaction,

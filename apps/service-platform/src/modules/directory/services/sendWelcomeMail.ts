@@ -4,6 +4,8 @@ import type { ISendWelcomeMailArgs } from "../interfaces/ISendWelcomeMailArgs.ts
 /**
  * Sends the welcome mail of a created user: there is no password; the user
  * signs in with a code mailed to the address.
+ *
+ * @param input - The recipient, and the organization's name and host for the sign-in link.
  */
 export async function sendWelcomeMail(input: ISendWelcomeMailArgs): Promise<void> {
   await sendMail({

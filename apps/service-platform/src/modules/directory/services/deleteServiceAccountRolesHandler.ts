@@ -6,6 +6,10 @@ import type { IDeleteServiceAccountRolesRequest } from "../interfaces/IDeleteSer
 
 /**
  * `DELETE /organization/service-accounts/{id}/relationships/roles`: takes roles from a service account.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, the roles to take and the caller's access.
+ * @returns The `204` answer, or why the roles were not taken.
  */
 export async function deleteServiceAccountRolesHandler(
   context: IRequestContext,

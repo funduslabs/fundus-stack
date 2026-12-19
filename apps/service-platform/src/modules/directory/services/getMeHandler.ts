@@ -17,6 +17,10 @@ import type { IGetMeRequest } from "../interfaces/IGetMeRequest.ts";
 /**
  * `GET /auth/me`: the calling user, with its teams, roles, permissions and
  * effective permissions as `include` asks.
+ *
+ * @param context - The request, whose caller is the user returned.
+ * @param input - The `include` and `fields` parameters.
+ * @returns The `200` answer with the user, or why it cannot be read.
  */
 export async function getMeHandler(
   context: IRequestContext,

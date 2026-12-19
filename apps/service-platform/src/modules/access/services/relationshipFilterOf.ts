@@ -4,6 +4,9 @@ import { toSubjectReference } from "./toSubjectReference.ts";
 
 /**
  * The SpiceDB filter of the `filter[…]` parameters of the relationship list.
+ *
+ * @param query - The validated query, of which only the `filter[…]` parameters are read.
+ * @returns The filter, with a field for each parameter that is set.
  */
 export function relationshipFilterOf(query: IListRelationshipsQuery): IReadRelationshipsFilter {
   const subject =

@@ -13,6 +13,10 @@ import type { IGetPermissionRequest } from "../interfaces/IGetPermissionRequest.
 /**
  * `GET /organization/permissions/{id}`: one permission of the catalogue.
  * `include=product` is accepted; platform permissions have no product.
+ *
+ * @param context - The request, whose tenant the catalogue is read for and whose URL the links use.
+ * @param input - The validated request: the permission id in the path and the sparse fieldsets.
+ * @returns The `200` answer with the permission, or why it could not be read, such as `not_found`.
  */
 export async function getPermissionHandler(
   context: IRequestContext,

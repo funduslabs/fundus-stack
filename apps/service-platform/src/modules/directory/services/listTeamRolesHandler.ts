@@ -7,6 +7,10 @@ import type { IListTeamRolesRequest } from "../interfaces/IListTeamRolesRequest.
 
 /**
  * `GET /organization/teams/{id}/relationships/roles`: the roles of a team (linkage, direct assignments only), paged.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The id of the team and the page parameters.
+ * @returns The `200` answer with the page, or why it cannot be read.
  */
 export async function listTeamRolesHandler(
   context: IRequestContext,

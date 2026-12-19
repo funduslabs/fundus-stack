@@ -7,6 +7,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 /**
  * Finds an invitation of the transaction's tenant by the hash of its token
  * and locks it until the transaction ends, so it is accepted only once.
+ *
+ * @param transaction - The transaction that holds the lock.
+ * @param input - The hash of the token from the invitation link.
+ * @returns The locked invitation, or `undefined` when no invitation has that token.
  */
 export async function findInvitationByTokenHash(
   transaction: ITenantTransaction,

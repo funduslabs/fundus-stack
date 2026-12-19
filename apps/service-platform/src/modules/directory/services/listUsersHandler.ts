@@ -17,6 +17,10 @@ import type { IListUsersRequest } from "../interfaces/IListUsersRequest.ts";
 /**
  * `GET /organization/users`: a page of the users the principal may see,
  * with their teams, roles and permissions as `include` asks.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The filter, sort, page, `include` and `fields` parameters.
+ * @returns The `200` answer with the page, or why the query was refused.
  */
 export async function listUsersHandler(
   context: IRequestContext,

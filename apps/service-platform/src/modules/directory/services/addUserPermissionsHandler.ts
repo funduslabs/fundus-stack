@@ -6,6 +6,10 @@ import type { IAddUserPermissionsRequest } from "../interfaces/IAddUserPermissio
 
 /**
  * `POST /organization/users/{id}/relationships/permissions`: gives permissions to a user, additively.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, the permissions to give and the caller's access.
+ * @returns The `204` answer, or why the permissions were not given.
  */
 export async function addUserPermissionsHandler(
   context: IRequestContext,

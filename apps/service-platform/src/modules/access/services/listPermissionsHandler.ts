@@ -16,6 +16,10 @@ import type { IListPermissionsRequest } from "../interfaces/IListPermissionsRequ
 /**
  * `GET /organization/permissions`: a page of the permission catalogue.
  * `include=product` is accepted; platform permissions have no product.
+ *
+ * @param context - The request, whose tenant the catalogue is read for and whose URL the page links use.
+ * @param input - The validated request: namespace and product filters, cursor, page size, `include` and fieldsets.
+ * @returns The `200` answer with the page, or why it could not be read, such as an unknown `include`.
  */
 export async function listPermissionsHandler(
   context: IRequestContext,

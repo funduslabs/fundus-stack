@@ -10,6 +10,9 @@ import { deleteProductPermissionRows } from "../repositories/deleteProductPermis
  * those permissions and of its resources (`customer_permission:` and
  * `customer_resource:<tenant>/<slug>/…`). The same slug in another tenant
  * keeps its own.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction of the tenant and the slug of the customer service.
  */
 export async function deleteCustomerServiceAccess(
   _context: IRequestContext,

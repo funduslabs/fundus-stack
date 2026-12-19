@@ -5,6 +5,9 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Marks an invitation accepted by the user it created.
+ *
+ * @param transaction - The transaction of the invitation's tenant.
+ * @param input - The id of the invitation, the id of the new user and the time of acceptance.
  */
 export async function markInvitationAccepted(
   transaction: ITenantTransaction,

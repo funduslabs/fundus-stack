@@ -6,6 +6,10 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 /**
  * Inserts a service account into the transaction's tenant; `undefined`
  * when another account has its name.
+ *
+ * @param transaction - The transaction of the tenant that gets the account.
+ * @param input - The columns of the new service account, without the tenant.
+ * @returns The inserted service account, or `undefined` on a name conflict.
  */
 export async function insertServiceAccount(
   transaction: ITenantTransaction,

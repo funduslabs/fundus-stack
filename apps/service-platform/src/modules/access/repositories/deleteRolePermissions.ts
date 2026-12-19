@@ -5,6 +5,9 @@ import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 
 /**
  * Removes permissions from a role.
+ *
+ * @param transaction - The transaction of the tenant that holds the role.
+ * @param input - The role and the ids of the permissions to remove; nothing is written when there are none.
  */
 export async function deleteRolePermissions(
   transaction: ITenantTransaction,

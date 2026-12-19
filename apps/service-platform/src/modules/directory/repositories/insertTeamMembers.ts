@@ -5,6 +5,10 @@ import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * Adds members to a team and returns those that were not members yet.
+ *
+ * @param transaction - The transaction of the team's tenant.
+ * @param input - The id of the team and the users and service accounts to add.
+ * @returns The inserted membership rows; members already in the team are left out.
  */
 export async function insertTeamMembers(
   transaction: ITenantTransaction,

@@ -6,6 +6,10 @@ import type { IDeleteTeamRequest } from "../interfaces/IDeleteTeamRequest.ts";
 
 /**
  * `DELETE /organization/teams/{id}`: deletes a team without subteams.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, its expected version (`If-Match`) and the caller's access.
+ * @returns The `204` answer, or why the team was not deleted.
  */
 export async function deleteTeamHandler(
   context: IRequestContext,

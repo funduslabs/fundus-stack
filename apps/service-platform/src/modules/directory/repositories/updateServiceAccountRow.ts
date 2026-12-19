@@ -10,6 +10,10 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 /**
  * Changes a service account of the transaction's tenant, sets `updatedAt`
  * and returns it as stored.
+ *
+ * @param transaction - The transaction of the account's tenant.
+ * @param input - The id of the service account and the columns to change.
+ * @returns The updated service account, or an internal error when it does not exist.
  */
 export async function updateServiceAccountRow(
   transaction: ITenantTransaction,

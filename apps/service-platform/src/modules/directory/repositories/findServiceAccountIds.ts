@@ -6,6 +6,10 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 /**
  * Of the given ids, those of existing service accounts of the
  * transaction's tenant, in any status.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The ids to check.
+ * @returns The ids that exist, in no particular order.
  */
 export async function findServiceAccountIds(
   transaction: ITenantTransaction,

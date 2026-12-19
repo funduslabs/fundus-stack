@@ -8,6 +8,10 @@ const CHANGEABLE = ["name", "description", "status"] as const;
 /**
  * What a `PATCH` document changes in a service account: only the
  * attributes whose value differs; `expiresAt` is compared as a time.
+ *
+ * @param serviceAccount - The service account as stored.
+ * @param attributes - The attributes of the `PATCH` document.
+ * @returns The changed attributes; empty when nothing differs.
  */
 export function serviceAccountChangesOf(
   serviceAccount: IServiceAccount,

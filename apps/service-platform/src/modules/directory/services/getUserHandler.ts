@@ -16,6 +16,10 @@ import type { IGetUserRequest } from "../interfaces/IGetUserRequest.ts";
 /**
  * `GET /organization/users/{id}`: one user, with its teams, roles,
  * permissions and effective permissions as `include` asks.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user and the `include` and `fields` parameters.
+ * @returns The `200` answer with the user, or why it cannot be read.
  */
 export async function getUserHandler(
   context: IRequestContext,

@@ -6,6 +6,9 @@ const CUSTOMER_RESOURCE_TYPE = /^(x-[a-z0-9][a-z0-9-]{0,60})\/([a-z][a-z0-9_]*)$
 /**
  * The slug and kind of a resource type of a customer service
  * (`x-invoices/invoice`), or `undefined` for every other type.
+ *
+ * @param type - The object type of the authorisation API to recognise.
+ * @returns The slug and kind, or `undefined` when the type is not one of a customer service.
  */
 export function customerResourceTypeOf(type: string): ICustomerResourceType | undefined {
   const match = CUSTOMER_RESOURCE_TYPE.exec(type);

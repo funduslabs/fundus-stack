@@ -6,6 +6,10 @@ import { accessRole } from "../../../tables/accessRole.ts";
 /**
  * Stores a role of the transaction's tenant; `undefined` when its name is
  * taken.
+ *
+ * @param transaction - The transaction of the tenant that gets the role.
+ * @param input - The columns of the new role except its tenant.
+ * @returns The inserted row, or `undefined` when the name is taken.
  */
 export async function insertRole(
   transaction: ITenantTransaction,

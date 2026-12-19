@@ -9,6 +9,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Changes a team and returns it as stored.
+ *
+ * @param transaction - The transaction of the team's tenant.
+ * @param input - The id of the team and the columns to change.
+ * @returns The updated team, or an internal error when it does not exist.
  */
 export async function updateTeamRow(
   transaction: ITenantTransaction,

@@ -6,6 +6,10 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
  * Finds the user of the transaction's tenant with an external id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The id the user has in an outside system, such as a SCIM client.
+ * @returns The user, or `undefined` when none has that external id.
  */
 export async function findUserByExternalId(
   transaction: ITenantTransaction,

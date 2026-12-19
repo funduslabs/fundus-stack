@@ -3,6 +3,10 @@ import type { IServiceAccountFilters } from "../interfaces/IServiceAccountFilter
 /**
  * The filters of a service account list from the parsed `filter[…]`
  * parameters and the ids the principal may see.
+ *
+ * @param filters - The values of each `filter[…]` parameter, by name.
+ * @param visibleIds - The ids of the service accounts the principal may see.
+ * @returns The filters, with the current time to tell expired accounts.
  */
 export function serviceAccountFiltersOf(
   filters: Readonly<Record<string, readonly string[]>>,

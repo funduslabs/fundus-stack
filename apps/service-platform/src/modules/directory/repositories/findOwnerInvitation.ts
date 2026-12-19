@@ -8,6 +8,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  * pending or expired (`invitedBy` is `null` and it gives the owner role),
  * and locks it until the transaction ends. `undefined` when the owner
  * accepted it or it was revoked.
+ *
+ * @param transaction - The transaction that holds the lock.
+ * @param input - The id of the tenant's owner role, which the invitation must give.
+ * @returns The locked owner invitation, or `undefined`.
  */
 export async function findOwnerInvitation(
   transaction: ITenantTransaction,

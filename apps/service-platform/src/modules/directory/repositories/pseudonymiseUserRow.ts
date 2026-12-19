@@ -10,6 +10,9 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
  * language and sign-in time are replaced or cleared, the user is
  * deactivated and `deletedAt` is set. The address becomes
  * `<id>@deleted.invalid`, so the old one is free again.
+ *
+ * @param transaction - The transaction of the user's tenant.
+ * @param input - The id of the user to pseudonymise.
  */
 export async function pseudonymiseUserRow(transaction: ITenantTransaction, input: IUserId): Promise<void> {
   const now = new Date();

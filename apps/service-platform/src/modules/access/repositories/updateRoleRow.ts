@@ -6,6 +6,10 @@ import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * Writes changed attributes of a role and sets `updatedAt`.
+ *
+ * @param transaction - The transaction of the tenant that holds the role.
+ * @param input - The role and its new name and description; an absent one stays as it is.
+ * @returns The changed row, or `undefined` when the tenant has no such role.
  */
 export async function updateRoleRow(
   transaction: ITenantTransaction,

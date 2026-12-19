@@ -6,6 +6,10 @@ import type { IAddTeamPermissionsRequest } from "../interfaces/IAddTeamPermissio
 
 /**
  * `POST /organization/teams/{id}/relationships/permissions`: gives permissions to a team, additively.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, the permissions to give and the caller's access.
+ * @returns The `204` answer, or why the permissions were not given.
  */
 export async function addTeamPermissionsHandler(
   context: IRequestContext,

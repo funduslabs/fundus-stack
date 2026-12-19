@@ -5,6 +5,9 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
 
 /**
  * Deletes a service account of the transaction's tenant.
+ *
+ * @param transaction - The transaction whose tenant owns the account.
+ * @param input - The id of the service account to delete.
  */
 export async function deleteServiceAccountRow(
   transaction: ITenantTransaction,

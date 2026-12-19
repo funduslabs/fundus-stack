@@ -7,6 +7,10 @@ import type { IListUserPermissionsRequest } from "../interfaces/IListUserPermiss
 
 /**
  * `GET /organization/users/{id}/relationships/permissions`: the permissions given to a user (linkage, direct assignments only), paged.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The id of the user and the page parameters.
+ * @returns The `200` answer with the page, or why it cannot be read.
  */
 export async function listUserPermissionsHandler(
   context: IRequestContext,

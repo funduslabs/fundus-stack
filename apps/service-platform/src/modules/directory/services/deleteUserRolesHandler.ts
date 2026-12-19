@@ -6,6 +6,10 @@ import type { IDeleteUserRolesRequest } from "../interfaces/IDeleteUserRolesRequ
 
 /**
  * `DELETE /organization/users/{id}/relationships/roles`: takes roles from a user.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, the roles to take and the caller's access.
+ * @returns The `204` answer, or why the roles were not taken.
  */
 export async function deleteUserRolesHandler(
   context: IRequestContext,
