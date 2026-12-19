@@ -8,6 +8,9 @@ import { keyRingProblemsOf } from "./keyRingProblemsOf.ts";
  * Makes a key ring from its configuration. Fails with an `IError`
  * (`invalid_config`) for a malformed key id or key, or an active key that
  * is not in `keys`. In `fundus.config.yaml` use `keyRingSchema` instead.
+ *
+ * @param config - The active key id and the base64 key of every key id.
+ * @returns The frozen key ring, or `invalid_config` listing every problem of the configuration.
  */
 export function createKeyRing(config: IKeyRingConfig): IResult<IKeyRing, IError<"invalid_config">> {
   const problems = keyRingProblemsOf(config);

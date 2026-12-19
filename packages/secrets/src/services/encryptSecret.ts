@@ -12,6 +12,9 @@ import { keyOf } from "./keyOf.ts";
  * key ring, bound to `associatedData` (e.g. tenant and record id). The
  * result is `v1.<keyId>.<iv>.<tag>.<ciphertext>`, base64url, and holds no
  * associated data: `decryptSecret` needs it again.
+ *
+ * @param input - The key ring, the plaintext and the associated data to bind the ciphertext to.
+ * @returns The ciphertext text, or `encryption_key_unknown` when the active key is missing.
  */
 export function encryptSecret(input: IEncryptSecretArgs): IResult<string, ISecretError> {
   const keyId = input.keyRing.activeKeyId;

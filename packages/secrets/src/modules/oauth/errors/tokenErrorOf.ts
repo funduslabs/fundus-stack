@@ -7,6 +7,10 @@ import { oauthErrorCodeOf } from "../services/oauthErrorCodeOf.ts";
  * request. `invalid_grant` is `oauth_grant_invalid`: the person's grant
  * was revoked or expired, so the product marks the connection broken.
  * `invalid_client` and `unauthorized_client` are `oauth_client_invalid`.
+ *
+ * @param response - The answer of the target; only its status and known error code are read.
+ * @param issuer - The issuer of the target, named in the error message.
+ * @returns The error for the answer, with the OAuth error code in its details when it is a known one.
  */
 export function tokenErrorOf(response: IOAuthResponse, issuer: string): IError {
   const error = oauthErrorCodeOf(response.body);

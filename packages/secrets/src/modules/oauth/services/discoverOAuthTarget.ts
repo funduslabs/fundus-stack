@@ -20,6 +20,10 @@ import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
  * exactly the resource and the issuer it was fetched for, and the server must
  * offer the authorization code flow with S256 PKCE; otherwise
  * `oauth_discovery_failed` or `oauth_target_unsupported`.
+ *
+ * @param context - The client's configuration with the URL policy and the way out.
+ * @param input - The resource URL, the `WWW-Authenticate` header of its `401` answer if any, and an abort signal.
+ * @returns The target with its issuer and endpoints, or the error of the discovery.
  */
 export async function discoverOAuthTarget(
   context: IOAuthContext,

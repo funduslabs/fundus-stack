@@ -11,6 +11,10 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
  * only at the issuer the client is registered at. A secret reference is
  * resolved for the tenant; a registered secret is decrypted with its
  * binding to tenant, issuer and client.
+ *
+ * @param context - The client's configuration with the key ring and the secret resolver.
+ * @param input - The target, the client and the tenant it acts for.
+ * @returns The authentication method and credentials to send, or the error of resolving or decrypting the secret.
  */
 export async function clientAuthenticationOf(
   context: IOAuthContext,

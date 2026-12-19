@@ -8,6 +8,11 @@ import { sendOAuthRequest } from "./sendOAuthRequest.ts";
  * The JSON body of the first well-known URL that answers `200`. A `4xx`
  * moves on to the next URL; a `5xx` is `oauth_target_unavailable`; none
  * answering is `oauth_discovery_failed`.
+ *
+ * @param context - The client's configuration with the URL policy and the way out.
+ * @param urls - The well-known URLs to try, in order.
+ * @param signal - Cancels the requests; `undefined` for no cancellation.
+ * @returns The parsed JSON body, or `oauth_target_unavailable` or `oauth_discovery_failed`.
  */
 export async function fetchMetadata(
   context: IOAuthContext,

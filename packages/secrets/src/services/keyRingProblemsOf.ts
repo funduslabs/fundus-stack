@@ -7,6 +7,9 @@ const BASE64_PATTERN = /^[A-Za-z0-9+/]{43}=$/;
  * Checks a configured key ring. Returns one problem per mistake, with the
  * path inside the key ring (`keys.<id>`). Messages never contain a
  * configured value: `active` or a key may hold key material by mistake.
+ *
+ * @param config - The configured key ring: the active key id and the base64 key of every key id.
+ * @returns The problems, each with its path and a message; empty when the key ring is valid.
  */
 export function keyRingProblemsOf(
   config: IKeyRingConfig,

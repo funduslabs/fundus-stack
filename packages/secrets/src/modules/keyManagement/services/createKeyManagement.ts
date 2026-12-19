@@ -4,7 +4,12 @@ import { createTransitKeyManagement } from "./createTransitKeyManagement.ts";
 import type { IKeyManagement } from "../interfaces/IKeyManagement.ts";
 import type { IKeyManagementConfig } from "../interfaces/IKeyManagementConfig.ts";
 
-/** The key management a configuration names. */
+/**
+ * The key management a configuration names.
+ *
+ * @param config - The configuration; its `type` picks file or transit key management.
+ * @returns The key management, or `invalid_config` when the configuration is unusable.
+ */
 export function createKeyManagement(
   config: IKeyManagementConfig,
 ): IResult<IKeyManagement, IError<"invalid_config">> {

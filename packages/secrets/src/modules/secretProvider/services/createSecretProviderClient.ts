@@ -27,6 +27,9 @@ const answerSchema = z.object({ meta: z.object({ secret: z.string().min(1) }) })
  * const resolver = createSecretProviderClient({ address: config.secretProvider?.address, token });
  * const { value } = await resolver.resolve("vault://kv/jira#token", { tenantId });
  * ```
+ *
+ * @param config - The provider's address, if any, and the token the client authenticates with.
+ * @returns The resolver, or `invalid_config` for an unusable address.
  */
 export function createSecretProviderClient(
   config: ISecretProviderClientConfig,

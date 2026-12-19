@@ -6,6 +6,10 @@ import type { IStoredDataKey } from "../interfaces/IStoredDataKey.ts";
 /**
  * Wraps every data key of these owners that uses an older master key with
  * the current one and returns how many it changed.
+ *
+ * @param input - The key management and the store of wrapped keys.
+ * @param owners - The owners whose data keys are checked.
+ * @returns The number of data keys that were wrapped again, or the first error.
  */
 export async function rewrapDataKeys(
   input: ICreateDataKeysArgs,

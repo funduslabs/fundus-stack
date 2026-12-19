@@ -10,6 +10,9 @@ import { needsReEncryption } from "./needsReEncryption.ts";
  * it again with the active key and the same associated data. A ciphertext
  * already under the active key is returned unchanged, so a migration can
  * run it over every row repeatedly and write only what changed.
+ *
+ * @param input - The key ring, the ciphertext and the associated data it was encrypted with.
+ * @returns The ciphertext under the active key, or the error of `needsReEncryption`, `decryptSecret` or `encryptSecret`.
  */
 export function reEncryptSecret(input: IDecryptSecret): IResult<string, ISecretError> {
   const needed = needsReEncryption(input);

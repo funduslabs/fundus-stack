@@ -20,6 +20,9 @@ const AZURE_KEY_VAULT_PATTERN =
  *
  * Returns `undefined` for anything else, including `.` or `..` segments,
  * empty segments, query strings other than `?version=<n>` and unknown schemes.
+ *
+ * @param text - The reference text, e.g. from configuration.
+ * @returns The parsed reference, or `undefined` when the text is not a valid reference.
  */
 export function parseSecretReference(text: string): ISecretReference | undefined {
   const vault = vaultPattern().exec(text);

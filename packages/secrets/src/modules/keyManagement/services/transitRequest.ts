@@ -8,6 +8,11 @@ const TIMEOUT_MS = 10_000;
  * One call to the transit engine: `POST` with a body, `GET` without. Returns
  * the `data` of the answer. Fails with `key_management_unavailable`; the
  * error names the operation and status, never a key or the token.
+ *
+ * @param config - The server address, mount, key name, namespace and token of the transit engine.
+ * @param operation - The transit operation to call: `encrypt`, `decrypt` or `keys`.
+ * @param body - The JSON body of the request; without one the call is a `GET`.
+ * @returns The `data` of the answer, or `key_management_unavailable`.
  */
 export async function transitRequest(
   config: Omit<ITransitKeyManagementConfig, "type">,

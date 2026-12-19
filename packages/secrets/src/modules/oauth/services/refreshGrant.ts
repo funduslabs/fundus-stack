@@ -12,6 +12,10 @@ import { requestTokens } from "./requestTokens.ts";
  * stored grant: with rotation it holds the new refresh token, and the old
  * one no longer works. A revoked or expired grant, or one without refresh
  * token, is `oauth_grant_invalid`.
+ *
+ * @param context - The client's configuration.
+ * @param input - The stored grant with the target, client, owner and connection row it is bound to.
+ * @returns The new grant to store in place of the old one, or the error of the refresh.
  */
 export async function refreshGrant(
   context: IOAuthContext,

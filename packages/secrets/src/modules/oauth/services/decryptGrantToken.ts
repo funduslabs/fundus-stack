@@ -9,6 +9,11 @@ import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
  * The grant's access or refresh token in plain text, checked against the
  * binding to its owner, issuer and client. A grant without refresh token is
  * `oauth_grant_invalid` for the refresh token.
+ *
+ * @param context - The client's configuration, including its key rings.
+ * @param input - The grant with the target, client, owner and connection row it is bound to.
+ * @param use - Which token to decrypt: the access or the refresh token.
+ * @returns The token in plain text, or the error of the binding check or the decryption.
  */
 export function decryptGrantToken(
   context: IOAuthContext,

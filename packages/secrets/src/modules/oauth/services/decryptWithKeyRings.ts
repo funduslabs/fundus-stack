@@ -10,6 +10,10 @@ import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
  * ids may repeat across rings, so a failure in one ring tries the next.
  * When none decrypts, the error of a ring that held the key wins over
  * `encryption_key_unknown`.
+ *
+ * @param context - The client's configuration with its key ring and previous key rings.
+ * @param input - The ciphertext and the associated data it was encrypted with.
+ * @returns The plaintext, or the most telling error of the key rings.
  */
 export function decryptWithKeyRings(
   context: IOAuthContext,

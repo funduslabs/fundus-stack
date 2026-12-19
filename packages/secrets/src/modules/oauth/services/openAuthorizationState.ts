@@ -9,6 +9,10 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 /**
  * The payload of a `state`. A state that was changed, started by another
  * person or tenant, or has expired is `oauth_state_invalid`.
+ *
+ * @param context - The client's configuration with the key rings.
+ * @param input - The `state` text and the person and session binding it must match.
+ * @returns The decrypted payload, or `oauth_state_invalid`.
  */
 export function openAuthorizationState(
   context: IOAuthContext,

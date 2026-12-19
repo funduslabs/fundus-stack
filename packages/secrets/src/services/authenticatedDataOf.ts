@@ -6,6 +6,10 @@ import type { IAssociatedData } from "../interfaces/IAssociatedData.ts";
  * The additional authenticated data of AES-256-GCM: the version, the key
  * id and the caller's associated data with sorted keys, so neither the
  * key id nor the binding can be changed without failing decryption.
+ *
+ * @param keyId - The id of the key that encrypts or decrypts, bound into the data.
+ * @param associatedData - The record binding of the secret, e.g. tenant and record id; at least one entry.
+ * @returns The bytes to pass to GCM as additional authenticated data, or `internal` when `associatedData` is empty.
  */
 export function authenticatedDataOf(
   keyId: string,

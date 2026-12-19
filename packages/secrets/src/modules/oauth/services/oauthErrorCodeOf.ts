@@ -31,6 +31,9 @@ const KNOWN_ERROR_CODES: readonly string[] = [
  * The `error` of an OAuth error response or callback, or `undefined` when
  * there is none or it is not a known code. `error_description` is never
  * read, so nothing a target writes reaches a message or a log.
+ *
+ * @param body - The parsed JSON body or callback parameters of the answer, of unknown shape.
+ * @returns The known error code, or `undefined`.
  */
 export function oauthErrorCodeOf(body: unknown): string | undefined {
   const error: unknown = typeof body === "object" && body !== null ? Reflect.get(body, "error") : undefined;

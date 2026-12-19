@@ -9,6 +9,10 @@ import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
  * The encrypted grant of a token response. On a refresh without a new
  * refresh token (no rotation) the previous one stays; so do the previous
  * scopes when the response names none.
+ *
+ * @param context - The client's configuration with the key ring.
+ * @param input - The token response, the previous grant if any, and what the tokens are bound to.
+ * @returns The grant with encrypted tokens, its expiry and scopes, or the error of the encryption.
  */
 export function grantOf(context: IOAuthContext, input: IGrantOfArgs): IResult<IOAuthGrant, IError> {
   const { tokens, previous } = input;

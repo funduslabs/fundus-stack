@@ -11,6 +11,11 @@ import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
  * A ciphertext under the active key of the client's key ring: unchanged
  * when it already is, else decrypted with any of the client's key rings
  * and encrypted again with the same associated data.
+ *
+ * @param context - The client's configuration with its key rings.
+ * @param ciphertext - The stored ciphertext.
+ * @param associatedData - The binding the ciphertext was encrypted with and keeps.
+ * @returns The ciphertext under the active key, or the error of the decryption or encryption.
  */
 export function reEncryptWithKeyRings(
   context: IOAuthContext,

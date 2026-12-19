@@ -9,6 +9,10 @@ import { insertDataKey } from "./insertDataKey.ts";
  * Reads and unwraps the data keys of an owner, creating the first one when
  * there is none. The active key is the newest one that every replica has
  * had time to read (twice the cache lifetime old), else the oldest.
+ *
+ * @param input - The key management, the store of wrapped keys and the cache lifetime.
+ * @param owner - The owner whose data keys are read.
+ * @returns The key ring of the owner's data keys, or the error of unwrapping them.
  */
 export async function loadKeyRing(
   input: ICreateDataKeysArgs,

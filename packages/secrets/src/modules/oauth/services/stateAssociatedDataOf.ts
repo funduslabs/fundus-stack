@@ -6,6 +6,9 @@ import type { IReadAuthorizationState } from "../interfaces/IReadAuthorizationSt
  * The associated data of a `state`: the person who started and their
  * browser session, so the callback only works in that session. An empty
  * session binding is a programming error.
+ *
+ * @param input - The person who started the authorization and their browser session binding.
+ * @returns The associated data to encrypt the `state` with, or `internal` for an empty session binding.
  */
 export function stateAssociatedDataOf(
   input: Pick<IReadAuthorizationState, "owner" | "sessionBinding">,

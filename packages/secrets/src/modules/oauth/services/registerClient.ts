@@ -27,6 +27,10 @@ const AUTH_METHODS: readonly IOAuthClientAuthMethod[] = [
  * authentication method the token endpoint accepts. The client secret comes back encrypted, bound to the
  * tenant, issuer and client id. `oauth_target_unsupported` when the target
  * offers no registration or no common authentication method.
+ *
+ * @param context - The client's configuration.
+ * @param input - The target, the tenant, the redirect URIs and the client name to register.
+ * @returns The client credentials with the secret encrypted, or the error of the registration.
  */
 export async function registerClient(
   context: IOAuthContext,

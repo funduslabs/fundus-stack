@@ -18,6 +18,10 @@ import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
  * endpoint accepts, `client_secret_basic` when the server does not say
  * (RFC 8414 §2). `{ isRevoked: false }` when the target offers no
  * revocation endpoint; the product deletes the stored grant either way.
+ *
+ * @param context - The client's configuration.
+ * @param input - The stored grant with the target, client, owner and connection row it is bound to.
+ * @returns Whether the target revoked the grant, or the error of the request.
  */
 export async function revokeGrant(
   context: IOAuthContext,

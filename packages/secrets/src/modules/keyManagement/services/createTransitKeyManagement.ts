@@ -16,6 +16,9 @@ const keySchema = z.object({ latest_version: z.number().int().positive() });
  * master key stays in the server. The token needs `update` on
  * `<mount>/encrypt/<key>` and `<mount>/decrypt/<key>` and `read` on
  * `<mount>/keys/<key>`.
+ *
+ * @param config - The server address, mount, key name and the token or the file that holds it.
+ * @returns The key management, or `invalid_config` unless exactly one of `token` and `tokenFile` is set.
  */
 export function createTransitKeyManagement(
   config: Omit<ITransitKeyManagementConfig, "type">,

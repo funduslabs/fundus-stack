@@ -11,6 +11,9 @@ import { rewrapDataKeys } from "./rewrapDataKeys.ts";
  * Envelope encryption: a data key per owner encrypts its secrets and the
  * master key of `keyManagement` encrypts the data keys. Unwrapped keys are
  * cached in memory for `cacheTtlMs`.
+ *
+ * @param input - The key management, the store of wrapped keys and how long unwrapped keys stay cached.
+ * @returns The data keys: key ring of an owner, rotation, rewrap and removal.
  */
 export function createDataKeys(input: ICreateDataKeysArgs): IDataKeys {
   const cache = new Map<

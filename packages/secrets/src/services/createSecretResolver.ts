@@ -13,6 +13,9 @@ import { parseSecretReference } from "./parseSecretReference.ts";
  * (`parseSecretReference`) before a provider sees them; a malformed one
  * is `invalid_secret_reference`, a scheme without a provider
  * `secret_provider_missing`. One provider per scheme.
+ *
+ * @param providers - The providers to combine; each one serves its own `scheme`.
+ * @returns The resolver, or `invalid_config` when two providers share a scheme.
  */
 export function createSecretResolver(
   providers: readonly IAnySecretProvider[],
