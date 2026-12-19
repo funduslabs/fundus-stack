@@ -248,8 +248,7 @@
         "packages/server/src/**",
         "packages/static-server/src/**",
         "packages/testing/src/**",
-        "tooling/build/src/**",
-        "tooling/storybook/src/**"
+        "tooling/build/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
@@ -300,8 +299,7 @@
         "packages/server/src/**",
         "packages/static-server/src/**",
         "packages/testing/src/**",
-        "tooling/build/src/**",
-        "tooling/storybook/src/**"
+        "tooling/build/src/**"
       ],
       "rules": {
         "fundus/names": "error",

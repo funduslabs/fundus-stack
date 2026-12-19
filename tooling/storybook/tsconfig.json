@@ -1,9 +1,0 @@
-{
-  "extends": "@fundusstack/tsconfig/react-library.json",
-  "compilerOptions": {
-    "types": ["node"],
-    "declaration": true,
-    "isolatedDeclarations": true
-  },
-  "include": ["src", "test", "*.config.ts", "*.setup.ts"]
-}
