@@ -1,7 +1,7 @@
-# The platform for local product development: several
-# fundus-platform replicas behind a reverse proxy, PostgreSQL, SpiceDB,
-# Valkey and Mailpit. See README.md; secrets come from `.env`
-# (`./generate-env.sh`).
+# The platform for local product development: its three deployables
+# app-platform, service-platform (several replicas) and service-gateway, the
+# one entry point, with PostgreSQL, SpiceDB, Valkey and Mailpit. See
+# README.md; secrets come from `.env` (`./generate-env.sh`).
 name: fundus
 
 services:
@@ -58,7 +58,9 @@ services:
     restart: unless-stopped
     networks: [platform]
 
-  # Realtime fan-out between the replicas (pub/sub only, nothing to keep).
+  # The realtime fan-out between the platform replicas, and the gateway's
+  # cache of JWTs and its rate limit counters. Nothing in it must survive a
+  # restart.
   valkey:
     image: valkey/valkey:9.2.1-alpine
     command: ["valkey-server", "--save", "", "--appendonly", "no"]
@@ -135,15 +137,19 @@ services:
     restart: unless-stopped
     networks: [platform, fundus]
 
-  # The single entry point of the platform: every request from outside passes
-  # it, and the platform is reachable from it alone, over mutual TLS (its fixed address is the
-  # trusted proxy in fundus.config.yaml). `docker compose up --build` builds
-  # the image from this checkout.
+  # The single entry point of the platform, http://localhost:3000: every
+  # request from outside passes it, and the platform is reachable from it
+  # alone, over mutual TLS (its fixed address is the trusted proxy in
+  # fundus.config.yaml). One replica publishes the port itself; several would
+  # need a load balancer in front. `docker compose up --build` builds the
+  # image from this checkout.
   gateway:
     image: ${FUNDUS_GATEWAY_IMAGE:-service-gateway:dev}
     build:
       context: ../..
       dockerfile: apps/service-gateway/Dockerfile
+    ports:
+      - "127.0.0.1:${FUNDUS_PORT:-3000}:3000"
     volumes:
       - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
       - ./certificates/gateway:/run/fundus/tls:ro
@@ -161,23 +167,8 @@ services:
       exchange:
       host:
 
-  # http://localhost:3000: spreads requests over the gateways. Its fixed
-  # address is the trusted proxy of the gateway.
-  proxy:
-    image: caddy:2.11.9-alpine
-    ports:
-      - "127.0.0.1:${FUNDUS_PORT:-3000}:3000"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-    depends_on:
-      - gateway
-    restart: unless-stopped
-    networks:
-      fundus:
-        ipv4_address: 10.89.250.10
-
 # Five networks, so that a product container sees only what it needs:
-# `fundus` (the proxy and the platform; products join it), `database`
+# `fundus` (the gateway and the platform; products join it), `database`
 # (PostgreSQL; products with their own schema join it) and `platform`
 # (everything the platform uses, products never join it: Mailpit holds
 # sign-in codes, Valkey has no password) and `exchange` (the gateway and
@@ -189,7 +180,7 @@ networks:
       config:
         - subnet: 10.89.250.0/24
           # Containers get addresses from the upper half only, so the
-          # proxy's fixed address stays free.
+          # gateway's fixed address stays free.
           ip_range: 10.89.250.128/25
   # Fixed subnets: the way out of the gateway reaches none of the project's
   # networks (wayOut.clusterNetworks in gateway.config.yaml).
