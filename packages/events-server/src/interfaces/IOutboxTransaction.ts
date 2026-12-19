@@ -2,7 +2,7 @@ import type { IOutboxExecute } from "./IOutboxExecute.ts";
 
 /**
  * The caller's open tenant transaction, in which a state change writes its
- * outbox messages, so both commit together (ADR G-0011 §8.2).
+ * outbox messages, so both commit together.
  */
 export interface IOutboxTransaction {
   /** The tenant of the transaction; every message gets it. */

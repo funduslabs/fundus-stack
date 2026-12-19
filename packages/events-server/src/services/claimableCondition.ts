@@ -11,6 +11,10 @@
  * request that reserved it, so its consumers see the relationships queued
  * before it; one in backoff does not hold it up. An older one in the same
  * batch is not held yet, and is delivered first.
+ *
+ * @param table - The name of the outbox table the condition applies to.
+ * @param input - Whether messages reserved for the request that queued them count as claimable; defaults to `false`.
+ * @returns The SQL condition, to be used in a `where` clause.
  */
 export function claimableCondition(table: string, input: { readonly isReserved?: boolean } = {}): string {
   const unheld =

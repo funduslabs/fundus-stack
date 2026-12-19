@@ -10,6 +10,9 @@ import type { IStartPollingWorkerArgs } from "../interfaces/IStartPollingWorkerA
  * in a span of its own, the root of a new trace (policy § 10.7 (4)). A failed round is logged and counts as
  * idle. Every replica runs its own loop; the rounds claim their work, so
  * replicas do not work on the same item.
+ *
+ * @param input - The round to run, the idle work, the polling interval and the logger and tracer to report with.
+ * @returns The worker, whose `stop` ends the loop and waits for the running round.
  */
 export function startPollingWorker(input: IStartPollingWorkerArgs): IPollingWorker {
   const controller = new AbortController();

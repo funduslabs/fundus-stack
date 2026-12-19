@@ -1,6 +1,6 @@
 /**
  * @file Public API of `@fundusstack/events-server`: delivering a service's
- * events (ADR G-0011 §8): the outbox a state change writes its events and
+ * events: the outbox a state change writes its events and
  * relationship changes into, its dispatcher and delivery targets (the
  * platform's event intake and authorisation API), the
  * background polling loops, and Standard Webhooks (signing, secrets,

@@ -3,6 +3,10 @@ import type { IOutboxMessageRow } from "../interfaces/IOutboxMessageRow.ts";
 
 /**
  * Inserts one message, pending and due at once.
+ *
+ * @param table - The name of the outbox table.
+ * @param row - The message to insert: its tenant, id and payload.
+ * @returns The SQL statement with its values.
  */
 export function insertMessageStatement(table: string, row: IOutboxMessageRow): IOutboxStatement {
   return {

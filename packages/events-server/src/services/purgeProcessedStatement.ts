@@ -4,6 +4,10 @@ import type { IPurgeProcessedStatementArgs } from "../interfaces/IPurgeProcessed
 /**
  * Deletes up to `limit` messages processed longer ago than the retention
  * and counts them. `dead` messages stay for inspection.
+ *
+ * @param table - The name of the outbox table.
+ * @param input - The retention of processed messages and the largest number of messages to delete.
+ * @returns The SQL statement with its values.
  */
 export function purgeProcessedStatement(
   table: string,

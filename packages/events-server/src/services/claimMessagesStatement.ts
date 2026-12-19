@@ -8,6 +8,10 @@ import type { IClaim } from "../interfaces/IClaim.ts";
  * returns them in queue order (`position`; `UPDATE … RETURNING` alone keeps
  * no order). A replica that dies leaves its messages to the others once
  * the lease ends.
+ *
+ * @param table - The name of the outbox table.
+ * @param input - How long the replica holds the messages and how many it claims at most.
+ * @returns The SQL statement with its values.
  */
 export function claimMessagesStatement(table: string, input: IClaim): IOutboxStatement {
   return {

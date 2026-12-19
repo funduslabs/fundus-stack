@@ -7,6 +7,11 @@ import type { IOutboxStatement } from "../interfaces/IOutboxStatement.ts";
  * with `reserved` does. A reserved message keeps `attempts` at 0, which
  * tells it apart from a claimed one; once the reservation ends, it is due
  * like any other.
+ *
+ * @param table - The name of the outbox table.
+ * @param tenantId - The tenant whose relationship messages are reserved.
+ * @param reservationMs - How long the reservation lasts, in milliseconds.
+ * @returns The SQL statement with its values.
  */
 export function reserveTenantRelationshipsStatement(
   table: string,

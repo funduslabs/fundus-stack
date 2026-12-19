@@ -14,8 +14,8 @@ import { reserveTenantRelationshipsStatement } from "./reserveTenantRelationship
 const DEFAULT_RESERVATION_MS = 60_000;
 
 /**
- * Defines a product's outbox (ADR G-0011 §8.2): the state change writes its
- * `IEventEnvelope` and its SpiceDB relationship changes (§7.4.10) into the
+ * Defines a product's outbox: the state change writes its
+ * `IEventEnvelope` and its SpiceDB relationship changes into the
  * product's own outbox table, in its own tenant transaction, so they
  * commit together. Every event is queued once per event target, so each
  * target is delivered and retried on its own. Transactions that queue
