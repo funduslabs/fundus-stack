@@ -22,32 +22,38 @@ export function checkFederationBeforeBuild(
   expected: ModuleFederationOptions & { name: string },
 ): void {
   api.onBeforeCreateCompiler(({ bundlerConfigs }) => {
-    const federation = api.useExposed<ExposedAPIType>(RSBUILD_PLUGIN_MODULE_FEDERATION_NAME);
-    const ours = federation?.options.browserPlugin;
-    const violations: string[] = [];
-    for (const bundlerConfig of bundlerConfigs ?? []) {
-      const federationPlugins = (bundlerConfig.plugins ?? []).filter((plugin) => {
-        if (typeof plugin !== "object" || plugin === null) return false;
-        const { name } = plugin as { name?: unknown };
-        return FEDERATION_PLUGIN.test(`${String(name)} ${plugin.constructor.name}`);
-      });
-      if (
-        federationPlugins.length !== 1 ||
-        federationPlugins[0] !== ours ||
-        (ours as { name?: unknown } | undefined)?.name !== PLUGIN_NAME
-      ) {
-        violations.push(
-          `${bundlerConfig.name ?? "build"} must have only the preset's federation plugin, found ${federationPlugins.length}`,
-        );
-        continue;
+    const ours: unknown = api.useExposed<ExposedAPIType>(RSBUILD_PLUGIN_MODULE_FEDERATION_NAME)?.options
+      .browserPlugin;
+    const violations = (bundlerConfigs ?? []).flatMap((bundlerConfig) => {
+      const plugins = (bundlerConfig.plugins ?? []).filter(isFederationPlugin);
+      if (plugins.length !== 1 || plugins[0] !== ours || fieldOf(ours, "name") !== PLUGIN_NAME) {
+        return [
+          `${bundlerConfig.name ?? "build"} must have only the preset's federation plugin, found ${plugins.length}`,
+        ];
       }
-      const options = (ours as unknown as { _options?: Record<string, unknown> })._options ?? {};
-      violations.push(...federationOptionViolations(options, { ...expected }));
-    }
+      const options = fieldOf(ours, "_options");
+      return federationOptionViolations(isRecord(options) ? options : {}, { ...expected });
+    });
     if (violations.length > 0) {
       throw new Error(
         `Module Federation of ${expected.name} breaks the module contract: ${violations.join("; ")}.`,
       );
     }
   });
+}
+
+/** Whether a plugin of the Rspack config adds containers or sharing. */
+function isFederationPlugin(plugin: unknown): boolean {
+  if (typeof plugin !== "object" || plugin === null) return false;
+  return FEDERATION_PLUGIN.test(`${String(fieldOf(plugin, "name"))} ${plugin.constructor.name}`);
+}
+
+/** The property `key` of `value`, `undefined` for anything but an object. */
+function fieldOf(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+}
+
+/** Whether `value` is a plain record. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

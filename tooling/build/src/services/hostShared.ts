@@ -44,5 +44,10 @@ export function hostShared(
 
 /** The packages of the singletons of the module contract. */
 function sharedSingletonPackages(): ISharedSingletonPackage[] {
-  return Object.keys(SHARED_SINGLETONS) as ISharedSingletonPackage[];
+  return Object.keys(SHARED_SINGLETONS).filter(isSharedSingletonPackage);
+}
+
+/** Whether a key of `SHARED_SINGLETONS` names one of its packages. */
+function isSharedSingletonPackage(key: string): key is ISharedSingletonPackage {
+  return Object.hasOwn(SHARED_SINGLETONS, key);
 }
