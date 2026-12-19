@@ -30,10 +30,14 @@ export interface IJsonApiClient {
   readonly toError: (response: Response, body: unknown) => IApiError;
   /** The error (`internal`, `502`) for a success answer whose body the operation does not document. */
   readonly malformedAnswer: (operation: string) => IApiError;
-  /** A resource object of the expected `type` as its attributes and `id`, flat. */
+  /**
+   * A resource object of the expected `type` as its attributes and `id`, flat,
+   * parsed with the schema of the reading; attributes the schema does not name
+   * are dropped, and a resource that does not match it is `internal` (`502`).
+   */
   readonly toResource: <TResource>(
     value: unknown,
-    reading: IResourceReading,
+    reading: IResourceReading<TResource>,
   ) => IResult<TResource, IApiError>;
   /** The `page[after]` cursor of a `links.next` URL; `undefined` without one. */
   readonly nextCursor: (
@@ -49,7 +53,7 @@ export interface IJsonApiClient {
   /** Sends a read of one resource and returns it with `toResource`. */
   readonly readResource: <TResource>(
     request: () => Promise<IJsonApiAnswer>,
-    reading: IResourceReading,
+    reading: IResourceReading<TResource>,
   ) => Promise<IResult<TResource, IApiError>>;
   /** Sends the read of one page of a list: each item of `data` read with `toItem`, and the next cursor. */
   readonly readResourcePage: <TItem>(

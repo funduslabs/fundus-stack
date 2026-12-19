@@ -33,7 +33,8 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^"
+    "@fundusstack/core": "workspace:^",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@fundusstack/tsconfig": "workspace:*",
