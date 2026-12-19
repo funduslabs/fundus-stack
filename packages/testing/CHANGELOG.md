@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.30.0
+
+### Minor Changes
+
+- 15d9dbe: The contract steps take the option `requestHeaders`: headers every contract request carries besides its own, computed
+  for each request, e.g. an `X-Forwarded-For` of its own behind a gateway that limits requests per client address.
+
 ## 0.29.1
 
 ### Patch Changes
