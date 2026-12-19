@@ -1,5 +1,14 @@
 # @fundusstack/secrets-vault
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [1d11e96]
+  - @fundusstack/core@0.11.0
+  - @fundusstack/config@0.4.4
+  - @fundusstack/secrets@0.11.1
+
 ## 0.3.0
 
 ### Minor Changes

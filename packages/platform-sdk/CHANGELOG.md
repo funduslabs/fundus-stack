@@ -1,5 +1,17 @@
 # @fundusstack/platform-sdk
 
+## 0.29.0
+
+### Minor Changes
+
+- 1d11e96: Regenerate the types of the platform API: the `identity-providers` operations and the organization settings `security.isSsoEnforced` and `security.isJustInTimeProvisioningEnabled`.
+
+### Patch Changes
+
+- Updated dependencies [1d11e96]
+  - @fundusstack/core@0.11.0
+  - @fundusstack/api-client@0.5.1
+
 ## 0.28.2
 
 ### Patch Changes

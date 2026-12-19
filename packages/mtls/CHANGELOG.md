@@ -1,5 +1,13 @@
 # @fundusstack/mtls
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [1d11e96]
+  - @fundusstack/core@0.11.0
+  - @fundusstack/config@0.4.4
+
 ## 0.5.1
 
 ### Patch Changes

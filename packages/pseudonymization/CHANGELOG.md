@@ -1,5 +1,14 @@
 # @fundusstack/pseudonymization
 
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies [1d11e96]
+  - @fundusstack/core@0.11.0
+  - @fundusstack/approvals@0.5.3
+  - @fundusstack/secrets@0.11.1
+
 ## 0.6.4
 
 ### Patch Changes
