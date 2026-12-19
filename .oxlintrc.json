@@ -272,6 +272,7 @@
         "packages/events-server/src/**",
         "packages/manifest/src/**",
         "packages/mtls/src/**",
+        "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
@@ -287,7 +288,12 @@
       }
     },
     {
-      "files": ["**/*.stories.tsx", "**/*.test.ts", "**/*.test.tsx"],
+      "files": [
+        "**/*.stories.tsx",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "packages/platform-sdk/src/generated/**"
+      ],
       "rules": {
         "fundus/jsdoc": "off"
       }
