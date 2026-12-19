@@ -4,7 +4,7 @@ import { ok } from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startHostServer } from "../stubs/startHostServer.ts";
+import { startAppPlatform } from "./containers/startAppPlatform.ts";
 import { startStubProduct } from "./containers/startStubProduct.ts";
 import { connectWebhookReceiver } from "./containers/connectWebhookReceiver.ts";
 import { networkOf } from "./containers/networkOf.ts";
@@ -21,7 +21,6 @@ import { harnessOperatorEmail } from "./identity/harnessOperatorEmail.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { internalDirectoryOf } from "./service/internalDirectoryOf.ts";
 import { internalTlsOf } from "./service/internalTlsOf.ts";
-import { hostDirectory } from "./service/hostDirectory.ts";
 import { startGateway } from "./service/startGateway.ts";
 import { startService } from "./service/startService.ts";
 import { waitForReadiness } from "./service/waitForReadiness.ts";
@@ -67,11 +66,14 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
   const otlpEndpoint = shared.otelCollector.networkUrls[workerNumber()] ?? "";
-  const hostServer = await startHostServer({
-    directory: hostDirectory(),
-    tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
-  });
-  const plainHostServer = await startHostServer({ directory: hostDirectory() });
+  const [hostServer, plainHostServer] = await Promise.all([
+    startAppPlatform({
+      network,
+      name: "app-platform",
+      tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
+    }),
+    startAppPlatform({ network, name: "app-platform-plain" }),
+  ]);
   const stubProduct = await startStubProduct({
     network,
     servicePort,

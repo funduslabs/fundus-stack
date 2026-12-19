@@ -360,12 +360,14 @@ nothing documented; `scripts/pendingScenarioTags.json` lists tags still
 missing, with the reason, and may only shrink.
 
 `pnpm test:features` resets `coverage/`, builds the images of
-`service-platform` and `service-gateway` once from their Dockerfiles
-(`scripts/runFeatures.ts`), runs `cucumber-js` against them, removes the
-images again (also after a failure), and runs the API coverage gate and the
-contract coverage. Images named in `SERVICE_PLATFORM_IMAGE` and
-`SERVICE_GATEWAY_IMAGE` are used as they are and kept, for repeated runs of a
-few features. It is part of `pnpm check`; the first run pulls the container
+`service-platform`, `service-gateway` and `app-platform` once from their
+Dockerfiles (`scripts/runFeatures.ts`), runs `cucumber-js` against them,
+removes the images again (also after a failure), and runs the API coverage
+gate and the contract coverage. The gateways forward the host page to
+containers of the `app-platform` image (`test/support/containers/startAppPlatform.ts`,
+§ 6.3 (9)). Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`
+and `APP_PLATFORM_IMAGE` are used as they are and kept, for repeated runs of
+a few features. It is part of `pnpm check`; the first run pulls the container
 images.
 
 | Path                            | Contents                                                                                                                                                                                                                                                                               |
@@ -375,7 +377,7 @@ images.
 | `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                                                                                                                                                                                                               |
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response)                                                                                                                                            |
 | `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                                                                                                                                                                |
-| `test/stubs/`                   | The stub platform of the gateway scenarios, the static server of the host page, and the stub product's JWT check                                                                                                                                                                       |
+| `test/stubs/`                   | The stub platform of the gateway scenarios and the stub product's JWT check                                                                                                                                                                                                            |
 | `test/containers/`              | Servers of the test's own that run in a container: the stub product (`stubProduct/`, § 6.3 (10)), the MCP server it forwards `…/mcp` to (`mcpServer/`, built with the MCP SDK, § 6.3 (8)), the webhook receiver, and the customer, target, JWKS and closing servers (`testServer.mjs`) |
 | `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                                                                                                                                                                     |
 | `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                                                                                                                                                                  |
