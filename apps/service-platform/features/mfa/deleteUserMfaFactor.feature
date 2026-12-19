@@ -52,11 +52,13 @@ Feature: Remove an authenticator app
     And the response is the error "mfa_required"
     And the response matches the documented schema
 
+  @replica
   @operation:deleteUserMfaFactor:403
   Scenario: Removing an active app needs a recently confirmed session
     Given an organization "acme" that requires MFA with the owner "alice"
     And "alice" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/0/id" as "factor"
+    And the service runs with the setting "platform.durations.reauthentication" set to "5s"
     And 6 seconds pass
     When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/{factor}" to tenant "acme"
     Then the response status is 403

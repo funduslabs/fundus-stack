@@ -168,8 +168,8 @@ When(
 
 Then(
   "the customer server received {string} through the route with the client certificate of {string}, a JWT for {string} and no other credential",
-  function (this: PlatformWorld, path: string, tenant: string, audience: string) {
-    const last = this.customerServer?.lastRequest();
+  async function (this: PlatformWorld, path: string, tenant: string, audience: string) {
+    const last = await this.customerServer?.lastRequest();
     ok(last, "The customer server received no request.");
     equal(last.path, path);
     equal(last.clientName, `tenant ${requireTenant(this, tenant).id}`);
@@ -186,10 +186,10 @@ Then(
   },
 );
 
-Then("the customer server received the body {string}", function (this: PlatformWorld, body: string) {
-  equal(this.customerServer?.lastRequest()?.body, body);
+Then("the customer server received the body {string}", async function (this: PlatformWorld, body: string) {
+  equal((await this.customerServer?.lastRequest())?.body, body);
 });
 
-Then("the customer server received {int} request(s)", function (this: PlatformWorld, count: number) {
-  equal(this.customerServer?.requests(), count);
+Then("the customer server received {int} request(s)", async function (this: PlatformWorld, count: number) {
+  equal(await this.customerServer?.requests(), count);
 });

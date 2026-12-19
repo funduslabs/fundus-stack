@@ -10,7 +10,7 @@ export interface CustomerServer {
    * What it received last: the common name of the client certificate, the
    * method, the path, the bearer token, every header and the body.
    */
-  readonly lastRequest: () =>
+  readonly lastRequest: () => Promise<
     | {
         readonly clientName: string;
         readonly method: string;
@@ -19,15 +19,16 @@ export interface CustomerServer {
         readonly headers: Readonly<Record<string, string | string[] | undefined>>;
         readonly body: string;
       }
-    | undefined;
+    | undefined
+  >;
   /** How many requests it received. */
-  readonly requests: () => number;
+  readonly requests: () => Promise<number>;
   /**
    * The common name of the client certificate of each handshake it
    * completed, whether or not a request followed. Clients without a
    * certificate of the trusted authority complete none.
    */
-  readonly clients: () => readonly string[];
+  readonly clients: () => Promise<readonly string[]>;
   /** Stops it. */
   readonly close: () => Promise<void>;
 }

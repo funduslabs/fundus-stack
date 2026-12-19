@@ -31,8 +31,12 @@ Feature: Get a pending authorization for the consent screen
     Then the response status is 404
     And the response is the error "not_found"
 
+  @replica
   @operation:getAuthorization:404
   Scenario: An expired authorization is not found
+    Given the service runs with the setting "platform.durations.authorizationRequest" set to "5s"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20email&nonce=n&resource=http://{acme.host}/api/notes/mcp" to tenant "acme"
+    And I remember the redirect parameter "authorization" as "authorization"
     When 6 seconds pass
     And "alice" sends GET "/api/platform/v1/auth/authorizations/{authorization}" to tenant "acme"
     Then the response status is 404

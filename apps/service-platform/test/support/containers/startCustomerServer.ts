@@ -52,18 +52,20 @@ export async function startCustomerServer(input: {
     ...(input.inNetworkOf === undefined ? {} : { inNetworkOf: input.inNetworkOf }),
     tls: { certificate: issued.value.certificate, key: key.value, authority: input.trusted },
   });
-  const received = (): Received[] =>
-    server
-      .records()
-      .flatMap((record) => (record["request"] === undefined ? [] : [record["request"] as Received]));
+  const received = async (): Promise<Received[]> =>
+    (await server.records()).flatMap((record) =>
+      record["request"] === undefined ? [] : [record["request"] as Received],
+    );
   return {
     url: `https://${server.host}:${server.port}`,
     port: server.port,
     authority: authority.certificate,
-    lastRequest: () => received().at(-1),
-    requests: () => received().length,
-    clients: () =>
-      server.records().flatMap((record) => (typeof record["client"] === "string" ? [record["client"]] : [])),
+    lastRequest: async () => (await received()).at(-1),
+    requests: async () => (await received()).length,
+    clients: async () =>
+      (await server.records()).flatMap((record) =>
+        typeof record["client"] === "string" ? [record["client"]] : [],
+      ),
     close: async () => {
       await server.container.stop();
     },

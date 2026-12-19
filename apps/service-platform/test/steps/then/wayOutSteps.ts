@@ -24,25 +24,25 @@ Then("the way out refuses each of these URLs:", async function (this: PlatformWo
   );
 });
 
-Then("the customer's server received no request", function (this: PlatformWorld) {
+Then("the customer's server received no request", async function (this: PlatformWorld) {
   ok(this.targetServer, "The scenario has no server of a customer.");
-  deepEqual(this.targetServer.requests(), []);
+  deepEqual(await this.targetServer.requests(), []);
 });
 
-Then("the customer's server received {int} request(s)", function (this: PlatformWorld, count: number) {
-  equal(this.targetServer?.requests().length, count);
+Then("the customer's server received {int} request(s)", async function (this: PlatformWorld, count: number) {
+  equal((await this.targetServer?.requests())?.length, count);
 });
 
-Then("the customer's server received no header {string}", function (this: PlatformWorld, name: string) {
-  const [first] = this.targetServer?.requests() ?? [];
+Then("the customer's server received no header {string}", async function (this: PlatformWorld, name: string) {
+  const [first] = (await this.targetServer?.requests()) ?? [];
   ok(first, "The customer's server received no request.");
   equal(first.headers[name], undefined);
 });
 
 Then(
   "the customer's server received the client certificate of {string}",
-  function (this: PlatformWorld, tenant: string) {
-    const [first] = this.targetServer?.requests() ?? [];
+  async function (this: PlatformWorld, tenant: string) {
+    const [first] = (await this.targetServer?.requests()) ?? [];
     equal(first?.clientName, `tenant ${requireTenant(this, tenant).id}`);
   },
 );
@@ -51,7 +51,7 @@ Then(
   "the customer's server receives a signed delivery at {string}",
   async function (this: PlatformWorld, path: string) {
     const delivery = await waitUntil(
-      async () => this.targetServer?.requests().find((request) => request.path === path),
+      async () => (await this.targetServer?.requests())?.find((request) => request.path === path),
       { timeoutMs: 15_000, description: `a delivery at ${path}` },
     );
     ok(delivery.headers["webhook-signature"], "The delivery has no signature.");

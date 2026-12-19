@@ -31,9 +31,11 @@ Feature: Generate new recovery codes for an authenticator app
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @replica
   @operation:regenerateRecoveryCodesMfaFactor:403
   Scenario: New recovery codes need a recently confirmed session
-    Given 6 seconds pass
+    Given the service runs with the setting "platform.durations.reauthentication" set to "5s"
+    And 6 seconds pass
     When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
     Then the response status is 403
     And the response is the error "reauthentication_required"
