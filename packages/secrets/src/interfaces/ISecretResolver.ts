@@ -4,11 +4,11 @@ import type { ISecretReference } from "./ISecretReference.ts";
 import type { ISecretResolveContext } from "./ISecretResolveContext.ts";
 
 /**
- * Resolves secret references of every configured scheme, made by
- * `createSecretResolver`.
+ * Resolves secret references with the secret provider, made by
+ * `createSecretProviderClient`.
  */
 export interface ISecretResolver {
-  /** Resolves a parsed reference or its text with the provider of its scheme. */
+  /** Resolves a parsed reference or its text. */
   resolve(
     reference: ISecretReference | string,
     context: ISecretResolveContext,

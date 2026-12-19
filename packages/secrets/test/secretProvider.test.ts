@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import document from "@fundusstack/secrets/secretProvider.v1.json" with { type: "json" };
 import {
   createSecretProviderClient as createSecretProviderClientResult,
+  type ISecretReference,
   parseSecretReference,
   secretProviderSchema,
 } from "@fundusstack/secrets";
@@ -89,10 +90,22 @@ describe("createSecretProviderClient", () => {
 
   it("sends nothing but a well-formed vault reference", async () => {
     const before = provider.resolutions.length;
-    for (const reference of ["plain-secret", "azkv://fundus-kv/token", "vault://kv/../other#token"]) {
+    for (const reference of ["plain-secret", "other://fundus-kv/token", "vault://kv/../other#token"]) {
       await expect(failureOf(provider.address, reference)).resolves.toMatchObject({
         code: "invalid_secret_reference",
       });
+    }
+    const client = createSecretProviderClient({ address: provider.address, token, timeout: 1000 });
+    for (const reference of [
+      { scheme: "vault", mount: "kv", path: "", field: "key" },
+      { scheme: "vault", mount: "kv", path: "../other", field: "key" },
+      { scheme: "vault", mount: "kv", path: "app", field: "key?x=1" },
+      { scheme: "vault", mount: "kv", path: "app", field: "key", version: 0 },
+      { scheme: "vault", mount: "kv", path: "app", field: "key", version: 1.5 },
+    ]) {
+      await expect(
+        client.resolve(reference as unknown as ISecretReference, { tenantId: "ten_a" }),
+      ).rejects.toMatchObject({ code: "invalid_secret_reference" });
     }
     expect(provider.resolutions).toHaveLength(before);
   });
@@ -176,7 +189,7 @@ describe("secret provider configuration and contract", () => {
     for (const reference of [REFERENCE, "vault://secret/mcp/github?version=3#token"]) {
       expect(grammar.test(reference)).toBe(true);
     }
-    for (const reference of ["azkv://kv/secret", "vault://secret#token", "vault://secret/mcp/github"]) {
+    for (const reference of ["other://kv/secret", "vault://secret#token", "vault://secret/mcp/github"]) {
       expect(grammar.test(reference)).toBe(false);
     }
   });

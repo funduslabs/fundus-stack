@@ -1,4 +1,4 @@
-import { formatSecretReference } from "@fundusstack/secrets";
+import { formatAzureKeyVaultReference } from "./formatAzureKeyVaultReference.ts";
 import { azureClouds } from "./azureClouds.ts";
 import { getFromKeyVault } from "./getFromKeyVault.ts";
 import type { AzureKeyVaultProviderContext } from "./interfaces/AzureKeyVaultProviderContext.ts";
@@ -21,7 +21,7 @@ export async function readKeyVaultSecret(
   provider: AzureKeyVaultProviderContext,
   { reference, vault, context }: ReadSecretInput,
 ): Promise<KeyVaultSecret> {
-  const subject = formatSecretReference(reference);
+  const subject = formatAzureKeyVaultReference(reference);
   const key = `${context.tenantId}\u0000${reference.vault.toLowerCase()}\u0000${reference.secret.toLowerCase()}\u0000${reference.version ?? ""}`;
   const cached = provider.cache.get(key);
   if (cached !== undefined) return cached;

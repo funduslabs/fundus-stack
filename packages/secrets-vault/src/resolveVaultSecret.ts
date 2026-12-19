@@ -1,13 +1,13 @@
 import {
   formatSecretReference,
   parseSecretReference,
-  type IResolvedSecret,
+  type ISecretReference,
   type ISecretResolveContext,
-  type IVaultSecretReference,
 } from "@fundusstack/secrets";
 import { authorizePath } from "./authorizePath.ts";
 import { fieldOf } from "./fieldOf.ts";
 import type { VaultProviderContext } from "./interfaces/VaultProviderContext.ts";
+import type { VaultResolvedSecret } from "./interfaces/VaultResolvedSecret.ts";
 import { issueDynamicSecret } from "./issueDynamicSecret.ts";
 import { malformedReference } from "./malformedReference.ts";
 import { readKvSecret } from "./readKvSecret.ts";
@@ -22,9 +22,9 @@ import { revokeVaultLease } from "./revokeVaultLease.ts";
  */
 export async function resolveVaultSecret(
   provider: VaultProviderContext,
-  input: IVaultSecretReference,
+  input: ISecretReference,
   context: ISecretResolveContext,
-): Promise<IResolvedSecret> {
+): Promise<VaultResolvedSecret> {
   const reference = parseSecretReference(formatSecretReference(input));
   if (reference?.scheme !== "vault") throw malformedReference("The secret reference is malformed.");
   const subject = formatSecretReference(reference);

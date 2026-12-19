@@ -6,6 +6,7 @@ export type { RevokeLeaseInput } from "./interfaces/RevokeLeaseInput.ts";
 export type { VaultAuthConfig } from "./interfaces/VaultAuthConfig.ts";
 export type { VaultConfig } from "./interfaces/VaultConfig.ts";
 export type { VaultLease } from "./interfaces/VaultLease.ts";
+export type { VaultResolvedSecret } from "./interfaces/VaultResolvedSecret.ts";
 export type { VaultMountConfig } from "./interfaces/VaultMountConfig.ts";
 export type { VaultSecretProvider } from "./interfaces/VaultSecretProvider.ts";
 export { vaultConfigSchema } from "./vaultConfigSchema.ts";

@@ -1,7 +1,7 @@
 import {
   formatSecretReference,
+  type ISecretReference,
   type ISecretResolveContext,
-  type IVaultSecretReference,
 } from "@fundusstack/secrets";
 import { z } from "zod";
 import { encodeVaultPath } from "./encodeVaultPath.ts";
@@ -28,7 +28,7 @@ const kvResponseSchema = z.object({
  */
 export async function readKvSecret(
   provider: VaultProviderContext,
-  reference: IVaultSecretReference,
+  reference: ISecretReference,
   context: ISecretResolveContext,
 ): Promise<KvSecret> {
   const subject = formatSecretReference(reference);

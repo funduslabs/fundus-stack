@@ -7,30 +7,27 @@ references and resolved at runtime, and logs never show a secret, and people con
 Every function and every method of a returned object that can fail returns an `IResult` of `@fundusstack/core`
 (a `Promise` of one when it is asynchronous) and never throws: check `isOk` before using the value. The `cause`
 of an error holds what used to be its `details`, e.g. the OAuth error code; it is logged, never sent to a client.
-A `ISecretProvider` is the exception: its `resolve` may reject, and `createSecretResolver` turns that into an error.
 
-| Export                        | Purpose                                                                                                                                                                                                                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `IKeyRing`                                                                                                                                                                                                             |
-| `createKeyRing`               | The same from code; `invalid_config` for a bad key id, key or active key                                                                                                                                                                                                                                |
-| `createDataKeys`              | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                                                            |
-| `keyManagementSchema`         | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                                                                      |
-| `generateDataKey`             | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                                                                   |
-| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                                                                          |
-| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                                                                          |
-| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                                                                               |
-| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                                                                              |
-| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else                                                                                                                                                                                 |
-| `formatSecretReference`       | A `ISecretReference` back to its text                                                                                                                                                                                                                                                                   |
-| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                                                                |
-| `ISecretProvider`             | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                                                                                                                           |
-| `createSecretResolver`        | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                                                                                                                     |
-| `createSecretProviderClient`  | `ISecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                                                             |
-| `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`                                                                                                                                                                                                                                                   |
-| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                                                               |
-| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                                                                 |
-| Types                         | `IKeyRing`, `IKeyRingConfig`, `IKeyManagement` (and its configs), `IDataKeys`, `IDataKeyStore`, `IStoredDataKey`, `IAssociatedData`, `ISecretReference` (`IVaultSecretReference`, `IAzureKeyVaultSecretReference`), `ISecretScheme`, `IResolvedSecret`, `ISecretResolver`, `IAnySecretProvider`, inputs |
-| OAuth types                   | `IOAuthConnectionClient`, `IOAuthConnectionClientConfig`, `IOAuthTarget`, `IOAuthClientCredentials`, `IOAuthClientAuthMethod`, `IOAuthGrant`, `IOAuthGrantOwner`, `IConnectionRow`, `IAuthorizationRequest`, `IAuthorizationState`, `IRevokeGrantResult`, inputs                                        |
+| Export                        | Purpose                                                                                                                                                                                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `IKeyRing`                                                                                                                                                                      |
+| `createKeyRing`               | The same from code; `invalid_config` for a bad key id, key or active key                                                                                                                                                                                         |
+| `createDataKeys`              | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                     |
+| `keyManagementSchema`         | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                               |
+| `generateDataKey`             | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                            |
+| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                                   |
+| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                                   |
+| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                                        |
+| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                                       |
+| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>`; `undefined` for anything else                                                                                                                                                                                    |
+| `formatSecretReference`       | A `ISecretReference` back to its text                                                                                                                                                                                                                            |
+| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                         |
+| `createSecretProviderClient`  | `ISecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                      |
+| `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`                                                                                                                                                                                                            |
+| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                        |
+| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                          |
+| Types                         | `IKeyRing`, `IKeyRingConfig`, `IKeyManagement` (and its configs), `IDataKeys`, `IDataKeyStore`, `IStoredDataKey`, `IAssociatedData`, `ISecretReference`, `IResolvedSecret`, `ISecretResolver`, `ISecretResolveContext`, inputs                                   |
+| OAuth types                   | `IOAuthConnectionClient`, `IOAuthConnectionClientConfig`, `IOAuthTarget`, `IOAuthClientCredentials`, `IOAuthClientAuthMethod`, `IOAuthGrant`, `IOAuthGrantOwner`, `IConnectionRow`, `IAuthorizationRequest`, `IAuthorizationState`, `IRevokeGrantResult`, inputs |
 
 ## Envelope encryption
 
@@ -143,23 +140,9 @@ Rotate a key long before it has encrypted 2³² values (random IVs).
 
 ## Secret references
 
-Configuration and records hold references, never values. A `ISecretProvider`
-per scheme resolves them at runtime (Vault and Azure Key Vault providers are
-separate modules: [`@fundusstack/secrets-vault`](../secrets-vault/README.md) and
-[`@fundusstack/secrets-azure-key-vault`](../secrets-azure-key-vault/README.md)).
-A Vault reference may pin a KV v2 version: `vault://secret/mcp/github?version=3#token`.
-
-```ts
-const resolver = createSecretResolver([vaultProvider, azureKeyVaultProvider]);
-if (!resolver.isOk) return resolver; // two providers for one scheme
-const resolved = await resolver.value.resolve("vault://secret/mcp/github#token", { tenantId });
-if (!resolved.isOk) return resolved;
-const { value, expiresAt, lease } = resolved.value;
-```
-
-Providers get the `tenantId` so they can use the tenant's credentials and
-refuse references outside what the tenant may read. `expiresAt` and `lease`
-tell the caller when to resolve or renew again.
+Configuration and records hold references, never values. A reference names a field of a secret in the vault of
+the tenant, optionally pinned to a version: `vault://secret/mcp/github?version=3#token`. Only the secret provider
+resolves it at runtime (next section); this package reads no vault itself.
 
 ## Secret provider
 
@@ -176,7 +159,7 @@ const resolver = createSecretProviderClient({
   ...config.secretProvider, // address, timeout
   token: ({ tenantId }) => serviceTokenFor(tenantId), // the service's own token
 });
-if (!resolver.isOk) return resolver; // secret_provider_missing
+if (!resolver.isOk) return resolver; // invalid_config: an unusable address
 const resolved = await resolver.value.resolve("vault://kv/jira#token", { tenantId });
 ```
 
