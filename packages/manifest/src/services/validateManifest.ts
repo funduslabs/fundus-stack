@@ -10,6 +10,9 @@ import { manifestSchema } from "../schemas/manifestSchema.ts";
  * every default applied; otherwise a `FundusError` (`invalid_manifest`,
  * status 422) that lists every problem with its location in
  * `details.problems`. Never throws for a parsed JSON value.
+ *
+ * @param value - The value to check, typically the parsed JSON body of `fundus-manifest`.
+ * @returns The manifest with every default applied, or `invalid_manifest` with the problems in `details.problems`.
  */
 export function validateManifest(value: unknown): IResult<IFundusManifest, FundusError> {
   if (new TextEncoder().encode(JSON.stringify(value) ?? "").length > MANIFEST_MAX_BYTES) {

@@ -5,12 +5,16 @@ const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 const RANGE_PATTERN = /^(?:([1-9]\d*)\.x|\^(0|[1-9]\d*)\.(0|[1-9]\d*))$/u;
 
 /**
- * Whether a version satisfies a range of the manifest (ADR G-0016 §5.4),
+ * Whether a version satisfies a range of the manifest,
  * as `requiredPlatformVersion` or the `targetVersion` of a slot fill:
  * `<major>.x` matches every version of that major (from 1);
  * `^<major>.<minor>` matches that major from that minor on, and for major
  * 0 that minor alone, as npm semver reads it. A prerelease version, or a
  * range or version of another form, never matches.
+ *
+ * @param range - The range of the manifest, `<major>.x` or `^<major>.<minor>`.
+ * @param version - The release version to test, `<major>.<minor>.<patch>`.
+ * @returns `true` when the version lies in the range, `false` otherwise, also for a malformed range or version.
  */
 export function satisfiesVersionRange(range: string, version: string): boolean {
   const parsedVersion = VERSION_PATTERN.exec(version);

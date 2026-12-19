@@ -100,6 +100,6 @@ export const manifestObjectSchema: z.ZodObject<
   schema: z.string().default(""),
   /** Which events are notifications, with their templates. */
   notifications: z.array(notificationSchema).default([]),
-  /** Paths below `/api/<slug>` served as OAuth protected resources (ADR G-0012 §7.3). */
+  /** Paths below `/api/<slug>` served as OAuth protected resources. */
   oauthResources: z.array(oauthResourceSchema).default([]),
 });
