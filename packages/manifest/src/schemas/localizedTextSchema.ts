@@ -7,9 +7,12 @@ const LANGUAGE_PATTERN = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u;
 const NOT_PLAIN_PATTERN = /[\p{Cc}<]/u;
 
 /**
- * A localized text (ADR G-0016 §6): an object with at least `en` and `de`,
+ * A localized text: an object with at least `en` and `de`,
  * keyed by language tag, each plain text of 1 to `maxLength` characters
  * without control characters or markup.
+ *
+ * @param maxLength - The most characters one language's text may have.
+ * @returns The zod schema of the localized text.
  */
 export function localizedTextSchema(maxLength: number): z.ZodObject<
   {
