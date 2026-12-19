@@ -8,6 +8,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * The status of a webhook subscription of the transaction's tenant, read
  * with a share lock: a change that holds the subscription (a disable in
  * progress) is waited for, so the status is the committed one.
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The subscription whose status is read.
+ * @returns The status, or `undefined` when the subscription is gone.
  */
 export async function readSubscriptionStatus(
   transaction: ITenantTransaction,

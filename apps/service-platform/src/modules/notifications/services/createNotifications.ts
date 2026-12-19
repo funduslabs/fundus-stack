@@ -19,6 +19,10 @@ import { receiversOf } from "./receiversOf.ts";
  * enabled for the tenant, stores one notification for every user of the
  * event's `audience` (none for an event about the work of operators), with the link to what it is about, and announces each new one on the realtime channel. This
  * is the only way a notification is created.
+ *
+ * @param context - The context of the consumer.
+ * @param input - The event and how to find the notification template of its type.
+ * @returns `ok`, or the error of finding the receivers so the outbox retries.
  */
 export async function createNotifications(
   context: IWorkContext,

@@ -11,6 +11,10 @@ import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
  * Outbox consumer of `platform.service_account.deleted`: the customer service
  * the account belonged to has none any more, the account's right to deliver
  * events is deleted and `platform.customer_service.updated` is emitted.
+ *
+ * @param context - The context of the consumer's work.
+ * @param event - The event from the outbox; other types and an unusable account id are skipped.
+ * @returns `ok` once handled or skipped, or the error of the transaction, so the event is retried.
  */
 export const unlinkDeletedServiceAccount: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.service_account.deleted") return ok(undefined);

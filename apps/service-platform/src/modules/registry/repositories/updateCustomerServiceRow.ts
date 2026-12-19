@@ -11,6 +11,10 @@ import { registryCustomerService } from "../../../tables/registryCustomerService
  * Writes changes to a customer service of the transaction's tenant and sets
  * `updated_at`. Returns the service as stored; a row that is
  * gone is `500` `internal`, as the caller locked it before.
+ *
+ * @param transaction - The transaction of the tenant that owns the service.
+ * @param input - The id of the customer service and the columns to set.
+ * @returns The service as stored, or `internal` when its row is gone.
  */
 export async function updateCustomerServiceRow(
   transaction: ITenantTransaction,

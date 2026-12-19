@@ -23,13 +23,13 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 import { useProductRegistryStore } from "../../../clients/useProductRegistryStore.ts";
 
 /**
- * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3),
+ * Registers the configured products,
  * one replica at a time under an advisory lock: forgets products no
  * longer configured, reads every manifest, keeps the last fitting
  * manifest of a product that is unreachable (it stays in use,
  * `registeredOutcomeOf`) or no longer fits (so its permissions and
  * definitions stay) unless it no longer validates or its SpiceDB
- * fragment breaks the rules checked now (ADR G-0011 §7.4.6), composes and
+ * fragment breaks the rules checked now, composes and
  * writes the SpiceDB schema, stores the outcome and makes it the registry
  * of this replica. Runs at start and every `durations.manifestRefresh`.
  * A failure rolls the rows back.

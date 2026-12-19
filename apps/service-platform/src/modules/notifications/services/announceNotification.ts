@@ -8,6 +8,9 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
  * The message is for the realtime channel only, which may lose events: it is
  * no event of the outbox, so no webhook receives it, and the client reads the
  * notification through the API. A failure is logged and dropped.
+ *
+ * @param context - The context of the work, used for logging.
+ * @param notification - The new notification; only its id reaches the stream.
  */
 export async function announceNotification(
   context: IWorkContext,

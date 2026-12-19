@@ -10,6 +10,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `succeeded`, or `failed` with the next attempt after the backoff, or
  * `dead` after `webhooks.maxAttempts`, which is logged as an error for
  * the operator. A replica whose claim was taken over records and logs nothing.
+ *
+ * @param context - The context of the worker's round, used for the transaction and logging.
+ * @param input - The claimed delivery, the token of the claim and the outcome of the attempt.
  */
 export async function recordInternalAttemptResult(
   context: IWorkContext,

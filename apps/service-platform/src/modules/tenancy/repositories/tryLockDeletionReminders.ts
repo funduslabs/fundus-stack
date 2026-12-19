@@ -4,6 +4,9 @@ import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransact
 /**
  * Takes the lock of the reminders until the transaction ends, so one replica
  * sends them; `false` when another holds it.
+ *
+ * @param database - The transaction that holds the advisory lock until it ends.
+ * @returns Whether this transaction got the lock.
  */
 export async function tryLockDeletionReminders(database: IPlatformTransaction): Promise<boolean> {
   const [row] = await database.execute<{ isLocked: boolean }>(

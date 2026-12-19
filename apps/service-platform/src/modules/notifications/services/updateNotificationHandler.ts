@@ -5,7 +5,13 @@ import type { IUpdateNotificationRequest } from "../interfaces/IUpdateNotificati
 import { toNotificationResource } from "./toNotificationResource.ts";
 import { updateNotification } from "./updateNotification.ts";
 
-/** `PATCH /auth/notifications/{id}`: marks one of the caller's own notifications as read or unread. */
+/**
+ * `PATCH /auth/notifications/{id}`: marks one of the caller's own notifications as read or unread.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param input - The validated request: the id, the `If-Match` and the document with `isRead`.
+ * @returns `200` with the changed resource, or the error of the change.
+ */
 export async function updateNotificationHandler(
   context: IRequestContext,
   input: IUpdateNotificationRequest,

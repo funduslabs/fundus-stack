@@ -12,6 +12,10 @@ import { readGatewayRoute } from "./readGatewayRoute.ts";
 
 /**
  * `GET /gateway-routes/{id}`: one gateway route of the calling service.
+ *
+ * @param context - The request's context: the calling service, tenant and logger.
+ * @param input - The validated request with the route's id and sparse fieldsets.
+ * @returns The `200` with the route and its `ETag`, or the error of the lookup, e.g. `not_found`.
  */
 export async function getGatewayRouteHandler(
   context: IRequestContext,

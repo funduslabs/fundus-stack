@@ -8,6 +8,10 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * subscriber in the transaction's tenant, due at once. Returns `undefined` when the event
  * was scheduled for it already (not for redeliveries), so working off an
  * event again schedules nothing twice.
+ *
+ * @param transaction - The transaction of the event's tenant.
+ * @param input - The id, the event and its subscription or internal subscriber.
+ * @returns The scheduled delivery, or `undefined` when it was scheduled before.
  */
 export async function insertWebhookDelivery(
   transaction: ITenantTransaction,

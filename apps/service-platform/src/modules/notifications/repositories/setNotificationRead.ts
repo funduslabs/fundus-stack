@@ -3,7 +3,12 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { INotification } from "../interfaces/INotification.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
-/** Marks a notification of the transaction's tenant as read or unread. */
+/**
+ * Marks a notification of the transaction's tenant as read or unread.
+ *
+ * @param transaction - The transaction of the notification's tenant.
+ * @param notification - The notification's id and whether it is read now.
+ */
 export async function setNotificationRead(
   transaction: ITenantTransaction,
   notification: Pick<INotification, "id" | "isRead">,

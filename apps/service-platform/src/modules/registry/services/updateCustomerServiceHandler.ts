@@ -8,6 +8,10 @@ import { updateCustomerService } from "./updateCustomerService.ts";
 /**
  * `PATCH /organization/customer-services/{id}`: changes the URL, the
  * certificate authority or the status of a customer service.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with the service's id, the update document and its `If-Match`.
+ * @returns The `200` with the service as stored, or the error of the update, e.g. a stale `ETag`.
  */
 export async function updateCustomerServiceHandler(
   context: IRequestContext,

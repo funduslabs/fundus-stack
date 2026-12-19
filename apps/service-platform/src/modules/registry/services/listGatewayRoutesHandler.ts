@@ -13,6 +13,10 @@ import { listGatewayRoutes } from "./listGatewayRoutes.ts";
 
 /**
  * `GET /gateway-routes`: a page of the calling service's gateway routes.
+ *
+ * @param context - The request's context: the calling service, tenant and logger.
+ * @param input - The validated request with sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listGatewayRoutesHandler(
   context: IRequestContext,

@@ -8,6 +8,10 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
  * Finds a local module of one user of the transaction's tenant and locks it
  * until the transaction ends, so a change compares and writes the same
  * version. The module of another user is not found.
+ *
+ * @param transaction - The transaction of the tenant, which holds the lock.
+ * @param input - The id of the local module and the user it must belong to.
+ * @returns The locked module, or `undefined` when the user has none with this id.
  */
 export async function lockLocalModule(
   transaction: ITenantTransaction,

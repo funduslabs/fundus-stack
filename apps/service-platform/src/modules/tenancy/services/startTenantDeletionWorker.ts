@@ -13,6 +13,10 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * `durations.tenantDeletionPoll` it deletes the tenants `being_deleted` whose
  * services all confirmed (`deleteConfirmedTenant`). A tenant that fails is
  * logged and tried again; it holds back no other.
+ *
+ * @param context - The context of the work, whose logger the worker uses.
+ * @param input - The tables with tenant data in deletion order and the writes of access.
+ * @returns The running worker, which the caller stops on shutdown.
  */
 export function startTenantDeletionWorker(
   context: IWorkContext,

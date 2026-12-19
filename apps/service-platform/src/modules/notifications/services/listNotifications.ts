@@ -13,6 +13,10 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 /**
  * Lists the notifications of the signed-in user, never those of another
  * user, newest first by default, with the reader they are rendered for.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param query - The query of the request: the `isRead` filter, sort and page.
+ * @returns The page and the reader, or `403` for a principal that is no user.
  */
 export async function listNotifications(
   context: IRequestContext,

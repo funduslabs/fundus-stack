@@ -5,6 +5,9 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
 /**
  * Records that the final deletion of the transaction's tenant waits for these
  * services; a service recorded already stays as it is.
+ *
+ * @param transaction - The transaction of the tenant being deleted.
+ * @param services - The slugs of the services that must confirm; none is a no-op.
  */
 export async function insertDeletionConfirmations(
   transaction: ITenantTransaction,

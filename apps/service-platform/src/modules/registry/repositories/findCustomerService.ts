@@ -6,6 +6,10 @@ import { registryCustomerService } from "../../../tables/registryCustomerService
 
 /**
  * Finds a customer service of the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The id of the customer service.
+ * @returns The customer service, or `undefined` when the tenant has none with this id.
  */
 export async function findCustomerService(
   transaction: ITenantTransaction,

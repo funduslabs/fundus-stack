@@ -10,6 +10,9 @@ import type { IQueueEnabledRelationshipsArgs } from "../interfaces/IQueueEnabled
  * every product of `enabled` are written, those of every product of
  * `disabled` are deleted. The caller holds `lockTenantProducts`, so the
  * queue follows the rows.
+ *
+ * @param transaction - The caller's transaction of the tenant, which writes to the outbox.
+ * @param input - The slugs of the enabled products and of the disabled ones.
  */
 export async function queueEnabledRelationships(
   transaction: ITenantTransaction,

@@ -10,6 +10,10 @@ import type { INotificationReader } from "../interfaces/INotificationReader.ts";
  * The signed-in user, taken from the session alone and never from the path,
  * query or body, and the language they read in: theirs, else the
  * organization's default. `403` `forbidden` for any other principal.
+ *
+ * @param context - The context of the request, whose session names the user.
+ * @param transaction - The transaction of the tenant, used to read the user's locale.
+ * @returns The user id and language, or `forbidden`.
  */
 export async function notificationReaderOf(
   context: IRequestContext,

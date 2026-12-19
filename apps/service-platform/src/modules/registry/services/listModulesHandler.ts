@@ -14,6 +14,10 @@ import { listModules } from "./listModules.ts";
 /**
  * `GET /organization/modules`: the modules of the organization's user
  * interface in the order the host loads them.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listModulesHandler(
   context: IRequestContext,

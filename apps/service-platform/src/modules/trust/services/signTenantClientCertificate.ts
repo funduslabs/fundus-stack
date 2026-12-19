@@ -12,6 +12,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `urn:fundus:tenant:<id>` whatever the request says, valid for
  * `durations.tenantClientCertificate`. The key stays with the gateway.
  * `400` `invalid_request` for a request that is not a signed ECDSA P-256 request.
+ *
+ * @param context - The context of the work, used to reach the tenant's authority.
+ * @param input - The tenant and the gateway's PEM certificate signing request.
+ * @returns The signed PEM certificate, or `invalid_request` or the error of the authority.
  */
 export async function signTenantClientCertificate(
   context: IWorkContext,

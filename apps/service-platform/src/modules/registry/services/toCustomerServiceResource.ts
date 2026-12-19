@@ -3,6 +3,9 @@ import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 
 /**
  * Turns a customer service into its `customer-services` resource.
+ *
+ * @param customerService - The customer service as stored.
+ * @returns The `customer-services` resource.
  */
 export function toCustomerServiceResource(customerService: ICustomerService): IJsonApiResource {
   return {

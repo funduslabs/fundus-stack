@@ -8,6 +8,9 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * subscription is disabled or its internal subscriber is no longer
  * configured, and releases the worker's claim. Nothing changes when another
  * claim holds the delivery by now.
+ *
+ * @param transaction - The transaction of the delivery's tenant.
+ * @param input - The delivery, the token of the worker's claim and why no attempt is made.
  */
 export async function markDeliveryDead(
   transaction: ITenantTransaction,

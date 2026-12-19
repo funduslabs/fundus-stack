@@ -13,6 +13,9 @@ const PRODUCT_SUBJECTS = [
  * `principal` of each known product, and every user a `person` of it,
  * which a tenant reaches while it has the product enabled through
  * `enabled_<namespace>`.
+ *
+ * @param products - Every configured product; those without a known manifest are skipped.
+ * @returns The `touch` updates of those relationships.
  */
 export function toProductPrincipalUpdates(products: readonly IRegisteredProduct[]): IRelationshipUpdate[] {
   return products

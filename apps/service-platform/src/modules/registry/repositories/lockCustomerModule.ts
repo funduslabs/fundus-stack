@@ -7,6 +7,10 @@ import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
 /**
  * Finds a customer module of the transaction's tenant and locks it until
  * the transaction ends, so a change compares and writes the same version.
+ *
+ * @param transaction - The transaction of the tenant, which holds the lock.
+ * @param input - The id of the customer module.
+ * @returns The locked module, or `undefined` when the tenant has none with this id.
  */
 export async function lockCustomerModule(
   transaction: ITenantTransaction,

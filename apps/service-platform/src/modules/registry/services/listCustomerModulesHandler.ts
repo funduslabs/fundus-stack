@@ -13,6 +13,10 @@ import { listCustomerModules } from "./listCustomerModules.ts";
 
 /**
  * `GET /organization/customer-modules`: a page of the organization's customer modules.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with filters, sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listCustomerModulesHandler(
   context: IRequestContext,

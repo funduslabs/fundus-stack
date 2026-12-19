@@ -4,6 +4,9 @@ import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
  * Stores the outcome of reading a product's manifest, replacing the earlier one.
+ *
+ * @param transaction - The registry transaction to write in.
+ * @param input - The product's slug, status, reason and manifest to store.
  */
 export async function storeProduct(transaction: IRegistryTransaction, input: IStoredProduct): Promise<void> {
   await transaction.database

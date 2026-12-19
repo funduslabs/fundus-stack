@@ -21,6 +21,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * that dies leaves its deliveries to the others once the lease ends. Each
  * claim gets a new token, so a replica whose lease ran out cannot record
  * over the claim of another.
+ *
+ * @param input - The most deliveries to claim in this round.
+ * @returns The claimed deliveries with their claim token.
  */
 export async function claimDueDeliveries(input: IClaimDueDeliveriesArgs): Promise<IClaimedDelivery[]> {
   const leaseMs = usePlatformConfig().durations.webhookTimeout * 2;

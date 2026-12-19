@@ -15,6 +15,9 @@ import { insertTenant } from "../repositories/insertTenant.ts";
  * setup (`completeTenantSetup`) and mails the invitation after the commit;
  * the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
  * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
+ *
+ * @param input - The transaction, the actor, the new tenant, its owner's address and the steps of the other modules.
+ * @returns The tenant with its owner's invitation, `undefined` on a taken slug or address, or the error of a step.
  */
 export async function insertTenantWithOwner(
   input: IInsertTenantWithOwnerArgs,

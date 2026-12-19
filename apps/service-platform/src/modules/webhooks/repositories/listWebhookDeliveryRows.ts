@@ -11,6 +11,10 @@ import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
  * Reads the kept deliveries to subscriptions of the transaction's tenant (not those to
  * internal subscribers, which tenants never see) that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the deliveries' tenant.
+ * @param input - The filters, sort order, cursor and page size.
+ * @returns The rows of the page, in the sort order.
  */
 export async function listWebhookDeliveryRows(
   transaction: ITenantTransaction,

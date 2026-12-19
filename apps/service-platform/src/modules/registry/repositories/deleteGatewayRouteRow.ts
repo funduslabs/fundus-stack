@@ -4,6 +4,9 @@ import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
 
 /**
  * Deletes a gateway route of the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant that owns the route.
+ * @param input - The id of the gateway route to delete.
  */
 export async function deleteGatewayRouteRow(
   transaction: ITenantTransaction,

@@ -6,6 +6,10 @@ import type { ITenantModule } from "../interfaces/ITenantModule.ts";
  * id, what the administration shows and the position in the list. The
  * address of the module's server is not part of it; the browser loads the
  * module only through the module proxy.
+ *
+ * @param module - The module of the tenant's module list.
+ * @param position - Its place in the list, from the start.
+ * @returns The `modules` resource.
  */
 export function toModuleResource(module: ITenantModule, position: number): IJsonApiResource {
   return {

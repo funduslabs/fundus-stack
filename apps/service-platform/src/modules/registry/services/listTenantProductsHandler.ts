@@ -17,6 +17,10 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
  * of the installation with whether each is enabled for the tenant and, for
  * the enabled ones, how many active users hold `<slug>.use` (operators). The
  * route has checked the tenant before.
+ *
+ * @param context - The request's context: the operator and logger.
+ * @param input - The validated request with the tenant's id, sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listTenantProductsHandler(
   context: IRequestContext,

@@ -5,10 +5,15 @@ import type { IFundusManifest } from "@fundusstack/manifest";
 
 /**
  * Why a valid manifest does not fit the configured product and this
- * platform, or `undefined` when it does (ADR G-0016 §6.1): its `slug`
- * must be the configured one, its `requiredPlatformVersion` must accept the platform's
- * version, and its SpiceDB fragment must follow ADR G-0011 §7.2 and §7.4.6
+ * platform, or `undefined` when it does: its `slug` must be the configured
+ * one, its `requiredPlatformVersion` must accept the platform's version, and
+ * its SpiceDB fragment must follow the rules for fragments
  * (`schemaFragmentProblemOf`).
+ *
+ * @param product - The configured product.
+ * @param manifest - The valid manifest that was read.
+ * @param platformVersion - The version of this platform.
+ * @returns Why the manifest does not fit, or `undefined` when it does.
  */
 export function manifestMismatchOf(
   product: IProductConfig,

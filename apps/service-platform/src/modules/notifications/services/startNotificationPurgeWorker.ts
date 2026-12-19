@@ -11,6 +11,9 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * tenant older than `durations.notificationRetention`, then waits
  * `durations.notificationPurge`. Every replica runs one; deleting the same
  * row twice does no harm.
+ *
+ * @param context - The context of the work, whose logger the worker uses.
+ * @returns The running worker, which the caller stops on shutdown.
  */
 export function startNotificationPurgeWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({

@@ -8,6 +8,10 @@ import { updateLocalModule } from "./updateLocalModule.ts";
 /**
  * `PATCH /auth/local-modules/{id}`: changes the address of a local module or
  * switches it on or off.
+ *
+ * @param context - The request's context: the calling user, tenant and logger.
+ * @param input - The validated request with the module's id, the update document and its `If-Match`.
+ * @returns The `200` with the module as stored, or the error of the update, e.g. a stale `ETag`.
  */
 export async function updateLocalModuleHandler(
   context: IRequestContext,

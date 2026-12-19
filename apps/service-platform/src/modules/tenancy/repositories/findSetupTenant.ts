@@ -7,6 +7,8 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
 /**
  * Finds the tenant that `platform.setup` created (`tenancy_tenant` has no
  * row-level security).
+ *
+ * @returns The tenant, or `undefined` when the setup created none or it was deleted.
  */
 export async function findSetupTenant(): Promise<ITenant | undefined> {
   const [tenant] = await useDatabase()

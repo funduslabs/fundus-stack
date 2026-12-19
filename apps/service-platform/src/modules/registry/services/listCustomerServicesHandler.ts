@@ -13,6 +13,10 @@ import { listCustomerServices } from "./listCustomerServices.ts";
 
 /**
  * `GET /organization/customer-services`: a page of the organization's customer services.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with filters, sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listCustomerServicesHandler(
   context: IRequestContext,

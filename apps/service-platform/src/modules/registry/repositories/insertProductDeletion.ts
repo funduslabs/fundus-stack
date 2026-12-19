@@ -10,6 +10,9 @@ import { registryProductDeletion } from "../../../tables/registryProductDeletion
  * product: it starts over, with no start of the final deletion and no
  * confirmation, so nothing is deleted less than 30 days after the latest
  * disabling.
+ *
+ * @param transaction - The transaction of the tenant that disabled the product.
+ * @param input - The slug of the disabled product.
  */
 export async function insertProductDeletion(
   transaction: ITenantTransaction,

@@ -9,7 +9,13 @@ import type { INotificationReader } from "../interfaces/INotificationReader.ts";
 import { findNotification } from "../repositories/findNotification.ts";
 import { notificationReaderOf } from "./notificationReaderOf.ts";
 
-/** A notification of the signed-in user; a missing one, or one of another user, is `404`. */
+/**
+ * A notification of the signed-in user; a missing one, or one of another user, is `404`.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param input - The id of the notification to read.
+ * @returns The notification and its reader, or `404` or `403`.
+ */
 export async function readNotification(
   context: IRequestContext,
   input: { readonly notificationId: string },

@@ -8,6 +8,10 @@ import type { ICreateEventRequest } from "../interfaces/ICreateEventRequest.ts";
 /**
  * `POST /events`: a service delivers an event; `201` the first time, `200`
  * for a retry of the same event.
+ *
+ * @param context - The context of the request, with the calling service and its tenant.
+ * @param input - The validated request: the event document and its `Idempotency-Key`.
+ * @returns The `events` resource with `201` or `200`, or the error of the intake.
  */
 export async function createEventHandler(
   context: IRequestContext,

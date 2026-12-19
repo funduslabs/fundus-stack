@@ -6,6 +6,9 @@ import { registryProductDeletion } from "../../../tables/registryProductDeletion
 /**
  * Every disabled product of the transaction's tenant whose data waits to be
  * deleted.
+ *
+ * @param transaction - The transaction of the tenant whose deletions are read.
+ * @returns The deletion records, in no particular order.
  */
 export function findProductDeletions(transaction: ITenantTransaction): Promise<IProductDeletion[]> {
   return transaction.database

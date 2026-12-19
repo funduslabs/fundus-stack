@@ -7,6 +7,10 @@ import { createCustomerService } from "./createCustomerService.ts";
 
 /**
  * `POST /organization/customer-services`: registers a customer service.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with the attributes and the service account of the new service.
+ * @returns The `201` with the new service, or the error of the registration, e.g. a taken slug.
  */
 export async function createCustomerServiceHandler(
   context: IRequestContext,

@@ -6,6 +6,9 @@ import { toTenantProductResource } from "./toTenantProductResource.ts";
 /**
  * The answer with one product of a tenant: the resource with the number of
  * its users and the `ETag` without it (`tenantProductEtagOf`).
+ *
+ * @param input - The HTTP status, the tenant, the product as it has it and the sparse fieldsets.
+ * @returns The operation result with the resource and the `ETag` header.
  */
 export function toTenantProductResult(input: {
   readonly status: number;

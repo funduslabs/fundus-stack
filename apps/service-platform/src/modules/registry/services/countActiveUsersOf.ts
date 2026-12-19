@@ -11,6 +11,10 @@ import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
  * users SpiceDB lists for the permission (`holdersOfProduct`) that are
  * active in the database. Never their names; it counts who may use the
  * product, not who did.
+ *
+ * @param context - The context of the work, for the database transaction.
+ * @param input - The tenant and the slug of the product.
+ * @returns The number of active users, or the error of asking SpiceDB.
  */
 export async function countActiveUsersOf(
   context: IWorkContext,

@@ -8,6 +8,10 @@ import { updateGatewayRoute } from "./updateGatewayRoute.ts";
 /**
  * `PATCH /gateway-routes/{id}`: changes the URL or the certificate
  * authority of a gateway route, or switches it on or off.
+ *
+ * @param context - The request's context: the calling service, tenant and logger.
+ * @param input - The validated request with the route's id, the update document and its `If-Match`.
+ * @returns The `200` with the route as stored, or the error of the update, e.g. a stale `ETag`.
  */
 export async function updateGatewayRouteHandler(
   context: IRequestContext,

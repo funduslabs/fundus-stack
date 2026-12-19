@@ -13,6 +13,10 @@ import { insertProductDeletion } from "../repositories/insertProductDeletion.ts"
  * deletion, no sooner than 30 days from now. It does not touch SpiceDB: the caller
  * holds `lockTenantProducts` and queues the deletion of the relationships
  * (`queueEnabledRelationships`).
+ *
+ * @param transaction - The transaction of the tenant to disable the product for.
+ * @param input - The slug of the product and who disables it.
+ * @returns Whether the product was enabled.
  */
 export async function disableProduct(
   transaction: ITenantTransaction,

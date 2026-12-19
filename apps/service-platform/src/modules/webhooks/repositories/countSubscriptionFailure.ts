@@ -6,6 +6,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 /**
  * Counts one more failed attempt in a row for a subscription and returns
  * the new count. `updated_at` stays: the count is no visible attribute.
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The subscription whose attempt failed.
+ * @returns The failed attempts in a row, this one included.
  */
 export async function countSubscriptionFailure(
   transaction: ITenantTransaction,

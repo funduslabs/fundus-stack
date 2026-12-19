@@ -6,6 +6,10 @@ import { findWebhookSubscriptionsByIds } from "../repositories/findWebhookSubscr
 
 /**
  * The subscriptions of deliveries as included resources, each once.
+ *
+ * @param context - The context of the request, passed on to the resource mapping.
+ * @param input - The open tenant transaction and the deliveries shown.
+ * @returns The `webhook-subscriptions` resources; deliveries to internal subscribers add none.
  */
 export async function includedSubscriptionsOf(
   context: IRequestContext,

@@ -14,6 +14,10 @@ import { readTenantAuthority } from "./readTenantAuthority.ts";
 /**
  * `GET /organization/certificate-authority`: the certificate of the
  * organization's authority, which its servers trust for the gateway.
+ *
+ * @param context - The context of the request, with its tenant and principal.
+ * @param input - The validated request, whose query may select sparse fieldsets.
+ * @returns `200` with the `certificate-authorities` resource, or the error of reading it.
  */
 export async function getCertificateAuthorityHandler(
   context: IRequestContext,

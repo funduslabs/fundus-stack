@@ -8,6 +8,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * Finds a webhook subscription of the transaction's tenant and locks it
  * until the transaction ends, so a change compares and writes the same
  * version and concurrent attempts count failures one after another.
+ *
+ * @param transaction - The transaction of the subscription's tenant, which holds the lock.
+ * @param input - The subscription to lock.
+ * @returns The subscription, or `undefined` when the tenant has none with that id.
  */
 export async function lockWebhookSubscription(
   transaction: ITenantTransaction,

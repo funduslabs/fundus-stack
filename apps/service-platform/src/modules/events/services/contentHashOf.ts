@@ -4,6 +4,9 @@ import type { IReceivedEventPayload } from "../interfaces/IReceivedEventPayload.
 /**
  * SHA-256 of a delivered event's content in a canonical form (object keys
  * sorted), so the same event delivered again hashes the same.
+ *
+ * @param payload - The content of the event as its producer delivered it.
+ * @returns The hash as lowercase hex.
  */
 export function contentHashOf(payload: IReceivedEventPayload): string {
   return createHash("sha256").update(canonical(payload)).digest("hex");

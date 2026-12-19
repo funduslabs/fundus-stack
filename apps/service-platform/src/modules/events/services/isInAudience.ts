@@ -10,6 +10,10 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
  * for `user`, a member of the team or its subteams for `team`, and whoever
  * SpiceDB grants the permission on the resource (`<type>:<id>`) for
  * `permission`. A check that fails counts as no, and is logged.
+ *
+ * @param context - The context of the stream's request, which names its principal.
+ * @param entry - One entry of the event's `audience`.
+ * @returns Whether the principal belongs to that entry.
  */
 export async function isInAudience(context: IRequestContext, entry: IEventAudience): Promise<boolean> {
   if (entry.kind === "tenant") return true;

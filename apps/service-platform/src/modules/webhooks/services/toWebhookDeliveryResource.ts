@@ -6,6 +6,10 @@ import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
  * Turns a delivery into its `webhook-deliveries` resource, linked to its
  * subscription and to the delivery it repeats. The event itself and the
  * error text are not shown.
+ *
+ * @param _context - The context of the request; unused, kept for the shape of resource mappers.
+ * @param delivery - The stored delivery.
+ * @returns The JSON:API resource of the delivery.
  */
 export function toWebhookDeliveryResource(
   _context: IRequestContext,

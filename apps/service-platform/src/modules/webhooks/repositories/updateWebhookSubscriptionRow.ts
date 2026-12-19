@@ -10,6 +10,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 /**
  * Writes changes to a subscription of the transaction's tenant and sets
  * `updated_at`. Returns the subscription as stored.
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The subscription and the columns to set.
+ * @returns The stored subscription, or `internal` when no row was updated.
  */
 export async function updateWebhookSubscriptionRow(
   transaction: ITenantTransaction,

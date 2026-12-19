@@ -5,6 +5,9 @@ import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.t
 
 /**
  * Every product enabled for the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant whose products are read.
+ * @returns The rows of the enabled products, in no particular order.
  */
 export function findEnabledProducts(transaction: ITenantTransaction): Promise<IEnabledProduct[]> {
   return transaction.database

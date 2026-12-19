@@ -6,6 +6,10 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
 /**
  * Stores a local module of the transaction's tenant; `undefined` when the
  * user has a local module with this slug.
+ *
+ * @param transaction - The transaction of the tenant the user belongs to.
+ * @param input - The columns of the new local module, its user among them.
+ * @returns The stored module, or `undefined` when the user's slug is taken.
  */
 export async function insertLocalModule(
   transaction: ITenantTransaction,

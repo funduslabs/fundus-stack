@@ -14,6 +14,9 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
  * private key. Needs `platform.view_directory` (else `404` for anyone
  * outside the organization, `403` for a member without it): the
  * certificate is public, whoever configures such a server needs it.
+ *
+ * @param context - The context of the request, with its tenant and principal.
+ * @returns The PEM certificate, or the error of the tenant, permission or creation check.
  */
 export async function readTenantAuthority(context: IRequestContext): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);

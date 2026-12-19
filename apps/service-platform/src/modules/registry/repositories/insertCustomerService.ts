@@ -6,6 +6,10 @@ import { registryCustomerService } from "../../../tables/registryCustomerService
 /**
  * Stores a customer service of the transaction's tenant; `undefined` when
  * the tenant has a service with this slug.
+ *
+ * @param transaction - The transaction of the tenant the service is stored for.
+ * @param input - The columns of the new customer service.
+ * @returns The stored service, or `undefined` when its slug is taken.
  */
 export async function insertCustomerService(
   transaction: ITenantTransaction,

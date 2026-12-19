@@ -11,6 +11,10 @@ import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
  * Writes changes to a gateway route of the transaction's tenant and sets
  * `updated_at`. Returns the route as stored; a row that is
  * gone is `500` `internal`, as the caller locked it before.
+ *
+ * @param transaction - The transaction of the tenant that owns the route.
+ * @param input - The id of the gateway route and the columns to set.
+ * @returns The route as stored, or `internal` when its row is gone.
  */
 export async function updateGatewayRouteRow(
   transaction: ITenantTransaction,

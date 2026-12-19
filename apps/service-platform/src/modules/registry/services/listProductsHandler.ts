@@ -15,6 +15,10 @@ import type { IListProductsRequest } from "../interfaces/IListProductsRequest.ts
 /**
  * `GET /organization/products`: a page of the products the caller may see,
  * each with whether it is enabled.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with sort, page and sparse fieldsets.
+ * @returns The `200` with the page and its links, or the error of the listing, e.g. a bad cursor.
  */
 export async function listProductsHandler(
   context: IRequestContext,

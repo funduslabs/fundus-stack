@@ -8,6 +8,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * Inserts a webhook subscription into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The columns of the new subscription, its encrypted secret included.
+ * @returns The stored subscription, or `internal` when no row came back.
  */
 export async function insertWebhookSubscription(
   transaction: ITenantTransaction,

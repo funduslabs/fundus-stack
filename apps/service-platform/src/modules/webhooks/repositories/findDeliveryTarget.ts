@@ -8,6 +8,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 /**
  * Finds a delivery of the transaction's tenant with its subscription, which
  * a delivery to an internal subscriber does not have.
+ *
+ * @param transaction - The transaction of the delivery's tenant.
+ * @param input - The delivery to find.
+ * @returns The delivery and its subscription, or `undefined` when the delivery is gone.
  */
 export async function findDeliveryTarget(
   transaction: ITenantTransaction,

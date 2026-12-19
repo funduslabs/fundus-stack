@@ -9,6 +9,10 @@ const ROWS_PER_INSERT = 1000;
 /**
  * Stores notifications and returns the new ones: a receiver who has one of
  * the event already keeps it, so an event handled twice notifies once.
+ *
+ * @param transaction - The transaction of the tenant the notifications belong to.
+ * @param notifications - The notifications to store, any number; they are inserted in chunks.
+ * @returns The notifications that were new, without those a receiver already had.
  */
 export async function insertNotifications(
   transaction: ITenantTransaction,

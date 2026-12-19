@@ -20,6 +20,10 @@ import { isProductEnabled } from "../../../services/isProductEnabled.ts";
  * platform and of the tenant's customer services are not of a product. The delivery worker (`startWebhookDeliveryWorker`) attempts them
  * beside the outbox, so a slow or failing endpoint holds back neither the
  * outbox nor other endpoints.
+ *
+ * @param context - The context of the consumer, used for the transaction.
+ * @param event - The event taken from the outbox.
+ * @returns Always `ok`.
  */
 export const scheduleWebhookDeliveries: IEventConsumer = async (context, event) => {
   if (isOperatorEvent(event)) return ok(undefined);
