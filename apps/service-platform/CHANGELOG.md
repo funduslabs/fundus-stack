@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.47.10
+
+### Patch Changes
+
+- 4f06cba: Document every parameter and return value of the exported functions and every property of the interfaces of the
+  identity module in JSDoc, and drop citations of old decisions from the comments. No change to the code.
+
 ## 0.47.9
 
 ### Patch Changes
