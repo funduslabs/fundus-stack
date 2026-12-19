@@ -23,13 +23,13 @@ const isBound = (expression: string | null): boolean =>
  * with `USING`.
  */
 export function policyProblemOf(policy: ITablePolicy): string | undefined {
-  const reads = ["ALL", "SELECT", "UPDATE", "DELETE"].includes(policy.command);
-  const writes = ["ALL", "INSERT", "UPDATE"].includes(policy.command);
-  if (reads && !isBound(policy.using)) {
+  const canRead = ["ALL", "SELECT", "UPDATE", "DELETE"].includes(policy.command);
+  const canWrite = ["ALL", "INSERT", "UPDATE"].includes(policy.command);
+  if (canRead && !isBound(policy.using)) {
     return `${policy.table}.${policy.name} reads rows not bound to the tenant (USING ${policy.using})`;
   }
   const check = policy.withCheck ?? policy.using;
-  if (writes && !isBound(check)) {
+  if (canWrite && !isBound(check)) {
     return `${policy.table}.${policy.name} writes rows not bound to the tenant (WITH CHECK ${check})`;
   }
   return undefined;
