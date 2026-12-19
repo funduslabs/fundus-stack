@@ -7,6 +7,10 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 /**
  * Finds a credential of a service account that is not revoked and locks it
  * until the transaction ends.
+ *
+ * @param transaction - The transaction of the tenant that holds the lock.
+ * @param input - The service account and the id of its credential.
+ * @returns The credential, or `undefined` when the account has no open one with this id.
  */
 export async function lockOpenCredential(
   transaction: ITenantTransaction,

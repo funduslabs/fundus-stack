@@ -6,6 +6,9 @@ import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts"
 /**
  * Sets the user's `isMfaEnabled` to whether an active authenticator app is
  * left, after one was removed.
+ *
+ * @param _context - The work context, unused.
+ * @param input - The tenant transaction and the id of the user.
  */
 export async function syncUserMfaEnabled(
   _context: IWorkContext,

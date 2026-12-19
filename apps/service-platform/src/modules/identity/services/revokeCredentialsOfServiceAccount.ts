@@ -20,6 +20,10 @@ const REASONS: Readonly<Record<string, string>> = {
  * Authentication refuses them already while the account is suspended,
  * expired or gone; this makes the end permanent, so a reactivated account
  * needs new credentials. Credentials created later stay.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored, or the error of the transaction.
  */
 export const revokeCredentialsOfServiceAccount: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];

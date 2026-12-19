@@ -6,6 +6,10 @@ import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /**
  * Reads the delegation of a user to a service, expired or not.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The user who delegated and the service delegated to.
+ * @returns The delegation, or `undefined` when the user has none for the service.
  */
 export async function findDelegation(
   transaction: ITenantTransaction,

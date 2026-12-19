@@ -27,7 +27,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * `mfa_enrollment_required` and returns its `otpauth://` URI once. The
  * app becomes active when `verify-mfa` accepts its first code. Enrolling
  * again (after a reload) replaces the sign-in's pending app, so no
- * pending app is left behind (ADR 0014 §6.4). Emits
+ * pending app is left behind. Emits
  * `platform.mfa_factor.created`, and `platform.mfa_factor.deleted` for a replaced app.
  *
  * @param context - The context of the request.

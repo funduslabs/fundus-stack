@@ -6,6 +6,10 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
  * Finds an application of the transaction's tenant by id.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The id of the application.
+ * @returns The application, or `undefined` when the tenant has none with this id.
  */
 export async function findApplication(
   transaction: ITenantTransaction,

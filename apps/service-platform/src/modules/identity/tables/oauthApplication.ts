@@ -6,7 +6,7 @@ import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPoli
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
- * The applications (OAuth clients) of a tenant (ADR G-0012 §7.4): what an
+ * The applications (OAuth clients) of a tenant: what an
  * application registered about itself at `/auth/oauth/register`, the hash
  * of its client secret (confidential clients only) and whether admins
  * blocked it. The id is the `client_id`.

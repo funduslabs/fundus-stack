@@ -12,6 +12,9 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * tenant and of the operators once they have been expired for
  * `durations.sessionRetention`, then waits `durations.sessionPurge`. Every
  * replica runs one; deleting the same row twice does no harm.
+ *
+ * @param context - The work context whose logger the worker reports to.
+ * @returns The running worker, to be stopped on shutdown.
  */
 export function startSessionPurgeWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({

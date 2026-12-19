@@ -3,6 +3,9 @@ import type { IDelegation } from "../interfaces/IDelegation.ts";
 
 /**
  * Turns a delegation into its `delegations` resource.
+ *
+ * @param delegation - The delegation to present.
+ * @returns The JSON:API resource.
  */
 export function toDelegationResource(delegation: IDelegation): IJsonApiResource {
   return {

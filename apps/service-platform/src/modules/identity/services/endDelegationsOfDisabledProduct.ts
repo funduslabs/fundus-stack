@@ -15,6 +15,10 @@ import { eventDataStringOf } from "./eventDataStringOf.ts";
  * an operator disables products, an event of an operator reaches only
  * internal subscribers, and the organization must see that its users'
  * delegations ended.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored.
  */
 export const endDelegationsOfDisabledProduct: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.product.disabled") return ok(undefined);

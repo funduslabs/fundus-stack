@@ -8,6 +8,10 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
 /**
  * Reads the consents of a user, of an application or of both, each with
  * its application.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The user, the application or both; an absent one matches every consent.
+ * @returns The consents with their applications, oldest first.
  */
 export async function listConsentRows(
   transaction: ITenantTransaction,

@@ -15,6 +15,10 @@ import { activePrincipalOf } from "./activePrincipalOf.ts";
  * service account that may still act. Returns that principal, or
  * `undefined`. Only the admission of such a call reads it; the receiver
  * itself verifies it again.
+ *
+ * @param context - The request context, whose origin the JWT is verified against and which records the caller.
+ * @param input - The tenant of the host, the presented JWT and the slug of the receiving service.
+ * @returns The principal, or `undefined` when the JWT does not authenticate.
  */
 export async function authenticateReceiverJwt(
   context: IRequestContext,

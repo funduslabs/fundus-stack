@@ -9,6 +9,10 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
  * Finds the access token of a bearer value in the transaction's tenant for
  * the receiver, unless it expired or was revoked, or the credential it was
  * issued for was.
+ *
+ * @param transaction - The transaction of the tenant the token was issued in.
+ * @param input - The hash of the bearer value, the receiving service (audience) and the time of the check.
+ * @returns The token, or `undefined` when none is active for the receiver.
  */
 export async function findActiveServiceAccountToken(
   transaction: ITenantTransaction,

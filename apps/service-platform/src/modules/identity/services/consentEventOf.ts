@@ -4,6 +4,9 @@ import type { IConsentEventOfArgs } from "../interfaces/IConsentEventOfArgs.ts";
  * Which event a decision emits: `platform.authorized_application.created` for the
  * user's first consent to the application, `platform.authorized_application.updated`
  * when products or claims were added, none when nothing changed.
+ *
+ * @param input - The user's consents to the application before and after the decision.
+ * @returns The event type, or `undefined` when nothing changed.
  */
 export function consentEventOf(input: IConsentEventOfArgs): `platform.${string}` | undefined {
   if (input.before.length === 0) return "platform.authorized_application.created";

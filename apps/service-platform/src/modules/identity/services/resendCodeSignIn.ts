@@ -59,7 +59,7 @@ async function renewCode(
   return updateSignIn(transaction, {
     signInId: current.value.id,
     changes: {
-      // Also for an address that cannot sign in (never mailed), so verifying takes as long (ADR 0014 §6.2).
+      // Also for an address that cannot sign in (never mailed), so verifying takes as long.
       codeHash: input.codeHash,
       expiresAt: new Date(now.getTime() + durations.signInCode),
       resendsRemaining,

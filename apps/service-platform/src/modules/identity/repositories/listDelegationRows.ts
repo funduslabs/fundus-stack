@@ -16,6 +16,10 @@ function delegationColumns(): Readonly<Record<string, SQL>> {
 /**
  * Reads the delegations of a user that have not expired, in the sort
  * order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The user, the sort order, the cursor and the page size.
+ * @returns At most one page of delegations.
  */
 export async function listDelegationRows(
   transaction: ITenantTransaction,

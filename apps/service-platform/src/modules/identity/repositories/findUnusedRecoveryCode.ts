@@ -7,6 +7,10 @@ import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 /**
  * Finds the id of an unused recovery code of an active authenticator app
  * of a user or operator, and locks it until the transaction ends.
+ *
+ * @param transaction - The transaction of the tenant or operator partition that holds the lock.
+ * @param input - The user or operator and the hash of the entered code.
+ * @returns The id of the code, or `undefined` when no unused code matches.
  */
 export async function findUnusedRecoveryCode(
   transaction: ITenantTransaction,

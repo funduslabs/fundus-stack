@@ -4,6 +4,9 @@ import type { IRegisteredApplication } from "../interfaces/IRegisteredApplicatio
 /**
  * The registration response (RFC 7591 §3.2.1): the stored metadata with
  * its defaults, the `client_id`, and the secret of a confidential client.
+ *
+ * @param registered - The stored application and, for a confidential client, its new secret.
+ * @returns The body of the registration response.
  */
 export function toClientRegistrationResponse(
   registered: IRegisteredApplication,

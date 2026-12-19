@@ -9,6 +9,10 @@ import { sessionSortColumns } from "./sessionSortColumns.ts";
 /**
  * Reads the sessions of a user that are neither revoked nor expired, in the
  * sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the tenant or operator partition to look in.
+ * @param input - The user, the sort order, the cursor and the page size.
+ * @returns At most one page of sessions.
  */
 export async function listActiveSessionRows(
   transaction: ITenantTransaction,

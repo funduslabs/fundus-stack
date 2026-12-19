@@ -5,6 +5,9 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
 
 /**
  * Deletes every sign-in of a user or operator, by the subject it names.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the subject belongs to.
+ * @param input - The user or operator whose sign-ins are deleted.
  */
 export async function deleteSignInRowsOfSubject(
   transaction: ITenantTransaction,

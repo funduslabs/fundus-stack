@@ -6,6 +6,9 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
 /**
  * Revokes the access tokens of the service accounts of the transaction's
  * tenant that were issued up to a moment.
+ *
+ * @param transaction - The transaction of the tenant; it records the revoked token hashes.
+ * @param input - The latest issue time to match.
  */
 export async function revokeServiceAccountTokensOfTenant(
   transaction: ITenantTransaction,

@@ -8,6 +8,10 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
  * Whether an access token of a service account exists in the transaction's
  * tenant and is neither revoked nor expired at the given time, with the
  * credential it was issued for.
+ *
+ * @param transaction - The transaction of the tenant the token was issued in.
+ * @param input - The id of the token and the time of the check.
+ * @returns Whether the token and its credential are still open.
  */
 export async function isServiceAccountTokenOpen(
   transaction: ITenantTransaction,

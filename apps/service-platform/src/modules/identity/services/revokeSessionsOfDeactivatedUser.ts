@@ -19,6 +19,10 @@ const REASONS: Readonly<Record<string, string>> = {
  * `user_deactivated` or `user_deleted`) for each. Sessions of a later reactivation stay.
  * Authentication refuses a deactivated user already, so this only makes
  * the end of the sessions permanent and visible.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored, or the error of revoking a session.
  */
 export const revokeSessionsOfDeactivatedUser: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];

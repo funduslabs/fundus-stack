@@ -6,6 +6,10 @@ import { effectiveStatusOf } from "./effectiveStatusOf.ts";
 /**
  * Turns a sign-in into its `sign-ins` resource. Before the email code is
  * verified it looks the same whether or not the address can sign in.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The sign-in and the moment its status is shown for.
+ * @returns The JSON:API resource.
  */
 export function toSignInResource(_context: IRequestContext, input: IToSignInResourceArgs): IJsonApiResource {
   const { signIn } = input;

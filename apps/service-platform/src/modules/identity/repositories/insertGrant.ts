@@ -8,6 +8,10 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
 
 /**
  * Inserts a grant into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant that issues the grant.
+ * @param input - The columns of the new grant except its tenant.
+ * @returns The inserted grant, or `internal` when no row came back.
  */
 export async function insertGrant(
   transaction: ITenantTransaction,

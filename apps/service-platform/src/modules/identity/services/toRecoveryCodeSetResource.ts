@@ -6,6 +6,10 @@ import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 /**
  * Turns the counted recovery codes of an authenticator app into their
  * `recovery-code-sets` resource, which has the id of the app.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The user and the app, and the count and creation time of its recovery codes.
+ * @returns The JSON:API resource.
  */
 export function toRecoveryCodeSetResource(
   _context: IRequestContext,

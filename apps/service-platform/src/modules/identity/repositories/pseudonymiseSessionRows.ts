@@ -8,6 +8,9 @@ import { identitySession } from "../tables/identitySession.ts";
  * Removes address, user agent and IP address from every session of a
  * deleted user. The rows stay until they expire, so that their revocation
  * is still announced and grants still name them.
+ *
+ * @param transaction - The transaction of the tenant the user belonged to.
+ * @param input - The deleted user, whose id also derives the placeholder address.
  */
 export async function pseudonymiseSessionRows(
   transaction: ITenantTransaction,

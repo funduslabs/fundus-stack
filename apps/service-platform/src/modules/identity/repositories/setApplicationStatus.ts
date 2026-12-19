@@ -9,6 +9,10 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
  * Sets the status of an application of the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant the application belongs to.
+ * @param input - The id of the application and its new status.
+ * @returns The updated application, or `internal` when it does not exist.
  */
 export async function setApplicationStatus(
   transaction: ITenantTransaction,

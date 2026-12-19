@@ -5,6 +5,9 @@ import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
  * Marks a token as rotated or revoked.
+ *
+ * @param transaction - The transaction of the tenant the token belongs to.
+ * @param input - The id of the token and the rotation or revocation columns to set.
  */
 export async function updateTokenRow(
   transaction: ITenantTransaction,

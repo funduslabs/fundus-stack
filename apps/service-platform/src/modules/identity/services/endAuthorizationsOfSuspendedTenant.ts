@@ -9,6 +9,10 @@ import { endAuthorizations } from "./endAuthorizations.ts";
  * the tenant and revokes its OAuth grants and their tokens, with
  * `platform.authorized_application.revoked` per user and application. After
  * the reactivation the users consent again.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored.
  */
 export const endAuthorizationsOfSuspendedTenant: IEventConsumer = async (context, event) => {
   if (!isTenantSuspendedEvent(event)) return ok(undefined);

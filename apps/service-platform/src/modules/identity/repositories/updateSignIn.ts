@@ -9,6 +9,10 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
 
 /**
  * Changes a sign-in and returns it as stored.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the sign-in belongs to.
+ * @param input - The id of the sign-in and the columns to change; `updatedAt` is set to now.
+ * @returns The updated sign-in, or `internal` when it does not exist.
  */
 export async function updateSignIn(
   transaction: ITenantTransaction,

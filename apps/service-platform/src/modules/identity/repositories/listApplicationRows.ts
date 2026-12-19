@@ -13,6 +13,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["registeredAt", "lastUsedAt"] as co
 /**
  * Reads the applications of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The status and name filters, the sort order, the cursor and the page size.
+ * @returns At most one page of applications.
  */
 export async function listApplicationRows(
   transaction: ITenantTransaction,

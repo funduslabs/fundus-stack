@@ -5,6 +5,9 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
 
 /**
  * Records that a user's consents to an application were used (`lastUsedAt`).
+ *
+ * @param transaction - The transaction of the tenant the user belongs to.
+ * @param input - The user, the application and the time of use.
  */
 export async function recordConsentUse(
   transaction: ITenantTransaction,

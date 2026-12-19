@@ -5,6 +5,10 @@ import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCre
 /**
  * Turns a credential into its resource `service-account-credentials` with
  * the linkage of its service account. The secret is never part of it.
+ *
+ * @param _context - The request context, unused.
+ * @param credential - The secret or public key of the service account to present.
+ * @returns The JSON:API resource.
  */
 export function toCredentialResource(
   _context: IRequestContext,

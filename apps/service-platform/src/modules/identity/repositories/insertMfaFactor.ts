@@ -8,6 +8,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Inserts an authenticator app into the transaction's tenant or operator partition.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the user belongs to.
+ * @param input - The columns of the new app except its tenant.
+ * @returns The inserted app, or `internal` when no row came back.
  */
 export async function insertMfaFactor(
   transaction: ITenantTransaction,

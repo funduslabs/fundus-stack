@@ -6,6 +6,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Finds an authenticator app by id.
+ *
+ * @param transaction - The transaction of the tenant or operator partition to look in.
+ * @param input - The id of the app.
+ * @returns The app, or `undefined` when there is none with this id.
  */
 export async function findMfaFactor(
   transaction: ITenantTransaction,

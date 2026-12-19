@@ -5,6 +5,10 @@ import type { IConsentRow } from "../interfaces/IConsentRow.ts";
  * Groups a user's consents by application: one authorisation per
  * application with its sign-in consent and its product consents, first
  * consent and last use.
+ *
+ * @param userId - The user the consents belong to, copied into every authorisation.
+ * @param rows - The user's consents, each with its application.
+ * @returns One authorisation per application.
  */
 export function toAuthorizedApplications(
   userId: string,

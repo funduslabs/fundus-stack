@@ -3,6 +3,9 @@ import type { ISecretComparison } from "../interfaces/ISecretComparison.ts";
 
 /**
  * Compares a presented secret with the configured one in constant time.
+ *
+ * @param input - The presented and the expected secret.
+ * @returns `true` when they are equal.
  */
 export function secretMatches(input: ISecretComparison): boolean {
   return timingSafeEqual(digestOf(input.presented), digestOf(input.expected));

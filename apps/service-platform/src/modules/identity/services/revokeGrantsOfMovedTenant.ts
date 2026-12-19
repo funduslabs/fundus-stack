@@ -10,6 +10,10 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * Outbox consumer of a new address of a tenant: revokes its OAuth grants and
  * their tokens, which name the old issuer. The consents stay, so an
  * application is authorised again by signing in, without the consent screen.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored.
  */
 export const revokeGrantsOfMovedTenant: IEventConsumer = async (context, event) => {
   if (!isTenantAddressChangedEvent(event)) return ok(undefined);

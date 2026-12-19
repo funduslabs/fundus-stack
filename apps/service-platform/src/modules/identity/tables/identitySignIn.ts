@@ -5,7 +5,7 @@ import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPoli
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
- * Passwordless sign-ins in progress (ADR G-0012 §3.3): one row per started
+ * Passwordless sign-ins in progress: one row per started
  * sign-in, of a user in its tenant or of an operator in the operator
  * partition (`OPERATOR_PARTITION`). A row exists also for an address that
  * cannot sign in (`subject_id` null), so the answers look the same.

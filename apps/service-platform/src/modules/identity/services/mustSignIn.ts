@@ -4,6 +4,10 @@ import type { IBrowserSession } from "../interfaces/IBrowserSession.ts";
 /**
  * Whether the user must sign in (again) before the request goes on: no
  * session, `prompt=login`, or an authentication older than `max_age`.
+ *
+ * @param request - The authorization request with `prompt` and `max_age`.
+ * @param session - The browser session, `undefined` when not signed in.
+ * @returns `true` when the user must sign in first.
  */
 export function mustSignIn(request: IAuthorizeQuery, session: IBrowserSession | undefined): boolean {
   if (session === undefined || request.prompt === "login") return true;

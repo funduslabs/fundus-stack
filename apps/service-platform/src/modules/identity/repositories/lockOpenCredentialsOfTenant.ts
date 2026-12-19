@@ -8,6 +8,10 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
  * Finds the credentials of the transaction's tenant that are not revoked
  * and were created up to a moment, and locks them until the transaction
  * ends.
+ *
+ * @param transaction - The transaction of the tenant that holds the locks.
+ * @param input - The latest creation time to match.
+ * @returns The open credentials, empty when there are none.
  */
 export function lockOpenCredentialsOfTenant(
   transaction: ITenantTransaction,

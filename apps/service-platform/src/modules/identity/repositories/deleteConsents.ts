@@ -6,6 +6,10 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
 
 /**
  * Deletes the consents of a user, of an application or of both.
+ *
+ * @param transaction - The transaction of the tenant whose consents are deleted.
+ * @param input - The user, the application or both; an absent one matches every consent.
+ * @returns The deleted consents.
  */
 export async function deleteConsents(
   transaction: ITenantTransaction,

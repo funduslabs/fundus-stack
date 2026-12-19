@@ -9,6 +9,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Changes an authenticator app and returns it as stored.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the app belongs to.
+ * @param input - The id of the app and the columns to change.
+ * @returns The updated app, or `internal` when it does not exist.
  */
 export async function updateMfaFactor(
   transaction: ITenantTransaction,

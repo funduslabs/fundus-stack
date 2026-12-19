@@ -10,6 +10,10 @@ import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
  * user, or an active, unexpired service account. A deactivated user, or a
  * suspended, expired or deleted service account, has none, so its
  * credentials stop working at once.
+ *
+ * @param transaction - The tenant transaction the user or service account is read in.
+ * @param input - The kind and id of the subject and the credential the principal carries.
+ * @returns The principal, or `undefined` when the subject may no longer act.
  */
 export async function activePrincipalOf(
   transaction: ITenantTransaction,

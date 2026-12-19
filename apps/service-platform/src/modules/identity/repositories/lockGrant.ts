@@ -7,6 +7,10 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
 /**
  * Reads a grant of the transaction's tenant and locks it until the end of
  * the transaction.
+ *
+ * @param transaction - The transaction of the tenant that holds the lock.
+ * @param input - The id of the grant.
+ * @returns The grant, revoked ones included, or `undefined` when the tenant has none with this id.
  */
 export async function lockGrant(
   transaction: ITenantTransaction,

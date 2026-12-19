@@ -10,6 +10,10 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * Finds an access token of the transaction's tenant by its hash that is
  * neither expired nor revoked, of a grant that is not revoked, of an
  * application that is not blocked; with its grant.
+ *
+ * @param transaction - The transaction of the tenant the token was issued in.
+ * @param input - The hash of the presented bearer value.
+ * @returns The token with its grant, or `undefined` when none is active.
  */
 export async function findActiveAccessToken(
   transaction: ITenantTransaction,

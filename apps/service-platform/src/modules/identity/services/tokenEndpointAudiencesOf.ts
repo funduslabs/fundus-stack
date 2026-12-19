@@ -10,6 +10,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * tenant it is the operator address with the scheme of the public addresses
  * (`publicScheme`), or the internal address as the services call it, which
  * is HTTPS end to end.
+ *
+ * @param context - The request context with the tenant and the URL of the host.
+ * @returns The accepted audiences.
  */
 export function tokenEndpointAudiencesOf(context: IRequestContext): readonly string[] {
   const issuer = issuerOf(context);

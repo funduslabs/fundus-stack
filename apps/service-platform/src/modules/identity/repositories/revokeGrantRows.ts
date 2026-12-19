@@ -6,6 +6,10 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
 /**
  * Revokes the open grants of a user, an application, both, or one grant;
  * returns the ids of those it revoked.
+ *
+ * @param transaction - The transaction of the tenant the grants belong to.
+ * @param input - The user, application or grant to match, the time and the reason of the revocation.
+ * @returns The ids of the revoked grants.
  */
 export async function revokeGrantRows(
   transaction: ITenantTransaction,

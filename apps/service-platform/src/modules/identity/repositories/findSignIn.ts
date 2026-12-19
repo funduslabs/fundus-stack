@@ -7,6 +7,10 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
 /**
  * Finds a sign-in and locks it until the transaction ends, so concurrent
  * code checks cannot both use the same attempt.
+ *
+ * @param transaction - The transaction of the tenant or operator partition that holds the lock.
+ * @param input - The id of the sign-in.
+ * @returns The sign-in, or `undefined` when there is none with this id.
  */
 export async function findSignIn(
   transaction: ITenantTransaction,

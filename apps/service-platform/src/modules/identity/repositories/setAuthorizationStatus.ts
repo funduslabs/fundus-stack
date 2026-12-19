@@ -9,6 +9,10 @@ import { oauthAuthorization } from "../tables/oauthAuthorization.ts";
 
 /**
  * Records the decision on a pending authorization.
+ *
+ * @param transaction - The transaction of the tenant the authorization belongs to.
+ * @param input - The id of the authorization and the status the decision sets.
+ * @returns The updated authorization, or `internal` when it does not exist.
  */
 export async function setAuthorizationStatus(
   transaction: ITenantTransaction,
