@@ -10,10 +10,12 @@ const MAX_CAUSES = 3;
  * Reduces a caught value to what may be logged: `name`, `code`, the frames
  * of the stack trace and the same of its causes. The message is cut from
  * the stack, which starts with it. A value that is not an `Error` is named
- * by its type only.
+ * by its type; of an object, such as the error of a failed result
+ * (`{ code, detail, cause }`), its `code` and its cause are described too,
+ * never its `detail`.
  */
 export function describeError(thrown: unknown, causes: number = MAX_CAUSES): ILoggedError {
-  if (!(thrown instanceof Error)) return { name: typeof thrown };
+  if (!(thrown instanceof Error)) return describeValue(thrown, causes);
   const code: unknown = (thrown as { code?: unknown }).code;
   const stack = framesOf(thrown);
   return {
@@ -21,6 +23,18 @@ export function describeError(thrown: unknown, causes: number = MAX_CAUSES): ILo
     ...(typeof code === "string" || typeof code === "number" ? { code } : {}),
     ...(stack === "" ? {} : { stack }),
     ...(thrown.cause === undefined || causes === 0 ? {} : { cause: describeError(thrown.cause, causes - 1) }),
+  };
+}
+
+/** A thrown value that is no `Error`: its type, and of an object its `code` and cause. */
+function describeValue(thrown: unknown, causes: number): ILoggedError {
+  if (typeof thrown !== "object" || thrown === null) return { name: typeof thrown };
+  const code: unknown = Reflect.get(thrown, "code");
+  const cause: unknown = Reflect.get(thrown, "cause");
+  return {
+    name: "object",
+    ...(typeof code === "string" || typeof code === "number" ? { code } : {}),
+    ...(cause === undefined || causes === 0 ? {} : { cause: describeError(cause, causes - 1) }),
   };
 }
 

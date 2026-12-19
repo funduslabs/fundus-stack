@@ -71,19 +71,29 @@ When(
     const wanted = interpolate(expected, this.values);
     // Polls from an address of its own, so they do not use up the principal's rate limit.
     const { clientAddress } = createTestClient();
-    await waitUntil(
-      async () => {
-        const exchange = await sendScenarioRequest(this, {
-          method: "GET",
-          path,
-          tenant,
-          principal,
-          clientAddress,
-        });
-        const value = readJsonPointer(exchange.response.json, pointer);
-        return (typeof value === "string" ? value : JSON.stringify(value)) === wanted ? exchange : undefined;
-      },
-      { timeoutMs: 20_000, intervalMs: 100, description: `${pointer} of GET ${path} to be ${wanted}` },
-    );
+    // What the last poll saw, so a timeout tells a missing value from a wrong one.
+    let last = "no answer";
+    try {
+      await waitUntil(
+        async () => {
+          const exchange = await sendScenarioRequest(this, {
+            method: "GET",
+            path,
+            tenant,
+            principal,
+            clientAddress,
+          });
+          const value = readJsonPointer(exchange.response.json, pointer);
+          const text = typeof value === "string" ? value : JSON.stringify(value);
+          last = `${exchange.response.status} ${text ?? "(none)"}: ${exchange.response.text.slice(0, 600)}`;
+          return text === wanted ? exchange : undefined;
+        },
+        { timeoutMs: 20_000, intervalMs: 100, description: `${pointer} of GET ${path} to be ${wanted}` },
+      );
+    } catch (error) {
+      throw new Error(`${error instanceof Error ? error.message : String(error)} Last answer: ${last}`, {
+        cause: error,
+      });
+    }
   },
 );
