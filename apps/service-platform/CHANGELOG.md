@@ -1,5 +1,14 @@
 # @fundusstack/service-platform
 
+## 0.47.5
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/platform-sdk`, `@fundusstack/secrets`, `@fundusstack/server`.
+- Updated dependencies [ec38953]
+  - @fundusstack/secrets@0.10.3
+  - @fundusstack/server@0.24.2
+
 ## 0.47.4
 
 ### Patch Changes
