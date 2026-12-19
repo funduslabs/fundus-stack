@@ -1,5 +1,16 @@
 # @fundusstack/service-platform
 
+## 0.47.1
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/api-client`, `@fundusstack/authz`, `@fundusstack/config`, `@fundusstack/core`, `@fundusstack/events-server`.
+- Updated dependencies [149fd9d]
+  - @fundusstack/authz@0.10.2
+  - @fundusstack/config@0.4.3
+  - @fundusstack/core@0.10.4
+  - @fundusstack/events-server@0.10.12
+
 ## 0.47.0
 
 ### Minor Changes

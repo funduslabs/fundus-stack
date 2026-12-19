@@ -1,5 +1,12 @@
 # @fundusstack/module-sdk
 
+## 0.47.1
+
+### Patch Changes
+
+- Updated dependencies [149fd9d]
+  - @fundusstack/core@0.10.4
+
 ## 0.47.0
 
 No changes in this release.
