@@ -152,7 +152,6 @@
         "packages/module-sdk/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
-        "packages/secrets-vault/src/**",
         "packages/server/src/**",
         "tooling/build/src/**"
       ],
@@ -171,7 +170,6 @@
         "packages/api-client/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
-        "packages/secrets-vault/src/**",
         "packages/server/src/**"
       ],
       "rules": {
@@ -195,7 +193,7 @@
       }
     },
     {
-      "files": ["packages/api-client/src/**", "packages/secrets-vault/src/**"],
+      "files": ["packages/api-client/src/**"],
       "rules": {
         "complexity": [
           "error",
@@ -210,8 +208,7 @@
         "packages/api-client/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
-        "packages/secrets-azure-key-vault/src/**",
-        "packages/secrets-vault/src/**"
+        "packages/secrets-azure-key-vault/src/**"
       ],
       "rules": {
         "no-param-reassign": [
@@ -230,6 +227,7 @@
         "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/mtls/src/**",
+        "packages/secrets-vault/src/**",
         "packages/static-server/src/**",
         "tooling/storybook/src/**"
       ],
