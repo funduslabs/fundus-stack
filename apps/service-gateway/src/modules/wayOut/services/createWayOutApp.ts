@@ -23,6 +23,9 @@ import { useServerApplication } from "../../../clients/useServerApplication.ts";
  * with the host instead of the path (policy § 10.4 (1)). A call with
  * `x-fundus-private-networks: refuse` is checked by the guard that blocks
  * all private networks and presents no client certificate of the tenant.
+ * A call with `x-fundus-customer-service` trusts the authority of that
+ * customer service of the tenant for the server, on its registered origin
+ * only.
  *
  * @param input - The address guards.
  * @returns The application.
@@ -60,7 +63,7 @@ async function handleCall(input: {
 }): Promise<{ readonly answer: IResult<Response, IRequestError>; readonly tenantId?: string }> {
   const caller = await authenticateWayOutCall(input);
   if (!caller.isOk) return { answer: caller };
-  const { tenantId } = caller.value;
+  const { tenantId, customerService } = caller.value;
   const { request, url } = input;
   if (url === undefined) return { answer: err(invalidTarget()), tenantId };
   const isRefusingPrivate = request.headers.get(WAY_OUT_HEADERS.privateNetworks) === "refuse";
@@ -71,6 +74,7 @@ async function handleCall(input: {
     url,
     guard,
     shouldPresentCertificate: !isRefusingPrivate,
+    ...(customerService === undefined ? {} : { customerService }),
   });
   return { answer, tenantId };
 }

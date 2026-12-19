@@ -20,4 +20,11 @@ export interface IWayOutRequestInit {
    * `jwks_uri` of an open client registration. Default `false`.
    */
   readonly shouldRefusePrivateNetworks?: boolean;
+  /**
+   * The slug of a customer service of the tenant whose server the URL
+   * names: the gateway then trusts the certificate authority of its
+   * registration for the server certificate, besides the public ones, and
+   * refuses a URL whose origin is not the registered one.
+   */
+  readonly customerService?: string;
 }

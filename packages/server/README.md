@@ -355,7 +355,10 @@ presents the tenant's client certificate when the server asks for one, and
 writes an access log with the host of the call. Other private addresses are
 reached unless the installation blocks them, or the call sets
 `shouldRefusePrivateNetworks` (for a URL someone without an account entered; the
-gateway then also presents no client certificate).
+gateway then also presents no client certificate). A call to the server of a
+customer service names its slug in `customerService`: the gateway then also
+trusts the certificate authority of that service's registration in the
+caller's tenant, and refuses a URL outside the registered origin.
 
 ```ts
 const send = createWayOutFetch({
@@ -371,11 +374,11 @@ const answer = await send("https://mcp.customer.example/mcp", {
 });
 ```
 
-| Export              | Purpose                                                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, shouldRefusePrivateNetworks })` to the target's `Response`, or why there is none (`IError`) |
-| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                        |
-| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway       |
+| Export              | Purpose                                                                                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, shouldRefusePrivateNetworks, customerService })` to the target's `Response`, or why there is none (`IError`)                |
+| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                                                        |
+| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`), `x-fundus-customer-service` (a slug) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway |
 
 Headers, credentials included, reach the target unchanged, and request and
 answer are streamed. No redirect is followed: it is returned as the answer

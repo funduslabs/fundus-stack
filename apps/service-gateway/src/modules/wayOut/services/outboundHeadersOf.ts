@@ -22,6 +22,7 @@ function heldBack(): readonly string[] {
     "tracestate",
     WAY_OUT_HEADERS.url,
     WAY_OUT_HEADERS.privateNetworks,
+    WAY_OUT_HEADERS.customerService,
   ];
 }
 

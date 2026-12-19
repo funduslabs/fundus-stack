@@ -23,10 +23,22 @@ When(
   },
 );
 
+When(
+  "the service calls {word} {string} through the way out for the customer service {string}",
+  async function (this: PlatformWorld, method: string, url: string, customerService: string) {
+    await callAndRecord(this, { method, url, shouldRefusePrivateNetworks: false, customerService });
+  },
+);
+
 /** Calls a URL through the way out with the pending request and records the exchange. */
 async function callAndRecord(
   world: PlatformWorld,
-  input: { readonly method: string; readonly url: string; readonly shouldRefusePrivateNetworks: boolean },
+  input: {
+    readonly method: string;
+    readonly url: string;
+    readonly shouldRefusePrivateNetworks: boolean;
+    readonly customerService?: string;
+  },
 ): Promise<void> {
   const { method } = input;
   const headers = Object.fromEntries(
@@ -41,6 +53,7 @@ async function callAndRecord(
     method,
     headers,
     shouldRefusePrivateNetworks: input.shouldRefusePrivateNetworks,
+    ...(input.customerService === undefined ? {} : { customerService: input.customerService }),
     ...(body === undefined ? {} : { body: interpolate(body, world.values) }),
   });
   ok(raw, "The way out gave no answer.");

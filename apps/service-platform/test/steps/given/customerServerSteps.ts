@@ -42,6 +42,18 @@ Then(
   },
 );
 
+Then(
+  "the customer server received {string} with the client certificate of {string} and no credential",
+  async function (this: PlatformWorld, path: string, tenant: string) {
+    const last = await this.customerServer?.lastRequest();
+    ok(last, "The customer server received no request.");
+    equal(last.path, path);
+    equal(last.clientName, `tenant ${requireTenant(this, tenant).id}`);
+    equal(last.token, "");
+    equal(last.headers["x-fundus-customer-service"], undefined);
+  },
+);
+
 Given(
   "a customer server on every address of this machine, loopback included, that trusts {string}",
   async function (this: PlatformWorld, tenant: string) {

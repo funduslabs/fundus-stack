@@ -1,4 +1,5 @@
 import type { IProtectedAddressGuard } from "@fundusstack/server";
+import type { IWayOutCaller } from "./IWayOutCaller.ts";
 
 /** The arguments of `callTarget`. */
 export interface ICallTargetArgs {
@@ -12,4 +13,6 @@ export interface ICallTargetArgs {
   readonly tenantId: string;
   /** The URL to call. */
   readonly url: URL;
+  /** The customer service of the tenant the call names: the URL must be on its origin, and its authority is trusted. */
+  readonly customerService?: IWayOutCaller["customerService"];
 }

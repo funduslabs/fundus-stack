@@ -282,7 +282,10 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
   answer, and a service that follows it makes a new call.
 - **Client certificate.** An `https:` server that asks for one gets the certificate of the tenant's own authority (as a
   [customer service](#customer-services) does, from pools of its own); this needs `tls`. Such a server must have a
-  certificate of a public authority.
+  certificate of a public authority, unless the call names a customer service of the tenant with
+  `X-Fundus-Customer-Service: <slug>` (`service-platform` does this to fetch its manifest): the platform's lookup then
+  also returns that service's URL and authority, the gateway trusts the authority for the server and answers
+  `400` `invalid_request` to a URL off the registered origin, and `404` `not_found` when the tenant has no such service.
 - **Marking.** A refusal of the gateway itself carries `X-Fundus-Way-Out-Error: <code>`; an answer of the target never
   does.
 - **Access log.** One entry per call with method, host, status, duration and tenant, and never the path or the query.
