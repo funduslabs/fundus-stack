@@ -5,6 +5,9 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * The active webhook subscriptions of the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant whose subscriptions are listed.
+ * @returns The subscriptions with the status `active`.
  */
 export async function listActiveWebhookSubscriptions(
   transaction: ITenantTransaction,

@@ -11,6 +11,10 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
  * for a tenant, or starts the final deletion of a disabled one's data
  * (operators). An unknown product is `404` (the route has checked the
  * tenant before), a tenant that is being deleted `409`.
+ *
+ * @param context - The request's context: the operator and logger.
+ * @param input - The validated request with the tenant's id, the product's slug, the document and its `If-Match`.
+ * @returns The `200` with the product as stored, or `not_found`, `conflict` or another error of the change.
  */
 export async function updateTenantProductHandler(
   context: IRequestContext,

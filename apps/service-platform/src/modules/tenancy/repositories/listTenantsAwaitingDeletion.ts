@@ -6,6 +6,8 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
 /**
  * The tenants that are marked for deletion or being deleted, by slug
  * (`tenancy_tenant` has no row-level security).
+ *
+ * @returns The tenants with their status and when they were marked and last reminded of.
  */
 export async function listTenantsAwaitingDeletion(): Promise<ITenantAwaitingDeletion[]> {
   const rows = await useDatabase()

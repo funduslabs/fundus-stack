@@ -8,6 +8,9 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  * row-level security): no tenant ever (`free`), the tenant of the section
  * (`created`), only tenants the section did not create (`occupied`), or no
  * tenant after one was deleted (`deleted`).
+ *
+ * @param transaction - The transaction of the setup, which reads every tenant.
+ * @returns The state of the setup.
  */
 export async function readSetupState(
   transaction: ITenantTransaction,

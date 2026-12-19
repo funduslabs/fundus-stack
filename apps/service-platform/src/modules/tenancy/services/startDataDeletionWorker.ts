@@ -16,6 +16,10 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * (`deleteConfirmedProductData`) and reminds the operators when a week has
  * passed (`sendDeletionReminders`). A product that fails is logged and tried
  * again; it holds back no other.
+ *
+ * @param context - The context of the work, whose logger the worker uses.
+ * @param input - The writes of access, which the deletion of a product's data needs.
+ * @returns The running worker, which the caller stops on shutdown.
  */
 export function startDataDeletionWorker(
   context: IWorkContext,

@@ -12,6 +12,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * alone: whether a product is enabled for the tenant does not matter. The
  * delivery worker (`startWebhookDeliveryWorker`) attempts them beside the
  * outbox.
+ *
+ * @param context - The context of the consumer, used for the transaction.
+ * @param event - The event taken from the outbox.
+ * @returns Always `ok`.
  */
 export const scheduleInternalDeliveries: IEventConsumer = async (context, event) => {
   const subscribers = usePlatformConfig().internalSubscribers.filter((subscriber) =>

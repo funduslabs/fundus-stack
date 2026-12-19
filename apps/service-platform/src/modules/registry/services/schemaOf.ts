@@ -7,6 +7,9 @@ import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.
  * permissions of every product whose manifest is known and their
  * fragments, and an `enabled_<namespace>` relation for every configured
  * product, so a product can be enabled before a manifest was ever read.
+ *
+ * @param products - Every configured product, with its manifest when one is known.
+ * @returns The composed SpiceDB schema.
  */
 export function schemaOf(products: readonly IRegisteredProduct[]): string {
   const known = products.filter((product) => product.manifest !== undefined);

@@ -3,6 +3,9 @@ import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 
 /**
  * Turns a customer module into its `customer-modules` resource.
+ *
+ * @param customerModule - The customer module as stored.
+ * @returns The `customer-modules` resource.
  */
 export function toCustomerModuleResource(customerModule: ICustomerModule): IJsonApiResource {
   return {

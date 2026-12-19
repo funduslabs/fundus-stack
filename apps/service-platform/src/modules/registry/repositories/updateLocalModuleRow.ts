@@ -11,6 +11,10 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
  * Writes changes to a local module of one user of the transaction's tenant
  * and sets `updated_at`. Returns the module as stored; a row that is
  * gone is `500` `internal`, as the caller locked it before.
+ *
+ * @param transaction - The transaction of the tenant the user belongs to.
+ * @param input - The id of the local module, its user and the columns to set.
+ * @returns The module as stored, or `internal` when its row is gone.
  */
 export async function updateLocalModuleRow(
   transaction: ITenantTransaction,

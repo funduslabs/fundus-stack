@@ -8,6 +8,8 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * services for the service account of every installed product in the
  * transaction's tenant (`toServiceGrantRelationship`): for a new tenant, and
  * at every start for those that exist.
+ *
+ * @param transaction - The caller's transaction of the tenant, which writes to the outbox.
  */
 export async function queueServiceGrants(transaction: ITenantTransaction): Promise<void> {
   const { tenantId } = transaction;

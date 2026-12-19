@@ -5,6 +5,8 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
 /**
  * The ids of the tenants whose final deletion an operator started
  * (`tenancy_tenant` has no row-level security).
+ *
+ * @returns The ids of the tenants with the status `being_deleted`.
  */
 export async function listTenantIdsBeingDeleted(): Promise<string[]> {
   const rows = await useDatabase()

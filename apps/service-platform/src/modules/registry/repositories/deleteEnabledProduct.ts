@@ -7,6 +7,10 @@ import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.t
 /**
  * Disables a product for the transaction's tenant. Returns the deleted
  * row, or `undefined` when the product was not enabled.
+ *
+ * @param transaction - The transaction of the tenant to disable the product for.
+ * @param input - The slug of the product to disable.
+ * @returns The deleted row, or `undefined` when the product was not enabled.
  */
 export async function deleteEnabledProduct(
   transaction: ITenantTransaction,

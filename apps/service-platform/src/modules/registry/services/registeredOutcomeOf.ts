@@ -10,6 +10,9 @@ import { manifestMismatchOf } from "./manifestMismatchOf.ts";
  * without one, when the last one does not fit this platform any more, and
  * when the last one read was refused: then it stays `incompatible` for the
  * reason stored then.
+ *
+ * @param input - The reading now, the last accepted manifest and what the registry stored last.
+ * @returns The status to store, with the manifest to keep and the reason, if any.
  */
 export function registeredOutcomeOf(input: IRegisteredOutcomeOfArgs): IManifestReading {
   const { reading, stored, previous } = input;

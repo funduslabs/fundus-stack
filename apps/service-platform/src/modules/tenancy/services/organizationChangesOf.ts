@@ -7,6 +7,10 @@ import { mergeSettings } from "./mergeSettings.ts";
 /**
  * What a `PATCH /organization` document changes in the tenant: only the
  * attributes whose value differs.
+ *
+ * @param tenant - The tenant before the change, compared with the request.
+ * @param attributes - The attributes of the request document: name, default locale and settings.
+ * @returns The columns to write; empty when nothing differs.
  */
 export function organizationChangesOf(
   tenant: ITenant,

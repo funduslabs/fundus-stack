@@ -11,6 +11,10 @@ import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
  * was counted, how many active users of the tenant hold `<slug>.use`, and,
  * for a disabled one whose data is not deleted yet, when it was disabled and
  * how far the final deletion is.
+ *
+ * @param tenantId - The tenant the operator looks at.
+ * @param view - The product as the tenant has it, with the number of its users when counted.
+ * @returns The `products` resource.
  */
 export function toTenantProductResource(tenantId: string, view: ITenantProductView): IJsonApiResource {
   const { product } = view;

@@ -5,6 +5,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 /**
  * Turns a tenant into its `tenants` resource, the operator's view of an
  * organization.
+ *
+ * @param tenant - The stored tenant, with its unconfirmed services while it is `being_deleted`.
+ * @returns The JSON:API resource of the tenant.
  */
 export function toTenantResource(tenant: ITenant): IJsonApiResource {
   return {

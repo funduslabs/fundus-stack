@@ -12,7 +12,13 @@ import type { IGetNotificationRequest } from "../interfaces/IGetNotificationRequ
 import { toNotificationResource } from "./toNotificationResource.ts";
 import { readNotification } from "./readNotification.ts";
 
-/** `GET /auth/notifications/{id}`: one of the caller's own notifications, with its `ETag`. */
+/**
+ * `GET /auth/notifications/{id}`: one of the caller's own notifications, with its `ETag`.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param input - The validated request: the notification id and sparse fieldsets.
+ * @returns `200` with the `notifications` resource, or `404` or `403`.
+ */
 export async function getNotificationHandler(
   context: IRequestContext,
   input: IGetNotificationRequest,

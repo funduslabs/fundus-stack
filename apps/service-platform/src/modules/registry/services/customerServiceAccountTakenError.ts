@@ -3,6 +3,8 @@ import type { IRequestError } from "@fundusstack/server";
 /**
  * The `409` `conflict` of a service account that belongs to another customer
  * service of the organization.
+ *
+ * @returns The error, pointing at the `serviceAccount` relationship.
  */
 export function customerServiceAccountTakenError(): IRequestError {
   return {

@@ -4,6 +4,9 @@ import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.
 /**
  * The relationships that say which namespace each service writes:
  * `product_namespace:<namespace>#writer@service_account:<slug>`.
+ *
+ * @param products - Every configured product.
+ * @returns One `touch` update per product.
  */
 export function toNamespaceWriterUpdates(products: readonly IRegisteredProduct[]): IRelationshipUpdate[] {
   return products.map((product) => ({

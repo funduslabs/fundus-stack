@@ -11,7 +11,13 @@ import type { IListNotificationsRequest } from "../interfaces/IListNotifications
 import { toNotificationResource } from "./toNotificationResource.ts";
 import { listNotifications } from "./listNotifications.ts";
 
-/** `GET /auth/notifications`: a page of the caller's own notifications. */
+/**
+ * `GET /auth/notifications`: a page of the caller's own notifications.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param input - The validated request: filter, sort, page and sparse fieldsets.
+ * @returns `200` with the collection document, or the error of listing.
+ */
 export async function listNotificationsHandler(
   context: IRequestContext,
   input: IListNotificationsRequest,

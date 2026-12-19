@@ -7,6 +7,10 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
 /**
  * One notification of a user, or `undefined`; with `forUpdate` locked until
  * the transaction ends, so two changes cannot pass the same `If-Match`.
+ *
+ * @param transaction - The transaction of the user's tenant.
+ * @param input - The user, the notification and whether to lock its row.
+ * @returns The notification, or `undefined` when the user has none with that id.
  */
 export async function findNotification(
   transaction: ITenantTransaction,

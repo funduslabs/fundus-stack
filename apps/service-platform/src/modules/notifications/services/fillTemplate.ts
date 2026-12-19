@@ -7,6 +7,10 @@ const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
  * A template in every language with its `{field}` placeholders filled from
  * the event's `data`; a field that is no string, number or boolean is left
  * empty.
+ *
+ * @param template - The text of the manifest in every language, with placeholders.
+ * @param data - The event's `data`, whose fields fill the placeholders.
+ * @returns The filled text in every language of the template.
  */
 export function fillTemplate(template: ILocalizedText, data: unknown): ILocalizedText {
   const fields = new Map(typeof data === "object" && data !== null ? Object.entries(data) : []);

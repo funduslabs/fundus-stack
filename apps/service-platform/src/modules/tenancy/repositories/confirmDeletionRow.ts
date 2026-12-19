@@ -8,6 +8,10 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
  * Records that a service confirmed the deletion of the transaction's tenant.
  * Returns the row when this call recorded it, `undefined` when the service had
  * confirmed before.
+ *
+ * @param transaction - The transaction of the tenant being deleted.
+ * @param service - The slug of the service that deleted its data of the tenant.
+ * @returns The new confirmation, or `undefined` for a repeated one.
  */
 export async function confirmDeletionRow(
   transaction: ITenantTransaction,

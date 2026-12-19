@@ -6,6 +6,8 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 /**
  * Deletes the deliveries of every tenant that are older than the
  * retention (`durations.webhookRetention`), whatever their status.
+ *
+ * @param input - The time before which a delivery counts as expired.
  */
 export async function purgeExpiredDeliveries(input: IPurgeExpiredDeliveriesArgs): Promise<void> {
   await withWebhookWorkerTransaction((database) =>

@@ -5,6 +5,10 @@ import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
 /**
  * What an operator's `PATCH /tenants/{id}` changes in the tenant: `name`
  * and `status`, only where the value differs.
+ *
+ * @param tenant - The tenant before the change, compared with the request.
+ * @param attributes - The attributes of the request document.
+ * @returns The columns to write; empty when nothing differs.
  */
 export function tenantChangesOf(
   tenant: ITenant,

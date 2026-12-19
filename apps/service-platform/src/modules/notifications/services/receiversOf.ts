@@ -13,6 +13,10 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * event's tenant only, whatever ids and resources the publisher sent. A
  * `tenant` entry is every one of them, a `team` entry its members and those
  * of its subteams, a `permission` entry whoever SpiceDB grants it.
+ *
+ * @param context - The context of the work, used to query the database and SpiceDB.
+ * @param event - The event whose `audience` and tenant are resolved.
+ * @returns The ids of the users, or the error of a failed SpiceDB lookup.
  */
 export async function receiversOf(
   context: IWorkContext,

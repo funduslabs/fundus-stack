@@ -11,6 +11,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * records it, signed with the subscriber's configured secret and posted to
  * its configured URL (any address: the operator configured it). A delivery
  * whose subscriber is no longer configured gets no attempt and is `dead`.
+ *
+ * @param context - The context of the worker's round, used for the transaction and logging.
+ * @param input - The claimed delivery and the token of the claim.
  */
 export async function deliverToInternalSubscriber(
   context: IWorkContext,

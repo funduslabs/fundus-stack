@@ -7,6 +7,9 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  * Reads and locks the transaction's tenant for its final deletion, only while
  * it is `being_deleted`. `undefined` when it is not, or when another
  * transaction holds it (another replica deletes it).
+ *
+ * @param transaction - The transaction of the tenant to delete, which then holds the lock.
+ * @returns When the tenant was marked and its purge became due, or `undefined`.
  */
 export async function claimTenantBeingDeleted(
   transaction: ITenantTransaction,

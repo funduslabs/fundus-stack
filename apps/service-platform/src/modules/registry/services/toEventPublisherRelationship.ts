@@ -6,6 +6,9 @@ import type { IToEventPublisherRelationshipArgs } from "../interfaces/IToEventPu
  * `tenant:<t>#event_publisher@service_account:<id>`, the permission
  * `platform_publish_events`: for the service account of a customer service.
  * Services of the installation have the permission through `tenant#service`.
+ *
+ * @param input - The tenant and the id of the service account.
+ * @returns The `tenant#event_publisher` relationship.
  */
 export function toEventPublisherRelationship(input: IToEventPublisherRelationshipArgs): IRelationship {
   return {

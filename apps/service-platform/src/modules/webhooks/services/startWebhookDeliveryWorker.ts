@@ -19,6 +19,9 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * deletes deliveries past the retention and waits `durations.webhookPoll`.
  * Every replica runs one; claiming keeps them from attempting the same
  * delivery.
+ *
+ * @param context - The context of the work, whose logger the worker uses.
+ * @returns The running worker, which the caller stops on shutdown.
  */
 export function startWebhookDeliveryWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({

@@ -14,6 +14,9 @@ import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
  * Every tenant marked for deletion or being deleted, and every disabled
  * product whose data waits to be deleted in a tenant that is neither (the
  * tenant's line covers those).
+ *
+ * @param context - The context of the work, used to read each tenant's state.
+ * @returns The lines of the reminder and the tenants and products they list.
  */
 export async function listWaitingDeletions(context: IWorkContext): Promise<IWaitingDeletions> {
   const tenants = await listTenantsAwaitingDeletion();

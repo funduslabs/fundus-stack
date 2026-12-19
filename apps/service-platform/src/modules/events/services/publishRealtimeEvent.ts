@@ -6,10 +6,14 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
 
 /**
  * Outbox consumer of every event: publishes events with an `audience` to
- * every replica through Valkey (ADR G-0011 §8.7), where open event streams
+ * every replica through Valkey, where open event streams
  * pick them up, without their `traceparent` (`withoutTraceContext`). Events about the work of operators (`isOperatorEvent`) reach
  * no stream, even when a product gave them an audience. The realtime channel may lose events, so a failure is
  * logged and does not hold back the outbox.
+ *
+ * @param context - The context of the consumer, used for logging.
+ * @param event - The event taken from the outbox.
+ * @returns Always `ok`, also when publishing failed.
  */
 export const publishRealtimeEvent: IEventConsumer = async (context, event) => {
   if (event.audience === undefined || event.audience.length === 0 || isOperatorEvent(event)) {

@@ -18,7 +18,7 @@ import { isActiveTenantOwner } from "./isActiveTenantOwner.ts";
 const SESSION_REASON = "owner_access_reset";
 
 /**
- * The break-glass reset of a tenant owner's access (ADR G-0012 §3), shared
+ * The break-glass reset of a tenant owner's access, shared
  * by the operation of operators and the server command
  * `reset-owner-access`: an active owner with the address loses every
  * authenticator app, its recovery codes and its sessions and signs in

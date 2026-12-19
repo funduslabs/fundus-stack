@@ -5,6 +5,10 @@ import type { IJsonApiResource } from "@fundusstack/server";
  * Turns the certificate of a tenant's authority into its
  * `certificate-authorities` resource: the PEM, its subject, its SHA-256
  * fingerprint and how long it is valid. The private key is no part of it.
+ *
+ * @param tenantId - The tenant that owns the authority, used as the resource id.
+ * @param certificate - The PEM certificate of the authority.
+ * @returns The JSON:API resource of the authority.
  */
 export function toCertificateAuthorityResource(tenantId: string, certificate: string): IJsonApiResource {
   const parsed = new X509Certificate(certificate);

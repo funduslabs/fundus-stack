@@ -11,6 +11,10 @@ import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
  * Writes changes to a customer module of the transaction's tenant and sets
  * `updated_at`. Returns the module as stored; a row that is
  * gone is `500` `internal`, as the caller locked it before.
+ *
+ * @param transaction - The transaction of the tenant that owns the module.
+ * @param input - The id of the customer module and the columns to set.
+ * @returns The module as stored, or `internal` when its row is gone.
  */
 export async function updateCustomerModuleRow(
   transaction: ITenantTransaction,

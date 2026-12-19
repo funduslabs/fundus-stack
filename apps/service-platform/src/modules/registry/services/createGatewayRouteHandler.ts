@@ -7,6 +7,10 @@ import { createGatewayRoute } from "./createGatewayRoute.ts";
 
 /**
  * `POST /gateway-routes`: registers a gateway route of the calling service.
+ *
+ * @param context - The request's context: the calling service, tenant and logger.
+ * @param input - The validated request with the attributes of the new route.
+ * @returns The `201` with the new route, or the error of the registration, e.g. a taken target.
  */
 export async function createGatewayRouteHandler(
   context: IRequestContext,

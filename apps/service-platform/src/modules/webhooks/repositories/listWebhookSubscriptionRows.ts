@@ -10,6 +10,10 @@ import { isSubscriptionStatus } from "./isSubscriptionStatus.ts";
 /**
  * Reads the subscriptions of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the subscriptions' tenant.
+ * @param input - The filters, sort order, cursor and page size.
+ * @returns The rows of the page, in the sort order.
  */
 export async function listWebhookSubscriptionRows(
   transaction: ITenantTransaction,

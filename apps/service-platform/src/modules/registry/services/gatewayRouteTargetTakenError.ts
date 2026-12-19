@@ -2,6 +2,8 @@ import type { IRequestError } from "@fundusstack/server";
 
 /**
  * The `409` `conflict` of a target the service already has a gateway route to.
+ *
+ * @returns The error, pointing at the `target` attribute.
  */
 export function gatewayRouteTargetTakenError(): IRequestError {
   return {

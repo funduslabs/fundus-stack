@@ -3,7 +3,10 @@ import type { ITenant } from "../../../interfaces/ITenant.ts";
 
 /**
  * Turns a tenant into its `organizations` resource, the customer's view of
- * it (ADR G-0012 §2.8).
+ * it.
+ *
+ * @param tenant - The stored tenant.
+ * @returns The JSON:API resource of the organization.
  */
 export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
   return {

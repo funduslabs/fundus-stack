@@ -6,6 +6,10 @@ import { deleteCustomerService } from "./deleteCustomerService.ts";
 
 /**
  * `DELETE /organization/customer-services/{id}`: removes a customer service.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with the service's id, its `If-Match` and the caller's access.
+ * @returns The `204`, or the error of the removal, e.g. an unknown service or a stale `ETag`.
  */
 export async function deleteCustomerServiceHandler(
   context: IRequestContext,

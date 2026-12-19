@@ -3,6 +3,9 @@ import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 
 /**
  * Turns a local module into its `local-modules` resource.
+ *
+ * @param localModule - The local module as stored.
+ * @returns The `local-modules` resource.
  */
 export function toLocalModuleResource(localModule: ILocalModule): IJsonApiResource {
   return {

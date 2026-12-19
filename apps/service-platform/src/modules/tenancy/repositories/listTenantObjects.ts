@@ -7,6 +7,10 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 /**
  * The SpiceDB objects the rows of the transaction's tenant are, from the
  * tables that name an `objectType`.
+ *
+ * @param transaction - The transaction of the tenant whose objects are listed.
+ * @param tables - The tables with tenant data; those without an `objectType` are skipped.
+ * @returns The object references, one per row.
  */
 export async function listTenantObjects(
   transaction: ITenantTransaction,

@@ -6,6 +6,10 @@ import { deleteGatewayRoute } from "./deleteGatewayRoute.ts";
 
 /**
  * `DELETE /gateway-routes/{id}`: removes a gateway route of the calling service.
+ *
+ * @param context - The request's context: the calling service, tenant and logger.
+ * @param input - The validated request with the route's id and its `If-Match`.
+ * @returns The `204`, or the error of the removal, e.g. an unknown route or a stale `ETag`.
  */
 export async function deleteGatewayRouteHandler(
   context: IRequestContext,

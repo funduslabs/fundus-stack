@@ -6,6 +6,9 @@ import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
 /**
  * Reads the active customer modules of the transaction's tenant in the order
  * of their registration: `created_at`, then `id`, which is time-ordered.
+ *
+ * @param transaction - The transaction of the tenant whose modules are read.
+ * @returns The active customer modules in the order of their registration.
  */
 export async function listActiveCustomerModuleRows(
   transaction: ITenantTransaction,

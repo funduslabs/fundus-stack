@@ -6,6 +6,9 @@ import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
  * installation a member of a tenant while the tenant has the product
  * enabled: `tenant:<t>#member@service_account:<slug>`. The id of that
  * service account is the slug, so it is the `sub` of the JWT of the service.
+ *
+ * @param input - The tenant and the slug of the enabled product.
+ * @returns The `tenant#member` relationship.
  */
 export function toServiceMemberRelationship(input: ITenantProduct): IRelationship {
   return {

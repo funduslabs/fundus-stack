@@ -6,6 +6,9 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
 
 /**
  * Finds a tenant by its slug (`tenancy_tenant` has no row-level security).
+ *
+ * @param slug - The slug of the organization, as in its address.
+ * @returns The tenant, or `undefined` when no tenant has that slug.
  */
 export async function findTenantBySlug(slug: string): Promise<ITenant | undefined> {
   const [tenant] = await useDatabase()

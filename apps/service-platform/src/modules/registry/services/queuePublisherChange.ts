@@ -7,6 +7,9 @@ import { toEventPublisherRelationship } from "./toEventPublisherRelationship.ts"
  * Queues in the outbox, in the caller's transaction, that another service
  * account delivers the events of a customer service of the transaction's
  * tenant. The same account on both sides changes nothing.
+ *
+ * @param transaction - The caller's transaction of the tenant, which writes to the outbox.
+ * @param input - The service account before and after the change; `null` is none.
  */
 export async function queuePublisherChange(
   transaction: ITenantTransaction,

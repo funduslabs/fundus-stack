@@ -18,6 +18,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * everything that waits, so at most one mail a week. An installation without
  * operators sends none. It records the reminder when at least one operator got
  * the mail; else the next round tries again. One replica at a time.
+ *
+ * @param context - The context of the worker's round, used to mail and log.
  */
 export async function sendDeletionReminders(context: IWorkContext): Promise<void> {
   if (usePlatformConfig().operators.length === 0) return;

@@ -8,6 +8,10 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * when the next one is due and releases the worker's claim. Nothing changes
  * when another claim holds the delivery by now; returns whether the attempt
  * was recorded.
+ *
+ * @param transaction - The transaction of the delivery's tenant.
+ * @param input - The delivery, the claim token, the outcome and when the next attempt is due.
+ * @returns Whether the claim still held and the attempt was recorded.
  */
 export async function recordDeliveryAttempt(
   transaction: ITenantTransaction,

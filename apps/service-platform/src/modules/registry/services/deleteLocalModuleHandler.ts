@@ -6,6 +6,10 @@ import { deleteLocalModule } from "./deleteLocalModule.ts";
 
 /**
  * `DELETE /auth/local-modules/{id}`: removes a local module.
+ *
+ * @param context - The request's context: the calling user, tenant and logger.
+ * @param input - The validated request with the module's id and its `If-Match`.
+ * @returns The `204`, or the error of the removal, e.g. an unknown module or a stale `ETag`.
  */
 export async function deleteLocalModuleHandler(
   context: IRequestContext,

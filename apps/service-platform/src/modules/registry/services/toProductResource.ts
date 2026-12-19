@@ -7,6 +7,11 @@ import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.
  * status, for an administrator why it is off or runs on its last manifest
  * (`statusReason`) and whether it is enabled for the organization. What the
  * host loads comes from the module configuration (`GET /modules`).
+ *
+ * @param product - The installed product with its status and last manifest.
+ * @param isEnabled - Whether the product is enabled for the organization.
+ * @param isAdministrator - Whether the caller manages the organization and so sees `statusReason`.
+ * @returns The `products` resource.
  */
 export function toProductResource(
   product: IRegisteredProduct,

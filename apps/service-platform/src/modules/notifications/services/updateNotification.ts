@@ -15,6 +15,10 @@ import { notificationReaderOf } from "./notificationReaderOf.ts";
 /**
  * Marks a notification of the signed-in user as read or unread. A missing
  * one, or one of another user, is `404`, a stale `If-Match` `412`.
+ *
+ * @param context - The context of the request, with the signed-in user.
+ * @param input - The validated request: the id, the `If-Match` and the new `isRead`.
+ * @returns The changed notification and its reader, or `404`, `412` or `403`.
  */
 export async function updateNotification(
   context: IRequestContext,

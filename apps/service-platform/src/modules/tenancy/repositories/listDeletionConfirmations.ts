@@ -6,6 +6,9 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
 /**
  * The services the final deletion of the transaction's tenant waits for or
  * waited for, with their confirmations.
+ *
+ * @param transaction - The transaction of the tenant being deleted.
+ * @returns One row per service; `confirmedAt` is `null` while it has not confirmed.
  */
 export async function listDeletionConfirmations(
   transaction: ITenantTransaction,

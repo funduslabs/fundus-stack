@@ -5,6 +5,10 @@ import type { ICustomerModulesUpdateDocument } from "../interfaces/ICustomerModu
 /**
  * The columns an update document changes, and the names of the changed
  * attributes; attributes equal to the stored ones change nothing.
+ *
+ * @param current - The customer module as stored.
+ * @param attributes - The attributes of the update document.
+ * @returns The columns to set and the names of the attributes that change.
  */
 export function customerModuleChangesOf(
   current: ICustomerModule,

@@ -5,6 +5,10 @@ import type { IGatewayRoutesUpdateDocument } from "../interfaces/IGatewayRoutesU
 /**
  * The columns an update document changes, and the names of the changed
  * attributes; values equal to the stored ones change nothing.
+ *
+ * @param current - The gateway route as stored.
+ * @param data - The `data` of the update document; it may carry no attributes.
+ * @returns The columns to set and the names of the attributes that change.
  */
 export function gatewayRouteChangesOf(
   current: IGatewayRoute,

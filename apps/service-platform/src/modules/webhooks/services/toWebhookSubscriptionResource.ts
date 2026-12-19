@@ -5,6 +5,10 @@ import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts
 /**
  * Turns a subscription into its `webhook-subscriptions` resource; the
  * secret is never part of it.
+ *
+ * @param _context - The context of the request; unused, kept for the shape of resource mappers.
+ * @param subscription - The stored subscription.
+ * @returns The JSON:API resource of the subscription.
  */
 export function toWebhookSubscriptionResource(
   _context: IRequestContext,

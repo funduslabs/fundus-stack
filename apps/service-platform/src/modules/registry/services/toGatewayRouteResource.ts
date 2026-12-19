@@ -3,6 +3,9 @@ import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 
 /**
  * Turns a gateway route into its `gateway-routes` resource.
+ *
+ * @param gatewayRoute - The gateway route as stored.
+ * @returns The `gateway-routes` resource.
  */
 export function toGatewayRouteResource(gatewayRoute: IGatewayRoute): IJsonApiResource {
   return {

@@ -7,6 +7,10 @@ import { eventsReceivedEvent } from "../tables/eventsReceivedEvent.ts";
 /**
  * Finds a delivered event of the transaction's tenant by its producer and
  * `Idempotency-Key`.
+ *
+ * @param transaction - The transaction of the tenant whose events are searched.
+ * @param input - The producer and the `Idempotency-Key` it sent with the event.
+ * @returns The event, or `undefined` when the producer never delivered one with this key.
  */
 export async function findReceivedEvent(
   transaction: ITenantTransaction,

@@ -12,6 +12,10 @@ import { readCustomerModule } from "./readCustomerModule.ts";
 
 /**
  * `GET /organization/customer-modules/{id}`: one customer module.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with the module's id and sparse fieldsets.
+ * @returns The `200` with the module and its `ETag`, or the error of the lookup, e.g. `not_found`.
  */
 export async function getCustomerModuleHandler(
   context: IRequestContext,

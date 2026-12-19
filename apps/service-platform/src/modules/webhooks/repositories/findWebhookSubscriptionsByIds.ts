@@ -6,6 +6,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * Finds the subscriptions of the transaction's tenant with these ids.
+ *
+ * @param transaction - The transaction of the subscriptions' tenant.
+ * @param input - The ids to find; none reads nothing.
+ * @returns The subscriptions found; ids of other tenants or unknown ids are left out.
  */
 export async function findWebhookSubscriptionsByIds(
   transaction: ITenantTransaction,

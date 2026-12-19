@@ -5,6 +5,9 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
 /**
  * Deletes the notifications of every tenant created before a time, in a
  * transaction of the notification purge worker.
+ *
+ * @param database - The purge worker's transaction, which sees every tenant.
+ * @param input - The time before which a notification counts as expired.
  */
 export async function deleteExpiredNotifications(
   database: IPlatformTransaction,

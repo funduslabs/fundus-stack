@@ -9,6 +9,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * installed service as one the platform waits for and emits
  * `platform.tenant.purge_due`, which tells the services to delete the tenant's
  * data and to confirm it.
+ *
+ * @param transaction - The transaction of the tenant to delete.
+ * @param input - The actor of the event: the operator, or the system when the platform repeats it.
  */
 export async function startTenantPurge(
   transaction: ITenantTransaction,

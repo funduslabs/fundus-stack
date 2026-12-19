@@ -7,6 +7,10 @@ import { createCustomerModule } from "./createCustomerModule.ts";
 
 /**
  * `POST /organization/customer-modules`: registers a customer module.
+ *
+ * @param context - The request's context: caller, tenant and logger.
+ * @param input - The validated request with the attributes of the new module.
+ * @returns The `201` with the new module, or the error of the registration, e.g. a taken slug.
  */
 export async function createCustomerModuleHandler(
   context: IRequestContext,

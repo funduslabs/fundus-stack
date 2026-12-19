@@ -22,6 +22,9 @@ const LISTED_PROBLEMS = 5;
  * not served as JSON; `incompatible` when it is larger than 256 KiB,
  * malformed, invalid or does not fit (`manifestMismatchOf`); otherwise `available` with the manifest.
  * Never throws.
+ *
+ * @param product - The configured product whose manifest is read.
+ * @returns The reading: its status, the manifest when `available`, otherwise the reason.
  */
 export async function readManifest(product: IProductConfig): Promise<IManifestReading> {
   const fetched = await attempt(() => fetchManifestText(product));

@@ -5,6 +5,10 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
 
 /**
  * Reads the local modules of one user that are switched on, by slug.
+ *
+ * @param transaction - The transaction of the tenant the user belongs to.
+ * @param input - The id of the user whose modules are read.
+ * @returns The switched-on local modules, ordered by slug.
  */
 export async function listEnabledLocalModuleRows(
   transaction: ITenantTransaction,

@@ -15,6 +15,10 @@ import { insertEnabledProduct } from "../repositories/insertEnabledProduct.ts";
  * operator started stays disabled until its data is deleted. It does not touch SpiceDB: the caller holds `lockTenantProducts`
  * and queues the relationships (`queueEnabledRelationships`). The caller
  * checked that the products exist.
+ *
+ * @param transaction - The transaction of the tenant to enable the products for.
+ * @param input - The slugs of the products and who enables them.
+ * @returns The slugs of the products this call enabled.
  */
 export async function enableProducts(
   transaction: ITenantTransaction,

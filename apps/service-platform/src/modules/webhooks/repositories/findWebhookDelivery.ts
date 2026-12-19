@@ -6,6 +6,10 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
  * Finds a delivery to a subscription of the transaction's tenant that is still kept.
+ *
+ * @param transaction - The transaction of the delivery's tenant.
+ * @param input - The delivery and the start of the retention; older ones count as gone.
+ * @returns The delivery, or `undefined` when it is missing or expired.
  */
 export async function findWebhookDelivery(
   transaction: ITenantTransaction,

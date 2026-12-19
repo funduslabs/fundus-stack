@@ -6,6 +6,10 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * Finds a webhook subscription of the transaction's tenant.
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The subscription to find.
+ * @returns The subscription, or `undefined` when the tenant has none with that id.
  */
 export async function findWebhookSubscription(
   transaction: ITenantTransaction,

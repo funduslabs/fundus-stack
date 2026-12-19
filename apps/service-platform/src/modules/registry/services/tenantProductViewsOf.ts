@@ -8,6 +8,10 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 /**
  * Every installed product with whether and since when it is enabled for a
  * tenant and what of it waits to be deleted, without the number of its users.
+ *
+ * @param context - The context of the work, for the database transaction.
+ * @param input - The tenant whose view is built.
+ * @returns One view per installed product.
  */
 export async function tenantProductViewsOf(
   context: IWorkContext,

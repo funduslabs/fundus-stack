@@ -7,6 +7,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * tenant yet, by slug: every installed service, and every one that was
  * installed when the final deletion started, so removing a service from the
  * configuration waives nothing.
+ *
+ * @param transaction - The transaction of the tenant being deleted.
+ * @returns The slugs of the services, sorted.
  */
 export async function unconfirmedServicesOf(transaction: ITenantTransaction): Promise<string[]> {
   const rows = await listDeletionConfirmations(transaction);

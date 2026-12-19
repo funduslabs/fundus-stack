@@ -13,6 +13,10 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * order of their registration. The first plugin of this order wins where an
  * extension point takes only one, so the order is the same on every page
  * load (`Module federation.md`, Conflicts).
+ *
+ * @param context - The context of the work, for the database transaction.
+ * @param input - The tenant whose modules are listed.
+ * @returns The modules in the order the host loads them.
  */
 export async function modulesOfTenant(
   context: IWorkContext,

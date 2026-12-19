@@ -6,6 +6,9 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 /**
  * Sets the failed attempts in a row of a subscription back to zero after
  * a successful attempt (no write when it is zero already).
+ *
+ * @param transaction - The transaction of the subscription's tenant.
+ * @param input - The subscription whose attempt succeeded.
  */
 export async function resetSubscriptionFailures(
   transaction: ITenantTransaction,

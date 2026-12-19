@@ -12,6 +12,9 @@ const MAX_CERTIFICATES = 10;
  * customer service, or `undefined` when it is usable: it must hold nothing
  * but certificates (at most ten), each of them parsable, a certificate
  * authority (`basicConstraints` `CA:TRUE`) and not expired.
+ *
+ * @param pem - The PEM text to check, one or more certificates.
+ * @returns A sentence that says what is wrong, or `undefined` when the PEM is usable.
  */
 export function certificateAuthorityProblemOf(pem: string): string | undefined {
   const blocks = pem.match(CERTIFICATE_BLOCK) ?? [];
