@@ -1,5 +1,14 @@
 # @fundusstack/module-platform
 
+## 0.15.47
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/ui`.
+- Updated dependencies [366098e]
+  - @fundusstack/ui@3.1.8
+  - @fundusstack/module-sdk@0.47.4
+
 ## 0.15.46
 
 ### Patch Changes

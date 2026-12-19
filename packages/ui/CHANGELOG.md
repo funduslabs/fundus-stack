@@ -1,5 +1,12 @@
 # @fundusstack/ui
 
+## 3.1.8
+
+### Patch Changes
+
+- 366098e: Document every parameter and return value of the exported functions in JSDoc, and drop citations of old
+  decisions from the comments. No change to the code.
+
 ## 3.1.7
 
 ### Patch Changes
