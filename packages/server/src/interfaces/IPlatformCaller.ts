@@ -13,3 +13,10 @@ export interface IPlatformCaller {
   /** The OAuth client that made the call (`client_id`), only to be recorded. */
   readonly clientId: string;
 }
+
+declare module "h3" {
+  interface H3EventContext {
+    /** The caller of a product request, set by `authenticateProductRequest` (`PLATFORM_CALLER_KEY`). */
+    fundusPlatformCaller?: IPlatformCaller;
+  }
+}

@@ -1,4 +1,4 @@
-import type { Middleware } from "h3";
+import type { H3EventContext, Middleware } from "h3";
 import { createRequestFields } from "./createRequestFields.ts";
 import { setTraceResponse } from "./setTraceResponse.ts";
 import { startRequestSpan } from "./startRequestSpan.ts";
@@ -23,7 +23,8 @@ export function createRequestFieldsMiddleware(input: ICreateRequestFieldsMiddlew
     const requestSpan = telemetry === undefined ? undefined : startRequestSpan(telemetry, event.req);
     const fields = createRequestFields(application, event.req, requestSpan?.trace);
     const state: IRequestState = { fields };
-    event.context[REQUEST_STATE_KEY] = state;
+    // h3 keeps the data of a request in the context of its event, which it hands out to be written.
+    Object.assign(event.context, { [REQUEST_STATE_KEY]: state } satisfies H3EventContext);
     const result =
       telemetry === undefined || requestSpan === undefined
         ? await next()

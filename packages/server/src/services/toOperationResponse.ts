@@ -20,11 +20,16 @@ export function toOperationResponse(input: IToOperationResponseArgs): Response {
     return new Response(result.stream, { status: result.status, headers });
   }
   if (result.document === undefined) return new Response(null, { status: result.status, headers });
+  setDocumentHeaders(headers, input);
+  return new Response(JSON.stringify(result.document), { status: result.status, headers });
+}
+
+/** Adds the media type and, when the response documents one, the `ETag` of a document response. */
+function setDocumentHeaders(headers: Headers, { result, definition }: IToOperationResponseArgs): void {
   headers.set("content-type", definition?.contentType ?? JSON_API_MEDIA_TYPE);
   if (definition?.headers?.includes("ETag") === true && !headers.has("etag")) {
     headers.set("etag", computeEtag(dataOf(result.document)));
   }
-  return new Response(JSON.stringify(result.document), { status: result.status, headers });
 }
 
 /** The primary data of a document, which the `ETag` describes. */

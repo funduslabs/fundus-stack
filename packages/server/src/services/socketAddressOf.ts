@@ -5,5 +5,5 @@ import { normalizeAddress } from "./normalizeAddress.ts";
  * normalized (`normalizeAddress`); empty when the server added none.
  */
 export function socketAddressOf(request: Request): string {
-  return normalizeAddress((request as Request & { readonly ip?: string }).ip ?? "");
+  return normalizeAddress("ip" in request && typeof request.ip === "string" ? request.ip : "");
 }

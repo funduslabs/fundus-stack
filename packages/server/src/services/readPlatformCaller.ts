@@ -12,7 +12,7 @@ import { PLATFORM_CALLER_KEY } from "../constants/PLATFORM_CALLER_KEY.ts";
  *   did not run before, which is a mistake in the middleware setup.
  */
 export function readPlatformCaller(event: H3Event): IResult<IPlatformCaller, IRequestError> {
-  const caller = event.context[PLATFORM_CALLER_KEY] as IPlatformCaller | undefined;
+  const caller = event.context[PLATFORM_CALLER_KEY];
   if (caller !== undefined) return ok(caller);
   return err({ code: "internal", detail: "authenticateProductRequest did not run for this request." });
 }

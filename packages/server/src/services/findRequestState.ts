@@ -7,5 +7,5 @@ import { REQUEST_STATE_KEY } from "../constants/REQUEST_STATE_KEY.ts";
  * middleware has not run for it (an error before any middleware).
  */
 export function findRequestState(event: H3Event): IRequestState | undefined {
-  return event.context[REQUEST_STATE_KEY] as IRequestState | undefined;
+  return event.context[REQUEST_STATE_KEY];
 }

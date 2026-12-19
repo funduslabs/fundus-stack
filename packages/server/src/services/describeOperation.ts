@@ -1,4 +1,5 @@
-import type { Middleware } from "h3";
+import type { H3EventContext, Middleware } from "h3";
+import type { IRequestState } from "../interfaces/IRequestState.ts";
 import type { IOperationDescription } from "../interfaces/IOperationDescription.ts";
 import { findRequestState } from "./findRequestState.ts";
 import { REQUEST_STATE_KEY } from "../constants/REQUEST_STATE_KEY.ts";
@@ -15,11 +16,13 @@ export function describeOperation(input: IOperationDescription): Middleware {
     const state = findRequestState(event);
     if (state !== undefined) {
       const errorFormat = input.errorFormat ?? state.errorFormat;
-      event.context[REQUEST_STATE_KEY] = {
+      const described: IRequestState = {
         ...state,
         operationId: input.operationId,
         ...(errorFormat === undefined ? {} : { errorFormat }),
       };
+      // h3 keeps the data of a request in the context of its event, which it hands out to be written.
+      Object.assign(event.context, { [REQUEST_STATE_KEY]: described } satisfies H3EventContext);
     }
     return next();
   };
