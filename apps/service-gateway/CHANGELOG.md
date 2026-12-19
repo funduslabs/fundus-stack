@@ -1,5 +1,12 @@
 # @fundusstack/service-gateway
 
+## 0.54.0
+
+### Patch Changes
+
+- Updated dependencies [5e89208]
+  - @fundusstack/server@0.26.0
+
 ## 0.53.0
 
 No changes in this release.

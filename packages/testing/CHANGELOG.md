@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.30.1
+
+### Patch Changes
+
+- Updated dependencies [5e89208]
+  - @fundusstack/authz@0.11.0
+
 ## 0.30.0
 
 ### Minor Changes
