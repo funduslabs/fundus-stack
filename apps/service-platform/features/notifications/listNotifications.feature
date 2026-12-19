@@ -68,7 +68,7 @@ Feature: List your notifications
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"tenant"},{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     And "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
-    And the database holds 1 notification of the user "{bob.id}"
+    And "bob" has 1 notification in "acme"
 
   @operation:listNotifications:200
   Scenario: An audience of a team notifies its members
@@ -76,7 +76,7 @@ Feature: List your notifications
     And "alice" added "bob" to the team "devs" in "acme"
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"team","id":"{devs.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
-    And the database holds 0 notifications of the user "{alice.id}"
+    And "alice" has 0 notifications in "acme"
 
   @operation:listNotifications:200
   Scenario: An audience of a permission notifies those SpiceDB grants it
@@ -93,7 +93,7 @@ Feature: List your notifications
     And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"permission","resource":"notes/notebook:nbk_{scenario}","permission":"read"}]'
     Then "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook one is yours to read."
-    And the database holds 0 notifications of the user "{bob.id}"
+    And "bob" has 0 notifications in "acme"
 
   @operation:listNotifications:200
   Scenario: Only declared events with an audience of an enabled product notify, and only users of its organization
@@ -103,8 +103,8 @@ Feature: List your notifications
     And "notes" delivers "notes.notebook.shared" about the notebook "stranger" to tenant "acme" for the audience '[{"kind":"user","id":"{gina.id}"},{"kind":"permission","resource":"notes/unknown:x","permission":"read"}]'
     And "notes" delivers "notes.notebook.shared" about the notebook "last" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook last is yours to read."
-    And the database holds 1 notification of the user "{bob.id}"
-    And the database holds 0 notifications of the user "{gina.id}"
+    And "bob" has 1 notification in "acme"
+    And "gina" has 0 notifications in "globex"
 
   @operation:listNotifications:200
   Scenario: An event of a product that is not enabled for the organization notifies nobody
@@ -116,7 +116,7 @@ Feature: List your notifications
     Given the product "notes" is enabled for the organization "acme"
     When "notes" delivers "notes.notebook.shared" about the notebook "on" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     Then "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/body" is "Notebook on is yours to read."
-    And the database holds 1 notification of the user "{bob.id}"
+    And "bob" has 1 notification in "acme"
 
   @operation:listNotifications:200
   Scenario: Unread ones are listed alone, newest first and page by page
@@ -151,7 +151,7 @@ Feature: List your notifications
     And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 204
     And the database soon holds no notification of the user "{bob.id}"
-    And the database holds 1 notification of the user "{alice.id}"
+    And "alice" has 1 notification in "acme"
 
   @operation:listNotifications:200
   Scenario: A notification is deleted once it is older than the retention

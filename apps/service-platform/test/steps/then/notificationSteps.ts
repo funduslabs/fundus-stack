@@ -1,8 +1,11 @@
 import { strictEqual } from "node:assert";
 import { Then, When } from "@cucumber/cucumber";
-import { interpolate, useDatabase, waitUntil } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, useDatabase, waitUntil } from "@fundusstack/testing";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
+import { callAsClient } from "../../support/http/callAsClient.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { requirePrincipal } from "../../support/requirePrincipal.ts";
+import { requireTenant } from "../../support/requireTenant.ts";
 
 /** How many notifications of the user are stored. */
 async function notificationsOf(world: PlatformWorld, idText: string): Promise<number> {
@@ -24,6 +27,22 @@ When(
     await useDatabase(superuserUrl(this), async (sql) => {
       await sql`update platform.notifications_notification set created_at = ${createdAt} where user_id = ${id}`;
     });
+  },
+);
+
+Then(
+  "{string} has {int} notification(s) in {string}",
+  async function (this: PlatformWorld, alias: string, count: number, tenant: string) {
+    const document = await callAsClient({
+      environment: this.environment,
+      client: requirePrincipal(this, alias).client,
+      method: "GET",
+      host: requireTenant(this, tenant).host,
+      path: "/api/platform/v1/auth/notifications?page[size]=200",
+      expectedStatus: 200,
+    });
+    const notifications = readJsonPointer(document, "/data");
+    strictEqual(Array.isArray(notifications) ? notifications.length : undefined, count);
   },
 );
 

@@ -41,7 +41,7 @@ Feature: Delete a service account
     And the delivery value "/data/reason" is "service_account_deleted"
     And the webhook receiver receives a delivery of "platform.team.member_removed" whose "/data/memberId" is "{robot.id}"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
-    And SpiceDB has no relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"

@@ -30,8 +30,8 @@ Feature: Change relationships in a service's namespace
     When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 201
     And the response has the header "Fundus-ZedToken"
-    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
-    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists the relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
+    And the organization "acme" lists the relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
   @operation:createRelationshipUpdate:403
   Scenario Outline: A user's JWT writes nothing, whichever service exchanged it (<service>)
@@ -62,7 +62,7 @@ Feature: Change relationships in a service's namespace
     When "exchanged-jwt" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
     Examples:
       | service | authorization                          |
@@ -81,7 +81,7 @@ Feature: Change relationships in a service's namespace
     When "wiki" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_not_held"
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
   @operation:createRelationshipUpdate:403
   Scenario: SpiceDB alone says which namespace a service writes
@@ -165,7 +165,7 @@ Feature: Change relationships in a service's namespace
     And the response content type is "application/vnd.api+json"
     And the response is the error "conflict"
     And the response matches the documented schema
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
 
   @operation:createRelationshipUpdate:403
   Scenario Outline: A service stays in its namespace and organization
@@ -223,7 +223,7 @@ Feature: Change relationships in a service's namespace
       """
     When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 403
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
   @operation:createRelationshipUpdate:400
   Scenario: An unknown relation of the namespace is a bad request
@@ -249,7 +249,7 @@ Feature: Change relationships in a service's namespace
     And the response content type is "application/vnd.api+json"
     And the response is the error "permission_missing"
     And the response matches the documented schema
-    And SpiceDB has no relationship "team:01900000-0003-7310-8000-000000000000#member@user:{alice.id}"
+    And the organization "acme" lists no relationship "team:01900000-0003-7310-8000-000000000000#member@user:{alice.id}"
 
   @operation:createRelationshipUpdate:400
   Scenario: A malformed batch is a bad request

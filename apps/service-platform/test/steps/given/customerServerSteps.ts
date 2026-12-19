@@ -12,13 +12,13 @@ import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { startCustomerServer } from "../../support/containers/startCustomerServer.ts";
-import { tenantAuthorityOf } from "../../support/trust/tenantAuthorityOf.ts";
+import { authorityThroughApi } from "../../support/trust/authorityThroughApi.ts";
 import { traceIdOf } from "../../support/telemetry/traceIdOf.ts";
 
 Given(
   "a customer server that trusts only the client certificates of {string}",
   async function (this: PlatformWorld, tenant: string) {
-    const trusted = await tenantAuthorityOf(this, requireTenant(this, tenant).id);
+    const trusted = await authorityThroughApi(this, tenant);
     // On the run's network, as in a customer's network: the gateway never reaches loopback.
     const server = await startCustomerServer({
       trusted,
@@ -45,7 +45,7 @@ Then(
 Given(
   "a customer server on every address of this machine, loopback included, that trusts {string}",
   async function (this: PlatformWorld, tenant: string) {
-    const trusted = await tenantAuthorityOf(this, requireTenant(this, tenant).id);
+    const trusted = await authorityThroughApi(this, tenant);
     // On the loopback of the scenario's gateway, which it must never dial.
     const gateway = this.replicas.find((replica) => replica.port === this.servicePort);
     ok(gateway, "The scenario has no gateway of its own.");

@@ -29,7 +29,7 @@ Feature: Create a service account
     And I remember the response value "/data/id" as "ci"
     And the webhook receiver receives a delivery of "platform.service_account.created" whose "/data/serviceAccountId" is "{ci}"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:{ci}"
-    And SpiceDB has the relationship "service_account:{ci}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists the relationship "service_account:{ci}#tenant@tenant:{acme.id}"
 
   @operation:createServiceAccount:201
   Scenario: A new service account holds no permission

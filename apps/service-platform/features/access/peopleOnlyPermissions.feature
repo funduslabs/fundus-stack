@@ -70,7 +70,7 @@ Feature: Permissions only people may hold
     And the error source pointer is "/data/0"
     And the response value "/errors/0/detail" is "Only people may hold work-log.sign_off: give it to a user, or to a team through a role."
     And the response matches the documented schema
-    And SpiceDB has no relationship "tenant:{acme.id}#assigned_work_log_sign_off@service_account:{robot.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#assigned_work_log_sign_off@service_account:{robot.id}"
     Given the request body is:
       """
       { "data": [ { "type": "permissions", "id": "work-log.sign_off" } ] }
@@ -84,4 +84,4 @@ Feature: Permissions only people may hold
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_work_log_sign_off@user:{bob.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_work_log_sign_off@user:{bob.id}"

@@ -68,7 +68,7 @@ Feature: Claims about the signed-in user (OIDC UserInfo)
     And "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
-    And SpiceDB has no relationship "tenant:{acme.id}#member@user:{bob.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#member@user:{bob.id}"
     And tenant "acme" has no consent of "{bob.id}"
 
   @operation:getUserinfo:401

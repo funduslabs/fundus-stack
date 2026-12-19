@@ -2,12 +2,19 @@
  * @file `Then` steps on OAuth redirects, ID tokens and how OAuth secrets
  * are stored.
  */
-import { interpolate, queryAsTenant, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import {
+  interpolate,
+  queryAsTenant,
+  readJsonPointer,
+  requireLastExchange,
+  waitUntil,
+} from "@fundusstack/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
+import { readAsOwner } from "../../support/http/readAsOwner.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
@@ -142,14 +149,14 @@ Then(
     const userId = interpolate(user, this.values);
     await waitUntil(
       async () => {
-        const rows = await queryAsTenant(
-          { url: applicationUrl(this), tenantId: requireTenant(this, alias).id },
-          (transaction) =>
-            transaction<{ id: string }[]>`select id from platform.oauth_consent where user_id = ${userId}`,
-        );
-        return rows.length === 0 ? true : undefined;
+        const document = await readAsOwner(this, {
+          tenant: alias,
+          path: `/api/platform/v1/organization/users/${userId}/authorized-applications`,
+        });
+        const applications = readJsonPointer(document, "/data");
+        return Array.isArray(applications) && applications.length === 0 ? true : undefined;
       },
-      { timeoutMs: 10_000, description: `the consents of ${userId} to be deleted` },
+      { timeoutMs: 10_000, intervalMs: 500, description: `the consents of ${userId} to be deleted` },
     );
   },
 );

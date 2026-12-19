@@ -26,7 +26,7 @@ Feature: Create a role
     And I remember the response value "/data/id" as "role"
     And the webhook receiver receives a delivery of "platform.role.created" whose "/data/roleId" is "{role}"
     And SpiceDB has the relationship "role:{role}#platform_manage_teams@user:*"
-    And SpiceDB has the relationship "tenant:{acme.id}#role@role:{role}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#role@role:{role}"
 
   @operation:createRole:403
   Scenario: A role cannot contain a permission the creator does not hold

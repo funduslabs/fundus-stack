@@ -114,7 +114,7 @@ Feature: Delete a tenant in two steps
     When the tenant "acme" is deleted
     Then the installation holds nothing of tenant "acme"
     And SpiceDB has no relationship "notes/notebook:{ledger}#reader@service_account:notes"
-    And SpiceDB has the relationship "notes/notebook:{diary}#reader@service_account:notes"
+    And the organization "globex" lists the relationship "notes/notebook:{diary}#reader@service_account:notes"
     And the schema "platform" holds "{acme.id}" in no table
     And the schema "platform" holds "{alice.email}" in no table
     And the installation holds of tenant "globex" what it held

@@ -36,7 +36,7 @@ Feature: Create a team
     Then the response status is 201
     And the response value "/data/relationships/parent/data/id" is "{platform.id}"
     And I remember the response value "/data/id" as "backend"
-    And SpiceDB has the relationship "team:{backend}#parent@team:{platform.id}"
+    And the organization "acme" lists the relationship "team:{backend}#parent@team:{platform.id}"
 
   @operation:createTeam:422
   Scenario: An unknown parent is refused

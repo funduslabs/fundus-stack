@@ -36,8 +36,8 @@ Feature: Resources of customer services
 
   @operation:createRelationshipUpdate:201
   Scenario: The account of a customer service writes its resources, held in a form that names the tenant
-    Then SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/42#parent@customer_resource:{acme.id}/x-invoices/cost_centre/7"
-    And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/43#editor@user:{bob.id}"
+    Then the organization "acme" lists the relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
+    And the organization "acme" lists the relationship "x-invoices/invoice:43#editor@user:{bob.id}"
     And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/42#tenant@tenant:{acme.id}"
     And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/cost_centre/7#tenant@tenant:{acme.id}"
     And the SpiceDB schema does not define "x_invoices"
@@ -154,9 +154,9 @@ Feature: Resources of customer services
   Scenario: The account of a customer service deletes its relationships, the platform keeps the tenant link
     When "invoices" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=x-invoices/invoice&filter[resourceId]=43" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "customer_resource:{acme.id}/x-invoices/invoice/43#editor@user:{bob.id}"
+    And the organization "acme" lists no relationship "x-invoices/invoice:43#editor@user:{bob.id}"
     And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/43#tenant@tenant:{acme.id}"
-    And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/42#parent@customer_resource:{acme.id}/x-invoices/cost_centre/7"
+    And the organization "acme" lists the relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
 
   Scenario: Deleting the customer service deletes its resources
     When "alice" sends GET "/api/platform/v1/organization/customer-services/{x-invoices.id}" to tenant "acme"
@@ -164,5 +164,5 @@ Feature: Resources of customer services
     And the request header "If-Match" is "{etag}"
     And "alice" sends DELETE "/api/platform/v1/organization/customer-services/{x-invoices.id}" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "customer_resource:{acme.id}/x-invoices/invoice/42#parent@customer_resource:{acme.id}/x-invoices/cost_centre/7"
+    And the organization "acme" lists no relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
     And SpiceDB has no relationship "customer_resource:{acme.id}/x-invoices/invoice/43#tenant@tenant:{acme.id}"

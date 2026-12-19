@@ -14,8 +14,8 @@ Feature: Stop a service from acting for you
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.delegation.revoked"
     When "alice" sends DELETE "/api/platform/v1/auth/delegations/{alice.delegation}" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "delegation:{alice.delegation}#delegate@service_account:wiki"
-    And SpiceDB has no relationship "delegation:{alice.delegation}#delegator@user:{alice.id}"
+    And the organization "acme" lists no relationship "delegation:{alice.delegation}#delegate@service_account:wiki"
+    And the organization "acme" lists no relationship "delegation:{alice.delegation}#delegator@user:{alice.id}"
     And the webhook receiver receives a delivery of "platform.delegation.revoked" whose "/data/delegationId" is "{alice.delegation}"
     And the delivery value "/data/reason" is "revoked"
 
@@ -25,7 +25,7 @@ Feature: Stop a service from acting for you
     When "alice" sends DELETE "/api/platform/v1/auth/delegations/{bob.delegation}" to tenant "acme"
     Then the response status is 404
     And the response matches the documented schema
-    And SpiceDB has the relationship "delegation:{bob.delegation}#delegator@user:{bob.id}"
+    And the organization "acme" lists the relationship "delegation:{bob.delegation}#delegator@user:{bob.id}"
 
   @operation:deleteDelegation:404
   Scenario: A delegation of another organization is not found
@@ -35,7 +35,7 @@ Feature: Stop a service from acting for you
     When "alice" sends DELETE "/api/platform/v1/auth/delegations/{gina.delegation}" to tenant "acme"
     Then the resource of the other organization is not found
     And the response is the error "not_found"
-    And SpiceDB has the relationship "delegation:{gina.delegation}#delegator@user:{gina.id}"
+    And the organization "globex" lists the relationship "delegation:{gina.delegation}#delegator@user:{gina.id}"
 
   @operation:deleteDelegation:401
   Scenario: Without a session nothing is revoked

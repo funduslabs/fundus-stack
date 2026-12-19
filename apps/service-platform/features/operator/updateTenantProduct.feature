@@ -28,7 +28,7 @@ Feature: Enable or disable a product of a tenant
       """
       { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true, "activeUsers": 1 } } }
       """
-    And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
     And the outbox of tenant "acme" holds 1 "platform.product.enabled" event by the operator "{olga.email}" with a time
@@ -49,7 +49,7 @@ Feature: Enable or disable a product of a tenant
     And the response matches the documented schema
     And the response value "/data/attributes/isEnabled" is "false"
     And the response value "/data/attributes/activeUsers" is "null"
-    And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
     And the outbox of tenant "acme" holds 1 "platform.product.disabled" event by the operator "{olga.email}" with a time
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
@@ -91,7 +91,7 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 200
     And the response value "/data/attributes/isEnabled" is "true"
     And the response value "/data/attributes/activeUsers" is "2"
-    And SpiceDB has the relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#enabled_notes@product:notes"
 
   @operation:updateTenantProduct:200
   @event:platform.product.disabled

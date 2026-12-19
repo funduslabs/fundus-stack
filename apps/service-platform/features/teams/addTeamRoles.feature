@@ -26,7 +26,7 @@ Feature: Give roles to a team
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{platform.id}"
     And the delivery value "/data/shouldIncludeSubteams" is "false"
-    And SpiceDB has the relationship "role:{adminRole}#assignee@team:{platform.id}#member"
+    And the organization "acme" lists the relationship "role:{adminRole}#assignee@team:{platform.id}#member"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
@@ -40,7 +40,7 @@ Feature: Give roles to a team
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has the relationship "role:{adminRole}#assignee@team:{platform.id}#all_members"
+    And the organization "acme" lists the relationship "role:{adminRole}#assignee@team:{platform.id}#all_members"
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 

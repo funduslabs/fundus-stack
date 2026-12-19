@@ -24,7 +24,7 @@ Feature: Take roles from a service account
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{robot.id}"
-    And SpiceDB has no relationship "role:{adminRole}#assignee@service_account:{robot.id}"
+    And the organization "acme" lists no relationship "role:{adminRole}#assignee@service_account:{robot.id}"
 
   @operation:deleteServiceAccountRoles:204
   Scenario: Taking owner from a service account leaves the users' owners
@@ -34,7 +34,7 @@ Feature: Take roles from a service account
       """
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "tenant:{acme.id}#owner@service_account:{robot.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#owner@service_account:{robot.id}"
 
   @operation:deleteServiceAccountRoles:403
   Scenario: Only owners take the owner role

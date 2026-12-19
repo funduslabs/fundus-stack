@@ -19,7 +19,7 @@ Feature: Give permissions to a user
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{bob.id}"
     And the delivery value "/data/permissionId" is "platform.manage_teams"
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_manage_teams@user:{bob.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_platform_manage_teams@user:{bob.id}"
     Given the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
