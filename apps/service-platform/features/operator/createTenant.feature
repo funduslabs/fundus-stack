@@ -44,7 +44,7 @@ Feature: Create a tenant
       }
       """
     And "peter" receives a mail with the subject "You are invited to Initech"
-    And the mail contains "https://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
+    And the mail contains "http://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
     And I remember the response value "/data/id" as "initechId"
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.created" event by the operator "{olga.email}" with a time
     And the outbox of tenant "{initechId}" holds 1 "platform.tenant.ready" event by the system with a time

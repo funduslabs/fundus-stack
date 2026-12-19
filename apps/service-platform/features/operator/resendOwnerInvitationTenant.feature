@@ -20,7 +20,7 @@ Feature: Send the owner's invitation again
     And the response value "/data/id" is "{acme.id}"
     And the outbox of tenant "acme" holds 1 "platform.tenant.owner_invitation_resent" event by the operator "{olga.email}" with a time
     And "alice" receives 2 mails with the subject "You are invited to acme"
-    And the mail contains "https://{acme.host}/invitations/accept#token="
+    And the mail contains "http://{acme.host}/invitations/accept#token="
     And I remember the text matching "token=([\w-]+)" in the mail as "secondToken"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:

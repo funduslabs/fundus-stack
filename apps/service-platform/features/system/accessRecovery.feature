@@ -60,7 +60,7 @@ Feature: Server commands give a locked-out owner or operator their access back
     When the server command "reset-owner-access nora.{scenario}@mail.test {acme.slug}" runs in the installation
     Then the command succeeds and says "Invited nora.{scenario}@mail.test as a new owner of acme"
     And "nora" receives a mail with the subject "You are invited to acme"
-    And the mail contains "https://{acme.host}/invitations/accept#token="
+    And the mail contains "http://{acme.host}/invitations/accept#token="
     And the command printed no token of that mail
     When the server command "reset-owner-access nora.{scenario}@mail.test {acme.slug}" runs in the installation
     Then the command succeeds and says "Invited nora.{scenario}@mail.test as a new owner of acme"

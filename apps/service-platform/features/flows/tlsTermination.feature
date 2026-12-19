@@ -1,10 +1,10 @@
 @replica
 Feature: Issuers behind TLS termination
   TLS usually ends at an Ingress or proxy in front of the platform, which
-  then asks over plain HTTP. A tenant's issuer, its metadata and the `iss`
-  of its tokens therefore take the scheme of the public addresses
-  (`platform.publicScheme`, `https` by default), never the scheme of the
-  connection or a forwarded header.
+  then asks over plain HTTP. A tenant's issuer, its metadata, the `iss`
+  of its tokens and the links of its invitation mails therefore take the
+  scheme of the public addresses (`platform.publicScheme`, `https` by
+  default), never the scheme of the connection or a forwarded header.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -52,3 +52,14 @@ Feature: Issuers behind TLS termination
     When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
     Then the response status is 200
     And the response value "/issuer" is "https://{acme.host}/"
+
+  Scenario: An invitation requested over HTTP links to the https address
+    Given "alice" signs in to "acme" again
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 201
+    And "carol" receives a mail with the subject "You are invited to acme"
+    And the mail contains "https://{acme.host}/invitations/accept#token="
