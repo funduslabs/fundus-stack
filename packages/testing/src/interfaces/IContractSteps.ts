@@ -24,6 +24,12 @@ export interface IContractSteps {
   /** Records the contract steps' requests for the API coverage gate, as the service's own steps do. */
   readonly recordApiCall?: IApiCallRecorder;
   /**
+   * Headers every request of the contract steps carries besides its own,
+   * computed for each request, e.g. an `X-Forwarded-For` of its own so that
+   * the requests of a sweep do not share the rate limit of one client address.
+   */
+  readonly requestHeaders?: () => Readonly<Record<string, string>>;
+  /**
    * Run by `Given the service is ready for the contract tests`: sets up
    * what the requests need, e.g. a tenant whose host `hostOf` names.
    */

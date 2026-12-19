@@ -1,4 +1,5 @@
 import { FundusError } from "@fundusstack/core";
+import { hashOfCredential } from "@fundusstack/server";
 import { z } from "zod";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";
 import type { IExchange } from "../exchange/interfaces/IExchange.ts";
@@ -38,20 +39,23 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * @returns The granted admission with the receiver's address and JWT, or the platform's refusal; throws `404` or `502`.
  */
 export async function admitProductCall(input: IAdmitProductCallArgs): Promise<IAdmission> {
-  const exchange = await firstExchange(input);
+  const first = await firstExchange(input);
+  const exchange = first?.exchange;
   if (exchange?.kind === "failed") return { isGranted: false, answer: exchange.answer };
   const token = exchange?.kind === "token" ? exchange.token : undefined;
   const answer = await askAdmission(input, token);
   if (answer.status !== 200) return { isGranted: false, answer };
-  return admissionOf(await answer.json(), token);
+  return admissionOf(await answer.json(), { token, credentialHash: first?.credentialHash });
 }
 
 /**
  * The exchange of the first presented credential that the platform takes
- * or fails on; `undefined` when it refuses every one. A receiver that is no
- * service the caller may reach is `404`.
+ * or fails on, with the hash of that credential; `undefined` when it refuses
+ * every one. A receiver that is no service the caller may reach is `404`.
  */
-async function firstExchange(input: IAdmitProductCallArgs): Promise<IExchange | undefined> {
+async function firstExchange(
+  input: IAdmitProductCallArgs,
+): Promise<{ readonly exchange: IExchange; readonly credentialHash: string } | undefined> {
   const { fields } = input;
   for (const credential of presentedCredentialsOf(fields.request, "product")) {
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
@@ -60,7 +64,7 @@ async function firstExchange(input: IAdmitProductCallArgs): Promise<IExchange | 
         status: 404,
       });
     }
-    if (exchange.kind !== "refused") return exchange;
+    if (exchange.kind !== "refused") return { exchange, credentialHash: hashOfCredential(credential.value) };
   }
   return undefined;
 }
@@ -86,9 +90,13 @@ function askAdmission(input: IAdmitProductCallArgs, token: string | undefined): 
 }
 
 /** The granted admission of the platform's `200`; `502` when it names no address or the call has no JWT. */
-function admissionOf(body: unknown, token: string | undefined): IAdmission {
+function admissionOf(
+  body: unknown,
+  exchanged: { readonly token: string | undefined; readonly credentialHash: string | undefined },
+): IAdmission {
+  const { token, credentialHash } = exchanged;
   const parsed = admissionAnswerSchema.safeParse(body);
-  if (!parsed.success || token === undefined) {
+  if (!parsed.success || token === undefined || credentialHash === undefined) {
     throw new FundusError("bad_gateway", "service-platform sent no admission.", { status: 502 });
   }
   const { base, path, tenantId, certificateAuthority } = parsed.data;
@@ -99,5 +107,5 @@ function admissionOf(body: unknown, token: string | undefined): IAdmission {
     typeof tenantId === "string" && (hasAuthority || isRoute)
       ? { tenant: { id: tenantId, ...(hasAuthority ? { authority: certificateAuthority } : {}) } }
       : {};
-  return { isGranted: true, base, path, token, isRoute, ...tenant };
+  return { isGranted: true, base, path, token, credentialHash, isRoute, ...tenant };
 }

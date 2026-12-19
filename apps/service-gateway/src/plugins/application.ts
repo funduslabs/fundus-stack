@@ -3,6 +3,7 @@ import { definePlugin } from "nitro";
 import { createError } from "nitro/h3";
 import { useAddressBook } from "../clients/useAddressBook.ts";
 import { useExchangeCache } from "../clients/useExchangeCache.ts";
+import { useRateLimitCounter } from "../clients/useRateLimitCounter.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
 import { useLogger } from "../clients/useLogger.ts";
 import { useModuleFileCache } from "../modules/moduleProxy/clients/useModuleFileCache.ts";
@@ -21,7 +22,7 @@ import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
  * `service-platform` and `app-platform`, the address guards of every
  * connection to a server of a tenant), so that a configuration the gateway
  * cannot run with stops the start, starts the way out, and on shutdown
- * closes the way out, the guard and the caches and flushes traces and
+ * closes the way out, the guard, the caches and the rate limit counter and flushes traces and
  * metrics.
  */
 export default definePlugin((nitroApp) => {
@@ -39,6 +40,7 @@ export default definePlugin((nitroApp) => {
   usePathTemplates();
   useTenantTransport();
   useExchangeCache();
+  useRateLimitCounter();
   useModuleFileCache();
   const wayOut = startWayOut(guards.value);
   if (!wayOut.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${wayOut.error.detail}` });
@@ -49,6 +51,7 @@ export default definePlugin((nitroApp) => {
     guards.value.standard.close();
     guards.value.refusingPrivate.close();
     useExchangeCache().close();
+    useRateLimitCounter().close();
     useModuleFileCache().close();
     await useTelemetry().shutdown();
   });

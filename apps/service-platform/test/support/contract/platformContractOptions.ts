@@ -1,6 +1,7 @@
 import type { IApiOperation, IContractSteps, IExchangeWorld } from "@fundusstack/testing";
 import { recordApiCall } from "../recordApiCall.ts";
 import { coverageDirectory } from "../coverageDirectory.ts";
+import { createTestClient } from "../createTestClient.ts";
 import { createTenantThroughApi } from "../identity/createTenantThroughApi.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../mailAddressOf.ts";
@@ -26,6 +27,8 @@ const platformWorldOf = (world: IExchangeWorld): PlatformWorld => world as Platf
 export const platformContractOptions: IContractSteps = {
   coverageDirectory,
   recordApiCall,
+  // Every test client has an address of its own; the gateway limits the requests of each.
+  requestHeaders: () => ({ "x-forwarded-for": createTestClient().clientAddress }),
   prepare: async (world) => {
     const platform = platformWorldOf(world);
     const tenant = await createTenantThroughApi(platform.environment, {

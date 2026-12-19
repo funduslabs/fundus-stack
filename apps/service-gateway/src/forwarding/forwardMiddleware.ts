@@ -24,6 +24,9 @@ import { useAddressBook } from "../clients/useAddressBook.ts";
 import { useExchangeCache } from "../clients/useExchangeCache.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
+import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
+import { forwardWithinRateLimits } from "../rateLimits/forwardWithinRateLimits.ts";
+import type { IRateLimitedCaller } from "../rateLimits/interfaces/IRateLimitedCaller.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -70,6 +73,10 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * token is revoked (`closeOnRevocation`). Every other request goes unchanged. A write with a session cookie whose
  * `Origin` is not the requested host is refused first (`assertSameOrigin`).
  * The gateway checks no permission.
+ *
+ * Every request to a service counts against the rate limits of its caller
+ * there (`forwardWithinRateLimits`): per tenant and per credential when the
+ * gateway exchanged the caller's credential, else per client address.
  *
  * For the access log it records the OpenAPI document of the service that
  * serves the request and the tenant of the caller once they are known
@@ -135,17 +142,26 @@ async function forwardToPlatform(request: IAddressedRequest): Promise<Response> 
   if (!platform.shouldForward) return platform.answer;
   if (platform.tenantId !== undefined)
     recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
-  const answer = await forwardRequest({
-    fields,
-    durations: useGatewayConfig().durations,
-    transport: useInternalTransport(),
-    base: useGatewayConfig().platformUrl,
-    path: `${rawPath}${fields.url.search}`,
-    service: "service-platform",
-    headers: platform.headers,
-    withhold: new Set([...INTERNAL_HEADERS, ...platform.withhold]),
+  const { credentialHash, tenantId } = platform;
+  const caller: IRateLimitedCaller =
+    credentialHash === undefined
+      ? { clientAddress: fields.clientAddress }
+      : { credentialHash, ...(tenantId === undefined ? {} : { tenantId }) };
+  const operation = await usePlatformOperations().operationOf({ method: event.req.method, path: rawPath });
+  const hasOAuthErrors = operation?.hasOAuthErrors === true;
+  return forwardWithinRateLimits({ service: "platform", caller, hasOAuthErrors }, async () => {
+    const answer = await forwardRequest({
+      fields,
+      durations: useGatewayConfig().durations,
+      transport: useInternalTransport(),
+      base: useGatewayConfig().platformUrl,
+      path: `${rawPath}${fields.url.search}`,
+      service: "service-platform",
+      headers: platform.headers,
+      withhold: new Set([...INTERNAL_HEADERS, ...platform.withhold]),
+    });
+    return closedOnRevocation(answer, credentialHash);
   });
-  return closedOnRevocation(answer, platform.credentialHash);
 }
 
 /** An event stream opened with an exchanged credential, closed once the credential is revoked; every other answer as it is. */

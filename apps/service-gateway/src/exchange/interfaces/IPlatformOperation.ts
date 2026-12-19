@@ -7,4 +7,6 @@ export interface IPlatformOperation {
   readonly credential: IOperationCredential;
   /** The kinds of address it is served on: the `servers` of the operation, else those of the document. */
   readonly hosts: ReadonlySet<IOperationHost>;
+  /** Whether its errors are OAuth errors (RFC 6749 § 5.2) in `application/json`, not JSON:API documents. */
+  readonly hasOAuthErrors: boolean;
 }
