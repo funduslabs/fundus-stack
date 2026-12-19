@@ -1,5 +1,13 @@
 # @fundusstack/service-gateway
 
+## 0.47.4
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/manifest`.
+- Updated dependencies [366098e]
+  - @fundusstack/manifest@0.10.1
+
 ## 0.47.3
 
 No changes in this release.
