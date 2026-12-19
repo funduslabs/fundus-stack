@@ -148,8 +148,7 @@
       "files": [
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
-        "packages/approvals/src/**",
-        "packages/authz/src/**",
+        "packages/api-client/src/**",
         "packages/events-server/src/**",
         "packages/module-sdk/src/**",
         "packages/platform-sdk/src/**",
@@ -171,7 +170,6 @@
       "files": [
         "apps/service-gateway/src/**",
         "packages/api-client/src/**",
-        "packages/approvals/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
@@ -198,7 +196,7 @@
       }
     },
     {
-      "files": ["packages/secrets-vault/src/**"],
+      "files": ["packages/api-client/src/**", "packages/secrets-vault/src/**"],
       "rules": {
         "complexity": [
           "error",
@@ -211,8 +209,6 @@
     {
       "files": [
         "packages/api-client/src/**",
-        "packages/approvals/src/**",
-        "packages/authz/src/**",
         "packages/events-server/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
@@ -230,6 +226,8 @@
     },
     {
       "files": [
+        "packages/approvals/src/**",
+        "packages/authz/src/**",
         "packages/config/src/**",
         "packages/core/src/**",
         "packages/mtls/src/**",
