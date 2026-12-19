@@ -16,7 +16,7 @@ const MAX_CAUSES = 3;
  */
 export function describeError(thrown: unknown, causes: number = MAX_CAUSES): ILoggedError {
   if (!(thrown instanceof Error)) return describeValue(thrown, causes);
-  const code: unknown = (thrown as { code?: unknown }).code;
+  const code: unknown = Reflect.get(thrown, "code");
   const stack = framesOf(thrown);
   return {
     name: thrown.name,

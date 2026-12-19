@@ -29,12 +29,14 @@ export function createLogger(options: ICreateLoggerArgs): ILogger {
 
   const write = (level: ILogLevel, msg: string, fields?: ILogFields): void => {
     if (RANK[level] < minimum) return;
-    const described = Object.entries({ ...bound, ...fields }).map(([name, value]) => [
-      name,
-      value !== undefined && (name === "error" || value instanceof Error) ? describeError(value) : value,
-    ]);
+    const described: ILogFields = Object.fromEntries(
+      Object.entries({ ...bound, ...fields }).map(([name, value]) => [
+        name,
+        value !== undefined && (name === "error" || value instanceof Error) ? describeError(value) : value,
+      ]),
+    );
     sink({
-      ...(Object.fromEntries(described) as ILogFields),
+      ...described,
       "service.name": options.service.name,
       "service.version": options.service.version,
       level,
