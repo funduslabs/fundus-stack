@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { actorSchema } from "./actorSchema.ts";
-
-const eventAudienceSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("user"), id: z.string() }),
-  z.strictObject({ kind: z.literal("team"), id: z.string() }),
-  z.strictObject({ kind: z.literal("tenant") }),
-  z.strictObject({ kind: z.literal("permission"), resource: z.string(), permission: z.string() }),
-]);
+import { eventAudienceSchema } from "./eventAudienceSchema.ts";
 
 /** zod schema of `EventEnvelope`: exactly its members. */
 export const eventEnvelopeSchema: z.ZodObject<
@@ -102,6 +96,12 @@ export const eventEnvelopeSchema: z.ZodObject<
   actor: actorSchema,
   data: z.record(z.string(), z.unknown()),
   audience: z.array(eventAudienceSchema).optional(),
+  /**
+   * W3C `traceparent` of the span that published the event (policy § 10.7
+   * (3)); whoever handles the event links its span to it. Only between the
+   * services of the installation: the platform removes it before an event
+   * goes to a tenant subscription or the realtime channel.
+   */
   traceparent: z
     .string()
     .regex(/^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/u)
