@@ -74,7 +74,7 @@ Feature: Permissions of customer services
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
@@ -85,7 +85,7 @@ Feature: Permissions of customer services
       ] } } }
       """
     When "gina" sends POST "/api/platform/v1/authz/evaluations" to tenant "globex"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
@@ -96,7 +96,7 @@ Feature: Permissions of customer services
       ] } } }
       """
     When "gary" sends POST "/api/platform/v1/authz/evaluations" to tenant "globex"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true}]"
 
   Scenario: The owner holds every permission of the organization's customer services
     Given the request header "Content-Type" is "application/vnd.api+json"
@@ -110,7 +110,7 @@ Feature: Permissions of customer services
       ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true},{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true},{\"isAllowed\":false}]"
 
   Scenario: A role with the permission reaches the members of a team and its subteams
     Given "alice" created the team "accounting" in "acme"
@@ -126,7 +126,7 @@ Feature: Permissions of customer services
     And SpiceDB has the relationship "customer_permission:{acme.id}/x-invoices/approve#role@role:{approver}"
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{approver}", "meta": { "includeSubteams": true } } ] }
+      { "data": [ { "type": "roles", "id": "{approver}", "meta": { "shouldIncludeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{accounting.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
@@ -137,7 +137,7 @@ Feature: Permissions of customer services
       { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "x-invoices.approve" } ] } } }
       """
     When "dave" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results/0/allowed" is "true"
+    Then the response value "/data/attributes/results/0/isAllowed" is "true"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
@@ -145,7 +145,7 @@ Feature: Permissions of customer services
       { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "x-invoices.approve" } ] } } }
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results/0/allowed" is "false"
+    Then the response value "/data/attributes/results/0/isAllowed" is "false"
 
   Scenario: Nobody gives a permission of a customer service they do not hold
     Given the request body is:

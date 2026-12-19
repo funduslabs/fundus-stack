@@ -60,7 +60,7 @@ async function verifyInTransaction(
   if (subjectId === null || !matches) return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });
   if (mfaStep === "none") {
-    const outcome = await completeSignIn(context, { ...step, mfa: false });
+    const outcome = await completeSignIn(context, { ...step, hasMfa: false });
     return outcome.isOk ? ok({ kind: "verified", outcome: outcome.value }) : outcome;
   }
   const updated = await updateSignIn(transaction, {

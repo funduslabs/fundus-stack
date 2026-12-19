@@ -7,5 +7,5 @@ export interface IAddOrganizationArgs {
   /** The product the step names; must be the one under test. */
   readonly product: string;
   /** Whether the product is enabled for it; not enabled when absent. */
-  readonly enabled?: boolean;
+  readonly isEnabled?: boolean;
 }

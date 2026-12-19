@@ -11,5 +11,5 @@ export interface HarnessTenantInput {
   /** Address of the invited owner. */
   readonly ownerEmail: string;
   /** Whether the tenant requires MFA. */
-  readonly mfaRequired: boolean;
+  readonly isMfaRequired: boolean;
 }

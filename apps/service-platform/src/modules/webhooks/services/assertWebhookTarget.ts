@@ -8,7 +8,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 /**
  * Fails with `422` `validation_failed` and the pointer of the first member a
  * subscription cannot use: a URL that is not `https` (or `http` when
- * `platform.webhooks.allowHttp` is on), a URL whose host is a forbidden IP
+ * `platform.webhooks.isHttpAllowed` is on), a URL whose host is a forbidden IP
  * address (`tenantUrlHostProblemOf`), or an entry of `eventTypes` that is no
  * event type or pattern.
  *
@@ -30,11 +30,11 @@ export function assertWebhookTarget(input: IWebhookTarget): IResult<void, IReque
 /** Checks the scheme and an IP literal host of an endpoint URL. */
 function checkUrl(value: string): IResult<void, IRequestError> {
   const url = new URL(value);
-  const { allowHttp } = usePlatformConfig().webhooks;
-  if (url.protocol !== "https:" && !(allowHttp && url.protocol === "http:")) {
+  const { isHttpAllowed } = usePlatformConfig().webhooks;
+  if (url.protocol !== "https:" && !(isHttpAllowed && url.protocol === "http:")) {
     return invalid(
       "/data/attributes/url",
-      allowHttp ? "The URL must be http or https." : "The URL must be https.",
+      isHttpAllowed ? "The URL must be http or https." : "The URL must be https.",
     );
   }
   const problem = tenantUrlHostProblemOf(url);

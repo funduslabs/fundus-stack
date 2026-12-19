@@ -40,14 +40,14 @@ export async function changeRole(
   const allowed = assertRoleChangeAllowed(current, update.document, changes.value);
   if (!allowed.isOk) return allowed;
   const { name, description, added, removed } = changes.value;
-  const held = await assertConferredHeld(context, { permissionIds: [...added, ...removed], owner: false });
+  const held = await assertConferredHeld(context, { permissionIds: [...added, ...removed], isOwner: false });
   if (!held.isOk) return held;
   const changed = [
     ...(name === undefined ? [] : ["name"]),
     ...(description === undefined ? [] : ["description"]),
     ...(added.length + removed.length === 0 ? [] : ["permissions"]),
   ];
-  if (changed.length === 0) return ok({ role: current, changed: false });
+  if (changed.length === 0) return ok({ role: current, hasChanged: false });
   if (name !== undefined && (await findRoleIdByName(transaction, { name }))) return err(roleNameTakenError());
   const written = await writeRoleChanges(context, {
     transaction,
@@ -55,5 +55,5 @@ export async function changeRole(
     changes: changes.value,
     changed,
   });
-  return written.isOk ? ok({ role: written.value, changed: true }) : written;
+  return written.isOk ? ok({ role: written.value, hasChanged: true }) : written;
 }

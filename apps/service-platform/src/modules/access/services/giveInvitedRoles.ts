@@ -27,7 +27,7 @@ export async function giveInvitedRoles(
     await storeAssignment(context, {
       transaction: input.transaction,
       kind: "role",
-      target: { id: role.id, includeSubteams: false },
+      target: { id: role.id, shouldIncludeSubteams: false },
       subject: { type: "user", id: input.userId },
       ownerRoleId: ownerRoleId.value,
       actor: { type: "user", id: input.userId },

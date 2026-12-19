@@ -10,4 +10,4 @@ import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
 const gate = checkApiCoverage({ coverageDirectory });
 console.log(gate.report);
-if (!gate.passed) process.exitCode = 1;
+if (!gate.hasPassed) process.exitCode = 1;

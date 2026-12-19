@@ -13,7 +13,7 @@ export interface IStoreAssignmentArgs {
   /** Roles or permissions. */
   readonly kind: IAssignmentKind;
   /** The role or permission. */
-  readonly target: Pick<IAssignmentTarget, "id" | "includeSubteams">;
+  readonly target: Pick<IAssignmentTarget, "id" | "shouldIncludeSubteams">;
   /** Who gets it. */
   readonly subject: IAssignmentSubject;
   /** Id of the tenant's built-in `owner` role. */

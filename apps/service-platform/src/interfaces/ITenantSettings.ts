@@ -11,6 +11,6 @@ export interface ITenantSettings {
   /** Sign-in security. */
   readonly security: {
     /** Every user who signs in with an email code needs an authenticator app. */
-    readonly mfaRequired: boolean;
+    readonly isMfaRequired: boolean;
   };
 }

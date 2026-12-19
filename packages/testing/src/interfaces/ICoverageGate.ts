@@ -4,7 +4,7 @@
  */
 export interface ICoverageGate {
   /** Whether the gate passed. */
-  readonly passed: boolean;
+  readonly hasPassed: boolean;
   /** The report, for the caller to print. */
   readonly report: string;
 }

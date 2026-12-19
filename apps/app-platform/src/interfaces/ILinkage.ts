@@ -5,5 +5,5 @@ export interface ILinkage {
   /** The id of the linked resource. */
   readonly id: string;
   /** Facts of the link: whether it covers subteams, and when it was made. */
-  readonly meta?: { readonly includeSubteams?: boolean; readonly assignedAt?: string };
+  readonly meta?: { readonly shouldIncludeSubteams?: boolean; readonly assignedAt?: string };
 }

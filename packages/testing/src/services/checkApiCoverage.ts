@@ -25,10 +25,10 @@ export function checkApiCoverage(input: IApiCoverageSettings): ICoverageGate {
   const calls = readApiCalls(apiCallsDirectoryOf(input.coverageDirectory));
   const operations = readApiOperations(input.coverageDirectory);
   if (!operations.isOk) {
-    return { passed: false, report: `API coverage gate: FAILED. ${operations.error.detail}` };
+    return { hasPassed: false, report: `API coverage gate: FAILED. ${operations.error.detail}` };
   }
   const coverage = computeApiCoverage(operations.value, calls);
   mkdirSync(input.coverageDirectory, { recursive: true });
   writeFileSync(join(input.coverageDirectory, "api-coverage.json"), `${JSON.stringify(coverage, null, 2)}\n`);
-  return { passed: findGateFailures(coverage).length === 0, report: formatApiCoverageReport(coverage) };
+  return { hasPassed: findGateFailures(coverage).length === 0, report: formatApiCoverageReport(coverage) };
 }

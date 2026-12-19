@@ -23,7 +23,7 @@ import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
  * Needs `platform.manage_teams`
  * (`403`); a missing team is `404`; the caller must hold everything the
  * team confers on its members, its own and its ancestors' assignments with
- * `includeSubteams` (`403` `permission_not_held`); a member that is not a
+ * `shouldIncludeSubteams` (`403` `permission_not_held`); a member that is not a
  * user of the organization is `422`.
  *
  * @param context - The context of the request.

@@ -23,7 +23,7 @@ export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSess
   const t = useDirectoryText();
   const { userId, name, act } = props;
   const getAction = (session: IResourceObject<IUserSessionAttributes>): JSX.Element | null =>
-    session.attributes.current ? null : (
+    session.attributes.isCurrent ? null : (
       <EndUserSessionButton userId={userId} name={name} act={act} session={session} />
     );
   return (
@@ -41,7 +41,7 @@ export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSess
       getCells={({ attributes }) => [
         <span key="method" className="flex items-center gap-2">
           {t(SESSION_METHOD_TEXTS[attributes.method])}
-          {attributes.current && <Badge tone="data">{t("credentialsCurrent")}</Badge>}
+          {attributes.isCurrent && <Badge tone="data">{t("credentialsCurrent")}</Badge>}
         </span>,
         formatDateTime(i18n.language, attributes.lastActiveAt),
         attributes.ipAddress ?? "–",

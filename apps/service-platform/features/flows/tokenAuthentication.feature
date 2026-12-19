@@ -65,7 +65,7 @@ Feature: Access tokens act as their service account everywhere
       """
     When "robot" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false}]"
 
   Scenario: Webhooks: a service account with the permission subscribes an endpoint
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_webhooks"

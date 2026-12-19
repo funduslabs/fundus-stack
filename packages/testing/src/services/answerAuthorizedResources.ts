@@ -25,13 +25,13 @@ export async function answerAuthorizedResources(
   input: IAnswerAuthorizedResourcesArgs,
 ): Promise<IResult<void, IFakeError>> {
   const { caller, type } = input;
-  const aboutSubjects = type === "subject-resources";
+  const isAboutSubjects = type === "subject-resources";
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
   if (!consistency.isOk) return consistency;
   const url = readAuthzQuery(input.url, [
     "filter[type]",
     "filter[permission]",
-    ...(aboutSubjects ? ["filter[subject]"] : []),
+    ...(isAboutSubjects ? ["filter[subject]"] : []),
     "page[size]",
     "page[after]",
     "page[before]",
@@ -40,9 +40,9 @@ export async function answerAuthorizedResources(
   if (!url.isOk) return url;
   const query = url.value.searchParams;
   const patterns = [
-    { name: "filter[type]", pattern: /^[a-z0-9_/]+$/u, required: true },
-    { name: "filter[permission]", pattern: /^[a-z0-9_]+$/u, required: true },
-    ...(aboutSubjects ? [{ name: "filter[subject]", pattern: /./u, required: true }] : []),
+    { name: "filter[type]", pattern: /^[a-z0-9_/]+$/u, isRequired: true },
+    { name: "filter[permission]", pattern: /^[a-z0-9_]+$/u, isRequired: true },
+    ...(isAboutSubjects ? [{ name: "filter[subject]", pattern: /./u, isRequired: true }] : []),
   ];
   for (const pattern of patterns) {
     const checked = checkQueryPattern(query, pattern);
@@ -50,7 +50,7 @@ export async function answerAuthorizedResources(
   }
   const resourceType = query.get("filter[type]") ?? "";
   const permission = query.get("filter[permission]") ?? "";
-  const subject = aboutSubjects
+  const subject = isAboutSubjects
     ? parseSubjectReference(query.get("filter[subject]"), { parameter: "filter[subject]" })
     : ok(subjectOfCaller(input.state, caller));
   if (!subject.isOk) return subject;

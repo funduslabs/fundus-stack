@@ -104,7 +104,7 @@ Feature: Rename, suspend or reactivate a tenant
     Examples:
       | attributes                                           | pointer                       |
       | { "defaultLocale": "de" }                            | /data/attributes/defaultLocale |
-      | { "settings": { "security": { "mfaRequired": true } } } | /data/attributes/settings      |
+      | { "settings": { "security": { "isMfaRequired": true } } } | /data/attributes/settings      |
 
   @operation:updateTenant:422
   Scenario: Another id in the document is unprocessable

@@ -5,5 +5,5 @@ import type { IAssignmentKey } from "./IAssignmentKey.ts";
  */
 export interface IUpsertAssignmentArgs extends IAssignmentKey {
   /** Teams only: also reach the members of every subteam. */
-  readonly includeSubteams: boolean;
+  readonly shouldIncludeSubteams: boolean;
 }

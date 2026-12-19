@@ -4,7 +4,7 @@ import type { ISyncUserMfaEnabledArgs } from "../interfaces/ISyncUserMfaEnabledA
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 
 /**
- * Sets the user's `mfaEnabled` to whether an active authenticator app is
+ * Sets the user's `isMfaEnabled` to whether an active authenticator app is
  * left, after one was removed.
  */
 export async function syncUserMfaEnabled(
@@ -12,5 +12,5 @@ export async function syncUserMfaEnabled(
   input: ISyncUserMfaEnabledArgs,
 ): Promise<void> {
   const active = await countActiveMfaFactors(input.transaction, { subjectId: input.userId });
-  await setUserMfaEnabled(input.transaction, { userId: input.userId, mfaEnabled: active > 0 });
+  await setUserMfaEnabled(input.transaction, { userId: input.userId, isMfaEnabled: active > 0 });
 }

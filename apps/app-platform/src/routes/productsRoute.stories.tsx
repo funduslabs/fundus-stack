@@ -38,10 +38,10 @@ export const ProductsWithIncompatibleOff: RouteStoryObj = {
         platform: [
           // The overview only; the console's read of the usable products goes on to the platform's.
           http.get("*/api/platform/v1/organization/products", ({ request }) => {
-            if (new URL(request.url).searchParams.has("filter[usable]")) return undefined;
+            if (new URL(request.url).searchParams.has("filter[isUsable]")) return undefined;
             const data = products.map((product) =>
               product.id === "legacy"
-                ? { ...product, attributes: { ...product.attributes, enabled: false } }
+                ? { ...product, attributes: { ...product.attributes, isEnabled: false } }
                 : product,
             );
             return HttpResponse.json(

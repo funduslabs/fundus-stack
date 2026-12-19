@@ -13,8 +13,8 @@ import { usableProductsOf } from "./usableProductsOf.ts";
  * Lists the products of the installation by name, each with whether it is
  * enabled for the organization: every product for the owner and the admins,
  * only the usable ones for everybody else, and nothing for a caller who is
- * no member. `filter[enabled]` keeps the enabled products (or, `false`, the
- * others); `filter[usable]` those the caller may use (`isProductUsable`),
+ * no member. `filter[isEnabled]` keeps the enabled products (or, `false`, the
+ * others); `filter[isUsable]` those the caller may use (`isProductUsable`),
  * or the others.
  *
  * @param context - The request context.
@@ -43,14 +43,14 @@ export async function listProducts(
   });
 }
 
-/** The products that pass `filter[enabled]` and `filter[usable]`. */
+/** The products that pass `filter[isEnabled]` and `filter[isUsable]`. */
 async function filteredProductsOf(
   context: IRequestContext,
   input: { readonly views: readonly IProductView[]; readonly query: IListProductsQuery },
 ): Promise<IResult<IProductView[], IRequestError>> {
-  const enabled = input.query["filter[enabled]"];
-  const usable = input.query["filter[usable]"];
-  const views = input.views.filter((view) => enabled === undefined || view.enabled === enabled);
+  const enabled = input.query["filter[isEnabled]"];
+  const usable = input.query["filter[isUsable]"];
+  const views = input.views.filter((view) => enabled === undefined || view.isEnabled === enabled);
   if (usable === undefined) return ok(views);
   const checked = await Promise.all(views.map((view) => isProductUsable(context, view)));
   const failed = checked.find((result) => !result.isOk);

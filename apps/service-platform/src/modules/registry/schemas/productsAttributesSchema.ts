@@ -28,13 +28,13 @@ export const productsAttributesSchema = z.object({
    *
    * Read-only: set by the server, ignored in requests.
    */
-  enabled: z.boolean().optional(),
+  isEnabled: z.boolean().optional(),
   /**
    * Declares OAuth protected resource paths in its manifest.
    *
    * Read-only: set by the server, ignored in requests.
    */
-  oauthResource: z.boolean().optional(),
+  isOAuthResource: z.boolean().optional(),
   /**
    * The name in every language of the manifest; absent until a manifest was read.
    *

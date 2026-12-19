@@ -10,7 +10,7 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
  */
 export async function findNotification(
   transaction: ITenantTransaction,
-  input: INotificationKey & { readonly forUpdate?: boolean },
+  input: INotificationKey & { readonly isForUpdate?: boolean },
 ): Promise<INotification | undefined> {
   const query = transaction.database
     .select()
@@ -23,6 +23,6 @@ export async function findNotification(
       ),
     )
     .limit(1);
-  const [notification] = await (input.forUpdate === true ? query.for("update") : query);
+  const [notification] = await (input.isForUpdate === true ? query.for("update") : query);
   return notification;
 }

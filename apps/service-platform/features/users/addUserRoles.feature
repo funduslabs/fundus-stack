@@ -75,11 +75,11 @@ Feature: Give roles to a user
   Scenario: Subteams are for teams only
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "includeSubteams": true } } ] }
+      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "shouldIncludeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 422
-    And the error source pointer is "/data/0/meta/includeSubteams"
+    And the error source pointer is "/data/0/meta/shouldIncludeSubteams"
 
   @operation:addUserRoles:204 @operation:addUserRoles:403
   Scenario: A member without platform.manage_access gets forbidden

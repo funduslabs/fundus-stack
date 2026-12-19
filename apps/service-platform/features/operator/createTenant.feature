@@ -38,7 +38,7 @@ Feature: Create a tenant
             "host": "initech-{scenario}.platform.test:{servicePort}",
             "status": "active",
             "defaultLocale": "de",
-            "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "mfaRequired": false } }
+            "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "isMfaRequired": false } }
           }
         }
       }

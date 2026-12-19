@@ -22,7 +22,7 @@ Feature: Remove an authenticator app
     Then the response lists 0 resources
 
   @operation:deleteUserMfaFactor:204
-  Scenario: An active app is removed and the user is no longer mfaEnabled
+  Scenario: An active app is removed and the user is no longer isMfaEnabled
     Given an organization "acme" with the owner "alice"
     And the request body is:
       """
@@ -40,7 +40,7 @@ Feature: Remove an authenticator app
     When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/{factor}" to tenant "acme"
     Then the response status is 204
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response value "/data/attributes/mfaEnabled" is "false"
+    Then the response value "/data/attributes/isMfaEnabled" is "false"
 
   @operation:deleteUserMfaFactor:409
   Scenario: The last active app stays while the organization requires MFA

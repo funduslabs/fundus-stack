@@ -21,7 +21,7 @@ export async function assertConferredHeld(
   context: IRequestContext,
   input: IConferredPermissions,
 ): Promise<IResult<void, IRequestError>> {
-  const needed: ITenantPermission[] = input.owner
+  const needed: ITenantPermission[] = input.isOwner
     ? ["owner"]
     : [...new Set(input.permissionIds as ITenantPermission[])];
   const held = await heldTenantPermissions(context, { permissions: needed });

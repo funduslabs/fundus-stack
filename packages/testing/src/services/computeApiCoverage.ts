@@ -41,7 +41,7 @@ export function computeApiCoverage(
       undocumented: [...statuses]
         .filter((status) => !documented.includes(status) && status !== NOT_IMPLEMENTED)
         .toSorted(),
-      notImplemented: statuses.has(NOT_IMPLEMENTED),
+      isNotImplemented: statuses.has(NOT_IMPLEMENTED),
       state: missing.length === 0 ? "complete" : succeeded ? "implemented" : "pending",
     };
   });

@@ -7,13 +7,13 @@ import type { IRequestError } from "@fundusstack/server";
  * `Cache-Control: no-store`.
  */
 export function oauthError(code: IErrorCode, description: string): IRequestError {
-  const unauthorized = code === "invalid_client";
+  const isUnauthorized = code === "invalid_client";
   return {
     code,
     detail: description,
     headers: {
       "cache-control": "no-store",
-      ...(unauthorized ? { "www-authenticate": 'Basic realm="fundus"' } : {}),
+      ...(isUnauthorized ? { "www-authenticate": 'Basic realm="fundus"' } : {}),
     },
   };
 }

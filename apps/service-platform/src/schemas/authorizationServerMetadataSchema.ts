@@ -20,6 +20,6 @@ export const authorizationServerMetadataSchema = z.object({
   token_endpoint_auth_signing_alg_values_supported: z.array(z.string()).optional(),
   revocation_endpoint_auth_methods_supported: z.array(z.string()).optional(),
   revocation_endpoint_auth_signing_alg_values_supported: z.array(z.string()).optional(),
-  authorization_response_iss_parameter_supported: z.boolean().optional(),
+  authorization_response_iss_parameter_supported: z.boolean().optional(), // oxlint-disable-line fundus/names -- RFC 9207 metadata (§ 7.6 (3))
   service_documentation: z.string().optional(),
 });

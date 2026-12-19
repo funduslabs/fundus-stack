@@ -14,7 +14,7 @@ export function toAssignmentRelationship(input: IToAssignmentRelationshipArgs): 
   const { assignment } = input;
   const subject = toAssigneeSubject({
     subject: { type: assignment.subjectType, id: assignment.subjectId },
-    includeSubteams: assignment.includeSubteams,
+    shouldIncludeSubteams: assignment.shouldIncludeSubteams,
   });
   const tenant = { type: "tenant", id: assignment.tenantId };
   if (assignment.kind === "permission") {

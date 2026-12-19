@@ -12,7 +12,7 @@ import { loadRoles } from "../../../services/loadRoles.ts";
  * Refuses with `403` `permission_not_held` unless the caller holds
  * everything a new member of the team gets (ADR G-0012 §6.6, no
  * escalation): the roles and permissions given to the team, and those
- * given to the teams above it with `includeSubteams`. Only owners add
+ * given to the teams above it with `shouldIncludeSubteams`. Only owners add
  * members to a team that confers the `owner` role.
  *
  * @param context - The request.
@@ -23,7 +23,7 @@ export async function assertTeamAccessHeld(
   context: IRequestContext,
   input: IAssertTeamAccessHeldArgs,
 ): Promise<IResult<void, IRequestError>> {
-  const reaching = (row: IAssignment) => row.subjectId === input.teamId || row.includeSubteams;
+  const reaching = (row: IAssignment) => row.subjectId === input.teamId || row.shouldIncludeSubteams;
   const assignments: IAssignment[] = [];
   for (const teamId of new Set([input.teamId, ...input.ancestorIds])) {
     for (const kind of ["role", "permission"] as const) {
@@ -48,6 +48,6 @@ export async function assertTeamAccessHeld(
       ...assignments.filter((row) => row.kind === "permission").map((row) => row.targetId),
       ...roles.value.flatMap((role) => role.permissionIds),
     ],
-    owner: roles.value.some((role) => role.builtIn === "owner"),
+    isOwner: roles.value.some((role) => role.builtIn === "owner"),
   });
 }

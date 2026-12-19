@@ -80,5 +80,5 @@ async function signInInvitedUser(
   });
   if (!signIn.isOk) return signIn;
   if (mfaStep !== "none") return ok({ signIn: signIn.value, realm });
-  return completeSignIn(context, { transaction, realm, signIn: signIn.value, mfa: false });
+  return completeSignIn(context, { transaction, realm, signIn: signIn.value, hasMfa: false });
 }

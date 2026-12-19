@@ -24,13 +24,13 @@ const TYPE = "notifications";
 /** The headers of a JSON:API write. */
 const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
-/** The query of one page: `filter[read]` is written as `true` or `false`. */
+/** The query of one page: `filter[isRead]` is written as `true` or `false`. */
 function notificationListQuery(
   input: ISortedListSelection<INotificationFilter> | undefined,
   after: string | undefined,
 ): IResult<Record<string, string | number>, IApiError> {
-  const read = input?.filter?.read;
-  const filter = { ...input?.filter, read: read === undefined ? undefined : String(read) };
+  const read = input?.filter?.isRead;
+  const filter = { ...input?.filter, isRead: read === undefined ? undefined : String(read) };
   return listQuery({ ...input, filter }, after);
 }
 
@@ -81,7 +81,7 @@ export function createNotificationsResource(api: IPlatformApi): INotificationsRe
       );
       return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
-    update: async (id, { etag, read }, options) => {
+    update: async (id, { etag, isRead }, options) => {
       const checkedId = requireId(id, "notification");
       if (!checkedId.isOk) return checkedId;
       const of = "PATCH /auth/notifications/{id}";
@@ -89,7 +89,7 @@ export function createNotificationsResource(api: IPlatformApi): INotificationsRe
         () =>
           api.PATCH("/api/platform/v1/auth/notifications/{id}", {
             params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
-            body: { data: { type: TYPE, id, attributes: { read } } },
+            body: { data: { type: TYPE, id, attributes: { isRead } } },
             headers: JSON_API_WRITE,
             ...signalOption(options?.signal),
           }),

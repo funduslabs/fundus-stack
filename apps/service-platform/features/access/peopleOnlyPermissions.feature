@@ -30,7 +30,7 @@ Feature: Permissions only people may hold
       """
     When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true}]"
     And SpiceDB has the relationship "role:{signers.id}#work_log_sign_off@user:*"
     And SpiceDB has no relationship "role:{signers.id}#work_log_sign_off@service_account:*"
     And SpiceDB has the relationship "role:{signers.id}#work_log_read_records@service_account:*"
@@ -56,7 +56,7 @@ Feature: Permissions only people may hold
       """
     When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":true},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":true},{\"isAllowed\":true}]"
 
   Scenario: A people-only permission is given directly to a user, not to a service account or a team
     Given "alice" created the team "nightshift" in "acme"

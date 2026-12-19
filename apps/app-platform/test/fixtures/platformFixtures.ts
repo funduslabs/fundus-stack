@@ -64,7 +64,7 @@ export const organization: Schema<"Organizations"> = {
     host: "kestrel.fundus.example",
     status: "active",
     defaultLocale: "en",
-    settings: { security: { mfaRequired: false } },
+    settings: { security: { isMfaRequired: false } },
     createdAt: CREATED,
     updatedAt: CREATED,
   },
@@ -79,10 +79,10 @@ function user(id: string, displayName: string, attributes: Schema<"UsersAttribut
       displayName,
       locale: "en",
       status: "active",
-      breakGlass: false,
+      isBreakGlass: false,
       externalId: null,
       managedBy: null,
-      mfaEnabled: true,
+      isMfaEnabled: true,
       lastSignInAt: UPDATED,
       createdAt: CREATED,
       updatedAt: CREATED,
@@ -166,7 +166,7 @@ const directoryUsers = DIRECTORY.map((name, index) => {
     email: `${handle}@kestrel.example`,
     locale: index % 4 === 1 ? "de" : "en",
     status: deactivated ? "deactivated" : "active",
-    mfaEnabled: index % 5 !== 3,
+    isMfaEnabled: index % 5 !== 3,
     // Every third user comes from the identity provider (SCIM).
     externalId: index % 3 === 0 ? `entra-${1000 + index}` : null,
     managedBy: index % 3 === 0 ? "01900000-0015-7656-8e74-726100000000" : null,
@@ -178,7 +178,7 @@ const directoryUsers = DIRECTORY.map((name, index) => {
 
 export const users: Schema<"Users">[] = [
   user("01900000-0000-7616-8461-000000000000", "Ada"),
-  user("01900000-0000-7626-8f62-000000000000", "Bob", { mfaEnabled: false }),
+  user("01900000-0000-7626-8f62-000000000000", "Bob", { isMfaEnabled: false }),
   user("01900000-0000-7636-8172-6f6c00000000", "Carol", { status: "deactivated", lastSignInAt: null }),
   ...directoryUsers,
 ];
@@ -241,8 +241,8 @@ export const credentials: Record<
         id: "01900000-0007-7616-8461-000000000000",
         attributes: {
           method: "email_code",
-          mfa: true,
-          current: true,
+          hasMfa: true,
+          isCurrent: true,
           lastActiveAt: UPDATED,
           userAgent: "Firefox on macOS",
           ipAddress: "192.0.2.0",
@@ -260,8 +260,8 @@ export const credentials: Record<
         id: "01900000-0007-7626-8f62-000000000000",
         attributes: {
           method: "email_code",
-          mfa: false,
-          current: false,
+          hasMfa: false,
+          isCurrent: false,
           lastActiveAt: UPDATED,
           userAgent: "Chrome on Windows",
           ipAddress: "198.51.100.0",
@@ -464,7 +464,7 @@ export interface Assignment {
   readonly subject: { readonly type: "users" | "teams" | "service-accounts"; readonly id: string };
   readonly kind: "roles" | "permissions";
   readonly id: string;
-  readonly includeSubteams?: boolean;
+  readonly shouldIncludeSubteams?: boolean;
 }
 
 export const assignments: Assignment[] = [
@@ -477,7 +477,7 @@ export const assignments: Assignment[] = [
     subject: { type: "teams", id: "01900000-0003-7656-8e67-000000000000" },
     kind: "roles",
     id: "01900000-0002-7617-8564-69746f720000",
-    includeSubteams: true,
+    shouldIncludeSubteams: true,
   },
   {
     subject: { type: "teams", id: "01900000-0003-7656-8e67-000000000000" },
@@ -498,7 +498,7 @@ export const assignments: Assignment[] = [
     subject: { type: "teams", id: "01900000-0003-7736-8563-757269747900" },
     kind: "roles",
     id: "01900000-0002-7736-8563-757269747900",
-    includeSubteams: true,
+    shouldIncludeSubteams: true,
   },
   {
     subject: { type: "teams", id: "01900000-0003-7737-8570-706f72740000" },
@@ -514,7 +514,7 @@ export const assignments: Assignment[] = [
     subject: { type: "teams", id: "01900000-0003-7736-816c-657300000000" },
     kind: "permissions",
     id: "notes.use",
-    includeSubteams: true,
+    shouldIncludeSubteams: true,
   },
   ...Array.from({ length: 12 }, (_, n): Assignment => ({
     subject: { type: "users", id: member(n * 4) },
@@ -606,7 +606,7 @@ export const products: Schema<"Products">[] = [
       name: "Notes",
       description: "Notebooks for the whole organization.",
       status: "available",
-      enabled: true,
+      isEnabled: true,
       localizedName: { en: "Notes", de: "Notizen" },
     },
   },
@@ -618,7 +618,7 @@ export const products: Schema<"Products">[] = [
       description: "A product whose version this platform does not support.",
       status: "incompatible",
       statusReason: "the manifest is invalid: /permissions/0/name must match pattern ^[a-z][a-z0-9_]*$",
-      enabled: true,
+      isEnabled: true,
       localizedName: { en: "Legacy", de: "Altsystem" },
     },
   },
@@ -629,7 +629,7 @@ export const products: Schema<"Products">[] = [
       name: "MCP Gateway",
       description: "Governs the MCP tools of agents.",
       status: "available",
-      enabled: true,
+      isEnabled: true,
       localizedName: { en: "MCP Gateway", de: "MCP-Gateway" },
     },
   },
@@ -640,7 +640,7 @@ export const products: Schema<"Products">[] = [
       name: "Connector",
       description: "Brings the organization's data to its agents.",
       status: "available",
-      enabled: true,
+      isEnabled: true,
       localizedName: { en: "Connector", de: "Connector" },
     },
   },
@@ -652,7 +652,7 @@ export const products: Schema<"Products">[] = [
       description: "Reports on how the organization's agents work.",
       status: "available",
       // The one product the organization has not enabled: only the overview of the products shows it.
-      enabled: false,
+      isEnabled: false,
       localizedName: { en: "Reports", de: "Berichte" },
     },
   },

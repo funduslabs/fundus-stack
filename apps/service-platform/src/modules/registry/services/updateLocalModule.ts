@@ -56,8 +56,8 @@ function localModuleChangesOf(
 ): ILocalModuleChanges {
   return {
     ...(attributes.url === undefined || attributes.url === current.url ? {} : { url: attributes.url }),
-    ...(attributes.enabled === undefined || attributes.enabled === current.enabled
+    ...(attributes.isEnabled === undefined || attributes.isEnabled === current.isEnabled
       ? {}
-      : { enabled: attributes.enabled }),
+      : { isEnabled: attributes.isEnabled }),
   };
 }

@@ -6,11 +6,11 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
 /** Marks a notification of the transaction's tenant as read or unread. */
 export async function setNotificationRead(
   transaction: ITenantTransaction,
-  notification: Pick<INotification, "id" | "read">,
+  notification: Pick<INotification, "id" | "isRead">,
 ): Promise<void> {
   await transaction.database
     .update(notificationsNotification)
-    .set({ read: notification.read })
+    .set({ isRead: notification.isRead })
     .where(
       and(
         eq(notificationsNotification.tenantId, transaction.tenantId),

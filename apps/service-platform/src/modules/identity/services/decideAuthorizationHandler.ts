@@ -19,7 +19,7 @@ export async function decideAuthorizationHandler(
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const decided = await decideAuthorization(context, {
     authorizationId: input.path.id,
-    approved: input.body.data.attributes.approved,
+    isApproved: input.body.data.attributes.isApproved,
   });
   if (!decided.isOk) return decided;
   return ok(

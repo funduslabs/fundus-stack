@@ -13,7 +13,7 @@ export function productOf({ id, attributes }: IProductResource): IOrganizationPr
     name: attributes.localizedName ?? { en: attributes.name ?? id },
     description: attributes.description ?? "",
     status: attributes.status ?? "available",
-    isEnabled: attributes.enabled ?? false,
+    isEnabled: attributes.isEnabled ?? false,
     ...(attributes.statusReason === undefined ? {} : { statusReason: attributes.statusReason }),
   };
 }

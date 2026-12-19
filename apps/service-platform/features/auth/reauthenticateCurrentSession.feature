@@ -17,7 +17,7 @@ Feature: Confirm the current session with a second factor
     When "alice" sends POST "/api/platform/v1/auth/sessions/current/reauthenticate" to tenant "acme"
     Then the response status is 200
     And the response matches the documented schema
-    And the response value "/data/attributes/mfa" is "true"
+    And the response value "/data/attributes/hasMfa" is "true"
     And the webhook receiver receives a delivery of "platform.session.reauthenticated"
 
   @operation:reauthenticateCurrentSession:200

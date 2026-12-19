@@ -58,7 +58,7 @@ Feature: Every action of an operator is one event with actor and time
     Given the request header "If-Match" is "*"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{tenantId}/products/notes"
     Then the response status is 200
@@ -67,7 +67,7 @@ Feature: Every action of an operator is one event with actor and time
     Given the request header "If-Match" is "*"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": false } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{tenantId}/products/notes"
     Then the response status is 200

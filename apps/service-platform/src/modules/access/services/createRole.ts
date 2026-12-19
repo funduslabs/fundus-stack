@@ -45,7 +45,7 @@ export async function createRole(
     entries: relationships?.permissions?.data ?? [],
   });
   if (!permissionIds.isOk) return permissionIds;
-  const held = await assertConferredHeld(context, { permissionIds: permissionIds.value, owner: false });
+  const held = await assertConferredHeld(context, { permissionIds: permissionIds.value, isOwner: false });
   if (!held.isOk) return held;
   const role = await runTenantTransaction(context, {
     tenantId,

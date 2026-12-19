@@ -6,6 +6,6 @@ export const notificationsUpdateDocumentSchema = z.object({
   data: z.object({
     type: z.literal("notifications"),
     id: idSchema,
-    attributes: z.object({ read: z.boolean().optional() }),
+    attributes: z.object({ isRead: z.boolean().optional() }),
   }),
 });

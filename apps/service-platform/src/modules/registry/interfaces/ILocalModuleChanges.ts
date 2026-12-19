@@ -5,5 +5,5 @@ export interface ILocalModuleChanges {
   /** Address. */
   readonly url?: string;
   /** Whether it is switched on. */
-  readonly enabled?: boolean;
+  readonly isEnabled?: boolean;
 }

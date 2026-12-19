@@ -12,19 +12,32 @@ export const oauthConfigSchema = z
     jwksUri: z
       .object({
         /** Whether a `jwks_uri` may use plain `http`; off, only `https`. */
-        allowHttp: z.boolean().default(false),
+        isHttpAllowed: z.boolean().default(false),
+        /** Renamed to `isHttpAllowed`. */
+        allowHttp: z
+          .never({
+            error: "platform.oauth.jwksUri.allowHttp is renamed: set platform.oauth.jwksUri.isHttpAllowed.",
+          })
+          .optional(),
         /**
          * Whether a `jwks_uri` may reach private networks the way out of the
          * gateway allows. Off, the way out refuses all private networks for
          * it, because anyone may register a client; loopback, link-local and
          * metadata addresses are refused either way.
          */
-        allowPrivateNetworks: z.boolean().default(false),
-        /** Removed: see `allowPrivateNetworks`. */
+        canReachPrivateNetworks: z.boolean().default(false),
+        /** Renamed to `canReachPrivateNetworks`. */
+        allowPrivateNetworks: z
+          .never({
+            error:
+              "platform.oauth.jwksUri.allowPrivateNetworks is renamed: set platform.oauth.jwksUri.canReachPrivateNetworks.",
+          })
+          .optional(),
+        /** Removed: see `canReachPrivateNetworks`. */
         allowedPrivateAddresses: z
           .never({
             error:
-              "platform.oauth.jwksUri.allowedPrivateAddresses is gone: set platform.oauth.jwksUri.allowPrivateNetworks.",
+              "platform.oauth.jwksUri.allowedPrivateAddresses is gone: set platform.oauth.jwksUri.canReachPrivateNetworks.",
           })
           .optional(),
         /** How long fetched keys are used before they are fetched again. */

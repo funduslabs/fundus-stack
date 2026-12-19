@@ -29,7 +29,7 @@ Feature: Delete a user (GDPR erasure)
     Then the response status is 401
     Given the request body is:
       """
-      { "data": { "type": "users", "attributes": { "email": "{bob.email}", "displayName": "Bob" } }, "meta": { "sendWelcomeEmail": false } }
+      { "data": { "type": "users", "attributes": { "email": "{bob.email}", "displayName": "Bob" } }, "meta": { "shouldSendWelcomeEmail": false } }
       """
     When "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 201

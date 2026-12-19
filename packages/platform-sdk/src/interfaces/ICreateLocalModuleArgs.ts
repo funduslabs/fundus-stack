@@ -5,5 +5,5 @@ export interface ICreateLocalModuleArgs {
   /** Origin of the module: `http` or `https`, the host `localhost` or `127.0.0.1` and a port, no path. */
   readonly url: string;
   /** `true` by default. */
-  readonly enabled?: boolean;
+  readonly isEnabled?: boolean;
 }

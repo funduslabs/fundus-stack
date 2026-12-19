@@ -7,6 +7,6 @@ import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
 export function settingsWithDefaults(settings: ICreateTenantArgs["settings"]): ITenantSettings {
   return {
     serviceAccounts: { onOwnerDeactivated: settings?.serviceAccounts?.onOwnerDeactivated ?? "suspend" },
-    security: { mfaRequired: settings?.security?.mfaRequired ?? false },
+    security: { isMfaRequired: settings?.security?.isMfaRequired ?? false },
   };
 }

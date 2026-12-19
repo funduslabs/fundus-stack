@@ -15,7 +15,7 @@ Feature: List the local modules
     And I remember the response value "/data/id" as "orders"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "attributes": { "slug": "x-invoices", "url": "http://localhost:5173", "enabled": false } } }
+      { "data": { "type": "local-modules", "attributes": { "slug": "x-invoices", "url": "http://localhost:5173", "isEnabled": false } } }
       """
     And "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
     And I remember the response value "/data/id" as "invoices"
@@ -40,9 +40,9 @@ Feature: List the local modules
 
   @operation:listLocalModules:200
   Scenario: Oldest first and only some attributes
-    When "bob" sends GET "/api/platform/v1/auth/local-modules?sort=createdAt&fields[local-modules]=enabled" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/local-modules?sort=createdAt&fields[local-modules]=isEnabled" to tenant "acme"
     Then the response lists the resources "{orders},{invoices}" in this order
-    And the response value "/data/1/attributes/enabled" is "false"
+    And the response value "/data/1/attributes/isEnabled" is "false"
     And the response has no value "/data/1/attributes/url"
 
   @operation:listLocalModules:200

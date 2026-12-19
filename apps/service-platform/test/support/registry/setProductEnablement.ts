@@ -22,11 +22,11 @@ export async function setProductEnablement(
 ): Promise<void> {
   const tenantId = requireTenant(world, input.tenant).id;
   const url = applicationUrl(world);
-  const { product, enabled } = input;
+  const { product, isEnabled } = input;
   await useDatabase(url, (sql) =>
     sql.begin(async (transaction) => {
       await transaction`select set_config('app.tenant_id', ${tenantId}, true)`;
-      if (enabled) {
+      if (isEnabled) {
         await transaction`insert into platform.registry_enabled_product (tenant_id, product) values (${tenantId}, ${product}) on conflict do nothing`;
       } else {
         await transaction`delete from platform.registry_enabled_product where tenant_id = ${tenantId} and product = ${product}`;
@@ -43,14 +43,14 @@ export async function setProductEnablement(
       tenantId,
       id: createUuidV7(),
       relationship,
-      operation: enabled ? "touch" : "delete",
+      operation: isEnabled ? "touch" : "delete",
     });
   }
   for (const relationship of relationships) {
     await waitUntil(
       async () =>
-        (await hasRelationship(world.environment.spiceDb, relationship)) === enabled ? true : undefined,
-      { timeoutMs: 10_000, description: `SpiceDB to ${enabled ? "have" : "lose"} ${relationship}` },
+        (await hasRelationship(world.environment.spiceDb, relationship)) === isEnabled ? true : undefined,
+      { timeoutMs: 10_000, description: `SpiceDB to ${isEnabled ? "have" : "lose"} ${relationship}` },
     );
   }
 }

@@ -26,7 +26,7 @@ export async function completeSignIn(
     realm: input.realm,
     subjectId,
     email: input.signIn.email,
-    mfa: input.mfa,
+    hasMfa: input.hasMfa,
   });
   if (!issuedSession.isOk) return issuedSession;
   const signIn = await updateSignIn(input.transaction, {

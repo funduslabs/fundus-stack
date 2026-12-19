@@ -17,7 +17,7 @@ export async function listEnabledLocalModuleRows(
       and(
         eq(registryLocalModule.tenantId, transaction.tenantId),
         eq(registryLocalModule.userId, input.userId),
-        eq(registryLocalModule.enabled, true),
+        eq(registryLocalModule.isEnabled, true),
       ),
     )
     .orderBy(asc(registryLocalModule.slug));

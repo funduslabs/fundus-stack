@@ -43,7 +43,7 @@ async function ownersOf(assignment: IAssignment): Promise<IResult<string[], IReq
   if (assignment.subjectType !== "team") return ok([]);
   const members = await lookupSubjects(useSpiceDb(), {
     resource: { type: "team", id: assignment.subjectId },
-    permission: assignment.includeSubteams ? "all_members" : "member",
+    permission: assignment.shouldIncludeSubteams ? "all_members" : "member",
     subjectType: "user",
     consistency: { kind: "full" },
   });

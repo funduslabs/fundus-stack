@@ -126,7 +126,7 @@ async function callerOf(
   IResult<IOperationsContext & { readonly tenant: ITenant; readonly principal: IPrincipal }, IRequestError>
 > {
   const token = readBearerToken(context.request);
-  const claimed = token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: false });
+  const claimed = token === undefined ? undefined : await tenantOfJwt({ token, isBeingDeleted: false });
   const tenant = claimed === "none" ? undefined : claimed;
   const tenanted: IOperationsContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
   const principal =
@@ -144,7 +144,7 @@ async function callerOf(
  * the authorisation server).
  */
 async function unauthenticated(context: IOperationsContext): Promise<IRequestError> {
-  const found = await attempt(() => tenantOfAddress(context, { beingDeleted: false }));
+  const found = await attempt(() => tenantOfAddress(context, { isBeingDeleted: false }));
   const tenant = found.isOk && found.value.isOk ? found.value.value : undefined;
   const challenge =
     tenant === undefined

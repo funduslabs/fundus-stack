@@ -13,7 +13,7 @@ import { validationError } from "./validationError.ts";
  * Resolves the entries of a role or permission linkage document: each must
  * name a role of the organization or a permission of its catalogue (`422`
  * with the entry's pointer, or left out when taking away),
- * `meta.includeSubteams` is for teams only (`422`), and the built-in
+ * `meta.shouldIncludeSubteams` is for teams only (`422`), and the built-in
  * `member` cannot be given or taken, since every active user holds it
  * (`409` `built_in_role`). Product permissions are given only with a
  * product being enabled for the organization (`409` `product_not_enabled`),
@@ -29,13 +29,16 @@ export async function resolveAssignmentTargets(
 ): Promise<IResult<IResolvedTargets, IRequestError>> {
   const entries = input.entries.map((entry, index): IAssignmentTarget => ({
     id: entry.id,
-    includeSubteams: entry.meta?.includeSubteams ?? false,
+    shouldIncludeSubteams: entry.meta?.shouldIncludeSubteams ?? false,
     pointer: `${input.pointer}/${index}`,
   }));
-  const subteams = entries.find((entry) => entry.includeSubteams && input.subject.type !== "team");
+  const subteams = entries.find((entry) => entry.shouldIncludeSubteams && input.subject.type !== "team");
   if (subteams !== undefined) {
     return err(
-      validationError("includeSubteams is for teams only.", `${subteams.pointer}/meta/includeSubteams`),
+      validationError(
+        "shouldIncludeSubteams is for teams only.",
+        `${subteams.pointer}/meta/shouldIncludeSubteams`,
+      ),
     );
   }
   const ownerRoleId = await ownerRoleIdOf(context, input);

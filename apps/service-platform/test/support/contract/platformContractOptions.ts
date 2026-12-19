@@ -36,7 +36,7 @@ export const platformContractOptions: IContractSteps = {
       alias: CONTRACT_TENANT,
       slug: `${CONTRACT_TENANT}-${platform.scenarioId}`,
       ownerEmail: mailAddressOf(`${CONTRACT_TENANT}-owner`, platform.scenarioId),
-      mfaRequired: false,
+      isMfaRequired: false,
     });
     platform.tenants.set(CONTRACT_TENANT, tenant);
   },

@@ -8,7 +8,7 @@ export interface IFakeTenant {
   /** The tenant id. */
   readonly id: string;
   /** Whether the product is enabled for it. */
-  enabled: boolean;
+  isEnabled: boolean;
   /** The deletions that run for it, by the event that asked for them. */
   readonly deletions: Map<IFakeDeletionEventType, IFakeDeletion>;
 }

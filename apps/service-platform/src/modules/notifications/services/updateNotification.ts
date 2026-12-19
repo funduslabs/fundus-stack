@@ -37,8 +37,8 @@ export async function updateNotification(
       const currentEtag = computeEtag(toNotificationResource(current, reader.value.language));
       const fresh = checkIfMatch({ ifMatch: input.headers["if-match"], currentEtag });
       if (!fresh.isOk) return fresh;
-      const notification = { ...current, read: attributes.read ?? current.read };
-      if (notification.read !== current.read) await setNotificationRead(transaction, notification);
+      const notification = { ...current, isRead: attributes.isRead ?? current.isRead };
+      if (notification.isRead !== current.isRead) await setNotificationRead(transaction, notification);
       return ok({ notification, reader: reader.value });
     },
   });

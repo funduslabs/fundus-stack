@@ -36,7 +36,7 @@ export async function rotateSigningKeys(now: number): Promise<IResult<ISigningKe
             rotationMs: usePlatformConfig().durations.signingKeyRotation,
             jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
           });
-    if (set !== undefined && !set.rotationDue) return ok(rows);
+    if (set !== undefined && !set.isRotationDue) return ok(rows);
     const created = await createSigningKey(keyRing, new Date(now));
     if (!created.isOk) return created;
     await insertSigningKey(transaction, created.value);

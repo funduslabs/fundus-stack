@@ -5,5 +5,5 @@ import type { ISessionCredential } from "../../../interfaces/ISessionCredential.
  * code, with `mfa` after an authenticator or recovery code.
  */
 export function amrOf(credential: ISessionCredential): readonly string[] {
-  return credential.mfa ? ["mfa", "otp"] : ["otp"];
+  return credential.hasMfa ? ["mfa", "otp"] : ["otp"];
 }

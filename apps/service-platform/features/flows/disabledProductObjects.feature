@@ -47,7 +47,7 @@ Feature: A product that is not enabled grants nothing on its own resources
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true}]"
     Given the request header "Fundus-Consistency" is "full"
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=notes/label&filter[permission]=read" to tenant "acme"
     Then the response status is 200
@@ -64,7 +64,7 @@ Feature: A product that is not enabled grants nothing on its own resources
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Fundus-Consistency" is "full"
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=notes/label&filter[permission]=read" to tenant "acme"
     Then the response status is 200
@@ -81,7 +81,7 @@ Feature: A product that is not enabled grants nothing on its own resources
       """
     When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Fundus-Consistency" is "full"
     When "wiki" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/label&filter[permission]=read&filter[subject]=user:{bob.id}" to tenant "acme"
     Then the response status is 200
@@ -97,7 +97,7 @@ Feature: A product that is not enabled grants nothing on its own resources
       """
     When "hugo" sends POST "/api/platform/v1/authz/evaluations" to tenant "globex"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true}]"
     Given the request header "Fundus-Consistency" is "full"
     When "hugo" sends GET "/api/platform/v1/authz/resources?filter[type]=notes/label&filter[permission]=read" to tenant "globex"
     Then the response status is 200
@@ -123,7 +123,7 @@ Feature: A product that is not enabled grants nothing on its own resources
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true}]"
     Given the request header "Fundus-Consistency" is "full"
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=notes/label&filter[permission]=read" to tenant "acme"
     Then the response status is 200

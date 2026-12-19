@@ -25,5 +25,5 @@ export async function completeTenantSetup(
   const { tenantId } = input;
   const outcome = await applyQueuedRelationships(context, { tenantId });
   if (!outcome.isApplied) return ok(false);
-  return markTenantReady(context, { tenantId, waitForRelationships: false });
+  return markTenantReady(context, { tenantId, shouldWaitForRelationships: false });
 }

@@ -968,7 +968,7 @@
         },
         "operationId": "updateLocalModule",
         "summary": "Change, switch on or switch off a local module",
-        "description": "Changes the address `url` or switches the module on or off with `enabled`; the slug never changes. `url` follows the rules of entering a module (422). The module is the signed-in user's: another user's is 404. Needs `platform.develop_modules`.",
+        "description": "Changes the address `url` or switches the module on or off with `isEnabled`; the slug never changes. `url` follows the rules of entering a module (422). The module is the signed-in user's: another user's is 404. Needs `platform.develop_modules`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1672,7 +1672,7 @@
             "$ref": "#/components/parameters/PageBefore"
           },
           {
-            "name": "filter[read]",
+            "name": "filter[isRead]",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1852,7 +1852,7 @@
         },
         "operationId": "updateNotification",
         "summary": "Mark one of your notifications as read or unread",
-        "description": "Sets `read`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.",
+        "description": "Sets `isRead`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5917,7 +5917,7 @@
         },
         "operationId": "createInvitation",
         "summary": "Invite someone by email",
-        "description": "`relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.includeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Needs `platform.manage_users` (403).",
+        "description": "`relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.shouldIncludeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Needs `platform.manage_users` (403).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -6487,7 +6487,7 @@
             "$ref": "#/components/parameters/PageBefore"
           },
           {
-            "name": "filter[enabled]",
+            "name": "filter[isEnabled]",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -6495,7 +6495,7 @@
             }
           },
           {
-            "name": "filter[usable]",
+            "name": "filter[isUsable]",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -7065,7 +7065,7 @@
         },
         "operationId": "listRoleAssignees",
         "summary": "List who holds a role directly (linkage)",
-        "description": "Users, teams (with `meta.includeSubteams`) and service accounts the role is assigned to. Assign through the subject (`/organization/users/{id}/relationships/roles`). The built-in `member` role lists no assignees: every active user holds it.",
+        "description": "Users, teams (with `meta.shouldIncludeSubteams`) and service accounts the role is assigned to. Assign through the subject (`/organization/users/{id}/relationships/roles`). The built-in `member` role lists no assignees: every active user holds it.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7571,7 +7571,7 @@
         },
         "operationId": "listServiceAccountPermissions",
         "summary": "List the permissions given directly to a service account (linkage)",
-        "description": "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
+        "description": "Direct assignments only; teams carry `meta.shouldIncludeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7749,7 +7749,7 @@
         },
         "operationId": "listServiceAccountRoles",
         "summary": "List the roles of a service account (linkage)",
-        "description": "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
+        "description": "Direct assignments only; teams carry `meta.shouldIncludeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8311,7 +8311,7 @@
         },
         "operationId": "createTeam",
         "summary": "Create a team",
-        "description": "`relationships.parent` makes it a subteam; an unknown parent is 422. An `externalId` another team has is 409 `external_id_taken`. Needs `platform.manage_teams` (403). Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`.",
+        "description": "`relationships.parent` makes it a subteam; an unknown parent is 422. An `externalId` another team has is 409 `external_id_taken`. Needs `platform.manage_teams` (403). Roles and permissions of a parent team reach a subteam's members only where their assignment sets `shouldIncludeSubteams`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8696,7 +8696,7 @@
         },
         "operationId": "addTeamMembers",
         "summary": "Add users or service accounts to a team",
-        "description": "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `platform.team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+        "description": "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `shouldIncludeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `platform.team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8824,7 +8824,7 @@
         },
         "operationId": "listTeamPermissions",
         "summary": "List the permissions given directly to a team (linkage)",
-        "description": "Direct assignments of the team, each with `meta.includeSubteams`.",
+        "description": "Direct assignments of the team, each with `meta.shouldIncludeSubteams`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8874,7 +8874,7 @@
         },
         "operationId": "addTeamPermissions",
         "summary": "Give permissions to a team",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). A people-only permission is for users only (422 `people_only_permission`); a team gets it through a role. `meta.shouldIncludeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9005,7 +9005,7 @@
         },
         "operationId": "listTeamRoles",
         "summary": "List the roles of a team (linkage)",
-        "description": "Direct assignments of the team, each with `meta.includeSubteams`.",
+        "description": "Direct assignments of the team, each with `meta.shouldIncludeSubteams`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9055,7 +9055,7 @@
         },
         "operationId": "addTeamRoles",
         "summary": "Give roles to a team",
-        "description": "Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
+        "description": "Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.shouldIncludeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9262,7 +9262,7 @@
         },
         "operationId": "createUser",
         "summary": "Create an active user",
-        "description": "Needs `platform.manage_users` (403). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`.",
+        "description": "Needs `platform.manage_users` (403). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.shouldSendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9474,7 +9474,7 @@
         },
         "operationId": "updateUser",
         "summary": "Update a user, deactivate or reactivate",
-        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `breakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.",
+        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `isBreakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9602,7 +9602,7 @@
         },
         "operationId": "listUserPermissions",
         "summary": "List the permissions given directly to a user (linkage)",
-        "description": "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the user.",
+        "description": "Direct assignments only; teams carry `meta.shouldIncludeSubteams`. Effective permissions: `include=effectivePermissions` on the user.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9783,7 +9783,7 @@
         },
         "operationId": "listUserRoles",
         "summary": "List the roles of a user (linkage)",
-        "description": "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the user.",
+        "description": "Direct assignments only; teams carry `meta.shouldIncludeSubteams`. Effective permissions: `include=effectivePermissions` on the user.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -10408,7 +10408,7 @@
         },
         "operationId": "listUserSessions",
         "summary": "List a user's active sessions",
-        "description": "Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`current: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`). Anyone else is 403, an unknown user 404.",
+        "description": "Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`isCurrent: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`). Anyone else is 403, an unknown user 404.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -10555,7 +10555,7 @@
         },
         "operationId": "getUserSession",
         "summary": "Get one of a user's active sessions",
-        "description": "Users read their own (`current: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.",
+        "description": "Users read their own (`isCurrent: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -11091,7 +11091,7 @@
             "$ref": "#/components/parameters/PageBefore"
           },
           {
-            "name": "filter[enabled]",
+            "name": "filter[isEnabled]",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -11309,7 +11309,7 @@
         },
         "operationId": "updateTenantProduct",
         "summary": "Enable or disable a product of a tenant, or delete the data of a disabled one",
-        "description": "`enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.\n\nNothing is deleted by itself. 30 days after the product was disabled (`finalDeletionAllowedAt`), `dataStatus: being_deleted` starts the final deletion of its data, only for an active tenant; it cannot be undone (409 before, while the product is enabled or when nothing waits to be deleted). The platform emits `platform.product.purge_due`, shows in `unconfirmedServices` whether the product still has to confirm (`POST /deletion-confirmations`) and only once it has, deletes the permissions and relationships of the product in the tenant. There is no way to delete without the confirmation, and until the data is deleted the product cannot be enabled again (409).",
+        "description": "`isEnabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.\n\nNothing is deleted by itself. 30 days after the product was disabled (`finalDeletionAllowedAt`), `dataStatus: being_deleted` starts the final deletion of its data, only for an active tenant; it cannot be undone (409 before, while the product is enabled or when nothing waits to be deleted). The platform emits `platform.product.purge_due`, shows in `unconfirmedServices` whether the product still has to confirm (`POST /deletion-confirmations`) and only once it has, deletes the permissions and relationships of the product in the tenant. There is no way to delete without the confirmation, and until the data is deleted the product cannot be enabled again (409).",
         "servers": [
           {
             "url": "https://{operatorHost}",
@@ -11814,7 +11814,7 @@
         },
         "operationId": "createWebhookSubscription",
         "summary": "Subscribe an endpoint to events",
-        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the gateway: private addresses are reached unless `gateway.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.",
+        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.isHttpAllowed` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the gateway: private addresses are reached unless `gateway.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -12625,7 +12625,7 @@
       "AssignmentMeta": {
         "type": "object",
         "properties": {
-          "includeSubteams": {
+          "shouldIncludeSubteams": {
             "type": "boolean",
             "default": false,
             "description": "Teams only (422 elsewhere): the assignment also applies to the members of every subteam, at any depth."
@@ -12739,9 +12739,9 @@
               },
               "attributes": {
                 "type": "object",
-                "required": ["approved"],
+                "required": ["isApproved"],
                 "properties": {
-                  "approved": {
+                  "isApproved": {
                     "type": "boolean"
                   }
                 }
@@ -14122,9 +14122,9 @@
                     "description": "One per check, in the order of `checks`.",
                     "items": {
                       "type": "object",
-                      "required": ["allowed"],
+                      "required": ["isAllowed"],
                       "properties": {
-                        "allowed": {
+                        "isAllowed": {
                           "type": "boolean"
                         }
                       }
@@ -14661,7 +14661,7 @@
                 "properties": {
                   "roles": {
                     "$ref": "#/components/schemas/RoleLinkageDocument",
-                    "description": "Roles assigned when the invitation is accepted (`meta.includeSubteams` is 422 here)."
+                    "description": "Roles assigned when the invitation is accepted (`meta.shouldIncludeSubteams` is 422 here)."
                   },
                   "teams": {
                     "type": "object",
@@ -14833,7 +14833,7 @@
           "page": {
             "type": "object",
             "properties": {
-              "rangeTruncated": {
+              "isRangeTruncated": {
                 "type": "boolean"
               }
             }
@@ -14878,7 +14878,7 @@
             "maxLength": 2048,
             "description": "Origin of the module on the developer's machine: `http` or `https`, host `localhost` or `127.0.0.1`, with a port."
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the module is switched on for the user."
           },
@@ -14917,7 +14917,7 @@
                     "format": "uri",
                     "maxLength": 2048
                   },
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean"
                   }
                 }
@@ -14987,7 +14987,7 @@
                     "format": "uri",
                     "maxLength": 2048
                   },
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean"
                   }
                 }
@@ -15281,7 +15281,7 @@
             "description": "The path in the console of the page the notification is about, `/<slug>/…`; absent when the product names none.",
             "readOnly": true
           },
-          "read": {
+          "isRead": {
             "type": "boolean",
             "description": "Whether the receiver marked it as read."
           },
@@ -15347,7 +15347,7 @@
               "attributes": {
                 "type": "object",
                 "properties": {
-                  "read": {
+                  "isRead": {
                     "type": "boolean"
                   }
                 }
@@ -15499,7 +15499,7 @@
               "security": {
                 "type": "object",
                 "properties": {
-                  "mfaRequired": {
+                  "isMfaRequired": {
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -15576,7 +15576,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -15872,12 +15872,12 @@
             "description": "Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well.",
             "readOnly": true
           },
-          "oauthResource": {
+          "isOAuthResource": {
             "type": "boolean",
             "description": "Declares OAuth protected resource paths in its manifest.",
             "readOnly": true
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.",
             "readOnly": true
@@ -16710,7 +16710,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `shouldIncludeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }
@@ -16945,16 +16945,16 @@
             "description": "`sso` sessions come from a login connector (Fundus Cloud).",
             "readOnly": true
           },
-          "mfa": {
+          "hasMfa": {
             "type": "boolean",
             "description": "An authenticator or recovery code was verified.",
             "readOnly": true
           },
-          "breakGlass": {
+          "isBreakGlass": {
             "type": "boolean",
             "readOnly": true
           },
-          "current": {
+          "isCurrent": {
             "type": "boolean",
             "description": "The session of this request.",
             "readOnly": true
@@ -17277,9 +17277,9 @@
                     "description": "One per check, in the order of `checks`.",
                     "items": {
                       "type": "object",
-                      "required": ["allowed"],
+                      "required": ["isAllowed"],
                       "properties": {
-                        "allowed": {
+                        "isAllowed": {
                           "type": "boolean"
                         }
                       }
@@ -17597,7 +17597,7 @@
             "description": "Whether the installation can serve the product now.",
             "readOnly": true
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the product is enabled for the tenant. Changed by `PATCH`."
           },
@@ -17697,7 +17697,7 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean",
                     "description": "`true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days."
                   },
@@ -17803,7 +17803,7 @@
               "security": {
                 "type": "object",
                 "properties": {
-                  "mfaRequired": {
+                  "isMfaRequired": {
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -17882,7 +17882,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -17984,7 +17984,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -18079,7 +18079,7 @@
       "UserCreateMeta": {
         "type": "object",
         "properties": {
-          "sendWelcomeEmail": {
+          "shouldSendWelcomeEmail": {
             "type": "boolean",
             "default": true,
             "description": "`false` creates the user without a welcome email, for bulk provisioning (SCIM). The user can still sign in with an email code."
@@ -18182,7 +18182,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `shouldIncludeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }
@@ -18215,7 +18215,7 @@
             "enum": ["active", "deactivated"],
             "description": "`invited` users exist only as invitations."
           },
-          "breakGlass": {
+          "isBreakGlass": {
             "type": "boolean",
             "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
           },
@@ -18230,7 +18230,7 @@
             "examples": [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
             "readOnly": true
           },
-          "mfaEnabled": {
+          "isMfaEnabled": {
             "type": "boolean",
             "description": "Has at least one active authenticator app.",
             "readOnly": true
@@ -18288,7 +18288,7 @@
                     "enum": ["active", "deactivated"],
                     "description": "`invited` users exist only as invitations."
                   },
-                  "breakGlass": {
+                  "isBreakGlass": {
                     "type": "boolean",
                     "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
                   },
@@ -18304,7 +18304,7 @@
                 "properties": {
                   "roles": {
                     "$ref": "#/components/schemas/RoleLinkageDocument",
-                    "description": "Roles assigned directly, in the same request (`meta.includeSubteams` is 422 here)."
+                    "description": "Roles assigned directly, in the same request (`meta.shouldIncludeSubteams` is 422 here)."
                   },
                   "teams": {
                     "type": "object",
@@ -18398,7 +18398,7 @@
                     "enum": ["active", "deactivated"],
                     "description": "`invited` users exist only as invitations."
                   },
-                  "breakGlass": {
+                  "isBreakGlass": {
                     "type": "boolean",
                     "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
                   },

@@ -27,7 +27,7 @@ export function writeProductEnabled(
   ];
   return writeRelationships(context, {
     updates: relationships.map((relationship) => ({
-      operation: input.enabled ? ("touch" as const) : ("delete" as const),
+      operation: input.isEnabled ? ("touch" as const) : ("delete" as const),
       relationship,
     })),
   });

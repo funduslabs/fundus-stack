@@ -21,7 +21,7 @@ Feature: Evaluate permissions of any subject
     Then the response status is 200
     And the response content type is "application/vnd.api+json"
     And the response value "/data/type" is "subject-evaluations"
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true}]"
     And the response matches the documented schema
 
   @operation:createSubjectEvaluation:200
@@ -36,7 +36,7 @@ Feature: Evaluate permissions of any subject
       """
     When "notes" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false}]"
 
   @operation:createSubjectEvaluation:200
   @operation:createSubjectEvaluation:401
@@ -52,7 +52,7 @@ Feature: Evaluate permissions of any subject
       """
     When "notes" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
@@ -73,7 +73,7 @@ Feature: Evaluate permissions of any subject
       { "data": { "type": "subject-evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] } } }
       """
     When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":true}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":true}]"
     Given the product "notes" is not enabled any more for the organization "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
@@ -82,7 +82,7 @@ Feature: Evaluate permissions of any subject
       { "data": { "type": "subject-evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] } } }
       """
     When "wiki" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false}]"
 
   @operation:createSubjectEvaluation:400
   Scenario: A service may not ask for the relations internal to the schema of another product

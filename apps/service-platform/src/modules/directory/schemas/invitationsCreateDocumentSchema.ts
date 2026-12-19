@@ -15,7 +15,7 @@ export const invitationsCreateDocumentSchema = z.object({
     relationships: z
       .object({
         /**
-         * Roles assigned when the invitation is accepted (`meta.includeSubteams` is 422 here).
+         * Roles assigned when the invitation is accepted (`meta.shouldIncludeSubteams` is 422 here).
          */
         roles: roleLinkageDocumentSchema.optional(),
         /**

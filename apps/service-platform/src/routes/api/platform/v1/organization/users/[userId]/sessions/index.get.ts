@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "List a user's active sessions",
     description:
-      "Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`current: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`). Anyone else is 403, an unknown user 404.",
+      "Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`isCurrent: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`). Anyone else is 403, an unknown user 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "userId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },

@@ -3,7 +3,7 @@ export interface IUserSessionAttributes {
   /** How the user signed in. */
   readonly method: "email_code" | "sso";
   /** Whether it is the session of this page. */
-  readonly current: boolean;
+  readonly isCurrent: boolean;
   /** When it was last used. */
   readonly lastActiveAt: string;
   /** The browser, as it names itself. */

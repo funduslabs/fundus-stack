@@ -178,7 +178,7 @@ test("an owner adds a member and gives the team a permission with its subteams",
   expect(given).toMatchObject({
     path: `/teams/${ENGINEERING}/relationships/permissions`,
     body: {
-      data: [{ type: "permissions", id: "platform.manage_webhooks", meta: { includeSubteams: true } }],
+      data: [{ type: "permissions", id: "platform.manage_webhooks", meta: { shouldIncludeSubteams: true } }],
     },
   });
 });
@@ -289,7 +289,7 @@ test("a permission's page gives it to teams and leaves a team that holds it mean
       method: "POST",
       headers: { "content-type": "application/vnd.api+json" },
       body: JSON.stringify({
-        data: [{ type: "permissions", id: "notes.use", meta: { includeSubteams: true } }],
+        data: [{ type: "permissions", id: "notes.use", meta: { shouldIncludeSubteams: true } }],
       }),
     });
     if (!response.ok) throw new Error(`The platform answered ${response.status}.`);
@@ -303,7 +303,7 @@ test("a permission's page gives it to teams and leaves a team that holds it mean
   expect(sent.filter((write) => write.method === "POST")).toEqual([
     expect.objectContaining({
       path: `/teams/${MOBILE}/relationships/permissions`,
-      body: { data: [{ type: "permissions", id: "notes.use", meta: { includeSubteams: false } }] },
+      body: { data: [{ type: "permissions", id: "notes.use", meta: { shouldIncludeSubteams: false } }] },
     }),
   ]);
   expect(sent.some((write) => write.path.includes(WEB))).toBe(false);

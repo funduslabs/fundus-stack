@@ -10,7 +10,7 @@ export const assignmentMetaSchema = z.object({
    *
    * @default false
    */
-  includeSubteams: z.boolean().optional(),
+  shouldIncludeSubteams: z.boolean().optional(),
   /**
    * Read-only: set by the server, ignored in requests.
    */

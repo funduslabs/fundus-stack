@@ -14,21 +14,21 @@ Feature: List the products and extensions of a tenant
 
   @operation:listTenantProducts:200
   Scenario: An operator sees which products are enabled and how many users may use them
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=true"
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[isEnabled]=true"
     Then the response status is 200
     And the response matches the documented schema
     And the response lists the resources "notes" in this order
     And the response body contains:
       """
-      { "data": [{ "type": "products", "id": "notes", "attributes": { "enabled": true, "activeUsers": 2 } }] }
+      { "data": [{ "type": "products", "id": "notes", "attributes": { "isEnabled": true, "activeUsers": 2 } }] }
       """
 
   @operation:listTenantProducts:200
   Scenario: Products that are not enabled have no number of users
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=false&page[size]=1&sort=name"
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[isEnabled]=false&page[size]=1&sort=name"
     Then the response status is 200
     And the response matches the documented schema
-    And the response value "/data/0/attributes/enabled" is "false"
+    And the response value "/data/0/attributes/isEnabled" is "false"
     And the response value "/data/0/attributes/enabledAt" is "null"
     And the response value "/data/0/attributes/activeUsers" is "null"
 
@@ -56,7 +56,7 @@ Feature: List the products and extensions of a tenant
 
   @operation:listTenantProducts:400
   Scenario: A query that does not fit is rejected
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[enabled]=maybe"
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[isEnabled]=maybe"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the response matches the documented schema

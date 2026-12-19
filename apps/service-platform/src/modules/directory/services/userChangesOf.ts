@@ -3,7 +3,7 @@ import type { IUserChanges } from "../interfaces/IUserChanges.ts";
 import type { IUserAttributes } from "../interfaces/IUserAttributes.ts";
 
 /** Attributes an admin can change, in the order they are checked. */
-const CHANGEABLE = ["displayName", "locale", "status", "breakGlass", "externalId", "managedBy"] as const;
+const CHANGEABLE = ["displayName", "locale", "status", "isBreakGlass", "externalId", "managedBy"] as const;
 
 /**
  * What a `PATCH` document changes in a user: only the attributes whose

@@ -34,27 +34,27 @@ Feature: Change, switch on or switch off a local module
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
     And I remember the response header "ETag" as "off"
     Given the request header "If-Match" is "{off}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": true } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": true } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "true"
+    And the response value "/data/attributes/isEnabled" is "true"
 
   @operation:updateLocalModule:200
   Scenario: The slug is not changed
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "slug": "x-other", "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "slug": "x-other", "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 200
@@ -101,7 +101,7 @@ Feature: Change, switch on or switch off a local module
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 412
@@ -112,7 +112,7 @@ Feature: Change, switch on or switch off a local module
   Scenario: A change without If-Match is refused
     Given the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 428
@@ -124,7 +124,7 @@ Feature: Change, switch on or switch off a local module
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "01900000-000f-7756-8e6b-6e6f776e0000", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "01900000-000f-7756-8e6b-6e6f776e0000", "attributes": { "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
@@ -136,7 +136,7 @@ Feature: Change, switch on or switch off a local module
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "alice" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 404
@@ -148,7 +148,7 @@ Feature: Change, switch on or switch off a local module
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "carl" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 403
@@ -159,7 +159,7 @@ Feature: Change, switch on or switch off a local module
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When I send PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 401
@@ -171,7 +171,7 @@ Feature: Change, switch on or switch off a local module
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "enabled": false } } }
+      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 429

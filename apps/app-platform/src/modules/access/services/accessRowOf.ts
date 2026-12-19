@@ -10,5 +10,5 @@ import type { IAccessRow } from "../interfaces/IAccessRow.ts";
  * @returns The row.
  */
 export function accessRowOf(linkage: ILinkage, name: string, detail: string): IAccessRow {
-  return { id: linkage.id, name, detail, isIncludingSubteams: linkage.meta?.includeSubteams === true };
+  return { id: linkage.id, name, detail, isIncludingSubteams: linkage.meta?.shouldIncludeSubteams === true };
 }

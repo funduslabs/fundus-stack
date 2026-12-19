@@ -12,14 +12,14 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 When(
   "{string} disables the product {string} of tenant {string}",
   async function (this: PlatformWorld, operator: string, product: string, tenant: string) {
-    await changeProductThroughApi(this, { operator, tenant, product, attributes: { enabled: false } });
+    await changeProductThroughApi(this, { operator, tenant, product, attributes: { isEnabled: false } });
   },
 );
 
 When(
   "{string} enables the product {string} of tenant {string}",
   async function (this: PlatformWorld, operator: string, product: string, tenant: string) {
-    await changeProductThroughApi(this, { operator, tenant, product, attributes: { enabled: true } });
+    await changeProductThroughApi(this, { operator, tenant, product, attributes: { isEnabled: true } });
   },
 );
 

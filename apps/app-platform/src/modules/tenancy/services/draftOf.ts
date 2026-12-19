@@ -11,6 +11,6 @@ export function draftOf(attributes: IOrganizationAttributes): IOrganizationSetti
   return {
     name: attributes.name,
     defaultLocale: attributes.defaultLocale,
-    isMfaRequired: attributes.settings?.security?.mfaRequired ?? false,
+    isMfaRequired: attributes.settings?.security?.isMfaRequired ?? false,
   };
 }

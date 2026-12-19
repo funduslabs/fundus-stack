@@ -11,7 +11,7 @@ export function toNotificationResource(notification: INotification, language: "e
       title: notification.title[language],
       body: notification.body[language],
       ...(notification.link === null ? {} : { link: notification.link }),
-      read: notification.read,
+      isRead: notification.isRead,
       createdAt: notification.createdAt.toISOString(),
     },
     links: { self: `/api/platform/v1/auth/notifications/${notification.id}` },

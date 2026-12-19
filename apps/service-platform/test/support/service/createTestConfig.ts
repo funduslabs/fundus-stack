@@ -44,7 +44,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         url: input.spiceDb.networkUrl ?? input.spiceDb.url,
         presharedKey: input.spiceDb.presharedKey,
       },
-      http: { validateResponses: true, trustedProxies: [...input.trustedNetworks, "127.0.0.1", "::1"] },
+      http: { shouldValidateResponses: true, trustedProxies: [...input.trustedNetworks, "127.0.0.1", "::1"] },
       ...(input.telemetry === undefined
         ? {}
         : {
@@ -68,12 +68,12 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       keyManagement: { type: "file", active: "test", keys: { test: testMasterKeyFile() } },
       valkey: { url: input.valkey.networkUrl ?? input.valkey.url },
       wayOut: { url: input.wayOutUrl },
-      webhooks: { maxAttempts: 3, disableAfterFailures: 5, allowHttp: true },
+      webhooks: { maxAttempts: 3, disableAfterFailures: 5, isHttpAllowed: true },
       internalSubscribers: testInternalSubscribers(input.stubProduct.url),
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       // The key servers of the scenarios run on a private address of this machine.
-      oauth: { jwksUri: { allowHttp: true, allowPrivateNetworks: true } },
+      oauth: { jwksUri: { isHttpAllowed: true, canReachPrivateNetworks: true } },
       durations: {
         dataKeyCache: "1s",
         signInCode: "5s",

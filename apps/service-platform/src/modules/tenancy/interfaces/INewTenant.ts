@@ -19,5 +19,5 @@ export interface INewTenant {
   /** Settings, defaults applied. */
   readonly settings: ITenantSettings;
   /** Whether `platform.setup` creates it; `false` when absent. */
-  readonly fromSetup?: boolean;
+  readonly isFromSetup?: boolean;
 }

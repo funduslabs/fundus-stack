@@ -75,7 +75,7 @@ async function confirmInTransaction(
   }
   const confirmed = await updateSession(transaction, {
     sessionId: id,
-    changes: { authenticatedAt: new Date(), mfa: true, reauthenticationFailures: 0 },
+    changes: { authenticatedAt: new Date(), hasMfa: true, reauthenticationFailures: 0 },
   });
   if (!confirmed.isOk) return confirmed;
   await emitEvent(transaction, {

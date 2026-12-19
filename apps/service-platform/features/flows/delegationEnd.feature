@@ -37,7 +37,7 @@ Feature: Delegations end with their user or their service
     And the request header "If-Match" is "{wikiEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": false } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200

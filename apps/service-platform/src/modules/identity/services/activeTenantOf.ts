@@ -16,10 +16,10 @@ import { oauthError } from "../../../errors/oauthError.ts";
  */
 export async function activeTenantOf(
   tenantId: string,
-  options: { readonly beingDeleted?: boolean } = {},
+  options: { readonly isBeingDeleted?: boolean } = {},
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await findTenantById({ tenantId });
-  const confirming = options.beingDeleted === true && tenant?.status === "being_deleted";
+  const confirming = options.isBeingDeleted === true && tenant?.status === "being_deleted";
   if (tenant === undefined || (tenant.status !== "active" && !confirming)) {
     return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }

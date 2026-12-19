@@ -18,7 +18,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
@@ -26,7 +26,7 @@ Feature: Enable or disable a product of a tenant
     And the response has the header "ETag"
     And the response body contains:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true, "activeUsers": 1 } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true, "activeUsers": 1 } } }
       """
     And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
@@ -42,12 +42,12 @@ Feature: Enable or disable a product of a tenant
     And the request header "If-Match" is "{notesEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": false } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/notes"
     Then the response status is 200
     And the response matches the documented schema
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
     And the response value "/data/attributes/activeUsers" is "null"
     And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
@@ -63,7 +63,7 @@ Feature: Enable or disable a product of a tenant
     And the request header "If-Match" is "{wikiEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": false } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
@@ -78,18 +78,18 @@ Feature: Enable or disable a product of a tenant
     And the request header "If-Match" is "{notesEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": false } } }
       """
     And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/notes"
     And I remember the response header "ETag" as "disabledEtag"
     And the request header "If-Match" is "{disabledEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/notes"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "true"
+    And the response value "/data/attributes/isEnabled" is "true"
     And the response value "/data/attributes/activeUsers" is "2"
     And SpiceDB has the relationship "tenant:{acme.id}#enabled_notes@product:notes"
 
@@ -99,7 +99,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": false } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": false } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
@@ -112,7 +112,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 422
@@ -124,7 +124,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "nonesuch", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "nonesuch", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/nonesuch"
     Then the response status is 404
@@ -136,7 +136,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/01900000-0001-7756-8e6b-6e6f776e0000/products/wiki"
     Then the response status is 404
@@ -147,7 +147,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "\"stale\""
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 412
@@ -157,7 +157,7 @@ Feature: Enable or disable a product of a tenant
   Scenario: Without If-Match the change is refused
     Given the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 428
@@ -168,7 +168,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "alice" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki" to tenant "acme"
     Then the response status is 404
@@ -178,7 +178,7 @@ Feature: Enable or disable a product of a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When I send PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 401
@@ -190,7 +190,7 @@ Feature: Enable or disable a product of a tenant
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "otto" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 403
@@ -203,7 +203,7 @@ Feature: Enable or disable a product of a tenant
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 429

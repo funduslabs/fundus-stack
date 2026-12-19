@@ -15,7 +15,7 @@ Feature: Get a user
     And the response value "/data/id" is "{alice.id}"
     And the response value "/data/attributes/email" is "{alice.email}"
     And the response value "/data/attributes/status" is "active"
-    And the response value "/data/attributes/mfaEnabled" is "false"
+    And the response value "/data/attributes/isMfaEnabled" is "false"
     And the response has the header "ETag"
     And the response matches the documented schema
 
@@ -27,11 +27,11 @@ Feature: Get a user
     And the response has no value "/data/attributes/email"
 
   @operation:getUser:200
-  Scenario: An authenticator app shows as mfaEnabled
+  Scenario: An authenticator app shows as isMfaEnabled
     Given an organization "globex" that requires MFA with the owner "gary"
     When "gary" sends GET "/api/platform/v1/organization/users/{gary.id}" to tenant "globex"
     Then the response status is 200
-    And the response value "/data/attributes/mfaEnabled" is "true"
+    And the response value "/data/attributes/isMfaEnabled" is "true"
 
   @operation:getUser:404
   Scenario: An unknown user is not found

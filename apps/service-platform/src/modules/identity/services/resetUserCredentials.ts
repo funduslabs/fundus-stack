@@ -9,7 +9,7 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 /**
  * Takes a user back to signing in with an email code alone, inside the
  * caller's transaction (the break-glass reset of an operator or a server command): deletes every
- * authenticator app with its recovery codes, keeps `mfaEnabled` in sync
+ * authenticator app with its recovery codes, keeps `isMfaEnabled` in sync
  * and revokes every open session (`platform.session.revoked`). Returns the ids of
  * the deleted apps.
  *

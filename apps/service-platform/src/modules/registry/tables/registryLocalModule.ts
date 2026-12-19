@@ -27,7 +27,7 @@ export const registryLocalModule = platformSchema
       /** Address of the module, `http` or `https`, host `localhost` or `127.0.0.1`, with a port. */
       url: text("url").notNull(),
       /** Whether the module is switched on for the user. */
-      enabled: boolean("enabled").notNull().default(true),
+      isEnabled: boolean("enabled").notNull().default(true),
       /** When the module was entered. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it last changed. */

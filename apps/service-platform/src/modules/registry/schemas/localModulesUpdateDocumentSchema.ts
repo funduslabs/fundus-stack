@@ -10,7 +10,7 @@ export const localModulesUpdateDocumentSchema = z.object({
     id: idSchema,
     attributes: z.object({
       url: z.url().max(2048).optional(),
-      enabled: z.boolean().optional(),
+      isEnabled: z.boolean().optional(),
     }),
   }),
 });

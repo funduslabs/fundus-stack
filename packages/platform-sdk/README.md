@@ -198,7 +198,7 @@ Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
 `search` is a string. `list` is an async iterable over every page; `page`
 reads one page and returns `{ items, after }`, the `after` to pass for the
 next one. Resources come back flat, `{ id, ...attributes }`; members and
-assignees as `{ type, id }` (assignees with `includeSubteams` and
+assignees as `{ type, id }` (assignees with `shouldIncludeSubteams` and
 `assignedAt`). Ids must be platform ids (UUIDs, permissions
 `<slug>.<name>`), filter lists non-empty with values that are neither
 blank nor hold a comma; anything else is refused (`bad_request`) before
@@ -279,7 +279,7 @@ The user interface modules of the organisation (`IModule federation` in the vaul
 | `customerModules.delete(id, { etag })`             | `DELETE /organization/customer-modules/{id}` with `If-Match`                                                   |
 | `localModules.list`, `.page`                       | `GET /auth/local-modules`: the signed-in user's own; needs `platform.develop_modules`                          |
 | `localModules.create(input)`                       | `POST /auth/local-modules`; `409` `local_module_slug_taken`, `422`                                             |
-| `localModules.update(id, { etag, ...changes })`    | `PATCH /auth/local-modules/{id}` with `If-Match`; `enabled` switches the module on or off                      |
+| `localModules.update(id, { etag, ...changes })`    | `PATCH /auth/local-modules/{id}` with `If-Match`; `isEnabled` switches the module on or off                    |
 | `localModules.delete(id, { etag })`                | `DELETE /auth/local-modules/{id}` with `If-Match`                                                              |
 
 A customer module's slug starts with `x-`, never changes and is unique in the organisation; its `url` must be `https`.
@@ -298,7 +298,7 @@ The signed-in user's own notifications, which the platform derives from the even
 | `notifications.update(id, { etag, read })` | `PATCH /auth/notifications/{id}` with `If-Match`; marks it as read or unread |
 
 `title` and `body` are in the user's language, and `link`, when the product names one, is the path of the page in
-the console the notification is about. `filter: { read: false }` lists the unread ones. Another user's
+the console the notification is about. `filter: { isRead: false }` lists the unread ones. Another user's
 notification is `404`; a change in between is `412`.
 
 The operations accept a session only, so only a client with the `moduleFetch` transport can call them; with

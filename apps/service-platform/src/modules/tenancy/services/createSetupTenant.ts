@@ -88,7 +88,7 @@ async function createOnce(
       status: "setting_up",
       defaultLocale: "en",
       settings: settingsWithDefaults(undefined),
-      fromSetup: true,
+      isFromSetup: true,
     },
   });
   if (!created.isOk) return created;

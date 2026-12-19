@@ -13,7 +13,7 @@ defineRouteMeta({
     operationId: "listTeamRoles",
     tags: ["teams"],
     summary: "List the roles of a team (linkage)",
-    description: "Direct assignments of the team, each with `meta.includeSubteams`.",
+    description: "Direct assignments of the team, each with `meta.shouldIncludeSubteams`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },

@@ -45,7 +45,7 @@ Feature: The fake platform issues the JWTs of a service
       ]} } }
       """
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/isAllowed" is "true"
 
   Scenario: An exchanged JWT gives the product no permission for the user
     Given the relationship "notes/notebook:nbk_y#tenant@tenant:{acme}" exists

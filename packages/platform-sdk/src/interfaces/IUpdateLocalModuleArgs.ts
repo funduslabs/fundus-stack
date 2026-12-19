@@ -4,5 +4,5 @@ export interface IUpdateLocalModuleArgs {
   readonly etag: string;
   readonly url?: string;
   /** Switches the module on or off for the user. */
-  readonly enabled?: boolean;
+  readonly isEnabled?: boolean;
 }

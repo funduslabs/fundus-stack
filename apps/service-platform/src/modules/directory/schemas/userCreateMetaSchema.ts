@@ -9,5 +9,5 @@ export const userCreateMetaSchema = z.object({
    *
    * @default true
    */
-  sendWelcomeEmail: z.boolean().optional(),
+  shouldSendWelcomeEmail: z.boolean().optional(),
 });

@@ -35,7 +35,7 @@ export async function listNotificationRows(
       and(
         eq(notificationsNotification.tenantId, transaction.tenantId),
         eq(notificationsNotification.userId, input.userId),
-        input.read === undefined ? undefined : eq(notificationsNotification.read, input.read),
+        input.isRead === undefined ? undefined : eq(notificationsNotification.isRead, input.isRead),
         after,
       ),
     )

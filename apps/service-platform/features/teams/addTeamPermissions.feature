@@ -1,6 +1,6 @@
 Feature: Give permissions to a team
   Admins with `platform.manage_access` give permissions to teams; the
-  team's members hold them at once, and with `meta.includeSubteams` the
+  team's members hold them at once, and with `meta.shouldIncludeSubteams` the
   members of every subteam too.
 
   Background:
@@ -15,7 +15,7 @@ Feature: Give permissions to a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
       """
-      { "data": [ { "type": "permissions", "id": "platform.manage_teams", "meta": { "includeSubteams": true } } ] }
+      { "data": [ { "type": "permissions", "id": "platform.manage_teams", "meta": { "shouldIncludeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
@@ -38,7 +38,7 @@ Feature: Give permissions to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
     And SpiceDB has the relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
-    When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists the resource "notes"
 
   @operation:addTeamPermissions:403

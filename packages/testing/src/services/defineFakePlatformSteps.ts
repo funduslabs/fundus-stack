@@ -32,7 +32,7 @@ export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
   Given(
     "the product {string} is enabled for the organization {string}",
     async function (this: IFakePlatformWorld, product: string, name: string) {
-      await addOrganization(this, { name, product, enabled: true });
+      await addOrganization(this, { name, product, isEnabled: true });
     },
   );
 

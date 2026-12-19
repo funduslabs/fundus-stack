@@ -27,4 +27,4 @@ const isTenantResourceOperation = (operation: IApiOperation): boolean =>
 
 const gate = checkContractCoverage({ coverageDirectory, isTenantResourceOperation });
 console.log(gate.report);
-if (!gate.passed) process.exitCode = 1;
+if (!gate.hasPassed) process.exitCode = 1;

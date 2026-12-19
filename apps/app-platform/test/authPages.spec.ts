@@ -374,7 +374,7 @@ test.describe("the consent screen", () => {
     expect(sent.filter((request) => request.method === "POST")).toMatchObject([
       {
         path: `${AUTHORIZATION}/decide`,
-        body: { data: { type: "authorization-decisions", attributes: { approved: true } } },
+        body: { data: { type: "authorization-decisions", attributes: { isApproved: true } } },
       },
     ]);
   });

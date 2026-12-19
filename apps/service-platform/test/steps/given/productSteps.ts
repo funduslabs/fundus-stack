@@ -11,14 +11,14 @@ import { setProductEnablement } from "../../support/registry/setProductEnablemen
 Given(
   "the product {string} is enabled for the organization {string}",
   async function (this: PlatformWorld, product: string, tenant: string) {
-    await setProductEnablement(this, { tenant, product, enabled: true });
+    await setProductEnablement(this, { tenant, product, isEnabled: true });
   },
 );
 
 Given(
   "the product {string} is not enabled any more for the organization {string}",
   async function (this: PlatformWorld, product: string, tenant: string) {
-    await setProductEnablement(this, { tenant, product, enabled: false });
+    await setProductEnablement(this, { tenant, product, isEnabled: false });
   },
 );
 

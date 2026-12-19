@@ -1,7 +1,7 @@
 Feature: Create a user
   Admins with `platform.manage_users` create active users directly, with
   their roles and teams in the same atomic request, and the user gets a
-  welcome mail (unless `meta.sendWelcomeEmail` is `false`). There are no
+  welcome mail (unless `meta.shouldSendWelcomeEmail` is `false`). There are no
   passwords; the user signs in with an email code. Roles need
   `platform.manage_access` and every permission they confer, teams
   `platform.manage_teams`.
@@ -48,7 +48,7 @@ Feature: Create a user
   Scenario: A user created for provisioning gets no welcome mail
     Given the request body is:
       """
-      { "data": { "type": "users", "attributes": { "email": "dave.{scenario}@mail.test", "displayName": "Dave", "status": "deactivated" } }, "meta": { "sendWelcomeEmail": false } }
+      { "data": { "type": "users", "attributes": { "email": "dave.{scenario}@mail.test", "displayName": "Dave", "status": "deactivated" } }, "meta": { "shouldSendWelcomeEmail": false } }
       """
     When "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 201
@@ -71,7 +71,7 @@ Feature: Create a user
   Scenario: An externalId another user has is a conflict
     Given the request body is:
       """
-      { "data": { "type": "users", "attributes": { "email": "erin.{scenario}@mail.test", "displayName": "Erin", "externalId": "ext-1" } }, "meta": { "sendWelcomeEmail": false } }
+      { "data": { "type": "users", "attributes": { "email": "erin.{scenario}@mail.test", "displayName": "Erin", "externalId": "ext-1" } }, "meta": { "shouldSendWelcomeEmail": false } }
       """
     And "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
     And the request body is:

@@ -6,7 +6,7 @@ import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
 
 /**
- * Stores an assignment, or changes `includeSubteams` of an existing one.
+ * Stores an assignment, or changes `shouldIncludeSubteams` of an existing one.
  * `undefined` when the subject already held it with the same options.
  */
 export async function upsertAssignment(
@@ -15,12 +15,13 @@ export async function upsertAssignment(
 ): Promise<IAssignmentChange | undefined> {
   const key = assignmentKeyCondition(transaction, input);
   const [previous] = await transaction.database.select().from(accessAssignment).where(key).for("update");
-  if (previous !== undefined && previous.includeSubteams === input.includeSubteams) return undefined;
+  if (previous !== undefined && previous.shouldIncludeSubteams === input.shouldIncludeSubteams)
+    return undefined;
   if (previous !== undefined) {
     const [assignment] = await transaction.database
       .update(accessAssignment)
-      .set({ includeSubteams: input.includeSubteams, assignedAt: new Date() })
-      .where(and(key, eq(accessAssignment.includeSubteams, previous.includeSubteams)))
+      .set({ shouldIncludeSubteams: input.shouldIncludeSubteams, assignedAt: new Date() })
+      .where(and(key, eq(accessAssignment.shouldIncludeSubteams, previous.shouldIncludeSubteams)))
       .returning();
     return assignment === undefined ? undefined : { assignment, previous };
   }
@@ -32,7 +33,7 @@ export async function upsertAssignment(
       targetId: input.targetId,
       subjectType: input.subject.type,
       subjectId: input.subject.id,
-      includeSubteams: input.includeSubteams,
+      shouldIncludeSubteams: input.shouldIncludeSubteams,
     })
     .onConflictDoNothing()
     .returning();

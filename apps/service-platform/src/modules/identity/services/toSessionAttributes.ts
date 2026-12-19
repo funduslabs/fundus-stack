@@ -3,7 +3,7 @@ import type { ISession } from "../interfaces/ISession.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
- * The attributes of a `sessions` resource; `current` marks the session of
+ * The attributes of a `sessions` resource; `isCurrent` marks the session of
  * the request.
  */
 export function toSessionAttributes(context: IRequestContext, session: ISession): Record<string, unknown> {
@@ -11,9 +11,9 @@ export function toSessionAttributes(context: IRequestContext, session: ISession)
     principalType: session.principalType,
     email: session.email,
     method: session.method,
-    mfa: session.mfa,
-    breakGlass: session.breakGlass,
-    current: sessionIdOf(context) === session.id,
+    hasMfa: session.hasMfa,
+    isBreakGlass: session.isBreakGlass,
+    isCurrent: sessionIdOf(context) === session.id,
     authenticatedAt: session.authenticatedAt.toISOString(),
     lastActiveAt: session.lastActiveAt.toISOString(),
     userAgent: session.userAgent,

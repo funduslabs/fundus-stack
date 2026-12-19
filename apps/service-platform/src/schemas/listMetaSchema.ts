@@ -6,7 +6,7 @@ import { z } from "zod";
 export const listMetaSchema = z.object({
   page: z
     .object({
-      rangeTruncated: z.boolean().optional(),
+      isRangeTruncated: z.boolean().optional(),
     })
     .optional(),
 });

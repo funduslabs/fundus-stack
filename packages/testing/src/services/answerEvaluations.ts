@@ -52,7 +52,7 @@ export async function answerEvaluations(input: IAnswerEvaluationsArgs): Promise<
   });
   if (!inTenant.isOk) return inTenant;
   const results = checks.value.map((check, index) => ({
-    allowed:
+    isAllowed:
       inTenant.value[2 * index] === true &&
       inTenant.value[2 * index + 1] === true &&
       result.value.allowed[index] === true &&
@@ -74,7 +74,7 @@ function checksOf(input: IAnswerEvaluationsArgs, items: unknown): IResult<IPermi
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
     return err(invalid("/data/attributes/checks", `checks must hold 1 to ${MAX_CHECKS} checks.`));
   }
-  const aboutSubjects = input.type === "subject-evaluations";
+  const isAboutSubjects = input.type === "subject-evaluations";
   const checks: IPermissionCheck[] = [];
   for (const [index, item] of items.entries()) {
     const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
@@ -83,7 +83,7 @@ function checksOf(input: IAnswerEvaluationsArgs, items: unknown): IResult<IPermi
     if (typeof permission !== "string" || !PERMISSION_PATTERN.test(permission)) {
       return err(invalid(`${pointer}/permission`, "permission must be a permission name."));
     }
-    if (!aboutSubjects && record["subject"] !== undefined) {
+    if (!isAboutSubjects && record["subject"] !== undefined) {
       return err(invalid(`${pointer}/subject`, "A check of this operation names no subject."));
     }
     const subject =

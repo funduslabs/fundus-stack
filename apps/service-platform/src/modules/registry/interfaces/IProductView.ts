@@ -7,5 +7,5 @@ export interface IProductView {
   /** The product. */
   readonly product: IRegisteredProduct;
   /** Whether the product is enabled for the organization. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
 }

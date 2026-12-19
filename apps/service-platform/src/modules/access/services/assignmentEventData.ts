@@ -9,6 +9,6 @@ export function assignmentEventData(assignment: IAssignment): Record<string, unk
     [assignment.kind === "role" ? "roleId" : "permissionId"]: assignment.targetId,
     subjectType: assignment.subjectType,
     subjectId: assignment.subjectId,
-    ...(assignment.subjectType === "team" ? { includeSubteams: assignment.includeSubteams } : {}),
+    ...(assignment.subjectType === "team" ? { shouldIncludeSubteams: assignment.shouldIncludeSubteams } : {}),
   };
 }

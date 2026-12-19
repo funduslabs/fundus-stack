@@ -6,7 +6,7 @@ export interface IAssignmentTarget {
   /** Id of the role or the permission. */
   readonly id: string;
   /** Teams only: also reach the members of every subteam. */
-  readonly includeSubteams: boolean;
+  readonly shouldIncludeSubteams: boolean;
   /** JSON pointer of the entry in the request document. */
   readonly pointer: string;
 }

@@ -35,7 +35,7 @@ Feature: Services call the platform at its internal address
       """
     When a service sends POST "/api/platform/v1/authz/subject-evaluations" to the internal address
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/isAllowed" is "true"
 
   Scenario: An exchanged JWT acts for its caller in the caller's tenant
     Given "alice" sends GET "/api/notes/items" to tenant "acme"

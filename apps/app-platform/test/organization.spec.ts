@@ -299,7 +299,7 @@ test.describe("organization settings", () => {
         attributes: {
           name: "Kestrel Freight",
           defaultLocale: "de",
-          settings: { security: { mfaRequired: true } },
+          settings: { security: { isMfaRequired: true } },
         },
       },
     });

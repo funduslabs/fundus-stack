@@ -12,7 +12,7 @@ interface NotificationRecord {
   readonly title: string;
   readonly body: string;
   readonly link?: string;
-  read: boolean;
+  isRead: boolean;
   readonly createdAt: string;
   /** Bumped by every change, for the `ETag`. */
   version: number;
@@ -57,7 +57,7 @@ function seededNotifications(): NotificationRecord[] {
       title: index < SUBJECTS.length ? title : `${title} (${index + 1})`,
       body,
       ...(link === undefined ? {} : { link }),
-      read: index >= 3,
+      isRead: index >= 3,
       createdAt: new Date(Date.UTC(2026, 11, 5, 10 - index)).toISOString(),
       version: 1,
     };
@@ -90,12 +90,12 @@ function refuse(status: number, code: string) {
   );
 }
 
-/** One page of `records`: `filter[read]`, newest first (`sort=createdAt` oldest first), `page[size]` and `page[after]`. */
+/** One page of `records`: `filter[isRead]`, newest first (`sort=createdAt` oldest first), `page[size]` and `page[after]`. */
 function pageOf(records: readonly NotificationRecord[], request: Request) {
   const query = new URL(request.url).searchParams;
-  const read = query.get("filter[read]");
+  const read = query.get("filter[isRead]");
   const matching = records
-    .filter((record) => read === null || String(record.read) === read)
+    .filter((record) => read === null || String(record.isRead) === read)
     .toSorted(
       (a, b) => (query.get("sort") === "createdAt" ? 1 : -1) * a.createdAt.localeCompare(b.createdAt),
     );
@@ -140,10 +140,10 @@ export function notificationHandlers(
       const record = find(params["id"]);
       if (record === undefined) return refuse(404, "not_found");
       if (request.headers.get("if-match") !== etagOf(record)) return refuse(412, "precondition_failed");
-      const { data } = (await request.json()) as { data?: { attributes?: { read?: boolean } } };
-      const read = data?.attributes?.read;
-      if (typeof read === "boolean" && read !== record.read) {
-        record.read = read;
+      const { data } = (await request.json()) as { data?: { attributes?: { isRead?: boolean } } };
+      const read = data?.attributes?.isRead;
+      if (typeof read === "boolean" && read !== record.isRead) {
+        record.isRead = read;
         record.version += 1;
       }
       return document({ data: resourceOf(record) }, etagOf(record));
@@ -173,7 +173,7 @@ export function notificationHandlers(
         title: `Linus shared “Release notes ${added}” with you`,
         body: "You can read and comment.",
         link: "/notes/shared",
-        read: false,
+        isRead: false,
         createdAt: new Date().toISOString(),
         version: 1,
       };

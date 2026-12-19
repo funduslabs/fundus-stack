@@ -1,6 +1,6 @@
 Feature: Activate an authenticator app with its first code
   The first code of a pending app activates it, marks the user
-  `mfaEnabled` and returns its recovery codes once.
+  `isMfaEnabled` and returns its recovery codes once.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -31,7 +31,7 @@ Feature: Activate an authenticator app with its first code
     And the webhook receiver receives a delivery of "platform.mfa_factor.activated"
     And the webhook receiver receives a delivery of "platform.recovery_codes.generated"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response value "/data/attributes/mfaEnabled" is "true"
+    Then the response value "/data/attributes/isMfaEnabled" is "true"
 
   @operation:verifyUserMfaFactor:200 @operation:verifyUserMfaFactor:409
   Scenario: An active app cannot be activated again

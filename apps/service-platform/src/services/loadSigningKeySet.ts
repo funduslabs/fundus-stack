@@ -41,7 +41,7 @@ export async function loadSigningKeySet(
           jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
         });
   const set = decide(current);
-  if (set !== undefined && !set.rotationDue) return ok(set);
+  if (set !== undefined && !set.isRotationDue) return ok(set);
   const rows = await rotateSigningKeys(now);
   if (!rows.isOk) return rows;
   cache.write({ rows: rows.value, loadedAt: now });

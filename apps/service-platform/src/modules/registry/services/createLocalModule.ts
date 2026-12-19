@@ -37,7 +37,7 @@ export async function createLocalModule(
         userId,
         slug: input.slug,
         url: input.url,
-        enabled: input.enabled ?? true,
+        isEnabled: input.isEnabled ?? true,
       });
       return created === undefined ? err(localModuleSlugTakenError()) : ok(created);
     },

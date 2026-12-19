@@ -34,7 +34,7 @@ export async function createSession(
     subjectId: input.subjectId,
     email: input.email,
     method: "email_code",
-    mfa: input.mfa,
+    hasMfa: input.hasMfa,
     authenticatedAt: now,
     lastActiveAt: now,
     expiresAt: new Date(now.getTime() + usePlatformConfig().durations.session),
@@ -48,7 +48,7 @@ export async function createSession(
   await emitEvent(input.transaction, {
     type: eventTypeOf(input.realm, "session.created"),
     actor: { type: "user", id: input.subjectId },
-    data: { sessionId: session.id, mfa: session.mfa },
+    data: { sessionId: session.id, hasMfa: session.hasMfa },
   });
   return ok({ session, token });
 }

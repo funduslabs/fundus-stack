@@ -24,11 +24,11 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  */
 export async function authenticateJwtCaller(
   context: IOperationsContext,
-  options: { readonly beingDeleted: boolean },
+  options: { readonly isBeingDeleted: boolean },
 ): Promise<IResult<{ readonly tenant?: ITenant; readonly principal: IPrincipal }, IRequestError>> {
   const token = readBearerToken(context.request);
   const tenant =
-    token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: options.beingDeleted });
+    token === undefined ? undefined : await tenantOfJwt({ token, isBeingDeleted: options.isBeingDeleted });
   if (token === undefined || tenant === undefined) return err(refused());
   if (tenant === "none") {
     const operator = isInternalHost(usePlatformConfig(), context.url.host)

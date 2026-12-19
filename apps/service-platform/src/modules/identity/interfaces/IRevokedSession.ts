@@ -5,7 +5,7 @@ import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
  */
 export interface IRevokedSession {
   /** Whether it was the session of the request, whose cookie is cleared. */
-  readonly current: boolean;
+  readonly isCurrent: boolean;
   /** The realm of the session, for the cookie name. */
   readonly realm: ISignInRealm;
 }

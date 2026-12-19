@@ -7,5 +7,5 @@ export interface IUserUpdate {
   /** The user as stored. */
   readonly user: IUser;
   /** Whether its status changed, so its membership is applied after the commit. */
-  readonly statusChanged: boolean;
+  readonly hasStatusChanged: boolean;
 }

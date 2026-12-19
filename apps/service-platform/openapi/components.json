@@ -584,7 +584,7 @@
       "AssignmentMeta": {
         "type": "object",
         "properties": {
-          "includeSubteams": {
+          "shouldIncludeSubteams": {
             "type": "boolean",
             "default": false,
             "description": "Teams only (422 elsewhere): the assignment also applies to the members of every subteam, at any depth."
@@ -698,9 +698,9 @@
               },
               "attributes": {
                 "type": "object",
-                "required": ["approved"],
+                "required": ["isApproved"],
                 "properties": {
-                  "approved": {
+                  "isApproved": {
                     "type": "boolean"
                   }
                 }
@@ -2081,9 +2081,9 @@
                     "description": "One per check, in the order of `checks`.",
                     "items": {
                       "type": "object",
-                      "required": ["allowed"],
+                      "required": ["isAllowed"],
                       "properties": {
-                        "allowed": {
+                        "isAllowed": {
                           "type": "boolean"
                         }
                       }
@@ -2620,7 +2620,7 @@
                 "properties": {
                   "roles": {
                     "$ref": "#/components/schemas/RoleLinkageDocument",
-                    "description": "Roles assigned when the invitation is accepted (`meta.includeSubteams` is 422 here)."
+                    "description": "Roles assigned when the invitation is accepted (`meta.shouldIncludeSubteams` is 422 here)."
                   },
                   "teams": {
                     "type": "object",
@@ -2792,7 +2792,7 @@
           "page": {
             "type": "object",
             "properties": {
-              "rangeTruncated": {
+              "isRangeTruncated": {
                 "type": "boolean"
               }
             }
@@ -2837,7 +2837,7 @@
             "maxLength": 2048,
             "description": "Origin of the module on the developer's machine: `http` or `https`, host `localhost` or `127.0.0.1`, with a port."
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the module is switched on for the user."
           },
@@ -2876,7 +2876,7 @@
                     "format": "uri",
                     "maxLength": 2048
                   },
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean"
                   }
                 }
@@ -2946,7 +2946,7 @@
                     "format": "uri",
                     "maxLength": 2048
                   },
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean"
                   }
                 }
@@ -3240,7 +3240,7 @@
             "description": "The path in the console of the page the notification is about, `/<slug>/…`; absent when the product names none.",
             "readOnly": true
           },
-          "read": {
+          "isRead": {
             "type": "boolean",
             "description": "Whether the receiver marked it as read."
           },
@@ -3306,7 +3306,7 @@
               "attributes": {
                 "type": "object",
                 "properties": {
-                  "read": {
+                  "isRead": {
                     "type": "boolean"
                   }
                 }
@@ -3458,7 +3458,7 @@
               "security": {
                 "type": "object",
                 "properties": {
-                  "mfaRequired": {
+                  "isMfaRequired": {
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -3535,7 +3535,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -3831,12 +3831,12 @@
             "description": "Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well.",
             "readOnly": true
           },
-          "oauthResource": {
+          "isOAuthResource": {
             "type": "boolean",
             "description": "Declares OAuth protected resource paths in its manifest.",
             "readOnly": true
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.",
             "readOnly": true
@@ -4669,7 +4669,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `shouldIncludeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }
@@ -4904,16 +4904,16 @@
             "description": "`sso` sessions come from a login connector (Fundus Cloud).",
             "readOnly": true
           },
-          "mfa": {
+          "hasMfa": {
             "type": "boolean",
             "description": "An authenticator or recovery code was verified.",
             "readOnly": true
           },
-          "breakGlass": {
+          "isBreakGlass": {
             "type": "boolean",
             "readOnly": true
           },
-          "current": {
+          "isCurrent": {
             "type": "boolean",
             "description": "The session of this request.",
             "readOnly": true
@@ -5236,9 +5236,9 @@
                     "description": "One per check, in the order of `checks`.",
                     "items": {
                       "type": "object",
-                      "required": ["allowed"],
+                      "required": ["isAllowed"],
                       "properties": {
-                        "allowed": {
+                        "isAllowed": {
                           "type": "boolean"
                         }
                       }
@@ -5556,7 +5556,7 @@
             "description": "Whether the installation can serve the product now.",
             "readOnly": true
           },
-          "enabled": {
+          "isEnabled": {
             "type": "boolean",
             "description": "Whether the product is enabled for the tenant. Changed by `PATCH`."
           },
@@ -5656,7 +5656,7 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "enabled": {
+                  "isEnabled": {
                     "type": "boolean",
                     "description": "`true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days."
                   },
@@ -5762,7 +5762,7 @@
               "security": {
                 "type": "object",
                 "properties": {
-                  "mfaRequired": {
+                  "isMfaRequired": {
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -5841,7 +5841,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -5943,7 +5943,7 @@
                       "security": {
                         "type": "object",
                         "properties": {
-                          "mfaRequired": {
+                          "isMfaRequired": {
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
@@ -6038,7 +6038,7 @@
       "UserCreateMeta": {
         "type": "object",
         "properties": {
-          "sendWelcomeEmail": {
+          "shouldSendWelcomeEmail": {
             "type": "boolean",
             "default": true,
             "description": "`false` creates the user without a welcome email, for bulk provisioning (SCIM). The user can still sign in with an email code."
@@ -6141,7 +6141,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `shouldIncludeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }
@@ -6174,7 +6174,7 @@
             "enum": ["active", "deactivated"],
             "description": "`invited` users exist only as invitations."
           },
-          "breakGlass": {
+          "isBreakGlass": {
             "type": "boolean",
             "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
           },
@@ -6189,7 +6189,7 @@
             "examples": [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
             "readOnly": true
           },
-          "mfaEnabled": {
+          "isMfaEnabled": {
             "type": "boolean",
             "description": "Has at least one active authenticator app.",
             "readOnly": true
@@ -6247,7 +6247,7 @@
                     "enum": ["active", "deactivated"],
                     "description": "`invited` users exist only as invitations."
                   },
-                  "breakGlass": {
+                  "isBreakGlass": {
                     "type": "boolean",
                     "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
                   },
@@ -6263,7 +6263,7 @@
                 "properties": {
                   "roles": {
                     "$ref": "#/components/schemas/RoleLinkageDocument",
-                    "description": "Roles assigned directly, in the same request (`meta.includeSubteams` is 422 here)."
+                    "description": "Roles assigned directly, in the same request (`meta.shouldIncludeSubteams` is 422 here)."
                   },
                   "teams": {
                     "type": "object",
@@ -6357,7 +6357,7 @@
                     "enum": ["active", "deactivated"],
                     "description": "`invited` users exist only as invitations."
                   },
-                  "breakGlass": {
+                  "isBreakGlass": {
                     "type": "boolean",
                     "description": "May sign in with an email code even where SSO is enforced; always needs MFA."
                   },

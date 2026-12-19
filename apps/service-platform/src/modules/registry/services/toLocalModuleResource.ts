@@ -11,7 +11,7 @@ export function toLocalModuleResource(localModule: ILocalModule): IJsonApiResour
     attributes: {
       slug: localModule.slug,
       url: localModule.url,
-      enabled: localModule.enabled,
+      isEnabled: localModule.isEnabled,
       createdAt: localModule.createdAt.toISOString(),
       updatedAt: localModule.updatedAt.toISOString(),
     },

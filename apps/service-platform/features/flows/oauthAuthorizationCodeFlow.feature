@@ -34,7 +34,7 @@ Feature: An MCP client acts as a user in a product
     Then the response value "/data/attributes/product" is "notes"
     Given the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     When "bob" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the redirect parameter "state" is "st"

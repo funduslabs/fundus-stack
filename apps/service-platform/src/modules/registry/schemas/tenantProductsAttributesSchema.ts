@@ -22,7 +22,7 @@ export const tenantProductsAttributesSchema = z.object({
   /**
    * Whether the product is enabled for the tenant. Changed by `PATCH`.
    */
-  enabled: z.boolean().optional(),
+  isEnabled: z.boolean().optional(),
   /**
    * When the product was enabled for the tenant; `null` while it is not enabled.
    *

@@ -51,7 +51,7 @@ export async function exchangeToken(
     origin: context.url.origin,
   });
   if (claims === undefined) return err(invalidSubjectTokenError());
-  const call = { service: service.value, tenantId, audience: body.audience, mayBeDisabled: false };
+  const call = { service: service.value, tenantId, audience: body.audience, canBeDisabled: false };
   const receiver = await assertReceiver(context, call);
   if (!receiver.isOk) return receiver;
   const jwt = await signServiceJwt({

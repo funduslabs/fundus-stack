@@ -12,15 +12,15 @@ import { useDatabase } from "../clients/useDatabase.ts";
 export async function assertApplicationRole(): Promise<IResult<void, IRequestError>> {
   const [role] = await useDatabase().execute<{
     readonly name: string;
-    readonly superuser: boolean;
-    readonly bypassRls: boolean;
+    readonly isSuperuser: boolean;
+    readonly canBypassRls: boolean;
     readonly ownedTables: number;
   }>(sql`
-    select current_user as "name", rolsuper as "superuser", rolbypassrls as "bypassRls",
+    select current_user as "name", rolsuper as "isSuperuser", rolbypassrls as "canBypassRls",
       (select count(*)::int from pg_tables where schemaname = ${platformSchema.schemaName} and tableowner = current_user) as "ownedTables"
     from pg_roles where rolname = current_user`);
   if (role === undefined) return refused("The application role is not in pg_roles.");
-  if (role.superuser || role.bypassRls || role.ownedTables > 0) {
+  if (role.isSuperuser || role.canBypassRls || role.ownedTables > 0) {
     return refused(
       `The application role ${role.name} must not be a superuser, have BYPASSRLS or own tables of the platform schema; use a separate owner role in platform.database.ownerUrl.`,
     );

@@ -8,6 +8,6 @@ export interface IFetchClientJwksArgs {
   readonly url: string;
   /** The tenant of the client, for whom the way out makes the call. */
   readonly tenant: ITenant;
-  /** Whether the URL may reach private networks the way out allows (`oauth.jwksUri.allowPrivateNetworks`). */
-  readonly allowPrivateNetworks: boolean;
+  /** Whether the URL may reach private networks the way out allows (`oauth.jwksUri.canReachPrivateNetworks`). */
+  readonly canReachPrivateNetworks: boolean;
 }

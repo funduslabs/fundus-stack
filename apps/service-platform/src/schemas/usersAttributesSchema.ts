@@ -19,7 +19,7 @@ export const usersAttributesSchema = z.object({
   /**
    * May sign in with an email code even where SSO is enforced; always needs MFA.
    */
-  breakGlass: z.boolean().optional(),
+  isBreakGlass: z.boolean().optional(),
   /**
    * Id of the user in an identity provider (SCIM `externalId`), unique within the organization. Set by the connector, or by admins while `managedBy` is null.
    */
@@ -37,7 +37,7 @@ export const usersAttributesSchema = z.object({
    *
    * Read-only: set by the server, ignored in requests.
    */
-  mfaEnabled: z.boolean().optional(),
+  isMfaEnabled: z.boolean().optional(),
   /**
    * Read-only: set by the server, ignored in requests.
    */

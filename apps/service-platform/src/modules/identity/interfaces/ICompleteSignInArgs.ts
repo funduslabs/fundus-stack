@@ -5,5 +5,5 @@ import type { ISignInStep } from "./ISignInStep.ts";
  */
 export interface ICompleteSignInArgs extends ISignInStep {
   /** Whether an authenticator or recovery code was verified. */
-  readonly mfa: boolean;
+  readonly hasMfa: boolean;
 }

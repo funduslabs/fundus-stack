@@ -11,7 +11,7 @@ export const evaluationsDocumentSchema = z.object({
       /**
        * One per check, in the order of `checks`.
        */
-      results: z.array(z.object({ allowed: z.boolean() })),
+      results: z.array(z.object({ isAllowed: z.boolean() })),
     }),
   }),
 });

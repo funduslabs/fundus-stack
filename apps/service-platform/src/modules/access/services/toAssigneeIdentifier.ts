@@ -7,14 +7,16 @@ const RESOURCE_TYPES = { user: "users", team: "teams", service_account: "service
 /**
  * The linkage entry of an assignee in a role's or permission's list: the
  * user, team or service account, with `assignedAt` and, for teams,
- * `includeSubteams`.
+ * `shouldIncludeSubteams`.
  */
 export function toAssigneeIdentifier(assignment: IAssignment): IJsonApiResource {
   return {
     type: RESOURCE_TYPES[assignment.subjectType],
     id: assignment.subjectId,
     meta: {
-      ...(assignment.subjectType === "team" ? { includeSubteams: assignment.includeSubteams } : {}),
+      ...(assignment.subjectType === "team"
+        ? { shouldIncludeSubteams: assignment.shouldIncludeSubteams }
+        : {}),
       assignedAt: assignment.assignedAt.toISOString(),
     },
   };

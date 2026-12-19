@@ -22,7 +22,7 @@ export async function readTenantRelationships(
   const pattern = checkQueryPattern(query, {
     name: "filter[resourceType]",
     pattern: /^[a-z0-9_/]+$/u,
-    required: false,
+    isRequired: false,
   });
   if (!pattern.isOk) return pattern;
   const resourceType = query.get("filter[resourceType]");

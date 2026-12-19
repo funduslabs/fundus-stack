@@ -78,7 +78,7 @@ export function createAuthzResource(api: IPlatformApi): IAuthzResource {
         status: 502,
       });
     }
-    return ok(results.value.map((result) => result.allowed));
+    return ok(results.value.map((result) => result.isAllowed));
   };
 
   return {

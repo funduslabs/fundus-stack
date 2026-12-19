@@ -12,7 +12,9 @@ import { accessPathOf } from "./accessPathOf.ts";
  */
 export async function assignAccess(fetch: PlatformFetch, input: IAccessInput): Promise<void> {
   const meta =
-    input.subject.type === "teams" ? { meta: { includeSubteams: input.isIncludingSubteams === true } } : {};
+    input.subject.type === "teams"
+      ? { meta: { shouldIncludeSubteams: input.isIncludingSubteams === true } }
+      : {};
   await sendJsonApi(fetch, {
     method: "POST",
     path: accessPathOf(input),

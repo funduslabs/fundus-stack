@@ -8,9 +8,9 @@ export interface ITableSecurity {
   /** Whether it has a `tenant_id` column. */
   readonly hasTenantId: boolean;
   /** Whether row-level security is enabled. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
   /** Whether row-level security applies to the table's owner too (`FORCE`). */
-  readonly forced: boolean;
+  readonly isForced: boolean;
   /** The names of its policies. */
   readonly policies: readonly string[];
 }

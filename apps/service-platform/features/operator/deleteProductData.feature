@@ -121,7 +121,7 @@ Feature: Delete the data of a disabled product in two steps
     When "olga" enables the product "notes" of tenant "acme"
     Then the response status is 409
     And the response is the error "conflict"
-    And the error source pointer is "/data/attributes/enabled"
+    And the error source pointer is "/data/attributes/isEnabled"
     And the response matches the documented schema
     When "olga" sets the data of the product "notes" of tenant "acme" to "kept"
     Then the response status is 409

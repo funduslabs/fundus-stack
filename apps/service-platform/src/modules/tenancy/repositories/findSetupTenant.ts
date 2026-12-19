@@ -12,7 +12,7 @@ export async function findSetupTenant(): Promise<ITenant | undefined> {
   const [tenant] = await useDatabase()
     .select(tenantColumns())
     .from(tenancyTenant)
-    .where(eq(tenancyTenant.fromSetup, true))
+    .where(eq(tenancyTenant.isFromSetup, true))
     .limit(1);
   return tenant;
 }

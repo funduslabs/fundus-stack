@@ -25,7 +25,7 @@ platform:
   wayOut:
     url: http://localhost:3002
   http:
-    validateResponses: true
+    shouldValidateResponses: true
   telemetry:
     # Prometheus scrapes GET http://127.0.0.1:9464/metrics; add `otlp.endpoint`
     # (e.g. http://localhost:4318) to export traces and metrics to a collector.
@@ -47,4 +47,4 @@ platform:
   valkey:
     url: redis://localhost:6379
   webhooks:
-    allowHttp: true
+    isHttpAllowed: true

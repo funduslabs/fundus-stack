@@ -21,7 +21,7 @@ export async function insertUser(
       displayName: input.displayName,
       ...(input.locale === undefined ? {} : { locale: input.locale }),
       ...(input.status === undefined ? {} : { status: input.status }),
-      ...(input.breakGlass === undefined ? {} : { breakGlass: input.breakGlass }),
+      ...(input.isBreakGlass === undefined ? {} : { isBreakGlass: input.isBreakGlass }),
       ...(input.externalId === undefined ? {} : { externalId: input.externalId }),
     })
     .onConflictDoNothing()
