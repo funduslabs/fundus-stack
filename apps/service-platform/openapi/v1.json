@@ -16196,17 +16196,17 @@
       },
       "RelationshipsAttributes": {
         "type": "object",
-        "description": "The members of `Relationship`; `fields[relationships]` leaves some out.",
+        "description": "The members of `Relationship` as SpiceDB stores them; `fields[relationships]` leaves some out.",
         "properties": {
           "resource": {
-            "$ref": "#/components/schemas/ObjectRef"
+            "$ref": "#/components/schemas/StoredObjectRef"
           },
           "relation": {
             "type": "string",
             "pattern": "^[a-z0-9_]+$"
           },
           "subject": {
-            "$ref": "#/components/schemas/SubjectRef"
+            "$ref": "#/components/schemas/StoredSubjectRef"
           },
           "expiresAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -17205,6 +17205,21 @@
             }
           }
         }
+      },
+      "StoredObjectRef": {
+        "type": "string",
+        "pattern": "^[a-z0-9_/-]+:[A-Za-z0-9_/|=+-]+$",
+        "description": "An `ObjectRef` as SpiceDB stores it, whose id may contain `/`, e.g. a permission of a customer service, `customer_permission:<tenant>/x-invoices/approve`. Only responses use it.",
+        "examples": [
+          "mcp_gateway/server:srv_1",
+          "customer_permission:0190a6f0-0000-7000-8000-000000000001/x-invoices/approve"
+        ]
+      },
+      "StoredSubjectRef": {
+        "type": "string",
+        "pattern": "^[a-z0-9_/-]+:([A-Za-z0-9_/|=+-]+(#[a-z0-9_]+)?|\\*)$",
+        "description": "A `SubjectRef` as SpiceDB stores it: its id may contain `/`, or be the wildcard `*` that stands for every object of the type, such as `user:*` in a role's permission. Only responses use it.",
+        "examples": ["user:usr_1", "team:tea_1#member", "user:*"]
       },
       "SubjectEvaluationItem": {
         "type": "object",
