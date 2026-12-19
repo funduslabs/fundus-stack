@@ -942,7 +942,10 @@ function pemOf(body: string): string {
   return `-----BEGIN CERTIFICATE-----\n${body}\n-----END CERTIFICATE-----\n`;
 }
 
-/** The customer services of the organization: one active, one disabled. */
+/**
+ * The customer services of the organization: one active, one disabled, both
+ * with a valid manifest, and one whose manifest is invalid.
+ */
 export const customerServices: Schema<"CustomerServices">[] = [
   {
     type: "customer-services",
@@ -953,6 +956,9 @@ export const customerServices: Schema<"CustomerServices">[] = [
       url: "https://invoices.kestrel.example",
       certificateAuthority: pemOf("MIIBkTCCATegAwIBAgIUStoryInvoicesAuthority"),
       status: "active",
+      manifestState: "valid",
+      manifestReason: null,
+      manifestFetchedAt: "2026-12-18T07:40:00.000Z",
       createdAt: "2026-11-02T09:15:00.000Z",
       updatedAt: "2026-12-01T14:30:00.000Z",
     },
@@ -967,8 +973,28 @@ export const customerServices: Schema<"CustomerServices">[] = [
       url: "https://expenses.kestrel.example:8443/api",
       certificateAuthority: pemOf("MIIBkTCCATegAwIBAgIUStoryExpensesAuthority"),
       status: "disabled",
+      manifestState: "valid",
+      manifestReason: null,
+      manifestFetchedAt: "2026-12-18T07:40:00.000Z",
       createdAt: "2026-11-20T11:00:00.000Z",
       updatedAt: "2026-11-21T08:45:00.000Z",
+    },
+    relationships: { serviceAccount: { data: null } },
+  },
+  {
+    type: "customer-services",
+    id: "01900000-0013-7000-8000-000000000003",
+    attributes: {
+      slug: "x-payroll",
+      name: "Payroll",
+      url: "https://payroll.kestrel.example",
+      certificateAuthority: pemOf("MIIBkTCCATegAwIBAgIUStoryPayrollAuthority"),
+      status: "active",
+      manifestState: "invalid",
+      manifestReason: "the manifest does not fit: a customer service declares no SpiceDB schema",
+      manifestFetchedAt: null,
+      createdAt: "2026-12-10T10:20:00.000Z",
+      updatedAt: "2026-12-10T10:20:00.000Z",
     },
     relationships: { serviceAccount: { data: null } },
   },

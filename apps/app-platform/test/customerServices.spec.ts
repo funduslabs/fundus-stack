@@ -1,4 +1,4 @@
-import type { Locator } from "playwright/test";
+import type { Locator, Page } from "playwright/test";
 import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** A PEM the stories' platform accepts as a certificate authority. */
@@ -14,6 +14,11 @@ async function fill(
   await dialog
     .getByRole("textbox", { name: "Certificate authority of the server" })
     .fill(values.authority ?? AUTHORITY);
+}
+
+/** The section of a customer service's page that shows its manifest. */
+function manifestSection(page: Page): Locator {
+  return page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Manifest" }) });
 }
 
 test("an admin registers a customer service and opens it", async ({ page }) => {
@@ -68,6 +73,33 @@ test("an admin sees why a product with an invalid manifest is off", async ({ pag
   const legacy = page.locator('[data-product="legacy"]');
   await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
   await expect(legacy.getByText(/the manifest is invalid/u)).toBeVisible();
+});
+
+test("an admin sees why a customer service's manifest is invalid", async ({ page }) => {
+  await openStory(page, "routes-customer-services--customer-services");
+  const payroll = page.getByRole("row", { name: /Payroll/u });
+  await expect(payroll.getByText("Invalid", { exact: true })).toBeVisible();
+  await expect(payroll.getByText(/declares no SpiceDB schema/u)).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Invoices/u }).getByText("Valid", { exact: true }),
+  ).toBeVisible();
+
+  await payroll.getByRole("link", { name: "Payroll" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Payroll" })).toBeVisible();
+  const manifest = manifestSection(page);
+  await expect(manifest.getByText("Invalid", { exact: true })).toBeVisible();
+  await expect(manifest.getByText(/declares no SpiceDB schema/u)).toBeVisible();
+  await expect(manifest.getByText("Never", { exact: true })).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("a newly registered customer service waits for its manifest", async ({ page }) => {
+  await openStory(page, "routes-customer-services--register-customer-service");
+  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  await fill(dialog, { slug: "x-orders", url: "https://orders.kestrel.example" });
+  await dialog.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "x-orders" })).toBeVisible();
+  await expect(manifestSection(page).getByText("Not read yet")).toBeVisible();
 });
 
 test("an admin disables a customer service and removes it", async ({ page }) => {

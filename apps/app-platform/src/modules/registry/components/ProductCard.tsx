@@ -7,7 +7,7 @@ import { ProductDescription } from "./ProductDescription.tsx";
 import { ProductEnabledBadge } from "./ProductEnabledBadge.tsx";
 import { ProductLoadProblem } from "./ProductLoadProblem.tsx";
 import { ProductNote } from "./ProductNote.tsx";
-import { ProductStatusReason } from "./ProductStatusReason.tsx";
+import { StatusReason } from "./StatusReason.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
@@ -25,7 +25,7 @@ export function ProductCard({ product }: IProductCardProps): JSX.Element {
   const loadProblem = loadProblemOf(product, modules);
   // Why the platform keeps the product off, for the owner and the admins.
   const reason =
-    product.statusReason === undefined ? undefined : <ProductStatusReason reason={product.statusReason} />;
+    product.statusReason === undefined ? undefined : <StatusReason reason={product.statusReason} />;
   return (
     <Card isNotched className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader

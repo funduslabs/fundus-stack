@@ -148,6 +148,10 @@ image is `node /app/serve.mjs health`.
    `@fundusstack/platform-sdk/react`. The permissions the navigation and the
    registry both check (`platform.manage_applications`,
    `platform.manage_services`) are in the shared `PLATFORM_PERMISSIONS`.
+   Customer services show the state of the manifest the platform reads from
+   them (`manifestState`, with `manifestReason` when it is invalid or cannot
+   be fetched) in the list and in the "Manifest" section of their page; the
+   reason uses the same `StatusReason` line as the products overview.
    - `/organization/products` (`platform.manage_organization` in the
      sidebar): every product the installation offers, marked as enabled or not
      enabled for the organisation, read-only. Organisations never enable or

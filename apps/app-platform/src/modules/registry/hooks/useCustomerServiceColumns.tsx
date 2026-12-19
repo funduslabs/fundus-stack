@@ -1,13 +1,15 @@
 import type { ICustomerService } from "@fundusstack/platform-sdk";
 import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
+import { CustomerServiceManifestState } from "../components/CustomerServiceManifestState.tsx";
 import { CustomerServiceStatusBadge } from "../components/CustomerServiceStatusBadge.tsx";
 import { customerServicePathOf } from "../services/customerServicePathOf.ts";
 import { useRegistryText } from "./useRegistryText.ts";
 
 /**
  * The columns of the list of customer services: the name as a link to the
- * service, its slug, URL and status.
+ * service, its slug, URL, status and the state of its manifest with the
+ * reason when it is invalid or cannot be fetched.
  *
  * @returns The columns.
  */
@@ -29,6 +31,11 @@ export function useCustomerServiceColumns(): IDataTableColumn<ICustomerService>[
       id: "status",
       header: t("columnStatus"),
       cell: (row) => <CustomerServiceStatusBadge status={row.status} />,
+    },
+    {
+      id: "manifest",
+      header: t("columnManifest"),
+      cell: (row) => <CustomerServiceManifestState service={row} />,
     },
   ];
 }

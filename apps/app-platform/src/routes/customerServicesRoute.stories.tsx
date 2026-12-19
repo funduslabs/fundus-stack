@@ -5,7 +5,7 @@ const meta = { ...routeMeta, title: "Routes/Customer services" } satisfies Meta;
 
 export default meta;
 
-/** The organization's customer services: `Invoices` active, `Expenses` disabled. */
+/** The organization's customer services: `Invoices` active, `Expenses` disabled, `Payroll` with an invalid manifest. */
 export const CustomerServices = at({ path: "/organization/customer-services", heading: "Customer services" });
 
 export const RegisterCustomerService = at({
