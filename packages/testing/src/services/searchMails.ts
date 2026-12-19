@@ -1,5 +1,11 @@
 import type { IMailpitEndpoint } from "../interfaces/IMailpitEndpoint.ts";
 import type { IMailpitSummary } from "../interfaces/IMailpitSummary.ts";
+import { z } from "zod";
+
+/** The part of the answer of Mailpit's search API the steps read; other members are kept. */
+const searchResultSchema = z.looseObject({
+  messages: z.array(z.looseObject({ ID: z.string(), Subject: z.string() })),
+});
 
 /**
  * Lists the messages to an address with Mailpit's search API, newest first.
@@ -17,6 +23,5 @@ export async function searchMails(
   url.searchParams.set("query", `to:"${to}"`);
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Mailpit search answered ${response.status}`);
-  const result = (await response.json()) as { readonly messages: readonly IMailpitSummary[] };
-  return result.messages;
+  return searchResultSchema.parse(await response.json()).messages;
 }

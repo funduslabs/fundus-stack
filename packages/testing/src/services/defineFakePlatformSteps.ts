@@ -15,6 +15,7 @@ import { waitForEvent } from "./waitForEvent.ts";
 import { relationshipExists } from "./relationshipExists.ts";
 import { requireOrganization } from "./requireOrganization.ts";
 import { requirePrincipal } from "./requirePrincipal.ts";
+import { withArity } from "./withArity.ts";
 
 /**
  * Registers the generic steps of a product's features against the fake
@@ -30,7 +31,15 @@ import { requirePrincipal } from "./requirePrincipal.ts";
  */
 export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
   const eventTimeoutMs = input.eventTimeoutMs ?? DEFAULT_EVENT_TIMEOUT_MS;
+  defineOrganizationSteps();
+  definePrincipalSteps();
+  defineCallSteps(input);
+  defineEventSteps(eventTimeoutMs);
+  defineRelationshipSteps();
+}
 
+/** The steps that create organisations and enable or disable the product for them. */
+function defineOrganizationSteps(): void {
   Given(
     "the product {string} is enabled for the organization {string}",
     async function (this: IFakePlatformWorld, product: string, name: string) {
@@ -58,7 +67,10 @@ export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
       await this.fakePlatform.setProductEnabled(requireOrganization(this, name), true);
     },
   );
+}
 
+/** The steps that create users and service accounts, grant permissions and write relationships. */
+function definePrincipalSteps(): void {
   Given(
     "{string} is a user of {string}",
     async function (this: IFakePlatformWorld, name: string, organization: string) {
@@ -85,42 +97,47 @@ export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
     if (!relationship.isOk) throw new Error(relationship.error.detail);
     await this.fakePlatform.writeRelationships([relationship.value]);
   });
+}
 
+/**
+ * The steps in which a principal calls the product through the proxy. Their
+ * functions take the step's four or five parameters as one rest parameter;
+ * `withArity` gives Cucumber their number.
+ */
+function defineCallSteps(input: IFakePlatformSteps): void {
   When(
     "{string} calls {word} {string} on {string}",
-    async function (this: IFakePlatformWorld, name: string, method: string, path: string, product: string) {
+    withArity(async function (
+      this: IFakePlatformWorld,
+      ...[name, method, path, product]: readonly [string, string, string, string]
+    ) {
       await callProduct(this, { name, method, path, product, ...recorderOf(input) });
-    },
+    }, 4),
   );
 
   When(
     "{string} calls {word} {string} on {string} with:",
-    async function (
+    withArity(async function (
       this: IFakePlatformWorld,
-      name: string,
-      method: string,
-      path: string,
-      product: string,
-      body: string,
+      ...[name, method, path, product, body]: readonly [string, string, string, string, string]
     ) {
       await callProduct(this, { name, method, path, product, body, ...recorderOf(input) });
-    },
+    }, 5),
   );
 
   When(
     "{string} calls {word} {string} on {string} through the application {string}",
-    async function (
+    withArity(async function (
       this: IFakePlatformWorld,
-      name: string,
-      method: string,
-      path: string,
-      product: string,
-      application: string,
+      ...[name, method, path, product, application]: readonly [string, string, string, string, string]
     ) {
       await callProduct(this, { name, method, path, product, application, ...recorderOf(input) });
-    },
+    }, 5),
   );
+}
 
+/** The steps on the events the product delivered to the platform. */
+function defineEventSteps(eventTimeoutMs: number): void {
   Then(
     "the platform received the event {string}",
     { timeout: eventTimeoutMs + 5_000 },
@@ -143,7 +160,10 @@ export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
     const received = this.fakePlatform.receivedEvents().filter((event) => event.type === type);
     strictEqual(received.length, 0, `The platform received ${type}: ${JSON.stringify(received)}`);
   });
+}
 
+/** The steps on the relationships in SpiceDB. */
+function defineRelationshipSteps(): void {
   Then("SpiceDB has the relationship {string}", async function (this: IFakePlatformWorld, text: string) {
     const relationship = parseRelationship(interpolate(text, this.values));
     if (!relationship.isOk) throw new Error(relationship.error.detail);

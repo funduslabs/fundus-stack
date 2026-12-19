@@ -1,4 +1,4 @@
-import { readRelationships, type IRelationship } from "@fundusstack/authz";
+import { readRelationships, type IReadRelationshipsFilter, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IReadTenantRelationshipsArgs } from "../interfaces/IReadTenantRelationshipsArgs.ts";
@@ -21,6 +21,36 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
 export async function readTenantRelationships(
   input: IReadTenantRelationshipsArgs,
 ): Promise<IResult<IRelationship[], IFakeError>> {
+  const { state } = input;
+  const filter = readFilter(input);
+  if (!filter.isOk) return filter;
+  const read: IRelationship[] = [];
+  for (const type of filter.value.types) {
+    const found = await readRelationships(state, {
+      filter: { resourceType: type, ...filter.value.rest },
+      consistency: input.consistency,
+    });
+    if (!found.isOk) return err(spiceDbFailure(found.error));
+    read.push(...found.value);
+  }
+  const inTenant = await objectsInTenant({
+    state,
+    tenantId: input.tenantId,
+    objects: read.map((relationship) => relationship.resource),
+    consistency: input.consistency,
+  });
+  if (!inTenant.isOk) return inTenant;
+  return ok(read.filter((_relationship, index) => inTenant.value[index] === true));
+}
+
+/**
+ * The resource types to read, `filter[resourceType]` or every definition of
+ * the product's fragment, and the rest of the filter; the error the fake
+ * platform answers for an invalid filter.
+ */
+function readFilter(
+  input: IReadTenantRelationshipsArgs,
+): IResult<{ readonly types: readonly string[]; readonly rest: IReadRelationshipsFilter }, IFakeError> {
   const { state, query } = input;
   const pattern = checkQueryPattern(query, {
     name: "filter[resourceType]",
@@ -41,28 +71,13 @@ export async function readTenantRelationships(
       ? ok(undefined)
       : parseSubjectReference(subjectText, { parameter: "filter[subject]" });
   if (!subject.isOk) return subject;
-  const types =
-    resourceType === null ? fragmentDefinitionsOf(state.manifest.schema, state.namespace) : [resourceType];
-  const read: IRelationship[] = [];
-  for (const type of types) {
-    const found = await readRelationships(state, {
-      filter: {
-        resourceType: type,
-        ...(resourceId === null ? {} : { resourceId }),
-        ...(relation === null ? {} : { relation }),
-        ...(subject.value === undefined ? {} : { subject: subject.value }),
-      },
-      consistency: input.consistency,
-    });
-    if (!found.isOk) return err(spiceDbFailure(found.error));
-    read.push(...found.value);
-  }
-  const inTenant = await objectsInTenant({
-    state,
-    tenantId: input.tenantId,
-    objects: read.map((relationship) => relationship.resource),
-    consistency: input.consistency,
+  return ok({
+    types:
+      resourceType === null ? fragmentDefinitionsOf(state.manifest.schema, state.namespace) : [resourceType],
+    rest: {
+      ...(resourceId === null ? {} : { resourceId }),
+      ...(relation === null ? {} : { relation }),
+      ...(subject.value === undefined ? {} : { subject: subject.value }),
+    },
   });
-  if (!inTenant.isOk) return inTenant;
-  return ok(read.filter((_relationship, index) => inTenant.value[index] === true));
 }

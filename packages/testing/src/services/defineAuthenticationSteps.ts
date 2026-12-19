@@ -48,14 +48,19 @@ export function defineAuthenticationSteps(options: IContractSteps): void {
   );
 
   Then("every one of them answered {int}", function (this: IExchangeWorld, status: number) {
-    const { sweep } = contractStateOf(this);
-    ok(sweep.length > 0, "No operation was called; a When step must come first.");
-    const wrong = sweep
-      .filter((exchange) => exchange.response.status !== status)
-      .map(
-        (exchange) =>
-          `${exchange.operation?.operationId ?? "?"}: ${exchange.request.method} ${exchange.request.path} answered ${exchange.response.status}`,
-      );
-    ok(wrong.length === 0, `Expected ${status} from every operation, but:\n  ${wrong.join("\n  ")}`);
+    assertEveryAnswered(this, status);
   });
+}
+
+/** Asserts that every operation of the sweep answered `status`. */
+function assertEveryAnswered(world: IExchangeWorld, status: number): void {
+  const { sweep } = contractStateOf(world);
+  ok(sweep.length > 0, "No operation was called; a When step must come first.");
+  const wrong = sweep
+    .filter((exchange) => exchange.response.status !== status)
+    .map(
+      (exchange) =>
+        `${exchange.operation?.operationId ?? "?"}: ${exchange.request.method} ${exchange.request.path} answered ${exchange.response.status}`,
+    );
+  ok(wrong.length === 0, `Expected ${status} from every operation, but:\n  ${wrong.join("\n  ")}`);
 }

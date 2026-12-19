@@ -24,6 +24,6 @@ export function toReceivedResponse(input: IToReceivedResponseArgs): IReceivedRes
     headers,
     cookies: incoming.headers["set-cookie"] ?? [],
     text: body,
-    ...(isJson ? { json: JSON.parse(body) as unknown } : {}),
+    ...(isJson ? { json: JSON.parse(body) } : {}),
   };
 }

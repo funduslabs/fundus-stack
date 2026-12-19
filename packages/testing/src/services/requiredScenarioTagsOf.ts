@@ -1,3 +1,5 @@
+import { isJsonObject } from "./isJsonObject.ts";
+
 /** The HTTP methods of an OpenAPI path item. */
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
 
@@ -6,7 +8,7 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
  * last row: an operation with any other value receives the webhooks of a
  * third party, whose documentation it names.
  */
-const KNOWN_PROTOCOLS = [
+const KNOWN_PROTOCOLS: readonly string[] = [
   "https://openid.net/specs/openid-connect-discovery-1_0.html",
   "https://www.rfc-editor.org/rfc/rfc8414",
   "https://www.rfc-editor.org/rfc/rfc9728",
@@ -26,9 +28,7 @@ const KNOWN_PROTOCOLS = [
 
 /** A record, or `undefined` when the value is none. */
 function recordOf(value: unknown): Readonly<Record<string, unknown>> | undefined {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Readonly<Record<string, unknown>>)
-    : undefined;
+  return isJsonObject(value) ? value : undefined;
 }
 
 /** The names of an extension that lists event types or tools: strings, or objects with a `name` or `type`. */
@@ -54,25 +54,34 @@ function namesOf(value: unknown): string[] {
  * @returns The tags at least one scenario must carry.
  */
 export function requiredScenarioTagsOf(documents: readonly unknown[]): Set<string> {
-  const tags = new Set<string>();
-  for (const document of documents) {
-    const root = recordOf(document) ?? {};
-    for (const name of [...namesOf(root["x-fundus-events"]), ...namesOf(root["x-fundus-consumes"])])
-      tags.add(`@event:${name}`);
-    for (const tool of namesOf(root["x-fundus-mcp-tools"])) tags.add(`@mcp:${tool}`);
-    for (const item of Object.values(recordOf(root["paths"]) ?? {})) {
-      for (const method of METHODS) {
-        const operation = recordOf(recordOf(item)?.[method]);
-        const operationId = operation?.["operationId"];
-        if (operation === undefined || typeof operationId !== "string") continue;
-        for (const status of Object.keys(recordOf(operation["responses"]) ?? {}))
-          if (/^\d{3}$/u.test(status)) tags.add(`@operation:${operationId}:${status}`);
-        for (const tool of namesOf(operation["x-fundus-mcp-tools"])) tags.add(`@mcp:${tool}`);
-        const protocol = operation["x-fundus-protocol"];
-        if (typeof protocol === "string" && !(KNOWN_PROTOCOLS as readonly string[]).includes(protocol))
-          tags.add(`@webhook:${operationId}`);
-      }
-    }
-  }
-  return tags;
+  return new Set(documents.flatMap((document) => documentTagsOf(recordOf(document) ?? {})));
+}
+
+/** The tags one OpenAPI document requires, in the order of its events, tools and operations. */
+function documentTagsOf(root: Readonly<Record<string, unknown>>): string[] {
+  return [
+    ...[...namesOf(root["x-fundus-events"]), ...namesOf(root["x-fundus-consumes"])].map(
+      (name) => `@event:${name}`,
+    ),
+    ...namesOf(root["x-fundus-mcp-tools"]).map((tool) => `@mcp:${tool}`),
+    ...Object.values(recordOf(root["paths"]) ?? {}).flatMap((item) =>
+      METHODS.flatMap((method) => operationTagsOf(recordOf(recordOf(item)?.[method]))),
+    ),
+  ];
+}
+
+/** The tags one operation requires: its documented statuses, its tools and, for a third party's webhook, its id. */
+function operationTagsOf(operation: Readonly<Record<string, unknown>> | undefined): string[] {
+  const operationId = operation?.["operationId"];
+  if (operation === undefined || typeof operationId !== "string") return [];
+  const protocol = operation["x-fundus-protocol"];
+  return [
+    ...Object.keys(recordOf(operation["responses"]) ?? {})
+      .filter((status) => /^\d{3}$/u.test(status))
+      .map((status) => `@operation:${operationId}:${status}`),
+    ...namesOf(operation["x-fundus-mcp-tools"]).map((tool) => `@mcp:${tool}`),
+    ...(typeof protocol === "string" && !KNOWN_PROTOCOLS.includes(protocol)
+      ? [`@webhook:${operationId}`]
+      : []),
+  ];
 }

@@ -1,6 +1,6 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { answerSecretResolution } from "./answerSecretResolution.ts";
+import { listeningPortOf } from "./listeningPortOf.ts";
 import type { IFakeSecretProvider } from "../interfaces/IFakeSecretProvider.ts";
 import type { IStartFakeSecretProviderArgs } from "../interfaces/IStartFakeSecretProviderArgs.ts";
 import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.ts";
@@ -29,31 +29,12 @@ export async function startFakeSecretProvider(
     }
   }
   const resolutions: IFakeSecretResolution[] = [];
-  const server = createServer((request, response) => {
-    const chunks: Buffer[] = [];
-    request.on("data", (chunk: Buffer) => chunks.push(chunk));
-    request.on("end", () => {
-      if (request.method !== "POST" || request.url !== "/secret-resolutions") {
-        response.writeHead(404).end();
-        return;
-      }
-      const answer = answerSecretResolution(
-        request.headers.authorization,
-        Buffer.concat(chunks).toString("utf8"),
-        secrets,
-        (resolution) => resolutions.push(resolution),
-      );
-      response
-        .writeHead(answer.status, {
-          "content-type": "application/vnd.api+json",
-          "cache-control": "no-store",
-        })
-        .end(JSON.stringify(answer.body));
-    });
-  });
+  const server = createServer((request, response) =>
+    serve({ request, response, secrets, recordResolution: (resolution) => resolutions.push(resolution) }),
+  );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return {
-    address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    address: `http://127.0.0.1:${listeningPortOf(server)}`,
     resolutions,
     setSecret: ({ tenantId, reference, secret }) => {
       secrets.set(JSON.stringify([tenantId, reference]), secret);
@@ -67,4 +48,34 @@ export async function startFakeSecretProvider(
         server.closeAllConnections();
       }),
   };
+}
+
+/** Answers one request once its body is read: `POST /secret-resolutions`, `404` for anything else. */
+function serve(exchange: {
+  readonly request: IncomingMessage;
+  readonly response: ServerResponse;
+  readonly secrets: ReadonlyMap<string, string>;
+  readonly recordResolution: (resolution: IFakeSecretResolution) => void;
+}): void {
+  const { request, response } = exchange;
+  const chunks: Buffer[] = [];
+  request.on("data", (chunk: Buffer) => chunks.push(chunk));
+  request.on("end", () => {
+    if (request.method !== "POST" || request.url !== "/secret-resolutions") {
+      response.writeHead(404).end();
+      return;
+    }
+    const answer = answerSecretResolution({
+      authorization: request.headers.authorization,
+      text: Buffer.concat(chunks).toString("utf8"),
+      secrets: exchange.secrets,
+      recordResolution: exchange.recordResolution,
+    });
+    response
+      .writeHead(answer.status, {
+        "content-type": "application/vnd.api+json",
+        "cache-control": "no-store",
+      })
+      .end(JSON.stringify(answer.body));
+  });
 }

@@ -28,27 +28,7 @@ const SUPERUSER = { user: "postgres", password: "postgres" } as const;
 export async function startPostgres(
   input: IStartPostgresArgs,
 ): Promise<IStartedContainer<IPostgresEndpoint>> {
-  const container = await onNetwork(
-    new GenericContainer(input.image ?? CONTAINER_IMAGES.postgres),
-    input.network,
-    input.name ?? NETWORK_NAME,
-  )
-    .withEnvironment({ POSTGRES_USER: SUPERUSER.user, POSTGRES_PASSWORD: SUPERUSER.password })
-    .withCommand(
-      input.maxConnections === undefined
-        ? ["postgres"]
-        : ["postgres", "-c", `max_connections=${input.maxConnections}`],
-    )
-    .withExposedPorts(POSTGRES_PORT)
-    .withTmpFs({ "/var/lib/postgresql": "rw" })
-    // The published port can open later than the log line, e.g. behind a VM's port forwarding.
-    .withWaitStrategy(
-      Wait.forAll([
-        Wait.forLogMessage(/database system is ready to accept connections/, 2),
-        Wait.forListeningPorts(),
-      ]),
-    )
-    .start();
+  const container = await postgresContainerOf(input).start();
   const host = container.getHost();
   const port = container.getMappedPort(POSTGRES_PORT);
   const created = await createServiceDatabase({
@@ -68,4 +48,30 @@ export async function startPostgres(
       : { network: { host: input.name ?? NETWORK_NAME, port: POSTGRES_PORT } }),
   };
   return { container, endpoint: { ...endpoint, url: postgresUrl({ endpoint, role: SUPERUSER }) } };
+}
+
+/** The PostgreSQL container on a tmpfs, not yet started, ready once it accepts connections on its published port. */
+function postgresContainerOf(input: IStartPostgresArgs): GenericContainer {
+  return (
+    onNetwork(
+      new GenericContainer(input.image ?? CONTAINER_IMAGES.postgres),
+      input.network,
+      input.name ?? NETWORK_NAME,
+    )
+      .withEnvironment({ POSTGRES_USER: SUPERUSER.user, POSTGRES_PASSWORD: SUPERUSER.password })
+      .withCommand(
+        input.maxConnections === undefined
+          ? ["postgres"]
+          : ["postgres", "-c", `max_connections=${input.maxConnections}`],
+      )
+      .withExposedPorts(POSTGRES_PORT)
+      .withTmpFs({ "/var/lib/postgresql": "rw" })
+      // The published port can open later than the log line, e.g. behind a VM's port forwarding.
+      .withWaitStrategy(
+        Wait.forAll([
+          Wait.forLogMessage(/database system is ready to accept connections/, 2),
+          Wait.forListeningPorts(),
+        ]),
+      )
+  );
 }

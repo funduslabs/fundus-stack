@@ -1,5 +1,6 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
+import { fieldOf } from "./fieldOf.ts";
 
 /** A local reference to a component, `#/components/<kind>/<name>`. */
 const COMPONENT_REFERENCE = /^#\/components\/([^/]+)\/([^/]+)$/;
@@ -20,7 +21,7 @@ export function resolveReference(
 ): IResult<unknown, IError<"invalid_config">> {
   let current = value;
   for (let depth = 0; depth < 10; depth++) {
-    const reference = (current as { readonly $ref?: unknown } | undefined)?.$ref;
+    const reference = fieldOf(current, "$ref");
     if (typeof reference !== "string") return ok(current);
     const [, kind = "", name = ""] = COMPONENT_REFERENCE.exec(reference) ?? [];
     current = document.components?.[kind]?.[name];

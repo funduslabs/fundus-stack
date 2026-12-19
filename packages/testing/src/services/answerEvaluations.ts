@@ -5,6 +5,7 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseConsistency } from "./parseConsistency.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
+import { isJsonObject } from "./isJsonObject.ts";
 import { isOfDisabledProduct } from "./isOfDisabledProduct.ts";
 import { objectsInTenant } from "./objectsInTenant.ts";
 import { readAttributes } from "./readAttributes.ts";
@@ -77,28 +78,37 @@ function checksOf(input: IAnswerEvaluationsArgs, items: unknown): IResult<IPermi
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
     return err(invalid("/data/attributes/checks", `checks must hold 1 to ${MAX_CHECKS} checks.`));
   }
-  const isAboutSubjects = input.type === "subject-evaluations";
   const checks: IPermissionCheck[] = [];
   for (const [index, item] of items.entries()) {
-    const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
-    const pointer = `/data/attributes/checks/${index}`;
-    const permission = record["permission"];
-    if (typeof permission !== "string" || !PERMISSION_PATTERN.test(permission)) {
-      return err(invalid(`${pointer}/permission`, "permission must be a permission name."));
-    }
-    if (!isAboutSubjects && record["subject"] !== undefined) {
-      return err(invalid(`${pointer}/subject`, "A check of this operation names no subject."));
-    }
-    const subject =
-      record["subject"] === undefined
-        ? ok(subjectOfCaller(input.state, input.caller))
-        : parseSubjectReference(record["subject"], { pointer: `${pointer}/subject` });
-    if (!subject.isOk) return subject;
-    const resource = parseObjectReference(record["resource"], { pointer: `${pointer}/resource` });
-    if (!resource.isOk) return resource;
-    checks.push({ resource: resource.value, permission, subject: subject.value });
+    const check = checkOf(input, item, `/data/attributes/checks/${index}`);
+    if (!check.isOk) return check;
+    checks.push(check.value);
   }
   return ok(checks);
+}
+
+/** One check of the document at `pointer`; `400` when it is no valid check. */
+function checkOf(
+  input: IAnswerEvaluationsArgs,
+  item: unknown,
+  pointer: string,
+): IResult<IPermissionCheck, IFakeError> {
+  const record = isJsonObject(item) ? item : {};
+  const permission = record["permission"];
+  if (typeof permission !== "string" || !PERMISSION_PATTERN.test(permission)) {
+    return err(invalid(`${pointer}/permission`, "permission must be a permission name."));
+  }
+  if (input.type !== "subject-evaluations" && record["subject"] !== undefined) {
+    return err(invalid(`${pointer}/subject`, "A check of this operation names no subject."));
+  }
+  const subject =
+    record["subject"] === undefined
+      ? ok(subjectOfCaller(input.state, input.caller))
+      : parseSubjectReference(record["subject"], { pointer: `${pointer}/subject` });
+  if (!subject.isOk) return subject;
+  const resource = parseObjectReference(record["resource"], { pointer: `${pointer}/resource` });
+  if (!resource.isOk) return resource;
+  return ok({ resource: resource.value, permission, subject: subject.value });
 }
 
 /** `400` `invalid_request` at a pointer. */

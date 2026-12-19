@@ -1,5 +1,5 @@
 import { readRelationships, writeRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
@@ -32,18 +32,8 @@ export async function applyRelationshipUpdates(
     updates.filter((update) => update.operation === "delete").map((update) => update.relationship),
   );
   if (!linksLast.isOk) return linksLast;
-  for (const key of joining) {
-    const resource = parseObjectReference(key, { pointer: "/data/attributes/updates" });
-    if (!resource.isOk) return resource;
-    const owners = await readRelationships(state, {
-      filter: { resourceType: resource.value.type, resourceId: resource.value.id, relation: "tenant" },
-      consistency: { kind: "full" },
-    });
-    if (!owners.isOk) return err(spiceDbFailure(owners.error));
-    if (owners.value.some((owner) => owner.subject.id !== caller.tenantId)) {
-      return err(relationshipNotHeld(`${key} belongs to another organization.`));
-    }
-  }
+  const joinable = await checkJoining(state, caller.tenantId, joining);
+  if (!joinable.isOk) return joinable;
   const others = updates
     .flatMap((update) => [update.relationship.resource, update.relationship.subject])
     .filter((object) => !joining.has(formatSubjectReference({ type: object.type, id: object.id })));
@@ -63,4 +53,25 @@ export async function applyRelationshipUpdates(
     return err({ code: "conflict", detail: "A relationship to create exists already." });
   }
   return err(spiceDbFailure(written.error));
+}
+
+/** Checks that no other organisation owns a resource the batch links to the tenant itself. */
+async function checkJoining(
+  state: IFakeRequest["state"],
+  tenantId: string,
+  joining: ReadonlySet<string>,
+): Promise<IResult<void, IFakeError>> {
+  for (const key of joining) {
+    const resource = parseObjectReference(key, { pointer: "/data/attributes/updates" });
+    if (!resource.isOk) return resource;
+    const owners = await readRelationships(state, {
+      filter: { resourceType: resource.value.type, resourceId: resource.value.id, relation: "tenant" },
+      consistency: { kind: "full" },
+    });
+    if (!owners.isOk) return err(spiceDbFailure(owners.error));
+    if (owners.value.some((owner) => owner.subject.id !== tenantId)) {
+      return err(relationshipNotHeld(`${key} belongs to another organization.`));
+    }
+  }
+  return ok(undefined);
 }

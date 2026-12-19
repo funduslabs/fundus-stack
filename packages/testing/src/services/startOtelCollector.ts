@@ -65,34 +65,14 @@ function configOf(receivers: number): string {
  * @returns The running collector with its receivers' addresses and the exported spans and metric points.
  */
 export async function startOtelCollector(input: IStartOtelCollectorArgs = {}): Promise<IOtelCollector> {
-  const receivers = input.receivers ?? 1;
   const name = input.name ?? NETWORK_NAME;
   let spans: IExportedSpan[] = [];
   let metricPoints: IExportedMetricPoint[] = [];
-  let pending = "";
-  const container = await onNetwork(
-    new GenericContainer(input.image ?? CONTAINER_IMAGES.otelCollector),
-    input.network,
-    name,
-  )
-    .withCopyContentToContainer([{ content: configOf(receivers), target: CONFIG_PATH, mode: 0o644 }])
-    .withExposedPorts(
-      ...Array.from({ length: receivers }, (_value, index) => OTLP_HTTP_PORT + index),
-      HEALTH_PORT,
-    )
-    .withLogConsumer((stream) => {
-      stream.on("data", (chunk: Buffer | string) => {
-        const lines = `${pending}${chunk.toString()}`.split("\n");
-        pending = lines.pop() ?? "";
-        for (const line of lines) {
-          const records = otlpRecordsOf(line.trim());
-          spans.push(...records.spans);
-          metricPoints.push(...records.metricPoints);
-        }
-      });
-    })
-    .withWaitStrategy(Wait.forHttp("/", HEALTH_PORT).forStatusCode(200))
-    .start();
+  const container = await collectorContainerOf(input, (line) => {
+    const records = otlpRecordsOf(line.trim());
+    spans.push(...records.spans);
+    metricPoints.push(...records.metricPoints);
+  }).start();
   const networkUrlOf = (receiver: number): string | undefined =>
     input.network === undefined ? undefined : `http://${name}:${OTLP_HTTP_PORT + receiver}`;
   const networkUrl = networkUrlOf(0);
@@ -108,4 +88,31 @@ export async function startOtelCollector(input: IStartOtelCollectorArgs = {}): P
       metricPoints = [];
     },
   };
+}
+
+/** The collector's container, not yet started, which hands every complete line of its log to `onLine`. */
+function collectorContainerOf(
+  input: IStartOtelCollectorArgs,
+  onLine: (line: string) => void,
+): GenericContainer {
+  const receivers = input.receivers ?? 1;
+  let pending = "";
+  return onNetwork(
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.otelCollector),
+    input.network,
+    input.name ?? NETWORK_NAME,
+  )
+    .withCopyContentToContainer([{ content: configOf(receivers), target: CONFIG_PATH, mode: 0o644 }])
+    .withExposedPorts(
+      ...Array.from({ length: receivers }, (_value, index) => OTLP_HTTP_PORT + index),
+      HEALTH_PORT,
+    )
+    .withLogConsumer((stream) => {
+      stream.on("data", (chunk: Buffer | string) => {
+        const lines = `${pending}${chunk.toString()}`.split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) onLine(line);
+      });
+    })
+    .withWaitStrategy(Wait.forHttp("/", HEALTH_PORT).forStatusCode(200));
 }

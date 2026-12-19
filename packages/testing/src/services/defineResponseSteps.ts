@@ -1,20 +1,14 @@
-import {
-  deepStrictEqual,
-  match,
-  notStrictEqual,
-  ok,
-  partialDeepStrictEqual,
-  strictEqual,
-} from "node:assert/strict";
+import { match, notStrictEqual, ok, partialDeepStrictEqual, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { documentedSchemaOf } from "./documentedSchemaOf.ts";
 import { formatExchange } from "./formatExchange.ts";
 import { interpolate } from "./interpolate.ts";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
-import { listedIdsOf } from "./listedIdsOf.ts";
 import { readJsonPointer } from "./readJsonPointer.ts";
 import { requireLastExchange } from "./requireLastExchange.ts";
 import { takeBackgroundRequest } from "./takeBackgroundRequest.ts";
+import { defineCollectionSteps } from "./defineCollectionSteps.ts";
+import { defineCookieSteps } from "./defineCookieSteps.ts";
 
 /**
  * Registers the generic `Then` steps on the last response of a scenario:
@@ -26,6 +20,16 @@ import { takeBackgroundRequest } from "./takeBackgroundRequest.ts";
  * extend `ExchangeWorld`.
  */
 export function defineResponseSteps(): void {
+  defineStatusAndBodySteps();
+  defineSchemaSteps();
+  defineCookieSteps();
+  defineValueSteps();
+  defineCollectionSteps();
+  defineRememberSteps();
+}
+
+/** The steps on the status, the headers, the content type and the body of the last response. */
+function defineStatusAndBodySteps(): void {
   Then("the response status is {int}", function (this: IExchangeWorld, status: number) {
     const { response } = requireLastExchange(this);
     strictEqual(response.status, status, `Expected ${status}, got ${response.status}: ${response.text}`);
@@ -59,7 +63,10 @@ export function defineResponseSteps(): void {
     ok(response.json !== undefined, `The response is not JSON: ${response.text}`);
     partialDeepStrictEqual(response.json, JSON.parse(interpolate(expected, this.values)));
   });
+}
 
+/** The steps on a JSON value, the documented schema and the answer to a request started in the background. */
+function defineSchemaSteps(): void {
   Then(
     "the response value {string} is {string}",
     function (this: IExchangeWorld, pointer: string, expected: string) {
@@ -93,33 +100,10 @@ export function defineResponseSteps(): void {
       strictEqual(exchange.response.status, status, formatExchange(exchange));
     },
   );
+}
 
-  Then(
-    "the response sets the cookie {string} with {string}",
-    function (this: IExchangeWorld, name: string, attributes: string) {
-      const cookie = setCookieOf(this, name);
-      for (const attribute of attributes.split(";").map((part) => part.trim())) {
-        ok(
-          cookie
-            .split(";")
-            .map((part) => part.trim())
-            .includes(attribute),
-          `${cookie} lacks ${attribute}.`,
-        );
-      }
-    },
-  );
-
-  Then("the response clears the cookie {string}", function (this: IExchangeWorld, name: string) {
-    const cookie = setCookieOf(this, name);
-    ok(cookie.startsWith(`${name}=;`) && cookie.includes("Max-Age=0"), `${cookie} does not clear ${name}.`);
-  });
-
-  Then("the response sets no cookie {string}", function (this: IExchangeWorld, name: string) {
-    const cookies = requireLastExchange(this).response.cookies;
-    ok(!cookies.some((cookie) => cookie.startsWith(`${name}=`)), `The response sets ${name}.`);
-  });
-
+/** The steps on whether the last response has a value at a JSON pointer and what it matches. */
+function defineValueSteps(): void {
   Then("the response has the value {string}", function (this: IExchangeWorld, pointer: string) {
     const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
     ok(value !== undefined && value !== null, `The response has no value at ${pointer}.`);
@@ -137,31 +121,10 @@ export function defineResponseSteps(): void {
       match(String(value), new RegExp(interpolate(pattern, this.values), "u"));
     },
   );
+}
 
-  Then("the response lists {int} resource(s)", function (this: IExchangeWorld, count: number) {
-    strictEqual(listedIdsOf(this).length, count);
-  });
-
-  Then("the response lists the resource {string}", function (this: IExchangeWorld, id: string) {
-    const expected = interpolate(id, this.values);
-    ok(listedIdsOf(this).includes(expected), `${expected} is not listed.`);
-  });
-
-  Then("the response does not list the resource {string}", function (this: IExchangeWorld, id: string) {
-    const unexpected = interpolate(id, this.values);
-    ok(!listedIdsOf(this).includes(unexpected), `${unexpected} is listed.`);
-  });
-
-  Then(
-    "the response lists the resources {string} in this order",
-    function (this: IExchangeWorld, ids: string) {
-      deepStrictEqual(
-        listedIdsOf(this),
-        ids.split(",").map((id) => interpolate(id.trim(), this.values)),
-      );
-    },
-  );
-
+/** The steps that remember values of the last response and compare remembered values. */
+function defineRememberSteps(): void {
   Then(
     "I remember the response value {string} as {string}",
     function (this: IExchangeWorld, pointer: string, name: string) {
@@ -186,11 +149,4 @@ export function defineResponseSteps(): void {
       notStrictEqual(this.values.get(name), this.values.get(other));
     },
   );
-}
-
-/** The `Set-Cookie` of the last response for a cookie name. */
-function setCookieOf(world: IExchangeWorld, name: string): string {
-  const cookie = requireLastExchange(world).response.cookies.find((value) => value.startsWith(`${name}=`));
-  ok(cookie, `The response sets no cookie ${name}.`);
-  return cookie;
 }

@@ -21,29 +21,31 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
 export async function authenticateCaller(input: IFakeRequest): Promise<IResult<IFakeCaller, IFakeError>> {
   const { state } = input;
   const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
-  const slug = state.manifest.slug;
   const credential = token === undefined ? undefined : await state.signer.verify(token, "platform");
-  const credentialTenant = credential?.["tenantId"];
-  const act = credential?.["act"];
-  const actor = typeof act === "object" && act !== null && "sub" in act ? act.sub : undefined;
-  if (
-    credential !== undefined &&
-    credential.sub === slug &&
-    actor === undefined &&
-    typeof credentialTenant === "string" &&
-    state.tenants.has(credentialTenant)
-  ) {
-    return ok({ tenantId: credentialTenant });
-  }
-  const exchanged = actor === slug ? principalOf(state, credential) : undefined;
-  if (exchanged !== undefined) return ok(exchanged);
+  const caller = credential === undefined ? undefined : callerOf(state, credential);
+  if (caller !== undefined) return ok(caller);
   return err({ code: "unauthenticated", detail: "A valid JWT of the product or of its caller is required." });
 }
 
+/** The caller of a verified JWT: the product itself without `act`, its caller with `act` the slug. */
+function callerOf(state: IFakeRequest["state"], credential: JWTPayload): IFakeCaller | undefined {
+  const act = credential["act"];
+  const actor = typeof act === "object" && act !== null && "sub" in act ? act.sub : undefined;
+  if (actor === undefined) return productOf(state, credential);
+  return actor === state.manifest.slug ? principalOf(state, credential) : undefined;
+}
+
+/** The tenant of the product's JWT for itself, whose `sub` is the slug; the tenant must still exist. */
+function productOf(state: IFakeRequest["state"], credential: JWTPayload): IFakeCaller | undefined {
+  const tenantId = credential["tenantId"];
+  if (credential.sub !== state.manifest.slug || typeof tenantId !== "string") return undefined;
+  return state.tenants.has(tenantId) ? { tenantId } : undefined;
+}
+
 /** The tenant and subject of a verified JWT whose `sub` the fake platform knows in its `tenantId`. */
-function principalOf(state: IFakeRequest["state"], claims: JWTPayload | undefined): IFakeCaller | undefined {
-  const principal = claims?.sub === undefined ? undefined : state.principals.get(claims.sub);
-  if (principal === undefined || claims?.["tenantId"] !== principal.tenantId) return undefined;
+function principalOf(state: IFakeRequest["state"], claims: JWTPayload): IFakeCaller | undefined {
+  const principal = claims.sub === undefined ? undefined : state.principals.get(claims.sub);
+  if (principal === undefined || claims["tenantId"] !== principal.tenantId) return undefined;
   if (!state.tenants.has(principal.tenantId)) return undefined;
   return { tenantId: principal.tenantId, subject: { type: principal.type, id: principal.id } };
 }

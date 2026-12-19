@@ -1,9 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
-import { attemptSync, type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
+import type { IFakePrincipal } from "../interfaces/IFakePrincipal.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { hasEnabledProduct } from "./hasEnabledProduct.ts";
+import { isProductClient } from "./isProductClient.ts";
 import { readBody } from "./readBody.ts";
 import { sendJson } from "./sendJson.ts";
 
@@ -12,9 +13,6 @@ const CREDENTIAL_SECONDS = 60;
 
 /** The tenant named in `resource`. */
 const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
-
-/** Matches `Authorization: Basic <credentials>`. */
-const BASIC_PATTERN = /^Basic\s+(\S+)$/iu;
 
 /** Headers of every token response. */
 const NO_STORE = { "cache-control": "no-store" } as const;
@@ -61,12 +59,7 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
 export async function postToken(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const { state, response } = input;
   const form = new URLSearchParams(await readBody(input.request));
-  const client = clientOf(input.request.headers.authorization);
-  if (
-    client === undefined ||
-    client.id !== state.manifest.slug ||
-    !sameSecret(client.secret, state.clientSecret)
-  ) {
+  if (!isProductClient(state, input.request.headers.authorization)) {
     sendJson(response, {
       status: 401,
       contentType: "application/json",
@@ -75,16 +68,12 @@ export async function postToken(input: IFakeRequest): Promise<IResult<void, IFak
     });
     return ok(undefined);
   }
+  const refusal = refusalOf(form);
+  if (refusal !== undefined) {
+    refuse(response, ...refusal);
+    return ok(undefined);
+  }
   const grantType = form.get("grant_type");
-  if (grantType !== "client_credentials" && grantType !== TOKEN_EXCHANGE) {
-    refuse(response, "unsupported_grant_type", "only client_credentials and token exchange are offered here");
-    return ok(undefined);
-  }
-  const audience = form.get("audience") ?? PLATFORM;
-  if (!RECEIVERS.includes(audience)) {
-    refuse(response, "invalid_target", "the fake platform knows no other receiver than platform and gateway");
-    return ok(undefined);
-  }
   const claims =
     grantType === "client_credentials"
       ? clientCredentialsClaims(state, form)
@@ -99,25 +88,52 @@ export async function postToken(input: IFakeRequest): Promise<IResult<void, IFak
     );
     return ok(undefined);
   }
-  const token = await state.signer.sign({
-    claims: { iss: state.issuer, aud: audience, client_id: state.manifest.slug, ...claims },
+  await answerToken(input, {
+    audience: form.get("audience") ?? PLATFORM,
+    claims,
+    isExchange: grantType === TOKEN_EXCHANGE,
+  });
+  return ok(undefined);
+}
+
+/** The OAuth error and its description for a grant type or `audience` the fake platform does not offer. */
+function refusalOf(form: URLSearchParams): readonly [string, string] | undefined {
+  const grantType = form.get("grant_type");
+  if (grantType !== "client_credentials" && grantType !== TOKEN_EXCHANGE) {
+    return ["unsupported_grant_type", "only client_credentials and token exchange are offered here"];
+  }
+  if (!RECEIVERS.includes(form.get("audience") ?? PLATFORM)) {
+    return ["invalid_target", "the fake platform knows no other receiver than platform and gateway"];
+  }
+  return undefined;
+}
+
+/** Answers `200` with a JWT of `claims` for `audience`. */
+async function answerToken(
+  input: IFakeRequest,
+  token: {
+    readonly audience: string;
+    readonly claims: Readonly<Record<string, unknown>>;
+    readonly isExchange: boolean;
+  },
+): Promise<void> {
+  const { state } = input;
+  const accessToken = await state.signer.sign({
+    claims: { iss: state.issuer, aud: token.audience, client_id: state.manifest.slug, ...token.claims },
     type: "at+jwt",
     lifetimeSeconds: CREDENTIAL_SECONDS,
   });
-  sendJson(response, {
+  sendJson(input.response, {
     status: 200,
     contentType: "application/json",
     headers: NO_STORE,
     body: {
-      access_token: token,
+      access_token: accessToken,
       token_type: "Bearer",
       expires_in: CREDENTIAL_SECONDS,
-      ...(grantType === TOKEN_EXCHANGE
-        ? { issued_token_type: "urn:ietf:params:oauth:token-type:access_token" }
-        : {}),
+      ...(token.isExchange ? { issued_token_type: "urn:ietf:params:oauth:token-type:access_token" } : {}),
     },
   });
-  return ok(undefined);
 }
 
 /** `sub` and `tenantId` of the product's JWT for itself, or the OAuth error. */
@@ -139,16 +155,25 @@ async function exchangedClaims(
   state: IFakePlatformState,
   form: URLSearchParams,
 ): Promise<Readonly<Record<string, unknown>> | "invalid_grant" | "invalid_target"> {
-  const subjectToken = form.get("subject_token");
-  if (subjectToken === null || !SUBJECT_TOKEN_TYPES.includes(form.get("subject_token_type") ?? "")) {
-    return "invalid_grant";
-  }
-  const subject = await state.signer.verify(subjectToken, state.manifest.slug);
-  const principal = subject?.sub === undefined ? undefined : state.principals.get(subject.sub);
-  if (principal === undefined || subject?.["tenantId"] !== principal.tenantId) return "invalid_grant";
+  const principal = await exchangedPrincipalOf(state, form);
+  if (principal === undefined) return "invalid_grant";
   const tenant = state.tenants.get(principal.tenantId);
   if (tenant === undefined || !hasEnabledProduct(tenant)) return "invalid_target";
   return { sub: principal.id, tenantId: principal.tenantId, act: { sub: state.manifest.slug } };
+}
+
+/** The principal of the `subject_token`, a JWT the product received, known in its `tenantId`; `undefined` otherwise. */
+async function exchangedPrincipalOf(
+  state: IFakePlatformState,
+  form: URLSearchParams,
+): Promise<IFakePrincipal | undefined> {
+  const subjectToken = form.get("subject_token");
+  if (subjectToken === null || !SUBJECT_TOKEN_TYPES.includes(form.get("subject_token_type") ?? "")) {
+    return undefined;
+  }
+  const subject = await state.signer.verify(subjectToken, state.manifest.slug);
+  const principal = subject?.sub === undefined ? undefined : state.principals.get(subject.sub);
+  return principal === undefined || subject?.["tenantId"] !== principal.tenantId ? undefined : principal;
 }
 
 /** Answers `400` with an OAuth error. */
@@ -159,28 +184,4 @@ function refuse(response: IFakeRequest["response"], error: string, description: 
     headers: NO_STORE,
     body: { error, error_description: description },
   });
-}
-
-/** The client id and secret of `client_secret_basic` (RFC 6749 §2.3.1), form-decoded. */
-function clientOf(header: string | undefined): { id: string; secret: string } | undefined {
-  const encoded = BASIC_PATTERN.exec(header ?? "")?.[1];
-  if (encoded === undefined) return undefined;
-  const decoded = Buffer.from(encoded, "base64").toString("utf8");
-  const separator = decoded.indexOf(":");
-  if (separator === -1) return undefined;
-  const id = attemptSync(() => formDecode(decoded.slice(0, separator)));
-  const secret = attemptSync(() => formDecode(decoded.slice(separator + 1)));
-  return id.isOk && secret.isOk ? { id: id.value, secret: secret.value } : undefined;
-}
-
-/** Decodes `application/x-www-form-urlencoded`. */
-function formDecode(value: string): string {
-  return decodeURIComponent(value.replaceAll("+", " "));
-}
-
-/** Compares secrets in constant time. */
-function sameSecret(given: string, expected: string): boolean {
-  const left = Buffer.from(given);
-  const right = Buffer.from(expected);
-  return left.length === right.length && timingSafeEqual(left, right);
 }

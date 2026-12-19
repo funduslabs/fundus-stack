@@ -1,5 +1,6 @@
 import { ok } from "node:assert/strict";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
+import { fieldOf } from "./fieldOf.ts";
 import { requireLastExchange } from "./requireLastExchange.ts";
 
 /**
@@ -10,7 +11,7 @@ import { requireLastExchange } from "./requireLastExchange.ts";
  * @returns The ids as strings; throws when the response is no collection document.
  */
 export function listedIdsOf(world: IExchangeWorld): string[] {
-  const data = (requireLastExchange(world).response.json as { readonly data?: unknown } | undefined)?.data;
+  const data = fieldOf(requireLastExchange(world).response.json, "data");
   ok(Array.isArray(data), "The response is no collection document.");
-  return data.map((resource) => String((resource as { readonly id?: unknown }).id));
+  return data.map((resource: unknown) => String(fieldOf(resource, "id")));
 }

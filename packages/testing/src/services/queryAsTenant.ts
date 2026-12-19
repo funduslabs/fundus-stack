@@ -15,10 +15,12 @@ export async function queryAsTenant<TValue>(
   input: IQueryAsTenantArgs,
   work: (transaction: TransactionSql) => Promise<TValue>,
 ): Promise<TValue> {
-  return useDatabase(input.url, (sql: Sql) =>
+  // The value is wrapped, so `sql.begin` returns it as it is and its type stays TValue.
+  const committed = await useDatabase(input.url, (sql: Sql) =>
     sql.begin(async (transaction) => {
       await transaction`select set_config('app.tenant_id', ${input.tenantId}, true)`;
-      return work(transaction);
+      return { value: await work(transaction) };
     }),
-  ) as Promise<TValue>;
+  );
+  return committed.value;
 }

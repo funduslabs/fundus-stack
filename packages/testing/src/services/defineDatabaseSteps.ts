@@ -11,6 +11,7 @@ import { readTablePolicies } from "./readTablePolicies.ts";
 import { tenantTablesOf } from "./tenantTablesOf.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { requireOption } from "./requireOption.ts";
+import { assertApplicationRoleConfined } from "./assertApplicationRoleConfined.ts";
 
 /**
  * Registers the steps of the data isolation feature, inspected on the
@@ -23,6 +24,14 @@ import { requireOption } from "./requireOption.ts";
  * @param options - The service's settings; `database` names the schema and roles to inspect.
  */
 export function defineDatabaseSteps(options: IContractSteps): void {
+  defineRoleSteps(options);
+  defineSecuritySteps(options);
+  defineKeySteps(options);
+  defineVisibilitySteps(options);
+}
+
+/** The steps on the application role and the `tenant_id` columns. */
+function defineRoleSteps(options: IContractSteps): void {
   /** The `database` option, for the steps to call for their scenario. */
   const databaseOption = requireOption(options.database, "database");
 
@@ -30,32 +39,7 @@ export function defineDatabaseSteps(options: IContractSteps): void {
     "the application role is no superuser, cannot bypass row-level security and owns no table",
     async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
-      const database = databaseOption.value(this);
-      const role = decodeURIComponent(new URL(database.applicationUrl).username);
-      const roles = await useDatabase(
-        database.url,
-        (sql) =>
-          sql<{ name: string; isSuperuser: boolean; canBypassRls: boolean; ownedTables: number }[]>`
-            select r.rolname as name, r.rolsuper as "isSuperuser", r.rolbypassrls as "canBypassRls",
-              (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                where n.nspname = ${database.schema} and c.relkind in ('r', 'p') and c.relowner = r.oid) as "ownedTables"
-            from pg_roles r
-            where r.rolname = ${role} or pg_has_role(${role}, r.oid, 'MEMBER')`,
-      );
-      ok(
-        roles.some((found) => found.name === role),
-        `The application role ${role} does not exist.`,
-      );
-      const wrong = roles
-        .filter((found) => found.isSuperuser || found.canBypassRls || found.ownedTables > 0)
-        .map(
-          (found) =>
-            `${found.name}${found.name === role ? "" : ` (granted to ${role})`}: superuser ${found.isSuperuser}, BYPASSRLS ${found.canBypassRls}, owns ${found.ownedTables} tables`,
-        );
-      ok(
-        wrong.length === 0,
-        `The application role can get around row-level security:\n  ${wrong.join("\n  ")}`,
-      );
+      await assertApplicationRoleConfined(databaseOption.value(this));
     },
   );
 
@@ -69,6 +53,12 @@ export function defineDatabaseSteps(options: IContractSteps): void {
       ok(missing.length === 0, `Tables without tenant_id: ${missing.join(", ")}`);
     },
   );
+}
+
+/** The steps on row-level security and the policies of the tenant tables. */
+function defineSecuritySteps(options: IContractSteps): void {
+  /** The `database` option, for the steps to call for their scenario. */
+  const databaseOption = requireOption(options.database, "database");
 
   Then("every tenant table forces row-level security with a policy", async function (this: IExchangeWorld) {
     if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
@@ -90,6 +80,12 @@ export function defineDatabaseSteps(options: IContractSteps): void {
       ok(problems.length === 0, `Policies that let rows through:\n  ${problems.join("\n  ")}`);
     },
   );
+}
+
+/** The steps on the primary, unique and foreign keys of the tenant tables. */
+function defineKeySteps(options: IContractSteps): void {
+  /** The `database` option, for the steps to call for their scenario. */
+  const databaseOption = requireOption(options.database, "database");
 
   Then(
     "every primary and unique key of a tenant table is composite and starts with tenant_id",
@@ -124,6 +120,12 @@ export function defineDatabaseSteps(options: IContractSteps): void {
       .map((key) => `${key.table}.${key.name}`);
     ok(wrong.length === 0, `Foreign keys that do not join on tenant_id: ${wrong.join(", ")}`);
   });
+}
+
+/** The steps on the rows the application role sees in and outside a tenant transaction. */
+function defineVisibilitySteps(options: IContractSteps): void {
+  /** The `database` option, for the steps to call for their scenario. */
+  const databaseOption = requireOption(options.database, "database");
 
   Then(
     "a transaction of another tenant sees no row of any tenant table",
@@ -135,9 +137,7 @@ export function defineDatabaseSteps(options: IContractSteps): void {
         { url: database.applicationUrl, tenantId: createUuidV7() },
         (transaction) => countVisibleRows(transaction, database.schema, tables),
       );
-      const seen = [...counts]
-        .filter(([, count]) => count > 0)
-        .map(([table, count]) => `${table} (${count})`);
+      const seen = seenRowsOf(counts);
       ok(seen.length === 0, `A transaction of an unknown tenant sees rows of: ${seen.join(", ")}`);
     },
   );
@@ -151,13 +151,16 @@ export function defineDatabaseSteps(options: IContractSteps): void {
       const counts = await useDatabase(database.applicationUrl, (sql) =>
         countVisibleRows(sql, database.schema, tables),
       );
-      const seen = [...counts]
-        .filter(([, count]) => count > 0)
-        .map(([table, count]) => `${table} (${count})`);
+      const seen = seenRowsOf(counts);
       ok(
         seen.length === 0,
         `Outside a tenant transaction the application role sees rows of: ${seen.join(", ")}`,
       );
     },
   );
+}
+
+/** The tables with visible rows, each with the number of its rows. */
+function seenRowsOf(counts: ReadonlyMap<string, number>): string[] {
+  return [...counts].filter(([, count]) => count > 0).map(([table, count]) => `${table} (${count})`);
 }

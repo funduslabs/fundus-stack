@@ -14,5 +14,5 @@ export function readApiCalls(directory: string): readonly IApiCall[] {
     .filter((file) => file.endsWith(".ndjson"))
     .flatMap((file) => readFileSync(join(directory, file), "utf8").split("\n"))
     .filter((line) => line !== "")
-    .map((line) => JSON.parse(line) as IApiCall);
+    .map((line): IApiCall => JSON.parse(line));
 }
