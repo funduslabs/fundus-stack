@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { err, ok } from "@fundusstack/core";
 import {
   checkDocumentId,
   computeEtag,
   createResourceDocument,
   createResourceResult,
+  filterListRows,
+  type IListPage,
   type IListRowsRequest,
+  type IReadListPageArgs,
+  type IRequestError,
   pageRowsInMemory,
   parseFieldsets,
   parseFilters,
@@ -30,14 +35,21 @@ const ROWS: readonly Row[] = [
 /** The value of a sort field of a row. */
 const valueOf = (row: Row, field: string): string => (field === "name" ? row.name : row.id);
 
-/** Reads one page of `ROWS` by name, two rows at a time. */
-function readPage(query: Record<string, string | undefined>) {
+/** Reads the rows of `ROWS` a request asks for. */
+const readRowsInMemory = async (request: IListRowsRequest) =>
+  pageRowsInMemory({ rows: ROWS, request, valueOf });
+
+/** Reads one page of `ROWS` by name, two rows at a time, with the rows of `readRows`. */
+function readPage(
+  query: Record<string, string | undefined>,
+  readRows: IReadListPageArgs<Row>["readRows"] = readRowsInMemory,
+) {
   return readListPage<Row>({
     query: { ...query, "page[size]": 2 },
     sortable: ["name"],
     defaultSort: [{ field: "name", direction: "ascending" }],
     timestampFields: [],
-    readRows: async (request: IListRowsRequest) => pageRowsInMemory({ rows: ROWS, request, valueOf }),
+    readRows,
     valueOf,
   });
 }
@@ -163,6 +175,97 @@ describe("keyset pages", () => {
     await expect(readPage({ "page[after]": nextCursor, "page[before]": nextCursor })).resolves.toMatchObject({
       isOk: false,
       error: { code: "invalid_request", source: { parameter: "page[before]" } },
+    });
+  });
+});
+
+/** Names of the rows the check of the filtered lists leaves out. */
+const LEFT_OUT: readonly string[] = ["alpha", "charlie"];
+
+/** The check of the filtered lists: keeps every row but those of `LEFT_OUT`. */
+const isKept = async (rows: readonly Row[]) => ok(rows.map((row) => !LEFT_OUT.includes(row.name)));
+
+/** Every page of the list, following `page[after]`, as the names of each page. */
+async function namesOfEveryPage(
+  readRows: IReadListPageArgs<Row>["readRows"],
+  query: Record<string, string | undefined> = {},
+) {
+  const pages: string[][] = [];
+  let after: string | undefined;
+  do {
+    const page: IListPage<Row> = await readPage({ ...query, "page[after]": after }, readRows).then((read) => {
+      if (!read.isOk) throw new Error(read.error.detail);
+      return read.value;
+    });
+    pages.push(page.rows.map((row) => row.name));
+    after = page.nextCursor;
+  } while (after !== undefined);
+  return pages;
+}
+
+/** Reads the rows of `ROWS` the check keeps. */
+const readKeptRows = (request: IListRowsRequest) =>
+  filterListRows({ request, readRows: readRowsInMemory, isKept, valueOf });
+
+/** Reads the rows of `ROWS` with a check that always fails. */
+const readRowsFailing = (request: IListRowsRequest) =>
+  filterListRows({
+    request,
+    readRows: readRowsInMemory,
+    isKept: async () => err<IRequestError>({ code: "unavailable", detail: "SpiceDB is down." }),
+    valueOf,
+  });
+
+describe("readKeptRows keyset pages", () => {
+  it("returns the same pages as a list of only the kept rows", async () => {
+    const kept = ROWS.filter((row) => !LEFT_OUT.includes(row.name));
+    const named = async (request: IListRowsRequest) => pageRowsInMemory({ rows: kept, request, valueOf });
+    expect(await namesOfEveryPage(readKeptRows)).toEqual([["bravo", "delta"], ["echo"]]);
+    expect(await namesOfEveryPage(readKeptRows)).toEqual(await namesOfEveryPage(named));
+    expect(await namesOfEveryPage(readKeptRows, { sort: "-name" })).toEqual(
+      await namesOfEveryPage(named, { sort: "-name" }),
+    );
+  });
+
+  it("pages back over rows the check leaves out", async () => {
+    const first = await readPage({}, readKeptRows);
+    if (!first.isOk) throw new Error(first.error.detail);
+    const second = await readPage({ "page[after]": first.value.nextCursor }, readKeptRows);
+    if (!second.isOk) throw new Error(second.error.detail);
+    const back = await readPage({ "page[before]": second.value.previousCursor }, readKeptRows);
+    expect(back).toMatchObject({ isOk: true, value: { rows: [{ name: "bravo" }, { name: "delta" }] } });
+  });
+
+  it("reads larger chunks, up to the most, when the check keeps too few rows", async () => {
+    const requests: IListRowsRequest[] = [];
+    const rows = await filterListRows({
+      request: {
+        sort: [
+          { field: "name", direction: "ascending" },
+          { field: "id", direction: "ascending" },
+        ],
+        limit: 2,
+      },
+      readRows: async (request) => {
+        requests.push(request);
+        return pageRowsInMemory({ rows: ROWS, request, valueOf });
+      },
+      isKept: async (read) => ok(read.map((row) => row.name === "echo")),
+      valueOf,
+      maxChunkSize: 3,
+    });
+    expect(rows).toEqual({ isOk: true, value: [{ id: "e", name: "echo" }] });
+    expect(requests.map(({ cursor, limit }) => ({ cursor, limit }))).toEqual([
+      { cursor: undefined, limit: 2 },
+      { cursor: ["bravo", "d"], limit: 3 },
+      { cursor: ["echo", "e"], limit: 3 },
+    ]);
+  });
+
+  it("fails the page with the error of the check", async () => {
+    await expect(readPage({}, readRowsFailing)).resolves.toEqual({
+      isOk: false,
+      error: { code: "unavailable", detail: "SpiceDB is down." },
     });
   });
 });

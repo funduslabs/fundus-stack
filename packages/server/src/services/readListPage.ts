@@ -16,7 +16,7 @@ import { readCursorValues } from "./readCursorValues.ts";
  * the rows with the cursors of the next and previous page.
  *
  * @param input - The query, the sortable fields, the page size limits and the function that reads rows.
- * @returns The page with its cursors, or `invalid_request` (`400`) for a bad `sort`, `page[…]` or cursor.
+ * @returns The page with its cursors, `invalid_request` (`400`) for a bad `sort`, `page[…]` or cursor, or the error of `readRows`.
  */
 export async function readListPage<TRow>(
   input: IReadListPageArgs<TRow>,
@@ -37,8 +37,10 @@ export async function readListPage<TRow>(
     ...(cursor.value === undefined ? {} : { cursor: cursor.value }),
     limit: page.size + 1,
   });
+  if ("isOk" in read && !read.isOk) return read;
+  const rows = "isOk" in read ? read.value : read;
   return ok(
-    listPageOf(read, page, (row) => encodeCursor(sort.map((field) => input.valueOf(row, field.field)))),
+    listPageOf(rows, page, (row) => encodeCursor(sort.map((field) => input.valueOf(row, field.field)))),
   );
 }
 

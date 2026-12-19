@@ -154,6 +154,46 @@ describe("lookupResources", () => {
     });
     expect(ids).toEqual({ isOk: true, value: ["tem_1"] });
   });
+
+  it("reads a limit above 1000 along SpiceDB's cursor", async () => {
+    const sent: unknown[] = [];
+    server.use(
+      http.post(`${SPICEDB_URL}/v1/permissions/resources`, async ({ request }) => {
+        const body = (await request.json()) as { readonly optionalLimit: number };
+        sent.push(body);
+        const lines = Array.from({ length: body.optionalLimit }, (_, index) =>
+          JSON.stringify({
+            result: {
+              resourceObjectId: `tem_${sent.length}_${index}`,
+              permissionship: "LOOKUP_PERMISSIONSHIP_HAS_PERMISSION",
+              afterResultCursor: { token: `cursor_${sent.length}` },
+            },
+          }),
+        );
+        return new HttpResponse(lines.join("\n"), { status: 200 });
+      }),
+    );
+    const ids = await lookupResources(context, {
+      resourceType: "team",
+      permission: "view",
+      subject: { type: "user", id: "usr_1" },
+      limit: 1001,
+    });
+    expect(ids.isOk && ids.value.length).toBe(1001);
+    expect(sent).toMatchObject([
+      { optionalLimit: 1000 },
+      { optionalLimit: 1, optionalCursor: { token: "cursor_1" } },
+    ]);
+  });
+
+  it("asks SpiceDB for at most the limit, and for all without one", async () => {
+    const sent = answerWith(200, "");
+    const subject = { type: "user", id: "usr_1" } as const;
+    await lookupResources(context, { resourceType: "team", permission: "view", subject, limit: 3 });
+    await lookupResources(context, { resourceType: "team", permission: "view", subject });
+    expect(sent[0]?.body).toMatchObject({ optionalLimit: 3 });
+    expect(sent[1]?.body).not.toHaveProperty("optionalLimit");
+  });
 });
 
 describe("isSpiceDbInvalidArgument", () => {

@@ -20,6 +20,7 @@ import { oauthConfigSchema } from "./oauthConfigSchema.ts";
 import { sessionsConfigSchema } from "./sessionsConfigSchema.ts";
 import { rateLimitsConfigSchema } from "./rateLimitsConfigSchema.ts";
 import { durationsConfigSchema } from "./durationsConfigSchema.ts";
+import { listsConfigSchema } from "./listsConfigSchema.ts";
 
 /**
  * The keys of the `platform` section of `fundus.config.yaml`. Every key
@@ -139,6 +140,8 @@ const platformSettingsSchema = z.object({
   rateLimits: rateLimitsConfigSchema,
   /** Lifetimes and intervals; short in the test configuration. */
   durations: durationsConfigSchema,
+  /** How permission-filtered lists find the visible rows: `LookupResources` up to `lookupLimit`, else a bulk check. */
+  lists: listsConfigSchema,
 });
 
 /**

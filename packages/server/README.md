@@ -292,6 +292,16 @@ the service, as JSON:API documents with `Cache-Control: no-store` and the
 `checkDocumentId`, `jsonApiMediaType`, `readCookie`, `serializeCookie`,
 `readBearerToken`, `formatTraceparent`.
 
+`readListPage` reads a keyset page through `readRows`, which may return a
+result when reading can fail. `filterListRows` is such a `readRows` for a
+list whose visible rows cannot be named up front, e.g. a tenant-filtered
+page plus a bulk permission check: it reads chunks along the cursor, each
+after the last row read, keeps the rows `isKept` lets through, and stops
+once the page is full or no rows are left. The first chunk is the size of
+the request; each further one doubles, up to `maxChunkSize` (1000). Rows it
+leaves out are skipped the same way on every page, so the pages stay
+complete and stable.
+
 ## Streaming
 
 `limitIdleTime(stream, { idleTimeoutMs })` relays a byte stream (a proxied

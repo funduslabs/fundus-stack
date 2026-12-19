@@ -2,8 +2,12 @@
  * The filters of `GET /organization/users`; an empty list matches all.
  */
 export interface IUserFilters {
-  /** Ids the principal may see (SpiceDB); only these are read. */
-  readonly visibleIds: readonly string[];
+  /**
+   * Ids the principal may see (SpiceDB `LookupResources`); only these are
+   * read. `undefined` reads every row of the tenant, which the caller then
+   * checks in bulk.
+   */
+  readonly visibleIds: readonly string[] | undefined;
   /** `filter[id]`. */
   readonly ids: readonly string[];
   /** `filter[status]`. */

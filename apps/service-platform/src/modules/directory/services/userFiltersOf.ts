@@ -6,12 +6,12 @@ import type { IUserFilters } from "../interfaces/IUserFilters.ts";
  * holding one of the roles directly).
  *
  * @param filters - The values of each `filter[…]` parameter, by name.
- * @param visibleIds - The ids of the users the principal may see.
+ * @param visibleIds - The ids of the users the principal may see, or `undefined` for every one of the tenant.
  * @returns The filters, with the addresses in lower case.
  */
 export function userFiltersOf(
   filters: Readonly<Record<string, readonly string[]>>,
-  visibleIds: readonly string[],
+  visibleIds: readonly string[] | undefined,
 ): IUserFilters {
   return {
     visibleIds,

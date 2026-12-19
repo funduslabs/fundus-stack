@@ -14,11 +14,11 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
  * filters, in the sort order, starting after the cursor (keyset pagination).
  *
  * @param transaction - The transaction whose tenant is read.
- * @param input - The ids the caller may see, the filters, sort order, cursor and page size.
+ * @param input - The ids the caller may see (all when `undefined`), the filters, sort order, cursor and page size.
  * @returns At most `limit` teams; empty when the caller sees none.
  */
 export async function listTeamRows(transaction: ITenantTransaction, input: ITeamListQuery): Promise<ITeam[]> {
-  if (input.visibleIds.length === 0) return [];
+  if (input.visibleIds?.length === 0) return [];
   const { after, orderBy } = sortConditionsOf(input, teamSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
@@ -26,7 +26,7 @@ export async function listTeamRows(transaction: ITenantTransaction, input: ITeam
     .where(
       and(
         eq(directoryTeam.tenantId, transaction.tenantId),
-        inArray(directoryTeam.id, [...input.visibleIds]),
+        input.visibleIds === undefined ? undefined : inArray(directoryTeam.id, [...input.visibleIds]),
         ...filterConditions(input),
         after,
       ),
