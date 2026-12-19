@@ -257,7 +257,10 @@ Every scenario starts with `Given the service is ready for the contract
 tests`, which runs the `prepare` option (e.g. creating the tenant whose
 host `hostOf` names). The operations come from the `/_openapi.json` the run
 saved (`saveOpenApiDocument`); the requests are recorded with
-`recordApiCall` like the service's own.
+`recordApiCall` like the service's own. With `requestHeaders`, every request carries
+the headers it returns besides its own, computed for each request: a service
+behind a gateway that limits requests per client address passes an
+`X-Forwarded-For` of its own for each one.
 
 **Deletion**. A service that keeps data of a tenant runs `deletion`. It
 subscribes to the two events and handles them with `handleDeletionEvent` of

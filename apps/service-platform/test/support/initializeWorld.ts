@@ -51,6 +51,7 @@ export function initializeWorld(
   world.hostServers = [];
   world.mailServers = [];
   delete world.servicePort;
+  world.gatewayPorts = [];
   delete world.startFailure;
   delete world.installationConfigFile;
   delete world.lastCommand;

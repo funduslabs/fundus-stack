@@ -5,7 +5,8 @@ import type { IContractRequest } from "../interfaces/IContractRequest.ts";
 import { operationOf } from "./operationOf.ts";
 
 /**
- * Sends one request of a contract step to the service, records it for the
+ * Sends one request of a contract step to the service, with the headers of
+ * `options.requestHeaders` under its own, records it for the
  * API coverage gate when the service passed a recorder, and adds the
  * exchange, with the operation it addressed, to the scenario's exchanges.
  * Fails when the saved OpenAPI document cannot be read (`operationOf`).
@@ -17,7 +18,7 @@ export async function sendContractRequest(
   input: IContractRequest,
 ): Promise<IResult<IHttpExchange, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
-  const headers = input.headers ?? {};
+  const headers = { ...options.requestHeaders?.(), ...input.headers };
   const response = await sendHttpRequest({
     port: options.service(world).port,
     host: input.host,

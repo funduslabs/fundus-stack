@@ -14,6 +14,9 @@ const forwardingDurationSchema = z
   .min(1, "Must be at least 1ms.")
   .max(240_000, "Must be at most 4m.");
 
+/** Requests per window of a rate limit. */
+const rateLimitSchema = z.number().int().positive();
+
 /**
  * zod schema of the `gateway` section of `fundus.config.yaml`. Only
  * `platformUrl`, `appPlatformUrl` and `wayOut` are required; with `tls` both URLs must be `https:`.
@@ -46,6 +49,35 @@ export const gatewayConfigSchema = z
         trustedProxies: z.array(z.string().min(1)).default([]),
       })
       .prefault({}),
+    /**
+     * Requests per window (`durations.rateLimitWindow`) that the gateway
+     * forwards to a service, counted in `valkey` for every replica together.
+     * A caller the gateway authenticated counts per tenant and per credential
+     * (session or token); every other request, the sign-in and the token
+     * endpoint among them, per client address. Each service has counters of
+     * its own.
+     */
+    rateLimits: z
+      .object({
+        /** Per tenant. */
+        perTenant: rateLimitSchema.default(6000),
+        /** Per credential: a session, an access token or a service account's token. */
+        perCredential: rateLimitSchema.default(600),
+        /** Per client address, for requests without a credential that authenticates anybody. */
+        perClient: rateLimitSchema.default(600),
+        /** Other limits for single services, by slug (`platform`, a product or `x-<name>`). */
+        services: z
+          .record(
+            z.string().regex(/^[a-z][a-z0-9-]*$/u, "Must be the slug of a service."),
+            z.object({
+              perTenant: rateLimitSchema.optional(),
+              perCredential: rateLimitSchema.optional(),
+              perClient: rateLimitSchema.optional(),
+            }),
+          )
+          .default({}),
+      })
+      .prefault({}),
     /** Traces and metrics. */
     telemetry: telemetryConfigSchema,
     durations: z
@@ -74,6 +106,8 @@ export const gatewayConfigSchema = z
          * `0ms` asks on every request.
          */
         tenantCache: durationSchema.prefault("5s"),
+        /** The window in which `rateLimits` are counted. */
+        rateLimitWindow: durationSchema.pipe(z.number().min(1_000, "Must be at least 1s.")).prefault("1m"),
         /** How long `service-platform` may take to answer a readiness check. */
         readinessTimeout: durationSchema.prefault("2s"),
       })

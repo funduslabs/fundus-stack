@@ -8,6 +8,8 @@ export interface IGrantedAdmission {
   readonly path: string;
   /** The receiver's JWT the gateway got by token exchange, to send as bearer token. */
   readonly token: string;
+  /** The hash of the client's credential that the gateway exchanged for the JWT. */
+  readonly credentialHash: string;
   /**
    * For a customer service or a gateway route: the tenant, and the
    * authority of the server certificate; a gateway route without one

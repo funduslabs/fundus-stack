@@ -24,7 +24,9 @@ replicaCount: 2
 # sets itself (the addresses of the platform and app-platform, Valkey, mutual
 # TLS, the way out and the durations below), so any key of the gateway's schema can be set or
 # overridden here, e.g. `http.trustedProxies` with the addresses of the
-# Ingress controller. Never put secrets here.
+# Ingress controller, or the rate limits (`rateLimits.perTenant`,
+# `perCredential`, `perClient`, `services.<slug>`; README of service-gateway).
+# Never put secrets here.
 config:
   gateway: {}
 

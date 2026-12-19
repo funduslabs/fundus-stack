@@ -24,6 +24,28 @@ export const FORWARD_TIMEOUT_MS = 10_000;
 export const EVENT_STREAM_IDLE_TIMEOUT_MS = 5000;
 
 /**
+ * The gateway's `rateLimits` in the tests, per `TEST_RATE_LIMIT_WINDOW`.
+ * Every scenario has tenants and principals of its own, and every test
+ * client an address of its own, but the harness operator's session serves
+ * every scenario of a worker, about 200 requests a minute on a busy run,
+ * so the limit per credential leaves it three times that; `wiki` has a
+ * small one for the scenario that uses it up.
+ */
+export const TEST_RATE_LIMITS = {
+  perTenant: 2000,
+  perCredential: 200,
+  perClient: 20,
+  services: { wiki: { perCredential: 3 } },
+} as const;
+
+/**
+ * The gateway's `durations.rateLimitWindow` in the tests: short, so that the
+ * limit per credential stays small enough for a scenario to use it up, and
+ * long enough that the request after it still falls into the same window.
+ */
+export const TEST_RATE_LIMIT_WINDOW = "20s";
+
+/**
  * Starts a container of the run's image of `service-gateway` on the run's
  * network in front of the platform, on the public port of the run, and
  * waits until it is live. Every request of the scenarios goes through it,
@@ -56,6 +78,10 @@ export async function startGateway(input: {
   readonly network: StartedNetwork;
   /** Name of the container and its files; `gateway` when absent. */
   readonly name?: string;
+  /** The `rateLimits` section of the gateway; `TEST_RATE_LIMITS` when absent. */
+  readonly rateLimits?: Readonly<Record<string, unknown>>;
+  /** Its `durations.rateLimitWindow`; `TEST_RATE_LIMIT_WINDOW` when absent. */
+  readonly rateLimitWindow?: string;
 }): Promise<IServiceContainer> {
   const name = input.name ?? "gateway";
   const wayOut = input.wayOut ?? testWayOut({ port: await findFreePort() });
@@ -71,6 +97,7 @@ export async function startGateway(input: {
         wayOut,
         valkey: { url: input.valkeyUrl },
         http: { trustedProxies: [...input.trustedNetworks, "127.0.0.1", "::1"] },
+        rateLimits: input.rateLimits ?? TEST_RATE_LIMITS,
         durations: {
           forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`,
           forwardIdleTimeout: "1s",
@@ -78,6 +105,7 @@ export async function startGateway(input: {
           revocationCheck: "500ms",
           // Scenarios suspend, reactivate and create tenants and expect the next request to see it.
           tenantCache: "0ms",
+          rateLimitWindow: input.rateLimitWindow ?? TEST_RATE_LIMIT_WINDOW,
         },
         telemetry: {
           otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },

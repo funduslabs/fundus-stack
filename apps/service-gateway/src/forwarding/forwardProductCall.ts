@@ -16,6 +16,7 @@ import { versionOf } from "./versionOf.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
 import { useTenantTransport } from "../clients/useTenantTransport.ts";
+import { forwardWithinRateLimits } from "../rateLimits/forwardWithinRateLimits.ts";
 
 /**
  * `/api/<slug>/v1/proxy/<target>`: a gateway route of a service to a target
@@ -40,6 +41,10 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
  * guard allows. A route goes to its target the same way
  * (`forwardThroughRoute`); one that does not exist or is off is `404`.
  *
+ * The call counts against the rate limits of the service
+ * (`forwardWithinRateLimits`): per tenant and per credential once admitted,
+ * else per client address.
+ *
  * For the access log it records the OpenAPI document of a product, and the
  * tenant of the caller; none for a customer service or a route, whose server
  * a tenant entered.
@@ -53,11 +58,26 @@ export async function forwardProductCall(input: IForwardProductCallArgs): Promis
   if (target !== undefined && !ROUTE_TARGET.test(target)) throw notFound(event.url.pathname);
   const receiver = target === undefined ? service : `${service}/${target}`;
   const admission = await admitProductCall({ fields, rawPath, receiver });
-  if (!admission.isGranted) return admission.answer;
+  if (!admission.isGranted) {
+    const answer = admission.answer;
+    return forwardWithinRateLimits(
+      { service, caller: { clientAddress: fields.clientAddress } },
+      async () => answer,
+    );
+  }
   const caller = callerOfToken(admission.token);
   fields.identifyCaller(caller);
-  if (target !== undefined) return throughRoute(input, admission, caller);
-  return toProduct(input, admission, caller);
+  const limited = {
+    service,
+    caller: {
+      credentialHash: admission.credentialHash,
+      ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+    },
+  };
+  if (target !== undefined) {
+    return forwardWithinRateLimits(limited, () => throughRoute(input, admission, caller));
+  }
+  return forwardWithinRateLimits(limited, () => toProduct(input, admission, caller));
 }
 
 /** A call through a gateway route, recorded with the route's path for the access log. */

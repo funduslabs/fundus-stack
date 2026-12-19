@@ -19,6 +19,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                |
 
 A write with a session cookie whose `Origin` is not the requested host is `403` `forbidden`, before anything else (policy § 9.4 (2)).
+Every request it forwards counts against the [rate limits](#rate-limits) of its caller.
 Every request but its own gets one entry in the [access log](#access-log).
 
 ## Addresses
@@ -293,6 +294,34 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
 `durations.forwardTimeout` limits how long a call may stand still before the answer begins (an upload that moves does
 not), `durations.forwardIdleTimeout` the silence of a streamed answer.
 
+## Rate limits
+
+The gateway counts every request it forwards to a service (note "API gateway", Responsibilities): an operation of the
+platform, a call to a product, a customer service or a gateway route. It does not count its own `/health/*` and
+`/version`, the host page, the files of modules and requests it refuses before it knows the service (an unknown host,
+a suspended tenant). It counts per window of `durations.rateLimitWindow` (1 minute):
+
+| Caller                                                                                                                                                                                           | Limits                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| a session or token the gateway exchanged for a JWT (every operation of the platform that takes a JWT, every admitted call)                                                                       | `rateLimits.perTenant` per tenant (none for an operator) and `rateLimits.perCredential` per credential |
+| every other request: no credential, one that authenticates nobody, the sign-in, the token endpoint and the other operations of the authorisation server, a call the platform's admission refuses | `rateLimits.perClient` per client address                                                              |
+
+So users behind one company address do not share a limit once they are signed in. The limit of sign-ins per email
+address stays in `service-platform`, which knows the address. Every service has counters of its own, the platform
+(`platform`), each product, customer service (`x-<name>`) and gateway route by the slug of its service, and
+`rateLimits.services.<slug>` sets other limits for one of them. A credential is counted by its hash, never by itself.
+
+Every answer within the limits carries `RateLimit-Policy` with the limits that apply (`"tenant";q=6000;w=60,
+"credential";q=600;w=60`) and `RateLimit` with what is left of each and the seconds until its window ends
+(`"tenant";r=5999;t=60, "credential";r=599;t=60`, draft-ietf-httpapi-ratelimit-headers); an answer that brings its
+own `RateLimit`, such as the platform's `429` for too many sign-ins, keeps it. Beyond a limit the gateway answers
+`429` `rate_limited` with `Retry-After` and both headers itself (policy § 8.8 (4)), without forwarding the request.
+
+The counters live in the Valkey of `valkey.url`, so every replica counts against the same limits; a window starts with
+its first request and its key ends with it. A Valkey that does not answer counts nothing: the request goes on without
+the headers, and a warning is logged, so that the installation stays reachable. Without `valkey.url` every replica
+counts in its own memory.
+
 ## Latency
 
 A forwarded request to a local echo server (Node 24, one process each, keep-alive) took 0.12 ms at the median and 0.46 ms
@@ -308,7 +337,7 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | ----------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
 | `platformUrl`                       | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                                                    |
 | `appPlatformUrl`                    | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page))                          |
-| `valkey.url`                        | —       | The platform's Valkey; without it no exchanged JWT is cached                                                   |
+| `valkey.url`                        | —       | The platform's Valkey; without it no exchanged JWT is cached and every replica counts its own rate limits      |
 | `logLevel`                          | `info`  | Minimum level of the JSON log lines                                                                            |
 | `http.trustedProxies`               | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client                              |
 | `durations.forwardTimeout`          | `30s`   | Time for status and headers of an answer (at most `4m`)                                                        |
@@ -316,6 +345,11 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.eventStreamIdleTimeout`  | `75s`   | Silence that closes server-sent events (at most `4m`)                                                          |
 | `durations.revocationCheck`         | `5s`    | How often an event stream checks whether its credential is revoked                                             |
 | `durations.tenantCache`             | `5s`    | How long what a host is stays cached; `0ms` asks every time                                                    |
+| `durations.rateLimitWindow`         | `1m`    | The window of the [rate limits](#rate-limits) (at least `1s`)                                                  |
+| `rateLimits.perTenant`              | `6000`  | Requests per tenant, window and service                                                                        |
+| `rateLimits.perCredential`          | `600`   | Requests per session or token, window and service                                                              |
+| `rateLimits.perClient`              | `600`   | Requests without a credential that authenticates anybody, per client address, window and service               |
+| `rateLimits.services.<slug>`        | `{}`    | `perTenant`, `perCredential` and `perClient` of one service, over the ones above                               |
 | `durations.readinessTimeout`        | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check                                  |
 | `telemetry`                         | —       | OTLP export (off) and the Prometheus endpoint (`9464`; a taken port stops the start), as in `service-platform` |
 | `tls`                               | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                                             |

@@ -95,6 +95,8 @@ export interface PlatformWorld extends IWorld {
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */
   servicePort?: number;
+  /** The public ports of the gateways the scenario started in front of the shared platform, in order. */
+  gatewayPorts: number[];
   /** How the scenario reaches `servicePort` over mutual TLS; plain HTTP without. */
   serviceTls?: ServiceTls;
   /** The server of a customer service the scenario started. */
