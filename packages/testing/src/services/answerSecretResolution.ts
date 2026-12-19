@@ -12,7 +12,7 @@ export function answerSecretResolution(
   authorization: string | undefined,
   text: string,
   secrets: ReadonlyMap<string, string>,
-  resolutions: IFakeSecretResolution[],
+  recordResolution: (resolution: IFakeSecretResolution) => void,
 ): ISecretResolutionAnswer {
   const tenantId = tenantOf(authorization);
   if (tenantId === undefined) return errorOf(401, "unauthenticated", "No service token of a tenant.");
@@ -20,7 +20,7 @@ export function answerSecretResolution(
   if (reference === undefined) {
     return errorOf(400, "invalid_secret_reference", "The secret reference is malformed.");
   }
-  resolutions.push({ tenantId, reference });
+  recordResolution({ tenantId, reference });
   const secret = secrets.get(JSON.stringify([tenantId, reference]));
   if (secret === undefined) return errorOf(404, "secret_not_found", "No secret at this reference.");
   return { status: 200, body: { meta: { secret } } };

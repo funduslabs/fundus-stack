@@ -6,7 +6,7 @@ export interface IFakeSecretProvider {
   /** The setting a service gets as the address of its secret provider. */
   readonly address: string;
   /** Every reference asked for, in order. */
-  readonly resolutions: IFakeSecretResolution[];
+  readonly resolutions: readonly IFakeSecretResolution[];
   /** Adds or replaces a secret of a tenant. */
   setSecret(input: IRemoveSecretArgs & { readonly secret: string }): void;
   /** Removes a secret, so the reference is unknown. */

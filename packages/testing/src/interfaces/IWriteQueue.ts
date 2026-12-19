@@ -2,6 +2,6 @@
  * The queue of relationship writes of the fake platform.
  */
 export interface IWriteQueue {
-  /** Settles when the last queued write has finished. */
-  tail: Promise<void>;
+  /** Runs `work` once every write queued before it has finished. */
+  enqueue<TValue>(work: () => Promise<TValue>): Promise<TValue>;
 }

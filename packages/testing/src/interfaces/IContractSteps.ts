@@ -31,7 +31,7 @@ export interface IContractSteps {
    */
   readonly prepare?: (world: IExchangeWorld) => Promise<void>;
   /** The manifest the product serves; by default fetched from `/.well-known/fundus-manifest`. */
-  manifest?: (world: IExchangeWorld) => Promise<unknown>;
+  readonly manifest?: (world: IExchangeWorld) => Promise<unknown>;
   /** The service's PostgreSQL schema and roles, for the data isolation and module features. */
   readonly database?: (world: IExchangeWorld) => IContractDatabase;
   /**

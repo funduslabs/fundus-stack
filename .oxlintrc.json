@@ -493,27 +493,6 @@
         "fundus/names": "off",
         "fundus/types": "off"
       }
-    },
-    {
-      "files": [
-        "packages/testing/src/interfaces/IClaimedPorts.ts",
-        "packages/testing/src/interfaces/IContractState.ts",
-        "packages/testing/src/interfaces/IContractSteps.ts",
-        "packages/testing/src/interfaces/IDeletionState.ts",
-        "packages/testing/src/interfaces/IExchangeWorld.ts",
-        "packages/testing/src/interfaces/IFakeDeletion.ts",
-        "packages/testing/src/interfaces/IFakePlatform.ts",
-        "packages/testing/src/interfaces/IFakePlatformState.ts",
-        "packages/testing/src/interfaces/IFakeSecretProvider.ts",
-        "packages/testing/src/interfaces/IFakeTenant.ts",
-        "packages/testing/src/interfaces/IIdempotentWrite.ts",
-        "packages/testing/src/interfaces/IWriteQueue.ts",
-        "packages/testing/src/services/answerSecretResolution.ts",
-        "packages/testing/src/interfaces/IStartFakePlatformArgs.ts"
-      ],
-      "rules": {
-        "fundus/types": "off"
-      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]

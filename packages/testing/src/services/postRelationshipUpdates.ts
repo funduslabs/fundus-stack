@@ -90,7 +90,7 @@ export async function postRelationshipUpdates(input: IFakeRequest): Promise<IRes
     state.idempotentWrites.delete(storeKey);
     return written.value;
   }
-  write.zedToken = written.value.value;
-  sendRelationshipUpdates(input, { id, zedToken: write.zedToken });
+  state.idempotentWrites.set(storeKey, { ...write, zedToken: written.value.value });
+  sendRelationshipUpdates(input, { id, zedToken: written.value.value });
   return ok(undefined);
 }

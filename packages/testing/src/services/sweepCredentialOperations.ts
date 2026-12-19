@@ -1,7 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { readApiOperations } from "./readApiOperations.ts";
 import { concretePathOf } from "./concretePathOf.ts";
-import { contractStateOf } from "./contractStateOf.ts";
+import { writeContractState } from "./writeContractState.ts";
 import type { ISweepCredentialOperationsArgs } from "../interfaces/ISweepCredentialOperationsArgs.ts";
 import { sendContractRequest } from "./sendContractRequest.ts";
 
@@ -38,6 +38,6 @@ export async function sweepCredentialOperations(
     if (!exchange.isOk) return exchange;
     sweep.push(exchange.value);
   }
-  contractStateOf(world).sweep = sweep;
+  writeContractState(world, { sweep });
   return ok(undefined);
 }

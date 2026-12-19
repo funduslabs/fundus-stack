@@ -38,7 +38,7 @@ export async function startFakeSecretProvider(
         request.headers.authorization,
         Buffer.concat(chunks).toString("utf8"),
         secrets,
-        resolutions,
+        (resolution) => resolutions.push(resolution),
       );
       response
         .writeHead(answer.status, {

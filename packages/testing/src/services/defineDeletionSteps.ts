@@ -3,7 +3,7 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
 import type { IFakeDeletionEventType } from "../interfaces/IFakeDeletionEventType.ts";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
-import { contractStateOf } from "./contractStateOf.ts";
+import { writeContractState } from "./writeContractState.ts";
 import { countTenantData } from "./countTenantData.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import type { IDeletionState } from "../interfaces/IDeletionState.ts";
@@ -22,6 +22,11 @@ function stateOf(world: IExchangeWorld): IDeletionState {
   const state = useDeletionStates().get(world);
   ok(state, "The service holds no data yet; a Given step must come first.");
   return state;
+}
+
+/** Replaces the state of a world's scenario with a copy that holds the event the service was sent. */
+function writeDelivered(world: IExchangeWorld, delivered: NonNullable<IDeletionState["delivered"]>): void {
+  useDeletionStates().set(world, { ...stateOf(world), delivered });
 }
 
 /** The tenant of the organisation a step names, `first` or `second`. */
@@ -57,7 +62,7 @@ export function defineDeletionSteps(options: IContractSteps): void {
       signature: "valid",
     });
     ok(exchange.isOk, exchange.isOk ? undefined : exchange.error.detail);
-    contractStateOf(world).sweep = [exchange.value];
+    writeContractState(world, { sweep: [exchange.value] });
   };
 
   Given("the service holds data of two organizations", async function (this: IExchangeWorld) {
@@ -83,7 +88,7 @@ export function defineDeletionSteps(options: IContractSteps): void {
       const { deletion } = deletionOf(this);
       const tenantId = tenantOf(this, organization);
       const event = await deletion.platform.startDeletion({ tenantId, eventType });
-      stateOf(this).delivered = { event, eventType };
+      writeDelivered(this, { event, eventType });
       await deliver(this, event, event.id);
     },
   );
@@ -104,7 +109,7 @@ export function defineDeletionSteps(options: IContractSteps): void {
         tenantId,
         eventType: "platform.product.purge_due",
       });
-      stateOf(this).delivered = { event: own, eventType: "platform.product.purge_due" };
+      writeDelivered(this, { event: own, eventType: "platform.product.purge_due" });
       const id = createUuidV7();
       await deliver(this, { ...own, id, data: { tenantId, productId: "another-product" } }, id);
     },
@@ -119,7 +124,7 @@ export function defineDeletionSteps(options: IContractSteps): void {
       const event = await deletion.platform.startDeletion({ tenantId, eventType });
       deletion.platform.finishDeletion({ tenantId, eventType });
       await deletion.platform.setProductEnabled(tenantId, true);
-      stateOf(this).delivered = { event, eventType };
+      writeDelivered(this, { event, eventType });
       await deliver(this, event, event.id);
     },
   );
@@ -132,7 +137,7 @@ export function defineDeletionSteps(options: IContractSteps): void {
       const eventType = "platform.tenant.purge_due";
       const event = await deletion.platform.startDeletion({ tenantId, eventType });
       deletion.platform.finishDeletion({ tenantId, eventType });
-      stateOf(this).delivered = { event, eventType };
+      writeDelivered(this, { event, eventType });
       await deliver(this, event, event.id);
     },
   );

@@ -46,5 +46,5 @@ export async function callProduct(world: IFakePlatformWorld, input: ICallProduct
         status: response.status,
       })
     : undefined;
-  world.exchanges.push({ request, response, ...(operation === undefined ? {} : { operation }) });
+  world.recordExchange({ request, response, ...(operation === undefined ? {} : { operation }) });
 }

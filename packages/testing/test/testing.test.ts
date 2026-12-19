@@ -197,6 +197,7 @@ describe("HTTP exchanges", () => {
         ],
         values: new Map(),
         backgroundRequests: [],
+        recordExchange: () => undefined,
       };
       expect(requireLastExchange(world).response.status).toBe(200);
       expect(listedIdsOf(world)).toEqual(["thg_1"]);
@@ -207,9 +208,14 @@ describe("HTTP exchanges", () => {
   });
 
   it("fails when no request was sent", () => {
-    expect(() => requireLastExchange({ exchanges: [], values: new Map(), backgroundRequests: [] })).toThrow(
-      "No request was sent yet",
-    );
+    expect(() =>
+      requireLastExchange({
+        exchanges: [],
+        values: new Map(),
+        backgroundRequests: [],
+        recordExchange: () => undefined,
+      }),
+    ).toThrow("No request was sent yet");
   });
 });
 

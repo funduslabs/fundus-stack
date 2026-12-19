@@ -8,5 +8,5 @@ export interface IDeletionState {
   /** What the service held of each before, by tenant id. */
   readonly held: ReadonlyMap<string, Readonly<Record<string, number>>>;
   /** The event of the last delivery and what it asked to delete. */
-  delivered?: { readonly event: IEventEnvelope; readonly eventType: IFakeDeletionEventType };
+  readonly delivered?: { readonly event: IEventEnvelope; readonly eventType: IFakeDeletionEventType };
 }

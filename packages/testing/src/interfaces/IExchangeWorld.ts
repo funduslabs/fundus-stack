@@ -6,9 +6,11 @@ import type { IHttpExchange } from "./IHttpExchange.ts";
  */
 export interface IExchangeWorld {
   /** Every exchange of the scenario, oldest first. */
-  readonly exchanges: IHttpExchange[];
+  readonly exchanges: readonly IHttpExchange[];
   /** Values remembered by steps (ids, tokens, codes), used as `{name}` in paths and bodies. */
   readonly values: Map<string, string>;
   /** Requests started without waiting for their answer, oldest first. */
-  readonly backgroundRequests: Promise<IHttpExchange>[];
+  readonly backgroundRequests: readonly Promise<IHttpExchange>[];
+  /** Adds an exchange to `exchanges`. */
+  recordExchange(exchange: IHttpExchange): void;
 }

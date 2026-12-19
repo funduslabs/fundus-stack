@@ -13,15 +13,15 @@ import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
  */
 export interface IFakePlatformState extends ISpiceDbContext {
   /** The product's validated manifest. */
-  manifest: IFundusManifest;
+  readonly manifest: IFundusManifest;
   /** The product's namespace. */
   readonly namespace: string;
   /** The product's client secret. */
   readonly clientSecret: string;
   /** The issuer of every token, `http://127.0.0.1:<port>/`. */
-  issuer: string;
-  /** Where the proxy forwards to. */
-  productUrl: string | undefined;
+  readonly issuer: string;
+  /** Where the proxy forwards to, as last set. */
+  readonly productUrl: () => string | undefined;
   /** Signs and verifies the fake platform's JWTs. */
   readonly signer: IFakeSigner;
   /** Organisations by tenant id. */
@@ -34,6 +34,6 @@ export interface IFakePlatformState extends ISpiceDbContext {
   readonly idempotentWrites: Map<string, IIdempotentWrite>;
   /** Relationship writes, one after another. */
   readonly writeQueue: IWriteQueue;
-  /** Delivered events, oldest first. */
-  readonly events: IReceivedPlatformEvent[];
+  /** Delivered events by tenant and `Idempotency-Key` (`receivedEventKeyOf`), oldest first. */
+  readonly events: Map<string, IReceivedPlatformEvent>;
 }

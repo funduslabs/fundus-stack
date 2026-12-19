@@ -8,6 +8,7 @@ import { checkCallerPermission } from "./checkCallerPermission.ts";
 import { authenticateCaller } from "./authenticateCaller.ts";
 import { readJsonBody } from "./readJsonBody.ts";
 import { sendJson } from "./sendJson.ts";
+import { receivedEventKeyOf } from "./receivedEventKeyOf.ts";
 
 /**
  * `POST /api/platform/v1/events`: the product delivers an event of its outbox
@@ -65,13 +66,12 @@ export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFa
     ...(traceparent === undefined ? {} : { traceparent }),
     receivedAt: new Date().toISOString(),
   };
-  const earlier = state.events.find(
-    (received) => received.tenantId === caller.tenantId && received.idempotencyKey === idempotencyKey,
-  );
+  const key = receivedEventKeyOf(caller.tenantId, idempotencyKey);
+  const earlier = state.events.get(key);
   if (earlier !== undefined && !sameContent(earlier, event)) {
     return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
   }
-  if (earlier === undefined) state.events.push(event);
+  if (earlier === undefined) state.events.set(key, event);
   const { id, idempotencyKey: _key, traceparent: _trace, ...shown } = earlier ?? event;
   sendJson(input.response, {
     status: earlier === undefined ? 201 : 200,

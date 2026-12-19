@@ -7,5 +7,5 @@ export interface IIdempotentWrite {
   /** The id of the `relationship-updates` resource it answers. */
   readonly id: string;
   /** The ZedToken of the finished write; absent while it runs. */
-  zedToken?: string;
+  readonly zedToken?: string;
 }

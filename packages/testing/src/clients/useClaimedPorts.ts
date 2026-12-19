@@ -13,7 +13,15 @@ import { portClaimsDirectory } from "../services/portClaimsDirectory.ts";
  * releases every claim when the process exits.
  */
 export const useClaimedPorts: IMemoized<IClaimedPorts> = memoize(() => {
-  const ports: IClaimedPorts = { claimed: new Set<number>(), next: randomInt(FIRST_PORT, LAST_PORT + 1) };
+  let next = randomInt(FIRST_PORT, LAST_PORT + 1);
+  const ports: IClaimedPorts = {
+    claimed: new Set<number>(),
+    nextPort: () => {
+      const port = next;
+      next = port === LAST_PORT ? FIRST_PORT : port + 1;
+      return port;
+    },
+  };
   process.once("exit", () => {
     for (const port of ports.claimed) rmSync(join(portClaimsDirectory(), String(port)), { force: true });
   });
