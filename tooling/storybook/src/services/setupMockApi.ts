@@ -13,6 +13,8 @@ import { isApiFrame } from "./isApiFrame.ts";
  * // vitest.setup.ts
  * export const mockApi = setupMockApi();
  * ```
+ *
+ * @returns The MSW server, to add handlers to in a test.
  */
 export function setupMockApi(): SetupServer {
   const server = setupServer();
