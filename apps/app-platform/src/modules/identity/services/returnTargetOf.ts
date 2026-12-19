@@ -5,7 +5,7 @@ import { authPageOf } from "./authPageOf.ts";
 /**
  * Where the browser goes after the sign-in: `returnTo` when it is a path of
  * the page's own origin (the console, or the repeated `authorize` request
- * of an OAuth client, ADR 0011), else the start page. The sign-in screen
+ * of an OAuth client), else the start page. The sign-in screen
  * itself is never a target, so a sign-in cannot loop.
  *
  * @param returnTo The `returnTo` parameter of the sign-in's address.

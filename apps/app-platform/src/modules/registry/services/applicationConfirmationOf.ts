@@ -7,7 +7,7 @@ import { redirectHostsOf } from "./redirectHostsOf.ts";
 /**
  * The question before a block or unblock, naming the application by name,
  * client id and redirect hosts: registration is open, so two applications
- * can share a name (ADR G-0012 §7.4).
+ * can share a name.
  *
  * @param args The texts, the application and the change.
  * @returns The question.

@@ -7,7 +7,7 @@ export interface ISignInFlowState {
   /**
    * The enrolment completed but its recovery codes cannot be shown again
    * (a reload before they were confirmed, or a lost answer): the user is
-   * told so before going on (ADR 0014 §2).
+   * told so before going on.
    */
   readonly hasLostRecoveryCodes: boolean;
   /** The state could not be read (no connection); `handleRetry` reads it again. */

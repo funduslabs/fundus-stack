@@ -11,7 +11,7 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
  * `/organization/service-accounts`: the service accounts of the
- * organisation (ADR G-0012 §3, §8) with status, owner and expiry, and
+ * organisation with status, owner and expiry, and
  * creating one for whoever holds `platform.manage_service_accounts`, also
  * with the command menu (`?action=create`).
  *
