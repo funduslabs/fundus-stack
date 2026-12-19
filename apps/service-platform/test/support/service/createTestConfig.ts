@@ -16,7 +16,9 @@ import { testProducts } from "./testProducts.ts";
  * client has its own address), the data stores by their names on that network, small rate limits, a longest token lifetime, the
  * test products (`testProducts`) served by the stub product, short
  * durations so that expiry, key rotation
- * and retries can be tested by waiting, response validation on, and,
+ * and retries can be tested by waiting (but the sign-in lifetime, which every
+ * scenario's sign-ins must finish within; the expiry scenarios shorten it on a
+ * service of their own), response validation on, and,
  * when given, the Prometheus endpoint and an OTLP export every 200 ms.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
@@ -72,7 +74,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       oauth: { jwksUri: { isHttpAllowed: true, canReachPrivateNetworks: true } },
       durations: {
         dataKeyCache: "1s",
-        signInCode: "5s",
+        signInCode: "10m",
         signInCodeResend: "1s",
         reauthentication: "5s",
         session: "1m",
