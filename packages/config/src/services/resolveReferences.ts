@@ -8,6 +8,9 @@ const REFERENCE_PATTERN = /^\$\{(env|file):([^}]+)\}$/;
  * `${file:/path/to/secret}`, with the referenced value. A file's trailing
  * newline is dropped. References that cannot be resolved are reported to
  * `addProblem` and left as `undefined`.
+ *
+ * @param input - The value to walk, its location for messages, the environment to read and the callback that collects problems.
+ * @returns A copy of the value with every reference replaced.
  */
 export function resolveReferences(input: IResolveReferencesArgs): unknown {
   const { value, location } = input;
