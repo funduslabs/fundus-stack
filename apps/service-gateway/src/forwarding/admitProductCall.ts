@@ -33,6 +33,9 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * product is enabled, applies the rate limits and names the receiver's
  * address. Anything but its `200` is the answer to the client; without a
  * JWT that is its `401`.
+ *
+ * @param input - The request, its raw path and the receiver the JWT is exchanged for.
+ * @returns The granted admission with the receiver's address and JWT, or the platform's refusal; throws `404` or `502`.
  */
 export async function admitProductCall(input: IAdmitProductCallArgs): Promise<IAdmission> {
   const exchange = await firstExchange(input);

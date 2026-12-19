@@ -59,6 +59,9 @@ const WITHHELD: readonly string[] = [
  * the gateway for itself (no mutual TLS, or another certificate): the
  * request is `502`, and the credential is not passed on instead. A `429` of
  * the token endpoint is the client's `429`.
+ *
+ * @param input - The request, the credential it presented and the service that is to receive the JWT.
+ * @returns The JWT, `unknownReceiver`, `refused`, or `failed` with the platform's failing answer; throws `429` or `502`.
  */
 export async function exchangeCredential(input: IExchangeCredentialArgs): Promise<IExchange> {
   const { fields, credential, receiver } = input;

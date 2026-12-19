@@ -16,6 +16,9 @@ const FRESH_MS = 60_000;
  * Reads the operations of `service-platform` from its OpenAPI document, at
  * the first request that needs them and again every minute. While it cannot
  * be read, the last one holds; before the first read such a request is `502`.
+ *
+ * @param input - The configuration with the address of the platform, the logger and the transport to it.
+ * @returns The lookup of an operation and of what happens with its credential.
  */
 export function createPlatformOperations(input: ICreatePlatformOperationsArgs): IPlatformOperations {
   let state: IPlatformOperationsState = { readAt: 0 };

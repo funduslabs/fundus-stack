@@ -9,6 +9,9 @@ import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
  * plain `http:` address is refused: there is no fallback to plain HTTP.
  * Renewed files are used for new connections without a restart. Fails at
  * start when the files cannot be read.
+ *
+ * @param input - The TLS files of `gateway.tls`, if any, and the logger for files that cannot be read again.
+ * @returns The transport, mutual TLS with `gateway.tls` and plain `fetch` without it.
  */
 export function createInternalTransport(input: {
   readonly tls: ITlsFiles | undefined;

@@ -14,6 +14,8 @@ const BEARER_JWT = /^Bearer +([\w-]+\.([\w-]+)\.[\w-]+)$/iu;
  * have answered on the host; so is a JWT whose payload cannot be read, which
  * names no tenant at all. The JWT is only read, not verified: the service
  * verifies it.
+ *
+ * @param input - The `Authorization` header of the request, or `null`, and the address it came to.
  */
 export function assertJwtOfAddress(input: {
   readonly authorization: string | null;

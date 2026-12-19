@@ -8,6 +8,9 @@ import type { IRevocationWatch } from "./interfaces/IRevocationWatch.ts";
  * revocation, deactivation), which the gateway checks every `intervalMs`.
  * The service behind it, which saw only the JWT, cannot tell. Closing the
  * stream cancels the request to the service.
+ *
+ * @param input - The body of the service, the hash of the exchanged credential, the cache that knows its revocation and the check interval in milliseconds.
+ * @returns The body to send to the client.
  */
 export function closeOnRevocation(input: {
   readonly body: ReadableStream<Uint8Array>;

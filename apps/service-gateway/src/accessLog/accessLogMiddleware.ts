@@ -16,6 +16,10 @@ import { usePathTemplates } from "../clients/usePathTemplates.ts";
  * `createErrorMiddleware` comes after it, so an error reaches it as the
  * error response. The entry is written once the template is known, without
  * holding the answer back.
+ *
+ * @param event - The request to log.
+ * @param next - Handles the request with the middleware after this one.
+ * @returns The answer of `next`, unchanged.
  */
 export const accessLogMiddleware: Middleware = async (event, next) => {
   const result = await next();

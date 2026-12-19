@@ -22,6 +22,9 @@ const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
  * one). A JWT of a service stays. The hash of the exchanged credential comes
  * along, so that an event stream can be closed when it is revoked. Every
  * other request goes on unchanged.
+ *
+ * @param input - The request fields, its raw path and what the exchange of a credential needs.
+ * @returns The headers to set and withhold with the hash of the exchanged credential, or the answer of a failed exchange.
  */
 export async function replaceCredentials(input: IReplaceCredentialsArgs): Promise<IPlatformForwarding> {
   const { request } = input.fields;

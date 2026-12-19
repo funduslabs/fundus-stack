@@ -23,6 +23,9 @@ const SUSPENDED_PAGE = `<!doctype html>
  * a tenant): `403`, below
  * `/api/` the error `tenant_suspended`, everywhere else a page that asks
  * people to contact us.
+ *
+ * @param input - The method of the request, as a `HEAD` gets no page, and its path.
+ * @returns The `403` page; below `/api/` it throws `tenant_suspended` instead.
  */
 export function suspendedAnswer(input: { readonly method: string; readonly path: string }): Response {
   if (API_PATH.test(input.path)) {

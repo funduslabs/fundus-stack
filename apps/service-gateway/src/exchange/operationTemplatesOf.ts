@@ -31,6 +31,9 @@ const HOST_VARIABLE = /\{(tenantHost|operatorHost)\}/gu;
  * for each operation what the gateway does with its credential
  * (`credentialOf`) and the kinds of address it is served on (its `servers`,
  * else those of the document).
+ *
+ * @param document - The parsed JSON of the OpenAPI document; one of another shape throws a `ZodError`.
+ * @returns The path templates with their operations by lower-case method.
  */
 export function operationTemplatesOf(document: unknown): readonly IOperationTemplate[] {
   const { servers, paths } = documentSchema.parse(document);

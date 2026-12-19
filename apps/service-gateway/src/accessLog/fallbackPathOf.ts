@@ -12,6 +12,10 @@ const API_PATH = /^\/api\/([^/]+)/u;
  * - `/api/{slug}/{path}` for any other slug
  * - `/_modules/{path}` for the files of modules
  * - `/{path}` for everything else: the host page and its routes
+ *
+ * @param path - The path of the request, without its query.
+ * @param product - The slug of the product the platform admitted the request to, if any.
+ * @returns The path template to log.
  */
 export function fallbackPathOf(path: string, product?: string): string {
   if (product !== undefined) return `/api/${product}/{path}`;

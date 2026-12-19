@@ -33,6 +33,9 @@ const WITHHELD_HEADERS: readonly string[] = [
  * tells it from a `502` of the target. Every answer of the target, an error
  * included, goes back unchanged, but for `Set-Cookie`: a target never sets a
  * cookie on the tenant's origin.
+ *
+ * @param input - The request, the slug of the service of the route and the platform's admission with the tenant and target.
+ * @returns The answer of the target, or the gateway's `502` when it cannot be reached.
  */
 export async function forwardThroughRoute(input: IForwardThroughRouteArgs): Promise<Response> {
   const { fields, admission } = input;
