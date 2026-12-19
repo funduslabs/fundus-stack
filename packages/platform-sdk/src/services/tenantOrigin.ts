@@ -13,12 +13,7 @@ import { platformError } from "../errors/platformError.ts";
 export function tenantOrigin(platformUrl: string, issuer: string): IResult<string, IApiError> {
   const platform = new URL(platformUrl);
   const tenant = URL.canParse(issuer) ? new URL(issuer) : undefined;
-  const label = tenant?.host.endsWith(`.${platform.host}`)
-    ? tenant.host.slice(0, -platform.host.length - 1)
-    : undefined;
-  const isPlatformHost =
-    tenant?.host === platform.host || (label !== undefined && label !== "" && !label.includes("."));
-  if (tenant === undefined || tenant.protocol !== platform.protocol || !isPlatformHost) {
+  if (tenant === undefined || tenant.protocol !== platform.protocol || !isPlatformHost(tenant, platform)) {
     return err(
       platformError(
         "unauthenticated",
@@ -27,4 +22,12 @@ export function tenantOrigin(platformUrl: string, issuer: string): IResult<strin
     );
   }
   return ok(tenant.origin);
+}
+
+/** Whether the tenant's host is the platform's host or a direct subdomain of it. */
+function isPlatformHost(tenant: URL, platform: URL): boolean {
+  if (tenant.host === platform.host) return true;
+  if (!tenant.host.endsWith(`.${platform.host}`)) return false;
+  const label = tenant.host.slice(0, -platform.host.length - 1);
+  return label !== "" && !label.includes(".");
 }

@@ -1,7 +1,15 @@
-import { type IApiError, type IFetchFunction, toErrorResponse } from "@fundusstack/api-client";
+import {
+  type IApiError,
+  type IFetchFunction,
+  type IModuleFetchTransport,
+  toErrorResponse,
+} from "@fundusstack/api-client";
 import { attempt, err, type IResult, isErrorCode, ok } from "@fundusstack/core";
+import type { ICredentialFetchContext } from "../interfaces/ICredentialFetchContext.ts";
 import type { IPlatformCredential } from "../interfaces/IPlatformCredential.ts";
+import type { IPlatformTransport } from "../interfaces/IPlatformTransport.ts";
 import type { ICreateTransportFetchArgs } from "../interfaces/ICreateTransportFetchArgs.ts";
+import type { IRetargetArgs } from "../interfaces/IRetargetArgs.ts";
 import { internalOrigin } from "./internalOrigin.ts";
 import { moduleOrigin } from "./moduleOrigin.ts";
 import { platformError } from "../errors/platformError.ts";
@@ -32,73 +40,108 @@ export function createTransportFetch(input: ICreateTransportFetchArgs): IFetchFu
   if ("tenantId" in input && (typeof input.tenantId !== "string" || input.tenantId === "")) {
     return refuseEvery(platformError("bad_request", "The request names no tenant."));
   }
-  if (!("credential" in transport)) {
-    if (input.internalUrl !== undefined) {
-      return refuseEvery(
-        platformError("bad_request", "A module in the browser cannot use the internal address."),
-      );
-    }
-    if ("tenantId" in input) {
-      return refuseEvery(
-        platformError(
-          "forbidden",
-          "A module in the browser cannot pin a request to a tenant; this call needs a server transport.",
-        ),
-      );
-    }
-    const origin = moduleOrigin(input.platformUrl);
-    if (!origin.isOk) return refuseEvery(origin.error);
-    const sendThroughModule = reachPlatform(transport.fetch);
-    return async (request) => {
-      const body = request.body === null ? undefined : await request.arrayBuffer();
-      return sendThroughModule(
-        retarget({ request, origin: origin.value, headers: new Headers(request.headers), body }),
-      );
-    };
+  if (!("credential" in transport)) return moduleTransportFetch(input, transport);
+  return credentialTransportFetch(input, transport);
+}
+
+/** The `fetch` of a module transport: through the module's `fetch` to the origin the module runs on. */
+function moduleTransportFetch(
+  input: ICreateTransportFetchArgs,
+  transport: IModuleFetchTransport,
+): IFetchFunction {
+  if (input.internalUrl !== undefined) {
+    return refuseEvery(
+      platformError("bad_request", "A module in the browser cannot use the internal address."),
+    );
   }
-  const send = reachPlatform(input.fetch);
-  const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
-  if (internal !== undefined && !internal.isOk) return refuseEvery(internal.error);
-  const credentialOf = async (): Promise<IResult<IPlatformCredential, IApiError>> => {
-    // A transport of the caller may still reject instead of returning its failure.
-    const attempted = await attempt(() => transport.credential());
-    if (!attempted.isOk) return err(failureOfCredential(attempted.error));
-    const credential = attempted.value;
-    if (!credential.isOk) return credential;
-    if (input.tenantId !== undefined && credential.value.tenantId !== input.tenantId) {
-      return err(
-        platformError(
-          "forbidden",
-          `The credential belongs to tenant ${credential.value.tenantId}, the request to ${input.tenantId}.`,
-        ),
-      );
-    }
-    return ok(credential.value);
-  };
+  if ("tenantId" in input) {
+    return refuseEvery(
+      platformError(
+        "forbidden",
+        "A module in the browser cannot pin a request to a tenant; this call needs a server transport.",
+      ),
+    );
+  }
+  const origin = moduleOrigin(input.platformUrl);
+  if (!origin.isOk) return refuseEvery(origin.error);
+  const sendThroughModule = reachPlatform(transport.fetch);
   return async (request) => {
     const body = request.body === null ? undefined : await request.arrayBuffer();
-    const sendWith = async (credential: IPlatformCredential): Promise<Response> => {
-      const headers = new Headers(request.headers);
-      headers.set("authorization", `Bearer ${credential.token}`);
-      const traceparent = input.traceparent?.();
-      if (traceparent !== undefined) headers.set("traceparent", traceparent);
-      // The issuer must be a tenant of the platform even when the request goes to the internal address.
-      const origin = tenantOrigin(input.platformUrl, credential.issuer);
-      if (!origin.isOk) return toErrorResponse(origin.error);
-      return send(retarget({ request, origin: internal?.value ?? origin.value, headers, body }));
-    };
-    const credential = await credentialOf();
-    if (!credential.isOk) return toErrorResponse(credential.error);
-    const response = await sendWith(credential.value);
-    if (response.status !== 401 || transport.renew === undefined) return response;
-    transport.renew(credential.value);
-    await response.body?.cancel();
-    const renewed = await credentialOf();
-    if (!renewed.isOk) return toErrorResponse(renewed.error);
-    const retried = await sendWith(renewed.value);
-    if (retried.status === 401) transport.renew(renewed.value);
-    return retried;
+    return sendThroughModule(
+      retarget({ request, origin: origin.value, headers: new Headers(request.headers), body }),
+    );
   };
+}
+
+/** The `fetch` of a credential transport: with `Authorization: Bearer` to the origin of the credential's tenant. */
+function credentialTransportFetch(
+  input: ICreateTransportFetchArgs,
+  transport: IPlatformTransport,
+): IFetchFunction {
+  const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
+  if (internal !== undefined && !internal.isOk) return refuseEvery(internal.error);
+  const context: ICredentialFetchContext = {
+    input,
+    transport,
+    send: reachPlatform(input.fetch),
+    ...(internal === undefined ? {} : { internalOrigin: internal.value }),
+  };
+  return (request) => sendRenewing(context, request);
+}
+
+/** Sends a request with the transport's credential and, after a `401` it can renew, once more with a new one. */
+async function sendRenewing(context: ICredentialFetchContext, request: Request): Promise<Response> {
+  const { transport } = context;
+  const outgoing = { request, body: request.body === null ? undefined : await request.arrayBuffer() };
+  const credential = await credentialOf(context);
+  if (!credential.isOk) return toErrorResponse(credential.error);
+  const response = await sendWith(context, outgoing, credential.value);
+  if (response.status !== 401 || transport.renew === undefined) return response;
+  transport.renew(credential.value);
+  await response.body?.cancel();
+  const renewed = await credentialOf(context);
+  if (!renewed.isOk) return toErrorResponse(renewed.error);
+  const retried = await sendWith(context, outgoing, renewed.value);
+  if (retried.status === 401) transport.renew(renewed.value);
+  return retried;
+}
+
+/** Sends the request with the credential to the origin of its tenant, or to the internal address. */
+async function sendWith(
+  context: ICredentialFetchContext,
+  outgoing: Pick<IRetargetArgs, "request" | "body">,
+  credential: IPlatformCredential,
+): Promise<Response> {
+  const { input } = context;
+  const headers = new Headers(outgoing.request.headers);
+  headers.set("authorization", `Bearer ${credential.token}`);
+  const traceparent = input.traceparent?.();
+  if (traceparent !== undefined) headers.set("traceparent", traceparent);
+  // The issuer must be a tenant of the platform even when the request goes to the internal address.
+  const origin = tenantOrigin(input.platformUrl, credential.issuer);
+  if (!origin.isOk) return toErrorResponse(origin.error);
+  return context.send(retarget({ ...outgoing, origin: context.internalOrigin ?? origin.value, headers }));
+}
+
+/** The transport's credential, refused when it belongs to another tenant than the request's. */
+async function credentialOf(
+  context: ICredentialFetchContext,
+): Promise<IResult<IPlatformCredential, IApiError>> {
+  const { input, transport } = context;
+  // A transport of the caller may still reject instead of returning its failure.
+  const attempted = await attempt(() => transport.credential());
+  if (!attempted.isOk) return err(failureOfCredential(attempted.error));
+  const credential = attempted.value;
+  if (!credential.isOk) return credential;
+  if (input.tenantId !== undefined && credential.value.tenantId !== input.tenantId) {
+    return err(
+      platformError(
+        "forbidden",
+        `The credential belongs to tenant ${credential.value.tenantId}, the request to ${input.tenantId}.`,
+      ),
+    );
+  }
+  return ok(credential.value);
 }
 
 /** A `fetch` that answers every request with the same error. */

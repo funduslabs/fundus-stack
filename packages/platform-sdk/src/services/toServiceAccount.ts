@@ -1,6 +1,7 @@
 import type { IApiError } from "@fundusstack/api-client";
 import { type IResult, ok } from "@fundusstack/core";
 import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
+import { fieldOf } from "./fieldOf.ts";
 import { toResource } from "./toResource.ts";
 
 /** A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked. */
@@ -16,9 +17,4 @@ function ownerIdOf(value: unknown): string | undefined {
   const owner = fieldOf(fieldOf(fieldOf(value, "relationships"), "owner"), "data");
   const id = fieldOf(owner, "id");
   return fieldOf(owner, "type") === "users" && typeof id === "string" && id !== "" ? id : undefined;
-}
-
-/** A field of an object; `undefined` for anything else. */
-function fieldOf(value: unknown, name: string): unknown {
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>)[name] : undefined;
 }

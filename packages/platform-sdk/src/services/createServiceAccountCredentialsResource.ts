@@ -11,114 +11,141 @@ import { sendWithoutContent } from "./sendWithoutContent.ts";
 import { signalOption } from "@fundusstack/api-client";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toResource } from "./toResource.ts";
+import type { ICreatedServiceAccountCredential } from "../interfaces/ICreatedServiceAccountCredential.ts";
+import type { INewServiceAccountCredential } from "../interfaces/INewServiceAccountCredential.ts";
 import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
+import type { IServiceAccountCredentialReference } from "../interfaces/IServiceAccountCredentialReference.ts";
 import type { IPageCursor } from "@fundusstack/api-client";
 import type { IPageSize } from "../interfaces/IPageSize.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
+import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
 import type { IRequestSettings } from "@fundusstack/api-client";
 import type { IServiceAccountCredentialsResource } from "../interfaces/IServiceAccountCredentialsResource.ts";
+
+/** The operation of `create`. */
+const CREATE_OPERATION = "POST /organization/service-accounts/{serviceAccountId}/service-account-credentials";
 
 /** The client secrets and public keys of service accounts (`/organization/service-accounts/{serviceAccountId}/service-account-credentials`). */
 export function createServiceAccountCredentialsResource(
   api: IPlatformApi,
 ): IServiceAccountCredentialsResource {
-  const listOperation = "GET /organization/service-accounts/{serviceAccountId}/service-account-credentials";
-  const createOperation =
-    "POST /organization/service-accounts/{serviceAccountId}/service-account-credentials";
-  /** One page of the credentials of a service account. */
-  const page = async (
-    serviceAccountId: string,
-    input: (IPageSize & IRequestSettings) | undefined,
-    after: string | undefined,
-  ): Promise<IResult<IPlatformPage<IServiceAccountCredential>, IApiError>> => {
-    const checkedServiceAccountId = requireId(serviceAccountId, "service account");
-    if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
-    const query = listQuery(input, after);
-    if (!query.isOk) return query;
-    return readResourcePage(
-      () =>
-        api.GET(
-          "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials",
-          {
-            params: {
-              path: { serviceAccountId: checkedServiceAccountId.value },
-              query: query.value,
-            },
-            headers: jsonApiAccept,
-            ...signalOption(input?.signal),
-          },
-        ),
-      listOperation,
-      (value) =>
-        toResource<IServiceAccountCredential>(value, {
-          operation: listOperation,
-          type: "service-account-credentials",
-        }),
-    );
-  };
   return {
-    list: (serviceAccountId, input) => readPages((after) => page(serviceAccountId, input, after)),
+    list: (serviceAccountId, input) =>
+      readPages((after) => credentialsPage(api, { id: serviceAccountId, input, after })),
     page: (serviceAccountId, input?: IPageSize & IPageCursor & IRequestSettings) =>
-      page(serviceAccountId, input, input?.after),
-    create: async (input) => {
-      const kind = input.kind ?? "secret";
-      const checkedServiceAccountId = requireId(input.serviceAccountId, "service account");
-      if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
-      const answered = await answerOf(
-        api.POST(
-          "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials",
-          {
-            params: { path: { serviceAccountId: checkedServiceAccountId.value } },
-            headers: JSON_API_CONTENT,
-            body: {
-              data: {
-                type: "service-account-credentials",
-                attributes: {
-                  kind,
-                  name: input.name,
-                  ...(input.publicKey === undefined ? {} : { publicKey: input.publicKey }),
-                },
-              },
-            },
-          },
-        ),
-      );
-      if (!answered.isOk) return answered;
-      const { data, error, response } = answered.value;
-      if (!response.ok) return err(toPlatformError(response, error));
-      const secret: unknown = data?.meta?.secret;
-      if (kind === "secret" && (typeof secret !== "string" || secret === ""))
-        return err(malformedAnswer(createOperation));
-      const credential = toResource<IServiceAccountCredential>(data?.data, {
-        operation: createOperation,
-        type: "service-account-credentials",
-      });
-      if (!credential.isOk) return credential;
-      return ok({
-        credential: credential.value,
-        ...(typeof secret === "string" && secret !== "" ? { secret } : {}),
-      });
-    },
-    revoke: async ({ serviceAccountId, credentialId }) => {
-      const checkedServiceAccountId = requireId(serviceAccountId, "service account");
-      if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
-      const checkedCredentialId = requireId(credentialId, "credential");
-      if (!checkedCredentialId.isOk) return checkedCredentialId;
-      return sendWithoutContent(() =>
-        api.DELETE(
-          "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}",
-          {
-            params: {
-              path: {
-                serviceAccountId: checkedServiceAccountId.value,
-                id: checkedCredentialId.value,
-              },
-            },
-            headers: jsonApiAccept,
-          },
-        ),
-      );
-    },
+      credentialsPage(api, { id: serviceAccountId, input, after: input?.after }),
+    create: (input) => createCredential(api, input),
+    revoke: (input) => revokeCredential(api, input),
   };
+}
+
+/** One page of the credentials of a service account. */
+async function credentialsPage(
+  api: IPlatformApi,
+  request: IRelationshipPageRequest,
+): Promise<IResult<IPlatformPage<IServiceAccountCredential>, IApiError>> {
+  const listOperation = "GET /organization/service-accounts/{serviceAccountId}/service-account-credentials";
+  const checkedServiceAccountId = requireId(request.id, "service account");
+  if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+  const query = listQuery(request.input, request.after);
+  if (!query.isOk) return query;
+  return readResourcePage(
+    () =>
+      api.GET(
+        "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials",
+        {
+          params: {
+            path: { serviceAccountId: checkedServiceAccountId.value },
+            query: query.value,
+          },
+          headers: jsonApiAccept,
+          ...signalOption(request.input?.signal),
+        },
+      ),
+    listOperation,
+    (value) =>
+      toResource<IServiceAccountCredential>(value, {
+        operation: listOperation,
+        type: "service-account-credentials",
+      }),
+  );
+}
+
+/** `POST …/service-account-credentials`: a new client secret or public key of a service account. */
+async function createCredential(
+  api: IPlatformApi,
+  input: INewServiceAccountCredential,
+): Promise<IResult<ICreatedServiceAccountCredential, IApiError>> {
+  const kind = input.kind ?? "secret";
+  const checkedServiceAccountId = requireId(input.serviceAccountId, "service account");
+  if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+  const answered = await answerOf(
+    api.POST(
+      "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials",
+      {
+        params: { path: { serviceAccountId: checkedServiceAccountId.value } },
+        headers: JSON_API_CONTENT,
+        body: {
+          data: {
+            type: "service-account-credentials",
+            attributes: {
+              kind,
+              name: input.name,
+              ...(input.publicKey === undefined ? {} : { publicKey: input.publicKey }),
+            },
+          },
+        },
+      },
+    ),
+  );
+  if (!answered.isOk) return answered;
+  const { data, error, response } = answered.value;
+  if (!response.ok) return err(toPlatformError(response, error));
+  return toCreatedCredential(data?.data, { kind, secret: data?.meta?.secret });
+}
+
+/** The created credential and, for a client secret, the secret, which a `secret` answer must carry. */
+function toCreatedCredential(
+  value: unknown,
+  created: { readonly kind: "secret" | "key"; readonly secret: unknown },
+): IResult<ICreatedServiceAccountCredential, IApiError> {
+  const { kind, secret } = created;
+  if (kind === "secret" && (typeof secret !== "string" || secret === "")) {
+    return err(malformedAnswer(CREATE_OPERATION));
+  }
+  const credential = toResource<IServiceAccountCredential>(value, {
+    operation: CREATE_OPERATION,
+    type: "service-account-credentials",
+  });
+  if (!credential.isOk) return credential;
+  return ok({
+    credential: credential.value,
+    ...(typeof secret === "string" && secret !== "" ? { secret } : {}),
+  });
+}
+
+/** `DELETE …/service-account-credentials/{id}`: revokes a credential. */
+async function revokeCredential(
+  api: IPlatformApi,
+  input: IServiceAccountCredentialReference,
+): Promise<IResult<void, IApiError>> {
+  const checkedServiceAccountId = requireId(input.serviceAccountId, "service account");
+  if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+  const checkedCredentialId = requireId(input.credentialId, "credential");
+  if (!checkedCredentialId.isOk) return checkedCredentialId;
+  return sendWithoutContent(() =>
+    api.DELETE(
+      "/api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials/{id}",
+      {
+        params: {
+          path: {
+            serviceAccountId: checkedServiceAccountId.value,
+            id: checkedCredentialId.value,
+          },
+        },
+        headers: jsonApiAccept,
+      },
+    ),
+  );
 }

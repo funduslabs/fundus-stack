@@ -2,6 +2,7 @@ import {
   type IApiError,
   jsonApiAccept,
   listQuery,
+  type IRequestSettings,
   signalOption,
   type ISortedListSelection,
 } from "@fundusstack/api-client";
@@ -12,10 +13,12 @@ import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
+import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
 import type { INotification } from "../interfaces/INotification.ts";
 import type { INotificationFilter } from "../interfaces/INotificationFilter.ts";
 import type { INotificationsResource } from "../interfaces/INotificationsResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IUpdateNotificationArgs } from "../interfaces/IUpdateNotificationArgs.ts";
 import type { IVersionedNotification } from "../interfaces/IVersionedNotification.ts";
 
 /** The JSON:API type of a notification. */
@@ -66,36 +69,50 @@ export function createNotificationsResource(api: IPlatformApi): INotificationsRe
         (value) => toResource<INotification>(value, { operation, type: TYPE }),
       );
     }),
-    get: async (id, options) => {
-      const checkedId = requireId(id, "notification");
-      if (!checkedId.isOk) return checkedId;
-      const of = "GET /auth/notifications/{id}";
-      const answer = await readDocument(
-        () =>
-          api.GET("/api/platform/v1/auth/notifications/{id}", {
-            params: { path: { id: checkedId.value } },
-            headers: jsonApiAccept,
-            ...signalOption(options?.signal),
-          }),
-        of,
-      );
-      return answer.isOk ? toVersioned(answer.value, of) : answer;
-    },
-    update: async (id, { etag, isRead }, options) => {
-      const checkedId = requireId(id, "notification");
-      if (!checkedId.isOk) return checkedId;
-      const of = "PATCH /auth/notifications/{id}";
-      const answer = await readDocument(
-        () =>
-          api.PATCH("/api/platform/v1/auth/notifications/{id}", {
-            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
-            body: { data: { type: TYPE, id, attributes: { isRead } } },
-            headers: JSON_API_WRITE,
-            ...signalOption(options?.signal),
-          }),
-        of,
-      );
-      return answer.isOk ? toVersioned(answer.value, of) : answer;
-    },
+    get: (id, options) => getNotification(api, id, options),
+    update: (id, input, options) => updateNotification(api, { id, input, options }),
   };
+}
+
+/** `GET /auth/notifications/{id}`: one notification of the signed-in user, with its `etag`. */
+async function getNotification(
+  api: IPlatformApi,
+  id: string,
+  options: IRequestSettings | undefined,
+): Promise<IResult<IVersionedNotification, IApiError>> {
+  const checkedId = requireId(id, "notification");
+  if (!checkedId.isOk) return checkedId;
+  const of = "GET /auth/notifications/{id}";
+  const answer = await readDocument(
+    () =>
+      api.GET("/api/platform/v1/auth/notifications/{id}", {
+        params: { path: { id: checkedId.value } },
+        headers: jsonApiAccept,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
+}
+
+/** `PATCH /auth/notifications/{id}` with `If-Match`: marks a notification as read or unread. */
+async function updateNotification(
+  api: IPlatformApi,
+  request: IChangeRequest<IUpdateNotificationArgs>,
+): Promise<IResult<IVersionedNotification, IApiError>> {
+  const { id, input, options } = request;
+  const checkedId = requireId(id, "notification");
+  if (!checkedId.isOk) return checkedId;
+  const of = "PATCH /auth/notifications/{id}";
+  const answer = await readDocument(
+    () =>
+      api.PATCH("/api/platform/v1/auth/notifications/{id}", {
+        params: { path: { id: checkedId.value }, header: { "If-Match": input.etag } },
+        body: { data: { type: TYPE, id, attributes: { isRead: input.isRead } } },
+        headers: JSON_API_WRITE,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
 }
