@@ -13,6 +13,9 @@ const MILLISECONDS_PER_UNIT: Record<string, number> = {
  * Converts a duration written in `fundus.config.yaml` (`500ms`, `30s`, `10m`,
  * `8h`, `30d`, or combined like `1h30m`) into milliseconds. Returns
  * `undefined` when the text is not a duration.
+ *
+ * @param text - The duration as written in the file, such as `1h30m`.
+ * @returns The duration in milliseconds, or `undefined` when the text is not a duration.
  */
 export function parseDuration(text: string): number | undefined {
   if (!DURATION_PATTERN.test(text)) return undefined;
