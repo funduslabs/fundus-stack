@@ -15,6 +15,6 @@ export async function decideMfaStep(_context: IRequestContext, input: IDecideMfa
   if (factors.length > 0) return "mfa_required";
   if (input.realm.kind === "operator") return "mfa_enrollment_required";
   const user = await findUserById(input.transaction, { userId: input.subjectId });
-  const required = input.realm.tenant.settings.security.isMfaRequired || user?.isBreakGlass === true;
-  return required ? "mfa_enrollment_required" : "none";
+  const isRequired = input.realm.tenant.settings.security.isMfaRequired || user?.isBreakGlass === true;
+  return isRequired ? "mfa_enrollment_required" : "none";
 }

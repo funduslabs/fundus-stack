@@ -73,8 +73,8 @@ async function assertActiveFactorRemovable(
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;
   const user = await findUserById(transaction, { userId: input.userId });
-  const required = input.tenant.settings.security.isMfaRequired || user?.isBreakGlass === true;
-  if (required && (await countActiveMfaFactors(transaction, { subjectId: input.userId })) === 1) {
+  const isRequired = input.tenant.settings.security.isMfaRequired || user?.isBreakGlass === true;
+  if (isRequired && (await countActiveMfaFactors(transaction, { subjectId: input.userId })) === 1) {
     return err({ code: "mfa_required", detail: "MFA is required: add another authenticator app first." });
   }
   return ok(undefined);

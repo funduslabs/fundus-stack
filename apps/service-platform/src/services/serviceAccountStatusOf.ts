@@ -5,6 +5,6 @@ import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
  * when set so or once `expiresAt` has passed, else `active`.
  */
 export function serviceAccountStatusOf(serviceAccount: IServiceAccount, now: Date): "active" | "suspended" {
-  const expired = serviceAccount.expiresAt !== null && serviceAccount.expiresAt <= now;
-  return expired ? "suspended" : serviceAccount.status;
+  const isExpired = serviceAccount.expiresAt !== null && serviceAccount.expiresAt <= now;
+  return isExpired ? "suspended" : serviceAccount.status;
 }

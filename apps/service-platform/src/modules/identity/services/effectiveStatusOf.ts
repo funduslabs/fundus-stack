@@ -5,6 +5,6 @@ import type { ISignIn } from "../interfaces/ISignIn.ts";
  * `expiresAt` is `expired`.
  */
 export function effectiveStatusOf(signIn: ISignIn, at: Date): ISignIn["status"] {
-  const inProgress = signIn.status !== "completed" && signIn.status !== "failed";
-  return inProgress && signIn.expiresAt.getTime() <= at.getTime() ? "expired" : signIn.status;
+  const isInProgress = signIn.status !== "completed" && signIn.status !== "failed";
+  return isInProgress && signIn.expiresAt.getTime() <= at.getTime() ? "expired" : signIn.status;
 }

@@ -18,9 +18,9 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * permanent and visible.
  */
 export const revokeSessionsOfTenant: IEventConsumer = async (context, event) => {
-  const suspended = isTenantSuspendedEvent(event);
-  if (!suspended && !isTenantAddressChangedEvent(event)) return ok(undefined);
-  const reason = suspended ? "tenant_suspended" : "tenant_address_changed";
+  const isSuspended = isTenantSuspendedEvent(event);
+  if (!isSuspended && !isTenantAddressChangedEvent(event)) return ok(undefined);
+  const reason = isSuspended ? "tenant_suspended" : "tenant_address_changed";
   return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {

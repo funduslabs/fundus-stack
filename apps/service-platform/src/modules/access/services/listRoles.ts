@@ -37,14 +37,14 @@ export async function listRoles(
       if (!catalogue.isOk) return catalogue;
       const known = new Set(catalogue.value.map((permission) => permission.id));
       const permissions = (filters["permission"] ?? []).filter((id) => known.has(id));
-      const impossible = filters["permission"] !== undefined && permissions.length === 0;
+      const isImpossible = filters["permission"] !== undefined && permissions.length === 0;
       const page = await readListPage({
         query,
         sortable: ["name", "createdAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
         readRows: async (request) =>
-          impossible
+          isImpossible
             ? []
             : listRoleRows(transaction, {
                 builtIn: filters["builtIn"] ?? [],

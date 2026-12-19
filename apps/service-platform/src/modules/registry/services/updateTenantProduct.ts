@@ -83,17 +83,17 @@ async function changeTenantProduct(
       product,
       actor,
       deletion,
-      isEnabled: isEnabled,
+      isEnabled,
       assertDeletable,
     });
     if (!started.isOk) return started;
   }
-  const wanted = attributes.isEnabled;
-  if (wanted === undefined || wanted === isEnabled) return ok(false);
-  await (wanted
+  const isWanted = attributes.isEnabled;
+  if (isWanted === undefined || isWanted === isEnabled) return ok(false);
+  await (isWanted
     ? enableProducts(transaction, { products: [product], actor })
     : disableProduct(transaction, { product, actor }));
-  const switched = wanted ? { enabled: [product], disabled: [] } : { enabled: [], disabled: [product] };
+  const switched = isWanted ? { enabled: [product], disabled: [] } : { enabled: [], disabled: [product] };
   await queueEnabledRelationships(transaction, switched);
   await reserveQueuedRelationships(transaction);
   return ok(true);
@@ -109,8 +109,8 @@ function checkDataStatus(
   attributes: ITenantProductAttributes,
   deletion: IProductDeletion | undefined,
 ): IResult<void, IRequestError> {
-  const beingDeleted = isBeingDeleted(deletion);
-  if (attributes.isEnabled === true && beingDeleted) {
+  const isDataBeingDeleted = isBeingDeleted(deletion);
+  if (attributes.isEnabled === true && isDataBeingDeleted) {
     return err(
       productDataConflict(
         "The data of the product is being deleted; it can be enabled again once that is done.",
@@ -118,10 +118,10 @@ function checkDataStatus(
       ),
     );
   }
-  if (attributes.dataStatus === "kept" && beingDeleted) {
+  if (attributes.dataStatus === "kept" && isDataBeingDeleted) {
     return err(productDataConflict("The final deletion of the data cannot be cancelled."));
   }
-  if (attributes.dataStatus === "being_deleted" && !beingDeleted && attributes.isEnabled === true) {
+  if (attributes.dataStatus === "being_deleted" && !isDataBeingDeleted && attributes.isEnabled === true) {
     return err(productDataConflict("The data of an enabled product is not deleted."));
   }
   return ok(undefined);

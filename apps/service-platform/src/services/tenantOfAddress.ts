@@ -24,9 +24,9 @@ export async function tenantOfAddress(
   if (isOperatorHost(usePlatformConfig(), host) || isInternalHost(usePlatformConfig(), host))
     return ok(undefined);
   const tenant = await findTenantByHost({ host });
-  const served =
+  const isServed =
     tenant?.status === "active" || (options.isBeingDeleted && tenant?.status === "being_deleted");
-  if (tenant === undefined || !served) {
+  if (tenant === undefined || !isServed) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
   return ok(tenant);

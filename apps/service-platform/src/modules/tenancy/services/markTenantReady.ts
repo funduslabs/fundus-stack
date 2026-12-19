@@ -26,14 +26,14 @@ export function markTenantReady(
   context: IWorkContext,
   input: IMarkTenantReadyArgs,
 ): Promise<IResult<boolean, IRequestError>> {
-  const { tenantId, shouldWaitForRelationships: waitForRelationships } = input;
+  const { tenantId, shouldWaitForRelationships } = input;
   return runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<boolean, IRequestError>> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
       if (current.status !== "setting_up") return ok(true);
-      if (waitForRelationships && (await hasOpenRelationships(transaction))) return ok(false);
+      if (shouldWaitForRelationships && (await hasOpenRelationships(transaction))) return ok(false);
       const updated = await updateTenantRow(transaction, { tenantId, changes: { status: "active" } });
       if (!updated.isOk) return updated;
       await emitEvent(transaction, {

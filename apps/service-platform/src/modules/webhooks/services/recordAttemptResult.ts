@@ -69,17 +69,17 @@ async function recordAttempt(
   const subscription = await lockWebhookSubscription(transaction, { subscriptionId });
   const hasSucceeded = outcome.error === null;
   const attempts = delivery.attempts + 1;
-  const retry = !hasSucceeded && attempts < usePlatformConfig().webhooks.maxAttempts;
-  const status = hasSucceeded ? "succeeded" : retry ? "failed" : "dead";
-  const recorded = await recordDeliveryAttempt(transaction, {
+  const shouldRetry = !hasSucceeded && attempts < usePlatformConfig().webhooks.maxAttempts;
+  const status = hasSucceeded ? "succeeded" : shouldRetry ? "failed" : "dead";
+  const isRecorded = await recordDeliveryAttempt(transaction, {
     deliveryId: delivery.id,
     claimToken,
     status,
     responseStatus: outcome.responseStatus,
     error: outcome.error,
-    nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
+    nextAttemptAt: shouldRetry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
   });
-  if (!recorded) return ok(undefined);
+  if (!isRecorded) return ok(undefined);
   if (subscription === undefined) return ok(status);
   if (hasSucceeded) {
     await resetSubscriptionFailures(transaction, { subscriptionId });

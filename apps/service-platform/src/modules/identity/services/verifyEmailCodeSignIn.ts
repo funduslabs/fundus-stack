@@ -55,9 +55,9 @@ async function verifyInTransaction(
   if (!status.isOk) return status;
   const step = { transaction, realm, signIn: signIn.value };
   // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
-  const matches = await verifyCode({ code: input.code, hash: signIn.value.codeHash });
+  const isMatch = await verifyCode({ code: input.code, hash: signIn.value.codeHash });
   const subjectId = signIn.value.subjectId;
-  if (subjectId === null || !matches) return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
+  if (subjectId === null || !isMatch) return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });
   if (mfaStep === "none") {
     const outcome = await completeSignIn(context, { ...step, hasMfa: false });

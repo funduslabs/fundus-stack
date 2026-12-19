@@ -17,8 +17,10 @@ export async function toIncludedPermissions(
   input: IToIncludedPermissionsArgs,
 ): Promise<IResult<IJsonApiResource[], IRequestError>> {
   const ids = [...new Set(input.permissionIds)];
-  const ofCustomers = ids.some((id) => isCustomerServiceSlug(id.slice(0, Math.max(0, id.indexOf(".")))));
-  const catalogue = ofCustomers ? await tenantCatalogPermissions(context, input) : undefined;
+  const hasCustomerPermissions = ids.some((id) =>
+    isCustomerServiceSlug(id.slice(0, Math.max(0, id.indexOf(".")))),
+  );
+  const catalogue = hasCustomerPermissions ? await tenantCatalogPermissions(context, input) : undefined;
   if (catalogue !== undefined && !catalogue.isOk) return catalogue;
   return ok(
     ids.flatMap((id) => {

@@ -43,7 +43,7 @@ export async function assertDelegated(
     consistency: AUTHORIZATION_CONSISTENCY,
   });
   if (!result.isOk) return err(spiceDbFailure(result.error));
-  return result.value.allowed.every((allowed) => allowed) ? ok(undefined) : err(refused());
+  return result.value.allowed.every((isAllowed) => isAllowed) ? ok(undefined) : err(refused());
 }
 
 /** The one answer to every call that no delegation allows. */

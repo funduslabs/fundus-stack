@@ -26,13 +26,13 @@ export async function assertReceiver(
 ): Promise<IResult<void, IRequestError>> {
   const { service, tenantId, audience } = input;
   // The platform and the way out of the gateway belong to the installation: no tenant enables them.
-  const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;
-  const receiver = ofInstallation ? undefined : findRegisteredProduct(audience);
-  if (!ofInstallation && (receiver === undefined || receiver.slug === service.slug)) {
+  const isInstallationAudience = audience === "platform" || audience === WAY_OUT_AUDIENCE;
+  const receiver = isInstallationAudience ? undefined : findRegisteredProduct(audience);
+  if (!isInstallationAudience && (receiver === undefined || receiver.slug === service.slug)) {
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
-  const enabled = await isProductEnabled(context, { tenantId, product: service.slug });
-  if (!enabled && !(audience === "platform" && input.canBeDisabled)) {
+  const isEnabled = await isProductEnabled(context, { tenantId, product: service.slug });
+  if (!isEnabled && !(audience === "platform" && input.canBeDisabled)) {
     return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {

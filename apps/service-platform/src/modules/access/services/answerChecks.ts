@@ -71,7 +71,8 @@ export async function answerChecks(
   let answered = 0;
   return ok(
     inTenant.map(
-      (member, index) => member && result.value.allowed[answered++] === true && enabled.value[index] === true,
+      (isMember, index) =>
+        isMember && result.value.allowed[answered++] === true && enabled.value[index] === true,
     ),
   );
 }

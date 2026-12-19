@@ -18,9 +18,9 @@ export async function recordInternalAttemptResult(
   const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;
   const hasSucceeded = outcome.error === null;
-  const retry = !hasSucceeded && attempts < usePlatformConfig().webhooks.maxAttempts;
-  const status = hasSucceeded ? "succeeded" : retry ? "failed" : "dead";
-  const recorded = await withTenantTransaction(context, {
+  const shouldRetry = !hasSucceeded && attempts < usePlatformConfig().webhooks.maxAttempts;
+  const status = hasSucceeded ? "succeeded" : shouldRetry ? "failed" : "dead";
+  const isRecorded = await withTenantTransaction(context, {
     tenantId: delivery.tenantId,
     work: (transaction) =>
       recordDeliveryAttempt(transaction, {
@@ -29,10 +29,10 @@ export async function recordInternalAttemptResult(
         status,
         responseStatus: outcome.responseStatus,
         error: outcome.error,
-        nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
+        nextAttemptAt: shouldRetry ? new Date(Date.now() + retryDelayOf(attempts)) : null,
       }),
   });
-  if (recorded && status === "dead") {
+  if (isRecorded && status === "dead") {
     context.logger.error("internal subscriber webhook delivery is dead", {
       deliveryId: delivery.id,
       tenantId: delivery.tenantId,

@@ -27,8 +27,8 @@ export async function assertDelegable(
     return invalid("service is not a service of the installation enabled for the organization.", "service");
   }
   for (const receiver of input.receivers) {
-    const known = receiver === PLATFORM_SLUG || (await isEnabledService(context, input.tenantId, receiver));
-    if (!known || receiver === input.service) {
+    const isKnown = receiver === PLATFORM_SLUG || (await isEnabledService(context, input.tenantId, receiver));
+    if (!isKnown || receiver === input.service) {
       return invalid(`${receiver} is not a receiver the service may call.`, "receivers");
     }
   }
