@@ -102,6 +102,7 @@ async function storeUser(
   });
   if (user === undefined) return err(alreadyMemberError());
   await enqueueRelationshipWrite(transaction, {
+    resource: { type: "user", id: user.id },
     updates: toNewUserRelationships(user).filter(
       (update) => user.status === "active" || update.relationship.relation !== "member",
     ),

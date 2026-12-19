@@ -74,7 +74,10 @@ async function storeServiceAccount(
     expiresAt: expiresAt ?? null,
   });
   if (serviceAccount === undefined) return err(serviceAccountNameTakenError());
-  await enqueueRelationshipWrite(transaction, { updates: toNewServiceAccountRelationships(serviceAccount) });
+  await enqueueRelationshipWrite(transaction, {
+    resource: { type: "service_account", id: serviceAccount.id },
+    updates: toNewServiceAccountRelationships(serviceAccount),
+  });
   await emitEvent(transaction, {
     type: "platform.service_account.created",
     actor: principalActorOf(context),

@@ -44,6 +44,7 @@ export async function writeRoleChanges(
       operation,
     });
   await enqueueRelationshipWrite(transaction, {
+    resource: { type: "role", id: role.id },
     updates: [...of(changes.added, "touch"), ...of(changes.removed, "delete")],
   });
   await emitEvent(transaction, {

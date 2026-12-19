@@ -288,6 +288,13 @@
       "when": 1797701471070,
       "tag": "0040_customer_service_manifest_state",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797708095968,
+      "tag": "0041_stored_zed_tokens",
+      "breakpoints": true
     }
   ]
 }

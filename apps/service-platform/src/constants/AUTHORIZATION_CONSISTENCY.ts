@@ -1,8 +1,9 @@
 import type { IConsistency } from "@fundusstack/authz";
 
 /**
- * Freshness of every permission check of a request. Fully consistent until
- * ZedTokens are stored with resources: a check right
- * after a membership change must see it.
+ * Freshness of the checks that no stored ZedToken covers: tenant-wide
+ * permissions, operators, delegations and lists. They depend on memberships
+ * and roles, and a check right after a membership change must see it. A
+ * check of one resource uses its stored token (`resourceConsistencyOf`).
  */
 export const AUTHORIZATION_CONSISTENCY: IConsistency = { kind: "full" } as const;

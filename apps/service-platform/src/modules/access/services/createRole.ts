@@ -54,6 +54,7 @@ export async function createRole(
       await insertRolePermissions(transaction, { roleId: row.id, permissionIds: permissionIds.value });
       const created = toRole({ row, permissionIds: permissionIds.value });
       await enqueueRelationshipWrite(transaction, {
+        resource: { type: "role", id: created.id },
         updates: toNewRoleUpdates(created, peopleOnlyPermissionIds(useProductRegistry())),
       });
       await emitEvent(transaction, {

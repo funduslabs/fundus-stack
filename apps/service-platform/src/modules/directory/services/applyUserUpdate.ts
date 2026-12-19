@@ -49,7 +49,10 @@ export async function applyUserUpdate(
   await emitUserChangeEvents(context, { transaction, user: updated.value, changes });
   const hasStatusChanged = changes.status !== undefined;
   if (hasStatusChanged) {
-    await enqueueRelationshipWrite(transaction, { updates: [toMembershipUpdate(updated.value)] });
+    await enqueueRelationshipWrite(transaction, {
+      resource: { type: "user", id: updated.value.id },
+      updates: [toMembershipUpdate(updated.value)],
+    });
     await reserveQueuedRelationships(transaction);
   }
   return ok({ user: updated.value, hasStatusChanged });

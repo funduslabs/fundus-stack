@@ -69,6 +69,7 @@ async function storeTeam(
   const team = await insertTeam(transaction, newTeam);
   if (team === undefined) return err(externalIdTakenError("team"));
   await enqueueRelationshipWrite(transaction, {
+    resource: { type: "team", id: team.id },
     updates: [
       {
         operation: "touch",

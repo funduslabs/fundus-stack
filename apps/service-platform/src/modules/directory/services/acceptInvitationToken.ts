@@ -42,7 +42,10 @@ export async function acceptInvitationToken(
   });
   if (user === undefined) return ok(undefined);
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
-  await enqueueRelationshipWrite(transaction, { updates: toNewUserRelationships(user) });
+  await enqueueRelationshipWrite(transaction, {
+    resource: { type: "user", id: user.id },
+    updates: toNewUserRelationships(user),
+  });
   const given = await input.access.giveInvitedRoles(context, {
     transaction,
     roleIds: invitation.roles,

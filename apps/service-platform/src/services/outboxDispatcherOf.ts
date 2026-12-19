@@ -1,4 +1,3 @@
-import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import {
@@ -10,13 +9,12 @@ import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispa
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
-import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { relationshipTargetOf } from "./relationshipTargetOf.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 import { internalError } from "./internalError.ts";
 import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
-import { useSpiceDb } from "../clients/useSpiceDb.ts";
 import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
 
 /**
@@ -24,7 +22,7 @@ import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
  * transaction under the `outbox_dispatcher` policy; events go to the
  * modules' event consumers (`consumers`) in order, in the span of the message, which
  * continues the trace of the span that published the event, relationship changes straight to
- * SpiceDB. Settings from `outbox` and `durations` of the configuration.
+ * SpiceDB (`relationshipTargetOf`). Settings from `outbox` and `durations` of the configuration.
  *
  * @param context - The work context with the database, SpiceDB and the logger.
  * @param consumers - The event consumers of the modules, by event type.
@@ -43,16 +41,7 @@ export function outboxDispatcherOf(
       events: {
         [CONSUMERS_TARGET]: consumersTargetOf(context, consumers),
       },
-      relationships: {
-        write: async ({ updates }) => {
-          const written = await writeRelationships(useSpiceDb(), { updates });
-          return written.isOk ? ok(undefined) : err(spiceDbFailure(written.error));
-        },
-        delete: async ({ filter }) => {
-          const deleted = await deleteRelationships(useSpiceDb(), { filter });
-          return deleted.isOk ? ok(undefined) : err(spiceDbFailure(deleted.error));
-        },
-      },
+      relationships: relationshipTargetOf(),
     },
     logger: context.logger,
     telemetry: useTelemetry(),
