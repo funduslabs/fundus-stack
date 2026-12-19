@@ -11,6 +11,9 @@ import type { IExpireApprovalRequestArgs } from "../interfaces/IExpireApprovalRe
  * Marks a pending request past its `expiresAt` as expired, e.g. from the
  * product's worker. Fails with `invalid_request` (invalid `now`),
  * `tenant_mismatch`, `request_closed` or `not_expired`.
+ *
+ * @param input - The request, the tenant of the caller and the time to judge the expiry at.
+ * @returns The `expired` change to store, or the failure code named above.
  */
 export function expireApprovalRequest(
   input: IExpireApprovalRequestArgs,

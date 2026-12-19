@@ -7,6 +7,9 @@ import type { IApprovalRequestDecision } from "../interfaces/IApprovalRequestDec
 /**
  * Records a rejection; one rejection rejects the request, even after earlier
  * approvals. Fails like {@link approveApprovalRequest}.
+ *
+ * @param input - The request, the rejecting principal, an optional reason and the time of the decision.
+ * @returns The `rejected` change to store, or the failure code of {@link approveApprovalRequest}.
  */
 export function rejectApprovalRequest(
   input: IApprovalRequestDecision,
