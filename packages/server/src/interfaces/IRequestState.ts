@@ -14,3 +14,10 @@ export interface IRequestState {
   /** How the route writes its errors; JSON:API (`application/vnd.api+json`) when unset. */
   readonly errorFormat?: IErrorFormat;
 }
+
+declare module "h3" {
+  interface H3EventContext {
+    /** The request state, set by the request fields middleware (`REQUEST_STATE_KEY`). */
+    fundusRequestState?: IRequestState;
+  }
+}

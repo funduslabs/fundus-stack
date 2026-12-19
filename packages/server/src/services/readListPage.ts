@@ -1,5 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { encodeCursor } from "./encodeCursor.ts";
+import type { ICursorPage } from "../interfaces/ICursorPage.ts";
 import type { IListPage } from "../interfaces/IListPage.ts";
 import type { IReadListPageArgs } from "../interfaces/IReadListPageArgs.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
@@ -26,31 +27,52 @@ export async function readListPage<TRow>(
   const parsed = parsePageParameters(input.query);
   if (!parsed.isOk) return parsed;
   const page = parsed.value;
-  const isBackwards = page.before !== undefined;
-  const decoded = page.before ?? page.after;
-  const parameter = isBackwards ? "page[before]" : "page[after]";
-  const cursor =
-    decoded === undefined
-      ? ok(undefined)
-      : readCursorValues(sort, { values: decoded, parameter, timestampFields: input.timestampFields });
+  const cursor = cursorValuesOf(sort, page, input.timestampFields);
   if (!cursor.isOk) return cursor;
   const read = await input.readRows({
-    sort: isBackwards ? sort.map(reverse) : sort,
+    sort: page.before === undefined ? sort : sort.map(reverse),
     ...(cursor.value === undefined ? {} : { cursor: cursor.value }),
     limit: page.size + 1,
   });
+  return ok(
+    listPageOf(read, page, (row) => encodeCursor(sort.map((field) => input.valueOf(row, field.field)))),
+  );
+}
+
+/** The values of the page's cursor (`page[before]` or `page[after]`), or none on the first page. */
+function cursorValuesOf(
+  sort: readonly ISortField[],
+  page: ICursorPage,
+  timestampFields: readonly string[],
+): IResult<string[] | undefined, IRequestError> {
+  const decoded = page.before ?? page.after;
+  if (decoded === undefined) return ok(undefined);
+  const parameter = page.before === undefined ? "page[after]" : "page[before]";
+  return readCursorValues(sort, { values: decoded, parameter, timestampFields });
+}
+
+/**
+ * The page of the rows read, which hold one row more than the page when
+ * there are more, in reading order (backwards for `page[before]`), with the
+ * cursors of the next and previous page.
+ */
+function listPageOf<TRow>(
+  read: readonly TRow[],
+  page: ICursorPage,
+  cursorOf: (row: TRow) => string,
+): IListPage<TRow> {
+  const isBackwards = page.before !== undefined;
   const hasMore = read.length > page.size;
   const rows = isBackwards ? read.slice(0, page.size).toReversed() : read.slice(0, page.size);
   const first = rows[0];
   const last = rows.at(-1);
   const hasNext = isBackwards || hasMore;
   const hasPrevious = isBackwards ? hasMore : page.after !== undefined;
-  const cursorOf = (row: TRow): string => encodeCursor(sort.map((field) => input.valueOf(row, field.field)));
-  return ok({
+  return {
     rows,
     ...(hasNext && last !== undefined ? { nextCursor: cursorOf(last) } : {}),
     ...(hasPrevious && first !== undefined ? { previousCursor: cursorOf(first) } : {}),
-  });
+  };
 }
 
 /** The same sort field in the other direction, for reading a page backwards. */

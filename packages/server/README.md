@@ -78,6 +78,10 @@ const handleError = createErrorHandler({ applicationOf: readApplicationContext }
 export default defineErrorHandler((error, event) => handleError(error, event as H3Event));
 ```
 
+The request state and the caller of a product request live in the event's context under keys that the package
+adds to h3's `H3EventContext` (`fundusRequestState`, `fundusPlatformCaller`); read them with `readRequestFields`
+and `readPlatformCaller`.
+
 The error middleware comes after the request fields middleware, which reads the status of the error response it
 returns. A service writes no access log: only `service-gateway` does, one entry per request it forwards, with the path
 template of the operation (policy § 10.4 (1), § 10.6 (2)). A service's own Nitro middlewares and route middleware (tenant, authentication, rate limits,
@@ -384,10 +388,10 @@ is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
 
 ## Idempotency stores
 
-| Export                         | Purpose                                                                                                                                                      |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `createValkeyIdempotencyStore` | `IIdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt`; `invalid_config` for a `service` that is no slug |
-| `createMemoryIdempotencyStore` | `IIdempotencyStore` in the memory of one process                                                                                                             |
+| Export                         | Purpose                                                                                                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createValkeyIdempotencyStore` | `IIdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt`; `invalid_config` for a `service` that is no slug; a stored value that is no record is `unavailable` |
+| `createMemoryIdempotencyStore` | `IIdempotencyStore` in the memory of one process                                                                                                                                                                |
 
 `createValkeyIdempotencyStore({ valkey, service })` takes any client with
 the `IIdempotencyValkey` commands (`set`, `get`, `del`), such as an

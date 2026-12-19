@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { H3Event } from "h3";
+import type { H3Event, H3EventContext } from "h3";
 import type { IPlatformCaller } from "../interfaces/IPlatformCaller.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import type { IPlatformJwtClaims } from "../interfaces/IPlatformJwtClaims.ts";
@@ -48,7 +48,8 @@ export async function authenticateProductRequest(
     return err(UNAUTHENTICATED);
   const caller = callerOf(verification.claims, verification.claims.tenantId);
   findRequestState(event)?.fields.identifyCaller(caller);
-  event.context[PLATFORM_CALLER_KEY] = caller;
+  // h3 keeps the data of a request in the context of its event, which it hands out to be written.
+  Object.assign(event.context, { [PLATFORM_CALLER_KEY]: caller } satisfies H3EventContext);
   return ok(caller);
 }
 

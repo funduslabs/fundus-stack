@@ -4,6 +4,8 @@ import type { IRequestError } from "../../../interfaces/IRequestError.ts";
 import { createAddressGuard } from "./createAddressGuard.ts";
 import type { IAddressGuard } from "../interfaces/IAddressGuard.ts";
 import type { IProtectedAddressGuard } from "../interfaces/IProtectedAddressGuard.ts";
+import type { IProtectedAddressSnapshot } from "../interfaces/IProtectedAddressSnapshot.ts";
+import type { ICreateAddressGuardArgs } from "../interfaces/ICreateAddressGuardArgs.ts";
 import type { ICreateProtectedAddressGuardArgs } from "../interfaces/ICreateProtectedAddressGuardArgs.ts";
 import { resolveHostAddresses } from "./resolveHostAddresses.ts";
 
@@ -27,39 +29,82 @@ export function createProtectedAddressGuard(
   if (!checked.isOk) return checked;
   const hosts = [...new Set(protectedHosts)];
   const known = new Map<string, readonly string[]>();
-  let guard: IAddressGuard | undefined;
-  let addresses: readonly string[] = [];
+  let snapshot: IProtectedAddressSnapshot | undefined;
 
   const refresh = async (): Promise<void> => {
-    await Promise.all(
-      hosts.map(async (host) => {
-        const resolved = await attempt(() => resolveHostAddresses([host]));
-        if (!resolved.isOk) return onResolveFailed?.(host, resolved.error);
-        known.set(
-          host,
-          resolved.value
-            .map((address) => address.split("%")[0] ?? address)
-            .filter((address) => isIP(address) !== 0),
-        );
-      }),
-    );
-    if (known.size < hosts.length) return;
-    const next = [...new Set([...known.values()].flat())]
-      .filter((address) => !(guardInput.isLoopbackAllowed === true && isLoopback(address)))
-      .toSorted();
-    if (guard !== undefined && next.join() === addresses.join()) return;
-    // The input passed the check above and resolved addresses are addresses, so this does not fail.
-    const created = createAddressGuard({
-      ...guardInput,
-      forbidden: [...(guardInput.forbidden ?? []), ...next],
-    });
-    if (!created.isOk) return;
-    const hasChanged = guard !== undefined;
-    addresses = next;
-    guard = created.value;
-    if (hasChanged) onChanged?.(next);
+    const resolved = await resolveProtectedHosts({ hosts, known, onResolveFailed });
+    const next = resolved === undefined ? undefined : snapshotOf(resolved, guardInput, snapshot);
+    if (next === undefined) return;
+    const hasChanged = snapshot !== undefined;
+    snapshot = next;
+    if (hasChanged) onChanged?.(next.addresses);
   };
 
+  const { first, timer } = startRefreshing(refresh, refreshIntervalMs ?? 60_000);
+  return ok({
+    async current(signal): Promise<IResult<IAddressGuard, IRequestError>> {
+      if (snapshot === undefined) await untilSettledOrAborted(first, signal);
+      if (snapshot !== undefined) return ok(snapshot.guard);
+      return err({
+        code: "outbound_guard_unavailable",
+        detail: "The protected addresses are not known yet.",
+      });
+    },
+    protectedAddresses: () => snapshot?.addresses ?? [],
+    close: () => clearInterval(timer),
+  });
+}
+
+/**
+ * Resolves every protected host and keeps its addresses in `known`; a host
+ * that fails keeps its last known addresses.
+ *
+ * @returns The protected addresses, or `undefined` while a host has never resolved.
+ */
+async function resolveProtectedHosts(input: {
+  readonly hosts: readonly string[];
+  readonly known: Map<string, readonly string[]>;
+  readonly onResolveFailed: ICreateProtectedAddressGuardArgs["onResolveFailed"];
+}): Promise<readonly string[] | undefined> {
+  await Promise.all(
+    input.hosts.map(async (host) => {
+      const resolved = await attempt(() => resolveHostAddresses([host]));
+      if (!resolved.isOk) return input.onResolveFailed?.(host, resolved.error);
+      input.known.set(
+        host,
+        resolved.value
+          .map((address) => address.split("%")[0] ?? address)
+          .filter((address) => isIP(address) !== 0),
+      );
+    }),
+  );
+  if (input.known.size < input.hosts.length) return undefined;
+  return [...new Set([...input.known.values()].flat())];
+}
+
+/** A new snapshot for the protected addresses, or `undefined` when they did not change. */
+function snapshotOf(
+  resolved: readonly string[],
+  guardInput: ICreateAddressGuardArgs,
+  current: IProtectedAddressSnapshot | undefined,
+): IProtectedAddressSnapshot | undefined {
+  const addresses = resolved
+    .filter((address) => !(guardInput.isLoopbackAllowed === true && isLoopback(address)))
+    .toSorted();
+  if (current !== undefined && addresses.join() === current.addresses.join()) return undefined;
+  // The input passed the check of the caller and resolved addresses are addresses, so this does not fail.
+  const created = createAddressGuard({
+    ...guardInput,
+    forbidden: [...(guardInput.forbidden ?? []), ...addresses],
+  });
+  return created.isOk ? { guard: created.value, addresses } : undefined;
+}
+
+/** Refreshes now and every `intervalMs`, one refresh at a time. */
+function startRefreshing(
+  refresh: () => Promise<void>,
+  intervalMs: number,
+): { readonly first: Promise<void>; readonly timer: NodeJS.Timeout } {
   const first = refresh();
   let running: Promise<void> | undefined = first;
   void first.finally(() => {
@@ -70,21 +115,9 @@ export function createProtectedAddressGuard(
     running = refresh().finally(() => {
       running = undefined;
     });
-  }, refreshIntervalMs ?? 60_000);
+  }, intervalMs);
   timer.unref();
-
-  return ok({
-    async current(signal): Promise<IResult<IAddressGuard, IRequestError>> {
-      if (guard === undefined) await untilSettledOrAborted(first, signal);
-      if (guard !== undefined) return ok(guard);
-      return err({
-        code: "outbound_guard_unavailable",
-        detail: "The protected addresses are not known yet.",
-      });
-    },
-    protectedAddresses: () => addresses,
-    close: () => clearInterval(timer),
-  });
+  return { first, timer };
 }
 
 /** Waits for `promise`, or fails with the abort reason of `signal`. */

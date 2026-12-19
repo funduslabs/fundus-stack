@@ -21,8 +21,8 @@ function expectsArray(schema: z.ZodType | undefined): boolean {
   let current: unknown = schema;
   while (current instanceof z.ZodType) {
     if (current instanceof z.ZodArray) return true;
-    const inner = (current as { readonly def: { readonly innerType?: unknown; readonly in?: unknown } }).def;
-    current = inner.innerType ?? inner.in;
+    const def: object = current.def;
+    current = "innerType" in def ? def.innerType : "in" in def ? def.in : undefined;
   }
   return false;
 }

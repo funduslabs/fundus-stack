@@ -1,5 +1,4 @@
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import type { IMetricsServer } from "../interfaces/IMetricsServer.ts";
 import type { IStartMetricsServerArgs } from "../interfaces/IStartMetricsServerArgs.ts";
 
@@ -21,8 +20,7 @@ export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServ
       input.exporter.getMetricsRequestHandler(request, response);
       return;
     }
-    response.statusCode = 404;
-    response.end();
+    response.writeHead(404).end();
   });
   server.unref();
   const url = new Promise<string>((resolve) => {
@@ -32,7 +30,9 @@ export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServ
       process.stdout.write("", () => process.exit(1));
     });
     server.listen(input.config.port, input.config.host, () => {
-      const { port } = server.address() as AddressInfo;
+      // Listening on a host and port, the address is an AddressInfo, never a pipe name.
+      const address = server.address();
+      const port = typeof address === "object" && address !== null ? address.port : input.config.port;
       resolve(`http://${urlHostOf(input.config.host)}:${port}${METRICS_PATH}`);
     });
   });

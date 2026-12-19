@@ -12,7 +12,8 @@ import type { ILogProcessErrorsArgs } from "../interfaces/ILogProcessErrorsArgs.
  * @returns A function that removes the handlers again (tests).
  */
 export function logProcessErrors(input: ILogProcessErrorsArgs): () => void {
-  if (input.nitroApp.h3 !== undefined) input.nitroApp.h3.config.silent = true;
+  // h3 reads `silent` from its own config object and offers no setter for it.
+  if (input.nitroApp.h3 !== undefined) Object.assign(input.nitroApp.h3.config, { silent: true });
   const onRejection = (error: unknown): void => input.logger.error("unhandled rejection", { error });
   const onException = (error: Error): void => input.logger.error("uncaught exception", { error });
   process.on("unhandledRejection", onRejection);

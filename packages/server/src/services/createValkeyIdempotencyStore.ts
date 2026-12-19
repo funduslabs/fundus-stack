@@ -2,6 +2,7 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
 import type { IIdempotencyStore } from "../interfaces/IIdempotencyStore.ts";
 import type { ICreateValkeyIdempotencyStoreArgs } from "../interfaces/ICreateValkeyIdempotencyStoreArgs.ts";
+import { idempotencyRecordSchema } from "../schemas/idempotencyRecordSchema.ts";
 
 /** Prefix of the Valkey keys of `Idempotency-Key` records; the service and the scoped key follow. */
 const KEY_PREFIX = "fundus:idempotency:";
@@ -42,7 +43,7 @@ export function createValkeyIdempotencyStore(
         );
         if (stored === "OK") return ok(undefined);
         const current = await valkey.get(`${prefix}${key}`);
-        if (current !== null) return ok(JSON.parse(current) as IIdempotencyRecord);
+        if (current !== null) return recordOf(current);
       }
       return err({ code: "unavailable", detail: "The Idempotency-Key could not be claimed." });
     },
@@ -53,4 +54,11 @@ export function createValkeyIdempotencyStore(
       await valkey.del(`${prefix}${key}`);
     },
   });
+}
+
+/** The record a claim found, or `unavailable` when the stored value is no record. */
+function recordOf(stored: string): IResult<IIdempotencyRecord, IError<"unavailable">> {
+  const parsed = idempotencyRecordSchema.safeParse(JSON.parse(stored));
+  if (parsed.success) return ok(parsed.data);
+  return err({ code: "unavailable", detail: "The stored Idempotency-Key record cannot be read." });
 }
