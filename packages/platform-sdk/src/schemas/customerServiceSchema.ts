@@ -12,6 +12,9 @@ export const customerServiceSchema: z.ZodType<Omit<ICustomerService, "serviceAcc
   url: z.string().exactOptional(),
   certificateAuthority: z.string().exactOptional(),
   status: z.enum(["active", "disabled"]).exactOptional(),
+  manifestState: z.enum(["pending", "valid", "invalid", "unreachable"]).exactOptional(),
+  manifestReason: z.string().nullable().exactOptional(),
+  manifestFetchedAt: z.string().nullable().exactOptional(),
   createdAt: z.string().exactOptional(),
   updatedAt: z.string().exactOptional(),
 });

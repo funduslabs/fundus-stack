@@ -251,7 +251,9 @@ The organisation's customer services (services it runs itself, registered with t
 | `customerServices.delete(id, { etag })`             | `DELETE /organization/customer-services/{id}` with `If-Match`                              |
 
 A slug starts with `x-`, never changes and is unique in the organisation. `url` must be `https`;
-`certificateAuthority` is the PEM of the certificate authority of the server certificate.
+`certificateAuthority` is the PEM of the certificate authority of the server certificate. The read-only
+`manifestState` (`pending`, `valid`, `invalid`, `unreachable`), `manifestReason` (when invalid or unreachable) and
+`manifestFetchedAt` say what the platform last read from the service's manifest.
 
 ### Gateway routes
 
