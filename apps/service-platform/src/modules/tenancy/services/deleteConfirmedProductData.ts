@@ -4,6 +4,8 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -57,14 +59,10 @@ async function deleteIfConfirmed(
   if (status !== "active" && status !== "suspended") return ok(false);
   await lockTenantProducts(transaction);
   const deletion = await findProductDeletion(transaction, { product });
-  if (deletion === undefined || deletion.purgeDueAt === null) return ok(false);
-  if (Date.now() < deletion.disabledAt.getTime() + usePlatformConfig().durations.deletionPeriod)
-    return ok(false);
+  if (!isDeletionDue(deletion)) return ok(false);
   if ((await findEnabledProduct(transaction, { product })) !== undefined) return ok(false);
   if (deletion.confirmedAt === null) {
-    if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + PURGE_DUE_REPEAT_MS) {
-      await emitProductPurgeDue(transaction, { product, actor: SYSTEM_ACTOR });
-    }
+    await repeatPurgeDue(transaction, { product, status, deletion });
     return ok(false);
   }
   const installed = findRegisteredProduct(product);
@@ -78,4 +76,38 @@ async function deleteIfConfirmed(
   await deleteGatewayRoutesOfService(transaction, { service: product });
   await deleteProductDeletion(transaction, { product });
   return ok(true);
+}
+
+/**
+ * Whether an operator started the final deletion and the product has been
+ * disabled for the deletion period.
+ *
+ * @param deletion - The record of the product's deletion, if there is one.
+ * @returns Whether the platform's part of the deletion may run.
+ */
+function isDeletionDue(deletion: IProductDeletion | undefined): deletion is IProductDeletion {
+  if (deletion === undefined || deletion.purgeDueAt === null) return false;
+  return Date.now() >= deletion.disabledAt.getTime() + usePlatformConfig().durations.deletionPeriod;
+}
+
+/**
+ * Emits `platform.product.purge_due` again for an active tenant when the
+ * last one is older than `PURGE_DUE_REPEAT_MS`.
+ *
+ * @param transaction - The transaction that holds the tenant.
+ * @param input - The product, the status of the tenant and the record of the deletion.
+ */
+async function repeatPurgeDue(
+  transaction: ITenantTransaction,
+  input: {
+    readonly product: string;
+    readonly status: ITenant["status"];
+    readonly deletion: IProductDeletion;
+  },
+): Promise<void> {
+  const { product, status, deletion } = input;
+  if (status !== "active" || deletion.purgeDueAt === null) return;
+  if (Date.now() >= deletion.purgeDueAt.getTime() + PURGE_DUE_REPEAT_MS) {
+    await emitProductPurgeDue(transaction, { product, actor: SYSTEM_ACTOR });
+  }
 }

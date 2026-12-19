@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 import type { ILocalModuleListQuery } from "../interfaces/ILocalModuleListQuery.ts";
@@ -9,25 +9,16 @@ import { localModuleSortColumns } from "./localModuleSortColumns.ts";
 /**
  * Reads the local modules of one user of the transaction's tenant in the
  * sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction whose tenant is read.
+ * @param input - The user, sort order, cursor and page size.
+ * @returns At most `limit` local modules.
  */
 export async function listLocalModuleRows(
   transaction: ITenantTransaction,
   input: ILocalModuleListQuery,
 ): Promise<ILocalModule[]> {
-  const columns = input.sort.map((field) => localModuleSortColumns()[field.field] as SQL);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value:
-              field.field === "createdAt"
-                ? sql`${input.cursor?.[index]}::timestamptz`
-                : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, localModuleSortColumns(), ["createdAt"]);
   return transaction.database
     .select()
     .from(registryLocalModule)
@@ -38,10 +29,6 @@ export async function listLocalModuleRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }

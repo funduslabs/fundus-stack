@@ -1,6 +1,7 @@
 import { attempt, type IResult, ok } from "@fundusstack/core";
 import { type IRequestError, splitList } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRealtimeListener } from "../../../interfaces/IRealtimeListener.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IOpenEventStreamArgs } from "../interfaces/IOpenEventStreamArgs.ts";
@@ -21,35 +22,23 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
  * stream once the session or token was signed out, revoked or expired (or
  * the check fails; the client reconnects and authenticates again).
  * Closing the connection stops listening.
+ *
+ * @param context - The request context.
+ * @param input - The asked event types and the check of the stream's credential.
+ * @returns The stream, or why it cannot be opened.
  */
 export async function openEventStream(
   context: IRequestContext,
   input: IOpenEventStreamArgs,
 ): Promise<IResult<ReadableStream<Uint8Array>, IRequestError>> {
-  const encoder = new TextEncoder();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const tenantId = tenant.value.id;
-  const patterns = input.types === undefined ? ["*"] : splitList(input.types);
   let isClosed = false;
-  let queue: Promise<void> = Promise.resolve();
   let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
-  const write = (text: string): void => {
-    if (!isClosed) controller?.enqueue(encoder.encode(text));
-  };
+  const write = writerOf(() => (isClosed ? undefined : controller));
   const stopListening = await useRealtimeHub().listen({
-    tenantId,
-    listener: (event) => {
-      if (!matchesEventType(patterns, event.type)) return;
-      queue = queue.then(async () => {
-        const reaches = await attempt(() => reachesStream(context, event));
-        if (!reaches.isOk) {
-          context.logger.warn("event not checked for a stream", { error: reaches.error });
-          return;
-        }
-        if (reaches.value) write(toServerSentEvent(event));
-      });
-    },
+    tenantId: tenant.value.id,
+    listener: streamListenerOf(context, { types: input.types, write }),
   });
   let heartbeat: NodeJS.Timeout | undefined;
   const stop = (): void => {
@@ -58,15 +47,13 @@ export async function openEventStream(
     stopListening();
   };
   const beat = async (): Promise<void> => {
-    const open = await attempt(() => input.isCredentialOpen(context));
-    if (!open.isOk) context.logger.warn("credential of a stream not checked", { error: open.error });
+    const isOpen = await isStreamOpen(context, input);
     if (isClosed) return;
-    if (open.isOk && open.value) {
-      write(": ping\n\n");
-      return;
+    if (isOpen) write(": ping\n\n");
+    else {
+      stop();
+      controller?.close();
     }
-    stop();
-    controller?.close();
   };
   return ok(
     new ReadableStream<Uint8Array>({
@@ -78,4 +65,59 @@ export async function openEventStream(
       cancel: stop,
     }),
   );
+}
+
+/**
+ * The listener of one stream: writes the events of the asked types that
+ * reach the stream (`reachesStream`), one after the other in the order they
+ * came; an event that cannot be checked is left out (logged).
+ *
+ * @param context - The request context.
+ * @param input - The asked event types (`types`, all when absent) and the writer of the stream.
+ * @returns The listener.
+ */
+function streamListenerOf(
+  context: IRequestContext,
+  input: { readonly types: string | undefined; readonly write: (text: string) => void },
+): IRealtimeListener {
+  const patterns = input.types === undefined ? ["*"] : splitList(input.types);
+  let queue: Promise<void> = Promise.resolve();
+  return (event) => {
+    if (!matchesEventType(patterns, event.type)) return;
+    queue = queue.then(async () => {
+      const reaches = await attempt(() => reachesStream(context, event));
+      if (!reaches.isOk) {
+        context.logger.warn("event not checked for a stream", { error: reaches.error });
+        return;
+      }
+      if (reaches.value) input.write(toServerSentEvent(event));
+    });
+  };
+}
+
+/**
+ * Whether the stream's credential is still open; a failed check (logged)
+ * counts as closed.
+ *
+ * @param context - The request context.
+ * @param input - The check of the stream's credential.
+ * @returns Whether the stream may go on.
+ */
+async function isStreamOpen(context: IRequestContext, input: IOpenEventStreamArgs): Promise<boolean> {
+  const open = await attempt(() => input.isCredentialOpen(context));
+  if (!open.isOk) context.logger.warn("credential of a stream not checked", { error: open.error });
+  return open.isOk && open.value;
+}
+
+/**
+ * The writer of a stream: encodes text and puts it into the stream.
+ *
+ * @param controllerOf - The controller of the stream; none before it starts and once it is closed.
+ * @returns The writer, which writes nothing without a controller.
+ */
+function writerOf(
+  controllerOf: () => ReadableStreamDefaultController<Uint8Array> | undefined,
+): (text: string) => void {
+  const encoder = new TextEncoder();
+  return (text) => controllerOf()?.enqueue(encoder.encode(text));
 }

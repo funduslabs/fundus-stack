@@ -5,6 +5,7 @@ import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /**
  * Outbox consumer of `platform.service_account.deleted`: the customer service
@@ -13,8 +14,8 @@ import { queuePublisherChange } from "./queuePublisherChange.ts";
  */
 export const unlinkDeletedServiceAccount: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.service_account.deleted") return ok(undefined);
-  const { serviceAccountId } = event.data as { readonly serviceAccountId?: unknown };
-  if (typeof serviceAccountId !== "string" || !isUuid(serviceAccountId)) return ok(undefined);
+  const serviceAccountId = eventDataStringOf(event, "serviceAccountId");
+  if (serviceAccountId === undefined || !isUuid(serviceAccountId)) return ok(undefined);
   return runTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {

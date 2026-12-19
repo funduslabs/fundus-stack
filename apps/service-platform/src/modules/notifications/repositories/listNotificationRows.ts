@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { INotification } from "../interfaces/INotification.ts";
 import type { INotificationListQuery } from "../interfaces/INotificationListQuery.ts";
@@ -9,25 +9,16 @@ import { notificationSortColumns } from "./notificationSortColumns.ts";
 /**
  * Reads the notifications of one user of the transaction's tenant in the sort
  * order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction whose tenant is read.
+ * @param input - The user, read filter, sort order, cursor and page size.
+ * @returns At most `limit` notifications.
  */
 export async function listNotificationRows(
   transaction: ITenantTransaction,
   input: INotificationListQuery,
 ): Promise<INotification[]> {
-  const columns = input.sort.map((field) => notificationSortColumns()[field.field] as SQL);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value:
-              field.field === "createdAt"
-                ? sql`${input.cursor?.[index]}::timestamptz`
-                : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, notificationSortColumns(), ["createdAt"]);
   return transaction.database
     .select()
     .from(notificationsNotification)
@@ -39,10 +30,6 @@ export async function listNotificationRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }

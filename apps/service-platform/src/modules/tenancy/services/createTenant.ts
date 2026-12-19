@@ -6,6 +6,7 @@ import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ICreateTenantArgs } from "../interfaces/ICreateTenantArgs.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
+import type { INewTenant } from "../interfaces/INewTenant.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
@@ -45,15 +46,7 @@ export async function createTenant(
         transaction,
         actor: principalActorOf(context),
         ownerEmail: input.ownerEmail,
-        tenant: {
-          id: tenantId,
-          slug: input.slug,
-          host: host.value,
-          name: input.name,
-          status: input.status === "suspended" ? "suspended" : "setting_up",
-          defaultLocale: input.defaultLocale ?? "en",
-          settings: settingsWithDefaults(input.settings),
-        },
+        tenant: newTenantOf(input, tenantId, host.value),
       }),
   });
   if (!creation.isOk) return creation;
@@ -90,6 +83,27 @@ function hostOf(input: ICreateTenantArgs): IResult<string, IRequestError> {
     return err(hostTaken(host));
   }
   return ok(host);
+}
+
+/**
+ * The row of the new tenant: `setting_up` unless it is created suspended,
+ * English unless the input names a locale, the settings with their defaults.
+ *
+ * @param input - The attributes of the tenant.
+ * @param tenantId - The id of the new tenant.
+ * @param host - Its address (`hostOf`).
+ * @returns The tenant to insert.
+ */
+function newTenantOf(input: ICreateTenantArgs, tenantId: string, host: string): INewTenant {
+  return {
+    id: tenantId,
+    slug: input.slug,
+    host,
+    name: input.name,
+    status: input.status === "suspended" ? "suspended" : "setting_up",
+    defaultLocale: input.defaultLocale ?? "en",
+    settings: settingsWithDefaults(input.settings),
+  };
 }
 
 /** The `409` of a new tenant whose slug or address another tenant took. */

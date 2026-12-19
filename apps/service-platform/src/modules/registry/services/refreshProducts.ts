@@ -79,6 +79,21 @@ async function refreshLockedProducts(
   const written = await writeProductSchema(context, { products: read, stored });
   if (!written.isOk) return written;
   const products = written.value;
+  await storeProducts(transaction, products);
+  useProductRegistryStore().write({ ...useProductRegistry(), products });
+  return ok(undefined);
+}
+
+/**
+ * Stores the outcome of the refresh, every product checked at the same time.
+ *
+ * @param transaction - The locked transaction of the refresh.
+ * @param products - The products as registered now.
+ */
+async function storeProducts(
+  transaction: IRegistryTransaction,
+  products: readonly IRegisteredProduct[],
+): Promise<void> {
   const checkedAt = new Date();
   for (const product of products) {
     await storeProduct(transaction, {
@@ -89,8 +104,6 @@ async function refreshLockedProducts(
       checkedAt,
     });
   }
-  useProductRegistryStore().write({ ...useProductRegistry(), products });
-  return ok(undefined);
 }
 
 /**
