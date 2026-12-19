@@ -8,6 +8,10 @@ import { requestEntraToken } from "./requestEntraToken.ts";
  * Keeps the Key Vault token of a provider. It logs in on first use and
  * again once 80 % of the token's lifetime has passed; concurrent callers
  * share one login.
+ *
+ * @param config - The Entra tenant, authority and auth method used to log in.
+ * @param certificate - The loaded client certificate for `clientCertificate` auth; absent for other methods.
+ * @returns A source that hands out the current token and drops one Key Vault refused.
  */
 export function createTokenSource(
   config: AzureKeyVaultConfig,

@@ -8,6 +8,9 @@ const LIFETIME = 600;
  * A client assertion for the Entra token endpoint: a JWT signed with the
  * client certificate (PS256), naming the certificate by its SHA-256
  * thumbprint (`x5t#S256`), as Microsoft Entra ID documents it.
+ *
+ * @param input - The client certificate with its private key, the client id and the token endpoint the assertion is for.
+ * @returns The signed JWT, valid for ten minutes.
  */
 export function createClientAssertion(input: ClientAssertionInput): string {
   const now = Math.floor(Date.now() / 1000);

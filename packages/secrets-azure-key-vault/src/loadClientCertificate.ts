@@ -16,6 +16,9 @@ const MIN_RSA_BITS = 2048;
  * from one PEM text, checks that they belong together and computes the
  * thumbprint Entra ID matches the certificate by. Any problem is
  * `invalid_config` without the PEM or the parser's message.
+ *
+ * @param pem - One PEM text with the certificate and its RSA private key.
+ * @returns The certificate, its private key and its SHA-256 thumbprint.
  */
 export function loadClientCertificate(pem: string): ClientCertificate {
   const { certificate, privateKey } = parsePem(pem);
