@@ -1,5 +1,9 @@
 # @fundusstack/service-gateway
 
+## 0.47.3
+
+No changes in this release.
+
 ## 0.47.2
 
 ### Patch Changes
