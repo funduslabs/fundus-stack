@@ -5366,17 +5366,24 @@
             "default": "user",
             "description": "`operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required."
           },
+          "method": {
+            "type": "string",
+            "enum": ["email_code", "sso"],
+            "description": "`email_code` or `sso`.",
+            "readOnly": true
+          },
           "status": {
             "type": "string",
             "enum": [
               "code_sent",
+              "sso_pending",
               "mfa_required",
               "mfa_enrollment_required",
               "completed",
               "failed",
               "expired"
             ],
-            "description": "`code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`.",
+            "description": "`code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`. A single sign-on is `sso_pending` until the browser comes back from the identity provider, then `completed` or `failed`.",
             "readOnly": true
           },
           "attemptsRemaining": {
@@ -5418,16 +5425,32 @@
                 "properties": {
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "description": "The address that gets the code; required for `email_code`, not allowed for `sso`."
                   },
                   "principalType": {
                     "type": "string",
                     "enum": ["user", "operator"],
                     "default": "user",
                     "description": "`operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required."
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": ["email_code", "sso"],
+                    "default": "email_code",
+                    "description": "`email_code` mails a code; `sso` signs a user in with an identity provider of the organization."
+                  },
+                  "identityProviderId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The active identity provider of `sso`."
+                  },
+                  "returnTo": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "description": "Where the browser goes after `sso`: a path of this origin other than the sign-in screen."
                   }
-                },
-                "required": ["email"]
+                }
               }
             }
           }
@@ -7066,6 +7089,72 @@
                 }
               }
             }
+          }
+        }
+      },
+      "SignInMethodsAttributes": {
+        "type": "object",
+        "required": ["isEmailCodeAvailable", "isSsoEnforced", "identityProviders"],
+        "properties": {
+          "isEmailCodeAvailable": {
+            "type": "boolean",
+            "description": "Whether a sign-in with an emailed code may be started (`POST /auth/sign-ins` with `method: email_code`). Where single sign-on is enforced, only break-glass users get a code.",
+            "readOnly": true
+          },
+          "isSsoEnforced": {
+            "type": "boolean",
+            "description": "Whether the organization enforces single sign-on; the screen offers its identity providers first.",
+            "readOnly": true
+          },
+          "identityProviders": {
+            "type": "array",
+            "description": "The active identity providers of the organization, in the order they were added; none on the operator address.",
+            "readOnly": true,
+            "items": {
+              "type": "object",
+              "required": ["id", "name"],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SignInMethods": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "sign-in-methods"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SignInMethodsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SignInMethodsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SignInMethods"
           }
         }
       }

@@ -19,4 +19,6 @@ export interface ISignInOutcome {
   readonly otpauthUri?: string;
   /** Recovery codes of an authenticator app that was just activated. */
   readonly recoveryCodes?: readonly string[];
+  /** Where a single sign-on sends the browser: the authorization endpoint of the identity provider. */
+  readonly redirectUri?: string;
 }

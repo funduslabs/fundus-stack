@@ -64,7 +64,9 @@ export const organization: Schema<"Organizations"> = {
     host: "kestrel.fundus.example",
     status: "active",
     defaultLocale: "en",
-    settings: { security: { isMfaRequired: false } },
+    settings: {
+      security: { isMfaRequired: false, isSsoEnforced: false, isJustInTimeProvisioningEnabled: false },
+    },
     createdAt: CREATED,
     updatedAt: CREATED,
   },

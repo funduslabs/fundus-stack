@@ -11,4 +11,6 @@ export interface ISessionCredential {
   readonly authenticatedAt: Date;
   /** Whether an authenticator or recovery code was verified in the session. */
   readonly hasMfa: boolean;
+  /** How the session was signed in: `email_code`, or `sso` with an identity provider. */
+  readonly method: "email_code" | "sso";
 }

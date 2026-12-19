@@ -19,13 +19,14 @@ export async function completeSignIn(
   context: IRequestContext,
   input: ICompleteSignInArgs,
 ): Promise<IResult<ISignInOutcome, IRequestError>> {
-  const subjectId = input.signIn.subjectId;
-  if (subjectId === null) return err(internalError(`Sign-in ${input.signIn.id} has no subject to sign in.`));
+  const { subjectId, email } = input.signIn;
+  if (subjectId === null || email === null)
+    return err(internalError(`Sign-in ${input.signIn.id} has no subject to sign in.`));
   const issuedSession = await createSession(context, {
     transaction: input.transaction,
     realm: input.realm,
     subjectId,
-    email: input.signIn.email,
+    email,
     hasMfa: input.hasMfa,
   });
   if (!issuedSession.isOk) return issuedSession;

@@ -18,8 +18,9 @@ export function toSignInResource(_context: IRequestContext, input: IToSignInReso
     type: "sign-ins",
     id: signIn.id,
     attributes: {
-      email: signIn.email,
+      ...(signIn.email === null ? {} : { email: signIn.email }),
       principalType: signIn.principalType,
+      method: signIn.method,
       status: effectiveStatusOf(signIn, input.at),
       attemptsRemaining: signIn.attemptsRemaining,
       resendAvailableAt: resendAvailableAt?.toISOString() ?? null,

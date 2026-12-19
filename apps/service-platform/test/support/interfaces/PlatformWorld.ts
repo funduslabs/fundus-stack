@@ -20,6 +20,7 @@ import type { InternalCertificates } from "./InternalCertificates.ts";
 import type { ServiceTls } from "./ServiceTls.ts";
 import type { CustomerServer } from "./CustomerServer.ts";
 import type { TargetServer } from "./TargetServer.ts";
+import type { IdentityProviderServer } from "./IdentityProviderServer.ts";
 import type { ICreateWayOutFetchArgs } from "@fundusstack/server";
 
 /**
@@ -109,6 +110,8 @@ export interface PlatformWorld extends IWorld {
   internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
   /** The server of a customer that the scenario calls through the way out, closed after it. */
   targetServer?: TargetServer;
+  /** The OpenID Connect identity providers of the scenario, stopped after it. */
+  identityProviderServer?: IdentityProviderServer;
   /** The way out and the transport of a scenario with a gateway of its own; the run's gateway when absent. */
   wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
   /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */

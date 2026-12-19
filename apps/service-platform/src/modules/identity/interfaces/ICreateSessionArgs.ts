@@ -10,4 +10,8 @@ export interface ICreateSessionArgs extends IRealmTransactionStep {
   readonly email: string;
   /** Whether an authenticator or recovery code was verified. */
   readonly hasMfa: boolean;
+  /** How the subject signed in; `email_code` when absent. */
+  readonly method?: "email_code" | "sso";
+  /** The identity provider of a single sign-on. */
+  readonly identityProviderId?: string;
 }

@@ -49,6 +49,8 @@ export const oauthConfigSchema = z
       .object({
         /** Whether an issuer may use plain `http`; off, only `https` issuers are accepted. */
         isHttpAllowed: z.boolean().default(false),
+        /** How long the discovery document and the keys of a provider are used before they are fetched again. */
+        maxAge: durationSchema.prefault("5m"),
       })
       .prefault({}),
   })

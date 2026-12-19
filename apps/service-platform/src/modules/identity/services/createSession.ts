@@ -14,7 +14,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Creates a browser session for `durations.session`, records the sign-in
- * of a user, and emits `platform.session.created` (`platform.operator_session.created`).
+ * of a user, and emits `platform.session.created` (`platform.operator_session.created`)
+ * with the method of the sign-in.
  * Returns the token for the cookie; only its hash is stored.
  *
  * @param context - The context of the request.
@@ -33,7 +34,8 @@ export async function createSession(
     principalType: input.realm.kind,
     subjectId: input.subjectId,
     email: input.email,
-    method: "email_code",
+    method: input.method ?? "email_code",
+    identityProviderId: input.identityProviderId ?? null,
     hasMfa: input.hasMfa,
     authenticatedAt: now,
     lastActiveAt: now,
@@ -48,7 +50,12 @@ export async function createSession(
   await emitEvent(input.transaction, {
     type: eventTypeOf(input.realm, "session.created"),
     actor: { type: "user", id: input.subjectId },
-    data: { sessionId: session.id, hasMfa: session.hasMfa },
+    data: {
+      sessionId: session.id,
+      hasMfa: session.hasMfa,
+      method: session.method,
+      ...(session.identityProviderId === null ? {} : { identityProviderId: session.identityProviderId }),
+    },
   });
   return ok({ session, token });
 }

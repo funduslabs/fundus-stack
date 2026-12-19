@@ -1,7 +1,7 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
-import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IIdentityProvider } from "../interfaces/IIdentityProvider.ts";
+import { ssoCallbackUriOf } from "./ssoCallbackUriOf.ts";
 
 /**
  * Turns an identity provider into its `identity-providers` resource; the
@@ -24,7 +24,7 @@ export function toIdentityProviderResource(tenant: ITenant, provider: IIdentityP
       scopes: provider.scopes,
       emailDomains: provider.emailDomains,
       status: provider.status,
-      redirectUri: `${tenantIssuerOf(tenant)}api/platform/v1/auth/sso/callback`,
+      redirectUri: ssoCallbackUriOf(tenant),
       clientSecretUpdatedAt: provider.clientSecretUpdatedAt.toISOString(),
       createdAt: provider.createdAt.toISOString(),
       updatedAt: provider.updatedAt.toISOString(),
