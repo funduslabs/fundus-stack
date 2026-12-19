@@ -25,7 +25,7 @@ Feature: Create a role
     And the response matches the documented schema
     And I remember the response value "/data/id" as "role"
     And the webhook receiver receives a delivery of "platform.role.created" whose "/data/roleId" is "{role}"
-    And SpiceDB has the relationship "role:{role}#platform_manage_teams@user:*"
+    And the organization "acme" lists the relationship "role:{role}#platform_manage_teams@user:*"
     And the organization "acme" lists the relationship "tenant:{acme.id}#role@role:{role}"
 
   @operation:createRole:403

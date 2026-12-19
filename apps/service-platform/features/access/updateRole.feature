@@ -29,7 +29,7 @@ Feature: Update a role
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.role.updated"
     And the delivery value "/data/changed" is "[\"name\",\"permissions\"]"
-    And SpiceDB has the relationship "role:{Leads.id}#platform_manage_teams@user:*"
+    And the organization "acme" lists the relationship "role:{Leads.id}#platform_manage_teams@user:*"
 
   @operation:updateRole:200
   Scenario: Nothing changes when the document repeats the role
