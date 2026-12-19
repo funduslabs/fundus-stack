@@ -27,6 +27,11 @@ export async function startReplicaBehindGateway(
     readonly config: Pick<WriteTestConfigInput, "settings" | "operatorSetup">;
     /** How long the replica may take to become ready. */
     readonly readyTimeoutMs?: number;
+    /**
+     * The port of its gateway, which the replica then takes as its own in its addresses (operator
+     * address, tenant hosts); without it, the shared service's port, so its tenants are found there.
+     */
+    readonly gatewayPort?: number;
   },
 ): Promise<IServiceContainer> {
   const { environment } = world;
@@ -38,7 +43,7 @@ export async function startReplicaBehindGateway(
     isTls: true,
     configFile: writeTestConfig({
       ...environment,
-      servicePort: environment.service.port,
+      servicePort: input.gatewayPort ?? environment.service.port,
       ...scenarioStoresOf(world),
       ...(input.config.operatorSetup === undefined ? {} : { operatorSetup: input.config.operatorSetup }),
       directory: environment.runDirectory,
@@ -55,7 +60,7 @@ export async function startReplicaBehindGateway(
   const gateway = await startGateway({
     appPlatformUrl: environment.hostServer.url,
     name: `${input.name}-gateway`,
-    port: await findFreePort(),
+    port: input.gatewayPort ?? (await findFreePort()),
     platformUrl: `https://${replica.host}:${port}`,
     tls: tls.gateway,
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,

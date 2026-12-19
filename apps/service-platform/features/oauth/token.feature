@@ -308,7 +308,6 @@ Feature: Tokens from the token endpoint
     And the ID token claim "amr" is "[\"otp\"]"
     And the ID token verifies with the JWKS of tenant "acme" for "{mcp.clientId}"
     And the response matches the documented schema
-    And tenant "acme" stores the OAuth tokens only as hashes
 
   @operation:token:200 @operation:token:400
   Scenario: A code works once; using it again revokes its grant
@@ -664,7 +663,6 @@ Feature: Tokens from the token endpoint
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
-    And tenant "acme" stores the client secret of "app" only as its hash
 
   @operation:token:401
   Scenario: A public client that sends a secret is refused

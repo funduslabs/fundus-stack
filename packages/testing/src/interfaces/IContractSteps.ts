@@ -2,7 +2,6 @@ import type { IApiCallRecorder } from "./IApiCallRecorder.ts";
 import type { IExchangeWorld } from "./IExchangeWorld.ts";
 import type { IContractDatabase } from "./IContractDatabase.ts";
 import type { IContractDeletion } from "./IContractDeletion.ts";
-import type { IContractOutbox } from "./IContractOutbox.ts";
 import type { IContractService } from "./IContractService.ts";
 import type { IContractWebhookEndpoint } from "./IContractWebhookEndpoint.ts";
 
@@ -16,8 +15,8 @@ import type { IContractWebhookEndpoint } from "./IContractWebhookEndpoint.ts";
 export interface IContractSteps {
   /**
    * The service's `coverage/` folder: the OpenAPI document of the run
-   * (`saveOpenApiDocument`) is read from it, and the two-tenant probes and
-   * outbox events are recorded below `contract/` for `checkContractCoverage`.
+   * (`saveOpenApiDocument`) is read from it, and the two-tenant probes are
+   * recorded below `contract/` for `checkContractCoverage`.
    */
   readonly coverageDirectory: string;
   /** The running service. */
@@ -33,13 +32,6 @@ export interface IContractSteps {
   readonly manifest?: (world: IExchangeWorld) => Promise<unknown>;
   /** The service's PostgreSQL schema and roles, for the data isolation and module features. */
   readonly database?: (world: IExchangeWorld) => IContractDatabase;
-  /**
-   * The service's outbox. With it, every step that called an operation
-   * which declares `x-fundus-events` records whether one of those events
-   * reached the outbox while the step ran, for
-   * `checkContractCoverage`.
-   */
-  readonly outbox?: (world: IExchangeWorld) => IContractOutbox;
   /** The service's endpoint that receives Standard Webhooks, for the webhook feature. */
   readonly webhookEndpoint?: (world: IExchangeWorld) => IContractWebhookEndpoint;
   /**

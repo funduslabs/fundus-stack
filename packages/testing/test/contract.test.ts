@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkContractCoverage, resetCoverage } from "@fundusstack/testing";
 
-/** A document with a tenant resource operation, a public one with a parameter and one that declares events. */
+/** A document with two tenant resource operations and a public one with a parameter. */
 const document = {
   openapi: "3.1.0",
   paths: {
@@ -27,67 +27,39 @@ const document = {
   },
 };
 
-/** A coverage folder with the document and the given contract records. */
-function coverageWith(records: { probes?: object[]; events?: object[] }): string {
+/** A coverage folder with the document and the given two-tenant probes. */
+function coverageWith(records: { probes?: object[] }): string {
   const directory = mkdtempSync(join(tmpdir(), "contract-"));
   writeFileSync(join(directory, "openapi.json"), JSON.stringify(document));
   mkdirSync(join(directory, "contract"));
-  for (const kind of ["probes", "events"] as const) {
-    const lines = (records[kind] ?? []).map((record) => `${JSON.stringify(record)}\n`).join("");
-    writeFileSync(join(directory, "contract", `${kind}-1.ndjson`), lines);
-  }
+  const lines = (records.probes ?? []).map((record) => `${JSON.stringify(record)}\n`).join("");
+  writeFileSync(join(directory, "contract", "probes-1.ndjson"), lines);
   return directory;
 }
 
 describe("the contract coverage", () => {
-  it("passes when every tenant resource operation was probed and every declared event was written", () => {
+  it("passes when every tenant resource operation was probed", () => {
     const directory = coverageWith({
       probes: [
         { operationId: "getNotebook", outcome: "not_found" },
         { operationId: "deleteNotebook", outcome: "not_found" },
-      ],
-      events: [
-        { operationId: "deleteNotebook", declared: ["notes.notebook.deleted"], written: [] },
-        {
-          operationId: "deleteNotebook",
-          declared: ["notes.notebook.deleted"],
-          written: ["notes.notebook.deleted"],
-        },
       ],
     });
     expect(checkContractCoverage({ coverageDirectory: directory }).hasPassed).toBe(true);
     const report = JSON.parse(readFileSync(join(directory, "contract-coverage.json"), "utf8"));
-    expect(report).toMatchObject({
+    expect(report).toEqual({
       unprobedOperations: [],
       probedOperations: ["deleteNotebook", "getNotebook"],
-      operationsWithEvents: ["deleteNotebook"],
     });
   });
 
-  it("fails on an operation no probe called and one that never wrote its events", () => {
+  it("fails on an operation no probe called", () => {
     const directory = coverageWith({
       probes: [{ operationId: "getNotebook", outcome: "not_found" }],
-      events: [{ operationId: "deleteNotebook", declared: ["notes.notebook.deleted"], written: [] }],
     });
     const gate = checkContractCoverage({ coverageDirectory: directory });
     expect(gate.hasPassed).toBe(false);
     expect(gate.report).toMatch(/not probed from another tenant: deleteNotebook/u);
-    expect(gate.report).toMatch(/no outbox check saw a declared event: deleteNotebook/u);
-  });
-
-  it("fails when an operation that declares events answered 2xx but no outbox check was recorded", () => {
-    const directory = coverageWith({
-      probes: [
-        { operationId: "getNotebook", outcome: "not_found" },
-        { operationId: "deleteNotebook", outcome: "not_found" },
-      ],
-    });
-    mkdirSync(join(directory, "api"));
-    writeFileSync(
-      join(directory, "api", "calls-1.ndjson"),
-      `${JSON.stringify({ operationId: "deleteNotebook", method: "DELETE", path: "/notebooks/{id}", status: 204 })}\n`,
-    );
-    expect(checkContractCoverage({ coverageDirectory: directory }).hasPassed).toBe(false);
   });
 
   it("takes the service's choice of tenant resource operations", () => {

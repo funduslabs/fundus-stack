@@ -54,11 +54,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
             },
           }),
       operators:
-        input.operatorSetup === "no-operators"
-          ? []
-          : [harnessOperatorEmail, ...operatorPoolAddresses].filter(
-              (address) => !(input.removedOperators ?? []).includes(address),
-            ),
+        input.operatorSetup === "no-operators" ? [] : [harnessOperatorEmail, ...operatorPoolAddresses],
       mail: {
         from: "Fundus Test <no-reply@platform.test>",
         // nodemailer resolves host names through DNS, which does not know `localhost` everywhere.

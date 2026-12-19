@@ -56,7 +56,8 @@ Feature: A suspended tenant serves nothing
     Then the response is the OAuth error "invalid_target"
 
   Scenario: Reactivating restores the tenant but not its sessions and credentials
-    Given the outbox of tenant "acme" is worked off
+    # The internal subscribers get an event after the reactions to it, which end the sessions and credentials.
+    Given the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
     And the request header "If-Match" is "{suspendedEtag}"
     And the request body is:
       """
@@ -70,4 +71,3 @@ Feature: A suspended tenant serves nothing
     Given "alice" signs in to "acme" again
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
-    And the outbox of tenant "acme" holds 1 "platform.service_account_credential.revoked" event by the operator "{olga.email}" with a time

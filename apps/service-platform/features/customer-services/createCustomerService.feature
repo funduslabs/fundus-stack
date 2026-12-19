@@ -45,7 +45,7 @@ Feature: Register a customer service
     And the response value "/data/relationships/serviceAccount/data/type" is "service-accounts"
     And the response value "/data/relationships/serviceAccount/data/id" is "{invoices.id}"
     And the response matches the documented schema
-    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
 
   @operation:createCustomerService:201 @operation:createCustomerService:409
   Scenario: A service account that is another customer service's is a conflict
@@ -84,7 +84,7 @@ Feature: Register a customer service
     When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
-    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{theirs.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#event_publisher@service_account:{theirs.id}"
 
   @operation:createCustomerService:403
   Scenario: Naming a service account needs the permission to manage service accounts

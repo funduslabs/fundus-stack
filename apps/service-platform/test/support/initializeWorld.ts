@@ -50,15 +50,11 @@ export function initializeWorld(
   world.replicas = [];
   world.hostServers = [];
   world.mailServers = [];
-  world.operatorsReconfigured = false;
-  world.harnessOperatorErased = false;
   delete world.servicePort;
   delete world.startFailure;
   delete world.installationConfigFile;
   delete world.lastCommand;
-  world.outboxClaimedAtCommit = false;
   world.pausedContainers = [];
-  world.removedRelationships = [];
   world.eventStreams = new Map();
   world.hostPages = [];
   world.browserContexts = new Map();

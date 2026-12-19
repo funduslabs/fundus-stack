@@ -77,10 +77,6 @@ export interface PlatformWorld extends IWorld {
   browserRedirects: string[];
   /** Console errors and failed requests of the real browsers, oldest first. */
   browserErrors: string[];
-  /** Whether the scenario started a service with other operators than the run's, so the cleanup puts their relationships back. */
-  operatorsReconfigured: boolean;
-  /** Whether such a service ran on the run's database and so erased the harness operator's sessions and authenticator app. */
-  harnessOperatorErased: boolean;
   /** Whether the scenario is tagged `@replica` and so may start service processes of its own. */
   startsReplicas: boolean;
   /** Whether the scenario runs alone (`@exclusive`), so it may pause a data store the workers share. */
@@ -115,10 +111,6 @@ export interface PlatformWorld extends IWorld {
   wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
   /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */
   publicAuthorityFile?: string;
-  /** Whether a busy replica claims every outbox message at its commit (`claimOutboxAtCommit`), stopped after the scenario. */
-  outboxClaimedAtCommit: boolean;
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: string[];
-  /** Relationships the scenario took from SpiceDB, written again afterwards. */
-  removedRelationships: string[];
 }

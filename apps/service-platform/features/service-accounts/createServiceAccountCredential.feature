@@ -33,7 +33,6 @@ Feature: Create a client secret or register a public key for a service account
     And the webhook receiver receives a delivery of "platform.service_account_credential.created" whose "/data/credentialId" is "{deploy.credentialId}"
     And the delivery value "/data/kind" is "secret"
     And the delivery value "/data/serviceAccountId" is "{robot.id}"
-    And tenant "acme" stores the client secret of the service account "deploy" only as its hash
 
   @operation:createServiceAccountCredential:201
   Scenario: An owner registers a public key

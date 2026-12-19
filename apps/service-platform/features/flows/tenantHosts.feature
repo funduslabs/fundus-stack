@@ -138,8 +138,12 @@ Feature: Tenant hosts
 
   @replica
   Scenario: The tenant endpoints answer nowhere while no operators are configured
-    Given a tenant "acme"
-    And the service runs without operators
+    Given a fresh installation
+    And the self-hosted installation starts with the setup section:
+      | address      | acme-{scenario}.platform.test:{servicePort} |
+      | organisation | Acme Corp                                   |
+      | owner        | alice                                       |
+    And the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
     When I send GET "/api/platform/v1/tenants" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
@@ -158,17 +162,20 @@ Feature: Tenant hosts
 
   @replica
   Scenario: The tenant endpoints answer nowhere while no operator address is configured
-    Given a tenant "acme"
+    Given a fresh installation
     And the service runs without an operator address
-    When I send GET "/api/platform/v1/tenants" to tenant "acme"
-    Then the response status is 404
-    Given the request header "Host" is "platform.test:{servicePort}"
+    And the request header "Host" is "platform.test:{servicePort}"
     When I send GET "/api/platform/v1/tenants"
     Then the response status is 404
 
   @replica
   Scenario: A tenant is still served at its address while no operators are configured
-    Given an organization "acme" with the owner "alice"
-    And the service runs without operators
+    Given a fresh installation
+    And the self-hosted installation starts with the setup section:
+      | address      | acme-{scenario}.platform.test:{servicePort} |
+      | organisation | Acme Corp                                   |
+      | owner        | alice                                       |
+    And the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
+    And "alice" accepts the invitation of the installation to "acme"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200

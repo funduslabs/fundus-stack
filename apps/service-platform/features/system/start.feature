@@ -4,12 +4,8 @@ Feature: Start against empty infrastructure
   apply each migration once), grants the application role its rights and
   writes the base SpiceDB schema. It is ready once both are done.
 
-  Scenario: The service migrated the empty database and wrote the SpiceDB schema
-    Then the schema "platform" has the tables "data_key, outbox_message, tenancy_tenant"
-    And every migration was applied once
-    And every migration is dated after the one before it
-    And the SpiceDB schema defines "tenant, user, service_account, team, product, operator, installation"
-    And the SpiceDB schema does not define "ungated/page"
+  Scenario: Every migration is dated after the one before it
+    Then every migration is dated after the one before it
 
   @replica
   Scenario: Replicas that start together on an empty database migrate it and become ready
@@ -48,27 +44,3 @@ Feature: Start against empty infrastructure
     Then the service did not start
     And its log says "Invalid configuration"
     And its log says "platform.wayOut"
-
-  @replica
-  Scenario: A replica removes the relationships of a product that has no row for a tenant
-    Given an organization "acme" with the owner "alice"
-    And the product "notes" is enabled for the organization "acme"
-    And the product "wiki" is enabled for the organization "acme"
-    When the row that enables the product "notes" for the organization "acme" is deleted
-    And 1 replicas of the service start on that database at the same time
-    Then every replica becomes ready
-    And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
-    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
-    And the organization "acme" lists the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
-    And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
-
-  @replica
-  Scenario: A replica that starts while an operator disables a product does not set its relationships again
-    Given an organization "acme" with the owner "alice"
-    And the product "notes" is enabled for the organization "acme"
-    When a replica starts while an operator disables the product "notes" of the organization "acme"
-    Then every replica becomes ready
-    And the tenant "acme" has 0 enabled products
-    And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
-    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
-

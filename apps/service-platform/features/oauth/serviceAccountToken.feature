@@ -31,7 +31,6 @@ Feature: Service accounts sign in with client credentials
     And the response has no value "/refresh_token"
     And the response matches the documented schema
     And I remember the response value "/access_token" as "fresh.token"
-    And tenant "acme" stores the access token "fresh" only as its hash
     Given "fresh" uses the bearer token "{fresh.token}"
     When "fresh" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200

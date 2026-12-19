@@ -12,7 +12,6 @@ import { signInThroughApi } from "../../support/identity/signInThroughApi.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { writeTestRelationships } from "../../support/spiceDb/writeTestRelationships.ts";
 import { testBaseHost } from "../../support/testBaseHost.ts";
 
 Given("{string} is an operator", function (this: PlatformWorld, alias: string) {
@@ -47,19 +46,6 @@ async function signInNewOperator(world: PlatformWorld, alias: string): Promise<v
 Given("{string} is signed in as an operator", async function (this: PlatformWorld, alias: string) {
   await signInNewOperator(this, alias);
 });
-
-Given(
-  "{string} is signed in as an operator who does not hold the permission operator",
-  async function (this: PlatformWorld, alias: string) {
-    await signInNewOperator(this, alias);
-    // The cleanup of the scenario puts the relationship back, so later starts of a replica find SpiceDB complete.
-    this.operatorsReconfigured = true;
-    await writeTestRelationships(this.environment.spiceDb, {
-      operation: "delete",
-      relationships: [`installation:installation#member@operator:${this.values.get(`${alias}.operatorId`)}`],
-    });
-  },
-);
 
 Given(
   "{string} signs in as an operator again and enrols a new authenticator app",

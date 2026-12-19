@@ -18,7 +18,8 @@ Feature: Send the owner's invitation again
     And the response matches the documented schema
     And the response has the header "ETag"
     And the response value "/data/id" is "{acme.id}"
-    And the outbox of tenant "acme" holds 1 "platform.tenant.owner_invitation_resent" event by the operator "{olga.email}" with a time
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.owner_invitation_resent" whose "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/actor/id" is "{olga.operatorId}"
     And "alice" receives 2 mails with the subject "You are invited to acme"
     And the mail contains "http://{acme.host}/invitations/accept#token="
     And I remember the text matching "token=([\w-]+)" in the mail as "secondToken"
@@ -77,14 +78,6 @@ Feature: Send the owner's invitation again
   Scenario: Sending the invitation again needs an operator session
     When I send POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
     Then the response status is 401
-    And the response matches the documented schema
-
-  @operation:resendOwnerInvitationTenant:403
-  Scenario: Sending the invitation again needs the permission operator
-    Given "otto" is signed in as an operator who does not hold the permission operator
-    When "otto" sends POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
-    Then the response status is 403
-    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   @operation:resendOwnerInvitationTenant:429

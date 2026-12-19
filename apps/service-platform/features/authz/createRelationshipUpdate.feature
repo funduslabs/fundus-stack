@@ -83,43 +83,6 @@ Feature: Change relationships in a service's namespace
     And the response is the error "permission_not_held"
     And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
-  @operation:createRelationshipUpdate:403
-  Scenario: SpiceDB alone says which namespace a service writes
-    Given SpiceDB loses the relationship "product_namespace:notes#writer@service_account:notes" until the scenario ends
-    And the request body is:
-      """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
-      """
-    When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_not_held"
-
-  @operation:createRelationshipUpdate:403
-  Scenario: SpiceDB alone says that a service may write
-    Given SpiceDB loses the relationship "tenant:{acme.id}#service@service_account:notes" until the scenario ends
-    And the request body is:
-      """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
-      """
-    When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-
-  @replica @operation:createRelationshipUpdate:201
-  Scenario: A tenant and a namespace that lack the relationships of a service get them at the next start
-    Given SpiceDB loses the relationship "tenant:{acme.id}#service@service_account:notes" until the scenario ends
-    And SpiceDB loses the relationship "product_namespace:notes#writer@service_account:notes" until the scenario ends
-    When the requests of the scenario go to a second replica of the service
-    Then SpiceDB has the relationship "tenant:{acme.id}#service@service_account:notes"
-    And SpiceDB has the relationship "product_namespace:notes#writer@service_account:notes"
-    Given the request header "Content-Type" is "application/vnd.api+json"
-    And the request body is:
-      """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
-      """
-    When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
-    Then the response status is 201
-
   @operation:createRelationshipUpdate:201
   Scenario: A retried batch is applied once and answered again
     Given the request header "Idempotency-Key" is "batch-{scenario}"

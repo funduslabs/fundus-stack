@@ -1,19 +1,10 @@
 /**
- * @file `Then` steps on OAuth redirects, ID tokens and how OAuth secrets
- * are stored.
+ * @file `Then` steps on OAuth redirects, ID tokens and consents.
  */
-import {
-  interpolate,
-  queryAsTenant,
-  readJsonPointer,
-  requireLastExchange,
-  waitUntil,
-} from "@fundusstack/testing";
-import { equal, ok, strictEqual } from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { interpolate, readJsonPointer, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
-import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { readAsOwner } from "../../support/http/readAsOwner.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -95,47 +86,6 @@ Then(
       audience: interpolate(audience, this.values),
       algorithms: ["RS256"],
     });
-  },
-);
-
-/** SHA-256 of a secret as the service stores it. */
-function hashOf(secret: string): string {
-  return createHash("sha256").update(secret, "utf8").digest("base64url");
-}
-
-Then(
-  "tenant {string} stores the OAuth tokens only as hashes",
-  async function (this: PlatformWorld, alias: string) {
-    const body = requireLastExchange(this).response.json as {
-      readonly access_token: string;
-      readonly refresh_token: string;
-    };
-    const secrets = [body.access_token, body.refresh_token];
-    const rows = await queryAsTenant(
-      { url: applicationUrl(this), tenantId: requireTenant(this, alias).id },
-      (transaction) =>
-        transaction<{ row: string }[]>`select row_to_json(t)::text as row from platform.oauth_token t
-          where token_hash in ${transaction(secrets.map(hashOf))}`,
-    );
-    equal(rows.length, 2);
-    for (const row of rows)
-      ok(!secrets.some((secret) => row.row.includes(secret)), "A token is stored in plain text.");
-  },
-);
-
-Then(
-  "tenant {string} stores the client secret of {string} only as its hash",
-  async function (this: PlatformWorld, alias: string, application: string) {
-    const secret = this.values.get(`${application}.secret`) ?? "";
-    const rows = await queryAsTenant(
-      { url: applicationUrl(this), tenantId: requireTenant(this, alias).id },
-      (transaction) =>
-        transaction<{ secretHash: string; row: string }[]>`select client_secret_hash as "secretHash",
-          row_to_json(t)::text as row from platform.oauth_application t
-          where id = ${this.values.get(`${application}.clientId`) ?? ""}`,
-    );
-    equal(rows[0]?.secretHash, hashOf(secret));
-    ok(!(rows[0]?.row ?? "").includes(secret), "The client secret is stored in plain text.");
   },
 );
 

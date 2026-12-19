@@ -10,8 +10,8 @@ Feature: Deliver platform events to internal subscribers
   `platform.user.deactivated`, `platform.product.*` and
   `platform.tenant.purge_due`, the test subscriber
   `service-operator`, which is no product, to `platform.user.deactivated`,
-  `platform.tenant.*` and the events of the operators' own sessions, sign-ins
-  and authenticator apps.
+  `platform.tenant.*`, the events of the operators' own sessions, sign-ins
+  and authenticator apps and `platform.operator.access_reset`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -79,10 +79,23 @@ Feature: Deliver platform events to internal subscribers
   @replica
   @event:platform.product.enabled
   Scenario: A platform without operators enables every installed product at its start and tells the subscribers
-    Given the service runs without operators
+    Given a fresh installation
+    And the self-hosted installation starts with the setup section:
+      | address      | initech-{scenario}.platform.test:{servicePort} |
+      | organisation | Initech                                        |
+      | owner        | peter                                          |
+    And the setup section created the tenant "initech" named "Initech" at the address "initech-{scenario}.platform.test:{servicePort}"
+    And "peter" accepts the invitation of the installation to "initech"
     Then the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
-    And the internal subscriber delivery value "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/tenantId" is "{initech.id}"
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "notes"
+
+  @event:platform.tenant.ready
+  Scenario: An internal subscriber learns that a new tenant was created and is ready
+    Then the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.created" whose "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/actor/type" is "operator"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.ready" whose "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/actor/type" is "system"
 
   Scenario: A failed delivery is delivered again with the same webhook-id
     Given the internal subscriber "wiki" fails the next platform event delivery

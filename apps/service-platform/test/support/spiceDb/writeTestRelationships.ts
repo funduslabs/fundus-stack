@@ -4,8 +4,9 @@ import { parseRelationship } from "./parseRelationship.ts";
 
 /**
  * Creates (`touch`) or removes (`delete`) relationships in the test SpiceDB
- * directly, written like `hasRelationship` reads them, e.g.
+ * directly, e.g.
  * `installation:installation#member@operator:00000000-0000-7000-8000-000000000001`.
+ * Only for the database tests (`test/database/`): the service tests touch no data store.
  */
 export async function writeTestRelationships(
   endpoint: ISpiceDbEndpoint,

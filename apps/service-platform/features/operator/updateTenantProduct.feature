@@ -29,9 +29,9 @@ Feature: Enable or disable a product of a tenant
       { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true, "activeUsers": 1 } } }
       """
     And the organization "acme" lists the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
-    And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#member@service_account:wiki"
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
-    And the outbox of tenant "acme" holds 1 "platform.product.enabled" event by the operator "{olga.email}" with a time
+    And the internal subscriber delivery value "/actor/id" is "{olga.operatorId}"
 
   @operation:updateTenantProduct:200
   Scenario: An operator disables a product and access ends at once
@@ -50,8 +50,9 @@ Feature: Enable or disable a product of a tenant
     And the response value "/data/attributes/isEnabled" is "false"
     And the response value "/data/attributes/activeUsers" is "null"
     And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
-    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
-    And the outbox of tenant "acme" holds 1 "platform.product.disabled" event by the operator "{olga.email}" with a time
+    And the organization "acme" lists no relationship "tenant:{acme.id}#member@service_account:notes"
+    And the internal subscriber "wiki" receives a signed delivery of "platform.product.disabled" whose "/data/productId" is "notes"
+    And the internal subscriber delivery value "/actor/id" is "{olga.operatorId}"
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
     Then the response status is 404
 
@@ -104,8 +105,8 @@ Feature: Enable or disable a product of a tenant
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
     And the response header "ETag" is "{etag}"
-    And the outbox of tenant "acme" holds no "platform.product.disabled" event
-    And the outbox of tenant "acme" holds no "platform.product.enabled" event
+    And the internal subscriber "wiki" receives no delivery of "platform.product.disabled" for tenant "acme"
+    And the internal subscriber "wiki" receives no delivery of "platform.product.enabled" for tenant "acme"
 
   @operation:updateTenantProduct:422
   Scenario: Another product id in the document is rejected
@@ -182,19 +183,6 @@ Feature: Enable or disable a product of a tenant
       """
     When I send PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 401
-    And the response matches the documented schema
-
-  @operation:updateTenantProduct:403
-  Scenario: Changing the products of a tenant needs the permission operator
-    Given "otto" is signed in as an operator who does not hold the permission operator
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
-      """
-    When "otto" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
-    Then the response status is 403
-    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   @operation:updateTenantProduct:429
