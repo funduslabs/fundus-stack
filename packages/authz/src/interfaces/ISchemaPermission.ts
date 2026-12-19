@@ -1,6 +1,6 @@
 /**
- * One permission of the catalogue as the SpiceDB schema needs it
- * (ADR G-0012 §6.6): a platform permission or one of a product.
+ * One permission of the catalogue as the SpiceDB schema needs it: a
+ * platform permission or one of a product.
  */
 export interface ISchemaPermission {
   /** Permission id, `<slug>.<name>`, e.g. `platform.manage_users`. */

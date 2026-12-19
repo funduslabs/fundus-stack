@@ -99,12 +99,11 @@ definition installation {
 `;
 
 /**
- * Composes the SpiceDB schema (ADR G-0011 §7.2, ADR G-0012 §6.6) the
- * platform writes at start and whenever the products' manifests change:
+ * Composes the SpiceDB schema the platform writes at start and whenever the products' manifests change:
  * the base schema with one permission of the `tenant` per permission of
  * the catalogue, then the products' fragments (`<namespace>/…`). Every
  * resource definition has `relation tenant: tenant`, and every permission
- * of a resource ends with `& tenant->member` (§7.4.6). The fragments are
+ * of a resource ends with `& tenant->member`. The fragments are
  * taken as they are; check each with `schemaFragmentProblemOf` first.
  *
  * Roles and permissions are additive: a permission of a tenant is held by
@@ -141,6 +140,9 @@ definition installation {
  * user outside a request (policy § 9.7 (2)): its `delegate` expires with
  * it, and it holds only while the user and the service are members of the
  * tenant, only for the receivers it names.
+ *
+ * @param input - The permissions of the catalogue and the products with their namespaces and schema fragments.
+ * @returns The complete schema text to write to SpiceDB.
  */
 export function composeSchema(input: IComposeSchemaArgs): string {
   const base = [

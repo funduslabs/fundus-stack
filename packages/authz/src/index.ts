@@ -1,9 +1,9 @@
 /**
  * @file Public API of `@fundusstack/authz`: a `fetch` client for SpiceDB's
- * HTTP API (ADR G-0013 §5): permission checks, lookups, relationship
+ * HTTP API: permission checks, lookups, relationship
  * reads, writes and deletes, and the schema; the composition of the
  * platform's schema with the products' fragments and the check of a
- * fragment (ADR G-0011 §7.2, §7.4.6). A service's relationship
+ * fragment. A service's relationship
  * writes of a state change go through its outbox, not straight through
  * this client.
  */

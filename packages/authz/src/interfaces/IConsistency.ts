@@ -1,5 +1,5 @@
 /**
- * How fresh the data of a SpiceDB read must be (ADR G-0011 §7.4.9): `full`
+ * How fresh the data of a SpiceDB read must be: `full`
  * for membership and tenant changes, `atLeastAsFresh` with the ZedToken
  * stored with a resource, `minimizeLatency` otherwise.
  */
