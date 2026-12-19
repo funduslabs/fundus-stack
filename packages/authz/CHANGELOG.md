@@ -1,5 +1,11 @@
 # @fundusstack/authz
 
+## 0.11.0
+
+### Minor Changes
+
+- 5e89208: `lookupResources` takes an optional `limit` and returns at most that many ids. SpiceDB takes at most 1000 per request (`optionalLimit`), so a larger limit is read in several requests along SpiceDB's cursor. Asking for one more than needed tells whether more follow.
+
 ## 0.10.2
 
 ### Patch Changes
