@@ -617,7 +617,7 @@
 }
 
 /*
- * Notched panel (ADR 0012): the top-right corner is cut at 45° and the border
+ * Notched panel: the top-right corner is cut at 45° and the border
  * follows the cut at the same weight and colour. Size it with --notch.
  * Browsers with `corner-shape` bevel the corner natively, so border, hover
  * colour, background and focus ring follow the cut; the notch owns that one
