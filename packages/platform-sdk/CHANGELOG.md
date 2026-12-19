@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.28.1
+
+### Patch Changes
+
+- 203e89c: The generated types name the `429` that `service-gateway` can answer on health, version, the OpenAPI document, the
+  OAuth and OpenID Connect metadata, `authorize`, the JWKS and UserInfo.
+
 ## 0.28.0
 
 ### Minor Changes
