@@ -43,7 +43,7 @@ export function defineManifestSteps(options: IContractSteps): void {
         namespace: namespaceOf(result.value.slug),
         fragment: result.value.schema,
       });
-      ok(problem === undefined, `The schema fragment breaks ADR G-0011 §7.4.6: ${problem}`);
+      ok(problem === undefined, `The schema fragment is not tenant-scoped: ${problem}`);
     },
   );
 }
