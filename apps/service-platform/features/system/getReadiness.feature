@@ -78,3 +78,13 @@ Feature: Readiness
     And the response matches the documented schema
     When SpiceDB answers again
     Then the service becomes ready
+
+  @operation:getReadiness:429
+  Scenario: The gateway limits the requests per client
+    Given the requests of the scenario go through the gateway again
+    And I have used up my rate limit
+    When I send GET "/api/platform/v1/health/ready"
+    Then the response status is 429
+    And the response has the header "Retry-After"
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

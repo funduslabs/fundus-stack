@@ -22,3 +22,12 @@ Feature: Authorization Server Metadata
   Scenario: The operator address has no issuer
     When I send GET "/.well-known/oauth-authorization-server"
     Then the response status is 404
+
+  @operation:getAuthorizationServerMetadata:429
+  Scenario: The gateway limits the requests per client
+    Given I have used up my rate limit
+    When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
+    Then the response status is 429
+    And the response has the header "Retry-After"
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

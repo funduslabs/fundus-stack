@@ -27,6 +27,7 @@ defineRouteMeta({
         headers: { "Cache-Control": { $ref: "#/components/headers/CachePublic" } },
         content: { "application/json": { schema: { $ref: "#/components/schemas/OpenIdConfiguration" } } },
       },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-credential": "forwarded",

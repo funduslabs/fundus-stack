@@ -8,7 +8,7 @@ import { readRequestContext } from "./readRequestContext.ts";
  * `operator`: the principal must hold the permission `operator` on the
  * installation in SpiceDB, otherwise `403` (policy 09 § 9.8 (6), (7)). Not
  * the kind of credential decides, so a session of an address that no longer
- * has the relationship is refused. Comes after `rateLimit`.
+ * has the relationship is refused. Comes after `requireAuthentication`.
  *
  * @returns The route middleware.
  */

@@ -135,7 +135,7 @@ const platformSettingsSchema = z.object({
   oauth: oauthConfigSchema,
   /** Limits of browser sessions. */
   sessions: sessionsConfigSchema,
-  /** Request limits; counted in windows of `durations.rateLimitWindow`. */
+  /** Limits the platform counts itself: sign-ins per email address. */
   rateLimits: rateLimitsConfigSchema,
   /** Lifetimes and intervals; short in the test configuration. */
   durations: durationsConfigSchema,

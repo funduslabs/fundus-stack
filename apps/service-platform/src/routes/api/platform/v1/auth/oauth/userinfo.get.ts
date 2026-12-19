@@ -28,6 +28,7 @@ defineRouteMeta({
         },
         content: { "application/json": { schema: { $ref: "#/components/schemas/OAuthError" } } },
       },
+      "429": { $ref: "#/components/responses/OAuthTooManyRequests" },
     },
     security: [{ oauthAccessToken: [] }],
     "x-fundus-credential": "forwarded",

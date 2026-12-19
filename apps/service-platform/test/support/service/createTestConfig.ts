@@ -70,7 +70,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       webhooks: { maxAttempts: 3, disableAfterFailures: 5, isHttpAllowed: true },
       internalSubscribers: testInternalSubscribers(input.stubProduct.url),
       products: testProducts(input.stubProduct.url),
-      rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
+      rateLimits: { signInsPerAddress: 3 },
       // The key servers of the scenarios run on a private address of this machine.
       oauth: { jwksUri: { isHttpAllowed: true, canReachPrivateNetworks: true } },
       durations: {
@@ -89,7 +89,6 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         // An owner invitation's lifetime starts when POST /tenants begins, which takes seconds on a busy run.
         invitation: "15s",
         idempotencyKey: "1m",
-        rateLimitWindow: "1m",
         signInAddressWindow: "1m",
         sessionActivity: "1m",
         readinessTimeout: "1s",

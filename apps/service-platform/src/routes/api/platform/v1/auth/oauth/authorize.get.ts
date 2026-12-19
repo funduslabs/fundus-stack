@@ -89,6 +89,7 @@ defineRouteMeta({
           "Unknown `client_id`, unregistered `redirect_uri` or a blocked application: an error page, no redirect.",
         content: { "text/html": { schema: { type: "string" } } },
       },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-credential": "forwarded",

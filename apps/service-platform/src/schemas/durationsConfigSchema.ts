@@ -24,8 +24,13 @@ export const durationsConfigSchema = z
     refreshToken: durationSchema.prefault("30d"),
     /** How long an invitation can be accepted. */
     invitation: durationSchema.prefault("7d"),
-    /** Window in which `rateLimits.requestsPerClient` is counted. */
-    rateLimitWindow: durationSchema.prefault("1m"),
+    /** Removed together with `rateLimits.requestsPerClient`. */
+    rateLimitWindow: z
+      .never({
+        error:
+          "platform.durations.rateLimitWindow is gone: service-gateway limits every request, set gateway.durations.rateLimitWindow.",
+      })
+      .optional(),
     /** Window in which `rateLimits.signInsPerAddress` is counted. */
     signInAddressWindow: durationSchema.prefault("10m"),
     /** How often `lastActiveAt` of a session is updated at most. */

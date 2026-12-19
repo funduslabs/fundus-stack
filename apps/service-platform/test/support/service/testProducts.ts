@@ -31,7 +31,6 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
       module: { url: `${stubProductUrl}/modules/wiki` },
       secret: "wiki-test-secret",
       jwks: { keys: [testServiceKey().publicJwk] },
-      rateLimits: { perCredential: 3 },
     },
     {
       slug: "legacy",

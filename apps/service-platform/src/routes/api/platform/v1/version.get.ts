@@ -8,7 +8,7 @@ defineRouteMeta({
     tags: ["system"],
     summary: "Name and version of the running build",
     description:
-      "The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+      "The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -56,6 +56,7 @@ defineRouteMeta({
           },
         },
       },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-permission": "public",

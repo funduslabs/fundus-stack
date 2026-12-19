@@ -40,6 +40,7 @@ defineRouteMeta({
         },
       },
       "404": { description: "No manifest declares this path as an OAuth resource." },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-credential": "forwarded",
