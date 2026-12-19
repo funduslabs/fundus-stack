@@ -5,6 +5,9 @@ import { platformError } from "../errors/platformError.ts";
 /**
  * The origin of the platform's internal address, which must be an `https`
  * URL: there the platform lets in only peers of the internal authority.
+ *
+ * @param internalUrl - The URL of the platform's internal address.
+ * @returns The origin of the URL, or `bad_request` when it is not an `https` URL.
  */
 export function internalOrigin(internalUrl: string): IResult<string, IApiError> {
   const url = URL.canParse(internalUrl) ? new URL(internalUrl) : undefined;

@@ -51,6 +51,9 @@ function toVersioned(
  * The in-app notifications of the signed-in user (`/auth/notifications`):
  * list, read one and mark it as read or unread. Session only: the client
  * needs the `moduleFetch` transport.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The notifications resource.
  */
 export function createNotificationsResource(api: IPlatformApi): INotificationsResource {
   const operation = "GET /auth/notifications";

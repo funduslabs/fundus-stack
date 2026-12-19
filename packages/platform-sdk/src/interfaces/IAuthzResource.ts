@@ -9,7 +9,7 @@ import type { IRelationship } from "./IRelationship.ts";
 import type { IRelationshipsWritten } from "./IRelationshipsWritten.ts";
 import type { IUpdateRelationshipsArgs } from "./IUpdateRelationshipsArgs.ts";
 
-/** The platform's authorisation API, `/api/platform/v1/authz` (ADR G-0012 §6). */
+/** The platform's authorisation API, `/api/platform/v1/authz`. */
 export interface IAuthzResource {
   /**
    * 1 to 500 checks; one `allowed` per check, in order. `POST /authz/evaluations`,

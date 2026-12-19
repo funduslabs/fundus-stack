@@ -30,9 +30,9 @@ const TYPE = "webhook-subscriptions";
 const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
- * The webhook subscriptions of the organisation (`/webhook-subscriptions`):
- * read, create, change, rotate the secret and delete. Reads and changes
- * return the `etag` the next change needs.
+ * The webhook subscriptions of the organisation (`/webhook-subscriptions`): read, create, change, rotate the secret, delete.
+ * @param api - The platform API the requests go through.
+ * @returns The resource; its reads and changes return the `etag` the next change needs.
  */
 export function createWebhookSubscriptionsResource(api: IPlatformApi): IWebhookSubscriptionsResource {
   const operation = "GET /webhook-subscriptions";

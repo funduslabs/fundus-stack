@@ -3,7 +3,7 @@ import type { IResult } from "@fundusstack/core";
 import type { IPlatformCredential } from "./IPlatformCredential.ts";
 
 /**
- * A server transport that sends a bearer token (ADR G-0012 §11.3): a JWT of
+ * A server transport that sends a bearer token: a JWT of
  * the service for one tenant (`createServiceCredentials(…).forTenant(tenantId)`)
  * one exchanged for the caller of the current request
  * (`createServiceCredentials(…).exchange(receivedJwt)`), or one for a user

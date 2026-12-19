@@ -41,6 +41,9 @@ const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
  * a JWT the receiver answers `401` to is dropped and requested again. With
  * `internalUrl` the token endpoint of the platform's internal address is
  * asked.
+ *
+ * @param input - The platform's URL, the service's identity and keys, the renewal margin and, optionally, the internal address.
+ * @returns The credentials of the service, with `forTenant`, `exchange` and the other ways to get a JWT.
  */
 export function createServiceCredentials(input: ICreateServiceCredentialsArgs): IServiceCredentials {
   const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);

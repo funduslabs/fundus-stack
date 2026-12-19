@@ -4,7 +4,13 @@ import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
 import { fieldOf } from "./fieldOf.ts";
 import { toResource } from "./toResource.ts";
 
-/** A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked. */
+/**
+ * A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked.
+ *
+ * @param value - The resource object of the answer, not yet checked.
+ * @param operation - The operation that was answered, named in the error for a malformed object.
+ * @returns The service account, or the error for an object that is not a service account.
+ */
 export function toServiceAccount(value: unknown, operation: string): IResult<IServiceAccount, IApiError> {
   const serviceAccount = toResource<IServiceAccount>(value, { operation, type: "service-accounts" });
   if (!serviceAccount.isOk) return serviceAccount;

@@ -1,6 +1,6 @@
 /**
  * @file Public API of `@fundusstack/platform-sdk`: the hand-written client
- * of the platform API (ADR G-0012 §11) on types generated from
+ * of the platform API on types generated from
  * `service-platform/openapi/v1.json`, with the server transports (the JWTs of
  * a service by token exchange, jwt-bearer and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,

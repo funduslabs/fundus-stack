@@ -31,6 +31,9 @@ const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+
  * The gateway routes of the calling service (`/gateway-routes`): read,
  * register, change, switch and delete. Reads and changes return the `etag`
  * the next change needs.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The gateway routes resource.
  */
 export function createGatewayRoutesResource(api: IPlatformApi): IGatewayRoutesResource {
   const operation = "GET /gateway-routes";

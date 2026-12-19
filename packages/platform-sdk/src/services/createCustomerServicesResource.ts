@@ -44,6 +44,9 @@ function serviceAccountOf(
  * The customer services of the organisation (`/organization/customer-services`):
  * read, register, change and delete. Reads and changes return the `etag` the
  * next change needs.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The customer services resource.
  */
 export function createCustomerServicesResource(api: IPlatformApi): ICustomerServicesResource {
   const operation = "GET /organization/customer-services";

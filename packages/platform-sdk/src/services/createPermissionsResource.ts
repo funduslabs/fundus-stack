@@ -20,7 +20,12 @@ import type { IPermission } from "../interfaces/IPermission.ts";
 import type { IPermissionsResource } from "../interfaces/IPermissionsResource.ts";
 import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
 
-/** The permissions of the platform and every installed product (`/organization/permissions`) and their assignees, read-only. */
+/**
+ * The permissions of the platform and every installed product (`/organization/permissions`) and their assignees, read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The permissions resource.
+ */
 export function createPermissionsResource(api: IPlatformApi): IPermissionsResource {
   const operation = "GET /organization/permissions";
   return {

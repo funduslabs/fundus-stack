@@ -12,6 +12,9 @@ const TYPE = "modules";
 /**
  * The modules of the user interface of the organisation in their fixed order
  * (`/organization/modules`), read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The modules resource.
  */
 export function createModulesResource(api: IPlatformApi): IModulesResource {
   const operation = "GET /organization/modules";

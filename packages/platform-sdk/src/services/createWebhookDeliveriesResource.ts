@@ -48,7 +48,12 @@ function relatedId(relationships: unknown, name: string): string | null | undefi
   return typeof id === "string" ? id : undefined;
 }
 
-/** The delivery log of the organisation's webhooks (`/webhook-deliveries`) and redelivery. */
+/**
+ * The delivery log of the organisation's webhooks (`/webhook-deliveries`) and redelivery.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The webhook deliveries resource.
+ */
 export function createWebhookDeliveriesResource(api: IPlatformApi): IWebhookDeliveriesResource {
   const operation = "GET /webhook-deliveries";
   return {

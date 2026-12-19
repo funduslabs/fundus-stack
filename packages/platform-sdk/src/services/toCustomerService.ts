@@ -4,7 +4,13 @@ import type { ICustomerService } from "../interfaces/ICustomerService.ts";
 import { fieldOf } from "./fieldOf.ts";
 import { toResource } from "./toResource.ts";
 
-/** A customer service with the id of its `serviceAccount` relationship. */
+/**
+ * A customer service with the id of its `serviceAccount` relationship.
+ *
+ * @param value - The `customer-services` resource object of the answer, not yet checked.
+ * @param operation - The operation that was answered, named in the error for a malformed object.
+ * @returns The customer service, or the error for an object that is not one.
+ */
 export function toCustomerService(value: unknown, operation: string): IResult<ICustomerService, IApiError> {
   const customerService = toResource<Omit<ICustomerService, "serviceAccountId">>(value, {
     operation,

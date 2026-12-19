@@ -3,7 +3,12 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 
-/** A resource identifier of `GET /teams/{id}/relationships/members` as a `TeamMember`. */
+/**
+ * A resource identifier of `GET /teams/{id}/relationships/members` as a `TeamMember`.
+ *
+ * @param value - The resource identifier of the answer, not yet checked.
+ * @returns The member, or `internal` when it is neither a user nor a service account with an id.
+ */
 export function toTeamMember(value: unknown): IResult<ITeamMember, IApiError> {
   if (
     typeof value !== "object" ||

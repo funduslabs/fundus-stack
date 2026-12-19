@@ -8,6 +8,10 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 /**
  * Refuses an id that is not a platform id before it becomes a path
  * segment: `""`, `.` or `../x` would read another route.
+ *
+ * @param id - The id to check.
+ * @param what - The kind of resource the id names, for the error message (`"role"`).
+ * @returns The id, or `bad_request` when it is not a UUID.
  */
 export function requireId(id: string, what: string): IResult<string, IApiError> {
   if (!ID.test(id))

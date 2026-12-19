@@ -23,12 +23,15 @@ import { createWebhookDeliveriesResource } from "./createWebhookDeliveriesResour
 import { createWebhookSubscriptionsResource } from "./createWebhookSubscriptionsResource.ts";
 
 /**
- * Creates a client of the platform API with the transport chosen here
- * (ADR G-0012 §11.3): `serviceCredentials.exchange(jwt)` for the caller,
+ * Creates a client of the platform API with the transport chosen here:
+ * `serviceCredentials.exchange(jwt)` for the caller,
  * `serviceCredentials.forTenant(tenantId)` for the service itself, or
  * `moduleFetch(usePlatform().fetch)` in the browser. Requests go to the
  * credential's tenant, or with `internalUrl` to the platform's internal
  * address; errors are `FundusError`s.
+ *
+ * @param input - The platform's URL, the transport and, optionally, the internal address and the fetch to use.
+ * @returns The client, with one resource per area of the platform API.
  */
 export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatformClient {
   const transport = {

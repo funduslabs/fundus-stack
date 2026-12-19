@@ -6,7 +6,13 @@ import { toPlatformError } from "../errors/toPlatformError.ts";
 import { toServiceAccount } from "./toServiceAccount.ts";
 import type { IVersionedServiceAccount } from "../interfaces/IVersionedServiceAccount.ts";
 
-/** Sends a request answered with one service account and returns it with the answer's `ETag`. */
+/**
+ * Sends a request answered with one service account and returns it with the answer's `ETag`.
+ *
+ * @param request - Starts the request; it is called once.
+ * @param operation - The operation that is answered, named in the error for a malformed document.
+ * @returns The service account with its ETag (empty when absent), or the error of the request or answer.
+ */
 export async function readServiceAccount(
   request: () => Promise<IJsonApiAnswer>,
   operation: string,

@@ -20,7 +20,12 @@ import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 import type { ITeamsResource } from "../interfaces/ITeamsResource.ts";
 
-/** The teams of the organisation (`/organization/teams`) and their members, read-only. */
+/**
+ * The teams of the organisation (`/organization/teams`) and their members, read-only.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The teams resource.
+ */
 export function createTeamsResource(api: IPlatformApi): ITeamsResource {
   const operation = "GET /organization/teams";
   return {

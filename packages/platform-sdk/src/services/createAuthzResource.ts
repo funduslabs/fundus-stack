@@ -27,9 +27,12 @@ const LIST_SUBJECT_RESOURCES = "GET /authz/subject-resources";
 const LIST_RELATIONSHIPS = "GET /authz/relationships";
 
 /**
- * The authorisation API of a platform client (ADR G-0012 §6): JSON:API
+ * The authorisation API of a platform client: JSON:API
  * on `/authz/*`, `Fundus-Consistency` on reads, the `Fundus-ZedToken` of
  * writes returned, lists as async iterables over every page.
+ *
+ * @param api - The platform API the requests go through.
+ * @returns The authorisation resource with its checks, evaluations, lists and relationship writes.
  */
 export function createAuthzResource(api: IPlatformApi): IAuthzResource {
   return {
