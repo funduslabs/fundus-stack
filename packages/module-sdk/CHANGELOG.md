@@ -1,5 +1,13 @@
 # @fundusstack/module-sdk
 
+## 0.48.4
+
+### Patch Changes
+
+- 5977f75: Split `createEventStream` and `createTestPlatform` into files of at most 200 lines: the connection and the parsing of
+  a message of the realtime channel, and the page of the test platform, are files of their own. No change to the public
+  API or to what they do.
+
 ## 0.48.3
 
 No changes in this release.
