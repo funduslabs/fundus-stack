@@ -12,5 +12,9 @@ export interface ITenantSettings {
   readonly security: {
     /** Every user who signs in with an email code needs an authenticator app. */
     readonly isMfaRequired: boolean;
+    /** Users sign in with an identity provider; only break-glass users get an email code. */
+    readonly isSsoEnforced: boolean;
+    /** A first single sign-on of an unknown address creates the user instead of needing an invitation. */
+    readonly isJustInTimeProvisioningEnabled: boolean;
   };
 }

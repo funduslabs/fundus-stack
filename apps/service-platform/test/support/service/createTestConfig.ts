@@ -72,7 +72,11 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       products: testProducts(input.stubProduct.url),
       rateLimits: { signInsPerAddress: 3 },
       // The key servers of the scenarios run on a private address of this machine.
-      oauth: { jwksUri: { isHttpAllowed: true, canReachPrivateNetworks: true } },
+      // The key servers and identity providers of the scenarios run on a private address of this machine.
+      oauth: {
+        jwksUri: { isHttpAllowed: true, canReachPrivateNetworks: true },
+        identityProviders: { isHttpAllowed: true },
+      },
       durations: {
         dataKeyCache: "1s",
         signInCode: "10m",

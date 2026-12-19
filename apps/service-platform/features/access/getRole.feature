@@ -12,7 +12,7 @@ Feature: Get a role
     When "alice" sends GET "/api/platform/v1/organization/roles/{ownerRole}?include=permissions" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/builtIn" is "owner"
-    And the response value "/data/relationships/permissions/data/9/id" is "platform.manage_modules"
+    And the response value "/data/relationships/permissions/data/10/id" is "platform.manage_modules"
     And the response value "/included/0/attributes/namespace" is "platform"
     And the response has the header "ETag"
     And the response matches the documented schema

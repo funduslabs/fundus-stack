@@ -7,6 +7,7 @@
 export const PLATFORM_EVENT_NAMESPACES: readonly string[] = [
   "application",
   "authorized_application",
+  "identity_provider",
   "invitation",
   "mfa_factor",
   "organization",

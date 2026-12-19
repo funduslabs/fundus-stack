@@ -38,7 +38,7 @@ Feature: Create a tenant
             "host": "initech-{scenario}.platform.test:{servicePort}",
             "status": "active",
             "defaultLocale": "de",
-            "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "isMfaRequired": false } }
+            "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "isMfaRequired": false, "isSsoEnforced": false, "isJustInTimeProvisioningEnabled": false } }
           }
         }
       }
@@ -58,6 +58,29 @@ Feature: Create a tenant
     And the response is the error "slug_taken"
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
+
+  @operation:createTenant:409
+  Scenario: A new tenant cannot enforce single sign-on, for it has no identity provider yet
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Initech", "slug": "initech-{scenario}", "ownerEmail": "peter.{scenario}@mail.test", "settings": { "security": { "isSsoEnforced": true } } } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "identity_provider_required"
+    And the error source pointer is "/data/attributes/settings/security/isSsoEnforced"
+    And the response matches the documented schema
+
+  @operation:createTenant:201
+  Scenario: A new tenant may provision users just in time
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Initech", "slug": "initech-{scenario}", "ownerEmail": "peter.{scenario}@mail.test", "settings": { "security": { "isJustInTimeProvisioningEnabled": true } } } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 201
+    And the response value "/data/attributes/settings/security/isJustInTimeProvisioningEnabled" is "true"
+    And the response value "/data/attributes/settings/security/isSsoEnforced" is "false"
 
   @operation:createTenant:400
   Scenario: A slug that is no subdomain label is rejected

@@ -2,7 +2,9 @@ Feature: Update your organization
   Admins with `platform.manage_organization` (owners for now) change the
   organization's name, default locale and settings. The change needs the
   current `ETag` in `If-Match` and emits `platform.organization.updated`, which
-  reaches the organization's webhooks.
+  reaches the organization's webhooks. Single sign-on is enforced only while
+  the organization has an active identity provider and an active break-glass
+  user, so nobody is locked out.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -43,6 +45,62 @@ Feature: Update your organization
     And the response value "/data/attributes/settings/serviceAccounts/onOwnerDeactivated" is "suspend"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response value "/data/attributes/settings/security/isMfaRequired" is "true"
+
+  @operation:updateOrganization:200
+  Scenario: An owner enforces single sign-on and turns on just-in-time provisioning
+    Given the organization "acme" has the member "bob"
+    And "alice" made "bob" a break-glass user in "acme"
+    And "alice" added the identity provider "Acme" to "acme"
+    And "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    Then the response value "/data/attributes/settings/security/isSsoEnforced" is "false"
+    And the response value "/data/attributes/settings/security/isJustInTimeProvisioningEnabled" is "false"
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "settings": { "security": { "isSsoEnforced": true, "isJustInTimeProvisioningEnabled": true } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/settings/security/isSsoEnforced" is "true"
+    And the response value "/data/attributes/settings/security/isJustInTimeProvisioningEnabled" is "true"
+    And the response value "/data/attributes/settings/security/isMfaRequired" is "false"
+    And the response matches the documented schema
+
+  @operation:updateOrganization:409
+  Scenario: Single sign-on is not enforced without an active identity provider
+    Given the organization "acme" has the member "bob"
+    And "alice" made "bob" a break-glass user in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "identity-providers", "attributes": { "name": "Off", "issuer": "https://off.example.com", "clientId": "fundus", "clientSecret": "s3cr3t", "status": "disabled" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/identity-providers" to tenant "acme"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "settings": { "security": { "isSsoEnforced": true } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "identity_provider_required"
+    And the error source pointer is "/data/attributes/settings/security/isSsoEnforced"
+    And the response matches the documented schema
+
+  @operation:updateOrganization:409
+  Scenario: Single sign-on is not enforced without an active break-glass user
+    Given "alice" added the identity provider "Acme" to "acme"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "settings": { "security": { "isSsoEnforced": true } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "break_glass_user_required"
+    And the error source pointer is "/data/attributes/settings/security/isSsoEnforced"
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response value "/data/attributes/settings/security/isSsoEnforced" is "false"
 
   @operation:updateOrganization:412
   Scenario: A change with an outdated ETag is refused

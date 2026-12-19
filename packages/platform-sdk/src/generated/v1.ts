@@ -722,7 +722,7 @@ export interface paths {
     put?: never;
     /**
      * Start a sign-in: send a one-time code by email
-     * @description Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where the organization enforces single sign-on with its identity providers, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["createSignIn"];
     delete?: never;
@@ -1111,6 +1111,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/identity-providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List identity providers
+     * @description The OpenID Connect identity providers users of the organization sign in with (single sign-on), without their client secrets. Needs `platform.manage_identity_providers` (403). Default order: oldest first.
+     */
+    get: operations["listIdentityProviders"];
+    put?: never;
+    /**
+     * Add an identity provider
+     * @description Adds an OpenID Connect identity provider users sign in with (authorization code flow). Register `redirectUri` of the response at the provider. `clientSecret` is stored encrypted and never returned. Needs `platform.manage_identity_providers` (403). `issuer` must be `https` (also `http` when `platform.oauth.identityProviders.isHttpAllowed` is on), without user name, password, query or fragment, and must not name a loopback, link-local or metadata address; `scopes` (default `openid`, `email`, `profile`) must contain `openid` (422 with `source.pointer`). `emailDomains` names the lower-case domains whose verified addresses the provider may vouch for. Another provider with the same `issuer` and `clientId` is 409 `conflict`.
+     */
+    post: operations["createIdentityProvider"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/identity-providers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get an identity provider
+     * @description Without its client secret. Needs `platform.manage_identity_providers` (403); a provider of another organization is 404.
+     */
+    get: operations["getIdentityProvider"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete an identity provider
+     * @description Deletes the provider with its client secret. Needs `platform.manage_identity_providers` (403). While the organization enforces single sign-on, deleting its last active provider is 409 `identity_provider_required`.
+     */
+    delete: operations["deleteIdentityProvider"];
+    options?: never;
+    head?: never;
+    /**
+     * Update, disable or enable an identity provider
+     * @description Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`.
+     */
+    patch: operations["updateIdentityProvider"];
+    trace?: never;
+  };
   "/api/platform/v1/organization": {
     parameters: {
       query?: never;
@@ -1127,7 +1179,7 @@ export interface paths {
     head?: never;
     /**
      * Update your organization's name, locale or settings
-     * @description Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).
+     * @description Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`). Enforcing single sign-on (`settings.security.isSsoEnforced`) needs an active identity provider (409 `identity_provider_required`) and an active break-glass user (409 `break_glass_user_required`), so nobody is locked out.
      */
     patch: operations["updateOrganization"];
     trace?: never;
@@ -1853,14 +1905,14 @@ export interface paths {
     post?: never;
     /**
      * Delete a user (GDPR erasure)
-     * @description Pseudonymises the user: its address, name and `externalId` are replaced, in the account and in its invitations, its authenticator apps, recovery codes and sign-ins are deleted, sessions and tokens lose their personal data, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
+     * @description Pseudonymises the user: its address, name and `externalId` are replaced, in the account and in its invitations, its authenticator apps, recovery codes and sign-ins are deleted, sessions and tokens lose their personal data, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`), nor the last active break-glass user while the organization enforces single sign-on (409 `break_glass_user_required`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
      */
     delete: operations["deleteUser"];
     options?: never;
     head?: never;
     /**
      * Update a user, deactivate or reactivate
-     * @description `status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `isBreakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.
+     * @description `status: deactivated` revokes the user's sessions, tokens and consents at once. While the organization enforces single sign-on, deactivating its last active break-glass user or setting its `isBreakGlass` to `false` is 409 `break_glass_user_required`. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `isBreakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.
      */
     patch: operations["updateUser"];
     trace?: never;
@@ -2062,7 +2114,7 @@ export interface paths {
     put?: never;
     /**
      * Create a tenant and invite its owner
-     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
+     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
      */
     post: operations["createTenant"];
     delete?: never;
@@ -3143,7 +3195,7 @@ export interface components {
       iat: number;
       auth_time: number;
       nonce?: string;
-      /** @description `otp` (email code), `mfa` and `otp` together after an authenticator code, `fed` for sign-ins through a login connector (RFC 8176). */
+      /** @description `otp` (email code), `mfa` and `otp` together after an authenticator code, `fed` for single sign-ons with an identity provider of the organization (RFC 8176). */
       amr?: ("otp" | "mfa" | "fed")[];
       tenantId: string;
       /**
@@ -3160,6 +3212,145 @@ export interface components {
        * @enum {string}
        */
       locale?: "en" | "de";
+    };
+    IdentityProviders: {
+      /** @constant */
+      type: "identity-providers";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["IdentityProvidersAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    IdentityProvidersAttributes: {
+      /** @description Name shown on the sign-in screen. */
+      name?: string;
+      /**
+       * Format: uri
+       * @description The issuer URL of the provider (OpenID Connect Discovery).
+       * @example https://login.example.com
+       */
+      issuer?: string;
+      /** @description The client id the organization registered at the provider. */
+      clientId?: string;
+      /**
+       * @description The scopes the sign-in asks for; always with `openid`.
+       * @example [
+       *       "openid",
+       *       "email",
+       *       "profile"
+       *     ]
+       */
+      scopes?: string[];
+      /**
+       * @description Lower-case domains whose verified addresses the provider may vouch for.
+       * @example [
+       *       "example.com"
+       *     ]
+       */
+      emailDomains?: string[];
+      /** @enum {string} */
+      status?: "active" | "disabled";
+      /**
+       * Format: uri
+       * @description The URL to register at the provider as redirect URI.
+       * @example https://acme.example.com/api/platform/v1/auth/sso/callback
+       */
+      readonly redirectUri?: string;
+      readonly clientSecretUpdatedAt?: components["schemas"]["Timestamp"];
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    IdentityProvidersCreateDocument: {
+      data: {
+        /** @constant */
+        type: "identity-providers";
+        attributes: {
+          /** @description Name shown on the sign-in screen. */
+          name: string;
+          /**
+           * Format: uri
+           * @description The issuer URL of the provider (OpenID Connect Discovery).
+           * @example https://login.example.com
+           */
+          issuer: string;
+          /** @description The client id the organization registered at the provider. */
+          clientId: string;
+          /** @description The client secret at the provider; stored encrypted, never returned. */
+          clientSecret: string;
+          /**
+           * @description Must contain `openid` (422).
+           * @default [
+           *       "openid",
+           *       "email",
+           *       "profile"
+           *     ]
+           * @example [
+           *       "openid",
+           *       "email",
+           *       "profile"
+           *     ]
+           */
+          scopes: string[];
+          /**
+           * @default []
+           * @example [
+           *       "example.com"
+           *     ]
+           */
+          emailDomains: string[];
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
+    };
+    IdentityProvidersDocument: {
+      data: components["schemas"]["IdentityProviders"];
+      included?: Record<string, unknown>[];
+    };
+    IdentityProvidersListDocument: {
+      data: components["schemas"]["IdentityProviders"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    IdentityProvidersUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "identity-providers";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @description Name shown on the sign-in screen. */
+          name?: string;
+          /**
+           * Format: uri
+           * @description The issuer URL of the provider (OpenID Connect Discovery).
+           * @example https://login.example.com
+           */
+          issuer?: string;
+          /** @description The client id the organization registered at the provider. */
+          clientId?: string;
+          /** @description Replaces the client secret and sets `clientSecretUpdatedAt`; never returned. */
+          clientSecret?: string;
+          /**
+           * @description Must contain `openid` (422).
+           * @example [
+           *       "openid",
+           *       "email",
+           *       "profile"
+           *     ]
+           */
+          scopes?: string[];
+          /**
+           * @example [
+           *       "example.com"
+           *     ]
+           */
+          emailDomains?: string[];
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
     };
     Invitations: {
       /** @constant */
@@ -3541,6 +3732,16 @@ export interface components {
            * @default false
            */
           isMfaRequired: boolean;
+          /**
+           * @description Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+           * @default false
+           */
+          isSsoEnforced: boolean;
+          /**
+           * @description A first single sign-on of an address without a user creates the user; off, users are invited first.
+           * @default false
+           */
+          isJustInTimeProvisioningEnabled: boolean;
         };
       };
       readonly createdAt?: components["schemas"]["Timestamp"];
@@ -3573,6 +3774,16 @@ export interface components {
                * @default false
                */
               isMfaRequired: boolean;
+              /**
+               * @description Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+               * @default false
+               */
+              isSsoEnforced: boolean;
+              /**
+               * @description A first single sign-on of an address without a user creates the user; off, users are invited first.
+               * @default false
+               */
+              isJustInTimeProvisioningEnabled: boolean;
             };
           };
         };
@@ -4097,7 +4308,7 @@ export interface components {
       /** Format: email */
       readonly email?: string;
       /**
-       * @description `sso` sessions come from a login connector (Fundus Cloud).
+       * @description `sso` sessions come from a single sign-on with an identity provider of the organization.
        * @enum {string}
        */
       readonly method?: "email_code" | "sso";
@@ -4455,6 +4666,16 @@ export interface components {
            * @default false
            */
           isMfaRequired: boolean;
+          /**
+           * @description Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+           * @default false
+           */
+          isSsoEnforced: boolean;
+          /**
+           * @description A first single sign-on of an address without a user creates the user; off, users are invited first.
+           * @default false
+           */
+          isJustInTimeProvisioningEnabled: boolean;
         };
       };
       readonly createdAt?: components["schemas"]["Timestamp"];
@@ -4496,6 +4717,16 @@ export interface components {
                * @default false
                */
               isMfaRequired: boolean;
+              /**
+               * @description Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+               * @default false
+               */
+              isSsoEnforced: boolean;
+              /**
+               * @description A first single sign-on of an address without a user creates the user; off, users are invited first.
+               * @default false
+               */
+              isJustInTimeProvisioningEnabled: boolean;
             };
           };
         };
@@ -4539,6 +4770,16 @@ export interface components {
                * @default false
                */
               isMfaRequired: boolean;
+              /**
+               * @description Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+               * @default false
+               */
+              isSsoEnforced: boolean;
+              /**
+               * @description A first single sign-on of an address without a user creates the user; off, users are invited first.
+               * @default false
+               */
+              isJustInTimeProvisioningEnabled: boolean;
             };
           };
         };
@@ -4878,7 +5119,7 @@ export interface components {
         "application/vnd.api+json": components["schemas"]["ErrorDocument"];
       };
     };
-    /** @description Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`). */
+    /** @description Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`, `identity_provider_required`, `break_glass_user_required`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -7033,6 +7274,166 @@ export interface operations {
       };
     };
   };
+  listIdentityProviders: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated values match any. */
+        "filter[status]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
+        sort?: string;
+        "fields[identity-providers]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["IdentityProvidersListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createIdentityProvider: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["IdentityProvidersCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["IdentityProvidersDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getIdentityProvider: {
+    parameters: {
+      query?: {
+        "fields[identity-providers]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["IdentityProvidersDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteIdentityProvider: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateIdentityProvider: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["IdentityProvidersUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["IdentityProvidersDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   getOrganization: {
     parameters: {
       query?: {
@@ -7088,6 +7489,7 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];

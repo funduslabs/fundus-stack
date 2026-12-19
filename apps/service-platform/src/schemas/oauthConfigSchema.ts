@@ -44,5 +44,12 @@ export const oauthConfigSchema = z
         maxAge: durationSchema.prefault("5m"),
       })
       .prefault({}),
+    /** The OpenID Connect identity providers tenants add for single sign-on. */
+    identityProviders: z
+      .object({
+        /** Whether an issuer may use plain `http`; off, only `https` issuers are accepted. */
+        isHttpAllowed: z.boolean().default(false),
+      })
+      .prefault({}),
   })
   .prefault({});

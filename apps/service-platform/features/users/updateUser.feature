@@ -3,7 +3,8 @@ Feature: Update a user, deactivate or reactivate
   the current `ETag` in `If-Match`. Deactivation ends the user's access at
   once and revokes its sessions; reactivation lets it sign in again. Every
   change emits its event, which reaches the organization's webhooks. The
-  organization keeps at least one active owner.
+  organization keeps at least one active owner, and, while it enforces
+  single sign-on, at least one active break-glass user.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -103,6 +104,51 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 409
     And the response is the error "last_owner"
     And the response matches the documented schema
+
+  @operation:updateUser:409
+  Scenario Outline: With single sign-on enforced, the last active break-glass user stays (<attributes>)
+    Given "alice" made "bob" a break-glass user in "acme"
+    And "alice" added the identity provider "Acme" to "acme"
+    And "alice" enforced single sign-on in "acme"
+    And the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{bob.id}", "attributes": <attributes> } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "break_glass_user_required"
+    And the error source pointer is "<pointer>"
+    And the response matches the documented schema
+
+    Examples:
+      | attributes                   | pointer                       |
+      | { "status": "deactivated" }  | /data/attributes/status       |
+      | { "isBreakGlass": false }    | /data/attributes/isBreakGlass |
+
+  @operation:updateUser:200
+  Scenario: With single sign-on enforced, a break-glass user goes while another stays
+    Given the organization "acme" has the member "carol"
+    And "alice" made "bob" a break-glass user in "acme"
+    And "alice" made "carol" a break-glass user in "acme"
+    And "alice" added the identity provider "Acme" to "acme"
+    And "alice" enforced single sign-on in "acme"
+    And the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{bob.id}", "attributes": { "status": "deactivated" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/status" is "deactivated"
+    Given the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{carol.id}", "attributes": { "isBreakGlass": false } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/users/{carol.id}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "break_glass_user_required"
 
   @operation:updateUser:200 @operation:updateUser:409
   Scenario: An externalId another user has is refused

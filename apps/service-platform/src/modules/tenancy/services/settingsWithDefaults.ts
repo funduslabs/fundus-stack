@@ -1,5 +1,7 @@
 import type { ICreateTenantArgs } from "../interfaces/ICreateTenantArgs.ts";
 import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
+import { DEFAULT_TENANT_SETTINGS } from "../constants/DEFAULT_TENANT_SETTINGS.ts";
+import { mergeSettings } from "./mergeSettings.ts";
 
 /**
  * The settings of a new tenant: what the operator sent, defaults for the rest.
@@ -8,8 +10,5 @@ import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
  * @returns The complete settings.
  */
 export function settingsWithDefaults(settings: ICreateTenantArgs["settings"]): ITenantSettings {
-  return {
-    serviceAccounts: { onOwnerDeactivated: settings?.serviceAccounts?.onOwnerDeactivated ?? "suspend" },
-    security: { isMfaRequired: settings?.security?.isMfaRequired ?? false },
-  };
+  return mergeSettings(DEFAULT_TENANT_SETTINGS, settings);
 }

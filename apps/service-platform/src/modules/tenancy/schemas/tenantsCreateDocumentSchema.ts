@@ -46,6 +46,18 @@ export const tenantsCreateDocumentSchema = z.object({
                * @default false
                */
               isMfaRequired: z.boolean().optional(),
+              /**
+               * Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409).
+               *
+               * @default false
+               */
+              isSsoEnforced: z.boolean().optional(),
+              /**
+               * A first single sign-on of an address without a user creates the user; off, users are invited first.
+               *
+               * @default false
+               */
+              isJustInTimeProvisioningEnabled: z.boolean().optional(),
             })
             .optional(),
         })

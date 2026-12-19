@@ -3,7 +3,8 @@ Feature: Delete a user (GDPR erasure)
   `ETag` in `If-Match`: it is pseudonymised, loses its roles, teams,
   sessions and tokens, is no longer found, and `platform.user.deleted` tells the
   products. Its address is free again. The organization keeps at least one
-  active owner.
+  active owner, and, while it enforces single sign-on, at least one active
+  break-glass user.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -43,6 +44,19 @@ Feature: Delete a user (GDPR erasure)
     Then the response status is 409
     And the response is the error "last_owner"
     And the response matches the documented schema
+
+  @operation:deleteUser:409
+  Scenario: With single sign-on enforced, the last active break-glass user cannot be deleted
+    Given "alice" made "bob" a break-glass user in "acme"
+    And "alice" added the identity provider "Acme" to "acme"
+    And "alice" enforced single sign-on in "acme"
+    And the request header "If-Match" is "*"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "break_glass_user_required"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 200
 
   @operation:deleteUser:403
   Scenario: A member without manage_users cannot delete users
