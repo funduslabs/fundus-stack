@@ -17,3 +17,10 @@ export interface IPlatformRequestState {
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
   readonly principal?: IPrincipal;
 }
+
+declare module "nitro/h3" {
+  interface H3EventContext {
+    /** The platform's state of the request, set by the route middleware (`PLATFORM_REQUEST_STATE_KEY`). */
+    fundusPlatformRequestState?: IPlatformRequestState;
+  }
+}

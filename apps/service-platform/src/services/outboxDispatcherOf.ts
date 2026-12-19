@@ -1,7 +1,11 @@
 import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { createOutboxDispatcher, type IOutboxDispatcher } from "@fundusstack/events-server";
+import {
+  createOutboxDispatcher,
+  type IEventTarget,
+  type IOutboxDispatcher,
+} from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
@@ -33,14 +37,7 @@ export function outboxDispatcherOf(
       withOutboxDispatcherTransaction((database) => executeStatement(database, statement)),
     targets: {
       events: {
-        [CONSUMERS_TARGET]: async ({ event, trace }) => {
-          const traced = tracedContextOf(context, trace);
-          for (const consume of consumers.events) {
-            const consumed = await consume(traced, event);
-            if (consumed !== undefined && !consumed.isOk) return consumed;
-          }
-          return ok(undefined);
-        },
+        [CONSUMERS_TARGET]: consumersTargetOf(context, consumers),
       },
       relationships: {
         write: async ({ updates }) => {
@@ -63,4 +60,16 @@ export function outboxDispatcherOf(
     retentionMs: config.durations.outboxRetention,
   });
   return dispatcher.isOk ? dispatcher : err(internalError(dispatcher.error.detail));
+}
+
+/** The target of the modules' event consumers: each in order, in the span of the message, until one fails. */
+function consumersTargetOf(context: IWorkContext, consumers: IOutboxConsumers): IEventTarget {
+  return async ({ event, trace }) => {
+    const traced = tracedContextOf(context, trace);
+    for (const consume of consumers.events) {
+      const consumed = await consume(traced, event);
+      if (consumed !== undefined && !consumed.isOk) return consumed;
+    }
+    return ok(undefined);
+  };
 }

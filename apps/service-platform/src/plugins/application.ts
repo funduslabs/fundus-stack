@@ -1,12 +1,14 @@
-import { err, ok } from "@fundusstack/core";
-import { logProcessErrors } from "@fundusstack/server";
-import { definePlugin, type H3Event } from "nitro";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { type IRequestError, logProcessErrors } from "@fundusstack/server";
+import { definePlugin } from "nitro";
+import { getEventContext, type H3EventContext } from "nitro/h3";
 import { startApplication } from "../services/startApplication.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 import { useInternalFetch } from "../clients/useInternalFetch.ts";
 import { useLogger } from "../clients/useLogger.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
+import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
 import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { REGISTRY_OPERATIONS } from "../modules/registry/services/REGISTRY_OPERATIONS.ts";
@@ -129,7 +131,28 @@ export default definePlugin((nitroApp) => {
   useDataKeys();
   useInternalFetch();
   const context: IWorkContext = { logger: useLogger() };
-  const running = startApplication(context, {
+  const running = startModules(context);
+  context.logger.info("service started");
+  nitroApp.hooks.hook("request", (event) => {
+    // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface; its context is the event's.
+    Object.assign(getEventContext<H3EventContext>(event), {
+      [HTTP_OPERATIONS_KEY]: HTTP_OPERATIONS,
+    } satisfies H3EventContext);
+  });
+  nitroApp.hooks.hook("close", async () => {
+    context.logger.info("service stopping");
+    try {
+      await running.stop();
+      await closeClients();
+    } finally {
+      await useTelemetry().shutdown();
+    }
+  });
+});
+
+/** Starts the background work of the service with the modules' start steps, outbox consumers and workers. */
+function startModules(serviceContext: IWorkContext): IRunningApplication {
+  return startApplication(serviceContext, {
     outboxConsumers,
     refreshProducts,
     applySetup: (context) =>
@@ -145,15 +168,7 @@ export default definePlugin((nitroApp) => {
         dropNonPersonAssignments: ACCESS_OPERATIONS.dropNonPersonAssignments,
       }),
     syncOperators,
-    rewrapDataKeys: async (context) => {
-      const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds())];
-      const rewrapped = await useDataKeys().rewrap(owners);
-      if (!rewrapped.isOk) return err(rewrapped.error);
-      if (rewrapped.value > 0) {
-        context.logger.info("data keys wrapped with the current master key", { rewrapped: rewrapped.value });
-      }
-      return ok(undefined);
-    },
+    rewrapDataKeys,
     workers: [
       startWebhookDeliveryWorker,
       startSessionPurgeWorker,
@@ -163,18 +178,15 @@ export default definePlugin((nitroApp) => {
       (context) => startDataDeletionWorker(context, { access: ACCESS_OPERATIONS }),
     ],
   });
-  context.logger.info("service started");
-  nitroApp.hooks.hook("request", (event) => {
-    // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
-    (event as H3Event).context[HTTP_OPERATIONS_KEY] = HTTP_OPERATIONS;
-  });
-  nitroApp.hooks.hook("close", async () => {
-    context.logger.info("service stopping");
-    try {
-      await running.stop();
-      await closeClients();
-    } finally {
-      await useTelemetry().shutdown();
-    }
-  });
-});
+}
+
+/** Wraps the data keys of the installation and of every tenant again with the current master key. */
+async function rewrapDataKeys(context: IWorkContext): Promise<IResult<void, IRequestError>> {
+  const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds())];
+  const rewrapped = await useDataKeys().rewrap(owners);
+  if (!rewrapped.isOk) return err(rewrapped.error);
+  if (rewrapped.value > 0) {
+    context.logger.info("data keys wrapped with the current master key", { rewrapped: rewrapped.value });
+  }
+  return ok(undefined);
+}

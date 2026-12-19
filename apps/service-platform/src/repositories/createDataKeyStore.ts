@@ -1,4 +1,4 @@
-import type { IDataKeyStore } from "@fundusstack/secrets";
+import type { IDataKeyStore, IReplaceArgs } from "@fundusstack/secrets";
 import { and, eq } from "drizzle-orm";
 import { withTenantTransaction } from "./withTenantTransaction.ts";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
@@ -28,18 +28,7 @@ export function createDataKeyStore(context: IDatabaseContext): IDataKeyStore {
             .onConflictDoNothing();
         },
       }),
-    replace: ({ owner, version, from, to }) =>
-      withTenantTransaction(context, {
-        tenantId: owner,
-        work: async ({ database }) => {
-          await database
-            .update(dataKey)
-            .set({ wrappedKey: to })
-            .where(
-              and(eq(dataKey.tenantId, owner), eq(dataKey.version, version), eq(dataKey.wrappedKey, from)),
-            );
-        },
-      }),
+    replace: (input) => replaceDataKey(context, input),
     remove: (owner) =>
       withTenantTransaction(context, {
         tenantId: owner,
@@ -48,4 +37,18 @@ export function createDataKeyStore(context: IDatabaseContext): IDataKeyStore {
         },
       }),
   };
+}
+
+/** Replaces a wrapped key of its owner, only while the row still holds `from`. */
+function replaceDataKey(context: IDatabaseContext, input: IReplaceArgs): Promise<void> {
+  const { owner, version, from, to } = input;
+  return withTenantTransaction(context, {
+    tenantId: owner,
+    work: async ({ database }) => {
+      await database
+        .update(dataKey)
+        .set({ wrappedKey: to })
+        .where(and(eq(dataKey.tenantId, owner), eq(dataKey.version, version), eq(dataKey.wrappedKey, from)));
+    },
+  });
 }

@@ -8,8 +8,8 @@ import type { IHttpOperations } from "../interfaces/IHttpOperations.ts";
  * every request event.
  *
  * @param event - The request event.
- * @returns The operations of the modules.
+ * @returns The operations of the modules, or `undefined` before the plugin put them on the event.
  */
-export function readHttpOperations(event: H3Event): IHttpOperations {
-  return event.context[HTTP_OPERATIONS_KEY] as IHttpOperations;
+export function readHttpOperations(event: H3Event): IHttpOperations | undefined {
+  return event.context[HTTP_OPERATIONS_KEY];
 }

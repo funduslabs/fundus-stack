@@ -8,6 +8,8 @@ import type { IEventEnvelope } from "@fundusstack/core";
  */
 export function isTenantAddressChangedEvent(event: IEventEnvelope): boolean {
   if (event.type !== "platform.tenant.updated") return false;
-  const data = event.data as { readonly changed?: unknown } | null;
-  return Array.isArray(data?.changed) && data.changed.includes("host");
+  const { data } = event;
+  const changed: unknown =
+    typeof data === "object" && data !== null ? Reflect.get(data, "changed") : undefined;
+  return Array.isArray(changed) && changed.includes("host");
 }

@@ -4,14 +4,19 @@ import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts
 
 /**
  * Runs a statement of the outbox (`$1`, `$2`, … placeholders) in an open
- * Drizzle transaction and returns its rows.
+ * Drizzle transaction and returns its rows. The outbox names the type of the
+ * rows of its own statements (`IOutboxExecute`); the database does not check it.
  */
-export async function executeStatement<TRow>(
+export function executeStatement<TRow>(
   database: IPlatformTransaction,
   statement: IOutboxStatement,
-): Promise<readonly TRow[]> {
+): Promise<readonly TRow[]>;
+export async function executeStatement(
+  database: IPlatformTransaction,
+  statement: IOutboxStatement,
+): Promise<readonly unknown[]> {
   const chunks: SQL[] = statement.text
     .split(/\$(\d+)/u)
     .map((chunk, index) => (index % 2 === 0 ? sql.raw(chunk) : sql`${statement.values[Number(chunk) - 1]}`));
-  return [...(await database.execute(sql.join(chunks)))] as unknown as TRow[];
+  return [...(await database.execute(sql.join(chunks)))];
 }

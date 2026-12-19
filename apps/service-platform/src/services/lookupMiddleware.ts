@@ -133,13 +133,21 @@ async function answerLookup(event: H3Event, kind: string): Promise<IResult<Respo
   const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
   if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context.value, event.req);
   if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context.value);
+  return answerCallerLookup(context.value, kind);
+}
+
+/** The answer to a lookup of `LOOKUPS` for the tenant and principal of the caller's platform JWT. */
+async function answerCallerLookup(
+  context: IOperationsContext,
+  kind: string,
+): Promise<IResult<Response, IRequestError>> {
   const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
   if (lookup === undefined) return err({ code: "invalid_request", detail: `${kind} is not a lookup.` });
-  const caller = await authenticateJwtCaller(context.value, { isBeingDeleted: false });
+  const caller = await authenticateJwtCaller(context, { isBeingDeleted: false });
   if (!caller.isOk) return caller;
   const { tenant, principal } = caller.value;
   if (tenant === undefined)
     return err({ code: "unauthenticated", detail: "A valid credential is required." });
-  const found = await lookup({ ...context.value, tenant, principal });
+  const found = await lookup({ ...context, tenant, principal });
   return found.isOk ? ok(Response.json(found.value)) : found;
 }

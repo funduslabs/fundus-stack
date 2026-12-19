@@ -146,6 +146,15 @@ const platformSettingsSchema = z.object({
  * (`platformSettingsSchema`), with the rules that span several keys.
  */
 export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
+  refineInternalAddress(config, context);
+  refineOperatorHost(config, context);
+});
+
+/** The rules of `platform.internalAddress`: it needs mutual TLS and is no other address of the installation. */
+function refineInternalAddress(
+  config: z.output<typeof platformSettingsSchema>,
+  context: z.RefinementCtx,
+): void {
   const { setup, operatorAddress, internalAddress } = config;
   // Only mutual TLS keeps callers from outside the installation away from the internal address.
   if (internalAddress !== undefined && config.http.tls === undefined) {
@@ -169,6 +178,11 @@ export const platformConfigSchema = platformSettingsSchema.superRefine((config, 
       });
     }
   }
+}
+
+/** The rule of the operator address: no tenant shares its host name. */
+function refineOperatorHost(config: z.output<typeof platformSettingsSchema>, context: z.RefinementCtx): void {
+  const { setup, operatorAddress } = config;
   // Cookies do not stop at a port: no tenant may share the host name of the operators.
   if (setup !== undefined && operatorAddress !== undefined) {
     if (setup.address.split(":")[0] === operatorAddress.split(":")[0]) {
@@ -180,4 +194,4 @@ export const platformConfigSchema = platformSettingsSchema.superRefine((config, 
       });
     }
   }
-});
+}

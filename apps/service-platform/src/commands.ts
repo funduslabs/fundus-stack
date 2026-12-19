@@ -31,9 +31,7 @@ await runCommandLine(process.argv.slice(2));
 /** Runs the command the first argument names with the arguments after it and prints what it did. */
 async function runCommandLine(args: readonly string[]): Promise<void> {
   const [name = "", ...rest] = args;
-  const command: IServerCommand | undefined = Object.hasOwn(COMMANDS, name)
-    ? COMMANDS[name as keyof typeof COMMANDS]
-    : undefined;
+  const command: IServerCommand | undefined = Object.entries(COMMANDS).find(([key]) => key === name)?.[1];
   if (command === undefined) {
     process.stderr.write(`Unknown command "${name}". Commands: ${Object.keys(COMMANDS).join(", ")}\n`);
     process.exitCode = 1;

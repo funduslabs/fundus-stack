@@ -10,6 +10,7 @@ import type { ISignPlatformJwtArgs } from "../interfaces/ISignPlatformJwtArgs.ts
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 import { useSigningKeyCache } from "../clients/useSigningKeyCache.ts";
+import { internalError } from "./internalError.ts";
 
 /**
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
@@ -49,7 +50,9 @@ async function privateKeyOf(row: ISigningKeyRow): Promise<IResult<CryptoKey, IRe
   const jwk = attemptSync<JWK>(() => JSON.parse(decrypted.value));
   if (!jwk.isOk)
     return err({ code: "internal", detail: "The request could not be completed.", cause: jwk.error });
-  const key = (await importJWK(jwk.value, "RS256")) as CryptoKey;
+  const key = await importJWK(jwk.value, "RS256");
+  // A private RSA JWK imports as a `CryptoKey`; only a symmetric (`oct`) JWK gives bytes.
+  if (key instanceof Uint8Array) return err(internalError("The signing key is no private key."));
   useSigningKeyCache().privateKeys.set(row.id, key);
   return ok(key);
 }

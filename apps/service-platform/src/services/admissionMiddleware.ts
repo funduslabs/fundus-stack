@@ -6,6 +6,8 @@ import { isProductEnabled } from "./isProductEnabled.ts";
 import type { IPrincipal } from "../interfaces/IPrincipal.ts";
 import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";
+import type { IRegisteredProduct } from "../interfaces/IRegisteredProduct.ts";
+import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
@@ -77,35 +79,19 @@ async function admit(
 ): Promise<IResult<Response, IRequestError>> {
   const { slug } = input;
   const route = slug.startsWith("x-") ? null : ROUTE_PATH.exec(context.url.pathname);
-  const caller = await callerOf(context, route === null ? slug : `${slug}/${route[1] ?? ""}`);
+  const caller = await callerOf(context, receiverOf(slug, route));
   if (!caller.isOk) return caller;
   const { tenant, principal } = caller.value;
   if (slug.startsWith("x-")) {
     return admitCustomerService(caller.value, { slug, path: `${input.rest}${context.url.search}` });
   }
-  const product = findRegisteredProduct(slug);
+  const product = await enabledProductOf(caller.value, { tenantId: tenant.id, product: slug });
   // A product that is not enabled for the tenant answers exactly like one that does not exist.
-  if (
-    product === undefined ||
-    !(await isProductEnabled(caller.value, { tenantId: tenant.id, product: slug }))
-  ) {
+  if (product === undefined) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
-  const windowMs = usePlatformConfig().durations.rateLimitWindow;
-  const perTenant = await enforceRateLimit({
-    policy: "tenant",
-    key: `proxy:${slug}:tenant:${tenant.id}`,
-    limit: product.config.rateLimits.perTenant,
-    windowMs,
-  });
-  if (!perTenant.isOk) return perTenant;
-  const perCredential = await enforceRateLimit({
-    policy: "credential",
-    key: `proxy:${slug}:credential:${principal.id}`,
-    limit: product.config.rateLimits.perCredential,
-    windowMs,
-  });
-  if (!perCredential.isOk) return perCredential;
+  const limited = await enforceProductRateLimits(product, tenant, principal);
+  if (!limited.isOk) return limited;
   if (route !== null) {
     return admitGatewayRoute(caller.value, {
       route: { service: slug, target: route[1] ?? "" },
@@ -116,6 +102,43 @@ async function admit(
     return err({ code: "product_unavailable", detail: `${product.slug} cannot be reached right now.` });
   }
   return ok(Response.json({ base: product.config.origin, path: `${input.rest}${context.url.search}` }));
+}
+
+/** The receiver of the caller's JWT: the product, or `<slug>/<target>` for a gateway route of a service. */
+function receiverOf(slug: string, route: RegExpExecArray | null): string {
+  return route === null ? slug : `${slug}/${route[1] ?? ""}`;
+}
+
+/** The registered product with the slug when it is enabled for the tenant, else `undefined`. */
+async function enabledProductOf(
+  context: IOperationsContext,
+  input: ITenantProduct,
+): Promise<IRegisteredProduct | undefined> {
+  const product = findRegisteredProduct(input.product);
+  if (product === undefined) return undefined;
+  return (await isProductEnabled(context, input)) ? product : undefined;
+}
+
+/** Counts a call to the product (`slug`) against its rate limits per tenant and per caller (`429`). */
+async function enforceProductRateLimits(
+  product: IRegisteredProduct,
+  tenant: ITenant,
+  principal: IPrincipal,
+): Promise<IResult<void, IRequestError>> {
+  const windowMs = usePlatformConfig().durations.rateLimitWindow;
+  const perTenant = await enforceRateLimit({
+    policy: "tenant",
+    key: `proxy:${product.slug}:tenant:${tenant.id}`,
+    limit: product.config.rateLimits.perTenant,
+    windowMs,
+  });
+  if (!perTenant.isOk) return perTenant;
+  return enforceRateLimit({
+    policy: "credential",
+    key: `proxy:${product.slug}:credential:${principal.id}`,
+    limit: product.config.rateLimits.perCredential,
+    windowMs,
+  });
 }
 
 /** The caller of an admission, with the tenant and the principal of its JWT for the receiver, or `401`. */

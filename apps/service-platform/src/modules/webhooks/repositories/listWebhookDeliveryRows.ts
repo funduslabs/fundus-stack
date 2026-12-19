@@ -4,7 +4,7 @@ import type { IDeliveryListQuery } from "../interfaces/IDeliveryListQuery.ts";
 import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 import { deliverySortColumns } from "./deliverySortColumns.ts";
-import { sortConditionsOf } from "./sortConditionsOf.ts";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 
 /**
  * Reads the kept deliveries to subscriptions of the transaction's tenant (not those to
@@ -15,7 +15,7 @@ export async function listWebhookDeliveryRows(
   transaction: ITenantTransaction,
   input: IDeliveryListQuery,
 ): Promise<IWebhookDelivery[]> {
-  const { after, orderBy } = sortConditionsOf(input, deliverySortColumns());
+  const { after, orderBy } = sortConditionsOf(input, deliverySortColumns(), ["createdAt"]);
   return transaction.database
     .select()
     .from(webhooksDelivery)

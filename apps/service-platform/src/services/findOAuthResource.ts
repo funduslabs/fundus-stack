@@ -14,18 +14,21 @@ const PARAMETER_VALUE = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/u;
  */
 export function findOAuthResource(input: IResourcePath): IOAuthResource | undefined {
   const segments = input.path.split("/");
-  for (const product of useProductRegistry().products) {
-    for (const declared of product.manifest?.oauthResources ?? []) {
-      const template = `/api/${product.slug}${declared}`.split("/");
-      if (
-        template.length === segments.length &&
-        template.every((part, index) => segmentMatches(part, segments[index] ?? ""))
-      ) {
-        return { product, path: input.path };
-      }
-    }
-  }
-  return undefined;
+  const product = useProductRegistry().products.find((candidate) =>
+    (candidate.manifest?.oauthResources ?? []).some((declared) =>
+      pathMatches(`/api/${candidate.slug}${declared}`, segments),
+    ),
+  );
+  return product === undefined ? undefined : { product, path: input.path };
+}
+
+/** Whether the segments of a path match a declared path, segment by segment. */
+function pathMatches(declaredPath: string, segments: readonly string[]): boolean {
+  const template = declaredPath.split("/");
+  return (
+    template.length === segments.length &&
+    template.every((part, index) => segmentMatches(part, segments[index] ?? ""))
+  );
 }
 
 /** Whether a path segment matches a segment of a declared path, literal or `{parameter}`. */

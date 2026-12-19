@@ -20,7 +20,7 @@ export function createValkeyRateLimitStore(valkey: Valkey): IRateLimitStore {
         return err({
           code: "internal",
           detail: "The request could not be completed.",
-          cause: counted?.[0] ?? remaining?.[0] ?? new Error("Valkey did not count the request."),
+          cause: failureOf(counted, remaining),
         });
       }
       const ttl = Number(remaining[1]);
@@ -30,4 +30,12 @@ export function createValkeyRateLimitStore(valkey: Valkey): IRateLimitStore {
       });
     },
   };
+}
+
+/** Why Valkey did not count a request: the error of `INCR` or of `PTTL`, or a missing answer. */
+function failureOf(
+  counted: readonly [Error | null, unknown] | undefined,
+  remaining: readonly [Error | null, unknown] | undefined,
+): Error {
+  return counted?.[0] ?? remaining?.[0] ?? new Error("Valkey did not count the request.");
 }
