@@ -16,7 +16,8 @@ import { badRequest } from "../errors/badRequest.ts";
  */
 export function filterQuery(filter: object | undefined): IResult<Record<string, string>, IApiError> {
   const query: Record<string, string> = {};
-  for (const [name, value] of Object.entries(filter ?? {}) as [string, unknown][]) {
+  const entries: [string, unknown][] = Object.entries(filter ?? {});
+  for (const [name, value] of entries) {
     const parameter = filterParameter(name, value);
     if (!parameter.isOk) return parameter;
     if (parameter.value !== undefined) query[`filter[${name}]`] = parameter.value;
@@ -34,9 +35,14 @@ function filterParameter(name: string, value: unknown): IResult<string | undefin
   if (!Array.isArray(value) || value.length === 0) {
     return err(badRequest(`The filter ${name} needs a list of at least one value.`));
   }
+  return listParameter(name, value);
+}
+
+/** The value of a `filter[name]` parameter of a list, joined with commas. */
+function listParameter(name: string, value: readonly unknown[]): IResult<string, IApiError> {
   // Array.from turns the holes of a sparse array into undefined, which is refused.
   const texts: string[] = [];
-  for (const item of Array.from(value as unknown[])) {
+  for (const item of Array.from<unknown>(value)) {
     if (item === null) {
       texts.push("null");
     } else if (typeof item !== "string" || item.trim() === "" || item.includes(",")) {
