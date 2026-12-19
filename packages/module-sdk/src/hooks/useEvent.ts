@@ -20,12 +20,6 @@ export function useEvent<TEvent extends IBusEvent>(
   event: TEvent,
   handler: IEventHandler<IPayloadOf<TEvent>>,
 ): void;
-/**
- * Receives a browser event or a server event while the component is mounted.
- *
- * @param event - The event, of `defineEvent` or `serverEvent`.
- * @param handler - Gets the payload, or the envelope of a server event.
- */
 export function useEvent(event: IBusEvent, handler: IEventHandler<unknown>): void {
   const { bus } = usePlatformRuntime();
   const latest = useRef(handler);
