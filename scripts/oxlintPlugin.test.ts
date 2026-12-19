@@ -130,6 +130,51 @@ void describe("fundus/no-module-import", () => {
   });
 });
 
+void describe("fundus/no-foreign-table", () => {
+  /** A file of the module `billing` that names a table in each of its lines. */
+  const NAMES_TABLES = [
+    'const own = "billing_invoice";',
+    'const other = sql`SELECT * FROM "platform"."access_role"`;',
+    "// access_role in a comment",
+    'const prefixed = "access_role_permission";',
+    'const code = "access_denied";',
+    "",
+  ].join("\n");
+
+  /** Writes the migrations and the folders of the modules `access` and `billing` of a service. */
+  const writeService = (service: string): void => {
+    for (const module of ["access", "billing"]) {
+      mkdirSync(join(directory, service, "src", "modules", module), { recursive: true });
+    }
+    mkdirSync(join(directory, service, "migrations"), { recursive: true });
+    writeFileSync(
+      join(directory, service, "migrations", "0000_initial.sql"),
+      [
+        'CREATE TABLE "platform"."billing_invoice" (id uuid);',
+        'CREATE TABLE IF NOT EXISTS "platform"."access_role" (id uuid);',
+        'CREATE TABLE "access_role_permission" (id uuid);',
+      ].join("\n"),
+    );
+  };
+
+  void it("forbids a module to name the table of another module, in strings and SQL", () => {
+    writeService("table-service");
+    deepStrictEqual(
+      reported("no-foreign-table", "table-service/src/modules/billing/repositories/x.ts", NAMES_TABLES),
+      [2, 4],
+    );
+  });
+
+  void it("allows a module its own tables and a folder outside the modules every table", () => {
+    writeService("own-service");
+    deepStrictEqual(
+      reported("no-foreign-table", "own-service/src/modules/access/repositories/x.ts", NAMES_TABLES),
+      [1],
+    );
+    deepStrictEqual(reported("no-foreign-table", "own-service/src/repositories/x.ts", NAMES_TABLES), []);
+  });
+});
+
 /** Writes a `package.json` whose `exports` name `src/index.ts`, below the temporary folder. */
 function writeManifest(path: string): void {
   const file = join(directory, path, "package.json");

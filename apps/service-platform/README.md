@@ -479,7 +479,7 @@ the details, `coverage/lines/` the line coverage report.
 
 **Contract tests**: `cucumber.mjs` adds the contract
 features of `@fundusstack/testing` that apply to the platform
-(`authentication`, `dataIsolation`, `events`, `moduleBoundaries`,
+(`authentication`, `dataIsolation`, `events`,
 `system`; the manifest, webhook-receiving and localization features are
 for products), and `test/steps/contractSteps.ts` registers their steps
 with `test/support/contract/platformContractOptions.ts`: tenant operations

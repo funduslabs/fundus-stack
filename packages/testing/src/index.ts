@@ -123,7 +123,6 @@ export { checkContractCoverage } from "./services/checkContractCoverage.ts";
 export type { IContractCoverage } from "./interfaces/IContractCoverage.ts";
 export type { ICheckContractCoverageArgs } from "./interfaces/ICheckContractCoverageArgs.ts";
 export type { IContractDatabase } from "./interfaces/IContractDatabase.ts";
-export type { IContractModules } from "./interfaces/IContractModules.ts";
 export type { IContractOutbox } from "./interfaces/IContractOutbox.ts";
 export type { IContractService } from "./interfaces/IContractService.ts";
 export type { IContractDeletion } from "./interfaces/IContractDeletion.ts";

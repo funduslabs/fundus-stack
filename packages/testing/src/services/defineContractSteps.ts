@@ -5,7 +5,6 @@ import { defineEventSteps } from "./defineEventSteps.ts";
 import { defineIsolationSteps } from "./defineIsolationSteps.ts";
 import { defineLocalizationSteps } from "./defineLocalizationSteps.ts";
 import { defineManifestSteps } from "./defineManifestSteps.ts";
-import { defineModuleSteps } from "./defineModuleSteps.ts";
 import { defineSystemSteps } from "./defineSystemSteps.ts";
 import { defineWebhookSteps } from "./defineWebhookSteps.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
@@ -29,5 +28,4 @@ export function defineContractSteps(options: IContractSteps): void {
   defineWebhookSteps(options);
   defineDeletionSteps(options);
   defineLocalizationSteps(options);
-  defineModuleSteps(options);
 }
