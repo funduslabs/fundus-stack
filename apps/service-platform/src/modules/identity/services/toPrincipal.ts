@@ -15,6 +15,7 @@ export function toPrincipal(realm: ISignInRealm, session: ISession): IPrincipal 
     sessionId: session.id,
     authenticatedAt: session.authenticatedAt,
     hasMfa: session.hasMfa,
+    method: session.method,
   };
   return realm.kind === "user"
     ? { type: "user", id: session.subjectId, tenantId: realm.tenant.id, email: session.email, credential }

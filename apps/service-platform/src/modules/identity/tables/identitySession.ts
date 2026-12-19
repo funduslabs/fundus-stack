@@ -27,6 +27,8 @@ export const identitySession = platformSchema
       email: text("email").notNull(),
       /** How the session was signed in: `email_code`, or `sso` with an identity provider of the tenant. */
       method: text("method", { enum: ["email_code", "sso"] }).notNull(),
+      /** The identity provider of a session from a single sign-on. */
+      identityProviderId: uuidColumn("identity_provider_id"),
       /** An authenticator or recovery code was verified. */
       hasMfa: boolean("mfa").notNull(),
       /** Signed in as a break-glass account. */

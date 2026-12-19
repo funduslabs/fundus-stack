@@ -55,7 +55,7 @@ export async function enrollMfaSignIn(
       const secret = createTotpSecret();
       const signIn = await addPendingFactor(step, { signIn: current.value, name: input.name, secret });
       if (!signIn.isOk) return signIn;
-      const otpauthUri = toOtpauthUri({ email: current.value.email, secret });
+      const otpauthUri = toOtpauthUri({ email: current.value.email ?? "", secret });
       return ok({ signIn: signIn.value, realm: realm.value, otpauthUri });
     },
   });

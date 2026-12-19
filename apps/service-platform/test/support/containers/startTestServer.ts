@@ -21,15 +21,15 @@ const MANIFEST = "/app/manifest.json";
 
 /**
  * Starts one server of `test/containers/testServer.mjs` (a customer's,
- * the target of the way out, a key set, or a port that closes every
- * connection) in a container: on the run's network under its name, or, with
+ * the target of the way out, a key set, identity providers, or a port that
+ * closes every connection) in a container: on the run's network under its name, or, with
  * `inNetworkOf`, in the network of another container, where it listens on
  * that container's loopback as well. Its records are read from the
  * container's file, not its log: the server writes a record before it
  * answers, but its log reaches the test later, under load after the answer.
  */
 export async function startTestServer(input: {
-  readonly role: "customer" | "target" | "jwks" | "closing";
+  readonly role: "customer" | "target" | "jwks" | "oidc" | "closing";
   readonly name: string;
   readonly network: StartedNetwork;
   /** A container whose network the server shares instead, e.g. a gateway's. */

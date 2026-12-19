@@ -38,7 +38,8 @@ export async function resendCodeSignIn(
     work: (transaction) => renewCode(transaction, { ...input, codeHash }),
   });
   if (!signIn.isOk) return signIn;
-  if (signIn.value.subjectId !== null) sendSignInCodeMail(context, { to: signIn.value.email, code });
+  const { subjectId, email } = signIn.value;
+  if (subjectId !== null && email !== null) sendSignInCodeMail(context, { to: email, code });
   return ok({ signIn: signIn.value, realm: realm.value });
 }
 

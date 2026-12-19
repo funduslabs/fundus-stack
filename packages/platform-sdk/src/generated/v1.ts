@@ -711,6 +711,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/auth/sign-in-methods": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the sign-in methods of this address
+     * @description What the sign-in screen offers, without a credential: on the address of an organization the emailed code, whether the organization enforces single sign-on, and its active identity providers with id and name only (`POST /auth/sign-ins` with `method: sso` starts one); on the operator address the emailed code only. The `id` is the organization's.
+     */
+    get: operations["getSignInMethods"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/auth/sign-ins": {
     parameters: {
       query?: never;
@@ -721,8 +741,10 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Start a sign-in: send a one-time code by email
-     * @description Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where the organization enforces single sign-on with its identity providers, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * Start a sign-in: send a one-time code by email, or start a single sign-on
+     * @description With `method: email_code` (the default) sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where the organization enforces single sign-on with its identity providers, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     *
+     *     With `method: sso` and `identityProviderId` (an active provider of the organization, `404` otherwise; see `GET /auth/sign-in-methods`) it starts a single sign-on on the address of an organization: the sign-in is `sso_pending` for 10 minutes, bound to this browser by the interaction cookie, and `meta.redirectUri` is the authorization request at the provider (authorization code flow with `state`, `nonce` and PKCE S256) that the browser is sent to. The provider sends the browser back to `GET /auth/sso/callback`. `returnTo` is where the browser goes afterwards: a path of this origin other than the sign-in screen (`422` otherwise). A provider whose discovery document cannot be fetched or names another issuer is `502` `oauth_discovery_failed`.
      */
     post: operations["createSignIn"];
     delete?: never;
@@ -825,6 +847,26 @@ export interface paths {
      * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifyMfaSignIn"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/auth/sso/callback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Come back from an identity provider (single sign-on)
+     * @description Browser endpoint, the redirection endpoint of the platform as an OAuth 2.1 client of the organization's identity providers; its address is the `redirectUri` of every identity provider. The `state` must belong to a single sign-on in `sso_pending` that the same browser started (interaction cookie) less than 10 minutes ago, and it is used once. The platform redeems the code with its PKCE verifier and the client secret at the provider's token endpoint and verifies the ID token (asymmetric signature by a key of the provider, `iss`, `aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`), every call through the way out of the gateway. The account is found by provider and `sub` only. An account without a user is linked once by its address, only when `email_verified` is `true` and the domain is one of the provider's `emailDomains`: to the active user with that address that is no break-glass user and has no account at that provider yet, or, while `security.isJustInTimeProvisioningEnabled`, to a new user without roles (`platform.user.created`). Break-glass users never sign in this way. Success sets the session cookie (`method: sso`, no MFA step: MFA is left to the provider) and redirects to the return path of the sign-in. Every failure redirects to the sign-in screen with `error=sso_failed` and nothing else about the reason, and a sign-in that was found ends `failed` (`platform.sign_in.failed`).
+     */
+    get: operations["getSsoCallback"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -4338,6 +4380,30 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
+    SignInMethods: {
+      /** @constant */
+      type: "sign-in-methods";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SignInMethodsAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    SignInMethodsAttributes: {
+      /** @description Whether a sign-in with an emailed code may be started (`POST /auth/sign-ins` with `method: email_code`). Where single sign-on is enforced, only break-glass users get a code. */
+      readonly isEmailCodeAvailable: boolean;
+      /** @description Whether the organization enforces single sign-on; the screen offers its identity providers first. */
+      readonly isSsoEnforced: boolean;
+      /** @description The active identity providers of the organization, in the order they were added; none on the operator address. */
+      readonly identityProviders: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      }[];
+    };
+    SignInMethodsDocument: {
+      data: components["schemas"]["SignInMethods"];
+    };
     SignIns: {
       /** @constant */
       type: "sign-ins";
@@ -4361,11 +4427,17 @@ export interface components {
        */
       principalType: "user" | "operator";
       /**
-       * @description `code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`.
+       * @description `email_code` or `sso`.
+       * @enum {string}
+       */
+      readonly method?: "email_code" | "sso";
+      /**
+       * @description `code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`. A single sign-on is `sso_pending` until the browser comes back from the identity provider, then `completed` or `failed`.
        * @enum {string}
        */
       readonly status?:
         | "code_sent"
+        | "sso_pending"
         | "mfa_required"
         | "mfa_enrollment_required"
         | "completed"
@@ -4381,14 +4453,30 @@ export interface components {
         /** @constant */
         type: "sign-ins";
         attributes: {
-          /** Format: email */
-          email: string;
+          /**
+           * Format: email
+           * @description The address that gets the code; required for `email_code`, not allowed for `sso`.
+           */
+          email?: string;
           /**
            * @description `operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required.
            * @default user
            * @enum {string}
            */
           principalType: "user" | "operator";
+          /**
+           * @description `email_code` mails a code; `sso` signs a user in with an identity provider of the organization.
+           * @default email_code
+           * @enum {string}
+           */
+          method: "email_code" | "sso";
+          /**
+           * Format: uuid
+           * @description The active identity provider of `sso`.
+           */
+          identityProviderId?: string;
+          /** @description Where the browser goes after `sso`: a path of this origin other than the sign-in screen. */
+          returnTo?: string;
         };
       };
     };
@@ -6431,6 +6519,28 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  getSignInMethods: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SignInMethodsDocument"];
+        };
+      };
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   createSignIn: {
     parameters: {
       query?: never;
@@ -6446,20 +6556,35 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Created */
+      /** @description Created; a single sign-on names the authorization request in `meta.redirectUri`. */
       201: {
         headers: {
           ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["SignInsDocument"];
+          "application/vnd.api+json": components["schemas"]["SignInsDocument"] & {
+            meta?: {
+              /** Format: uri */
+              redirectUri: string;
+            };
+          };
         };
       };
       400: components["responses"]["BadRequest"];
+      404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
+      /** @description The discovery document of the identity provider cannot be fetched or used (`code`: `oauth_discovery_failed`). */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+        };
+      };
     };
   };
   getSignIn: {
@@ -6642,6 +6767,34 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSsoCallback: {
+    parameters: {
+      query?: {
+        state?: string;
+        code?: string;
+        error?: string;
+        error_description?: string;
+        /** @description The issuer of the provider (RFC 9207); when present it must be the configured one. */
+        iss?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description To the return path of the sign-in with the session cookie, or to the sign-in screen with `error=sso_failed`. */
+      302: {
+        headers: {
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };

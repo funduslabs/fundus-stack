@@ -3,7 +3,10 @@ Feature: Start a sign-in
   `status: code_sent`, whether or not the address can sign in, so accounts
   cannot be enumerated. The sign-in is bound to the browser that started it
   by an interaction cookie. Users sign in on their tenant host, operators
-  on the operator address with `principalType: operator`.
+  on the operator address with `principalType: operator`. With
+  `method: sso` it starts a single sign-on with an active identity provider
+  of the organization instead: `meta.redirectUri` is the authorization
+  request the browser is sent to.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -193,3 +196,101 @@ Feature: Start a sign-in
     And the response matches the documented schema
     When PostgreSQL answers again
     Then the request I started answers 201
+
+  @operation:createSignIn:201
+  Scenario: A single sign-on sends the browser to the identity provider
+    Given "alice" added the test identity provider "Okta" to "acme"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "{Okta}", "returnTo": "/teams" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 201
+    And the response matches the documented schema
+    And the response value "/data/attributes/method" is "sso"
+    And the response value "/data/attributes/status" is "sso_pending"
+    And the response has no value "/data/attributes/email"
+    And the response sets the cookie "fundus_sign_in" with "Path=/api/platform/v1/auth; HttpOnly; Secure; SameSite=Lax"
+    And the response redirects to "{Okta.issuer}/authorize"
+    And the redirect parameter "response_type" is "code"
+    And the redirect parameter "client_id" is "{Okta.clientId}"
+    And the redirect parameter "redirect_uri" is "http://{acme.host}/api/platform/v1/auth/sso/callback"
+    And the redirect parameter "scope" is "openid email profile"
+    And the redirect parameter "code_challenge_method" is "S256"
+    And the redirect has the parameter "code_challenge"
+    And the redirect has the parameter "state"
+    And the redirect has the parameter "nonce"
+
+  @operation:createSignIn:404
+  Scenario Outline: A single sign-on needs an active identity provider of the organization (<case>)
+    Given "alice" added the test identity provider "Okta" to "acme"
+    And "alice" disabled the identity provider "Okta" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "<provider>" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+    And the response sets no cookie "fundus_sign_in"
+
+    Examples:
+      | case     | provider                             |
+      | disabled | {Okta}                               |
+      | unknown  | 01900000-0000-7000-8000-000000000000 |
+
+  @operation:createSignIn:422
+  Scenario Outline: A single sign-on returns only to a path of the organization's address (<returnTo>)
+    Given "alice" added the test identity provider "Okta" to "acme"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "{Okta}", "returnTo": "<returnTo>" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/returnTo"
+    And the response matches the documented schema
+
+    Examples:
+      | returnTo                   |
+      | https://evil.example/      |
+      | //evil.example/            |
+      | /\\\\evil.example          |
+      | /sign-in?returnTo=%2F      |
+      | /teams/../sign-in/         |
+
+  @operation:createSignIn:400
+  Scenario: A single sign-on takes no address
+    Given "alice" added the test identity provider "Okta" to "acme"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "{Okta}", "email": "{alice.email}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 400
+    And the error source pointer is "/data/attributes/email"
+
+  @operation:createSignIn:422
+  Scenario: Operators do not sign in with single sign-on
+    Given the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "01900000-0000-7000-8000-000000000000" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins"
+    Then the response status is 422
+    And the error source pointer is "/data/attributes/method"
+
+  @operation:createSignIn:502
+  Scenario: An identity provider whose discovery document names another issuer cannot be used
+    Given "alice" added the test identity provider "Broken" to "acme" whose discovery names another issuer
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "method": "sso", "identityProviderId": "{Broken}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 502
+    And the response is the error "oauth_discovery_failed"
+    And the response matches the documented schema
+    And the response sets no cookie "fundus_sign_in"

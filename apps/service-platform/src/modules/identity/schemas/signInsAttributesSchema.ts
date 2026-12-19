@@ -13,12 +13,26 @@ export const signInsAttributesSchema = z.object({
    */
   principalType: z.enum(["user", "operator"]).optional(),
   /**
-   * `code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`.
+   * `email_code` or `sso`.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  method: z.enum(["email_code", "sso"]).optional(),
+  /**
+   * `code_sent` → (`mfa_required` | `mfa_enrollment_required`) → `completed`. Too many wrong codes end in `failed`. A single sign-on is `sso_pending` until the browser comes back from the identity provider, then `completed` or `failed`.
    *
    * Read-only: set by the server, ignored in requests.
    */
   status: z
-    .enum(["code_sent", "mfa_required", "mfa_enrollment_required", "completed", "failed", "expired"])
+    .enum([
+      "code_sent",
+      "sso_pending",
+      "mfa_required",
+      "mfa_enrollment_required",
+      "completed",
+      "failed",
+      "expired",
+    ])
     .optional(),
   /**
    * Read-only: set by the server, ignored in requests.

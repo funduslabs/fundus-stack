@@ -302,6 +302,13 @@
       "when": 1797713033561,
       "tag": "0042_identity_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797717580095,
+      "tag": "0043_sso_sign_in",
+      "breakpoints": true
     }
   ]
 }

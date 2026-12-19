@@ -12,6 +12,17 @@
  *   `/echo-stream` sends the body back as it arrives, anything else `200`
  *   with what it received.
  * - `jwks`: `200` with the JSON Web Key Set `JWKS` for every request.
+ * - `oidc`: OpenID Connect identity providers, one per first path segment,
+ *   with the issuer `ISSUER_BASE/<name>` and an RSA key of their own:
+ *   `/<name>/.well-known/openid-configuration` (a name that starts with
+ *   `mismatch-` names another issuer there), `/<name>/jwks` and
+ *   `/<name>/token`. There is no login page: the test makes the code
+ *   itself, as base64url JSON of what the provider checks (`clientId`,
+ *   `clientSecret`, `redirectUri`, `codeChallenge`) and the `claims` of the
+ *   ID token, which override the provider's own; with `badSignature` the
+ *   token is signed by a key the provider does not publish. The token
+ *   endpoint checks `client_secret_basic`, the `redirect_uri` and the PKCE
+ *   verifier, like a real provider.
  * - `closing`: closes every connection at once.
  *
  * It appends what it received as JSON lines to `RECORDS`, which the test
@@ -25,6 +36,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { createServer as createTcpServer } from "node:net";
+import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { TLSSocket } from "node:tls";
 
 const role = process.env.ROLE;
@@ -117,6 +129,111 @@ async function answerAsTarget(request, response) {
   }
 }
 
+/** The keys of the identity providers by name: the published one and one that is not. */
+const providerKeys = new Map();
+
+/** The keys of the identity provider `name`, made at its first request. */
+function keysOf(name) {
+  if (!providerKeys.has(name)) {
+    const pair = () => generateKeyPairSync("rsa", { modulusLength: 2048 });
+    providerKeys.set(name, { published: pair(), other: pair() });
+  }
+  return providerKeys.get(name);
+}
+
+/** base64url of a string or buffer. */
+function base64url(value) {
+  return Buffer.from(value).toString("base64url");
+}
+
+/** An RS256 JWT of the payload with the key id `name`. */
+function signJwt(name, payload, privateKey) {
+  const header = base64url(JSON.stringify({ alg: "RS256", kid: name, typ: "JWT" }));
+  const input = `${header}.${base64url(JSON.stringify(payload))}`;
+  return `${input}.${sign("sha256", Buffer.from(input), privateKey).toString("base64url")}`;
+}
+
+/** Answers JSON. */
+function answerJson(response, status, body) {
+  response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+}
+
+/** The client id and secret of `Authorization: Basic`, form-decoded. */
+function basicCredentialsOf(header) {
+  const encoded = /^Basic (.+)$/u.exec(header ?? "")?.[1];
+  if (encoded === undefined) return undefined;
+  const [id = "", secret = ""] = Buffer.from(encoded, "base64").toString("utf8").split(":");
+  return { id: decodeURIComponent(id), secret: decodeURIComponent(secret) };
+}
+
+/** The tokens of an authorization code, or the OAuth error that refuses it. */
+function tokensOf(name, form, credentials) {
+  let code;
+  try {
+    code = JSON.parse(Buffer.from(form.get("code") ?? "", "base64url").toString("utf8"));
+  } catch {
+    return { status: 400, body: { error: "invalid_grant" } };
+  }
+  if (credentials?.id !== code.clientId || credentials?.secret !== code.clientSecret)
+    return { status: 401, body: { error: "invalid_client" } };
+  const challenge = createHash("sha256")
+    .update(form.get("code_verifier") ?? "")
+    .digest("base64url");
+  const isValid =
+    form.get("grant_type") === "authorization_code" &&
+    form.get("redirect_uri") === code.redirectUri &&
+    challenge === code.codeChallenge;
+  if (!isValid) return { status: 400, body: { error: "invalid_grant" } };
+  const accessToken = randomBytes(32).toString("base64url");
+  const atHash = createHash("sha256").update(accessToken).digest().subarray(0, 16).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const claims = { iss: `${process.env.ISSUER_BASE}/${name}`, aud: code.clientId, iat: now, exp: now + 300 };
+  const keys = keysOf(name);
+  const key = code.badSignature === true ? keys.other.privateKey : keys.published.privateKey;
+  const idToken = signJwt(name, { ...claims, at_hash: atHash, ...code.claims }, key);
+  return {
+    status: 200,
+    body: { access_token: accessToken, token_type: "Bearer", expires_in: 300, id_token: idToken },
+  };
+}
+
+/** The answers of the identity providers. */
+async function answerAsProvider(request, response) {
+  const body = await bodyOf(request);
+  const [, name = "", ...rest] = (request.url ?? "").split("?")[0].split("/");
+  const path = `/${rest.join("/")}`;
+  const issuer = `${process.env.ISSUER_BASE}/${name}`;
+  if (path === "/.well-known/openid-configuration") {
+    answerJson(response, 200, {
+      issuer: name.startsWith("mismatch-") ? `${issuer}-elsewhere` : issuer,
+      authorization_endpoint: `${issuer}/authorize`,
+      token_endpoint: `${issuer}/token`,
+      jwks_uri: `${issuer}/jwks`,
+      response_types_supported: ["code"],
+      subject_types_supported: ["public"],
+      id_token_signing_alg_values_supported: ["RS256"],
+      token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post"],
+    });
+  } else if (path === "/jwks") {
+    const jwk = keysOf(name).published.publicKey.export({ format: "jwk" });
+    answerJson(response, 200, { keys: [{ ...jwk, kid: name, alg: "RS256", use: "sig" }] });
+  } else if (path === "/token" && request.method === "POST") {
+    const form = new URLSearchParams(body);
+    const credentials = basicCredentialsOf(request.headers.authorization);
+    record({
+      request: {
+        path: request.url,
+        clientId: credentials?.id ?? form.get("client_id") ?? "",
+        authentication: credentials === undefined ? "client_secret_post" : "client_secret_basic",
+      },
+    });
+    const answer = tokensOf(name, form, credentials);
+    answerJson(response, answer.status, answer.body);
+  } else {
+    answerJson(response, 404, { error: "not_found" });
+  }
+}
+
 /** The TLS options of the server, asking for a client certificate of the trusted authority. */
 function tlsOptions() {
   return {
@@ -137,6 +254,7 @@ function serverOf() {
     });
   }
   if (role === "customer") return createHttpsServer(tlsOptions(), answerAsCustomer);
+  if (role === "oidc") return createHttpServer(answerAsProvider);
   if (process.env.TLS_CERT === undefined) return createHttpServer(answerAsTarget);
   return createHttpsServer(tlsOptions(), answerAsTarget);
 }
