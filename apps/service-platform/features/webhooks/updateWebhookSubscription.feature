@@ -4,12 +4,12 @@ Feature: Update, disable or enable a webhook subscription
   they last read. Changes emit `platform.webhook_subscription.updated`; disabling
   also emits `platform.webhook_subscription.disabled`, and a disabled subscription
   receives nothing: deliveries already queued for it are not attempted any more.
-  The events of creating the organization are scheduled before the
-  subscriptions exist, so they reach neither.
+  The owner's `platform.user.created` of creating the organization may still
+  reach a subscription made right after it, so the steps tell users apart by
+  `/data/userId`.
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And the outbox of tenant "acme" is worked off
     And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.*" as "watcher"
     And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "platform.user.*" as "hook"
     And "alice" sends GET "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
@@ -49,7 +49,7 @@ Feature: Update, disable or enable a webhook subscription
     And the delivery value "/data/reason" is "manual"
     And I remember the response header "ETag" as "disabled"
     Given the organization "acme" has the member "bob"
-    Then the webhook receiver receives no delivery of "platform.user.created"
+    Then the webhook receiver receives no delivery of "platform.user.created" whose "/data/userId" is "{bob.id}"
     Given the request header "If-Match" is "{disabled}"
     And the request body is:
       """
@@ -60,14 +60,15 @@ Feature: Update, disable or enable a webhook subscription
     And the response value "/data/attributes/status" is "active"
     And the response value "/data/attributes/disabledReason" is "null"
     Given the organization "acme" has the member "carol"
-    Then the webhook receiver receives a delivery of "platform.user.created" at "/hook"
+    Then the webhook receiver receives a delivery of "platform.user.created" whose "/data/userId" is "{carol.id}"
 
   @operation:updateWebhookSubscription:200
   @event:platform.user.created
   Scenario: A delivery on its way when the subscription is disabled is not attempted again
     Given the webhook receiver holds its answers at "/hook"
     And the organization "acme" has the member "bob"
-    And the webhook receiver receives a delivery of "platform.user.created" at "/hook"
+    And the webhook receiver receives a delivery of "platform.user.created" whose "/data/userId" is "{bob.id}"
+    And I remember the delivery value "/id" as "bobEvent"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -77,7 +78,7 @@ Feature: Update, disable or enable a webhook subscription
     Then the response status is 200
     Given the webhook receiver answers the held requests at "/hook" with 503
     When "alice" sends GET "/api/platform/v1/webhook-deliveries?filter[subscription]={hook}&filter[eventType]=platform.user.created" to tenant "acme" until the response value "/data/0/attributes/status" is "dead"
-    Then the response lists 1 resource
+    Then the response value "/data/0/attributes/eventId" is "{bobEvent}"
     And the response value "/data/0/attributes/attempts" is "1"
 
   @operation:updateWebhookSubscription:200

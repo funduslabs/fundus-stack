@@ -15,7 +15,6 @@ Feature: The gateway exchanges a session or token for a JWT and drops it when re
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
     And the answer contains no JWT
-    And the gateway caches a platform JWT of "bob" for his session in "acme"
 
   Scenario: A session an admin revokes is refused at once
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"

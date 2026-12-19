@@ -10,9 +10,8 @@ import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 /**
  * Registers the steps of the contract test suite (ADR G-0011 §12, ADR
  * G-0013 §3.8): the steps of the features in the package's `contract/`
- * folder, which a service adds to its Cucumber paths, the two-tenant
- * steps its own features use, and, with the `outbox` option, the hooks
- * that check its outbox events. Run `checkContractCoverage` after
+ * folder, which a service adds to its Cucumber paths, and the two-tenant
+ * steps its own features use. Run `checkContractCoverage` after
  * Cucumber. Call it once from a step file of the service; the world must
  * extend `ExchangeWorld`, and `defineResponseSteps` covers the responses.
  * The features that read the database directly, `dataIsolation` and

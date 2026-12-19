@@ -3,6 +3,7 @@ import type { TestSpiceDbRequest } from "./interfaces/TestSpiceDbRequest.ts";
 
 /**
  * Calls the HTTP API of the test SpiceDB and returns the parsed answer.
+ * Only for the database tests (`test/database/`): the service tests touch no data store.
  */
 export async function callTestSpiceDb(
   endpoint: ISpiceDbEndpoint,

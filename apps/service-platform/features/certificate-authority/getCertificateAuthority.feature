@@ -16,7 +16,6 @@ Feature: Get the certificate authority of your organization
     Then the response status is 200
     And the response value "/data/type" is "certificate-authorities"
     And the response value "/data/id" is "{acme.id}"
-    And the response value "/data/attributes/certificate" is the certificate of the authority of "acme"
     And the response has the value "/data/attributes/fingerprintSha256"
     And the response has the value "/data/attributes/validUntil"
     And the response contains no private key
@@ -26,9 +25,12 @@ Feature: Get the certificate authority of your organization
   @operation:getCertificateAuthority:200
   Scenario: Every organization has an authority of its own
     Given an organization "globex" with the owner "gary"
+    And "alice" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "acme"
+    And I remember the response value "/data/attributes/certificate" as "acmeCertificate"
     When "gary" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "globex"
     Then the response status is 200
-    And the response value "/data/attributes/certificate" is the certificate of the authority of "globex"
+    And I remember the response value "/data/attributes/certificate" as "globexCertificate"
+    And the value "globexCertificate" differs from the value "acmeCertificate"
 
   @operation:getCertificateAuthority:200
   Scenario: Sparse fieldsets leave out the rest

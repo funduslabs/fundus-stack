@@ -1,8 +1,8 @@
 /**
  * @file The run-level part of the contract tests, run
  * after Cucumber by `pnpm test:features`: every operation that addresses a
- * tenant's resource by path was probed from another organization, and
- * every operation that declares events wrote one of them to the outbox.
+ * tenant's resource by path was probed from another organization. That a
+ * scenario shows each declared event is `pnpm features:check`'s part.
  * The tenant resource operations are those served on a tenant host with a
  * path parameter, except the permission and product catalogues, the OAuth
  * metadata and the deletion confirmations (their parameter is an event type),

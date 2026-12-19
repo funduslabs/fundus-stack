@@ -46,7 +46,7 @@ Feature: Change, disable or enable a customer service
     And the response value "/data/relationships/serviceAccount/data/id" is "{first.id}"
     And the response matches the documented schema
     And I remember the response header "ETag" as "firstEtag"
-    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
     And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{service}"
     And the delivery value "/data/changed" is "[\"serviceAccount\"]"
     Given the request header "If-Match" is "{firstEtag}"
@@ -58,8 +58,8 @@ Feature: Change, disable or enable a customer service
     Then the response status is 200
     And the response value "/data/relationships/serviceAccount/data/id" is "{second.id}"
     And I remember the response header "ETag" as "secondEtag"
-    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
-    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
     Given the request header "If-Match" is "{secondEtag}"
     And the request body is:
       """
@@ -68,7 +68,7 @@ Feature: Change, disable or enable a customer service
     When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
     Then the response status is 200
     And the response matches the documented schema
-    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
 
   @operation:updateCustomerService:409
   Scenario: The service account of another customer service is a conflict

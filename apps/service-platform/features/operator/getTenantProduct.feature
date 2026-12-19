@@ -64,14 +64,6 @@ Feature: Read a product of a tenant
     Then the response status is 401
     And the response matches the documented schema
 
-  @operation:getTenantProduct:403
-  Scenario: Reading a product of a tenant needs the permission operator
-    Given "otto" is signed in as an operator who does not hold the permission operator
-    When "otto" sends GET "/api/platform/v1/tenants/{acme.id}/products/notes"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    And the response matches the documented schema
-
   @operation:getTenantProduct:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit

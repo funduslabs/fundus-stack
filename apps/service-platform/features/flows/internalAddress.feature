@@ -74,21 +74,6 @@ Feature: Services call the platform at its internal address
     Then the response status is 403
     And the response is the error "permission_missing"
 
-  Scenario: A JWT whose issuer is not the one of its tenant is refused
-    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
-    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
-    And the request body is:
-      """
-      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}
-      """
-    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
-    And I remember the response value "/access_token" as "credential"
-    Given the address of the organization "acme" changed to "moved-{scenario}.platform.test:{servicePort}"
-    And the request header "Authorization" is "Bearer {credential}"
-    When a service sends GET "/api/platform/v1/organization" to the internal address
-    Then the response status is 401
-    And the response value "/errors/0/code" is "unauthenticated"
-
   Scenario Outline: Nothing but a platform JWT of a tenant counts there (<case>)
     Given the request header "Authorization" is "<authorization>"
     When a service sends GET "/api/platform/v1/organization" to the internal address

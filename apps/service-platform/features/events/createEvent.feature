@@ -67,9 +67,9 @@ Feature: Deliver an event of a service
   Scenario: The services of the installation and the account of a customer service may publish
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
-    Then SpiceDB has the relationship "tenant:{acme.id}#service@service_account:notes"
-    And SpiceDB has the relationship "tenant:{acme.id}#service@service_account:wiki"
-    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
+    Then the organization "acme" lists the relationship "tenant:{acme.id}#service@service_account:notes"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#service@service_account:wiki"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
 
   @operation:createEvent:201
   Scenario: A pseudonymised event keeps its pseudonym on the way to the webhooks
@@ -392,7 +392,7 @@ Feature: Deliver an event of a service
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/customer-services/{x-invoices.id}" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Idempotency-Key" is "outbox-{scenario}"
     And the request body is:
@@ -427,19 +427,6 @@ Feature: Deliver an event of a service
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
-
-  @operation:createEvent:403
-  Scenario: SpiceDB alone says that a service delivers events
-    Given SpiceDB loses the relationship "tenant:{acme.id}#service@service_account:notes" until the scenario ends
-    And the request header "Content-Type" is "application/vnd.api+json"
-    And the request header "Idempotency-Key" is "outbox-{scenario}"
-    And the request body is:
-      """
-      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "system" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
-      """
-    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_missing"
 
   @operation:createEvent:401
   Scenario: Without a credential nothing is delivered

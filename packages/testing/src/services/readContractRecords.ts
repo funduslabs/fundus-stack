@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { contractDirectoryOf } from "./contractDirectoryOf.ts";
 
 /**
- * Every record of one kind (`probes` or `events`) the run's processes
+ * Every record of one kind (`probes`) the run's processes
  * wrote, in no particular order.
  */
-export function readContractRecords<TValue>(coverageDirectory: string, kind: "probes" | "events"): TValue[] {
+export function readContractRecords<TValue>(coverageDirectory: string, kind: "probes"): TValue[] {
   const directory = contractDirectoryOf(coverageDirectory);
   if (!existsSync(directory)) return [];
   return readdirSync(directory)

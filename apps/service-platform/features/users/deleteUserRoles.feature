@@ -59,14 +59,15 @@ Feature: Take roles from a user
 
   @operation:deleteUserRoles:409
   Scenario: A refused removal leaves no row and no event behind
-    Given the request body is:
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
+    And the request body is:
       """
       { "data": [ { "type": "roles", "id": "{ownerRole}" } ] }
       """
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
     Then the response status is 409
     And the response is the error "last_owner"
-    And the outbox of tenant "acme" holds no "platform.role.unassigned" event
+    And the webhook receiver receives no delivery of "platform.role.unassigned"
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
     Then the response status is 200
     And the response lists the resource "{ownerRole}"

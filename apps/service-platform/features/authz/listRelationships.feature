@@ -67,26 +67,6 @@ Feature: List relationships
     And the response has no value "/data/2"
     And the response matches the documented schema
 
-  @operation:listRelationships:200
-  Scenario: A permission of a customer service is listed with the slash in its id
-    Given the request body is:
-      """
-      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://invoices.acme.example.com", "certificateAuthority": "{customerAuthority}" } } }
-      """
-    And "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
-    And the customer service "x-invoices" of "acme" declares the permissions "approve"
-    And the request body is:
-      """
-      { "data": [ { "type": "permissions", "id": "x-invoices.approve" } ] }
-      """
-    And "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
-    And the request header "Fundus-Consistency" is "full"
-    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=customer_permission&filter[resourceId]={acme.id}/x-invoices/approve&filter[relation]=assignee" to tenant "acme"
-    Then the response status is 200
-    And the response value "/data/0/id" is "customer_permission:{acme.id}/x-invoices/approve#assignee@user:{bob.id}"
-    And the response value "/data/0/attributes/resource" is "customer_permission:{acme.id}/x-invoices/approve"
-    And the response matches the documented schema
-
   @operation:listRelationships:400
   Scenario: One cursor at a time
     When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team&page[after]=WyJhIl0&page[before]=WyJiIl0" to tenant "acme"

@@ -1,7 +1,7 @@
 /**
- * @file Steps about the erasure of personal data: what the tables of the
- * schema still hold of a deleted user, and which sessions and sign-ins the
- * purge of expired ones keeps.
+ * @file Database tests (policy 06 § 6.6) of the erasure of personal data:
+ * what the tables of the schema still hold of a deleted user, and which
+ * sessions and sign-ins the purge of expired ones keeps.
  */
 import { Then, When } from "@cucumber/cucumber";
 import { interpolate, useDatabase, waitUntil } from "@fundusstack/testing";

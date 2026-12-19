@@ -42,7 +42,7 @@ Feature: Update a service account
     And I remember the response header "ETag" as "suspendedEtag"
     And the webhook receiver receives a delivery of "platform.service_account.suspended" whose "/data/serviceAccountId" is "{robot.id}"
     And the webhook receiver receives a delivery of "platform.service_account_credential.revoked" whose "/data/credentialId" is "{robot.credentialId}"
-    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
     Given the request header "If-Match" is "{suspendedEtag}"

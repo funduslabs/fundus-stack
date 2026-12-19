@@ -37,7 +37,6 @@ export const sampleContractOptions: IContractSteps = {
       globalTables: [],
     };
   },
-  outbox: () => ({ url: testEnvironment.requirePostgres().url, table: "notes.notes_outbox" }),
   webhookEndpoint: () => ({
     path: "/webhooks/platform",
     secret: sampleWebhookSecret,

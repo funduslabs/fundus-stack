@@ -91,18 +91,6 @@ Feature: Break-glass reset of a tenant owner's access
     Then the response status is 401
     And the response matches the documented schema
 
-  @operation:resetOwnerAccessTenant:403
-  Scenario: The reset needs the permission operator
-    Given "otto" is signed in as an operator who does not hold the permission operator
-    And the request body is:
-      """
-      { "data": { "type": "owner-access-resets", "attributes": { "email": "{alice.email}", "reason": "Ticket 4711: phone lost" } } }
-      """
-    When "otto" sends POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    And the response matches the documented schema
-
   @operation:resetOwnerAccessTenant:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit

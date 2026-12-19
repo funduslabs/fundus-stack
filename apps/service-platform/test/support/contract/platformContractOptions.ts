@@ -1,8 +1,6 @@
 import type { IApiOperation, IContractSteps, IExchangeWorld } from "@fundusstack/testing";
 import { recordApiCall } from "../recordApiCall.ts";
 import { coverageDirectory } from "../coverageDirectory.ts";
-import { applicationUrl } from "../database/applicationUrl.ts";
-import { superuserUrl } from "../database/superuserUrl.ts";
 import { createTenantThroughApi } from "../identity/createTenantThroughApi.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../mailAddressOf.ts";
@@ -21,8 +19,9 @@ const platformWorldOf = (world: IExchangeWorld): PlatformWorld => world as Platf
 /**
  * The options of the contract test suite of `@fundusstack/testing` for the
  * platform: operations served on a tenant host are called on the host of
- * a tenant the contract features create, all others on the operator address; the
- * schema `platform` with its global tables and the outbox.
+ * a tenant the contract features create, all others on the operator
+ * address. They name no data store: the database contract steps add the
+ * schema (`test/database/steps/contractDatabaseSteps.ts`).
  */
 export const platformContractOptions: IContractSteps = {
   coverageDirectory,
@@ -49,17 +48,4 @@ export const platformContractOptions: IContractSteps = {
           : operatorAddress,
     };
   },
-  database: (world) => ({
-    url: superuserUrl(platformWorldOf(world)),
-    applicationUrl: applicationUrl(platformWorldOf(world)),
-    schema: "platform",
-    globalTables: [
-      "__drizzle_migrations",
-      "registry_product",
-      "signing_key",
-      "tenancy_deletion_marker",
-      "tenancy_tenant",
-    ],
-  }),
-  outbox: (world) => ({ url: superuserUrl(platformWorldOf(world)), table: "platform.outbox_message" }),
 };

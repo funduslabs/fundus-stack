@@ -28,7 +28,7 @@ Feature: Create a service account
     And the response matches the documented schema
     And I remember the response value "/data/id" as "ci"
     And the webhook receiver receives a delivery of "platform.service_account.created" whose "/data/serviceAccountId" is "{ci}"
-    And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:{ci}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#member@service_account:{ci}"
     And the organization "acme" lists the relationship "service_account:{ci}#tenant@tenant:{acme.id}"
 
   @operation:createServiceAccount:201

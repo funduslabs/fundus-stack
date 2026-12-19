@@ -1,33 +1,14 @@
 /**
  * @file `Then` steps of the server commands that restore the access of a
- * locked-out owner or operator: the events of the operator partition, the
- * open invitations of an address and what a command printed.
+ * locked-out owner or operator: the open invitations of an address and what
+ * a command printed.
  */
-import { interpolate, readJsonPointer, useDatabase } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { readAsOwner } from "../../support/http/readAsOwner.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
-import { operatorPartition } from "../../support/operatorPartition.ts";
-
-Then(
-  "the outbox of the operators holds {int} {string} event(s) about {string} by the system",
-  async function (this: PlatformWorld, count: number, type: string, alias: string) {
-    const operatorId = interpolate(`{${alias}.operatorId}`, this.values);
-    const events = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<
-          { id: string; actorType: string }[]
-        >`select distinct payload->'event'->>'id' as id, payload->'event'->'actor'->>'type' as "actorType" from platform.outbox_message where tenant_id = ${operatorPartition} and payload->'event'->>'type' = ${type} and payload->'event'->'data'->>'operatorId' = ${operatorId}`,
-    );
-    equal(events.length, count, `The outbox holds ${events.length} ${type} events, not ${count}.`);
-    for (const event of events)
-      equal(event.actorType, "system", `The actor of ${type} is ${event.actorType}.`);
-  },
-);
 
 Then(
   "the tenant {string} has {int} open invitation(s) of {string}",

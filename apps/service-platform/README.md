@@ -454,15 +454,23 @@ process; the stub product serves the sample remote below
 (`features/flows/signInScreens.feature`) run in Chromium (Playwright) on
 `https://<tenant>.platform.test:<port>`, because the session cookies are
 `Secure`; the test answers those requests from the service over HTTP, like
-a TLS-terminating proxy, and reads the codes from Mailpit. A check the API
-can show reads the API: relationships through `GET /authz/relationships` as
-the organization's owner (`the organization … lists (no) relationship …`),
-the deletion of a tenant through `getTenant`, the data of a disabled product
-through `getTenantProduct`. Checks the API cannot show (row-level security,
-keys, roles, outbox rows, the SpiceDB schema, relationships the listing
-hides) inspect PostgreSQL and SpiceDB from `Then` steps; scenarios that pause a container or start extra
-replicas on their own database are undone by the `After` hook. A
-failed scenario prints its last exchanges and the service log.
+a TLS-terminating proxy, and reads the codes from Mailpit. The service tests
+never touch a data store, neither in a step nor in a hook: a check reads the
+API, Mailpit, the webhook receiver, the deliveries to the internal
+subscribers, the logs of the containers or the output of the server
+commands. Relationships are read through `GET /authz/relationships` as the
+organization's owner (`the organization … lists (no) relationship …`), the
+events of operators and of the system through the deliveries to the
+internal subscribers `wiki` and `service-operator`
+(`test/support/service/testInternalSubscribers.ts`). A check no public
+interface can show (row-level security, keys, the outbox, the SpiceDB
+schema, back-dated rows) is a database test or is not made; the checks
+removed from the service tests for that are listed on FUN-217. A service
+with other operators than the run's starts only on a fresh installation, so
+no scenario changes the operators of the run's data stores. Scenarios that
+pause a container or start extra replicas are undone by the `After` hook,
+which touches no data store either. A failed scenario prints its last
+exchanges and the service log.
 
 **Parallel workers** (`cucumber.mjs`, `workerCount`): Cucumber runs one
 worker per CPU core, at most four; each worker starts its own SpiceDB,

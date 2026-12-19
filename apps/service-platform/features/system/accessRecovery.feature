@@ -42,7 +42,8 @@ Feature: Server commands give a locked-out owner or operator their access back
     Given an organization "acme" that requires MFA with the owner "alice"
     When the server command "reset-owner-access {alice.email} {acme.slug}" runs in the installation
     Then the command succeeds and says "deleted 1 authenticator apps with their recovery codes and ended every session"
-    And the outbox of tenant "acme" holds 1 "platform.tenant.owner_access_reset" event by the system with a time
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.owner_access_reset" whose "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/actor/type" is "system"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     Given I started a sign-in of "alice" to tenant "acme"
@@ -50,7 +51,7 @@ Feature: Server commands give a locked-out owner or operator their access back
     Then the response value "/data/attributes/status" is "mfa_enrollment_required"
     When the server command "reset-owner-access {alice.email} {acme.slug}" runs in the installation
     Then the command succeeds and says "deleted 0 authenticator apps"
-    And the outbox of tenant "acme" holds 2 "platform.tenant.owner_access_reset" events by the system with a time
+    And the internal subscriber "service-operator" receives exactly 2 deliveries of "platform.tenant.owner_access_reset"
 
   Scenario: An address without a user is invited as a new owner, once however often the command runs
     Given an organization "acme" with the owner "alice"
@@ -62,7 +63,7 @@ Feature: Server commands give a locked-out owner or operator their access back
     When the server command "reset-owner-access nora.{scenario}@mail.test {acme.slug}" runs in the installation
     Then the command succeeds and says "Invited nora.{scenario}@mail.test as a new owner of acme"
     And the tenant "acme" has 1 open invitation of "nora"
-    And the outbox of tenant "acme" holds 2 "platform.tenant.owner_access_reset" events by the system with a time
+    And the internal subscriber "service-operator" receives exactly 2 deliveries of "platform.tenant.owner_access_reset"
 
   Scenario: The owner reset refuses a user who is no owner, an unknown tenant and a wrong call
     Given an organization "acme" with the owner "alice"
@@ -77,21 +78,20 @@ Feature: Server commands give a locked-out owner or operator their access back
     Then the command fails and says "Usage: reset-owner-access <email> [<tenant slug>]"
     When the server command "reset-owner-access no-address {acme.slug}" runs in the installation
     Then the command fails and says "Usage: reset-owner-access"
-    And the outbox of tenant "acme" holds no "platform.tenant.owner_access_reset" event
+    And the internal subscriber "service-operator" receives no delivery of "platform.tenant.owner_access_reset" for tenant "acme"
 
   @event:platform.operator.access_reset
   Scenario: An operator without authenticator app enrols a new one after the reset
     Given "olga" is signed in as an operator
-    And the operator "olga" has an open session, an authenticator app and recovery codes
     When the server command "reset-operator-access {olga.email}" runs in the installation
     Then the command succeeds and says "Reset the access of the operator {olga.email}: deleted 1 authenticator apps with their recovery codes"
-    And the operator "olga" has no open session, no authenticator app and no recovery code
-    And the outbox of the operators holds 1 "platform.operator.access_reset" event about "olga" by the system
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.operator.access_reset" whose "/data/operatorId" is "{olga.operatorId}"
+    And the internal subscriber delivery value "/actor/type" is "system"
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 401
     When the server command "reset-operator-access {olga.email}" runs in the installation
     Then the command succeeds and says "deleted 0 authenticator apps with their recovery codes and ended 0 sessions"
-    And the outbox of the operators holds 2 "platform.operator.access_reset" events about "olga" by the system
+    And the internal subscriber "service-operator" receives exactly 2 deliveries of "platform.operator.access_reset"
     Given "olga" signs in as an operator again and enrols a new authenticator app
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 200

@@ -34,7 +34,7 @@ the fake platform's request handling among it, returns an `IResult`.
 | `checkApiCoverage`, `resetCoverage`                            | The API coverage gate: every documented status of every operation, or the run fails                                                                                                                                                                                   |
 | `defineContractSteps`                                          | The steps of the contract test suite (`./contract/*.feature`) and the two-tenant probes                                                                                                                                                                               |
 | `defineDatabaseContractSteps`                                  | The steps of the contract features that read the database, `dataIsolation` and `deletion`, for the database tests (`test:database`)                                                                                                                                   |
-| `checkContractCoverage`                                        | The contract gate: every tenant resource operation probed, every declared event written                                                                                                                                                                               |
+| `checkContractCoverage`                                        | The contract gate: every tenant resource operation probed from another tenant                                                                                                                                                                                         |
 | `toReceivedResponse`                                           | A `node:http` response and its body as the `IReceivedResponse` the steps assert on                                                                                                                                                                                    |
 | Types                                                          | `IExchangeWorld`, `IFakePlatformWorld`, `IFakePlatform`, `IHttpExchange`, `IReceivedResponse`, `IServiceProcess`, `IServiceDatabase`, `IContractSteps`, `IContractService`, `IContractDatabase`, `IContractCoverage`, endpoints of the containers, inputs and results |
 
@@ -235,7 +235,6 @@ defineContractSteps({
   recordApiCall,
   service: (world) => ({ port, host: `127.0.0.1:${port}` }),
   database: (world) => ({ url, applicationUrl, schema: "notes", globalTables: [] }),
-  outbox: (world) => ({ url, table: "notes.notes_outbox" }),
 });
 // scripts/checkContractCoverage.ts, after cucumber-js
 const gate = checkContractCoverage({ coverageDirectory });
@@ -298,14 +297,11 @@ operation that addresses a tenant's resource by path was never probed: by
 default every operation with a path parameter that requires credentials,
 or what `isTenantResourceOperation` says.
 
-**Outbox events**. With the `outbox` option, a hook
-reads after every step which events the outbox received while the step
-ran and credits them to the operations that step called, whatever their
-status;
-`checkContractCoverage` fails when an operation that declares
-`x-fundus-events` answered `2xx` (in those checks or in the calls recorded
-for the API coverage gate) but no step that called it saw one of its
-declared events.
+**Events**. That an operation writes the events it declares is not read
+from the outbox: the service tests touch no data store. Each declared event
+needs a scenario tagged `@event:<type>` that shows it through the API, a
+webhook or an internal subscriber, which `findScenarioTagProblems` checks
+from the feature files.
 
 The package's own test (`test/sampleProduct.containers.test.ts`) runs the
 suite with Cucumber against the sample product (`test/sampleProduct/`, a

@@ -45,17 +45,6 @@ Feature: Create a tenant
       """
     And "peter" receives a mail with the subject "You are invited to Initech"
     And the mail contains "http://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
-    And I remember the response value "/data/id" as "initechId"
-    And the outbox of tenant "{initechId}" holds 1 "platform.tenant.created" event by the operator "{olga.email}" with a time
-    And the outbox of tenant "{initechId}" holds 1 "platform.tenant.ready" event by the system with a time
-
-  @operation:createTenant:201
-  Scenario: A new tenant is served at its address at once, however busy the outbox dispatcher is
-    Given another replica claims every outbox message the moment it is committed and stays busy
-    And an organization "acme" with the owner "alice"
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
-    Then the response status is 200
-    And the response value "/data/attributes/status" is "active"
 
   @operation:createTenant:201 @operation:createTenant:409
   Scenario: A slug that is taken is a conflict
@@ -110,18 +99,6 @@ Feature: Create a tenant
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
-  @operation:createTenant:403
-  Scenario: Creating a tenant needs the permission operator
-    Given "otto" is signed in as an operator who does not hold the permission operator
-    And the request body is:
-      """
-      { "data": { "type": "tenants", "attributes": { "name": "Nope", "slug": "nope-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
-      """
-    When "otto" sends POST "/api/platform/v1/tenants"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    And the response matches the documented schema
-
   @operation:createTenant:429
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
@@ -132,14 +109,3 @@ Feature: Create a tenant
     When "olga" sends POST "/api/platform/v1/tenants"
     Then the response status is 429
     And the response matches the documented schema
-
-  @operation:createTenant:201
-  @event:platform.tenant.ready
-  Scenario: The outbox ends the setup of a tenant that the request left setting up
-    Given a tenant "acme"
-    And the setup of the tenant "acme" did not finish
-    And the outbox of tenant "acme" gets the event that created it again
-    When the outbox of tenant "acme" is worked off
-    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
-    Then the response value "/data/attributes/status" is "active"
-    And the outbox of tenant "acme" holds 2 "platform.tenant.ready" events by the system with a time

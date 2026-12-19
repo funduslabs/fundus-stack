@@ -21,9 +21,6 @@ Feature: Accept an invitation
     When I send GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response value "/data/attributes/displayName" is "Bob"
     And the response value "/data/attributes/email" is "{bob.email}"
-    And I remember the response value "/data/id" as "bobId"
-    And SpiceDB has the relationship "tenant:{acme.id}#owner@user:{bobId}"
-    And SpiceDB has the relationship "tenant:{acme.id}#member@user:{bobId}"
 
   @operation:createInvitationAcceptance:201
   Scenario: A tenant that requires MFA asks the new user to enrol

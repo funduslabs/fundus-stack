@@ -150,19 +150,7 @@ Feature: List your notifications
     And the request header "If-Match" is "{bobEtag}"
     And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 204
-    And the database soon holds no notification of the user "{bob.id}"
     And "alice" has 1 notification in "acme"
-
-  @operation:listNotifications:200
-  Scenario: A notification is deleted once it is older than the retention
-    Given the organization "acme" has the member "carl"
-    When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"},{"kind":"user","id":"{carl.id}"}]'
-    And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/isRead" is "false"
-    And "carl" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/isRead" is "false"
-    And the notifications of the user "{bob.id}" were created 91 days ago
-    And the notifications of the user "{carl.id}" were created 89 days ago
-    Then the database soon holds no notification of the user "{bob.id}"
-    And the database holds 1 notification of the user "{carl.id}"
 
   @operation:listNotifications:400
   Scenario: An unknown filter value is refused

@@ -4,13 +4,11 @@
  * the calls of a service straight to that address.
  */
 import { Given, When } from "@cucumber/cucumber";
-import { findFreePort, interpolate, useDatabase, waitUntil } from "@fundusstack/testing";
+import { findFreePort, interpolate, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";
-import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { requireTenant } from "../../support/requireTenant.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { writeInternalCertificates } from "../../support/service/writeInternalCertificates.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
@@ -87,17 +85,5 @@ When(
     });
     this.exchanges.push(exchange);
     this.pendingRequest = { headers: {} };
-  },
-);
-
-Given(
-  "the address of the organization {string} changed to {string}",
-  async function (this: PlatformWorld, alias: string, host: string) {
-    const tenant = requireTenant(this, alias);
-    await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql`update platform.tenancy_tenant set host = ${interpolate(host, this.values)} where id = ${tenant.id}`,
-    );
   },
 );

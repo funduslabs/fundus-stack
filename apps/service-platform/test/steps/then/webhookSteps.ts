@@ -71,6 +71,29 @@ Then(
 );
 
 Then(
+  "the webhook receiver receives no delivery of {string} whose {string} is {string}",
+  async function (this: PlatformWorld, eventType: string, pointer: string, expected: string) {
+    const wanted = interpolate(expected, this.values);
+    await sleep(ABSENCE_WAIT_MS);
+    const matching = scenarioDeliveriesOf(this, eventType).filter((delivery) => {
+      const value = readJsonPointer(JSON.parse(delivery.body), pointer);
+      return (typeof value === "string" ? value : JSON.stringify(value)) === wanted;
+    });
+    strictEqual(matching.length, 0, `A delivery of ${eventType} with ${pointer} ${wanted} arrived.`);
+  },
+);
+
+Then(
+  "I remember the delivery value {string} as {string}",
+  function (this: PlatformWorld, pointer: string, name: string) {
+    ok(this.lastDelivery, "No webhook delivery was received yet.");
+    const value = readJsonPointer(JSON.parse(this.lastDelivery.body), pointer);
+    ok(typeof value === "string", `The delivery has no text at ${pointer}.`);
+    this.values.set(name, value);
+  },
+);
+
+Then(
   "the delivery value {string} is {string}",
   function (this: PlatformWorld, pointer: string, expected: string) {
     ok(this.lastDelivery, "No webhook delivery was received yet.");

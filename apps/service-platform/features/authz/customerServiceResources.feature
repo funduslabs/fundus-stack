@@ -38,9 +38,6 @@ Feature: Resources of customer services
   Scenario: The account of a customer service writes its resources, held in a form that names the tenant
     Then the organization "acme" lists the relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
     And the organization "acme" lists the relationship "x-invoices/invoice:43#editor@user:{bob.id}"
-    And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/42#tenant@tenant:{acme.id}"
-    And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/cost_centre/7#tenant@tenant:{acme.id}"
-    And the SpiceDB schema does not define "x_invoices"
 
   @operation:createSubjectEvaluation:200
   Scenario: An editor edits but does not manage, also through a subteam and the parent
@@ -155,7 +152,6 @@ Feature: Resources of customer services
     When "invoices" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=x-invoices/invoice&filter[resourceId]=43" to tenant "acme"
     Then the response status is 204
     And the organization "acme" lists no relationship "x-invoices/invoice:43#editor@user:{bob.id}"
-    And SpiceDB has the relationship "customer_resource:{acme.id}/x-invoices/invoice/43#tenant@tenant:{acme.id}"
     And the organization "acme" lists the relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
 
   Scenario: Deleting the customer service deletes its resources
@@ -165,4 +161,3 @@ Feature: Resources of customer services
     And "alice" sends DELETE "/api/platform/v1/organization/customer-services/{x-invoices.id}" to tenant "acme"
     Then the response status is 204
     And the organization "acme" lists no relationship "x-invoices/invoice:42#parent@x-invoices/cost_centre:7"
-    And SpiceDB has no relationship "customer_resource:{acme.id}/x-invoices/invoice/43#tenant@tenant:{acme.id}"
