@@ -1,5 +1,12 @@
 # @fundusstack/events-server
 
+## 0.10.14
+
+### Patch Changes
+
+- Updated dependencies [fb604b2]
+  - @fundusstack/platform-sdk@0.28.0
+
 ## 0.10.13
 
 ### Patch Changes
