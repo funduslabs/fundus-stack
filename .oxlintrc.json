@@ -260,31 +260,7 @@
       }
     },
     {
-      "files": [
-        "apps/app-platform/src/**",
-        "apps/service-gateway/src/**",
-        "apps/service-platform/src/**",
-        "packages/api-client/src/**",
-        "packages/approvals/src/**",
-        "packages/authz/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/events-server/src/**",
-        "packages/manifest/src/**",
-        "packages/module-sdk/src/**",
-        "packages/mtls/src/**",
-        "packages/platform-sdk/src/**",
-        "packages/pseudonymization/src/**",
-        "packages/secrets-azure-key-vault/src/**",
-        "packages/secrets-vault/src/**",
-        "packages/secrets/src/**",
-        "packages/server/src/**",
-        "packages/static-server/src/**",
-        "packages/testing/src/**",
-        "packages/ui/src/**",
-        "tooling/build/src/**",
-        "tooling/storybook/src/**"
-      ],
+      "files": ["apps/*/src/**", "packages/*/src/**", "tooling/*/src/**"],
       "rules": {
         "fundus/jsdoc": "error"
       }
