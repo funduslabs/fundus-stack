@@ -12,8 +12,16 @@ import {
   type IResourcePage,
   signalOption,
 } from "@fundusstack/api-client";
+import { z } from "zod";
 
 const gateway = createJsonApiClient({ service: "gateway" });
+
+/** The schema of a `callers` resource of the tests. */
+const callerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  nickname: z.string().nullable().exactOptional(),
+});
 
 /** An `openapi-fetch` answer: `data` on success, `error` otherwise. */
 function answer(status: number, body: unknown, headers: Record<string, string> = {}): IJsonApiAnswer {
@@ -77,7 +85,7 @@ describe("createJsonApiClient", () => {
   });
 
   it("reads one resource as its attributes and id", async () => {
-    const reading = { operation: "GET /v1/me", type: "callers" };
+    const reading = { operation: "GET /v1/me", type: "callers", schema: callerSchema };
     await expect(
       gateway.readResource(
         async () => answer(200, { data: { type: "callers", id: "usr_1", attributes: { name: "A" } } }),
@@ -98,6 +106,34 @@ describe("createJsonApiClient", () => {
     await expect(
       failure(gateway.readResource(async () => answer(404, { errors: [{ code: "not_found" }] }), reading)),
     ).resolves.toMatchObject({ code: "not_found", status: 404 });
+  });
+
+  it("parses a resource with the schema of the reading", () => {
+    const reading = { operation: "GET /v1/me", type: "callers", schema: callerSchema };
+    const caller = gateway.toResource(
+      { type: "callers", id: "usr_1", attributes: { name: "A", nickname: null } },
+      reading,
+    );
+    expect(caller).toEqual(ok({ id: "usr_1", name: "A", nickname: null }));
+  });
+
+  it("drops the attributes the schema does not name", () => {
+    const reading = { operation: "GET /v1/me", type: "callers", schema: callerSchema };
+    expect(
+      gateway.toResource({ type: "callers", id: "usr_1", attributes: { name: "A", secret: "s" } }, reading),
+    ).toEqual(ok({ id: "usr_1", name: "A" }));
+  });
+
+  it("turns a resource that does not match its schema into internal 502", async () => {
+    const reading = { operation: "GET /v1/me", type: "callers", schema: callerSchema };
+    const wrongAttribute = await failure(
+      gateway.toResource({ type: "callers", id: "usr_1", attributes: { name: 1 } }, reading),
+    );
+    expect(wrongAttribute).toMatchObject({ code: "internal", status: 502 });
+    expect(wrongAttribute.detail).toBe("The gateway answered GET /v1/me with an unexpected body.");
+    await expect(
+      failure(gateway.toResource({ type: "callers", id: "usr_1", attributes: {} }, reading)),
+    ).resolves.toMatchObject({ code: "internal", status: 502 });
   });
 
   it("reads a document with the item reader of the SDK", async () => {

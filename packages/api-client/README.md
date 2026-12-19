@@ -20,6 +20,7 @@ failure is an `IApiError` value in an `IResult` of `@fundusstack/core`; nothing 
 ## The client core
 
 ```ts
+import { z } from "zod";
 import {
   createJsonApiClient,
   jsonApiAccept,
@@ -32,6 +33,8 @@ const { listOperations, readResourcePage, toResource } = createJsonApiClient({
   service: "gateway",
 });
 
+const serverSchema: z.ZodType<Server> = z.object({ id: z.string(), name: z.string() });
+
 const operation = "GET /v1/servers";
 const servers = {
   ...listOperations<SortedListInput<ServerFilter>, Server>((input, after, signal) =>
@@ -43,7 +46,7 @@ const servers = {
           ...signalOption(signal),
         }),
       operation,
-      (value) => toResource<Server>(value, { operation, type: "servers" }),
+      (value) => toResource(value, { operation, type: "servers", schema: serverSchema }),
     ),
   ),
 };
@@ -54,14 +57,22 @@ const servers = {
 | `reach`            | Wraps `fetch`: redirects refused; a request it cannot send is answered with an error document (`toErrorResponse`): `unavailable` (`503`), `client_closed_request` (`499`) once aborted, or the code and status of a coded error of the `fetch` |
 | `answerOf`         | Awaits an `openapi-fetch` request; a body that is not JSON → `internal` (`502`)                                                                                                                                                                |
 | `toError`          | Error answer → `IApiError` (see [Errors](#errors))                                                                                                                                                                                             |
-| `readResource`     | One resource, checked by `IResourceReading` (`operation`, `type`), as its attributes and `id`, flat                                                                                                                                            |
+| `readResource`     | One resource, read with `toResource` by its `IResourceReading` (`operation`, `type`, `schema`)                                                                                                                                                 |
 | `readDocument`     | `data` of a JSON:API document, read with the SDK's own `toItem`                                                                                                                                                                                |
 | `readResourcePage` | One page of a list: each item of `data` read with `toItem`, the `page[after]` cursor of `links.next`                                                                                                                                           |
 | `readPages`        | Async iterator over every item, page by page; a repeated cursor → `internal` (`502`)                                                                                                                                                           |
 | `listOperations`   | `{ list, page }` of a list on the read of one page                                                                                                                                                                                             |
-| `toResource`       | A resource object of the expected `type` as its attributes and `id`                                                                                                                                                                            |
+| `toResource`       | A resource object of the expected `type` as its attributes and `id`, flat, parsed with the zod `schema` of the reading                                                                                                                         |
 | `nextCursor`       | The `page[after]` cursor of a `links.next` URL                                                                                                                                                                                                 |
 | `malformedAnswer`  | The `internal` (`502`) error of a success answer with an undocumented body                                                                                                                                                                     |
+
+`IResourceReading<TResource>` names the `operation` (for errors), the JSON:API
+`type` and the zod `schema` of the resource: its attributes with `id`. The
+schema gives the type of the resource, so no type argument is passed.
+`toResource` checks the type and the `id`, then parses `{ ...attributes, id }`
+with the schema: attributes the schema does not name are dropped (zod's
+`z.object` strips them), and a resource that does not match it is `internal`
+(`502`) like any malformed answer.
 
 Origins, tenant routing, credentials and id checks stay in each SDK: they
 differ per service and per transport.

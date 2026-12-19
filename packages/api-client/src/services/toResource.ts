@@ -4,17 +4,18 @@ import type { IResourceReading } from "../interfaces/IResourceReading.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 
 /**
- * A resource object of the expected `type` as its attributes and `id`.
+ * A resource object of the expected `type` as its attributes and `id`,
+ * parsed with the schema of the reading.
  *
  * @param service - The name of the service.
  * @param value - The resource object.
- * @param reading - The operation and the expected type.
+ * @param reading - The operation, the expected type and the schema of the resource.
  * @returns The resource, or `internal` (`502`) for anything else.
  */
 export function toResource<TResource>(
   service: string,
   value: unknown,
-  reading: IResourceReading,
+  reading: IResourceReading<TResource>,
 ): IResult<TResource, IApiError> {
   if (
     !isRecord(value) ||
@@ -25,7 +26,8 @@ export function toResource<TResource>(
   ) {
     return err(malformedAnswer(service, reading.operation));
   }
-  return ok({ ...value.attributes, id: value.id } as TResource);
+  const parsed = reading.schema.safeParse({ ...value.attributes, id: value.id });
+  return parsed.success ? ok(parsed.data) : err(malformedAnswer(service, reading.operation));
 }
 
 /** Whether a value is a plain object. */

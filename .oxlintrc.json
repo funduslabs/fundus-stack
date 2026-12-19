@@ -145,64 +145,10 @@
       }
     },
     {
-      "files": ["packages/api-client/src/**"],
-      "rules": {
-        "max-params": [
-          "error",
-          {
-            "max": 3
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/api-client/src/**"],
-      "rules": {
-        "max-depth": [
-          "error",
-          {
-            "max": 2
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/api-client/src/**"],
-      "rules": {
-        "max-lines-per-function": [
-          "error",
-          {
-            "max": 40
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/api-client/src/**"],
-      "rules": {
-        "complexity": [
-          "error",
-          {
-            "max": 10
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/api-client/src/**"],
-      "rules": {
-        "no-param-reassign": [
-          "error",
-          {
-            "props": true
-          }
-        ]
-      }
-    },
-    {
       "files": [
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
+        "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
