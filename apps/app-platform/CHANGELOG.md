@@ -1,5 +1,13 @@
 # @fundusstack/module-platform
 
+## 0.15.62
+
+### Patch Changes
+
+- Updated dependencies [fb604b2]
+  - @fundusstack/platform-sdk@0.28.0
+  - @fundusstack/module-sdk@0.51.0
+
 ## 0.15.61
 
 ### Patch Changes
