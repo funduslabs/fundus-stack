@@ -14,6 +14,7 @@ import { containerOf } from "../../support/containerOf.ts";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
@@ -38,7 +39,8 @@ When("{word} answers again", async function (this: PlatformWorld, dependency: st
 });
 
 /**
- * Notes that a service with other operators than the run's starts, which
+ * Notes that a service with other operators than the run's starts on the
+ * run's SpiceDB (not on a fresh installation's), which
  * removes the relationships of the operators it lacks from the shared
  * SpiceDB (and erases their sessions and authenticator apps in its
  * database), so that the cleanup of the scenario puts them back.
@@ -50,6 +52,7 @@ function markOperatorsReconfigured(
     readonly removedOperators?: readonly string[];
   },
 ): void {
+  if (world.installation !== undefined) return;
   if (input.operatorSetup !== "no-operators" && (input.removedOperators ?? []).length === 0) return;
   world.operatorsReconfigured = true;
   if (input.operatorSetup === "no-operators" && world.database === undefined)
@@ -57,8 +60,8 @@ function markOperatorsReconfigured(
 }
 
 /**
- * Starts replicas of the service on the scenario's database (the run's
- * when it created none) at the same time; with `operatorSetup` they run
+ * Starts replicas of the service on the scenario's fresh installation or
+ * database (the run's when it has neither) at the same time; with `operatorSetup` they run
  * without operators, so each enables every installed product at its start.
  */
 async function startReplicas(
@@ -77,23 +80,26 @@ async function startReplicas(
     (_value, index) => `replica-${world.scenarioId}-${first + index}`,
   );
   await Promise.all(
-    names.map(async (name) =>
-      startReplica(world, {
+    names.map(async (name) => {
+      const configFile = writeTestConfig({
+        ...environment,
+        servicePort: environment.service.port,
+        ...(input.operatorSetup === undefined ? {} : { operatorSetup: input.operatorSetup }),
+        ...(input.removedOperators === undefined ? {} : { removedOperators: input.removedOperators }),
+        ...scenarioStoresOf(world),
+        directory: environment.runDirectory,
+        fileName: `${name}.yaml`,
+      });
+      // The server commands of a fresh installation run on its data stores.
+      if (world.installation !== undefined) world.installationConfigFile = configFile;
+      return startReplica(world, {
         name,
         port: await findFreePort(),
-        configFile: writeTestConfig({
-          ...environment,
-          servicePort: environment.service.port,
-          ...(input.operatorSetup === undefined ? {} : { operatorSetup: input.operatorSetup }),
-          ...(input.removedOperators === undefined ? {} : { removedOperators: input.removedOperators }),
-          ...(world.database === undefined ? {} : { database: world.database }),
-          directory: environment.runDirectory,
-          fileName: `${name}.yaml`,
-        }),
+        configFile,
         runDirectory: environment.runDirectory,
         network: environment.network,
-      }),
-    ),
+      });
+    }),
   );
 }
 
@@ -225,7 +231,7 @@ async function startWithSetting(
       configFile: writeTestConfig({
         ...environment,
         servicePort: environment.service.port,
-        ...(world.database === undefined ? {} : { database: world.database }),
+        ...scenarioStoresOf(world),
         directory: environment.runDirectory,
         fileName: `${name}.yaml`,
         setting,

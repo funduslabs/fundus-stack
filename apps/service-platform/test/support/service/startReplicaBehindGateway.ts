@@ -5,6 +5,7 @@ import { internalTlsOf } from "./internalTlsOf.ts";
 import { startGateway } from "./startGateway.ts";
 import { startReplica } from "./startReplica.ts";
 import { waitForReadiness } from "./waitForReadiness.ts";
+import { scenarioStoresOf } from "../installation/scenarioStoresOf.ts";
 import { writeTestConfig } from "./writeTestConfig.ts";
 
 /**
@@ -38,7 +39,7 @@ export async function startReplicaBehindGateway(
     configFile: writeTestConfig({
       ...environment,
       servicePort: environment.service.port,
-      ...(world.database === undefined ? {} : { database: world.database }),
+      ...scenarioStoresOf(world),
       ...(input.config.operatorSetup === undefined ? {} : { operatorSetup: input.config.operatorSetup }),
       directory: environment.runDirectory,
       fileName: `${input.name}.yaml`,

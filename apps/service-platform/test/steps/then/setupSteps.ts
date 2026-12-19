@@ -1,13 +1,14 @@
 /**
  * @file `Then` steps of a self-hosted installation with `platform.setup`:
- * its tenant in the database of the scenario, the invitation mails and the
- * outcome of a server command.
+ * its tenant at its address, the invitation mails and the outcome of a
+ * server command.
  */
-import { interpolate, searchMails, useDatabase, waitUntil } from "@fundusstack/testing";
+import { interpolate, searchMails, waitUntil } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
-import { superuserUrl } from "../../support/database/superuserUrl.ts";
+import { createTestClient } from "../../support/createTestClient.ts";
+import { callAsClient } from "../../support/http/callAsClient.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 /** How long a mail that must not come is waited for. */
@@ -17,32 +18,22 @@ Then(
   "the setup section created the tenant {string} named {string} at the address {string}",
   async function (this: PlatformWorld, alias: string, name: string, address: string) {
     const host = interpolate(address, this.values);
-    const rows = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<
-          { id: string; slug: string; host: string; name: string; status: string }[]
-        >`select id, slug, host, name, status from platform.tenancy_tenant where from_setup`,
-    );
-    equal(rows.length, 1);
-    const [row] = rows;
-    ok(row !== undefined);
-    equal(row.host, host);
-    equal(row.name, name);
-    this.tenants.set(alias, { id: row.id, alias, slug: row.slug, host: row.host });
-    this.values.set(`${alias}.id`, row.id);
-    this.values.set(`${alias}.host`, row.host);
+    const configuration = (await callAsClient({
+      environment: this.environment,
+      client: createTestClient(),
+      method: "GET",
+      host,
+      path: "/.well-known/openid-configuration",
+      expectedStatus: 200,
+    })) as { readonly issuer?: string };
+    ok(configuration.issuer?.includes(host), `The issuer ${configuration.issuer} is not at ${host}.`);
+    // Id and slug are read once the owner accepted the invitation (`accepts the invitation of the installation`).
+    const known = this.tenants.get(alias);
+    this.tenants.set(alias, { id: "", slug: "", ...known, alias, host });
+    this.values.set(`${alias}.host`, host);
     this.values.set(`${alias}.organisation`, name);
   },
 );
-
-Then("the database has {int} tenant(s)", async function (this: PlatformWorld, count: number) {
-  const [row] = await useDatabase(
-    superuserUrl(this),
-    (sql) => sql<{ count: number }[]>`select count(*)::int as count from platform.tenancy_tenant`,
-  );
-  equal(row?.count, count);
-});
 
 Then(
   "{string} got exactly {int} mail(s) with the subject {string}",

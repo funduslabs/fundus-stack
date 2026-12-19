@@ -45,51 +45,6 @@ Then("every migration is dated after the one before it", function (this: Platfor
 });
 
 Then(
-  "the outbox message {string} is processed after {int} attempt(s)",
-  async function (this: PlatformWorld, idText: string, attempts: number) {
-    const id = interpolate(idText, this.values);
-    const row = await waitUntil(
-      async () => {
-        const [message] = await useDatabase(
-          superuserUrl(this),
-          (sql) =>
-            sql<
-              { status: string; attempts: number }[]
-            >`select status, attempts from platform.outbox_message where id = ${id}`,
-        );
-        return message?.status === "processed" ? message : undefined;
-      },
-      { timeoutMs: 10_000, description: `outbox message ${id} to be processed` },
-    );
-    equal(row.attempts, attempts);
-  },
-);
-
-Then(
-  "all {int} outbox messages are processed after one attempt each",
-  { timeout: 30_000 },
-  async function (this: PlatformWorld, count: number) {
-    const rows = await waitUntil(
-      async () => {
-        const messages = await useDatabase(
-          superuserUrl(this),
-          (sql) =>
-            sql<{ status: string; attempts: number }[]>`select status, attempts from platform.outbox_message`,
-        );
-        return messages.length === count && messages.every((message) => message.status === "processed")
-          ? messages
-          : undefined;
-      },
-      { timeoutMs: 25_000, description: `${count} processed outbox messages` },
-    );
-    ok(
-      rows.every((row) => row.attempts === 1),
-      "A message was claimed more than once.",
-    );
-  },
-);
-
-Then(
   "tenant {string} stores the client secret of the service account {string} only as its hash",
   async function (this: PlatformWorld, tenant: string, alias: string) {
     const secret = this.values.get(`${alias}.secret`) ?? "";
@@ -170,18 +125,6 @@ Then(
   "the outbox of tenant {string} holds no {string} event",
   async function (this: PlatformWorld, tenant: string, type: string) {
     deepStrictEqual(await eventsOfTypeIn(this, { tenant, type }), []);
-  },
-);
-
-Then(
-  "the outbox of tenant {string} holds exactly one {string} event about each of the products {string}",
-  async function (this: PlatformWorld, tenant: string, type: string, list: string) {
-    const products = list.split(",").map((name) => name.trim());
-    const events = await eventsOfTypeIn(this, { tenant, type });
-    deepStrictEqual(
-      events.map((event) => event.productId).toSorted((a, b) => (a ?? "").localeCompare(b ?? "")),
-      products.toSorted((a, b) => a.localeCompare(b)),
-    );
   },
 );
 

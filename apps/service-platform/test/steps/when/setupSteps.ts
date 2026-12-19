@@ -4,13 +4,15 @@
  * invitation and the server commands.
  */
 import { interpolate, waitForMail } from "@fundusstack/testing";
-import { ok } from "node:assert/strict";
+import { equal, ok } from "node:assert/strict";
 import { type DataTable, When } from "@cucumber/cucumber";
 import { findFreePort } from "@fundusstack/testing";
 import { createTestClient } from "../../support/createTestClient.ts";
+import { callAsClient } from "../../support/http/callAsClient.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
 import { readUserIdThroughApi } from "../../support/identity/readUserIdThroughApi.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { runServerCommand } from "../../support/service/runServerCommand.ts";
@@ -62,12 +64,12 @@ When(
 /** Gives the server commands a configuration whose mail server answers again. */
 When("the mail server of the installation answers again", function (this: PlatformWorld) {
   const { environment } = this;
-  ok(this.database !== undefined, "The scenario has no database of its own.");
+  ok(this.installation !== undefined, "The scenario has no fresh installation.");
   this.installationConfigFile = writeTestConfig({
     ...environment,
     servicePort: environment.service.port,
     operatorSetup: "no-operators",
-    database: this.database,
+    ...scenarioStoresOf(this),
     directory: environment.runDirectory,
     fileName: `command-${this.scenarioId}.yaml`,
   });
@@ -116,7 +118,27 @@ When(
         this.values.get(`${alias}.invitationToken`) ??
         (await invitationTokenOf(this, { email, tenant: tenant.alias })),
     });
-    this.tenants.set(tenantAlias, { ...tenant, ownerAlias: alias });
+    const organization = (await callAsClient({
+      environment: this.environment,
+      client,
+      method: "GET",
+      host: tenant.host,
+      path: "/api/platform/v1/organization",
+      expectedStatus: 200,
+    })) as {
+      readonly data: {
+        readonly id: string;
+        readonly attributes: { readonly name: string; readonly slug: string };
+      };
+    };
+    equal(organization.data.attributes.name, this.values.get(`${tenantAlias}.organisation`));
+    this.tenants.set(tenantAlias, {
+      ...tenant,
+      id: organization.data.id,
+      slug: organization.data.attributes.slug,
+      ownerAlias: alias,
+    });
+    this.values.set(`${tenantAlias}.id`, organization.data.id);
     this.principals.set(alias, { alias, email, headers: {}, client });
     this.values.set(
       `${alias}.id`,
