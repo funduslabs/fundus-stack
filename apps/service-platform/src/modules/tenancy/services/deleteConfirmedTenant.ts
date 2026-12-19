@@ -11,7 +11,7 @@ import { claimTenantBeingDeleted } from "../repositories/claimTenantBeingDeleted
 import { deleteTenantRows } from "../repositories/deleteTenantRows.ts";
 import { listTenantObjects } from "../repositories/listTenantObjects.ts";
 import { updatePurgeDueAt } from "../repositories/updatePurgeDueAt.ts";
-import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { assertDeletionCoversSchema } from "./assertDeletionCoversSchema.ts";
 import { startTenantPurge } from "./startTenantPurge.ts";
 import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
@@ -64,7 +64,7 @@ export function deleteConfirmedTenant(
 /** Whether the tenant has been marked long enough, checked again where the data is deleted. */
 function isPeriodOver(tenant: ITenantBeingDeleted): boolean {
   const markedAt = tenant.markedForDeletionAt?.getTime();
-  return markedAt !== undefined && Date.now() >= markedAt + DELETION_PERIOD_MS;
+  return markedAt !== undefined && Date.now() >= markedAt + usePlatformConfig().durations.deletionPeriod;
 }
 
 /** Emits `platform.tenant.purge_due` again when the last one is 24 hours old. */

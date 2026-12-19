@@ -1,6 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
-import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Turns a tenant into its `tenants` resource, the operator's view of an
@@ -20,7 +20,7 @@ export function toTenantResource(tenant: ITenant): IJsonApiResource {
         : {
             markedForDeletionAt: tenant.markedForDeletionAt.toISOString(),
             finalDeletionAllowedAt: new Date(
-              tenant.markedForDeletionAt.getTime() + DELETION_PERIOD_MS,
+              tenant.markedForDeletionAt.getTime() + usePlatformConfig().durations.deletionPeriod,
             ).toISOString(),
           }),
       ...(tenant.unconfirmedServices === undefined

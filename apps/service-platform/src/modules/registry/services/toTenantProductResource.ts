@@ -1,5 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 
@@ -38,7 +38,9 @@ function dataAttributesOf(deletion: IProductDeletion) {
   return {
     dataStatus: isBeingDeleted ? "being_deleted" : "kept",
     disabledAt: deletion.disabledAt.toISOString(),
-    finalDeletionAllowedAt: new Date(deletion.disabledAt.getTime() + DELETION_PERIOD_MS).toISOString(),
+    finalDeletionAllowedAt: new Date(
+      deletion.disabledAt.getTime() + usePlatformConfig().durations.deletionPeriod,
+    ).toISOString(),
     ...(isBeingDeleted
       ? { unconfirmedServices: deletion.confirmedAt === null ? [deletion.product] : [] }
       : {}),

@@ -1,5 +1,5 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import type { ITenantProductDeletion } from "../../../interfaces/ITenantProductDeletion.ts";
@@ -66,7 +66,7 @@ function productStateOf(deletion: ITenantProductDeletion): string {
 
 /** When the final deletion can start. */
 function allowedFrom(since: Date): string {
-  const allowedAt = new Date(since.getTime() + DELETION_PERIOD_MS);
+  const allowedAt = new Date(since.getTime() + usePlatformConfig().durations.deletionPeriod);
   return Date.now() >= allowedAt.getTime()
     ? "an operator can start the final deletion"
     : `the final deletion can start on ${dayOf(allowedAt)}`;
