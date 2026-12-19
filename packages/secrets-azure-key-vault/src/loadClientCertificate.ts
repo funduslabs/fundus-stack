@@ -1,4 +1,4 @@
-import { createHash, createPrivateKey, createPublicKey, X509Certificate } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, type KeyObject, X509Certificate } from "node:crypto";
 import { FundusError } from "@fundusstack/core";
 import type { ClientCertificate } from "./interfaces/ClientCertificate.ts";
 
@@ -18,19 +18,7 @@ const MIN_RSA_BITS = 2048;
  * `invalid_config` without the PEM or the parser's message.
  */
 export function loadClientCertificate(pem: string): ClientCertificate {
-  const certificateText = CERTIFICATE_PATTERN.exec(pem)?.[0];
-  const keyText = PRIVATE_KEY_PATTERN.exec(pem)?.[0];
-  if (certificateText === undefined || keyText === undefined) {
-    throw invalid("needs a PEM certificate and an unencrypted PEM private key");
-  }
-  let certificate: X509Certificate;
-  let privateKey: ReturnType<typeof createPrivateKey>;
-  try {
-    certificate = new X509Certificate(certificateText);
-    privateKey = createPrivateKey(keyText);
-  } catch {
-    throw invalid("could not be read");
-  }
+  const { certificate, privateKey } = parsePem(pem);
   if (privateKey.asymmetricKeyType !== "rsa") throw invalid("needs an RSA key");
   if ((privateKey.asymmetricKeyDetails?.modulusLength ?? 0) < MIN_RSA_BITS) {
     throw invalid(`needs an RSA key of at least ${MIN_RSA_BITS} bits`);
@@ -43,6 +31,20 @@ export function loadClientCertificate(pem: string): ClientCertificate {
     privateKey,
     thumbprintSha256: createHash("sha256").update(certificate.raw).digest("base64url"),
   };
+}
+
+/** The first certificate and private key of the PEM text, parsed. */
+function parsePem(pem: string): { certificate: X509Certificate; privateKey: KeyObject } {
+  const certificateText = CERTIFICATE_PATTERN.exec(pem)?.[0];
+  const keyText = PRIVATE_KEY_PATTERN.exec(pem)?.[0];
+  if (certificateText === undefined || keyText === undefined) {
+    throw invalid("needs a PEM certificate and an unencrypted PEM private key");
+  }
+  try {
+    return { certificate: new X509Certificate(certificateText), privateKey: createPrivateKey(keyText) };
+  } catch {
+    throw invalid("could not be read");
+  }
 }
 
 /** `invalid_config` for the client certificate. */

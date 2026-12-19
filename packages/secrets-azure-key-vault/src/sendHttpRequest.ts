@@ -13,17 +13,7 @@ const HEADER_VALUE_PATTERN = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
  * is passed on as it is.
  */
 export async function sendHttpRequest(input: SendHttpRequestInput): Promise<HttpResponse> {
-  const headers: Record<string, string> = { Accept: "application/json" };
-  for (const [name, value] of Object.entries(input.headers ?? {})) {
-    if (!HEADER_VALUE_PATTERN.test(value)) {
-      throw new FundusError(
-        "invalid_config",
-        `The ${name} header for ${input.service} holds characters a header cannot carry.`,
-      );
-    }
-    headers[name] = value;
-  }
-  if (input.form !== undefined) headers["Content-Type"] = "application/x-www-form-urlencoded";
+  const headers = headersOf(input);
   const timeout = AbortSignal.timeout(input.timeout);
   try {
     const response = await fetch(input.url, {
@@ -42,6 +32,22 @@ export async function sendHttpRequest(input: SendHttpRequestInput): Promise<Http
       details: { service: input.service, timedOut: timeout.aborted },
     });
   }
+}
+
+/** The request headers: JSON accepted, the input's own headers checked, a form's content type. */
+function headersOf(input: SendHttpRequestInput): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  for (const [name, value] of Object.entries(input.headers ?? {})) {
+    if (!HEADER_VALUE_PATTERN.test(value)) {
+      throw new FundusError(
+        "invalid_config",
+        `The ${name} header for ${input.service} holds characters a header cannot carry.`,
+      );
+    }
+    headers[name] = value;
+  }
+  if (input.form !== undefined) headers["Content-Type"] = "application/x-www-form-urlencoded";
+  return headers;
 }
 
 /** The parsed JSON, or `undefined` when the text is not JSON. */
