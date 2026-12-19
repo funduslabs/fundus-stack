@@ -292,7 +292,14 @@
         "**/*.stories.tsx",
         "**/*.test.ts",
         "**/*.test.tsx",
-        "apps/service-platform/src/modules/**",
+        "apps/service-platform/src/modules/access/**",
+        "apps/service-platform/src/modules/directory/**",
+        "apps/service-platform/src/modules/events/**",
+        "apps/service-platform/src/modules/notifications/**",
+        "apps/service-platform/src/modules/registry/**",
+        "apps/service-platform/src/modules/tenancy/**",
+        "apps/service-platform/src/modules/trust/**",
+        "apps/service-platform/src/modules/webhooks/**",
         "packages/platform-sdk/src/generated/**"
       ],
       "rules": {
