@@ -2,7 +2,13 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IPseudonymKey } from "../interfaces/IPseudonymKey.ts";
 import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
-/** The key of a version that has data under it; `pseudonym_key_missing` when it is not stored. */
+/**
+ * The key of a version that has data under it; `pseudonym_key_missing` when it is not stored.
+ *
+ * @param context - The tenant keys of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and the key version.
+ * @returns The key bytes, or `pseudonym_key_missing`.
+ */
 export async function storedKeyOf(
   context: IPseudonymizerContext,
   input: IPseudonymKey,

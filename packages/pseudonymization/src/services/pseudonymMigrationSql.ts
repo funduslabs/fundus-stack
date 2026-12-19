@@ -6,11 +6,14 @@ import { tableNamesOf } from "./tableNamesOf.ts";
 
 /**
  * The SQL that creates the mapping tables in the product database, for a
- * custom migration (`drizzle-kit generate --custom`): the mapping
- * (ADR 0013 §1.2), the active key versions per tenant (§6) and the
+ * custom migration (`drizzle-kit generate --custom`): the mapping,
+ * the active key versions per tenant and the
  * approvals already used for a re-identification. Every table has
  * `tenant_id`, composite keys and forced row-level security on
  * `app.tenant_id`; the application role may only read and write rows.
+ *
+ * @param input - The schema, table prefix and application role of the mapping tables.
+ * @returns The migration SQL, or `invalid_config` for a bad name.
  */
 export function pseudonymMigrationSql(input: IPseudonymMigration): IResult<string, IError<"invalid_config">> {
   const checked = tableNamesOf(input);

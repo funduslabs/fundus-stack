@@ -4,12 +4,16 @@ import type { ITenantWork } from "../interfaces/ITenantWork.ts";
 import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 
 /**
- * Tenant purge when the product deletes the data of a tenant for good (ADR 0013 §5.5), first step, in
+ * Tenant purge when the product deletes the data of a tenant for good, first step, in
  * the product's transaction: marks the key versions row purged (creating it
  * if needed, which waits for a first use in flight), so every later
  * operation of the tenant fails with `tenant_purged`, and deletes the
  * mapping, the used approvals and the tenant's keys. The erasure journal
  * stays until `finishTenantPurge`, so a rollback loses no fence.
+ *
+ * @param context - The tables and tenant keys of the pseudonymization.
+ * @param input - The tenant transaction and the tenant to purge.
+ * @returns Nothing when the data is deleted and the tenant marked, or the error of the key store.
  */
 export async function purgeTenant(
   context: IPseudonymizerContext,

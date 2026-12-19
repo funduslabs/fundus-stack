@@ -1,6 +1,11 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 
-/** Throws `tenant_purged` (409) while a tenant purge has not finished. */
+/**
+ * Throws `tenant_purged` (409) while a tenant purge has not finished.
+ *
+ * @param row - The tenant's key versions row, `undefined` when it has none.
+ * @returns Nothing while the tenant is not being purged, else `tenant_purged`.
+ */
 export function checkNotPurged(
   row: Readonly<Record<string, unknown>> | undefined,
 ): IResult<void, IError<"tenant_purged">> {

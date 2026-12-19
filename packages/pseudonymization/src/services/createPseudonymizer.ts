@@ -21,11 +21,14 @@ const DEFAULT_APPROVAL_MAX_AGE_MS = 86_400_000;
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
 /**
- * The pseudonymization of one product (ADR 0013): assignment,
+ * The pseudonymization of one product: assignment,
  * re-identification with a four-eyes approval, erasure, key rotation,
  * journal replay and tenant purge over the mapping tables of
  * `pseudonymMigrationSql`. Bad tables, slug or initial version
  * are `invalid_config`.
+ *
+ * @param input - The tables, keys, journal, service slug and the options for key version and approvals.
+ * @returns The pseudonymizer, or `invalid_config` for a bad option.
  */
 export function createPseudonymizer(
   input: ICreatePseudonymizerArgs,

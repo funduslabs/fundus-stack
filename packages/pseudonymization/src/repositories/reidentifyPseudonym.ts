@@ -13,12 +13,16 @@ import { decryptSubject } from "../services/decryptSubject.ts";
 import { subjectLookups } from "../services/subjectLookups.ts";
 
 /**
- * Re-identification (ADR 0013 §1.3): only with an approved four-eyes
+ * Re-identification: only with an approved four-eyes
  * request about this pseudonym, by its requester, and each approval once
  * (recorded in `<prefix>_reidentification`). Returns the user id and the
  * event `<slug>.pseudonym.reidentified`, whose `data` holds only
  * the approval id: neither the pseudonym nor the reason. The disclosure
  * takes the subject lock and checks the erasure journal, like assignment.
+ *
+ * @param context - The tables, keys and journal of the pseudonymization.
+ * @param input - The tenant transaction, the pseudonym, the approved request and who asks now.
+ * @returns The user id and the event, `reidentification_not_approved` for an unfit approval, `approval_already_used`, or `pseudonym_not_found` when no person is linked any more.
  */
 export async function reidentifyPseudonym(
   context: IPseudonymizerContext,

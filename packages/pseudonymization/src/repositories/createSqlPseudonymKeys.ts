@@ -17,6 +17,9 @@ import { tableNamesOf } from "../services/tableNamesOf.ts";
  * encrypted with the data key of the tenant (envelope encryption of
  * `@fundusstack/secrets`), so a new tenant needs no configuration. A bad
  * table name is `invalid_config`.
+ *
+ * @param input - The table location and the data keys that encrypt the tenant keys.
+ * @returns The key store, or `invalid_config` for a bad schema or prefix.
  */
 export function createSqlPseudonymKeys(
   input: IPseudonymKeyStore,

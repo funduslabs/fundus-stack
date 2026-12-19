@@ -11,7 +11,7 @@ import type { ISubject } from "./ISubject.ts";
 import type { ITenantWork } from "./ITenantWork.ts";
 
 /**
- * The pseudonymization of one product (ADR 0013), made by
+ * The pseudonymization of one product, made by
  * `createPseudonymizer`. Every call runs in the product's tenant
  * transaction passed as `sql`; a failed result means roll it back.
  */

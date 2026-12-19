@@ -8,6 +8,10 @@ import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.
  * erasure journal, then removes the purge mark, so the tenant starts afresh if it returns. Without a
  * purge mark it is `bad_request`. A rollback after the journal purge keeps
  * the mark, which still fences the tenant; run it again.
+ *
+ * @param context - The table names and the erasure journal.
+ * @param input - The tenant transaction and the tenant being purged.
+ * @returns Nothing when the journal is purged and the mark removed, `bad_request` without a purge mark, or the journal's error.
  */
 export async function finishTenantPurge(
   context: IPseudonymizerContext,

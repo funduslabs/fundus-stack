@@ -9,7 +9,9 @@ const LENGTH = 26;
 /**
  * A new random pseudonym, `psn_` and 26 characters of lowercase Crockford
  * base32 from a cryptographically secure source (130 bits). It is neither
- * time-sortable nor derived from the user id (ADR 0013 §1.1).
+ * time-sortable nor derived from the user id.
+ *
+ * @returns The new pseudonym.
  */
 export function createPseudonym(): string {
   const bytes = randomBytes(17);

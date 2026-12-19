@@ -6,7 +6,13 @@ import type { ITenantWork } from "../interfaces/ITenantWork.ts";
 import { namesOf } from "../services/namesOf.ts";
 import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts";
 
-/** `SqlPseudonymKeys.reEncryptKeys`: moves the stored keys of a tenant to its active data key. */
+/**
+ * `SqlPseudonymKeys.reEncryptKeys`: moves the stored keys of a tenant to its active data key.
+ *
+ * @param store - The table location and the data keys of the service.
+ * @param input - The tenant transaction and the tenant whose keys are re-encrypted.
+ * @returns How many stored keys were changed, or the error of the decryption or the update.
+ */
 export async function reEncryptTenantKeys(
   store: IPseudonymKeyStore,
   input: ITenantWork,

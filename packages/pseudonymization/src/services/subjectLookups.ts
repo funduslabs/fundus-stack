@@ -7,7 +7,14 @@ import { lookupOf } from "./lookupOf.ts";
 import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
 import { storedKeyOf } from "./storedKeyOf.ts";
 
-/** The subject's lookups under every active key version; the current key is generated on first use. */
+/**
+ * The subject's lookups under every active key version; the current key is generated on first use.
+ *
+ * @param context - The tables and tenant keys of the pseudonymization.
+ * @param versions - The tenant's active key versions.
+ * @param input - The tenant transaction, the tenant and the user.
+ * @returns The `lookup` under the current version and under every active one, or the error of the key store.
+ */
 export async function subjectLookups(
   context: IPseudonymizerContext,
   versions: IKeyVersions,

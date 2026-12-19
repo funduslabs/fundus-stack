@@ -1,4 +1,9 @@
-/** The fields as UTF-8, each preceded by its byte length (4 bytes, big endian), so no two lists encode alike. */
+/**
+ * The fields as UTF-8, each preceded by its byte length (4 bytes, big endian), so no two lists encode alike.
+ *
+ * @param fields - The strings to encode, in order.
+ * @returns The encoded bytes.
+ */
 export function lengthPrefixed(fields: readonly string[]): Buffer {
   const parts: Buffer[] = [];
   for (const field of fields) {

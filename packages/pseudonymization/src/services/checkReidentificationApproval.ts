@@ -8,10 +8,14 @@ import { REIDENTIFICATION_SUBJECT_TYPE } from "../constants/REIDENTIFICATION_SUB
  * Throws `reidentification_not_approved` (409) unless the approval is an
  * approved four-eyes request of this tenant about this pseudonym, the
  * caller is its requester, enough people other than the requester approved
- * it (ADR 0013 §1.3), and it was approved within `maxAgeMs` and not before
+ * it, and it was approved within `maxAgeMs` and not before
  * `validFrom`. Requester and approvers are people: `user` actors that are
  * not pseudonymous; service accounts and the system never count. The
  * product checked the permissions before.
+ *
+ * @param approval - The approval request the product loaded.
+ * @param input - What the approval is checked against: tenant, pseudonym, requester, time and age limits.
+ * @returns Nothing when the approval fits, else `reidentification_not_approved` with the reason.
  */
 export function checkReidentificationApproval(
   approval: IApprovalRequest,

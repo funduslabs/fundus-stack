@@ -8,5 +8,6 @@ import type { ISqlParameter } from "./ISqlParameter.ts";
  * transaction (READ COMMITTED, `app.tenant_id` set to the call's tenant).
  */
 export interface IPseudonymSql {
+  /** Runs the statement `text` with its `$n` parameters and returns the rows, one record per row. */
   query(text: string, parameters: readonly ISqlParameter[]): Promise<readonly Record<string, unknown>[]>;
 }

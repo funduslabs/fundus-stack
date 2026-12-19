@@ -9,6 +9,9 @@ import { tenantIsolationSql } from "./tenantIsolationSql.ts";
  * `createSqlPseudonymKeys`, for a custom migration of the product database:
  * one row per tenant and key version, with forced row-level security on
  * `app.tenant_id`.
+ *
+ * @param input - The schema, table prefix and application role of the tenant key table.
+ * @returns The migration SQL, or `invalid_config` for a bad name.
  */
 export function pseudonymTenantKeyMigrationSql(
   input: IPseudonymMigration,

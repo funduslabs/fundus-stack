@@ -6,6 +6,10 @@ import type { IPseudonymSql } from "../interfaces/IPseudonymSql.ts";
  * transaction of that tenant (`app.tenant_id`). Row-level security would
  * silently filter the product's statements, while the key store and the
  * erasure journal act on the tenant they are given.
+ *
+ * @param sql - The transaction to check.
+ * @param tenantId - The tenant the transaction must belong to.
+ * @returns Nothing when `sql` is a transaction of the tenant, else `bad_request` or `internal`.
  */
 export async function checkTenantTransaction(
   sql: IPseudonymSql,

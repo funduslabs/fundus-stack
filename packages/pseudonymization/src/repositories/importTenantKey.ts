@@ -12,7 +12,13 @@ import { namesOf } from "../services/namesOf.ts";
 /** Bytes of a tenant key. */
 const KEY_BYTES = 32;
 
-/** `SqlPseudonymKeys.importKey`: stores a key that exists already, never over another one. */
+/**
+ * `SqlPseudonymKeys.importKey`: stores a key that exists already, never over another one.
+ *
+ * @param store - The table location and the data keys that encrypt the key.
+ * @param input - The tenant transaction, the tenant, the key version and the 32 key bytes.
+ * @returns Nothing on success, `conflict` for another key under a stored version, `tenant_purged` for a purged tenant, or `bad_request` for a key of the wrong size.
+ */
 export async function importTenantKey(
   store: IPseudonymKeyStore,
   input: IImportTenantKeyArgs,
