@@ -3833,11 +3833,11 @@ export interface components {
         id: string;
       };
     };
-    /** @description The members of `Relationship`; `fields[relationships]` leaves some out. */
+    /** @description The members of `Relationship` as SpiceDB stores them; `fields[relationships]` leaves some out. */
     RelationshipsAttributes: {
-      resource?: components["schemas"]["ObjectRef"];
+      resource?: components["schemas"]["StoredObjectRef"];
       relation?: string;
-      subject?: components["schemas"]["SubjectRef"];
+      subject?: components["schemas"]["StoredSubjectRef"];
       expiresAt?: components["schemas"]["Timestamp"];
     };
     RelationshipsListDocument: {
@@ -4193,6 +4193,19 @@ export interface components {
         };
       };
     };
+    /**
+     * @description An `ObjectRef` as SpiceDB stores it, whose id may contain `/`, e.g. a permission of a customer service, `customer_permission:<tenant>/x-invoices/approve`. Only responses use it.
+     * @example mcp_gateway/server:srv_1
+     * @example customer_permission:0190a6f0-0000-7000-8000-000000000001/x-invoices/approve
+     */
+    StoredObjectRef: string;
+    /**
+     * @description A `SubjectRef` as SpiceDB stores it: its id may contain `/`, or be the wildcard `*` that stands for every object of the type, such as `user:*` in a role's permission. Only responses use it.
+     * @example user:usr_1
+     * @example team:tea_1#member
+     * @example user:*
+     */
+    StoredSubjectRef: string;
     SubjectEvaluationItem: {
       resource: components["schemas"]["ObjectRef"];
       permission: string;

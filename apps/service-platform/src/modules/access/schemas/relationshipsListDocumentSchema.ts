@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { listLinksSchema } from "../../../schemas/listLinksSchema.ts";
-import { relationshipSchema } from "./relationshipSchema.ts";
+import { relationshipsAttributesSchema } from "./relationshipsAttributesSchema.ts";
 
 /**
  * The OpenAPI component `RelationshipsListDocument`.
@@ -10,7 +10,7 @@ export const relationshipsListDocumentSchema = z.object({
     z.object({
       type: z.literal("relationships"),
       id: z.string(),
-      attributes: relationshipSchema.partial().optional(),
+      attributes: relationshipsAttributesSchema.optional(),
     }),
   ),
   links: listLinksSchema,
