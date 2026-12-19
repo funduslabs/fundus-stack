@@ -20,7 +20,7 @@ interface IComparator {
 export function satisfiesRange(version: string, range: string): boolean {
   const parsed = partsOf(version.trim().replace(/^v/u, ""));
   if (parsed?.length !== 3) return false;
-  const exact: IVersion = [parsed[0] ?? 0, parsed[1] ?? 0, parsed[2] ?? 0];
+  const exact = versionOf(parsed);
   return range.split("||").some((part) => {
     const comparators = part.trim().split(/\s+/u).filter(Boolean).map(comparatorsOf);
     if (comparators.length === 0 || comparators.some((list) => list === undefined)) return false;
@@ -39,13 +39,22 @@ function partsOf(text: string): readonly number[] | undefined {
   return numbers.map(Number);
 }
 
+/** The version of up to three parts; missing parts are zero. */
+function versionOf(parts: readonly number[]): IVersion {
+  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
+}
+
 /** The comparators of one token of a range. */
 function comparatorsOf(token: string): readonly IComparator[] | undefined {
   const match = /^(\^|~|>=|<=|>|<|=)?(.*)$/u.exec(token);
   const operator = match?.[1] ?? "";
   const parts = partsOf(match?.[2] ?? "");
-  if (parts === undefined) return undefined;
-  const base: IVersion = [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
+  return parts === undefined ? undefined : comparatorsWith(operator, parts);
+}
+
+/** The comparators of `operator` with the version `parts`. */
+function comparatorsWith(operator: string, parts: readonly number[]): readonly IComparator[] {
+  const base = versionOf(parts);
   if (operator === "^") return between(base, caretUpper(parts));
   if (operator === "~") return between(base, tildeUpper(parts));
   if (operator === ">=" || operator === ">" || operator === "<=" || operator === "<") {
@@ -80,7 +89,7 @@ function bump(parts: readonly number[], index: number): IVersion {
     if (position < index) return parts[position] ?? 0;
     return position === index ? (parts[position] ?? 0) + 1 : 0;
   });
-  return [raised[0] ?? 0, raised[1] ?? 0, raised[2] ?? 0];
+  return versionOf(raised);
 }
 
 /** Whether `version` fulfils `comparator`. */

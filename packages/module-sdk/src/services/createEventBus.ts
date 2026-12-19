@@ -1,5 +1,6 @@
-import { err, ok } from "@fundusstack/core";
+import { err, type IError, ok } from "@fundusstack/core";
 import type { ICreateEventBusArgs } from "../interfaces/ICreateEventBusArgs.ts";
+import type { IBusEvent } from "../interfaces/IBusEvent.ts";
 import type { IEventBus } from "../interfaces/IEventBus.ts";
 import type { IEventHandler } from "../interfaces/IEventHandler.ts";
 import { checkEvent } from "./checkEvent.ts";
@@ -23,32 +24,16 @@ export function createEventBus(args: ICreateEventBusArgs = {}): IEventBus {
   let isClosed = false;
   const bus: IEventBus = {
     publish(publisher, event, payload) {
-      if (isServerEvent(event)) {
-        return err({
-          code: "forbidden",
-          detail: `${event.id} is a server event: it is received, never published.`,
-        });
-      }
-      const reason = checkEvent(event);
-      if (reason !== undefined)
-        return err({ code: "bad_request", detail: `The event is refused: ${reason}.` });
-      const owner = event.id.slice(0, event.id.indexOf("."));
-      if (fieldOf(event, "direction") === "emitted" && owner !== publisher) {
-        return err({
-          code: "forbidden",
-          detail: `${publisher} may not publish ${event.id}: only ${owner} emits it.`,
-        });
-      }
+      const refusal = publishRefusal(publisher, event);
+      if (refusal !== undefined) return err(refusal);
       if (!isClosed) deliver(receivers.get(event.id) ?? [], payload, onError);
       return ok(undefined);
     },
     subscribe(event, handler) {
       const reason = checkEvent(event);
-      if (reason !== undefined || isClosed) {
-        if (reason !== undefined)
-          onError({ code: "bad_request", detail: `The subscription is refused: ${reason}.` });
-        return () => undefined;
-      }
+      if (reason !== undefined)
+        onError({ code: "bad_request", detail: `The subscription is refused: ${reason}.` });
+      if (reason !== undefined || isClosed) return () => undefined;
       const unsubscribe = isServerEvent(event)
         ? (args.server?.subscribe(event.id, (envelope) => deliver([handler], envelope, onError)) ??
           (() => undefined))
@@ -69,6 +54,20 @@ export function createEventBus(args: ICreateEventBusArgs = {}): IEventBus {
     },
   };
   return bus;
+}
+
+/** Why `publisher` may not publish `event`; `undefined` if it may. */
+function publishRefusal(publisher: string, event: IBusEvent): IError | undefined {
+  if (isServerEvent(event)) {
+    return { code: "forbidden", detail: `${event.id} is a server event: it is received, never published.` };
+  }
+  const reason = checkEvent(event);
+  if (reason !== undefined) return { code: "bad_request", detail: `The event is refused: ${reason}.` };
+  const owner = event.id.slice(0, event.id.indexOf("."));
+  if (fieldOf(event, "direction") === "emitted" && owner !== publisher) {
+    return { code: "forbidden", detail: `${publisher} may not publish ${event.id}: only ${owner} emits it.` };
+  }
+  return undefined;
 }
 
 /** Adds a receiver of a browser event; returns the function that removes it. */

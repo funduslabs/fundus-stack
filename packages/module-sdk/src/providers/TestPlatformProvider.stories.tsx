@@ -175,7 +175,7 @@ export const ChangingPreferences: IStory = {
 /** `isEnabled` of mcp-gateway runs again when the permissions change, and the children render anew. */
 export const ChangingPermissions: IStory = {
   loaders: [loadMcpGateway],
-  render: (args, { loaded }) => <Registered {...args} test={(loaded as { test: ITestPlatform }).test} />,
+  render: (args, { loaded }) => <Registered {...args} test={loaded["test"]} />,
 };
 
 /** Events in both directions: the test publishes and emits, the module publishes and fetches. */
@@ -193,5 +193,5 @@ export const BothDirections: IStory = {
       handlers: [http.get("/api/mcp-gateway/v1/servers", () => HttpResponse.json({ data: ["srv_1"] }))],
     },
   },
-  render: (_args, { loaded }) => <Events test={(loaded as { test: ITestPlatform }).test} />,
+  render: (_args, { loaded }) => <Events test={loaded["test"]} />,
 };

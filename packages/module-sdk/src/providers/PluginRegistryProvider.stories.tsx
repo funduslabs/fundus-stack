@@ -67,7 +67,8 @@ const broken = defineModule({
     definePlugin(platformHomeWidgets, { load: () => Promise.resolve(Crashing) }),
     definePlugin(platformHomeWidgets, { load: () => Promise.reject(new Error("unreachable")) }),
     definePlugin(platformHomeWidgets, {
-      load: () => Promise.resolve(Widget).then(() => ({ notAComponent: true }) as never),
+      // A module bundle can load anything: JSON.parse gives an object the types don't know.
+      load: () => Promise.resolve(Widget).then(() => JSON.parse('{ "notAComponent": true }')),
     }),
   ],
 });
@@ -171,7 +172,7 @@ export const LoadingAndFailedPlugins: IStory = {
       return { registry, finish };
     },
   ],
-  render: (_args, { loaded }) => <LoadingWidgets {...(loaded as ILoaded)} />,
+  render: (_args, { loaded }) => <LoadingWidgets registry={loaded["registry"]} finish={loaded["finish"]} />,
 };
 
 /** A plugin that failed, with the host's fallback in its place. */
@@ -196,7 +197,7 @@ export const HostFallbacks: IStory = {
     },
   ],
   render: (_args, { loaded }) => (
-    <PluginRegistryProvider registry={(loaded as ILoaded).registry}>
+    <PluginRegistryProvider registry={loaded["registry"]}>
       <Widgets />
     </PluginRegistryProvider>
   ),
@@ -223,7 +224,7 @@ export const PluginsOfOtherModules: IStory = {
     },
   ],
   render: (_args, { loaded }) => (
-    <PluginRegistryProvider registry={(loaded as ILoaded).registry}>
+    <PluginRegistryProvider registry={loaded["registry"]}>
       <ServerPage serverId="srv_1" />
     </PluginRegistryProvider>
   ),
@@ -257,6 +258,6 @@ export const ValuePluginOfAPermission: IStory = {
     },
   ],
   render: ({ permissions }, { loaded }) => (
-    <ValuePlugin registry={(loaded as ILoaded).registry} permissions={permissions} />
+    <ValuePlugin registry={loaded["registry"]} permissions={permissions} />
   ),
 };

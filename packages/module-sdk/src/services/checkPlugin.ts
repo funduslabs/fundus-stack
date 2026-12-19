@@ -14,19 +14,20 @@ export function checkPlugin(value: unknown): string | undefined {
   const extensionPoint = fieldOf(value, "extensionPoint");
   const invalidPoint = checkExtensionPoint(extensionPoint);
   if (invalidPoint !== undefined) return `a plugin is for an invalid extension point: ${invalidPoint}`;
-  const id =
-    typeof extensionPoint === "object" && extensionPoint !== null ? fieldOf(extensionPoint, "id") : "";
-  const kind =
-    typeof extensionPoint === "object" && extensionPoint !== null ? fieldOf(extensionPoint, "kind") : "";
+  const point = typeof extensionPoint === "object" && extensionPoint !== null ? extensionPoint : {};
+  return checkPluginFields(value, String(fieldOf(point, "id")), fieldOf(point, "kind"));
+}
+
+/** Why the order, `isEnabled` or `load` of a plugin of the extension point `id` of `kind` is not valid. */
+function checkPluginFields(value: object, id: string, kind: unknown): string | undefined {
   const order = fieldOf(value, "order");
-  if (typeof order !== "number" || !Number.isFinite(order))
-    return `a plugin of ${String(id)} has no valid order`;
+  if (typeof order !== "number" || !Number.isFinite(order)) return `a plugin of ${id} has no valid order`;
   const isEnabled = fieldOf(value, "isEnabled");
   if (isEnabled !== undefined && typeof isEnabled !== "function") {
-    return `isEnabled of a plugin of ${String(id)} is not a function`;
+    return `isEnabled of a plugin of ${id} is not a function`;
   }
   if (kind !== "meta" && typeof fieldOf(value, "load") !== "function") {
-    return `a plugin of ${String(id)} has no load function`;
+    return `a plugin of ${id} has no load function`;
   }
   return undefined;
 }

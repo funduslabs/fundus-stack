@@ -14,7 +14,7 @@ const NAME = "fundus:module";
  * @param record Receives what the build emitted.
  */
 export function recordBuild(api: RsbuildPluginAPI, record: IBuildRecord): void {
-  api.modifyRspackConfig((rspackConfig) => {
+  api.modifyRspackConfig((_config, { appendPlugins }) => {
     const plugin: Rspack.RspackPluginInstance = {
       apply(compiler) {
         compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
@@ -28,7 +28,7 @@ export function recordBuild(api: RsbuildPluginAPI, record: IBuildRecord): void {
         });
       },
     };
-    rspackConfig.plugins = [...(rspackConfig.plugins ?? []), plugin];
+    appendPlugins(plugin);
   });
 }
 
