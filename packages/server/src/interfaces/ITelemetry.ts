@@ -10,7 +10,7 @@ export interface ITelemetry {
   readonly tracer: Tracer;
   /** Meter of the service; a product registers its own instruments here. */
   readonly meter: Meter;
-  /** `http.server.request.duration` in seconds, by operation id, method, status and error type. */
+  /** `http.server.request.duration` in seconds, by route, method, status and error type. */
   readonly requestDuration: Histogram;
   /** URL of the Prometheus endpoint once it listens. */
   readonly prometheusUrl: Promise<string>;

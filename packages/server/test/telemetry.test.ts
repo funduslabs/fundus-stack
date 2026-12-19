@@ -229,7 +229,7 @@ describe("createTelemetry", () => {
       expect.arrayContaining([
         { key: "http.request.method", value: { stringValue: "GET" } },
         { key: "http.response.status_code", value: { intValue: 200 } },
-        { key: "fundus.operation_id", value: { stringValue: "getThing" } },
+        { key: "http.route", value: { stringValue: "/things/{id}" } },
       ]),
     );
     expect(spans.flatMap((span) => span.attributes.map((attribute) => attribute.key))).not.toContain(
@@ -265,7 +265,7 @@ describe("createTelemetry", () => {
     expect(started.headers.get("traceresponse")).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/u);
   });
 
-  it("serves request metrics per operation and the product's own on the Prometheus endpoint", async () => {
+  it("serves request metrics per route template and the product's own on the Prometheus endpoint", async () => {
     const telemetry = startTelemetry(telemetryConfigSchema.parse({ prometheus: LOCAL_PROMETHEUS }));
     const calls = telemetry.meter.createCounter("demo.calls", { description: "Calls of the demo." });
     calls.add(3, { "demo.kind": "test" });
@@ -278,23 +278,25 @@ describe("createTelemetry", () => {
     await app.request("http://demo.test/nowhere", { method: "BREW" });
     const metrics = await readMetrics(telemetry);
     expect(metrics).toContain(
-      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="200",fundus_operation_id="getThing"} 2',
+      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="200",http_route="/things/{id}"} 2',
     );
     expect(metrics).toContain(
-      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="404",fundus_operation_id="getThing"} 1',
+      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="404",http_route="/things/{id}"} 1',
     );
     expect(metrics).toContain(
-      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="500",fundus_operation_id="broken",error_type="500"} 1',
+      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="500",http_route="/broken",error_type="500"} 1',
     );
     expect(metrics).toContain(
       'http_server_request_duration_count{http_request_method="_OTHER",http_response_status_code="404"} 1',
     );
     expect(metrics).toContain(
-      'http_server_request_duration_bucket{http_request_method="GET",http_response_status_code="200",fundus_operation_id="getThing",le="0.001"}',
+      'http_server_request_duration_bucket{http_request_method="GET",http_response_status_code="200",http_route="/things/{id}",le="0.001"}',
     );
     expect(metrics).toContain(
-      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="503",fundus_operation_id="unavailable",error_type="503"} 1',
+      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="503",http_route="/unavailable",error_type="503"} 1',
     );
+    expect(metrics).not.toMatch(/things\/(?:1|2|missing)/u);
+    expect(metrics).not.toContain("operation_id");
     expect(metrics).toContain('demo_calls_total{demo_kind="test"} 3');
     expect(metrics).toContain('service_name="demo"');
     const url = new URL(await telemetry.prometheusUrl);

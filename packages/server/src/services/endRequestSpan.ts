@@ -3,16 +3,17 @@ import type { IRequestOutcome } from "../interfaces/IRequestOutcome.ts";
 
 /**
  * Ends the span of a request and records its duration. Span and histogram
- * get the same attributes: method, status, `fundus.operation_id` when a
- * route matched, and `error.type` (the status) for server errors. The span
- * is named after the operation, or after the method when no route matched.
+ * get the same attributes: method, status, `http.route` (the path template
+ * of the OpenAPI document) when a documented route matched, and
+ * `error.type` (the status) for server errors. The span is named after the
+ * operation, or after the method when no route matched.
  */
 export function endRequestSpan(outcome: IRequestOutcome): void {
   const { span, method, startedAt } = outcome.requestSpan;
   const attributes: Attributes = {
     "http.request.method": method,
     "http.response.status_code": outcome.status,
-    ...(outcome.operationId === undefined ? {} : { "fundus.operation_id": outcome.operationId }),
+    ...(outcome.route === undefined ? {} : { "http.route": outcome.route }),
     ...(outcome.status >= 500 ? { "error.type": String(outcome.status) } : {}),
   };
   if (outcome.operationId !== undefined) span.updateName(outcome.operationId);

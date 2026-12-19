@@ -29,7 +29,7 @@ async function post(path: string, body: unknown, url = collector.url): Promise<v
   expect(response.status).toBe(200);
 }
 
-const attributes = [{ key: "fundus.operation_id", value: { stringValue: "getVersion" } }];
+const attributes = [{ key: "http.route", value: { stringValue: "/api/platform/v1/version" } }];
 
 describe("startOtelCollector", () => {
   it("keeps the spans and metric points it receives until it is cleared", async () => {
