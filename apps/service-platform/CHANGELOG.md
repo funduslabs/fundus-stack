@@ -1,5 +1,15 @@
 # @fundusstack/service-platform
 
+## 0.45.1
+
+### Patch Changes
+
+- f2c74e3: Types of validated data come from their schema (07 Code style § 7.7 (2)): the arguments taken from request bodies are `z.infer` of their schemas. The types keep their shape.
+- Updated dependencies [5632db4]
+- Updated dependencies [7ae255d]
+  - @fundusstack/core@0.10.2
+  - @fundusstack/secrets@0.10.1
+
 ## 0.45.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @fundusstack/service-gateway
 
+## 0.45.1
+
+### Patch Changes
+
+- 65c3902: Types of validated data come from their schema (07 Code style § 7.7 (2)): the addresses and the caller of the way out are `z.infer` of their schemas. The types keep their shape.
+- Updated dependencies [5632db4]
+  - @fundusstack/core@0.10.2
+
 ## 0.45.0
 
 No changes in this release.
