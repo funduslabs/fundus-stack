@@ -202,11 +202,7 @@
       }
     },
     {
-      "files": [
-        "packages/api-client/src/**",
-        "packages/platform-sdk/src/**",
-        "packages/pseudonymization/src/**"
-      ],
+      "files": ["packages/api-client/src/**", "packages/platform-sdk/src/**"],
       "rules": {
         "no-param-reassign": [
           "error",
@@ -224,6 +220,7 @@
         "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/mtls/src/**",
+        "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
         "packages/static-server/src/**",
