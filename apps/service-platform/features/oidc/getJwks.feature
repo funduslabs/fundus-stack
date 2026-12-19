@@ -40,3 +40,12 @@ Feature: Signing keys of platform JWTs
     When I send GET "/api/platform/v1/auth/oauth/jwks" to tenant "acme"
     Then the JWKS lists the key "{firstKey}"
     And the JWKS lists the key "{secondKey}"
+
+  @operation:getJwks:429
+  Scenario: The gateway limits the requests per client
+    Given I have used up my rate limit
+    When I send GET "/api/platform/v1/auth/oauth/jwks" to tenant "acme"
+    Then the response status is 429
+    And the response has the header "Retry-After"
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

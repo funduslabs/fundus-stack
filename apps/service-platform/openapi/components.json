@@ -314,6 +314,16 @@
             "schema": {
               "type": "integer"
             }
+          },
+          "RateLimit": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "RateLimit-Policy": {
+            "schema": {
+              "type": "string"
+            }
           }
         },
         "content": {

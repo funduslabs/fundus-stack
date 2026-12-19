@@ -18,7 +18,7 @@ const POLL_TIMEOUT_MS = 20_000;
 
 /**
  * Pause between two polls: at most 20 polls in `POLL_TIMEOUT_MS`, the limit
- * of one client address per window (`rateLimits.requestsPerClient`).
+ * of one client address per window at the gateway (`TEST_RATE_LIMITS.perClient`).
  */
 const POLL_INTERVAL_MS = 1_000;
 

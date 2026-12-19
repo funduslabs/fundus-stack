@@ -63,15 +63,13 @@ export const productConfigSchema = z.object({
     .optional(),
   /** Removed together with the plans. */
   defaultPlan: z.never({ error: "defaultPlan is gone together with the plans." }).optional(),
-  /** Requests the proxy forwards to the product per window (`durations.rateLimitWindow`). */
+  /** Removed: `service-gateway` limits every request. */
   rateLimits: z
-    .object({
-      /** Per tenant. */
-      perTenant: z.number().int().positive().default(6000),
-      /** Per credential (session or token). */
-      perCredential: z.number().int().positive().default(600),
+    .never({
+      error:
+        "products[].rateLimits is gone: service-gateway limits every request, set gateway.rateLimits.services.<slug>.",
     })
-    .prefault({}),
+    .optional(),
   /** Removed: a service that receives events is an internal subscriber, whether or not it is a product. */
   webhooks: z
     .never({

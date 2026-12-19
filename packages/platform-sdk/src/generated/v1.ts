@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * The OpenAPI document of version 1 of this API
-     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication, and not counted against rate limits.
+     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getOpenApiDocument"];
     put?: never;
@@ -1080,7 +1080,7 @@ export interface paths {
     };
     /**
      * Liveness of the process
-     * @description Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     * @description Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getLiveness"];
     put?: never;
@@ -1100,7 +1100,7 @@ export interface paths {
     };
     /**
      * Readiness of the service
-     * @description Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     * @description Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getReadiness"];
     put?: never;
@@ -2189,7 +2189,7 @@ export interface paths {
     };
     /**
      * Name and version of the running build
-     * @description The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     * @description The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getVersion"];
     put?: never;
@@ -4916,6 +4916,8 @@ export interface components {
     OAuthTooManyRequests: {
       headers: {
         "Retry-After"?: number;
+        RateLimit?: string;
+        "RateLimit-Policy"?: string;
         [name: string]: unknown;
       };
       content: {
@@ -5046,6 +5048,7 @@ export interface operations {
           };
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getAuthorizationServerMetadata: {
@@ -5067,6 +5070,7 @@ export interface operations {
           "application/json": components["schemas"]["AuthorizationServerMetadata"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getProtectedResourceMetadata: {
@@ -5097,6 +5101,7 @@ export interface operations {
         };
         content?: never;
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getOpenIdConfiguration: {
@@ -5118,6 +5123,7 @@ export interface operations {
           "application/json": components["schemas"]["OpenIdConfiguration"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getAuthorization: {
@@ -5890,6 +5896,7 @@ export interface operations {
           "text/html": string;
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getJwks: {
@@ -5911,6 +5918,7 @@ export interface operations {
           "application/jwk-set+json": components["schemas"]["Jwks"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   registerClient: {
@@ -6095,6 +6103,7 @@ export interface operations {
           "application/json": components["schemas"]["OAuthError"];
         };
       };
+      429: components["responses"]["OAuthTooManyRequests"];
     };
   };
   getCurrentSession: {
@@ -6969,6 +6978,7 @@ export interface operations {
           };
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getReadiness: {
@@ -7002,6 +7012,7 @@ export interface operations {
           };
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description At least one readiness check fails (`code`: `unavailable`). */
       503: {
         headers: {
@@ -9910,6 +9921,7 @@ export interface operations {
           };
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   listWebhookDeliveries: {

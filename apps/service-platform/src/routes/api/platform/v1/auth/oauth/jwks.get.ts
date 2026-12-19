@@ -28,6 +28,7 @@ defineRouteMeta({
         headers: { "Cache-Control": { $ref: "#/components/headers/CachePublic" } },
         content: { "application/jwk-set+json": { schema: { $ref: "#/components/schemas/Jwks" } } },
       },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-credential": "forwarded",

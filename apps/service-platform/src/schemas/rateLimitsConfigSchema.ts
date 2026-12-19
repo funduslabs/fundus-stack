@@ -1,10 +1,15 @@
 import { z } from "zod";
 
-/** Request limits; counted in windows of `durations.rateLimitWindow`. */
+/** Limits the platform counts itself; every request is limited by `service-gateway` (`gateway.rateLimits`). */
 export const rateLimitsConfigSchema = z
   .object({
-    /** Requests per client address and window. */
-    requestsPerClient: z.number().int().positive().default(600),
+    /** Removed: `service-gateway` limits every request. */
+    requestsPerClient: z
+      .never({
+        error:
+          "platform.rateLimits.requestsPerClient is gone: service-gateway limits every request, set gateway.rateLimits.perClient.",
+      })
+      .optional(),
     /** Sign-ins started per email address within `durations.signInAddressWindow`. */
     signInsPerAddress: z.number().int().positive().default(5),
   })

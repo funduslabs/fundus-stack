@@ -233,7 +233,8 @@
             "description": "Use secretRef: the chart turns it into a reference to an environment variable."
           },
           "rateLimits": {
-            "type": "object"
+            "not": {},
+            "description": "Removed: service-gateway limits every request; set gateway.rateLimits.services.<slug> in the gateway's chart."
           }
         }
       }

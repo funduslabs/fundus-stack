@@ -152,7 +152,6 @@ export default defineHandler({
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
       shouldServeTenantBeingDeleted: true,
-      shouldExemptGatewayExchange: true,
     }),
     refuseSecretInBody(),
     operationResponses({

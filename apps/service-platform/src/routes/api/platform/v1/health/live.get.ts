@@ -7,7 +7,7 @@ defineRouteMeta({
     tags: ["system"],
     summary: "Liveness of the process",
     description:
-      "Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+      "Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -47,6 +47,7 @@ defineRouteMeta({
           },
         },
       },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
     "x-fundus-permission": "public",
