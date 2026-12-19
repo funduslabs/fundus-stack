@@ -15,13 +15,6 @@ export function executeStatement<TRow>(
   database: IPlatformTransaction,
   statement: IOutboxStatement,
 ): Promise<readonly TRow[]>;
-/**
- * The implementation of the overload above, which binds each placeholder to its value.
- *
- * @param database - The open transaction the statement runs in.
- * @param statement - The SQL text with numbered placeholders and the values that fill them.
- * @returns The rows the statement returns.
- */
 export async function executeStatement(
   database: IPlatformTransaction,
   statement: IOutboxStatement,
