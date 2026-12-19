@@ -435,9 +435,13 @@ process; the stub product serves the sample remote below
 (`features/flows/signInScreens.feature`) run in Chromium (Playwright) on
 `https://<tenant>.platform.test:<port>`, because the session cookies are
 `Secure`; the test answers those requests from the service over HTTP, like
-a TLS-terminating proxy, and reads the codes from Mailpit. Checks the API cannot show (row-level security, keys, roles,
-outbox rows, the SpiceDB schema) inspect PostgreSQL and SpiceDB from `Then`
-steps; scenarios that pause a container or start extra
+a TLS-terminating proxy, and reads the codes from Mailpit. A check the API
+can show reads the API: relationships through `GET /authz/relationships` as
+the organization's owner (`the organization … lists (no) relationship …`),
+the deletion of a tenant through `getTenant`, the data of a disabled product
+through `getTenantProduct`. Checks the API cannot show (row-level security,
+keys, roles, outbox rows, the SpiceDB schema, relationships the listing
+hides) inspect PostgreSQL and SpiceDB from `Then` steps; scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
