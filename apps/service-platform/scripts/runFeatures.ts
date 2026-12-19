@@ -1,12 +1,12 @@
 /**
- * @file Run by `pnpm test:features`: builds the images of `service-platform`
- * and `service-gateway` once from their Dockerfiles (policy 06 § 6.3 (1)),
+ * @file Run by `pnpm test:features`: builds the images of `service-platform`,
+ * `service-gateway` and `app-platform` once from their Dockerfiles (policy 06 § 6.3 (1)),
  * starts what the workers share (`startSharedInfrastructure`: PostgreSQL,
  * Valkey, Mailpit, the OpenTelemetry Collector and the webhook receiver),
  * runs Cucumber against them and stops and removes it all again, also when
  * a scenario or the build fails, so a run leaves no container or image
- * behind. Images named in `SERVICE_PLATFORM_IMAGE` and
- * `SERVICE_GATEWAY_IMAGE` are used as they are and kept, for repeated runs
+ * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`
+ * and `APP_PLATFORM_IMAGE` are used as they are and kept, for repeated runs
  * of a few features.
  */
 import { spawn } from "node:child_process";
@@ -24,6 +24,7 @@ const run = randomBytes(4).toString("hex");
 const services = [
   { variable: "SERVICE_PLATFORM_IMAGE", app: "service-platform" },
   { variable: "SERVICE_GATEWAY_IMAGE", app: "service-gateway" },
+  { variable: "APP_PLATFORM_IMAGE", app: "app-platform" },
 ] as const;
 
 const built: string[] = [];

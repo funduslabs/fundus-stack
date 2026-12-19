@@ -11,14 +11,14 @@
       "cache": false
     },
     "test:features": {
-      "dependsOn": ["@fundusstack/app-platform#build"],
       "passThroughEnv": [
         "DOCKER_*",
         "TESTCONTAINERS_*",
         "CUCUMBER_PARALLEL",
         "FEATURES",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE"
+        "SERVICE_GATEWAY_IMAGE",
+        "APP_PLATFORM_IMAGE"
       ],
       "outputs": ["coverage/**"]
     }

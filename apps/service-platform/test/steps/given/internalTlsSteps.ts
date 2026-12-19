@@ -12,9 +12,8 @@ import type { InternalCertificates } from "../../support/interfaces/InternalCert
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
-import { hostDirectory } from "../../support/service/hostDirectory.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
-import { startHostServer } from "../../stubs/startHostServer.ts";
+import { startAppPlatform } from "../../support/containers/startAppPlatform.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeInternalCertificates } from "../../support/service/writeInternalCertificates.ts";
@@ -59,8 +58,9 @@ Given(
     );
     const wayOutPort = await findFreePort();
     // An image of app-platform with a certificate of the scenario's authority, the only one its gateway trusts.
-    const hostServer = await startHostServer({
-      directory: hostDirectory(),
+    const hostServer = await startAppPlatform({
+      network: environment.network,
+      name: `${name}-app-platform`,
       tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
     });
     this.hostServers.push(hostServer);

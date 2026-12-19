@@ -488,9 +488,6 @@ importers:
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
-      '@fundusstack/static-server':
-        specifier: workspace:*
-        version: link:../../packages/static-server
       '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../packages/testing
