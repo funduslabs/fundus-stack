@@ -10,8 +10,8 @@ type: application
 # dependencies the versions of their deployables: `pnpm changeset:version`
 # sets them (scripts/syncChartVersion.ts), and the release workflow publishes
 # every chart with the image of the same version.
-version: 0.51.0
-appVersion: "0.51.0"
+version: 0.52.0
+appVersion: "0.52.0"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/fundus-platform
 # The first source becomes the package's link to this repository in the
@@ -27,11 +27,11 @@ annotations:
 # carries them.
 dependencies:
   - name: service-platform
-    version: 0.51.0
+    version: 0.52.0
     repository: file://../service-platform
   - name: service-gateway
-    version: 0.51.0
+    version: 0.52.0
     repository: file://../service-gateway
   - name: app-platform
-    version: 0.15.62
+    version: 0.15.63
     repository: file://../app-platform
