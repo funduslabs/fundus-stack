@@ -16,6 +16,9 @@ const JSON_API_ERRORS: IErrorFormat = { kind: "jsonApi", contentType: JSON_API_M
  * route middleware or a Nitro middleware becomes an error response in the
  * format the route declared with `describeOperation` (JSON:API error
  * document by default, OAuth error, HTML page), with `traceresponse`. Server errors are logged with their cause.
+ *
+ * @param input - The logger of the service and the server settings.
+ * @returns The error handler that Nitro calls for every error.
  */
 export function createErrorHandler(input: IErrorHandlerSettings): IErrorHandler {
   return (error, event) => {

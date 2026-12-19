@@ -1,6 +1,6 @@
 /**
  * Which issuer a product accepts platform JWTs from: the issuer of the
- * tenant the token names (ADR G-0011 §6.2). There is no tenancy mode: every
+ * tenant the token names. There is no tenancy mode: every
  * tenant has its own address, and its issuer is `https://<tenant-host>/`.
  */
 export interface IPlatformIssuers {

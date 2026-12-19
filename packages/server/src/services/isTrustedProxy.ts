@@ -5,6 +5,10 @@ import { BlockList, isIP } from "node:net";
  * (`10.0.0.1`) or a network in CIDR notation (`10.0.0.0/8`), as the Helm
  * chart passes the cluster's networks. An entry that is neither matches
  * nothing.
+ *
+ * @param address - The address of the socket peer.
+ * @param trustedProxies - The configured addresses and CIDR networks.
+ * @returns `true` when the address equals an entry or lies in one.
  */
 export function isTrustedProxy(address: string, trustedProxies: readonly string[]): boolean {
   const family = familyOf(address);

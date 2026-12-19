@@ -10,6 +10,7 @@ const KEY_PREFIX = "fundus:exchange:";
  * credential. Neither key holds the credential, only its hash.
  *
  * @param credentialHash - SHA-256 of the credential, base64url (`hashOfCredential`).
+ * @returns The key of the cached JWT and the key of the revocation marker.
  */
 export function exchangeKeysOf(credentialHash: string): IExchangeKeys {
   return {

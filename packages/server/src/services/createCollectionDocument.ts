@@ -5,6 +5,9 @@ import type { ICreateCollectionDocumentArgs } from "../interfaces/ICreateCollect
  * Creates a JSON:API document for a page of a list with the links of the
  * cursor pagination profile: `next` carries `page[after]`, `prev` carries
  * `page[before]`, both `null` at the ends. Links are relative to the host.
+ *
+ * @param input - The resources of the page, the path of the list and the cursors of the next and previous page.
+ * @returns The collection document.
  */
 export function createCollectionDocument(input: ICreateCollectionDocumentArgs): ICollectionDocument {
   return {

@@ -11,6 +11,10 @@ import { traceContextOf } from "./traceContextOf.ts";
  * `traceparent` (the platform proxy's span), or as the root of a new
  * trace. Its ids become the request's trace context, so logs, the
  * `traceresponse` header and exported spans name the same trace.
+ *
+ * @param telemetry - The tracer of the service.
+ * @param request - The incoming request, whose `traceparent` is the parent.
+ * @returns The started span and the trace context of the request.
  */
 export function startRequestSpan(telemetry: ITelemetry, request: Request): IRequestSpan {
   const startedAt = performance.now();

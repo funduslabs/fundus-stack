@@ -5,6 +5,10 @@ import type { ITraceparent } from "../interfaces/ITraceparent.ts";
 /**
  * The ids of a started span as a trace context: what logs name and what
  * calls from inside the span send as `traceparent`.
+ *
+ * @param span - The span that was started.
+ * @param parent - The trace context the caller sent, if any, whose flags the new context keeps.
+ * @returns The trace context with the trace id and span id of the span.
  */
 export function traceContextOf(span: Span, parent: ITraceparent | undefined): ITraceContext {
   const spanContext = span.spanContext();

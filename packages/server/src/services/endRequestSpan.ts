@@ -7,6 +7,8 @@ import type { IRequestOutcome } from "../interfaces/IRequestOutcome.ts";
  * of the OpenAPI document) when a documented route matched, and
  * `error.type` (the status) for server errors. The span is named after the
  * operation, or after the method when no route matched.
+ *
+ * @param outcome - The span, the telemetry, the request, the response status and the route that matched.
  */
 export function endRequestSpan(outcome: IRequestOutcome): void {
   const { span, method, startedAt } = outcome.requestSpan;

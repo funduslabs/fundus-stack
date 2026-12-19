@@ -8,12 +8,15 @@ import { REQUEST_DURATION_BUCKETS } from "../constants/REQUEST_DURATION_BUCKETS.
 import { startMetricsServer } from "./startMetricsServer.ts";
 
 /**
- * Sets up OpenTelemetry for a service (ADR G-0011 §10): a tracer for the
+ * Sets up OpenTelemetry for a service: a tracer for the
  * request spans, a meter with the request duration histogram, OTLP export
  * of both when `otlp` is configured, and the Prometheus endpoint on its own
  * port (`prometheus`), which is always on (policy § 10.2 (1)). Nothing is
  * registered globally, so several services or tests in one process do not
  * share state.
+ *
+ * @param input - The build info, the telemetry configuration and the logger of the service.
+ * @returns The tracer, the meter, the request duration histogram, the URL of the Prometheus endpoint and `shutdown`.
  */
 export function createTelemetry(input: ICreateTelemetryArgs): ITelemetry {
   const resource = resourceFromAttributes({

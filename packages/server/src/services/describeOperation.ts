@@ -10,6 +10,9 @@ import { REQUEST_STATE_KEY } from "../constants/REQUEST_STATE_KEY.ts";
  * error format, so that every later error of the request, including those
  * of the other route middleware, is written the way the operation
  * documents it.
+ *
+ * @param input - The `operationId` and the error format of the operation.
+ * @returns The middleware that stores both in the context of the request.
  */
 export function describeOperation(input: IOperationDescription): Middleware {
   return (event, next) => {

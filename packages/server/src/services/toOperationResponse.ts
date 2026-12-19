@@ -8,6 +8,9 @@ import type { IToOperationResponseArgs } from "../interfaces/IToOperationRespons
  * strong `ETag` computed from `data` when the documented response has an
  * `ETag` header and the handler set none. A streamed result (server-sent
  * events) is passed on unbuffered and uncached.
+ *
+ * @param input - The handler result and the documented responses of the operation.
+ * @returns The response to send.
  */
 export function toOperationResponse(input: IToOperationResponseArgs): Response {
   const { result, definition } = input;

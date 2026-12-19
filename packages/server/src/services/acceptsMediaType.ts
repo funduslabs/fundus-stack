@@ -7,6 +7,9 @@ import { parseMediaType } from "./parseMediaType.ts";
  * Whether the `Accept` header allows the response media type. No header
  * accepts everything. For JSON:API, a range of the JSON:API media type counts
  * only without parameters other than `ext` and `profile`.
+ *
+ * @param input - The `Accept` header, or `null` when there is none, and the media type of the response.
+ * @returns `true` when the response may be sent.
  */
 export function acceptsMediaType(input: IAcceptsMediaTypeArgs): boolean {
   if (input.accept === null || input.accept.trim() === "") return true;

@@ -15,6 +15,9 @@ import { runMeasured } from "./runMeasured.ts";
  * handler. With telemetry in the
  * application context, the request runs in a server span whose ids are
  * the trace context, and its duration is recorded per operation.
+ *
+ * @param input - How to reach the application context of the service.
+ * @returns The Nitro middleware.
  */
 export function createRequestFieldsMiddleware(input: ICreateRequestFieldsMiddlewareArgs): Middleware {
   return async (event, next) => {

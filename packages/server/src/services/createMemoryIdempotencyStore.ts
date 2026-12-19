@@ -5,6 +5,8 @@ import type { IIdempotencyStore } from "../interfaces/IIdempotencyStore.ts";
 /**
  * Creates an `IdempotencyStore` that keeps records in the memory of this
  * process. Good for one instance; replicas share a store such as Valkey.
+ *
+ * @returns The store, empty.
  */
 export function createMemoryIdempotencyStore(): IIdempotencyStore {
   const records = new Map<string, IIdempotencyRecord>();

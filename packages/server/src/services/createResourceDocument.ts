@@ -4,6 +4,9 @@ import type { ICreateResourceDocumentArgs } from "../interfaces/ICreateResourceD
 /**
  * Creates a JSON:API document for one resource. `included` and `meta` are
  * left out when empty.
+ *
+ * @param input - The resource, the included resources and the meta information.
+ * @returns The resource document.
  */
 export function createResourceDocument(input: ICreateResourceDocumentArgs): IResourceDocument {
   return {

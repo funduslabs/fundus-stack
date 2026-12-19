@@ -16,8 +16,7 @@ const UNAUTHENTICATED: IRequestError = {
 } as const;
 
 /**
- * Lets only requests with a valid platform JWT into a product (ADR G-0011
- * §6.7). The caller (`sub`, tenant, `act`, client) goes into the request
+ * Lets only requests with a valid platform JWT into a product. The caller (`sub`, tenant, `act`, client) goes into the request
  * context, read with `readPlatformCaller`, and `sub`, tenant and `act` into
  * every later log entry of the request. A product runs it in the first
  * route middleware after `describeOperation` and throws a failure with

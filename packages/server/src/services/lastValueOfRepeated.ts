@@ -5,6 +5,9 @@ import type { ILastValueOfRepeatedArgs } from "../interfaces/ILastValueOfRepeate
  * A repeated query parameter (`?a=1&a=2`) arrives as an array. Unless the
  * schema declares the parameter as an array, only its last value counts,
  * as with `Object.fromEntries(url.searchParams)`.
+ *
+ * @param input - The parsed query and the schema that declares which parameters are arrays.
+ * @returns The query with the last value of every parameter that is not declared as an array.
  */
 export function lastValueOfRepeated(input: ILastValueOfRepeatedArgs): Record<string, unknown> {
   const shape = input.schema instanceof z.ZodObject ? input.schema.shape : {};

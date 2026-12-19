@@ -5,6 +5,9 @@ import type { IPageRowsInMemoryArgs } from "../interfaces/IPageRowsInMemoryArgs.
  * lists such as the products of the installation): sorts them by the
  * requested fields, keeps those after the cursor and returns at most
  * `limit`. Values are compared as text, so timestamps must be ISO 8601.
+ *
+ * @param input - The rows, the sort fields, the cursor values and the limit.
+ * @returns The rows of the page, in sort order.
  */
 export function pageRowsInMemory<TRow>(input: IPageRowsInMemoryArgs<TRow>): TRow[] {
   const { request, valueOf } = input;

@@ -10,6 +10,9 @@ import { runReadinessCheck } from "./runReadinessCheck.ts";
  * Otherwise `503` with one error `unavailable` per failing check (its name
  * in `meta.check`) and every check under the document's `meta.checks`.
  * Every failure is logged at `warn`.
+ *
+ * @param context - The application context with its readiness checks and logger.
+ * @returns The `200` response when every check passes, otherwise the `503` response.
  */
 export async function handleReadiness(
   context: Pick<IServerApplication, "readinessChecks" | "logger">,

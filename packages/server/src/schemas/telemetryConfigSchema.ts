@@ -6,7 +6,7 @@ const MAX_INTERVAL_MS = 2_147_483_647;
 
 /**
  * zod schema of the `telemetry` key a service puts in its section of
- * `fundus.config.yaml` (ADR G-0011 §10). The Prometheus endpoint is on by
+ * `fundus.config.yaml`. The Prometheus endpoint is on by
  * default, on port 9464 of every address, so Prometheus can scrape every
  * replica (policy § 10.2 (1)); it has no authentication, so the port is
  * never published with the API. Without `otlp` nothing leaves the process.

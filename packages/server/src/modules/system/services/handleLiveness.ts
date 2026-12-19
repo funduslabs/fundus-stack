@@ -5,6 +5,8 @@ import { createSystemResponse } from "./createSystemResponse.ts";
  * requests, as the JSON:API resource `health-checks` `live` with the
  * status `pass`. Checks no dependency, so a slow database never restarts
  * the container.
+ *
+ * @returns The `200` response with the liveness document.
  */
 export async function handleLiveness(): Promise<Response> {
   return createSystemResponse({

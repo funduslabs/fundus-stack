@@ -7,6 +7,10 @@ import type { ICheckOutcome } from "../interfaces/ICheckOutcome.ts";
  * the `detail` of a failed result, or for a rejection that the check
  * failed. A failure is logged at `warn` with the check's name, a rejection
  * with its error (policy § 10.4 (3)); the error's message is shown nowhere.
+ *
+ * @param readinessCheck - The check to run, with its name.
+ * @param logger - The logger a failure is written to.
+ * @returns `pass`, or `fail` with the reason that may be shown to the caller.
  */
 export async function runReadinessCheck(
   readinessCheck: IReadinessCheck,

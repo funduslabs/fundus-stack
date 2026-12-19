@@ -9,6 +9,9 @@ import { socketAddressOf } from "./socketAddressOf.ts";
  * the gateway may end the client's TLS, or speak TLS of its own to the
  * service, so only it knows the scheme the client used. The header of any
  * other peer is ignored.
+ *
+ * @param input - The request, the address of its socket and the trusted proxies.
+ * @returns The URL of the request, with the scheme the client used.
  */
 export function readRequestUrl(input: IProxiedRequest): URL {
   const url = new URL(input.request.url);

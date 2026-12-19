@@ -9,6 +9,9 @@ const DEFAULT_PAGE_SIZE = 50;
 /**
  * Reads the cursor pagination parameters of a validated list query.
  * `page[after]` and `page[before]` together are a `400`.
+ *
+ * @param query - The validated query with `page[size]`, `page[after]` and `page[before]`.
+ * @returns The page size and the cursor with its direction, or `invalid_request` (`400`) when both cursors are given.
  */
 export function parsePageParameters(query: IPageQuery): IResult<ICursorPage, IRequestError> {
   const after = query["page[after]"];

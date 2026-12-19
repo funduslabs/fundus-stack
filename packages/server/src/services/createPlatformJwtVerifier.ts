@@ -15,7 +15,7 @@ const DEFAULT_JWKS_MAX_AGE_MS = 300_000;
 /** Default of `jwksRefreshIntervalMs`. */
 const DEFAULT_JWKS_REFRESH_INTERVAL_MS = 30_000;
 
-/** Longest lifetime of a platform JWT, `exp` minus `iat` (ADR G-0012 §4). */
+/** Longest lifetime of a platform JWT, `exp` minus `iat`. */
 const MAX_LIFETIME_SECONDS = 60;
 
 /** Clock skew between platform and product that is tolerated, in seconds. */
@@ -23,13 +23,16 @@ const CLOCK_TOLERANCE_SECONDS = 5;
 
 /**
  * Creates the verifier of the platform JWT a product receives with every
- * request (ADR G-0011 §6.7, ADR G-0012 §4). It trusts only the configured
+ * request. It trusts only the configured
  * platform: the keys come from its JWKS (`platformUrl`), cached (see
  * `jwksMaxAgeMs`, `jwksRefreshIntervalMs`); `iss` must be the issuer of the
  * tenant `tenantId` names or, without one, of the operator address
  * (`issuers`), `aud` the product slug, `typ` `at+jwt`, the signature RS256 by
  * a listed key, and the token current and issued for at most 60 seconds,
  * with `sub`, `client_id`, `jti` and `iat`. Never throws.
+ *
+ * @param input - The issuers, the product slug, the platform URL and how long the JWKS is cached.
+ * @returns A function that checks one token and returns its claims, or `invalid` or `unavailable`.
  */
 export function createPlatformJwtVerifier(input: ICreatePlatformJwtVerifierArgs): IPlatformJwtVerifier {
   const { fetchJson } = input;

@@ -6,6 +6,10 @@ import type { ISortField } from "../interfaces/ISortField.ts";
 /**
  * The values of a decoded cursor for the sort fields of the request. A
  * cursor of another sort order, or with a timestamp that is none, is `400`.
+ *
+ * @param sort - The sort fields of the request.
+ * @param input - The decoded cursor and the name of the query parameter it came from.
+ * @returns One value per sort field and then the id, or `invalid_request` (`400`) when the cursor does not fit.
  */
 export function readCursorValues(
   sort: readonly ISortField[],
