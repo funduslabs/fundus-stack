@@ -568,6 +568,25 @@ void describe("fundus/jsdoc", () => {
     deepStrictEqual(lines("package-x/src/services/add.ts", source), [16, 24]);
   });
 
+  void it("documents an overloaded function on its signatures, not on its implementation", () => {
+    const source = [
+      "/**",
+      " * Reads.",
+      " *",
+      " * @param id - Which record to read.",
+      " * @returns The record.",
+      " */",
+      "export function read<T>(id: string): T;",
+      "export function read(id: string): unknown {",
+      "  return id;",
+      "}",
+      "export function write(id: string): void;",
+      "export function write(id: string): void {}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/read.ts", source), [11]);
+  });
+
   void it("requires a JSDoc comment before every property of an interface", () => {
     const source = [
       "/** A user. */",
