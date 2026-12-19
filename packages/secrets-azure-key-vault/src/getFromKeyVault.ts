@@ -3,7 +3,13 @@ import type { AzureKeyVaultProviderContext } from "./interfaces/AzureKeyVaultPro
 import type { HttpResponse } from "./interfaces/HttpResponse.ts";
 import { sendHttpRequest } from "./sendHttpRequest.ts";
 
-/** Sends a GET with the current token; on `401` gets a new token once and retries. */
+/** Sends a GET with the current token; on `401` gets a new token once and retries.
+ *
+ * @param provider - The configuration and token source of the provider.
+ * @param url - The Key Vault URL to read.
+ * @param signal - Aborts the request; absent when it cannot be cancelled.
+ * @returns The HTTP status and parsed body of the last answer.
+ */
 export async function getFromKeyVault(
   provider: AzureKeyVaultProviderContext,
   url: string,

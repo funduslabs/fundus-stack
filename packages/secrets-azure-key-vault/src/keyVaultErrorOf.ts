@@ -5,6 +5,11 @@ import { FundusError } from "@fundusstack/core";
  * text is left out, so nothing it echoes reaches a message or a log; the
  * subject is a reference, never a value. Only the structured inner error
  * code is read, to tell a disabled secret from a refused one.
+ *
+ * @param status - The HTTP status Key Vault answered with.
+ * @param body - The parsed JSON body of the answer, of which only the inner error code is read.
+ * @param subject - The reference named in the error.
+ * @returns A `FundusError` such as `secret_inactive`, `secret_forbidden` or `secret_not_found`, chosen by the status.
  */
 export function keyVaultErrorOf(status: number, body: unknown, subject: string): FundusError {
   const details = { subject, keyVaultStatus: status };

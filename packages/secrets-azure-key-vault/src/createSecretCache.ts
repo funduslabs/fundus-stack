@@ -9,6 +9,9 @@ const MAX_ENTRIES = 1000;
  * never past a secret's own expiry; with a `ttl` of 0 it keeps nothing.
  * Each entry is dropped by a timer when it ends, so no value stays in
  * memory after that, even if nobody reads it again.
+ *
+ * @param ttl - How long an entry stays fresh, in milliseconds.
+ * @returns The cache, which gets and sets secrets by key.
  */
 export function createSecretCache(ttl: number): SecretCache {
   const entries = new Map<

@@ -11,6 +11,9 @@ const HEADER_VALUE_PATTERN = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
  * failure, timeout or broken body is `secret_provider_unavailable` without
  * the transport error, whose text could quote a header; a caller's abort
  * is passed on as it is.
+ *
+ * @param input - The URL, HTTP method, headers, optional body and the timeout in milliseconds, with an optional abort signal.
+ * @returns The HTTP status and the parsed JSON body, which is `undefined` when empty or not JSON.
  */
 export async function sendHttpRequest(input: SendHttpRequestInput): Promise<HttpResponse> {
   const headers = headersOf(input);

@@ -26,6 +26,10 @@ type SecretAttributes = z.infer<typeof secretResponseSchema>["attributes"];
  * The secret in a Key Vault read. The body must be a secret of the
  * expected vault, name and version; a certificate's secret, or a disabled,
  * expired or not yet valid one, is refused.
+ *
+ * @param body - The parsed JSON body of the Key Vault answer.
+ * @param expected - The vault, secret name, version and subject the answer must match.
+ * @returns The secret's value, version and expiry; `secret_provider_rejected` or `secret_inactive` is thrown when the body does not qualify.
  */
 export function keyVaultSecretOf(body: unknown, expected: ExpectedSecret): KeyVaultSecret {
   const { subject } = expected;

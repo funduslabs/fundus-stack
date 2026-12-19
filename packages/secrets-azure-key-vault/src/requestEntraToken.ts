@@ -56,6 +56,10 @@ const tokenErrorSchema = z.object({
  * identity's federated token, or a managed identity endpoint. A refused
  * login is `secret_provider_auth_failed` with Entra's error code only; the
  * credentials and Entra's description appear in no message.
+ *
+ * @param config - The Entra tenant, authority and auth method with its credentials.
+ * @param certificate - The loaded client certificate for `clientCertificate` auth; absent for other methods.
+ * @returns The access token with when to log in again and when it expires.
  */
 export async function requestEntraToken(
   config: AzureKeyVaultConfig,

@@ -15,6 +15,9 @@ const TENANT_SEGMENT_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
  * prefix for the tenant. Key Vault names are case-insensitive, so the
  * names are compared in lower case. Returns the vault's configuration;
  * anything else is `secret_forbidden`.
+ *
+ * @param input - The provider configuration, the tenant, the vault and secret name asked for, and the subject named in errors.
+ * @returns The configuration of the vault; `secret_forbidden` is thrown when the vault, tenant or name is not allowed.
  */
 export function authorizeSecret(input: AuthorizeSecretInput): AzureVaultConfig {
   const { config, tenantId } = input;

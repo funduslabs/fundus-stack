@@ -22,6 +22,9 @@ import { readKeyVaultSecret } from "./readKeyVaultSecret.ts";
  * const resolver = createSecretResolver([azureKeyVault]);
  * const { value } = await resolver.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" });
  * ```
+ *
+ * @param config - The Entra auth, the configured vaults with their tenants and prefixes, the cache lifetime and the timeout.
+ * @returns The provider for the `azkv` scheme.
  */
 export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): ISecretProvider<"azkv"> {
   const certificate =
