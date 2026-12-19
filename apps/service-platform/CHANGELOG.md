@@ -1,5 +1,29 @@
 # @fundusstack/service-platform
 
+## 0.44.0
+
+### Minor Changes
+
+- 756b80e: Every line a service writes is a JSON log entry, and every service exposes its metrics (policy § 10.2).
+
+  - The Prometheus endpoint is on by default, on port `9464` of every address (`telemetry.prometheus`; `host` was `127.0.0.1`, and the endpoint was off until configured). Never publish that port with the API; limit who reaches it to Prometheus. The local `fundus.config.yaml` of `service-gateway` uses `127.0.0.1:9465`.
+  - New `logProcessErrors({ nitroApp, logger })` of `@fundusstack/server`: logs an unhandled rejection or uncaught exception at `error` with only the error's name, code and stack trace, and stops h3 from printing an error before the error handler logs it. Both services call it in their plugin and replace Nitro's own handlers, which printed the whole error, in `nitro.config.ts` (see the README of `@fundusstack/server`).
+  - The HTTP server srvx runs `silent`: no start and stop lines, which were no JSON and ran into the `service stopping` entry.
+
+### Patch Changes
+
+- 5894452: Every error is logged once, and no log entry or answer holds an error's message or a configured name (policy § 10.4 (3), § 10.6).
+
+  - `@fundusstack/server`: `handleReadiness` takes `{ readinessChecks, logger }` (breaking: `logger` is new) and logs every failing check at `warn` (`readiness check failed`, `check`, and `error` for a check that rejects). A check that rejects is shown as `The readiness check <name> failed.` instead of its message.
+  - `@fundusstack/events-server`: a failed outbox message stores the error's name and code as `last_error`, not its message.
+  - `@fundusstack/static-server`: `service started` no longer names the configured URL.
+  - `service-platform`: a tenant webhook delivery that dies is logged at `error` (`tenant webhook delivery is dead`). Log entries no longer name a configured product or internal subscriber, nor the reason of an unusable manifest; the registry entry of the product shows both. A start step that is not done yet no longer shows the message of its last failure in the readiness answer.
+
+- Updated dependencies [5894452]
+- Updated dependencies [756b80e]
+  - @fundusstack/server@0.22.0
+  - @fundusstack/events-server@0.10.4
+
 ## 0.43.0
 
 ### Patch Changes
