@@ -64,10 +64,10 @@ Feature: Delete the data of a disabled product in two steps
     And the response value "/data/attributes/eventType" is "platform.product.purge_due"
     When the data of the product "notes" of tenant "acme" is deleted
     Then the organization "acme" lists no relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
-    And SpiceDB has no relationship "role:{editor.id}#notes_edit@user:*"
+    And the organization "acme" lists no relationship "role:{editor.id}#notes_edit@user:*"
     And the organization "acme" lists no relationship "notes/notebook:{ledger}#reader@service_account:notes"
     And the organization "acme" lists no relationship "notes/notebook:{ledger}#tenant@tenant:{acme.id}"
-    And SpiceDB has the relationship "role:{editor.id}#platform_view_directory@user:*"
+    And the organization "acme" lists the relationship "role:{editor.id}#platform_view_directory@user:*"
     And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_platform_view_directory@user:{bob.id}"
     And the organization "globex" lists the relationship "tenant:{globex.id}#assigned_notes_use@user:{dora.id}"
     And the organization "globex" lists the relationship "notes/notebook:{diary}#reader@service_account:notes"

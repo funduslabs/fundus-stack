@@ -61,7 +61,7 @@ Feature: Permissions of customer services
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{bob.id}"
     And the delivery value "/data/permissionId" is "x-invoices.approve"
-    And SpiceDB has the relationship "customer_permission:{acme.id}/x-invoices/approve#assignee@user:{bob.id}"
+    And the organization "acme" lists the relationship "customer_permission:{acme.id}/x-invoices/approve#assignee@user:{bob.id}"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
@@ -123,7 +123,7 @@ Feature: Permissions of customer services
     When "alice" sends POST "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 201
     And I remember the response value "/data/id" as "approver"
-    And SpiceDB has the relationship "customer_permission:{acme.id}/x-invoices/approve#role@role:{approver}"
+    And the organization "acme" lists the relationship "customer_permission:{acme.id}/x-invoices/approve#role@role:{approver}"
     Given the request body is:
       """
       { "data": [ { "type": "roles", "id": "{approver}", "meta": { "shouldIncludeSubteams": true } } ] }
@@ -195,8 +195,8 @@ Feature: Permissions of customer services
     And the request header "If-Match" is "{acmeServiceEtag}"
     When "alice" sends DELETE "/api/platform/v1/organization/customer-services/{acmeService}" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "customer_permission:{acme.id}/x-invoices/approve#assignee@user:{bob.id}"
-    And SpiceDB has no relationship "customer_permission:{acme.id}/x-invoices/view#role@role:{viewer}"
+    And the organization "acme" lists no relationship "customer_permission:{acme.id}/x-invoices/approve#assignee@user:{bob.id}"
+    And the organization "acme" lists no relationship "customer_permission:{acme.id}/x-invoices/view#role@role:{viewer}"
     And SpiceDB has no relationship "customer_permission:{acme.id}/x-invoices/approve#tenant@tenant:{acme.id}"
     And SpiceDB has the relationship "customer_permission:{globex.id}/x-invoices/approve#tenant@tenant:{globex.id}"
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"

@@ -31,9 +31,9 @@ Feature: Permissions only people may hold
     When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true}]"
-    And SpiceDB has the relationship "role:{signers.id}#work_log_sign_off@user:*"
-    And SpiceDB has no relationship "role:{signers.id}#work_log_sign_off@service_account:*"
-    And SpiceDB has the relationship "role:{signers.id}#work_log_read_records@service_account:*"
+    And the organization "acme" lists the relationship "role:{signers.id}#work_log_sign_off@user:*"
+    And the organization "acme" lists no relationship "role:{signers.id}#work_log_sign_off@service_account:*"
+    And the organization "acme" lists the relationship "role:{signers.id}#work_log_read_records@service_account:*"
 
   Scenario: A service account that is an owner or a team member does not hold a people-only permission
     Given "alice" gave the role "owner" to the service account "robot" in "acme"
