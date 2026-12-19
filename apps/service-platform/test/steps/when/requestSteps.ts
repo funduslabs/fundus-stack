@@ -13,6 +13,15 @@ import { createTestClient } from "../../support/createTestClient.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
+/** How long a GET is repeated until its value is reached. */
+const POLL_TIMEOUT_MS = 20_000;
+
+/**
+ * Pause between two polls: at most 20 polls in `POLL_TIMEOUT_MS`, the limit
+ * of one client address per window (`rateLimits.requestsPerClient`).
+ */
+const POLL_INTERVAL_MS = 1_000;
+
 When("I send {word} {string}", async function (this: PlatformWorld, method: string, path: string) {
   await sendScenarioRequest(this, { method, path });
 });
@@ -73,6 +82,7 @@ When(
     const { clientAddress } = createTestClient();
     // What the last poll saw, so a timeout tells a missing value from a wrong one.
     let last = "no answer";
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
     try {
       await waitUntil(
         async () => {
@@ -83,12 +93,23 @@ When(
             principal,
             clientAddress,
           });
+          if (exchange.response.status === 429) {
+            // The address's limit is used up anyway: wait as told, but not past the deadline.
+            const retryAfterMs = Number(exchange.response.headers["retry-after"] ?? "1") * 1000;
+            last = `429 rate_limited, Retry-After ${retryAfterMs / 1000} s`;
+            await sleep(Math.max(0, Math.min(retryAfterMs, deadline - Date.now())));
+            return undefined;
+          }
           const value = readJsonPointer(exchange.response.json, pointer);
           const text = typeof value === "string" ? value : JSON.stringify(value);
           last = `${exchange.response.status} ${text ?? "(none)"}: ${exchange.response.text.slice(0, 600)}`;
           return text === wanted ? exchange : undefined;
         },
-        { timeoutMs: 20_000, intervalMs: 100, description: `${pointer} of GET ${path} to be ${wanted}` },
+        {
+          timeoutMs: POLL_TIMEOUT_MS,
+          intervalMs: POLL_INTERVAL_MS,
+          description: `${pointer} of GET ${path} to be ${wanted}`,
+        },
       );
     } catch (error) {
       throw new Error(`${error instanceof Error ? error.message : String(error)} Last answer: ${last}`, {
