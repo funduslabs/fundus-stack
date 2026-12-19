@@ -29,8 +29,8 @@ function notificationListQuery(
   input: ISortedListSelection<INotificationFilter> | undefined,
   after: string | undefined,
 ): IResult<Record<string, string | number>, IApiError> {
-  const read = input?.filter?.isRead;
-  const filter = { ...input?.filter, isRead: read === undefined ? undefined : String(read) };
+  const isRead = input?.filter?.isRead;
+  const filter = { ...input?.filter, isRead: isRead === undefined ? undefined : String(isRead) };
   return listQuery({ ...input, filter }, after);
 }
 
