@@ -3,15 +3,11 @@ import { assertEventTypePattern, matchesEventType } from "../eventTypes.ts";
 import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts";
 import type { IServerEventSource } from "../interfaces/IServerEventSource.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
+import { createStreamConnection, type EventSourceConstructor } from "./createStreamConnection.ts";
+import { parseEventMessage } from "./parseEventMessage.ts";
 
 /** The platform's realtime stream, `GET /events`. */
 const DEFAULT_URL = "/api/platform/v1/events";
-
-/** The constructor of `EventSource`; tests pass a fake. */
-type EventSourceLike = Pick<EventSource, "close"> & {
-  addEventListener(type: "message", listener: (message: MessageEvent) => void): void;
-};
-type EventSourceConstructor = new (url: string) => EventSourceLike;
 
 /** What `createEventStream` connects to and filters by. */
 export interface CreateEventStreamOptions {
@@ -39,26 +35,6 @@ export interface PlatformEventStream extends IServerEventSource {
   close(): void;
 }
 
-/** The `EventSource` of the stream, opened for one set of types at a time. */
-interface IStreamConnection {
-  /** Opens the connection for `types` unless it is open for them already; none for no types. */
-  open(types: string): void;
-  /** Closes the connection. */
-  close(): void;
-}
-
-/** What `createConnection` connects to and where the messages of the tenant origin go. */
-interface IStreamConnectionArgs {
-  /** The URL of the stream on the tenant origin. */
-  readonly url: URL;
-  /** The `EventSource` constructor to connect with. */
-  readonly Source: EventSourceConstructor;
-  /** Receives an error of the connection, e.g. a message from a foreign origin. */
-  readonly reportError: (error: unknown) => void;
-  /** Receives every message that came from the tenant origin. */
-  readonly onMessage: (message: MessageEvent) => void;
-}
-
 /** A message of the stream and where its event goes. */
 interface IDispatchArgs {
   /** The message to parse and deliver. */
@@ -84,7 +60,7 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   const url = streamUrl(options.url ?? DEFAULT_URL);
   const reportError = options.onError ?? ((error: unknown) => globalThis.reportError(error));
   const handlers = new Map<string, Set<PlatformEventHandler>>();
-  const connection = createConnection({
+  const connection = createStreamConnection({
     url,
     Source: options.EventSource ?? globalThis.EventSource,
     reportError,
@@ -136,46 +112,11 @@ function streamUrl(path: string): URL {
   return url;
 }
 
-/** The connection of a stream; a message of another origin closes it. */
-function createConnection(args: IStreamConnectionArgs): IStreamConnection {
-  let source: EventSourceLike | undefined;
-  let connectedTypes = "";
-  const drop = (types: string) => {
-    source?.close();
-    source = undefined;
-    connectedTypes = types;
-  };
-  const onMessage = (message: MessageEvent) => {
-    // Only the tenant origin speaks on this channel, also after a redirect.
-    if (message.origin !== args.url.origin) {
-      drop("");
-      args.reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
-      return;
-    }
-    args.onMessage(message);
-  };
-  return {
-    open(types) {
-      if (types === connectedTypes) return;
-      drop(types);
-      if (types === "") return;
-      const target = new URL(args.url);
-      target.searchParams.set("types", types);
-      source = new args.Source(target.href);
-      source.addEventListener("message", onMessage);
-    },
-    close() {
-      source?.close();
-      source = undefined;
-    },
-  };
-}
-
 /** Delivers the event of a message to the subscribers of its type, if it is of the tenant. */
 function dispatch({ message, tenantId, handlers, reportError }: IDispatchArgs): void {
   let event: IServerEventEnvelope;
   try {
-    event = parseEvent(message.data);
+    event = parseEventMessage(message.data);
   } catch (error) {
     reportError(error);
     return;
@@ -216,35 +157,4 @@ function deliverEvent(
       reportError(error);
     }
   }
-}
-
-function parseEvent(data: unknown): IServerEventEnvelope {
-  const parsed: unknown = typeof data === "string" ? JSON.parse(data) : undefined;
-  const envelope = typeof parsed === "object" && parsed !== null ? envelopeOf(parsed) : undefined;
-  if (envelope === undefined) {
-    throw new FundusError("internal", "The realtime channel sent a message that is not an event envelope.");
-  }
-  return envelope;
-}
-
-/** The frozen envelope of a parsed message; `undefined` if it is none. */
-function envelopeOf(event: object): IServerEventEnvelope | undefined {
-  if (
-    !("id" in event && typeof event.id === "string") ||
-    !("type" in event && typeof event.type === "string") ||
-    !("tenantId" in event && typeof event.tenantId === "string") ||
-    !("occurredAt" in event && typeof event.occurredAt === "string") ||
-    !("data" in event)
-  ) {
-    return undefined;
-  }
-  // Only the members of the small envelope reach the modules.
-  const { id, type, tenantId, occurredAt, data: payload } = event;
-  return Object.freeze({ id, type, tenantId, occurredAt, data: payload, ...audienceOf(event) });
-}
-
-/** The `audience` of an event as `{ audience }`; empty without a list. */
-function audienceOf(event: object): Pick<IServerEventEnvelope, "audience"> {
-  const audience: unknown = Reflect.get(event, "audience");
-  return Array.isArray(audience) ? { audience } : {};
 }

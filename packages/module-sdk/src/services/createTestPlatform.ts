@@ -2,21 +2,16 @@ import { buildPlatform } from "../buildPlatform.ts";
 import { PLATFORM_EXTENSION_POINTS } from "../constants/PLATFORM_EXTENSION_POINTS.ts";
 import { SDK_VERSION } from "../constants/SDK_VERSION.ts";
 import { matchesEventType } from "../eventTypes.ts";
-import { createPlatformFetch } from "../host/createPlatformFetch.ts";
 import type { ICreateTestPlatformArgs } from "../interfaces/ICreateTestPlatformArgs.ts";
-import type { IEventBus } from "../interfaces/IEventBus.ts";
 import type { IRegisterModuleArgs } from "../interfaces/IRegisterModuleArgs.ts";
 import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts";
 import type { ITestEvent } from "../interfaces/ITestEvent.ts";
 import type { ITestPlatform } from "../interfaces/ITestPlatform.ts";
 import type { ITestPlatformContext } from "../interfaces/ITestPlatformContext.ts";
-import type { ITestPublishedEvent } from "../interfaces/ITestPublishedEvent.ts";
-import type { Platform, PlatformModule, PlatformToast } from "../interfaces/Platform.ts";
-import { createEventBus } from "./createEventBus.ts";
+import type { Platform, PlatformModule } from "../interfaces/Platform.ts";
+import { createTestPage } from "./createTestPage.ts";
 import { fieldOfModule } from "./fieldOfModule.ts";
 import { createPluginRegistry } from "./createPluginRegistry.ts";
-import { createPreferencesStore } from "./createPreferencesStore.ts";
-import { createRecordingBus } from "./createRecordingBus.ts";
 import { withPlatformRange } from "./withPlatformRange.ts";
 
 /**
@@ -97,74 +92,6 @@ function createTestPlatformContext(
   });
   const platforms = new Map<string, Platform>([[platform.module.slug, platform]]);
   return { ...page, platform, platforms, platformVersion, registry, listeners: new Set() };
-}
-
-/** The test user in the test tenant, the recordings, the bus, the runtime and the recording `fetch`. */
-function createTestPage(
-  args: ICreateTestPlatformArgs,
-  permissions: readonly string[],
-): Omit<ITestPlatformContext, "platform" | "platforms" | "platformVersion" | "registry" | "listeners"> {
-  const principal = { id: "usr_test", type: "user" as const, displayName: "Test User", ...args.principal };
-  const tenant = { id: "ten_test", name: "Test organization", ...args.tenant };
-  const language = args.language ?? "en";
-  const servers = new Map<(event: IServerEventEnvelope) => void, string>();
-  const errors: unknown[] = [];
-  const published: ITestPublishedEvent[] = [];
-  const bus = createTestBus({ servers, errors, published });
-  const runtime = Object.freeze({
-    bus,
-    preferences: createPreferencesStore({ language, theme: args.theme ?? "light" }),
-  });
-  const requests: Request[] = [];
-  const fetch = createPlatformFetch({ language, send: recordingSend(requests, args.fetch) });
-  const toasts: PlatformToast[] = [];
-  const granted = new Set(permissions);
-  return {
-    principal,
-    tenant,
-    language,
-    servers,
-    errors,
-    published,
-    bus,
-    runtime,
-    requests,
-    fetch,
-    toasts,
-    granted,
-  };
-}
-
-/** A real event bus whose server events the test emits, which records published events and errors of handlers. */
-function createTestBus({
-  servers,
-  errors,
-  published,
-}: Pick<ITestPlatformContext, "servers" | "errors" | "published">): IEventBus {
-  const onError = (error: unknown) => void errors.push(error);
-  return createRecordingBus(
-    createEventBus({
-      server: {
-        subscribe(type, handler) {
-          servers.set(handler, type);
-          return () => void servers.delete(handler);
-        },
-      },
-      onError,
-    }),
-    published,
-  );
-}
-
-/** Sends a request with `answer`, or with the page's `fetch` without it, and records a copy. */
-function recordingSend(
-  requests: Request[],
-  answer: ICreateTestPlatformArgs["fetch"],
-): (request: Request) => Promise<Response> {
-  return async (request) => {
-    requests.push(request.clone());
-    return answer === undefined ? globalThis.fetch(request) : answer(request);
-  };
 }
 
 /** The platform of a module; unlike the host's, its permissions follow `setPermissions`. */
