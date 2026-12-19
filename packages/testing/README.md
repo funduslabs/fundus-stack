@@ -200,7 +200,7 @@ given, must belong to the fake platform alone. The package's own test
 
 ## Contract tests
 
-The suite that every service runs in CI: Cucumber features, exported as
+The suite that every service runs in CI: Cucumber features in `features/contract/`, exported as
 `@fundusstack/testing/contract/<feature>.feature`, the steps behind them, and a
 gate after Cucumber. A service resolves the features that apply to it into its
 Cucumber paths, registers the steps once and runs the gate after Cucumber:

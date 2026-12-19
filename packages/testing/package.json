@@ -10,13 +10,13 @@
   },
   "files": [
     "dist",
-    "contract"
+    "features"
   ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./contract/*.feature": "./contract/*.feature"
+    "./contract/*.feature": "./features/contract/*.feature"
   },
   "publishConfig": {
     "exports": {
@@ -24,7 +24,7 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
-      "./contract/*.feature": "./contract/*.feature"
+      "./contract/*.feature": "./features/contract/*.feature"
     },
     "access": "restricted",
     "registry": "https://registry.npmjs.org/"

@@ -9,7 +9,7 @@ import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 
 /**
  * Registers the steps of the contract test suite: the steps of the
- * features in the package's `contract/`
+ * features in the package's `features/contract/`
  * folder, which a service adds to its Cucumber paths, and the two-tenant
  * steps its own features use. Run `checkContractCoverage` after
  * Cucumber. Call it once from a step file of the service; the world must
