@@ -39,9 +39,16 @@ export const durationsConfigSchema = z
     /** Pause between two deletions of the notifications past `notificationRetention`. */
     notificationPurge: durationSchema.prefault("1h"),
     /**
+     * Grace period before a final deletion: how long a tenant stays marked for
+     * deletion, and the data of a disabled product is kept, before an operator
+     * may start the final deletion. Until then the deletion can be undone, so a
+     * shorter period leaves less time to undo one.
+     */
+    deletionPeriod: durationSchema.prefault("30d"),
+    /**
      * Pause between two checks for tenants, and disabled products' data, whose
      * final deletion can run (all services confirmed), and for reminders of what
-     * waits. The 30 days before a final deletion are fixed.
+     * waits.
      */
     tenantDeletionPoll: durationSchema.prefault("1m"),
     /** How long a stored response is replayed for the same `Idempotency-Key`. */

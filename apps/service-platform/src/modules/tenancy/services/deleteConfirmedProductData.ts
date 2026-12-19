@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
@@ -58,7 +58,8 @@ async function deleteIfConfirmed(
   await lockTenantProducts(transaction);
   const deletion = await findProductDeletion(transaction, { product });
   if (deletion === undefined || deletion.purgeDueAt === null) return ok(false);
-  if (Date.now() < deletion.disabledAt.getTime() + DELETION_PERIOD_MS) return ok(false);
+  if (Date.now() < deletion.disabledAt.getTime() + usePlatformConfig().durations.deletionPeriod)
+    return ok(false);
   if ((await findEnabledProduct(transaction, { product })) !== undefined) return ok(false);
   if (deletion.confirmedAt === null) {
     if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + PURGE_DUE_REPEAT_MS) {
